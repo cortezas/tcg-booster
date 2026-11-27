@@ -1,0 +1,90 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { CatalogService } from '../../core/data/catalog.service';
+import { CollectionService } from '../../core/collection/collection.service';
+import { Card, GameId, RarityTier, tierScore } from '../../core/models';
+import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
+import { CardDetailComponent } from './components/card-detail.component';
+
+type OwnershipFilter = 'all' | 'owned' | 'missing';
+
+interface CardView {
+  card: Card;
+  tier: RarityTier;
+  count: number;
+}
+
+@Component({
+  selector: 'app-collection-page',
+  imports: [RouterLink, ProgressBarComponent, CardDetailComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './collection.page.html',
+  styleUrl: './collection.page.scss',
+})
+export class CollectionPage {
+  private readonly catalog = inject(CatalogService);
+  protected readonly collection = inject(CollectionService);
+
+  /** Parámetros de ruta */
+  readonly gameId = input.required<GameId>();
+  readonly expansionId = input.required<string>();
+
+  protected readonly ownership = signal<OwnershipFilter>('all');
+  protected readonly rarityFilter = signal<string | null>(null);
+  protected readonly selected = signal<CardView | null>(null);
+
+  protected readonly data = resource({
+    params: () => ({ gameId: this.gameId(), expansionId: this.expansionId() }),
+    loader: async ({ params }) => {
+      const [expansion, cards] = await Promise.all([
+        this.catalog.expansion(params.gameId, params.expansionId),
+        this.catalog.cards(params.gameId, params.expansionId),
+      ]);
+      const adapter = this.catalog.adapter(params.gameId);
+      return {
+        expansion,
+        cards: cards.map((card) => ({ card, tier: adapter.rarityTier(card.rarity) })),
+      };
+    },
+  });
+
+  protected readonly views = computed<CardView[]>(() => {
+    if (!this.data.hasValue()) return [];
+    const entries = this.collection.entries();
+    return this.data.value().cards.map((c) => ({ ...c, count: entries.get(c.card.id)?.count ?? 0 }));
+  });
+
+  protected readonly owned = computed(() => this.views().filter((v) => v.count > 0).length);
+  protected readonly total = computed(() => this.views().length);
+
+  /** Rarezas de la expansión ordenadas de común a hyper, con su progreso. */
+  protected readonly rarities = computed(() => {
+    const map = new Map<string, { rarity: string; tier: RarityTier; owned: number; total: number }>();
+    for (const v of this.views()) {
+      const r = map.get(v.card.rarity) ?? { rarity: v.card.rarity, tier: v.tier, owned: 0, total: 0 };
+      r.total++;
+      if (v.count > 0) r.owned++;
+      map.set(v.card.rarity, r);
+    }
+    return [...map.values()].sort((a, b) => tierScore(a.tier) - tierScore(b.tier));
+  });
+
+  protected readonly filtered = computed(() => {
+    const own = this.ownership();
+    const rarity = this.rarityFilter();
+    return this.views().filter(
+      (v) =>
+        (own === 'all' || (own === 'owned' ? v.count > 0 : v.count === 0)) &&
+        (rarity === null || v.card.rarity === rarity),
+    );
+  });
+
+  protected toggleRarity(rarity: string): void {
+    this.rarityFilter.update((r) => (r === rarity ? null : rarity));
+  }
+
+  protected open(view: CardView): void {
+    if (view.count > 0) this.selected.set(view);
+  }
+}

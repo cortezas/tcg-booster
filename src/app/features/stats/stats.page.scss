@@ -1,0 +1,128 @@
+.kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+
+  &__value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__label {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+  }
+}
+
+.section-title {
+  font-size: 1rem;
+  margin: 24px 0 10px;
+}
+
+.pulls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.pull {
+  --c: var(--tier-common);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%), var(--bg-elev);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, var(--border));
+
+  img {
+    width: 52px;
+    aspect-ratio: 63 / 88;
+    border-radius: 4px;
+    object-fit: cover;
+    background: var(--bg-elev-2);
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__rarity {
+    color: var(--c);
+    font-size: 0.85rem;
+  }
+
+  &[data-tier='uncommon'] {
+    --c: var(--tier-uncommon);
+  }
+  &[data-tier='rare'] {
+    --c: var(--tier-rare);
+  }
+  &[data-tier='holo'] {
+    --c: var(--tier-holo);
+  }
+  &[data-tier='ultra'] {
+    --c: var(--tier-ultra);
+  }
+  &[data-tier='illustration'] {
+    --c: var(--tier-illustration);
+  }
+  &[data-tier='special'] {
+    --c: var(--tier-special);
+  }
+  &[data-tier='hyper'] {
+    --c: var(--tier-hyper);
+  }
+}
+
+.small {
+  font-size: 0.75rem;
+}
+
+.by-exp {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 2px;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.danger-zone {
+  margin-top: 36px;
+  text-align: center;
+
+  .row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+}

@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, resource }
 import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
+import { CollectionService } from '../../core/collection/collection.service';
+import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { Expansion, GameId } from '../../core/models';
 
 interface SeriesGroup {
@@ -11,13 +13,14 @@ interface SeriesGroup {
 
 @Component({
   selector: 'app-expansions-list-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ProgressBarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expansions-list.page.html',
   styleUrl: './expansions-list.page.scss',
 })
 export class ExpansionsListPage {
   private readonly catalog = inject(CatalogService);
+  private readonly collection = inject(CollectionService);
 
   /** Parámetro de ruta */
   readonly gameId = input.required<GameId>();
@@ -40,4 +43,12 @@ export class ExpansionsListPage {
     }
     return groups;
   });
+
+  protected owned(expansionId: string): number {
+    return this.collection.uniqueByExpansion().get(expansionId) ?? 0;
+  }
+
+  protected percent(expansion: Expansion): number {
+    return expansion.totalCards ? Math.floor((this.owned(expansion.id) / expansion.totalCards) * 100) : 0;
+  }
 }

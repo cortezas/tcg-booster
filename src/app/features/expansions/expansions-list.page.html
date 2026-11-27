@@ -14,7 +14,7 @@
       <ul class="expansions">
         @for (exp of group.expansions; track exp.id) {
           <li>
-            <a class="expansion" [routerLink]="[exp.id, 'open']">
+            <a class="expansion" [routerLink]="[exp.id]">
               <div class="expansion__logo">
                 <img [src]="exp.logoUrl" [alt]="exp.name" loading="lazy" />
               </div>
@@ -23,7 +23,11 @@
                   <img class="expansion__symbol" [src]="exp.symbolUrl" alt="" loading="lazy" />
                   {{ exp.name }}
                 </span>
-                <span class="muted small">{{ exp.releaseDate.slice(0, 4) }} · {{ exp.totalCards }} cartas</span>
+                <span class="muted small">
+                  {{ exp.releaseDate.slice(0, 4) }} · {{ owned(exp.id) }}/{{ exp.totalCards }} ·
+                  <strong class="pct">{{ percent(exp) }}%</strong>
+                </span>
+                <app-progress-bar [value]="owned(exp.id)" [max]="exp.totalCards" />
               </div>
             </a>
           </li>

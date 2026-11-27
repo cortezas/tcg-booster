@@ -1,0 +1,80 @@
+<section class="page">
+  <header class="page-header">
+    <a class="back-link" [routerLink]="['/', gameId()]" aria-label="Volver">‹</a>
+    <h1>{{ data.hasValue() ? data.value().expansion?.name : 'Colección' }}</h1>
+  </header>
+
+  @if (data.isLoading()) {
+    <p class="muted">Cargando cartas…</p>
+  } @else if (data.error()) {
+    <p class="muted">No se pudo cargar esta expansión.</p>
+  } @else if (data.hasValue()) {
+    <div class="summary">
+      @if (data.value().expansion; as exp) {
+        <img class="summary__logo" [src]="exp.logoUrl" [alt]="exp.name" />
+      }
+      <div class="summary__count">
+        <strong>{{ owned() }}</strong><span class="muted"> / {{ total() }}</span>
+      </div>
+      <app-progress-bar class="summary__bar" [value]="owned()" [max]="total()" />
+    </div>
+
+    <div class="filters" role="toolbar" aria-label="Filtros">
+      <div class="chips">
+        <button type="button" class="chip" [class.active]="ownership() === 'all'" (click)="ownership.set('all')">Todas</button>
+        <button type="button" class="chip" [class.active]="ownership() === 'owned'" (click)="ownership.set('owned')">Tengo</button>
+        <button type="button" class="chip" [class.active]="ownership() === 'missing'" (click)="ownership.set('missing')">Me faltan</button>
+      </div>
+      <div class="chips chips--scroll">
+        @for (r of rarities(); track r.rarity) {
+          <button
+            type="button"
+            class="chip rarity-chip"
+            [attr.data-tier]="r.tier"
+            [class.active]="rarityFilter() === r.rarity"
+            (click)="toggleRarity(r.rarity)"
+          >
+            {{ r.rarity }} <span class="muted">{{ r.owned }}/{{ r.total }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <ul class="grid">
+      @for (v of filtered(); track v.card.id) {
+        <li>
+          <button
+            type="button"
+            class="cell"
+            [class.missing]="v.count === 0"
+            [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count : 'Carta ' + v.card.number + ' sin conseguir'"
+            (click)="open(v)"
+          >
+            <img [src]="v.card.imageSmall" [alt]="" loading="lazy" draggable="false" />
+            @if (v.count > 1) {
+              <span class="cell__count">×{{ v.count }}</span>
+            }
+            @if (v.count === 0) {
+              <span class="cell__number">#{{ v.card.number }}</span>
+            }
+          </button>
+        </li>
+      } @empty {
+        <li class="empty muted">No hay cartas con este filtro.</li>
+      }
+    </ul>
+
+    <div class="open-bar">
+      <a class="btn btn--primary" [routerLink]="['open']">Abrir sobre</a>
+    </div>
+  }
+</section>
+
+@if (selected(); as s) {
+  <app-card-detail
+    [card]="s.card"
+    [tier]="s.tier"
+    [entry]="collection.entries().get(s.card.id)"
+    (closed)="selected.set(null)"
+  />
+}
