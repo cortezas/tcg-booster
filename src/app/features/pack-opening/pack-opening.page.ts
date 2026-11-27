@@ -36,7 +36,7 @@ export class PackOpeningPage {
   protected readonly pack = signal<OpenedPack | null>(null);
   protected readonly items = signal<RevealItem[]>([]);
   protected readonly error = signal<string | null>(null);
-  protected readonly accent = computed(() => this.catalog.game(this.gameId())?.accentColor ?? '#ffcb3d');
+  protected readonly accent = computed(() => this.catalog.game(this.gameId())?.accentColor ?? '#ff8a5b');
   /** Clave para recrear los componentes hijos en cada sobre nuevo. */
   protected readonly round = signal(0);
 

@@ -17,7 +17,17 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 
 - Angular 20: componentes standalone, `ChangeDetectionStrategy.OnPush`, signals (`signal`, `computed`, `input`, `output`, `resource`), control flow nuevo (`@if`, `@for`, `@switch`). Sin NgModules.
 - Parámetros de ruta como `input()` (`withComponentInputBinding`). Todas las páginas con lazy loading.
-- SCSS, mobile-first, tema oscuro. Tokens de color en `src/styles.scss` (incluidos `--tier-*` por rareza).
+- SCSS, mobile-first, tema oscuro. Dirección visual **"Bóveda nocturna"**: UI neutra (tinta + perla) y el color
+  reservado a las rarezas. Tokens en `src/styles.scss` (`--bg*`, `--text*`, `--accent` perla, `--accent-2` foco,
+  `--complete`, `--tier-*`, `--tier-special-fill`/`--tier-hyper-fill`, `--font-*`, `--dur-*`).
+  Cualquier elemento con `data-tier` recibe `--tier` (color) y `--tier-fill` (relleno): úsalos en vez de repetir
+  un selector por rareza. Clases globales: `.btn(--primary|--ghost|--danger)`, `.chip(.active, __dot)`,
+  `.chip-row`, `.badge(--new|--complete|--active)`, `.eyebrow`, `.display`, `.num`, `.skeleton`, `.empty-state`.
+- Fuentes autoalojadas con `@fontsource` (Unbounded títulos, Inter texto, JetBrains Mono números), declaradas en
+  `angular.json > styles`. Sin peticiones a Google Fonts (la PWA funciona offline).
+- Escritorio (≥1024 px): la barra inferior pasa a carril lateral (`--rail-w`). Se oculta en `/…/open`.
+- Rarezas visibles en español con el pipe `rarityLabel` (`POKEMON_RARITY_LABELS_ES`); `Card.rarity` sigue en inglés.
+- Diseño de referencia (pantallas + sistema): https://claude.ai/artifact/Fo8Si6sg9gnXiaWb4ZXZfK
 - TypeScript estricto (+ `strictTemplates`). JSON importable (`resolveJsonModule`).
 - Textos de la UI en español.
 - Dexie para IndexedDB. `@supabase/supabase-js` solo vía `import()` dinámico.
@@ -104,4 +114,4 @@ entrada en `expansions` del JSON.
 5. One Piece (optcgapi.com) y Dragon Ball Fusion World: implementar `scripts/ingest/sources/*`,
    adaptadores y sus `*.pack-configs.json`; poner `enabled: true` en `games.ts`.
 6. `vercel.json` con rewrite de SPA y despliegue.
-7. Iconos propios de la PWA (ahora son los de Angular) y sonidos opcionales al revelar.
+7. Iconos propios de la PWA (ahora son los de Angular, conviene rehacerlos con el monograma "TB") y sonidos opcionales al revelar.

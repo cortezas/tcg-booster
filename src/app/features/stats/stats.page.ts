@@ -1,9 +1,11 @@
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
 
 import { CollectionService } from '../../core/collection/collection.service';
-import { PulledCardRecord } from '../../core/models';
+import { PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
 import { pullScore } from '../../core/pack/pack-opener';
+import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 
 interface BestPull extends PulledCardRecord {
   openedAt: number;
@@ -12,7 +14,7 @@ interface BestPull extends PulledCardRecord {
 
 @Component({
   selector: 'app-stats-page',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './stats.page.html',
   styleUrl: './stats.page.scss',
@@ -50,6 +52,16 @@ export class StatsPage {
     return [...map.values()].sort((a, b) => b.packs - a.packs);
   });
 
+  /** Cartas obtenidas por nivel de rareza (todas las aperturas). */
+  protected readonly byTier = computed(() => {
+    if (!this.openings.hasValue()) return [];
+    const counts = new Map<RarityTier, number>();
+    for (const o of this.openings.value()) for (const c of o.cards) counts.set(c.tier, (counts.get(c.tier) ?? 0) + 1);
+    return RARITY_TIER_ORDER.map((tier) => ({ tier, label: TIER_LABELS[tier], count: counts.get(tier) ?? 0 }));
+  });
+
+  protected readonly pulledTotal = computed(() => this.byTier().reduce((n, t) => n + t.count, 0));
+
   protected readonly newCardsRate = computed(() => {
     if (!this.openings.hasValue()) return 0;
     let total = 0;
@@ -66,3 +78,14 @@ export class StatsPage {
     this.confirmReset.set(false);
   }
 }
+
+const TIER_LABELS: Record<RarityTier, string> = {
+  common: 'Común',
+  uncommon: 'Poco común',
+  rare: 'Rara',
+  holo: 'Holo',
+  ultra: 'Ultra rara',
+  illustration: 'Ilustración',
+  special: 'Especial',
+  hyper: 'Hiper',
+};

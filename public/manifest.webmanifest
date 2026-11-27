@@ -55,7 +55,7 @@
     }
   ],
   "description": "Abre sobres virtuales de TCG y colecciona cartas con tus amigos",
-  "theme_color": "#14112b",
-  "background_color": "#0b0a1a",
+  "theme_color": "#0a0c12",
+  "background_color": "#0a0c12",
   "orientation": "portrait"
 }

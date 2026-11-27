@@ -54,3 +54,43 @@ export function pokemonRarityTier(rarity: string): RarityTier {
   if (r.includes('uncommon')) return 'uncommon';
   return 'common';
 }
+
+/** Nombres en español de las rarezas de pokemontcg.io (solo para mostrar). */
+export const POKEMON_RARITY_LABELS_ES: Record<string, string> = {
+  Common: 'Común',
+  Uncommon: 'Poco común',
+  Rare: 'Rara',
+  Promo: 'Promo',
+  'Rare Holo': 'Rara holo',
+  'Rare Holo Star': 'Rara holo estrella',
+  'Rare Holo LV.X': 'Rara holo NV.X',
+  'Rare Prime': 'Rara Prime',
+  LEGEND: 'LEYENDA',
+  'Rare BREAK': 'Rara TURBO',
+  'Rare Holo EX': 'Rara holo EX',
+  'Rare Holo GX': 'Rara holo GX',
+  'Rare Holo V': 'Rara holo V',
+  'Rare Holo VMAX': 'Rara holo VMAX',
+  'Rare Holo VSTAR': 'Rara holo ASTRO',
+  'Rare Prism Star': 'Rara Prisma estrella',
+  'Rare Shining': 'Rara brillante',
+  'Radiant Rare': 'Rara radiante',
+  'Amazing Rare': 'Rara asombrosa',
+  'Double Rare': 'Doble rara',
+  'ACE SPEC Rare': 'Rara AS TÁCTICO',
+  'Rare ACE': 'Rara AS TÁCTICO',
+  'Rare Ultra': 'Ultra rara',
+  'Ultra Rare': 'Ultra rara',
+  'Trainer Gallery Rare Holo': 'Rara holo Galería de Entrenadores',
+  'Illustration Rare': 'Rara ilustración',
+  'Rare Shiny': 'Rara variocolor',
+  'Shiny Rare': 'Rara variocolor',
+  'Classic Collection': 'Colección clásica',
+  'Rare Shiny GX': 'Rara variocolor GX',
+  'Shiny Ultra Rare': 'Ultra rara variocolor',
+  'Rare Rainbow': 'Rara arcoíris',
+  'Rare Secret': 'Rara secreta',
+  'Special Illustration Rare': 'Rara ilustración especial',
+  'Hyper Rare': 'Hiper rara',
+  'Mega Hyper Rare': 'Mega hiper rara',
+};

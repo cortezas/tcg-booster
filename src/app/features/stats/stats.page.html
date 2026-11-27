@@ -1,50 +1,96 @@
 <section class="page">
-  <header class="page-header"><h1>Estadísticas</h1></header>
+  <header class="intro">
+    <span class="eyebrow">Tu bóveda</span>
+    <h1 class="display">Estadísticas</h1>
+  </header>
 
   <div class="kpis">
     <div class="kpi">
-      <span class="kpi__value">{{ collection.packsOpened() }}</span>
+      <span class="kpi__value num">{{ collection.packsOpened() }}</span>
       <span class="kpi__label">sobres abiertos</span>
     </div>
     <div class="kpi">
-      <span class="kpi__value">{{ collection.uniqueCards() }}</span>
+      <span class="kpi__value num">{{ collection.uniqueCards() }}</span>
       <span class="kpi__label">cartas distintas</span>
     </div>
     <div class="kpi">
-      <span class="kpi__value">{{ collection.totalCards() }}</span>
+      <span class="kpi__value num">{{ collection.totalCards() }}</span>
       <span class="kpi__label">cartas en total</span>
     </div>
     <div class="kpi">
-      <span class="kpi__value">{{ newCardsRate() }}%</span>
+      <span class="kpi__value num">{{ newCardsRate() }}%</span>
       <span class="kpi__label">eran nuevas</span>
     </div>
   </div>
 
-  <h2 class="section-title">Mejores cartas obtenidas</h2>
-  @if (bestPulls().length) {
-    <ul class="pulls">
-      @for (p of bestPulls(); track p.cardId) {
-        <li class="pull" [attr.data-tier]="p.tier">
-          <img [src]="p.imageSmall" [alt]="p.name" loading="lazy" />
-          <div class="pull__info">
-            <strong>{{ p.name }}</strong>
-            <span class="pull__rarity">{{ p.rarity }}@if (p.reverse) { · Reverse }</span>
-            <span class="muted small">{{ p.expansionName }} · {{ p.openedAt | date: 'd MMM y' }}</span>
-          </div>
-        </li>
+  @if (openings.isLoading() && !openings.hasValue()) {
+    <div class="pulls" aria-busy="true" aria-label="Cargando estadísticas">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <span class="skeleton pull-sk"></span>
       }
-    </ul>
-  } @else {
-    <p class="muted">Abre tu primer sobre para ver aquí tus mejores cartas.</p>
-  }
+    </div>
+  } @else if (bestPulls().length) {
+    <div class="columns">
+      <section>
+        <div class="section-head">
+          <h2>Mejores cartas</h2>
+          <span class="muted small">de mejor a peor</span>
+        </div>
+        <ul class="pulls">
+          @for (p of bestPulls(); track p.cardId) {
+            <li class="pull" [attr.data-tier]="p.tier">
+              <div class="pull__card">
+                <img [src]="p.imageSmall" [alt]="p.name" loading="lazy" />
+              </div>
+              <strong class="pull__name">{{ p.name }}</strong>
+              <span class="pull__rarity"><span class="dot"></span>{{ p.rarity | rarityLabel }}@if (p.reverse) { · Holo inverso }</span>
+              <span class="muted tiny">{{ p.expansionName }} · {{ p.openedAt | date: 'd MMM y' }}</span>
+            </li>
+          }
+        </ul>
+      </section>
 
-  @if (byExpansion().length) {
-    <h2 class="section-title">Sobres por expansión</h2>
-    <ul class="by-exp">
-      @for (e of byExpansion(); track e.name) {
-        <li><span>{{ e.name }}</span><strong>{{ e.packs }}</strong></li>
-      }
-    </ul>
+      <aside class="aside">
+        <section>
+          <div class="section-head">
+            <h2>Por rareza</h2>
+            <span class="num muted small">{{ pulledTotal() }} cartas</span>
+          </div>
+          <div class="stack" aria-hidden="true">
+            @for (t of byTier(); track t.tier) {
+              @if (t.count) {
+                <span [attr.data-tier]="t.tier" [style.flex-grow]="t.count"></span>
+              }
+            }
+          </div>
+          <ul class="legend">
+            @for (t of byTier(); track t.tier) {
+              <li [attr.data-tier]="t.tier" [class.zero]="!t.count">
+                <span class="dot"></span><span class="legend__label">{{ t.label }}</span><span class="num">{{ t.count }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+
+        @if (byExpansion().length) {
+          <section>
+            <div class="section-head"><h2>Sobres por expansión</h2></div>
+            <ul class="by-exp">
+              @for (e of byExpansion(); track e.name) {
+                <li><span>{{ e.name }}</span><strong class="num">{{ e.packs }}</strong></li>
+              }
+            </ul>
+          </section>
+        }
+      </aside>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
+      <h2>Aún no hay nada que contar</h2>
+      <p>Abre tu primer sobre y aquí aparecerán tus mejores cartas.</p>
+      <a class="btn btn--primary" routerLink="/">Elegir expansión</a>
+    </div>
   }
 
   <div class="danger-zone">
@@ -53,7 +99,7 @@
     } @else {
       <p>¿Seguro? Se borran todas tus cartas y el historial de sobres de este dispositivo.</p>
       <div class="row">
-        <button type="button" class="btn danger" (click)="reset()">Sí, borrar todo</button>
+        <button type="button" class="btn btn--danger" (click)="reset()">Sí, borrar todo</button>
         <button type="button" class="btn" (click)="confirmReset.set(false)">Cancelar</button>
       </div>
     }

@@ -48,11 +48,24 @@
   height: 100%;
   border-radius: var(--radius);
   overflow: hidden;
-  background: linear-gradient(135deg, #2b2750, #17152d);
+  background: var(--silhouette);
   box-shadow:
     0 10px 24px -8px rgb(0 0 0 / 0.7),
     0 0 0 1px rgb(255 255 255 / 0.06);
   isolation: isolate;
+
+  // Filo de rareza (3 px): se ve también en cartas sin brillo.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--tier-fill, transparent);
+    z-index: 3;
+    pointer-events: none;
+  }
 }
 
 .holo__img {
@@ -232,14 +245,24 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
   filter: brightness(1.05) contrast(1.4) saturate(1.2);
 }
 
-// Brillo exterior para las cartas de más nivel.
+// Brillo exterior: crece con la rareza.
+:host([data-tier='rare']) {
+  --glow-color: var(--tier-rare);
+  --glow-base: 0px;
+}
+:host([data-tier='holo']) {
+  --glow-color: var(--tier-holo);
+}
+:host([data-tier='rare']) .holo__face,
+:host([data-tier='holo']) .holo__face,
 :host([data-tier='ultra']) .holo__face,
 :host([data-tier='illustration']) .holo__face,
 :host([data-tier='special']) .holo__face,
 :host([data-tier='hyper']) .holo__face {
   box-shadow:
     0 10px 24px -8px rgb(0 0 0 / 0.7),
-    0 0 calc(6px + var(--strength) * 18px) -2px var(--glow-color, transparent);
+    0 0 0 1px color-mix(in srgb, var(--glow-color, transparent) 55%, transparent),
+    0 0 calc(var(--glow-base, 8px) + var(--strength) * 18px) -2px var(--glow-color, transparent);
 }
 
 :host([data-tier='ultra']) {

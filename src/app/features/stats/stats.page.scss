@@ -1,25 +1,47 @@
+.small {
+  font-size: 0.82rem;
+}
+.tiny {
+  font-size: 0.72rem;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 20px;
+
+  h1 {
+    font-size: 1.75rem;
+  }
+  @media (min-width: 1024px) {
+    h1 {
+      font-size: 2.4rem;
+    }
+  }
+}
+
 .kpis {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 
   @media (min-width: 640px) {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .kpi {
   display: flex;
   flex-direction: column;
-  padding: 14px;
-  border-radius: var(--radius);
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
   background: var(--bg-elev);
-  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
 
   &__value {
-    font-size: 1.8rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    font-size: 1.6rem;
   }
 
   &__label {
@@ -28,73 +50,152 @@
   }
 }
 
-.section-title {
-  font-size: 1rem;
-  margin: 24px 0 10px;
+.columns {
+  display: grid;
+  gap: 8px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 40px;
+  }
 }
 
+.aside {
+  display: flex;
+  flex-direction: column;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 28px 0 12px;
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tier-fill);
+}
+
+// ───────────── Mejores cartas ─────────────
 .pulls {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.pull-sk {
+  aspect-ratio: 63 / 88;
+  border-radius: 10px;
 }
 
 .pull {
-  --c: var(--tier-common);
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px;
-  border-radius: var(--radius);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%), var(--bg-elev);
-  border: 1px solid color-mix(in srgb, var(--c) 35%, var(--border));
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 
-  img {
-    width: 52px;
+  &__card {
+    position: relative;
     aspect-ratio: 63 / 88;
-    border-radius: 4px;
-    object-fit: cover;
-    background: var(--bg-elev-2);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    margin-bottom: 4px;
+    background: var(--silhouette);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--tier) 50%, transparent),
+      0 0 16px color-mix(in srgb, var(--tier) 25%, transparent);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--tier-fill);
+    }
   }
 
-  &__info {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  &__name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__rarity {
-    color: var(--c);
-    font-size: 0.85rem;
-  }
-
-  &[data-tier='uncommon'] {
-    --c: var(--tier-uncommon);
-  }
-  &[data-tier='rare'] {
-    --c: var(--tier-rare);
-  }
-  &[data-tier='holo'] {
-    --c: var(--tier-holo);
-  }
-  &[data-tier='ultra'] {
-    --c: var(--tier-ultra);
-  }
-  &[data-tier='illustration'] {
-    --c: var(--tier-illustration);
-  }
-  &[data-tier='special'] {
-    --c: var(--tier-special);
-  }
-  &[data-tier='hyper'] {
-    --c: var(--tier-hyper);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--tier);
+    min-width: 0;
   }
 }
 
-.small {
-  font-size: 0.75rem;
+// ───────────── Por rareza ─────────────
+.stack {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 14px;
+
+  span {
+    flex-basis: 0;
+    min-width: 3px;
+    background: var(--tier-fill);
+  }
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+
+    &.zero {
+      opacity: 0.5;
+    }
+  }
+
+  &__label {
+    flex: 1;
+    color: var(--text-dim);
+  }
 }
 
 .by-exp {
@@ -105,24 +206,24 @@
   li {
     display: flex;
     justify-content: space-between;
-    padding: 10px 2px;
-    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    padding: 11px 2px;
+    border-bottom: 1px solid var(--border-soft);
   }
 }
 
 .danger-zone {
-  margin-top: 36px;
+  margin-top: 40px;
+  padding-bottom: 24px;
   text-align: center;
+
+  p {
+    color: var(--text-dim);
+  }
 
   .row {
     display: flex;
     gap: 10px;
     justify-content: center;
-  }
-
-  .danger {
-    background: var(--danger);
-    border-color: var(--danger);
-    color: #fff;
   }
 }

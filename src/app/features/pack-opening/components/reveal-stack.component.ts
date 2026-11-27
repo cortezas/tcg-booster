@@ -13,6 +13,7 @@ import {
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { CHARGE_MS, isBigHit, RevealItem, startsFaceDown } from './reveal-item';
+import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 
 type Phase = 'idle' | 'charging' | 'burst';
 
@@ -24,7 +25,7 @@ type Phase = 'idle' | 'charging' | 'burst';
  */
 @Component({
   selector: 'app-reveal-stack',
-  imports: [HoloCardComponent, CardBackComponent],
+  imports: [HoloCardComponent, CardBackComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reveal-stack.component.html',
   styleUrl: './reveal-stack.component.scss',

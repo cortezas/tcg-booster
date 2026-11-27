@@ -1,42 +1,99 @@
 <section class="page">
-  <header class="page-header">
-    <a class="back-link" routerLink="/" aria-label="Volver">‹</a>
-    <h1>{{ game()?.name ?? 'Expansiones' }}</h1>
-  </header>
+  <div class="sticky">
+    <header class="page-header">
+      <a class="back-link" routerLink="/" aria-label="Volver a juegos"></a>
+      <div class="title">
+        <h1>{{ game()?.name ?? 'Expansiones' }}</h1>
+        @if (expansions.hasValue()) {
+          <span class="num muted small">{{ expansions.value().length }} expansiones</span>
+        }
+      </div>
+    </header>
+
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+      <span class="visually-hidden">Buscar expansión o era</span>
+      <input type="search" placeholder="Buscar expansión o era" autocomplete="off" [value]="query()" (input)="onSearch($event)" />
+    </label>
+
+    @if (allSeries().length > 1) {
+      <div class="chip-row" role="toolbar" aria-label="Filtrar por era">
+        <button type="button" class="chip" [class.active]="seriesFilter() === null" [attr.aria-pressed]="seriesFilter() === null" (click)="seriesFilter.set(null)">Todas</button>
+        @for (s of allSeries(); track s) {
+          <button type="button" class="chip" [class.active]="seriesFilter() === s" [attr.aria-pressed]="seriesFilter() === s" (click)="toggleSeries(s)">{{ s }}</button>
+        }
+      </div>
+    }
+  </div>
 
   @if (expansions.isLoading()) {
-    <p class="muted">Cargando expansiones…</p>
+    <div class="list" aria-busy="true" aria-label="Cargando expansiones">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="expansion expansion--sk">
+          <span class="skeleton expansion__logo"></span>
+          <div class="expansion__info">
+            <span class="skeleton" style="width: 60%; height: 14px"></span>
+            <span class="skeleton" style="height: 5px"></span>
+            <span class="skeleton" style="width: 35%; height: 10px"></span>
+          </div>
+        </div>
+      }
+    </div>
   } @else if (expansions.error()) {
-    <p class="muted">No se pudieron cargar las expansiones.</p>
+    <div class="empty-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5M12 16h.01" /><circle cx="12" cy="12" r="9" /></svg>
+      <h2>No pudimos cargar las expansiones</h2>
+      <p>Comprueba la conexión e inténtalo otra vez.</p>
+      <button type="button" class="btn" (click)="expansions.reload()">Reintentar</button>
+    </div>
   } @else {
     @for (group of groups(); track group.series) {
-      <h2 class="series">{{ group.series }}</h2>
-      <ul class="expansions">
-        @for (exp of group.expansions; track exp.id) {
-          <li>
-            <a class="expansion" [routerLink]="[exp.id]">
-              <div class="expansion__logo">
-                <img [src]="exp.logoUrl" [alt]="exp.name" loading="lazy" />
-              </div>
-              <div class="expansion__info">
-                <span class="expansion__name">
-                  <img class="expansion__symbol" [src]="exp.symbolUrl" alt="" loading="lazy" />
-                  {{ exp.name }}
-                </span>
-                <span class="muted small">
-                  {{ exp.releaseDate.slice(0, 4) }} · {{ owned(exp.id) }}/{{ exp.totalCards }} ·
-                  <strong class="pct">{{ percent(exp) }}%</strong>
-                </span>
-                <app-progress-bar [value]="owned(exp.id)" [max]="exp.totalCards" />
-              </div>
-            </a>
-          </li>
-        } @empty {
-          <li class="muted">No hay expansiones todavía.</li>
-        }
-      </ul>
+      <section class="group">
+        <div class="group__head">
+          <h2 class="eyebrow">{{ group.series }}</h2>
+          <span class="num muted small">{{ group.expansions.length }} exp. · {{ seriesPercent(group) }}%</span>
+        </div>
+        <ul class="list">
+          @for (exp of group.expansions; track exp.id) {
+            <li>
+              <a class="expansion" [class.is-complete]="percent(exp) >= 100" [routerLink]="[exp.id]">
+                <div class="expansion__logo">
+                  <img [src]="exp.logoUrl" [alt]="exp.name" loading="lazy" />
+                </div>
+                <div class="expansion__info">
+                  <div class="expansion__row">
+                    <span class="expansion__name">
+                      <img class="expansion__symbol" [src]="exp.symbolUrl" alt="" loading="lazy" />
+                      <span>{{ exp.name }}</span>
+                    </span>
+                    @if (percent(exp) >= 100) {
+                      <span class="badge badge--complete">Completa</span>
+                    } @else {
+                      <span class="num pct" [class.zero]="percent(exp) === 0">{{ percent(exp) }}%</span>
+                    }
+                  </div>
+                  <app-progress-bar [value]="owned(exp.id)" [max]="exp.totalCards" [label]="'Progreso de ' + exp.name" />
+                  <span class="num muted tiny">{{ owned(exp.id) }}/{{ exp.totalCards }} · {{ exp.releaseDate.slice(0, 4) }}</span>
+                </div>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
     } @empty {
-      <p class="muted">No hay expansiones. Ejecuta <code>npm run ingest:pokemon</code>.</p>
+      @if (query() || seriesFilter()) {
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4M8 11h6" /></svg>
+          <h2>Nada con ese nombre</h2>
+          <p>Prueba con el nombre de la era o con menos letras.</p>
+          <button type="button" class="btn btn--ghost" (click)="query.set(''); seriesFilter.set(null)">Limpiar búsqueda</button>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <h2>Aún no hay expansiones</h2>
+          <p>Ejecuta <code>npm run ingest:pokemon</code> para cargar el catálogo.</p>
+        </div>
+      }
     }
   }
 </section>

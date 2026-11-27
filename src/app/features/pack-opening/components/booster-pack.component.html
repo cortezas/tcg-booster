@@ -18,10 +18,13 @@
   <div class="pack__body">
     <div class="pack__foil" aria-hidden="true"></div>
     <img class="pack__logo" [src]="logoUrl()" [alt]="name()" draggable="false" />
-    <div class="pack__label">BOOSTER PACK</div>
+    <div class="pack__label">SOBRE</div>
     <div class="pack__crimp pack__crimp--bottom"></div>
   </div>
 </div>
 @if (!torn()) {
-  <p class="hint">Desliza → por la parte de arriba para abrir</p>
+  <p class="hint">
+    Desliza por la línea de arriba para rasgar
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+  </p>
 }

@@ -1,10 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+/** Barra de progreso: perla en curso, dorada al completar. */
 @Component({
   selector: 'app-progress-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lg]': "size() === 'lg'" },
   template: `
-    <div class="bar" role="progressbar" [attr.aria-valuenow]="percent()" aria-valuemin="0" aria-valuemax="100">
+    <div
+      class="bar"
+      role="progressbar"
+      [attr.aria-valuenow]="percent()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-label]="label()"
+    >
       <div class="bar__fill" [style.width.%]="percent()" [class.complete]="percent() >= 100"></div>
     </div>
   `,
@@ -15,23 +24,28 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     .bar {
       height: 6px;
       border-radius: 999px;
-      background: var(--bg-elev-2);
+      background: var(--bg-elev-3);
       overflow: hidden;
+    }
+    :host(.lg) .bar {
+      height: 10px;
     }
     .bar__fill {
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, var(--accent-2), #ff7ad9);
-      transition: width 0.6s ease;
+      background: var(--accent);
+      transition: width 0.6s var(--ease-out);
     }
     .bar__fill.complete {
-      background: linear-gradient(90deg, #ffe27a, var(--accent));
+      background: var(--complete);
     }
   `,
 })
 export class ProgressBarComponent {
   readonly value = input.required<number>();
   readonly max = input.required<number>();
+  readonly size = input<'md' | 'lg'>('md');
+  readonly label = input<string>('Progreso');
   readonly percent = computed(() =>
     this.max() > 0 ? Math.min(100, Math.round((this.value() / this.max()) * 1000) / 10) : 0,
   );

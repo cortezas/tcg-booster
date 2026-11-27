@@ -1,70 +1,274 @@
-.hero {
-  padding: 24px 0 20px;
-
-  h1 {
-    font-size: 2.2rem;
-    letter-spacing: -0.02em;
-
-    span {
-      background: linear-gradient(90deg, var(--accent), #ff7ad9, var(--accent-2));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-  }
-
-  p {
-    margin: 6px 0 0;
-  }
+.small {
+  font-size: 0.82rem;
 }
 
-.games {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.game {
-  position: relative;
+.top {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 84px;
-  padding: 16px 18px;
-  border-radius: var(--radius);
-  background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--game-accent) 28%, transparent), transparent 60%),
-    var(--bg-elev);
-  border: 1px solid color-mix(in srgb, var(--game-accent) 35%, var(--border));
-  text-decoration: none;
-  overflow: hidden;
+  justify-content: space-between;
+  margin-bottom: 24px;
 
-  &__emoji {
-    font-size: 2rem;
+  @media (min-width: 1024px) {
+    display: none; // el carril lateral ya muestra la marca
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  &__logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8rem;
   }
 
   &__name {
-    flex: 1;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: 1.1rem;
   }
+}
 
-  &__arrow {
-    font-size: 1.8rem;
-    color: var(--game-accent);
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
+
+  h1 {
+    font-size: 1.85rem;
+    line-height: 1.1;
   }
 
-  &__soon {
-    font-size: 0.72rem;
-    padding: 4px 10px;
-    border-radius: 999px;
+  @media (min-width: 1024px) {
+    h1 {
+      font-size: 2.6rem;
+    }
+  }
+}
+
+.layout {
+  display: grid;
+  gap: 16px;
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// ───────────── Juego activo ─────────────
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 230px;
+  padding: 20px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-2);
+  text-decoration: none;
+  transition: transform var(--dur-2) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  @media (min-width: 900px) {
+    min-height: 340px;
+    padding: 28px;
+  }
+
+  &__fan {
+    position: absolute;
+    top: 18px;
+    right: -10px;
+    width: 240px;
+    height: 160px;
+
+    span {
+      position: absolute;
+      top: 0;
+      width: 96px;
+      aspect-ratio: 63 / 88;
+      border-radius: 10px;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--tier) 35%, #0a0c12), #0e1118);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--tier) 60%, transparent),
+        0 0 30px color-mix(in srgb, var(--tier) 30%, transparent);
+      transition: transform var(--dur-3) var(--ease-out);
+    }
+
+    span:nth-child(1) {
+      right: 136px;
+      top: 26px;
+      transform: rotate(-16deg);
+    }
+    span:nth-child(2) {
+      right: 60px;
+      top: 12px;
+      transform: rotate(-4deg);
+    }
+    span:nth-child(3) {
+      right: -4px;
+      transform: rotate(14deg);
+    }
+
+    @media (min-width: 900px) {
+      transform: scale(1.35);
+      transform-origin: top right;
+      top: 28px;
+      right: 10px;
+    }
+  }
+
+  &:hover &__fan span:nth-child(1) {
+    transform: rotate(-20deg) translateX(-6px);
+  }
+  &:hover &__fan span:nth-child(3) {
+    transform: rotate(18deg) translateX(6px);
+  }
+
+  &__text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+
+    h2 {
+      font-size: 1.45rem;
+    }
+  }
+
+  &__progress {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    app-progress-bar {
+      flex: 1;
+    }
+  }
+
+  &__go {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+
+.sk-line {
+  display: inline-block;
+  width: 150px;
+  height: 12px;
+  vertical-align: middle;
+}
+
+// ───────────── Seguir ─────────────
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--border);
+  text-decoration: none;
+  color: var(--text-dim);
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
     background: var(--bg-elev-2);
-    color: var(--text-dim);
+    color: var(--tier-illustration);
   }
 
-  &--disabled {
-    opacity: 0.55;
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+// ───────────── Próximamente ─────────────
+.soon {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 18px;
+    background: #0e1118;
+    box-shadow: inset 0 0 0 1px var(--border-soft);
+
+    strong {
+      color: #c9cedb;
+      font-weight: 600;
+    }
+  }
+
+  &__art {
+    height: 44px;
+    margin-bottom: 4px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: var(--text-faint);
+    background: repeating-linear-gradient(135deg, #141824 0 8px, #10131c 8px 16px);
   }
 }

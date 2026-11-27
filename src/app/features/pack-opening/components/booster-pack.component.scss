@@ -1,21 +1,27 @@
 :host {
   --tear: 0;
-  --pack-accent: #ffcb3d;
+  --pack-accent: #ff8a5b;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 24px;
 }
 
 .pack {
   position: relative;
-  width: min(68vw, 280px);
-  aspect-ratio: 5 / 8.6;
+  width: min(62vw, 250px);
+  aspect-ratio: 5 / 7.8;
   touch-action: none;
   cursor: grab;
   outline: none;
-  animation: float 3s ease-in-out infinite;
-  filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.55));
+  animation: float 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.65));
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 8px;
+    border-radius: 18px;
+  }
 }
 
 .pack__top,
@@ -24,17 +30,20 @@
   left: 0;
   right: 0;
   background:
-    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.35) 45%, transparent 60%),
-    linear-gradient(160deg, color-mix(in srgb, var(--pack-accent) 70%, #fff) 0%, var(--pack-accent) 30%, #3b1d8f 75%, #1c0f4d 100%);
+    linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.12) 48%, transparent 60%),
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--pack-accent) 8%, transparent) 0 2px, transparent 2px 14px),
+    linear-gradient(165deg, color-mix(in srgb, var(--pack-accent) 22%, #0a0c12), #0f0b0a 60%, color-mix(in srgb, var(--pack-accent) 18%, #0a0c12));
   background-size:
     250% 100%,
+    100% 100%,
     100% 100%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pack-accent) 50%, transparent);
 }
 
 .pack__top {
   top: 0;
   height: 12%;
-  border-radius: 6px 6px 0 0;
+  border-radius: 18px 18px 0 0;
   transform-origin: 0% 100%;
   transform: rotate(calc(var(--tear) * -7deg)) translateY(calc(var(--tear) * -4px));
   z-index: 2;
@@ -43,12 +52,14 @@
 .pack__crimp {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 40%;
-  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.25) 0 2px, rgb(255 255 255 / 0.15) 2px 4px);
+  height: 30%;
+  border-radius: inherit;
+  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.3) 0 2px, rgb(255 255 255 / 0.08) 2px 4px);
 
   &--bottom {
     inset: auto 0 0 0;
-    height: 5%;
+    height: 4%;
+    border-radius: 0;
   }
 }
 
@@ -56,61 +67,74 @@
   position: absolute;
   top: 12%;
   left: 0;
-  height: 3px;
-  width: calc(var(--tear) * 100%);
-  background: linear-gradient(90deg, #fff, #fff8c4);
-  box-shadow: 0 0 12px 3px rgb(255 240 180 / 0.9);
+  right: 0;
+  height: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--pack-accent) 55%, transparent);
   z-index: 3;
-  border-radius: 2px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 0;
+    height: 6px;
+    width: calc(var(--tear) * 100%);
+    border-radius: 3px;
+    background: #ffe2d1;
+    box-shadow:
+      0 0 18px var(--pack-accent),
+      0 0 4px #fff;
+  }
 }
 
 .pack__body {
   top: 12%;
   bottom: 0;
-  border-radius: 0 0 6px 6px;
+  border-radius: 0 0 18px 18px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12%;
-  animation: sheen 4s linear infinite;
+  gap: 10%;
+  animation: sheen 5s linear infinite;
 }
 
 .pack__foil {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    120deg,
-    hsl(2 100% 73% / 0.15),
-    hsl(93 100% 69% / 0.15) 8%,
-    hsl(228 100% 74% / 0.15) 16%,
-    hsl(2 100% 73% / 0.15) 24%
-  );
-  mix-blend-mode: color-dodge;
+  background: radial-gradient(60% 40% at 50% 45%, color-mix(in srgb, var(--pack-accent) 25%, transparent), transparent 70%);
 }
 
 .pack__logo {
   position: relative;
-  width: 78%;
+  width: 74%;
   max-height: 30%;
   object-fit: contain;
-  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.5));
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.6));
 }
 
 .pack__label {
   position: relative;
-  font-weight: 900;
-  letter-spacing: 0.25em;
-  font-size: 0.75rem;
-  color: rgb(255 255 255 / 0.85);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  font-size: 0.7rem;
+  color: color-mix(in srgb, var(--pack-accent) 60%, #fff);
 }
 
 .hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  color: var(--text-dim);
-  font-size: 0.9rem;
-  animation: pulse 1.6s ease-in-out infinite;
+  font-weight: 600;
+  color: var(--text);
+
+  svg {
+    color: var(--pack-accent);
+    animation: nudge 1.2s ease-in-out infinite;
+  }
 }
 
 // ───────────── Rasgado ─────────────
@@ -150,11 +174,13 @@
   from {
     background-position:
       150% 0,
+      0 0,
       0 0;
   }
   to {
     background-position:
       -150% 0,
+      0 0,
       0 0;
   }
 }
@@ -166,8 +192,8 @@
   }
 }
 
-@keyframes pulse {
+@keyframes nudge {
   50% {
-    opacity: 0.45;
+    transform: translateX(6px);
   }
 }

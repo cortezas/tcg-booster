@@ -3,19 +3,28 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { pullScore } from '../../../core/pack/pack-opener';
 import { RevealItem } from './reveal-item';
+import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 
 @Component({
   selector: 'app-pack-summary',
-  imports: [HoloCardComponent],
+  imports: [HoloCardComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2 class="title">
-      @if (newCount() > 0) {
-        {{ newCount() }} {{ newCount() === 1 ? 'carta nueva' : 'cartas nuevas' }} 🎉
-      } @else {
-        Sin novedades esta vez
+    <header class="head">
+      <span class="eyebrow">Resumen del sobre</span>
+      <h2 class="title">
+        @if (newCount() > 0) {
+          {{ newCount() }} {{ newCount() === 1 ? 'carta nueva' : 'cartas nuevas' }}
+        } @else {
+          Sin novedades esta vez
+        }
+      </h2>
+      @if (sorted()[0]; as best) {
+        <p class="best" [attr.data-tier]="best.pulled.tier">
+          Mejor carta: <strong>{{ best.pulled.card.name }} · {{ best.pulled.card.rarity | rarityLabel }}</strong>
+        </p>
       }
-    </h2>
+    </header>
     <ul class="grid">
       @for (item of sorted(); track $index) {
         <li class="cell" [class.is-best]="$first">
@@ -26,7 +35,7 @@ import { RevealItem } from './reveal-item';
             [gyro]="$first"
           />
           @if (item.isNew) {
-            <span class="badge-new">¡NUEVA!</span>
+            <span class="badge badge--new">¡NUEVA!</span>
           }
           <span class="cell__name">{{ item.pulled.card.name }}</span>
         </li>
@@ -34,7 +43,7 @@ import { RevealItem } from './reveal-item';
     </ul>
     <div class="actions">
       <button type="button" class="btn btn--primary" (click)="again.emit()">Abrir otro sobre</button>
-      <button type="button" class="btn" (click)="collection.emit()">Ver colección</button>
+      <button type="button" class="btn btn--ghost" (click)="collection.emit()">Ver colección</button>
     </div>
   `,
   styles: `
@@ -42,10 +51,24 @@ import { RevealItem } from './reveal-item';
       display: block;
       width: 100%;
     }
+    .head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
     .title {
-      text-align: center;
-      font-size: 1.25rem;
-      margin-bottom: 16px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+    .best {
+      margin: 0;
+      color: var(--text-dim);
+    }
+    .best strong {
+      color: var(--tier);
     }
     .grid {
       list-style: none;
@@ -83,27 +106,27 @@ import { RevealItem } from './reveal-item';
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .badge-new {
+    .badge--new {
       position: absolute;
       top: -6px;
       right: -4px;
       padding: 3px 7px;
-      border-radius: 999px;
-      font-size: 0.62rem;
-      font-weight: 900;
-      color: #1b1300;
-      background: linear-gradient(135deg, #fff27a, #ffb020);
-      box-shadow: 0 3px 10px rgb(255 176 32 / 0.5);
+      font-size: 0.6rem;
+      z-index: 2;
     }
-    .is-best .badge-new {
-      font-size: 0.8rem;
+    .is-best .badge--new {
+      font-size: 0.75rem;
       padding: 5px 10px;
     }
     .actions {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 24px;
+      margin-top: 28px;
+      @media (min-width: 640px) {
+        flex-direction: row;
+        justify-content: center;
+      }
     }
     @keyframes rise {
       from {

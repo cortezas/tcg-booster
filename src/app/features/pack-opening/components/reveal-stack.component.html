@@ -52,7 +52,7 @@
     @if (currentFaceUp()) {
       <strong>{{ item.pulled.card.name }}</strong>
       <span class="caption__rarity" [attr.data-tier]="item.pulled.tier">
-        {{ item.pulled.card.rarity }}@if (item.pulled.reverse) { · Reverse holo }
+        {{ item.pulled.card.rarity | rarityLabel }}@if (item.pulled.reverse) { · Holo inverso }
       </span>
     } @else {
       <span class="muted">Toca para revelar…</span>

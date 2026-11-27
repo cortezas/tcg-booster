@@ -3,11 +3,12 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
 import { Card, CollectionEntry, RarityTier } from '../../../core/models';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
+import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 
 /** Vista ampliada de una carta (inclinable con el dedo o el giroscopio). */
 @Component({
   selector: 'app-card-detail',
-  imports: [HoloCardComponent, DatePipe],
+  imports: [HoloCardComponent, DatePipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closed.emit()' },
   template: `
@@ -16,9 +17,9 @@ import { HoloCardComponent } from '../../../shared/components/holo-card/holo-car
       <app-holo-card class="card" [card]="card()" [tier]="tier()" highRes touchTilt />
       <div class="info">
         <h2>{{ card().name }}</h2>
-        <p class="muted">#{{ card().number }} · {{ card().rarity }}</p>
+        <p class="rarity" [attr.data-tier]="tier()"><span class="dot"></span>{{ card().rarity | rarityLabel }} <span class="num muted">· {{ card().number }}</span></p>
         @if (entry(); as e) {
-          <p>Tienes <strong>{{ e.count }}</strong> · desde {{ e.firstObtainedAt | date: 'd MMM y' }}</p>
+          <p class="muted">Tienes <strong class="num">{{ e.count }}</strong> · desde {{ e.firstObtainedAt | date: 'd MMM y' }}</p>
         }
       </div>
       <button type="button" class="btn" (click)="closed.emit()">Cerrar</button>
@@ -35,7 +36,7 @@ import { HoloCardComponent } from '../../../shared/components/holo-card/holo-car
     .backdrop {
       position: absolute;
       inset: 0;
-      background: rgb(5 4 15 / 0.85);
+      background: rgb(6 7 11 / 0.9);
       backdrop-filter: blur(6px);
       animation: fade 0.2s ease;
     }
@@ -54,8 +55,26 @@ import { HoloCardComponent } from '../../../shared/components/holo-card/holo-car
     .info {
       text-align: center;
     }
+    .info h2 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.3rem;
+    }
     .info p {
-      margin: 4px 0 0;
+      margin: 6px 0 0;
+    }
+    .rarity {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--tier);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--tier-fill);
     }
     @keyframes fade {
       from {

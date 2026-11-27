@@ -26,7 +26,7 @@ import {
 export class BoosterPackComponent {
   readonly logoUrl = input.required<string>();
   readonly name = input.required<string>();
-  readonly accent = input('#ffcb3d');
+  readonly accent = input('#ff8a5b');
 
   /** Se emite al empezar a interactuar (gesto del usuario: sirve para pedir permisos). */
   readonly interacted = output<void>();

@@ -38,6 +38,10 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/inter/index.css",
+              "@fontsource/unbounded/600.css",
+              "@fontsource/unbounded/700.css",
+              "@fontsource/jetbrains-mono/500.css",
               "src/styles.scss"
             ]
           },
@@ -102,6 +106,10 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/inter/index.css",
+              "@fontsource/unbounded/600.css",
+              "@fontsource/unbounded/700.css",
+              "@fontsource/jetbrains-mono/500.css",
               "src/styles.scss"
             ],
             "karmaConfig": "karma.conf.js"

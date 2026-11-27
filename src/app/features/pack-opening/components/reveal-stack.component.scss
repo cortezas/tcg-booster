@@ -12,7 +12,7 @@
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  background: radial-gradient(circle, #fff 0%, rgb(255 255 255 / 0.6) 40%, transparent 80%);
+  background: radial-gradient(circle, rgb(255 255 255 / 0.7) 0%, rgb(255 255 255 / 0.25) 40%, transparent 80%);
   animation: flash 0.5s ease-out forwards;
 }
 
@@ -22,7 +22,9 @@
   align-items: center;
   justify-content: space-between;
   color: var(--text-dim);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
 }
 
 .skip {
@@ -39,7 +41,7 @@
 
 .slot {
   --depth: 0;
-  --tier-color: var(--tier-common);
+  --tier-color: var(--tier);
   position: absolute;
   inset: 0;
   touch-action: none;
@@ -47,24 +49,6 @@
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   cursor: pointer;
 
-  &[data-tier='rare'] {
-    --tier-color: var(--tier-rare);
-  }
-  &[data-tier='holo'] {
-    --tier-color: var(--tier-holo);
-  }
-  &[data-tier='ultra'] {
-    --tier-color: var(--tier-ultra);
-  }
-  &[data-tier='illustration'] {
-    --tier-color: var(--tier-illustration);
-  }
-  &[data-tier='special'] {
-    --tier-color: var(--tier-special);
-  }
-  &[data-tier='hyper'] {
-    --tier-color: var(--tier-hyper);
-  }
 
   &:not(.is-current) {
     pointer-events: none;
@@ -178,11 +162,12 @@
   right: -8px;
   padding: 5px 10px;
   border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 900;
-  color: #1b1300;
-  background: linear-gradient(135deg, #fff27a, #ffb020);
-  box-shadow: 0 4px 14px rgb(255 176 32 / 0.6);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
   animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
   transform: translateZ(30px);
 }
@@ -196,34 +181,28 @@
   text-align: center;
 
   strong {
-    font-size: 1.1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
   }
 }
 
 .caption__rarity {
-  font-size: 0.85rem;
-  color: var(--tier-common);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tier);
 
-  &[data-tier='uncommon'] {
-    color: var(--tier-uncommon);
-  }
-  &[data-tier='rare'] {
-    color: var(--tier-rare);
-  }
-  &[data-tier='holo'] {
-    color: var(--tier-holo);
-  }
-  &[data-tier='ultra'] {
-    color: var(--tier-ultra);
-  }
-  &[data-tier='illustration'] {
-    color: var(--tier-illustration);
-  }
-  &[data-tier='special'] {
-    color: var(--tier-special);
-  }
-  &[data-tier='hyper'] {
-    color: var(--tier-hyper);
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tier-fill);
   }
 }
 

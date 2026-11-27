@@ -3,9 +3,9 @@ import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
-import { Card, GameId, RarityTier, tierScore } from '../../core/models';
-import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
+import { Card, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
 import { CardDetailComponent } from './components/card-detail.component';
+import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 
 type OwnershipFilter = 'all' | 'owned' | 'missing';
 
@@ -17,7 +17,7 @@ interface CardView {
 
 @Component({
   selector: 'app-collection-page',
-  imports: [RouterLink, ProgressBarComponent, CardDetailComponent],
+  imports: [RouterLink, CardDetailComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection.page.html',
   styleUrl: './collection.page.scss',
@@ -69,6 +69,15 @@ export class CollectionPage {
     }
     return [...map.values()].sort((a, b) => tierScore(a.tier) - tierScore(b.tier));
   });
+
+  /** Segmentos de la barra de progreso: cartas conseguidas por nivel + lo que falta. */
+  protected readonly segments = computed(() => {
+    const owned = new Map<RarityTier, number>();
+    for (const v of this.views()) if (v.count > 0) owned.set(v.tier, (owned.get(v.tier) ?? 0) + 1);
+    return RARITY_TIER_ORDER.filter((t) => owned.has(t)).map((tier) => ({ tier, count: owned.get(tier)! }));
+  });
+
+  protected readonly missing = computed(() => this.total() - this.owned());
 
   protected readonly filtered = computed(() => {
     const own = this.ownership();
