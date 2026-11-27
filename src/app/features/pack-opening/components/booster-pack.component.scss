@@ -1,0 +1,173 @@
+:host {
+  --tear: 0;
+  --pack-accent: #ffcb3d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.pack {
+  position: relative;
+  width: min(68vw, 280px);
+  aspect-ratio: 5 / 8.6;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.55));
+}
+
+.pack__top,
+.pack__body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background:
+    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.35) 45%, transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--pack-accent) 70%, #fff) 0%, var(--pack-accent) 30%, #3b1d8f 75%, #1c0f4d 100%);
+  background-size:
+    250% 100%,
+    100% 100%;
+}
+
+.pack__top {
+  top: 0;
+  height: 12%;
+  border-radius: 6px 6px 0 0;
+  transform-origin: 0% 100%;
+  transform: rotate(calc(var(--tear) * -7deg)) translateY(calc(var(--tear) * -4px));
+  z-index: 2;
+}
+
+.pack__crimp {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 40%;
+  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.25) 0 2px, rgb(255 255 255 / 0.15) 2px 4px);
+
+  &--bottom {
+    inset: auto 0 0 0;
+    height: 5%;
+  }
+}
+
+.pack__tearline {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  height: 3px;
+  width: calc(var(--tear) * 100%);
+  background: linear-gradient(90deg, #fff, #fff8c4);
+  box-shadow: 0 0 12px 3px rgb(255 240 180 / 0.9);
+  z-index: 3;
+  border-radius: 2px;
+}
+
+.pack__body {
+  top: 12%;
+  bottom: 0;
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12%;
+  animation: sheen 4s linear infinite;
+}
+
+.pack__foil {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    120deg,
+    hsl(2 100% 73% / 0.15),
+    hsl(93 100% 69% / 0.15) 8%,
+    hsl(228 100% 74% / 0.15) 16%,
+    hsl(2 100% 73% / 0.15) 24%
+  );
+  mix-blend-mode: color-dodge;
+}
+
+.pack__logo {
+  position: relative;
+  width: 78%;
+  max-height: 30%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.5));
+}
+
+.pack__label {
+  position: relative;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+// ───────────── Rasgado ─────────────
+:host(.is-torn) .pack {
+  animation: none;
+  cursor: default;
+}
+
+:host(.is-torn) .pack__top {
+  transition:
+    transform 0.55s cubic-bezier(0.3, 0.6, 0.4, 1),
+    opacity 0.55s ease;
+  transform: translate(70%, -140%) rotate(28deg);
+  opacity: 0;
+}
+
+:host(.is-torn) .pack__tearline {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+:host(.is-torn) .pack__body {
+  animation: drop 0.5s 0.2s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+@keyframes sheen {
+  from {
+    background-position:
+      150% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -150% 0,
+      0 0;
+  }
+}
+
+@keyframes drop {
+  to {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

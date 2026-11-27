@@ -1,0 +1,61 @@
+<div class="counter">
+  <span>{{ index() < items().length ? index() + 1 : items().length }} / {{ items().length }}</span>
+  <button type="button" class="btn btn--ghost skip" (click)="skipAll()">Ver todas ›</button>
+</div>
+
+<div class="stack" role="list">
+  @for (item of items(); track $index; let i = $index) {
+    @if (visible(i)) {
+      <div
+        class="slot"
+        role="listitem"
+        [attr.data-tier]="item.pulled.tier"
+        [attr.data-leaving]="leavingDir(i)"
+        [class.is-current]="i === index()"
+        [class.is-down]="!isFaceUp(i)"
+        [class.is-charging]="i === index() && phase() === 'charging'"
+        [class.is-burst]="i === index() && phase() === 'burst'"
+        [style.--depth]="i - index()"
+        [style.z-index]="items().length - i"
+        (pointerdown)="onPointerDown($event, i)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp()"
+        (pointercancel)="onPointerUp()"
+      >
+        <div class="flipper" [class.is-face-up]="isFaceUp(i)">
+          <app-card-back class="face face--back" />
+          <div class="face face--front">
+            <app-holo-card
+              [card]="item.pulled.card"
+              [tier]="item.pulled.tier"
+              [reverse]="item.pulled.reverse"
+              [interactive]="i === index()"
+              highRes
+            />
+            @if (item.isNew && isFaceUp(i)) {
+              <span class="badge-new">¡NUEVA!</span>
+            }
+          </div>
+        </div>
+        <div class="burst" aria-hidden="true">
+          @for (r of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; track r) {
+            <span class="ray" [style.--a]="r * 30 + 'deg'"></span>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<div class="caption" aria-live="polite">
+  @if (current(); as item) {
+    @if (currentFaceUp()) {
+      <strong>{{ item.pulled.card.name }}</strong>
+      <span class="caption__rarity" [attr.data-tier]="item.pulled.tier">
+        {{ item.pulled.card.rarity }}@if (item.pulled.reverse) { · Reverse holo }
+      </span>
+    } @else {
+      <span class="muted">Toca para revelar…</span>
+    }
+  }
+</div>

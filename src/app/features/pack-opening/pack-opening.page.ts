@@ -1,0 +1,108 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+
+import { CatalogService } from '../../core/data/catalog.service';
+import { CollectionService } from '../../core/collection/collection.service';
+import { GameId } from '../../core/models';
+import { revealOrder } from '../../core/pack/pack-opener';
+import { OpenedPack, PackService } from '../../core/pack/pack.service';
+import { TiltService } from '../../shared/services/tilt.service';
+import { BoosterPackComponent } from './components/booster-pack.component';
+import { PackSummaryComponent } from './components/pack-summary.component';
+import { RevealItem } from './components/reveal-item';
+import { RevealStackComponent } from './components/reveal-stack.component';
+
+type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
+
+@Component({
+  selector: 'app-pack-opening-page',
+  imports: [RouterLink, BoosterPackComponent, RevealStackComponent, PackSummaryComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './pack-opening.page.html',
+  styleUrl: './pack-opening.page.scss',
+})
+export class PackOpeningPage {
+  private readonly packs = inject(PackService);
+  private readonly collection = inject(CollectionService);
+  private readonly catalog = inject(CatalogService);
+  private readonly tilt = inject(TiltService);
+  private readonly router = inject(Router);
+
+  /** Parámetros de ruta */
+  readonly gameId = input.required<GameId>();
+  readonly expansionId = input.required<string>();
+
+  protected readonly stage = signal<Stage>('loading');
+  protected readonly pack = signal<OpenedPack | null>(null);
+  protected readonly items = signal<RevealItem[]>([]);
+  protected readonly error = signal<string | null>(null);
+  protected readonly accent = computed(() => this.catalog.game(this.gameId())?.accentColor ?? '#ffcb3d');
+  /** Clave para recrear los componentes hijos en cada sobre nuevo. */
+  protected readonly round = signal(0);
+
+  /** Se guarda en cuanto se rasga, para no perder cartas si el usuario sale. */
+  private saving: Promise<RevealItem[]> | null = null;
+
+  constructor() {
+    effect(() => {
+      const gameId = this.gameId();
+      const expansionId = this.expansionId();
+      untracked(() => void this.prepare(gameId, expansionId));
+    });
+  }
+
+  protected async prepare(gameId = this.gameId(), expansionId = this.expansionId()): Promise<void> {
+    this.stage.set('loading');
+    this.saving = null;
+    try {
+      const pack = await this.packs.open(gameId, expansionId);
+      if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
+      // Precarga de imágenes para que el revelado sea instantáneo.
+      for (const p of pack.cards) new Image().src = p.card.imageLarge;
+      this.pack.set(pack);
+      this.round.update((r) => r + 1);
+      this.stage.set('sealed');
+    } catch (err) {
+      console.error(err);
+      this.error.set(err instanceof Error ? err.message : 'No se pudo abrir el sobre.');
+      this.stage.set('error');
+    }
+  }
+
+  protected onInteracted(): void {
+    // Gesto del usuario: momento válido para pedir permiso del giroscopio en iOS.
+    void this.tilt.enable();
+    this.save();
+  }
+
+  protected async onOpened(): Promise<void> {
+    try {
+      this.items.set(await this.save());
+      this.stage.set('revealing');
+    } catch (err) {
+      console.error(err);
+      this.error.set('No se pudo guardar el sobre en tu colección.');
+      this.stage.set('error');
+    }
+  }
+
+  protected onRevealFinished(): void {
+    this.stage.set('summary');
+  }
+
+  protected goToCollection(): void {
+    void this.router.navigate(['/', this.gameId(), this.expansionId()]);
+  }
+
+  private save(): Promise<RevealItem[]> {
+    const pack = this.pack();
+    if (!pack) return Promise.reject(new Error('No hay sobre'));
+    this.saving ??= this.collection.registerPack(this.gameId(), pack).then((records) =>
+      revealOrder(
+        pack.cards.map((pulled, i): RevealItem => ({ pulled, isNew: records[i].isNew })),
+        (item) => item.pulled,
+      ),
+    );
+    return this.saving;
+  }
+}

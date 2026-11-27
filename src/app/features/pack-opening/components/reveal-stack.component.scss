@@ -1,0 +1,302 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+:host(.flash)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: radial-gradient(circle, #fff 0%, rgb(255 255 255 / 0.6) 40%, transparent 80%);
+  animation: flash 0.5s ease-out forwards;
+}
+
+.counter {
+  width: min(78vw, 340px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.skip {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+
+.stack {
+  position: relative;
+  width: min(78vw, 340px, calc((100dvh - 260px) * 63 / 88));
+  aspect-ratio: 63 / 88;
+}
+
+.slot {
+  --depth: 0;
+  --tier-color: var(--tier-common);
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  transform: translateY(calc(var(--depth) * 10px)) scale(calc(1 - var(--depth) * 0.04));
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  cursor: pointer;
+
+  &[data-tier='rare'] {
+    --tier-color: var(--tier-rare);
+  }
+  &[data-tier='holo'] {
+    --tier-color: var(--tier-holo);
+  }
+  &[data-tier='ultra'] {
+    --tier-color: var(--tier-ultra);
+  }
+  &[data-tier='illustration'] {
+    --tier-color: var(--tier-illustration);
+  }
+  &[data-tier='special'] {
+    --tier-color: var(--tier-special);
+  }
+  &[data-tier='hyper'] {
+    --tier-color: var(--tier-hyper);
+  }
+
+  &:not(.is-current) {
+    pointer-events: none;
+  }
+
+  &[data-leaving='left'] {
+    animation: leave-left 0.35s ease-in forwards;
+  }
+  &[data-leaving='right'] {
+    animation: leave-right 0.35s ease-in forwards;
+  }
+  &[data-leaving='up'] {
+    animation: leave-up 0.35s ease-in forwards;
+  }
+}
+
+.flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  &.is-face-up {
+    transform: rotateY(0deg);
+  }
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  &--front {
+    transform: rotateY(0deg) translateZ(1px);
+  }
+
+  &--back {
+    transform: rotateY(180deg) translateZ(1px);
+  }
+}
+
+// Brillo de la carta boca abajo según rareza: pista de que algo bueno viene.
+.slot.is-current.is-down {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tier-color) 60%, transparent));
+}
+
+.slot[data-tier='rare'].is-current.is-down,
+.slot[data-tier='holo'].is-current.is-down {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tier-color) 40%, transparent));
+}
+
+// Carga: pulso + vibración creciente
+.slot.is-charging {
+  filter: drop-shadow(0 0 22px var(--tier-color)) brightness(1.15);
+}
+
+.slot.is-charging .flipper {
+  animation: charge 0.25s ease-in-out infinite;
+}
+
+.slot.is-charging[data-tier='ultra'] .flipper,
+.slot.is-charging[data-tier='illustration'] .flipper {
+  animation: shake 0.12s linear infinite;
+}
+
+.slot.is-charging[data-tier='special'] .flipper,
+.slot.is-charging[data-tier='hyper'] .flipper {
+  animation:
+    shake 0.08s linear infinite,
+    grow 1.9s ease-in forwards;
+}
+
+.slot.is-charging[data-tier='special'],
+.slot.is-charging[data-tier='hyper'] {
+  filter: drop-shadow(0 0 40px var(--tier-color)) brightness(1.3);
+}
+
+// Destello al revelar
+.burst {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: -1;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tier-color) 70%, transparent) 0%, transparent 60%);
+}
+
+.ray {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 45%;
+  margin-left: -3px;
+  transform-origin: 50% 0;
+  transform: rotate(var(--a));
+  background: linear-gradient(var(--tier-color), transparent);
+  border-radius: 3px;
+}
+
+.slot.is-burst .burst {
+  animation: burst 0.8s ease-out forwards;
+}
+
+.badge-new {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #1b1300;
+  background: linear-gradient(135deg, #fff27a, #ffb020);
+  box-shadow: 0 4px 14px rgb(255 176 32 / 0.6);
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform: translateZ(30px);
+}
+
+.caption {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+
+  strong {
+    font-size: 1.1rem;
+  }
+}
+
+.caption__rarity {
+  font-size: 0.85rem;
+  color: var(--tier-common);
+
+  &[data-tier='uncommon'] {
+    color: var(--tier-uncommon);
+  }
+  &[data-tier='rare'] {
+    color: var(--tier-rare);
+  }
+  &[data-tier='holo'] {
+    color: var(--tier-holo);
+  }
+  &[data-tier='ultra'] {
+    color: var(--tier-ultra);
+  }
+  &[data-tier='illustration'] {
+    color: var(--tier-illustration);
+  }
+  &[data-tier='special'] {
+    color: var(--tier-special);
+  }
+  &[data-tier='hyper'] {
+    color: var(--tier-hyper);
+  }
+}
+
+@keyframes charge {
+  50% {
+    transform: rotateY(180deg) scale(1.03);
+  }
+}
+
+@keyframes shake {
+  0% {
+    transform: rotateY(180deg) translate(0, 0);
+  }
+  25% {
+    transform: rotateY(180deg) translate(-3px, 1px) rotate(-1deg);
+  }
+  50% {
+    transform: rotateY(180deg) translate(2px, -2px);
+  }
+  75% {
+    transform: rotateY(180deg) translate(-2px, 2px) rotate(1deg);
+  }
+}
+
+@keyframes grow {
+  to {
+    scale: 1.08;
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: scale(0.4) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3) rotate(25deg);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: translateZ(30px) scale(0);
+  }
+}
+
+@keyframes leave-left {
+  to {
+    transform: translateX(-130%) rotate(-25deg);
+    opacity: 0;
+  }
+}
+
+@keyframes leave-right {
+  to {
+    transform: translateX(130%) rotate(25deg);
+    opacity: 0;
+  }
+}
+
+@keyframes leave-up {
+  to {
+    transform: translateY(-120%) rotate(-6deg) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

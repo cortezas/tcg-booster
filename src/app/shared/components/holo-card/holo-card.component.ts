@@ -1,0 +1,134 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  NgZone,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+
+import { RarityTier } from '../../../core/models';
+import { TiltService } from '../../services/tilt.service';
+
+export interface HoloCardData {
+  name: string;
+  imageSmall: string;
+  imageLarge?: string;
+}
+
+/**
+ * Carta con efecto holográfico en CSS (implementación propia).
+ * Capas: imagen → brillo/foil (según rareza) → reflejo (glare) que sigue al puntero.
+ * La inclinación llega del puntero (ratón; y dedo si `touchTilt`) o del giroscopio.
+ * Las variables CSS se escriben directamente en el DOM (sin change detection).
+ */
+@Component({
+  selector: 'app-holo-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './holo-card.component.html',
+  styleUrl: './holo-card.component.scss',
+  host: {
+    '[attr.data-tier]': 'tier()',
+    '[class.is-reverse]': 'reverse()',
+    '[class.is-foil]': 'hasFoil()',
+    '[class.is-interactive]': 'interactive()',
+    '[class.touch-tilt]': 'touchTilt()',
+    '(pointermove)': 'onPointerMove($event)',
+    '(pointerleave)': 'onPointerLeave()',
+    '(pointercancel)': 'onPointerLeave()',
+  },
+})
+export class HoloCardComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly zone = inject(NgZone);
+  private readonly tiltService = inject(TiltService);
+
+  readonly card = input.required<HoloCardData>();
+  readonly tier = input<RarityTier>('common');
+  readonly reverse = input(false, { transform: booleanAttribute });
+  readonly interactive = input(true, { transform: booleanAttribute });
+  /** Permitir inclinar arrastrando el dedo (desactívalo si el padre usa swipe). */
+  readonly touchTilt = input(false, { transform: booleanAttribute });
+  readonly gyro = input(true, { transform: booleanAttribute });
+  readonly highRes = input(false, { transform: booleanAttribute });
+
+  protected readonly loaded = signal(false);
+  protected readonly failed = signal(false);
+  protected readonly src = computed(() =>
+    this.highRes() ? (this.card().imageLarge ?? this.card().imageSmall) : this.card().imageSmall,
+  );
+  protected readonly hasFoil = computed(
+    () => this.reverse() || !['common', 'uncommon', 'rare'].includes(this.tier()),
+  );
+
+  private pointerActive = false;
+  private frame = 0;
+  private pending: { x: number; y: number; strength: number } | null = null;
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      this.apply(0.5, 0.5, 0);
+      const unsubscribe = this.tiltService.subscribe((t) => {
+        if (!this.pointerActive && this.interactive() && this.gyro()) {
+          this.schedule(0.5 + t.x / 2, 0.5 + t.y / 2, Math.min(1, Math.hypot(t.x, t.y) + 0.35));
+        }
+      });
+      destroyRef.onDestroy(() => {
+        unsubscribe();
+        cancelAnimationFrame(this.frame);
+      });
+    });
+  }
+
+  protected onPointerMove(e: PointerEvent): void {
+    if (!this.interactive()) return;
+    if (e.pointerType === 'touch' && !this.touchTilt()) return;
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    this.pointerActive = true;
+    this.schedule(x, y, 1);
+  }
+
+  protected onPointerLeave(): void {
+    if (!this.pointerActive) return;
+    this.pointerActive = false;
+    this.schedule(0.5, 0.5, 0);
+  }
+
+  /** Agrupa actualizaciones en un requestAnimationFrame, fuera de Angular. */
+  private schedule(x: number, y: number, strength: number): void {
+    this.pending = { x, y, strength };
+    if (this.frame) return;
+    this.zone.runOutsideAngular(() => {
+      this.frame = requestAnimationFrame(() => {
+        this.frame = 0;
+        if (this.pending) this.apply(this.pending.x, this.pending.y, this.pending.strength);
+        this.pending = null;
+      });
+    });
+  }
+
+  private apply(x: number, y: number, strength: number): void {
+    const cx = Math.max(0, Math.min(1, x));
+    const cy = Math.max(0, Math.min(1, y));
+    const style = this.host.nativeElement.style;
+    const fromCenter = Math.min(1, Math.hypot(cx - 0.5, cy - 0.5) * 2);
+    style.setProperty('--px', `${(cx * 100).toFixed(2)}%`);
+    style.setProperty('--py', `${(cy * 100).toFixed(2)}%`);
+    style.setProperty('--rx', `${((0.5 - cy) * 26).toFixed(2)}deg`);
+    style.setProperty('--ry', `${((cx - 0.5) * 30).toFixed(2)}deg`);
+    // Posición del fondo del foil: se mueve menos que el puntero (efecto paralaje).
+    style.setProperty('--bgx', `${(37 + cx * 26).toFixed(2)}%`);
+    style.setProperty('--bgy', `${(33 + cy * 34).toFixed(2)}%`);
+    style.setProperty('--from-center', fromCenter.toFixed(3));
+    style.setProperty('--strength', strength.toFixed(3));
+    this.host.nativeElement.classList.toggle('is-active', strength > 0);
+  }
+}

@@ -1,0 +1,114 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+
+import { CollectionEntry, GameId, PackOpening, PulledCardRecord } from '../models';
+import { OpenedPack } from '../pack/pack.service';
+import { CollectionRepository } from './collection.repository';
+
+/**
+ * Estado de la colección en memoria (signals) sobre un CollectionRepository.
+ * Toda la UI lee de aquí; la persistencia queda detrás de la interfaz.
+ */
+@Injectable({ providedIn: 'root' })
+export class CollectionService {
+  private readonly repo = inject(CollectionRepository);
+
+  private readonly _entries = signal<ReadonlyMap<string, CollectionEntry>>(new Map());
+  private readonly _packsOpened = signal(0);
+  private readonly _loaded = signal(false);
+  private loading?: Promise<void>;
+
+  readonly entries = this._entries.asReadonly();
+  readonly packsOpened = this._packsOpened.asReadonly();
+  readonly loaded = this._loaded.asReadonly();
+
+  /** Nº de cartas distintas por expansión. */
+  readonly uniqueByExpansion = computed(() => {
+    const map = new Map<string, number>();
+    for (const e of this._entries().values()) {
+      map.set(e.expansionId, (map.get(e.expansionId) ?? 0) + 1);
+    }
+    return map;
+  });
+
+  readonly uniqueCards = computed(() => this._entries().size);
+  readonly totalCards = computed(() => {
+    let total = 0;
+    for (const e of this._entries().values()) total += e.count;
+    return total;
+  });
+
+  constructor() {
+    void this.load();
+  }
+
+  /** Carga inicial (idempotente). */
+  load(): Promise<void> {
+    this.loading ??= (async () => {
+      const [entries, packs] = await Promise.all([this.repo.getAll(), this.repo.countOpenings()]);
+      this._entries.set(new Map(entries.map((e) => [e.cardId, e])));
+      this._packsOpened.set(packs);
+      this._loaded.set(true);
+    })();
+    return this.loading;
+  }
+
+  count(cardId: string): number {
+    return this._entries().get(cardId)?.count ?? 0;
+  }
+
+  /**
+   * Guarda un sobre abierto: suma sus cartas y lo añade al histórico.
+   * Devuelve las cartas marcando cuáles eran nuevas (no las tenías antes del sobre).
+   */
+  async registerPack(gameId: GameId, pack: OpenedPack): Promise<PulledCardRecord[]> {
+    await this.load();
+    const before = this._entries();
+    const seen = new Set<string>();
+    const records: PulledCardRecord[] = pack.cards.map((p) => {
+      const isNew = !before.has(p.card.id) && !seen.has(p.card.id);
+      seen.add(p.card.id);
+      return {
+        cardId: p.card.id,
+        name: p.card.name,
+        rarity: p.card.rarity,
+        tier: p.tier,
+        reverse: p.reverse,
+        isNew,
+        imageSmall: p.card.imageSmall,
+      };
+    });
+
+    const now = Date.now();
+    const updated = await this.repo.addCards(
+      pack.cards.map((p) => ({ cardId: p.card.id, gameId, expansionId: pack.expansion.id })),
+      now,
+    );
+    const opening: PackOpening = {
+      gameId,
+      expansionId: pack.expansion.id,
+      expansionName: pack.expansion.name,
+      openedAt: now,
+      seed: pack.seed,
+      cards: records,
+    };
+    await this.repo.addOpening(opening);
+
+    this._entries.update((map) => {
+      const next = new Map(map);
+      for (const e of updated) next.set(e.cardId, e);
+      return next;
+    });
+    this._packsOpened.update((n) => n + 1);
+    return records;
+  }
+
+  getOpenings(limit?: number): Promise<PackOpening[]> {
+    return this.repo.getOpenings(limit);
+  }
+
+  async reset(): Promise<void> {
+    await this.repo.clear();
+    this._entries.set(new Map());
+    this._packsOpened.set(0);
+  }
+}

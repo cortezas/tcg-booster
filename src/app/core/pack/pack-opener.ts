@@ -95,9 +95,13 @@ export function pullScore(p: Pick<PulledCard, 'tier' | 'reverse'>): number {
  * Orden de revelado: de menos a más valiosa, para que las raras lleguen al final.
  * Ordenación estable: a igual valor se respeta el orden de los slots.
  */
-export function revealOrder(pulled: readonly PulledCard[]): PulledCard[] {
-  return pulled
-    .map((p, i) => ({ p, i }))
-    .sort((a, b) => pullScore(a.p) - pullScore(b.p) || a.i - b.i)
-    .map(({ p }) => p);
+export function revealOrder<T>(
+  items: readonly T[],
+  pick: (item: T) => Pick<PulledCard, 'tier' | 'reverse'> = (item) =>
+    item as Pick<PulledCard, 'tier' | 'reverse'>,
+): T[] {
+  return items
+    .map((item, i) => ({ item, i, score: pullScore(pick(item)) }))
+    .sort((a, b) => a.score - b.score || a.i - b.i)
+    .map(({ item }) => item);
 }

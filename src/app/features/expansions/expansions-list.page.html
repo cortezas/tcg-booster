@@ -14,7 +14,7 @@
       <ul class="expansions">
         @for (exp of group.expansions; track exp.id) {
           <li>
-            <a class="expansion" [routerLink]="[exp.id]">
+            <a class="expansion" [routerLink]="[exp.id, 'open']">
               <div class="expansion__logo">
                 <img [src]="exp.logoUrl" [alt]="exp.name" loading="lazy" />
               </div>

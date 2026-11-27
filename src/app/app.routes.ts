@@ -12,5 +12,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/expansions/expansions-list.page').then((m) => m.ExpansionsListPage),
   },
+  {
+    path: ':gameId/:expansionId/open',
+    title: 'Abrir sobre · TCG Booster',
+    loadComponent: () =>
+      import('./features/pack-opening/pack-opening.page').then((m) => m.PackOpeningPage),
+  },
   { path: '**', redirectTo: '' },
 ];

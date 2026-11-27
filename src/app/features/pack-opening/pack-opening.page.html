@@ -1,0 +1,39 @@
+<section class="page opening" [attr.data-stage]="stage()">
+  <header class="page-header">
+    <a class="back-link" [routerLink]="['/', gameId(), expansionId()]" aria-label="Volver">‹</a>
+    <h1>{{ pack()?.expansion?.name ?? 'Abrir sobre' }}</h1>
+  </header>
+
+  <div class="stage">
+    @switch (stage()) {
+      @case ('loading') {
+        <p class="muted">Preparando sobre…</p>
+      }
+      @case ('sealed') {
+        @if (pack(); as p) {
+          @for (r of [round()]; track r) {
+            <app-booster-pack
+              [logoUrl]="p.expansion.logoUrl"
+              [name]="p.expansion.name"
+              [accent]="accent()"
+              (interacted)="onInteracted()"
+              (opened)="onOpened()"
+            />
+          }
+        }
+      }
+      @case ('revealing') {
+        @for (r of [round()]; track r) {
+          <app-reveal-stack [items]="items()" (finished)="onRevealFinished()" />
+        }
+      }
+      @case ('summary') {
+        <app-pack-summary [items]="items()" (again)="prepare()" (collection)="goToCollection()" />
+      }
+      @case ('error') {
+        <p>{{ error() }}</p>
+        <button type="button" class="btn" (click)="prepare()">Reintentar</button>
+      }
+    }
+  </div>
+</section>

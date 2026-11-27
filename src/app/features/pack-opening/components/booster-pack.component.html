@@ -1,0 +1,27 @@
+<div
+  #pack
+  class="pack"
+  role="button"
+  tabindex="0"
+  [attr.aria-label]="'Abrir sobre de ' + name()"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp()"
+  (pointercancel)="onPointerUp()"
+  (keydown.enter)="onActivate()"
+  (keydown.space)="onActivate(); $event.preventDefault()"
+>
+  <div class="pack__top">
+    <div class="pack__crimp"></div>
+  </div>
+  <div class="pack__tearline" aria-hidden="true"></div>
+  <div class="pack__body">
+    <div class="pack__foil" aria-hidden="true"></div>
+    <img class="pack__logo" [src]="logoUrl()" [alt]="name()" draggable="false" />
+    <div class="pack__label">BOOSTER PACK</div>
+    <div class="pack__crimp pack__crimp--bottom"></div>
+  </div>
+</div>
+@if (!torn()) {
+  <p class="hint">Desliza → por la parte de arriba para abrir</p>
+}

@@ -1,0 +1,20 @@
+.opening {
+  min-height: calc(100dvh - var(--tabbar-h));
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+[data-stage='summary'] .stage {
+  justify-content: flex-start;
+}
