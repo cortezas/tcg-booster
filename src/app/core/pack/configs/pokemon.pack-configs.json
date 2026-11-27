@@ -1,0 +1,647 @@
+{
+  "gameId": "pokemon",
+  "default": {
+    "id": "generic",
+    "name": "Genérico (10 cartas)",
+    "slots": [
+      {
+        "label": "Comunes",
+        "count": 5,
+        "weights": {
+          "Common": 1
+        },
+        "fallback": [
+          "Uncommon"
+        ]
+      },
+      {
+        "label": "Infrecuentes",
+        "count": 3,
+        "weights": {
+          "Uncommon": 1
+        },
+        "fallback": [
+          "Common"
+        ]
+      },
+      {
+        "label": "Reverse holo",
+        "count": 1,
+        "weights": {
+          "Common": 60,
+          "Uncommon": 30,
+          "Rare": 10
+        },
+        "reverseFor": [
+          "Common",
+          "Uncommon",
+          "Rare"
+        ],
+        "fallback": [
+          "Common",
+          "Uncommon"
+        ]
+      },
+      {
+        "label": "Rara",
+        "count": 1,
+        "weights": {
+          "Rare": 60,
+          "Rare Holo": 25,
+          "Rare Holo EX": 4,
+          "Rare Holo GX": 4,
+          "Rare Holo V": 4,
+          "Rare Ultra": 3,
+          "Double Rare": 4,
+          "Ultra Rare": 2,
+          "Rare Secret": 1,
+          "Rare Rainbow": 1,
+          "Illustration Rare": 2,
+          "Special Illustration Rare": 0.7,
+          "Hyper Rare": 0.4
+        },
+        "fallback": [
+          "Rare Holo",
+          "Rare",
+          "Uncommon"
+        ]
+      }
+    ]
+  },
+  "eras": {
+    "WOTC": {
+      "id": "wotc",
+      "name": "Wizards of the Coast (11 cartas)",
+      "slots": [
+        {
+          "label": "Comunes",
+          "count": 7,
+          "weights": {
+            "Common": 1
+          },
+          "fallback": [
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Infrecuentes",
+          "count": 3,
+          "weights": {
+            "Uncommon": 1
+          },
+          "fallback": [
+            "Common"
+          ]
+        },
+        {
+          "label": "Rara",
+          "count": 1,
+          "weights": {
+            "Rare": 2,
+            "Rare Holo": 1
+          },
+          "fallback": [
+            "Rare Holo",
+            "Rare",
+            "Uncommon"
+          ]
+        }
+      ]
+    },
+    "EX": {
+      "id": "ex",
+      "name": "Era EX (9 cartas)",
+      "slots": [
+        {
+          "label": "Comunes",
+          "count": 5,
+          "weights": {
+            "Common": 1
+          },
+          "fallback": [
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Infrecuentes",
+          "count": 2,
+          "weights": {
+            "Uncommon": 1
+          },
+          "fallback": [
+            "Common"
+          ]
+        },
+        {
+          "label": "Reverse holo",
+          "count": 1,
+          "weights": {
+            "Common": 60,
+            "Uncommon": 30,
+            "Rare": 10,
+            "Rare Holo": 3
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Rara",
+          "count": 1,
+          "weights": {
+            "Rare": 62,
+            "Rare Holo": 25,
+            "Rare Holo EX": 10,
+            "Rare Holo Star": 1.5,
+            "Rare Secret": 1.5
+          },
+          "fallback": [
+            "Rare Holo",
+            "Rare",
+            "Uncommon"
+          ]
+        }
+      ]
+    },
+    "DP": {
+      "id": "dp",
+      "name": "Diamante y Perla / Platino / HGSS (10 cartas)",
+      "slots": [
+        {
+          "label": "Comunes",
+          "count": 5,
+          "weights": {
+            "Common": 1
+          },
+          "fallback": [
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Infrecuentes",
+          "count": 3,
+          "weights": {
+            "Uncommon": 1
+          },
+          "fallback": [
+            "Common"
+          ]
+        },
+        {
+          "label": "Reverse holo",
+          "count": 1,
+          "weights": {
+            "Common": 60,
+            "Uncommon": 30,
+            "Rare": 10
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Rara",
+          "count": 1,
+          "weights": {
+            "Rare": 60,
+            "Rare Holo": 25,
+            "Rare Holo LV.X": 8,
+            "Rare Prime": 6,
+            "LEGEND": 3,
+            "Rare Secret": 1
+          },
+          "fallback": [
+            "Rare Holo",
+            "Rare",
+            "Uncommon"
+          ]
+        }
+      ]
+    },
+    "BW": {
+      "id": "bw",
+      "name": "Blanco y Negro (10 cartas)",
+      "slots": [
+        {
+          "label": "Comunes",
+          "count": 5,
+          "weights": {
+            "Common": 1
+          },
+          "fallback": [
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Infrecuentes",
+          "count": 3,
+          "weights": {
+            "Uncommon": 1
+          },
+          "fallback": [
+            "Common"
+          ]
+        },
+        {
+          "label": "Reverse holo",
+          "count": 1,
+          "weights": {
+            "Common": 60,
+            "Uncommon": 30,
+            "Rare": 10
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Rara",
+          "count": 1,
+          "weights": {
+            "Rare": 60,
+            "Rare Holo": 25,
+            "Rare Holo EX": 9,
+            "Rare Ultra": 4,
+            "Rare ACE": 2,
+            "Rare Secret": 1.5
+          },
+          "fallback": [
+            "Rare Holo",
+            "Rare",
+            "Uncommon"
+          ]
+        }
+      ]
+    },
+    "XY": {
+      "id": "xy",
+      "name": "XY (10 cartas)",
+      "slots": [
+        {
+          "label": "Comunes",
+          "count": 5,
+          "weights": {
+            "Common": 1
+          },
+          "fallback": [
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Infrecuentes",
+          "count": 3,
+          "weights": {
+            "Uncommon": 1
+          },
+          "fallback": [
+            "Common"
+          ]
+        },
+        {
+          "label": "Reverse holo",
+          "count": 1,
+          "weights": {
+            "Common": 60,
+            "Uncommon": 30,
+            "Rare": 10
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Rara",
+          "count": 1,
+          "weights": {
+            "Rare": 58,
+            "Rare Holo": 25,
+            "Rare Holo EX": 10,
+            "Rare BREAK": 5,
+            "Rare Ultra": 3,
+            "Rare Secret": 1.5
+          },
+          "fallback": [
+            "Rare Holo",
+            "Rare",
+            "Uncommon"
+          ]
+        }
+      ]
+    },
+    "SM": {
+      "id": "sm",
+      "name": "Sol y Luna (10 cartas)",
+      "slots": [
+        {
+          "label": "Comunes",
+          "count": 5,
+          "weights": {
+            "Common": 1
+          },
+          "fallback": [
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Infrecuentes",
+          "count": 3,
+          "weights": {
+            "Uncommon": 1
+          },
+          "fallback": [
+            "Common"
+          ]
+        },
+        {
+          "label": "Reverse holo",
+          "count": 1,
+          "weights": {
+            "Common": 60,
+            "Uncommon": 30,
+            "Rare": 10
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Rara",
+          "count": 1,
+          "weights": {
+            "Rare": 55,
+            "Rare Holo": 25,
+            "Rare Holo GX": 12,
+            "Rare Prism Star": 4,
+            "Rare Ultra": 5,
+            "Rare Shiny": 2,
+            "Rare Shiny GX": 1,
+            "Rare Rainbow": 2,
+            "Rare Secret": 1.5
+          },
+          "fallback": [
+            "Rare Holo",
+            "Rare",
+            "Uncommon"
+          ]
+        }
+      ]
+    },
+    "SWSH": {
+      "id": "swsh",
+      "name": "Espada y Escudo (10 cartas)",
+      "slots": [
+        {
+          "label": "Comunes",
+          "count": 5,
+          "weights": {
+            "Common": 1
+          },
+          "fallback": [
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Infrecuentes",
+          "count": 3,
+          "weights": {
+            "Uncommon": 1
+          },
+          "fallback": [
+            "Common"
+          ]
+        },
+        {
+          "label": "Reverse holo",
+          "count": 1,
+          "weights": {
+            "Common": 60,
+            "Uncommon": 30,
+            "Rare": 10,
+            "Radiant Rare": 1.5,
+            "Amazing Rare": 1.5,
+            "Trainer Gallery Rare Holo": 3
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Rara",
+          "count": 1,
+          "weights": {
+            "Rare": 30,
+            "Rare Holo": 40,
+            "Rare Holo V": 15,
+            "Rare Holo VMAX": 5,
+            "Rare Holo VSTAR": 4,
+            "Rare Ultra": 4,
+            "Rare Rainbow": 1.5,
+            "Rare Secret": 1
+          },
+          "fallback": [
+            "Rare Holo",
+            "Rare",
+            "Uncommon"
+          ]
+        }
+      ]
+    },
+    "SV": {
+      "id": "sv",
+      "name": "Escarlata y Púrpura (10 cartas)",
+      "slots": [
+        {
+          "label": "Comunes",
+          "count": 4,
+          "weights": {
+            "Common": 1
+          },
+          "fallback": [
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Infrecuentes",
+          "count": 3,
+          "weights": {
+            "Uncommon": 1
+          },
+          "fallback": [
+            "Common"
+          ]
+        },
+        {
+          "label": "Reverse holo",
+          "count": 1,
+          "weights": {
+            "Common": 60,
+            "Uncommon": 30,
+            "Rare": 10
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Reverse / hit (IR, SIR, Hyper)",
+          "count": 1,
+          "weights": {
+            "Common": 45,
+            "Uncommon": 25,
+            "Rare": 12,
+            "ACE SPEC Rare": 4,
+            "Illustration Rare": 9.5,
+            "Special Illustration Rare": 3.2,
+            "Hyper Rare": 1.8
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Rara",
+          "count": 1,
+          "weights": {
+            "Rare": 73,
+            "Double Rare": 20,
+            "Ultra Rare": 7
+          },
+          "fallback": [
+            "Rare Holo",
+            "Rare",
+            "Uncommon"
+          ]
+        }
+      ]
+    },
+    "MEG": {
+      "id": "meg",
+      "name": "Megaevolución (10 cartas)",
+      "slots": [
+        {
+          "label": "Comunes",
+          "count": 4,
+          "weights": {
+            "Common": 1
+          },
+          "fallback": [
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Infrecuentes",
+          "count": 3,
+          "weights": {
+            "Uncommon": 1
+          },
+          "fallback": [
+            "Common"
+          ]
+        },
+        {
+          "label": "Reverse holo",
+          "count": 1,
+          "weights": {
+            "Common": 60,
+            "Uncommon": 30,
+            "Rare": 10
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Reverse / hit (IR, SIR, Hyper)",
+          "count": 1,
+          "weights": {
+            "Common": 45,
+            "Uncommon": 25,
+            "Rare": 12,
+            "Illustration Rare": 9.5,
+            "Special Illustration Rare": 3.2,
+            "Hyper Rare": 1.5,
+            "Mega Hyper Rare": 0.3
+          },
+          "reverseFor": [
+            "Common",
+            "Uncommon",
+            "Rare"
+          ],
+          "fallback": [
+            "Common",
+            "Uncommon"
+          ]
+        },
+        {
+          "label": "Rara",
+          "count": 1,
+          "weights": {
+            "Rare": 73,
+            "Double Rare": 20,
+            "Ultra Rare": 7
+          },
+          "fallback": [
+            "Rare Holo",
+            "Rare",
+            "Uncommon"
+          ]
+        }
+      ]
+    }
+  },
+  "expansions": {}
+}

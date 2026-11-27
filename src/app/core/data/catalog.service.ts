@@ -1,0 +1,61 @@
+import { Injectable, inject } from '@angular/core';
+
+import { Card, Expansion, Game, GameId } from '../models';
+import { GameDataAdapter } from './game-data-adapter';
+import { GAMES } from './games';
+import { PokemonAdapter } from './adapters/pokemon/pokemon.adapter';
+import { OnePieceAdapter } from './adapters/one-piece/one-piece.adapter';
+import { DragonBallFwAdapter } from './adapters/dragon-ball-fw/dragon-ball-fw.adapter';
+
+/**
+ * Punto de entrada único a los datos de catálogo (juegos, expansiones, cartas).
+ * Elige el adaptador según el gameId y cachea las respuestas en memoria.
+ */
+@Injectable({ providedIn: 'root' })
+export class CatalogService {
+  private readonly adapters = new Map<GameId, GameDataAdapter>(
+    [inject(PokemonAdapter), inject(OnePieceAdapter), inject(DragonBallFwAdapter)].map(
+      (a) => [a.gameId, a] as const,
+    ),
+  );
+
+  private readonly expansionsCache = new Map<GameId, Promise<Expansion[]>>();
+  private readonly cardsCache = new Map<string, Promise<Card[]>>();
+
+  readonly games: readonly Game[] = GAMES;
+
+  game(gameId: string): Game | undefined {
+    return GAMES.find((g) => g.id === gameId);
+  }
+
+  adapter(gameId: GameId): GameDataAdapter {
+    const adapter = this.adapters.get(gameId);
+    if (!adapter) throw new Error(`No hay adaptador para el juego "${gameId}"`);
+    return adapter;
+  }
+
+  expansions(gameId: GameId): Promise<Expansion[]> {
+    let cached = this.expansionsCache.get(gameId);
+    if (!cached) {
+      cached = this.adapter(gameId).loadExpansions();
+      cached.catch(() => this.expansionsCache.delete(gameId));
+      this.expansionsCache.set(gameId, cached);
+    }
+    return cached;
+  }
+
+  async expansion(gameId: GameId, expansionId: string): Promise<Expansion | undefined> {
+    return (await this.expansions(gameId)).find((e) => e.id === expansionId);
+  }
+
+  cards(gameId: GameId, expansionId: string): Promise<Card[]> {
+    const key = `${gameId}/${expansionId}`;
+    let cached = this.cardsCache.get(key);
+    if (!cached) {
+      cached = this.adapter(gameId).loadCards(expansionId);
+      cached.catch(() => this.cardsCache.delete(key));
+      this.cardsCache.set(key, cached);
+    }
+    return cached;
+  }
+}

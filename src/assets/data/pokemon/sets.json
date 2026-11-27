@@ -1,0 +1,38 @@
+[
+  {
+    "id": "sv3pt5",
+    "gameId": "pokemon",
+    "name": "151",
+    "series": "Scarlet & Violet",
+    "era": "SV",
+    "releaseDate": "2023-09-22",
+    "logoUrl": "https://images.pokemontcg.io/sv3pt5/logo.png",
+    "symbolUrl": "https://images.pokemontcg.io/sv3pt5/symbol.png",
+    "totalCards": 207,
+    "printedTotal": 165
+  },
+  {
+    "id": "base2",
+    "gameId": "pokemon",
+    "name": "Jungle",
+    "series": "Base",
+    "era": "WOTC",
+    "releaseDate": "1999-06-16",
+    "logoUrl": "https://images.pokemontcg.io/base2/logo.png",
+    "symbolUrl": "https://images.pokemontcg.io/base2/symbol.png",
+    "totalCards": 64,
+    "printedTotal": 64
+  },
+  {
+    "id": "base1",
+    "gameId": "pokemon",
+    "name": "Base",
+    "series": "Base",
+    "era": "WOTC",
+    "releaseDate": "1999-01-09",
+    "logoUrl": "https://images.pokemontcg.io/base1/logo.png",
+    "symbolUrl": "https://images.pokemontcg.io/base1/symbol.png",
+    "totalCards": 102,
+    "printedTotal": 102
+  }
+]

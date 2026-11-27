@@ -1,0 +1,26 @@
+<section class="page">
+  <header class="hero">
+    <h1>TCG <span>Booster</span></h1>
+    <p class="muted">Abre sobres, colecciona y presume con tus amigos.</p>
+  </header>
+
+  <ul class="games">
+    @for (game of games; track game.id) {
+      <li>
+        @if (game.enabled) {
+          <a class="game" [routerLink]="['/', game.id]" [style.--game-accent]="game.accentColor">
+            <span class="game__emoji" aria-hidden="true">{{ game.emoji }}</span>
+            <span class="game__name">{{ game.name }}</span>
+            <span class="game__arrow" aria-hidden="true">›</span>
+          </a>
+        } @else {
+          <div class="game game--disabled" [style.--game-accent]="game.accentColor">
+            <span class="game__emoji" aria-hidden="true">{{ game.emoji }}</span>
+            <span class="game__name">{{ game.name }}</span>
+            <span class="game__soon">Próximamente</span>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+</section>

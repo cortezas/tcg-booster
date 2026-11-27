@@ -1,13 +1,15 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { CatalogService } from '../../core/data/catalog.service';
 
 @Component({
   selector: 'app-games-list-page',
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="page">
-      <header class="page-header"><h1>TCG Booster</h1></header>
-      <p class="muted">Elige un juego para empezar.</p>
-    </section>
-  `,
+  templateUrl: './games-list.page.html',
+  styleUrl: './games-list.page.scss',
 })
-export class GamesListPage {}
+export class GamesListPage {
+  protected readonly games = inject(CatalogService).games;
+}

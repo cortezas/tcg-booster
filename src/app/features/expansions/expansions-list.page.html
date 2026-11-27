@@ -1,0 +1,38 @@
+<section class="page">
+  <header class="page-header">
+    <a class="back-link" routerLink="/" aria-label="Volver">‹</a>
+    <h1>{{ game()?.name ?? 'Expansiones' }}</h1>
+  </header>
+
+  @if (expansions.isLoading()) {
+    <p class="muted">Cargando expansiones…</p>
+  } @else if (expansions.error()) {
+    <p class="muted">No se pudieron cargar las expansiones.</p>
+  } @else {
+    @for (group of groups(); track group.series) {
+      <h2 class="series">{{ group.series }}</h2>
+      <ul class="expansions">
+        @for (exp of group.expansions; track exp.id) {
+          <li>
+            <a class="expansion" [routerLink]="[exp.id]">
+              <div class="expansion__logo">
+                <img [src]="exp.logoUrl" [alt]="exp.name" loading="lazy" />
+              </div>
+              <div class="expansion__info">
+                <span class="expansion__name">
+                  <img class="expansion__symbol" [src]="exp.symbolUrl" alt="" loading="lazy" />
+                  {{ exp.name }}
+                </span>
+                <span class="muted small">{{ exp.releaseDate.slice(0, 4) }} · {{ exp.totalCards }} cartas</span>
+              </div>
+            </a>
+          </li>
+        } @empty {
+          <li class="muted">No hay expansiones todavía.</li>
+        }
+      </ul>
+    } @empty {
+      <p class="muted">No hay expansiones. Ejecuta <code>npm run ingest:pokemon</code>.</p>
+    }
+  }
+</section>
