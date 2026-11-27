@@ -1,0 +1,107 @@
+# CLAUDE.md
+
+Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtuales de TCG y coleccionar cartas.
+
+## Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm start` | `ng serve` (http://localhost:4200) |
+| `npm run build` | Build de producción. **Debe pasar antes de cada commit.** |
+| `npm run test:ci` | Tests en Chrome headless (usa `CHROME_BIN` o `/opt/pw-browsers/chromium`) |
+| `npm run ingest:pokemon` | Ingesta reanudable desde pokemontcg.io (`--only=a,b`, `--force`) |
+| `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
+| `npx tsc -p scripts/tsconfig.json` | Type-check de los scripts de Node |
+
+## Stack y convenciones
+
+- Angular 20: componentes standalone, `ChangeDetectionStrategy.OnPush`, signals (`signal`, `computed`, `input`, `output`, `resource`), control flow nuevo (`@if`, `@for`, `@switch`). Sin NgModules.
+- Parámetros de ruta como `input()` (`withComponentInputBinding`). Todas las páginas con lazy loading.
+- SCSS, mobile-first, tema oscuro. Tokens de color en `src/styles.scss` (incluidos `--tier-*` por rareza).
+- TypeScript estricto (+ `strictTemplates`). JSON importable (`resolveJsonModule`).
+- Textos de la UI en español.
+- Dexie para IndexedDB. `@supabase/supabase-js` solo vía `import()` dinámico.
+
+## Arquitectura
+
+```
+src/app/
+  core/
+    models/            Game, Expansion, Card, PackConfig, CollectionEntry, PackOpening, RarityTier
+    data/
+      game-data-adapter.ts   Interfaz común por juego (expansiones, cartas, rareza→tier, pack configs)
+      catalog.service.ts     Elige adaptador por gameId y cachea
+      games.ts               Lista de juegos (enabled: false = "Próximamente")
+      adapters/pokemon|one-piece|dragon-ball-fw
+    pack/
+      rng.ts                 RNG con semilla (mulberry32) + weightedPick
+      pack-opener.ts         Lógica PURA de apertura (testeada) + revealOrder
+      pack-config.resolver.ts expansión > era > default
+      configs/*.pack-configs.json
+      pack.service.ts        Fachada Angular
+    collection/
+      collection.repository.ts         Interfaz (clase abstracta = token DI)
+      indexeddb-collection.repository.ts  Dexie (por defecto)
+      supabase-collection.repository.ts   Supabase (preparado)
+      collection.providers.ts          provideCollection(environment) elige implementación
+      collection.service.ts            Estado en signals; registerPack() calcula "¡NUEVA!"
+    config/app-config.ts     APP_CONFIG (backend de colección, Supabase)
+  shared/
+    components/holo-card     Efecto holográfico CSS por tier (vars CSS escritas fuera de Angular)
+    components/card-back, progress-bar
+    services/tilt.service.ts Giroscopio (pide permiso en iOS desde un gesto)
+  features/
+    games/ expansions/ collection/ pack-opening/ stats/
+scripts/
+  ingest-pokemon.ts, generate-sample-data.ts
+  ingest/ (IngestSource, runner reanudable, RateLimitedClient, sources/*)
+supabase/migrations/       Esquema + RLS + función add_cards
+```
+
+Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats`.
+
+### Datos
+
+- `src/assets/data/<gameId>/sets.json` → `Expansion[]`; `cards/<setId>.json` → `Card[]`.
+- `Card.rarity` guarda la rareza **original** de la fuente; los `PackConfig` usan esos nombres.
+  Cada adaptador traduce rareza → `RarityTier` (`common…hyper`) para la UI y el dramatismo.
+- `Expansion.era` lo calcula el ingest (`pokemon-eras.ts`) y selecciona el PackConfig.
+- Imágenes por URL a la CDN de la fuente (TODO: alojarlas nosotros).
+
+### PackConfig
+
+`slots[]`, cada uno con `count`, `weights` (rareza → peso, no hace falta que sumen 100),
+`reverseFor` (rarezas que salen como reverse holo en ese slot) y `fallback`.
+Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda ninguna se usa
+`fallback` y, en último caso, cualquier carta. Para ajustar una expansión concreta, añade una
+entrada en `expansions` del JSON.
+
+### Apertura de sobre
+
+1. `PackService.open()` precalcula el sobre (semilla aleatoria) y precarga imágenes.
+2. Al primer gesto sobre el sobre: se pide el giroscopio y se guarda el sobre (`registerPack`),
+   así no se pierde aunque el usuario salga a mitad.
+3. `revealOrder` ordena de peor a mejor; las cartas desde `rare` salen boca abajo con carga
+   (`CHARGE_MS` en `reveal-item.ts`).
+   Ojo: no poner `filter` en elementos con `transform-style: preserve-3d` (rompe el flip).
+
+## Tests
+
+- `core/pack/pack-opener.spec.ts`: determinismo, tamaños, distribución estadística con semilla
+  (20.000 sobres, tolerancia 4,5σ), fallback, reverse, orden de revelado.
+- `core/collection/collection.service.spec.ts`: IndexedDB real con BD aleatoria, lógica de "¡NUEVA!".
+
+## Próximos pasos
+
+1. Ejecutar `npm run ingest:pokemon` con red para tener todas las expansiones (y revisar rarezas
+   nuevas en `pokemon-rarities.ts` / pesos por era).
+2. Afinar `PackConfig` por expansión con pull rates reales (SWSH Trainer Gallery, sets especiales,
+   sobres sin reverse, etc.).
+3. Alojar imágenes propias (Supabase Storage / Vercel Blob) y cachearlas en el SW
+   (las respuestas opacas cross-origin no siempre se cachean).
+4. Supabase: login con magic link, migrar colección local en el primer login, ver colecciones de amigos,
+   comparar y (quizá) intercambios.
+5. One Piece (optcgapi.com) y Dragon Ball Fusion World: implementar `scripts/ingest/sources/*`,
+   adaptadores y sus `*.pack-configs.json`; poner `enabled: true` en `games.ts`.
+6. `vercel.json` con rewrite de SPA y despliegue.
+7. Iconos propios de la PWA (ahora son los de Angular) y sonidos opcionales al revelar.

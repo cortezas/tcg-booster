@@ -22,8 +22,22 @@
       "updateMode": "prefetch",
       "resources": {
         "files": [
-          "/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2)"
+          "/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2)",
+          "/assets/data/**"
         ]
+      }
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "card-images",
+      "urls": [
+        "https://images.pokemontcg.io/**"
+      ],
+      "cacheConfig": {
+        "strategy": "performance",
+        "maxSize": 3000,
+        "maxAge": "30d"
       }
     }
   ]
