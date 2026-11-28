@@ -140,6 +140,13 @@
     }
   }
 
+  &__initials {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text-dim);
+  }
+
   &__info {
     flex: 1;
     min-width: 0;

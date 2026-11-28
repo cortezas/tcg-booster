@@ -6,6 +6,7 @@ import { CollectionService } from '../../core/collection/collection.service';
 import { Card, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
 import { CardDetailComponent } from './components/card-detail.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 
 type OwnershipFilter = 'all' | 'owned' | 'missing';
 
@@ -17,7 +18,7 @@ interface CardView {
 
 @Component({
   selector: 'app-collection-page',
-  imports: [RouterLink, CardDetailComponent, RarityLabelPipe],
+  imports: [RouterLink, CardDetailComponent, RarityLabelPipe, SeriesLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection.page.html',
   styleUrl: './collection.page.scss',

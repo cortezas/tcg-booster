@@ -3,14 +3,14 @@
     <a class="back-link" [routerLink]="['/', gameId()]" aria-label="Volver a expansiones"></a>
     <div class="title">
       @if (data.hasValue() && data.value().expansion; as exp) {
-        <span class="eyebrow">{{ exp.series }}</span>
+        <span class="eyebrow">{{ exp.series | seriesLabel }}</span>
         <h1>{{ exp.name }}</h1>
       } @else {
         <h1>Colección</h1>
       }
     </div>
-    @if (data.hasValue() && data.value().expansion; as exp) {
-      <img class="logo" [src]="exp.logoUrl" alt="" />
+    @if (data.hasValue() && data.value().expansion?.logoUrl; as logo) {
+      <img class="logo" [src]="logo" alt="" (error)="$any($event.target).style.display = 'none'" />
     }
   </header>
 

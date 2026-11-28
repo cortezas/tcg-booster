@@ -20,7 +20,7 @@
       <div class="chip-row" role="toolbar" aria-label="Filtrar por era">
         <button type="button" class="chip" [class.active]="seriesFilter() === null" [attr.aria-pressed]="seriesFilter() === null" (click)="seriesFilter.set(null)">Todas</button>
         @for (s of allSeries(); track s) {
-          <button type="button" class="chip" [class.active]="seriesFilter() === s" [attr.aria-pressed]="seriesFilter() === s" (click)="toggleSeries(s)">{{ s }}</button>
+          <button type="button" class="chip" [class.active]="seriesFilter() === s" [attr.aria-pressed]="seriesFilter() === s" (click)="toggleSeries(s)">{{ s | seriesLabel }}</button>
         }
       </div>
     }
@@ -50,7 +50,7 @@
     @for (group of groups(); track group.series) {
       <section class="group">
         <div class="group__head">
-          <h2 class="eyebrow">{{ group.series }}</h2>
+          <h2 class="eyebrow">{{ group.series | seriesLabel }}</h2>
           <span class="num muted small">{{ group.expansions.length }} exp. · {{ seriesPercent(group) }}%</span>
         </div>
         <ul class="list">
@@ -58,12 +58,18 @@
             <li>
               <a class="expansion" [class.is-complete]="percent(exp) >= 100" [routerLink]="[exp.id]">
                 <div class="expansion__logo">
-                  <img [src]="exp.logoUrl" [alt]="exp.name" loading="lazy" />
+                  @if (exp.logoUrl && !brokenLogos().has(exp.id)) {
+                    <img [src]="exp.logoUrl" [alt]="exp.name" loading="lazy" (error)="markLogoBroken(exp.id)" />
+                  } @else {
+                    <span class="expansion__initials" aria-hidden="true">{{ initials(exp.name) }}</span>
+                  }
                 </div>
                 <div class="expansion__info">
                   <div class="expansion__row">
                     <span class="expansion__name">
-                      <img class="expansion__symbol" [src]="exp.symbolUrl" alt="" loading="lazy" />
+                      @if (exp.symbolUrl) {
+                        <img class="expansion__symbol" [src]="exp.symbolUrl" alt="" loading="lazy" (error)="hideImage($event)" />
+                      }
                       <span>{{ exp.name }}</span>
                     </span>
                     @if (percent(exp) >= 100) {

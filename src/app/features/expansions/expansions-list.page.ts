@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { SeriesLabelPipe, seriesLabel } from '../../shared/pipes/series-label.pipe';
 import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
@@ -13,7 +14,7 @@ interface SeriesGroup {
 
 @Component({
   selector: 'app-expansions-list-page',
-  imports: [RouterLink, ProgressBarComponent],
+  imports: [RouterLink, ProgressBarComponent, SeriesLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expansions-list.page.html',
   styleUrl: './expansions-list.page.scss',
@@ -33,6 +34,8 @@ export class ExpansionsListPage {
   });
 
   protected readonly query = signal('');
+  /** Logos que no han cargado: se muestran las iniciales. */
+  protected readonly brokenLogos = signal<ReadonlySet<string>>(new Set());
   protected readonly seriesFilter = signal<string | null>(null);
 
   /** Todas las eras, en el orden de los datos (más recientes primero). */
@@ -50,7 +53,14 @@ export class ExpansionsListPage {
     const bySeries = new Map<string, SeriesGroup>();
     for (const e of list) {
       if (series && e.series !== series) continue;
-      if (q && !normalize(e.name).includes(q) && !normalize(e.series).includes(q)) continue;
+      if (
+        q &&
+        !normalize(e.name).includes(q) &&
+        !normalize(e.series).includes(q) &&
+        !normalize(seriesLabel(e.series)).includes(q)
+      ) {
+        continue;
+      }
       const group = bySeries.get(e.series);
       if (group) group.expansions.push(e);
       else {
@@ -75,6 +85,23 @@ export class ExpansionsListPage {
 
   protected toggleSeries(series: string | null): void {
     this.seriesFilter.update((s) => (s === series ? null : series));
+  }
+
+  protected markLogoBroken(id: string): void {
+    this.brokenLogos.update((s) => new Set(s).add(id));
+  }
+
+  protected initials(name: string): string {
+    return name
+      .split(/\s+/)
+      .filter((w) => /[A-Za-z0-9]/.test(w[0] ?? ''))
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join('');
+  }
+
+  protected hideImage(event: Event): void {
+    (event.target as HTMLElement).style.display = 'none';
   }
 
   protected onSearch(event: Event): void {

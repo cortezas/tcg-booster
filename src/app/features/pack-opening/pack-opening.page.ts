@@ -11,12 +11,13 @@ import { BoosterPackComponent } from './components/booster-pack.component';
 import { PackSummaryComponent } from './components/pack-summary.component';
 import { RevealItem } from './components/reveal-item';
 import { RevealStackComponent } from './components/reveal-stack.component';
+import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 
 type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterPackComponent, RevealStackComponent, PackSummaryComponent],
+  imports: [RouterLink, BoosterPackComponent, RevealStackComponent, PackSummaryComponent, SeriesLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
