@@ -13,6 +13,8 @@
 >
   <!-- Aura de "aquí hay algo bueno": no dice qué es. -->
   <div class="pack__aura" aria-hidden="true"></div>
+  <!-- Sombra en el "suelo": el sobre flota. -->
+  <div class="pack__shadow" aria-hidden="true"></div>
 
   <div class="pack__flipper">
     <!-- Cara delantera -->
@@ -29,11 +31,15 @@
       <div class="pack__tearline" aria-hidden="true">
         <span class="pack__spark"></span>
       </div>
+      <!-- Canto del sobre (grosor): asoma a la derecha y abajo. -->
+      <div class="pack__edge" aria-hidden="true"></div>
       <div class="pack__body">
         @if (artUrl(); as art) {
           <div class="pack__art" [style.background-image]="'url(' + art + ')'" aria-hidden="true"></div>
         }
         <div class="pack__foil" aria-hidden="true"></div>
+        <!-- Abombado del plástico: laterales en sombra y franja de brillo. -->
+        <div class="pack__pillow" aria-hidden="true"></div>
         @if (logoUrl()) {
           <img class="pack__logo" [src]="logoUrl()" [alt]="name()" draggable="false" (error)="logoFailed.set(true)" [class.is-hidden]="logoFailed()" />
         }

@@ -318,6 +318,9 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    con fetch + createImageBitmap: con <img> Safari reutilizaba la copia sin CORS y salía el color por defecto); las de
    optcgapi van por el proxy `/op-img/`), su ilustración recortada, logo y bordes dentados (máscaras CSS). La chispa sigue
    al dedo, la tira vuela y asoman las cartas. `packHint` pone un aura (y temblor si es muy buena) sin decir qué hay.
+   Aspecto "con cuerpo" (bloque final de `booster-pack.component.scss`): ilustración a sangre limitada a la ventana
+   de arte (58 % de alto, sin la caja de texto), abombado del plástico (`.pack__pillow`), canto con grosor
+   (`.pack__edge`), sombra en el suelo y título en cinta si no hay logo. Comprobado con capturas de Chrome headless.
    Ojo: el sobre se GUARDA al primer gesto de rasgar (aunque no se termine), para no perder cartas.
    En el revelado, ultra o mejor tiñen el fondo (`.tint`) e ilustración/especial/hiper lanzan partículas.
 4. Sonido y vibración: `shared/services/feedback.service.ts` (Web Audio sintetizado, sin archivos; patrones de
