@@ -20,9 +20,17 @@ La CLI de Supabase está como dependencia de desarrollo (`npx supabase …`, en 
 3. Aplica las migraciones de `supabase/migrations` y despliega la Edge Function:
 
    ```powershell
-   npx.cmd supabase db push
-   npx.cmd supabase functions deploy admin-users
+   npx.cmd supabase db push --remote
+   npx.cmd supabase functions deploy admin-users --no-verify-jwt --use-api
    ```
+
+   Sin `--remote` la CLI apunta a una base local (Docker). `--no-verify-jwt`: la función
+   valida ella misma el JWT y el rol (el chequeo de la pasarela no va bien con las claves
+   nuevas `sb_publishable_…`). `--use-api` empaqueta en Supabase sin Docker.
+
+   **Ojo:** los proyectos nuevos no dan privilegios por defecto sobre `public` a la Data API.
+   Cada tabla nueva necesita su `grant … to authenticated` en la misma migración
+   (ver `20261128020000_table_grants.sql`); sin él PostgREST responde `42501 permission denied`.
 
    Si el dominio de los usuarios no es `tcg-booster.app`:
    `npx.cmd supabase secrets set USERNAME_DOMAIN=<dominio>` (el mismo que `environment.ts → auth.usernameDomain`).
@@ -34,7 +42,12 @@ La CLI de Supabase está como dependencia de desarrollo (`npx supabase …`, en 
 - **Allow new users to sign up**: desactivado.
 - **Confirm email**: desactivado (los emails son ficticios, nadie los va a confirmar).
 
+Proyecto actual: `xxxpsyadtaanalfksosb` (organización "cafor", eu-west-1).
+
 ## 3. Tu usuario (admin)
+
+Si creas usuarios en el panel **antes** de aplicar las migraciones no tendrán perfil;
+la migración `20261128010000_backfill_profiles.sql` lo arregla al hacer `db push`.
 
 **Authentication → Users → Add user → Create new user**:
 
@@ -44,7 +57,7 @@ La CLI de Supabase está como dependencia de desarrollo (`npx supabase …`, en 
 | Password | la tuya |
 | Auto Confirm User | ✔ |
 
-Y hazte admin (SQL Editor, o `npx.cmd supabase db query --linked "<sql>"`):
+Y hazte admin (SQL Editor, o `npx.cmd supabase db query --remote "<sql>"`):
 
 ```sql
 update auth.users

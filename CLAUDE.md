@@ -31,7 +31,9 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
   funciona en local sin login. Guía: `docs/supabase.md`.
 - Admin = `app_metadata.role === 'admin'` (solo escribible con la service key; `AuthService.isAdmin`, `adminGuard`,
   `is_admin()` en SQL). Todo lo que necesite la service key va en una Edge Function (`supabase/functions/*`, Deno),
-  nunca en el cliente. Cambios de esquema: nueva migración en `supabase/migrations` + `npx supabase db push`.
+  nunca en el cliente. Cambios de esquema: nueva migración en `supabase/migrations` + `npx supabase db push --remote`.
+  Toda tabla nueva lleva RLS **y** `grant … to authenticated` en su migración (el proyecto no da privilegios por defecto).
+  Proyecto: `xxxpsyadtaanalfksosb`; `environment.ts` ya apunta a él (`collectionBackend: 'supabase'`).
 - Rarezas visibles en español con el pipe `rarityLabel` (`POKEMON_RARITY_LABELS_ES`); `Card.rarity` sigue en inglés.
 - Diseño de referencia (pantallas + sistema): https://claude.ai/artifact/Fo8Si6sg9gnXiaWb4ZXZfK
 - TypeScript estricto (+ `strictTemplates`). JSON importable (`resolveJsonModule`).

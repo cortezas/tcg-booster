@@ -9,10 +9,11 @@ import { AppConfig } from '../app/core/config/app-config';
  * rellena url/anonKey y cambia collectionBackend a 'supabase'.
  */
 export const environment: AppConfig = {
-  collectionBackend: 'indexeddb',
+  collectionBackend: 'supabase',
   supabase: {
-    url: '',
-    anonKey: '',
+    url: 'https://xxxpsyadtaanalfksosb.supabase.co',
+    // Clave "publishable" (pública por diseño; sustituye a la anon key).
+    anonKey: 'sb_publishable_BEmot549I1JEgEY8HaQ5aQ_8oj3hQhp',
   },
   auth: {
     usernameDomain: 'tcg-booster.app',
