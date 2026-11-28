@@ -56,6 +56,14 @@ const colorCache = new Map<string, Promise<string | null>>();
  * Color dominante "vivo" de una imagen (para teñir el envoltorio). Necesita que el
  * servidor permita CORS (TCGdex sí; optcgapi no → null y se usa el color por defecto).
  */
+/**
+ * optcgapi.com no da CORS: sus imágenes se piden por el proxy del mismo dominio (/op-img/ en vercel.json
+ * y proxy.conf.json en `ng serve`), así se pueden leer en un canvas y el SW las guarda.
+ */
+export function proxiedImage(url: string): string {
+  return url.replace(/^https:\/\/optcgapi\.com\/media\//, '/op-img/');
+}
+
 export function dominantColor(url: string): Promise<string | null> {
   let p = colorCache.get(url);
   if (!p) {
@@ -81,7 +89,7 @@ export function dominantColor(url: string): Promise<string | null> {
         }
       };
       img.onerror = () => resolve(null);
-      img.src = url;
+      img.src = proxiedImage(url);
     });
     colorCache.set(url, p);
   }

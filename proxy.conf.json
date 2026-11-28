@@ -1,0 +1,8 @@
+{
+  "/op-img": {
+    "target": "https://optcgapi.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": { "^/op-img": "/media" }
+  }
+}

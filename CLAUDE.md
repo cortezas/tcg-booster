@@ -162,6 +162,14 @@ Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda n
 `fallback` y, en último caso, cualquier carta. Para ajustar una expansión concreta, añade una
 entrada en `expansions` del JSON.
 
+### Imágenes sin conexión (`public/sw.js`)
+
+El SW registrado es `sw.js`: un listener de fetch propio para las imágenes de cartas y luego
+`importScripts('ngsw-worker.js')`. Pide las cartas en modo CORS y las guarda en la caché `tb-card-images-v1`
+("primero caché", máx. 4000, se recorta por antigüedad). optcgapi.com no da CORS ni caché: se sirve por
+`/op-img/*` (rewrite-proxy en `vercel.json` con caché inmutable; `proxy.conf.json` en `ng serve`) y el SW reescribe
+también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio de imágenes, añádelo en `sw.js`.
+
 ### Avisos push (`core/social/push.service.ts`)
 
 SwPush + `push_subscriptions` + Edge Function `notify` (`test`, `trade` tras proponer/responder, `streak` diaria
@@ -220,8 +228,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    (`CHARGE_MS` en `reveal-item.ts`).
    Ojo: no poner `filter` en elementos con `transform-style: preserve-3d` (rompe el flip).
    El sobre (`booster-pack`) imita un envoltorio real: foil del color de la carta de portada (`core/pack/pack-art.ts`:
-   `coverCard` elige una SIR/IR de un Pokémon de la expansión, `dominantColor` saca el color con canvas — solo con
-   CORS, TCGdex sí, optcgapi no), su ilustración recortada, logo y bordes dentados (máscaras CSS). La chispa sigue
+   `coverCard` elige una SIR/IR de un Pokémon de la expansión, `dominantColor` saca el color con canvas; las de
+   optcgapi van por el proxy `/op-img/`), su ilustración recortada, logo y bordes dentados (máscaras CSS). La chispa sigue
    al dedo, la tira vuela y asoman las cartas. `packHint` pone un aura (y temblor si es muy buena) sin decir qué hay.
    Ojo: el sobre se GUARDA al primer gesto de rasgar (aunque no se termine), para no perder cartas.
    En el revelado, ultra o mejor tiñen el fondo (`.tint`) e ilustración/especial/hiper lanzan partículas.

@@ -29,7 +29,8 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
     provideCollection(environment),
-    provideServiceWorker('ngsw-worker.js', {
+    // sw.js = caché de imágenes de cartas + importScripts('ngsw-worker.js') (ver public/sw.js).
+    provideServiceWorker('sw.js', {
       enabled: !isDevMode(),
       // Pronto: así la app instalada detecta antes las versiones nuevas (ver AppUpdateService).
       registrationStrategy: 'registerWhenStable:5000',

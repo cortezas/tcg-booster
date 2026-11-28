@@ -31,25 +31,14 @@
   "dataGroups": [
     {
       "name": "tcgdex-api",
-      "urls": ["https://api.tcgdex.net/**"],
+      "urls": [
+        "https://api.tcgdex.net/**"
+      ],
       "cacheConfig": {
         "strategy": "freshness",
         "timeout": "4s",
         "maxSize": 500,
         "maxAge": "7d"
-      }
-    },
-    {
-      "name": "card-images",
-      "urls": [
-        "https://images.pokemontcg.io/**",
-        "https://assets.tcgdex.net/**",
-        "https://optcgapi.com/media/**"
-      ],
-      "cacheConfig": {
-        "strategy": "performance",
-        "maxSize": 3000,
-        "maxAge": "30d"
       }
     }
   ]
