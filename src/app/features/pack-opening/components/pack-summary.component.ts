@@ -14,7 +14,9 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       @if (god()) {
         <span class="god" role="status">Sobre dios · todas holo o mejor</span>
       }
-      <span class="eyebrow">Resumen del sobre</span>
+      <span class="eyebrow">
+        @if (packs() > 1) { Resumen de {{ packs() }} sobres · {{ items().length }} cartas } @else { Resumen del sobre }
+      </span>
       <h2 class="title">
         @if (newCount() > 0) {
           {{ newCount() }} {{ newCount() === 1 ? 'carta nueva' : 'cartas nuevas' }}
@@ -29,7 +31,7 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       }
     </header>
     <ul class="grid">
-      @for (item of sorted(); track $index) {
+      @for (item of shown(); track $index) {
         <li class="cell" [class.is-best]="$first">
           <app-holo-card
             [card]="item.pulled.card"
@@ -40,12 +42,20 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
           @if (item.isNew) {
             <span class="badge badge--new">¡NUEVA!</span>
           }
+          @if (item.pulled.reverse) {
+            <span class="reverse-tag">Holo inverso</span>
+          }
           <span class="cell__name">{{ item.pulled.card.name }}</span>
         </li>
       }
     </ul>
+    @if (hidden() > 0) {
+      <p class="more muted">y {{ hidden() }} cartas más (comunes y repetidas)</p>
+    }
     <div class="actions">
-      <button type="button" class="btn btn--primary" (click)="again.emit()">Abrir otro sobre</button>
+      <button type="button" class="btn btn--primary" (click)="again.emit()">
+        {{ packs() > 1 ? 'Abrir otros ' + packs() : 'Abrir otro sobre' }}
+      </button>
       <button type="button" class="btn btn--ghost" (click)="collection.emit()">Ver colección</button>
     </div>
   `,
@@ -107,7 +117,7 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       width: min(60%, 260px);
       justify-self: center;
     }
-    @for $i from 1 through 11 {
+    @for $i from 1 through 15 {
       .cell:nth-child(#{$i}) {
         animation-delay: #{$i * 40}ms;
       }
@@ -120,6 +130,22 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .reverse-tag {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      z-index: 2;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: #0a0c12;
+      background: linear-gradient(115deg, hsl(190 100% 80%), hsl(300 100% 82%), hsl(50 100% 78%));
+    }
+    .is-best .reverse-tag {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+    }
     .badge--new {
       position: absolute;
       top: -6px;
@@ -131,6 +157,11 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
     .is-best .badge--new {
       font-size: 0.75rem;
       padding: 5px 10px;
+    }
+    .more {
+      margin: 16px 0 0;
+      text-align: center;
+      font-size: 0.85rem;
     }
     .actions {
       display: flex;
@@ -153,6 +184,8 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 export class PackSummaryComponent {
   readonly items = input.required<RevealItem[]>();
   readonly god = input(false);
+  /** Sobres de la tanda (1 = resumen normal). */
+  readonly packs = input(1);
   readonly again = output<void>();
   readonly collection = output<void>();
 
@@ -161,4 +194,8 @@ export class PackSummaryComponent {
     [...this.items()].sort((a, b) => pullScore(b.pulled) - pullScore(a.pulled)),
   );
   protected readonly newCount = computed(() => this.items().filter((i) => i.isNew).length);
+
+  /** En tandas se muestran las 15 mejores (siempre todas las nuevas buenas van primero por valor). */
+  protected readonly shown = computed(() => (this.packs() > 1 ? this.sorted().slice(0, 15) : this.sorted()));
+  protected readonly hidden = computed(() => this.items().length - this.shown().length);
 }

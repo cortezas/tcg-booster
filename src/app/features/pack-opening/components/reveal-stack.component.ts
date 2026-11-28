@@ -14,6 +14,7 @@ import { HoloCardComponent } from '../../../shared/components/holo-card/holo-car
 import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { CHARGE_MS, isBigHit, RevealItem, startsFaceDown } from './reveal-item';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
+import { FeedbackService } from '../../../shared/services/feedback.service';
 
 type Phase = 'idle' | 'charging' | 'burst';
 
@@ -35,6 +36,7 @@ type Phase = 'idle' | 'charging' | 'burst';
 })
 export class RevealStackComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly feedback = inject(FeedbackService);
 
   readonly items = input.required<RevealItem[]>();
   /** Juego del sobre: elige el dorso de las cartas boca abajo. */
@@ -107,11 +109,12 @@ export class RevealStackComponent {
     const item = this.items()[i];
     const tier = item.pulled.tier;
     this.phase.set('charging');
+    this.feedback.charge(tier, CHARGE_MS[tier]);
     this.later(() => {
       this.faceUp.update((s) => new Set(s).add(i));
+      this.feedback.reveal(tier);
       if (isBigHit(tier) || tier === 'holo') {
         this.phase.set('burst');
-        navigator.vibrate?.(isBigHit(tier) ? [30, 40, 60] : 20);
         if (tier === 'special' || tier === 'hyper') {
           this.flash.set(true);
           this.later(() => this.flash.set(false), 500);
@@ -123,8 +126,15 @@ export class RevealStackComponent {
     }, CHARGE_MS[tier]);
   }
 
+  /** Salta al resumen (las cartas ya están guardadas). */
+  protected skip(): void {
+    this.timers.forEach(clearTimeout);
+    this.finished.emit();
+  }
+
   private next(dir: 'left' | 'right' | 'up'): void {
     const i = this.index();
+    this.feedback.tick();
     this.leaving.set({ index: i, dir });
     if (i + 1 >= this.items().length) {
       this.later(() => this.finished.emit(), 280);

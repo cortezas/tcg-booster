@@ -21,10 +21,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  min-height: 44px;
   color: var(--text-dim);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.85rem;
+}
+
+.skip {
+  position: absolute;
+  right: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-dim);
+  font: 600 0.82rem var(--font-body);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
 }
 
 

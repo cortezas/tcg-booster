@@ -80,3 +80,16 @@
     animation: none;
   }
 }
+
+// Varios sobres seguidos
+.batch {
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.batch-progress {
+  margin: 0 0 16px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  text-align: center;
+}

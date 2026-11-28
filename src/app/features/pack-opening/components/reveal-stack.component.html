@@ -1,5 +1,6 @@
 <div class="counter">
   <span>{{ index() < items().length ? index() + 1 : items().length }} / {{ items().length }}</span>
+  <button type="button" class="skip" (click)="skip()">Saltar</button>
 </div>
 
 <div class="stack" role="list">

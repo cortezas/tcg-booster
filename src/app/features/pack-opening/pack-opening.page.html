@@ -11,6 +11,17 @@
       }
       @case ('sealed') {
         @if (pack(); as p) {
+          @if (batchIndex() === 0) {
+            <div class="chip-row batch" role="radiogroup" aria-label="Sobres seguidos">
+              @for (n of batchOptions; track n) {
+                <button type="button" role="radio" class="chip" [class.active]="batchSize() === n" [attr.aria-checked]="batchSize() === n" (click)="batchSize.set(n)">
+                  {{ n }} {{ n === 1 ? 'sobre' : 'sobres' }}
+                </button>
+              }
+            </div>
+          } @else {
+            <p class="batch-progress num" role="status">Sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</p>
+          }
           @for (r of [round()]; track r) {
             <app-booster-pack
               [logoUrl]="p.expansion.logoUrl"
@@ -33,7 +44,7 @@
         }
       }
       @case ('summary') {
-        <app-pack-summary [items]="items()" [god]="!!pack()?.god" (again)="prepare()" (collection)="goToCollection()" />
+        <app-pack-summary [items]="batchItems()" [packs]="batchSize()" [god]="batchGods() > 0" (again)="again()" (collection)="goToCollection()" />
       }
       @case ('error') {
         <p>{{ error() }}</p>

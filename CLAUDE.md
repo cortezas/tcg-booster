@@ -155,6 +155,12 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 3. `revealOrder` ordena de peor a mejor; las cartas desde `rare` salen boca abajo con carga
    (`CHARGE_MS` en `reveal-item.ts`).
    Ojo: no poner `filter` en elementos con `transform-style: preserve-3d` (rompe el flip).
+4. Sonido y vibración: `shared/services/feedback.service.ts` (Web Audio sintetizado, sin archivos; patrones de
+   vibración por tier). Preferencias por dispositivo en localStorage (`tb-feedback`), en Estadísticas → Ajustes;
+   con prefers-reduced-motion la vibración empieza apagada.
+5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado; cada sobre se rasga y revela, el siguiente sale
+   directo ("Sobre 2 de 5") y al final un resumen conjunto (15 mejores). "Saltar" va al resumen del sobre.
+6. Reverse holo: foil fuera de la ilustración, con barrido lento en reposo y etiqueta "Holo inverso" en el resumen.
 
 ## Tests
 

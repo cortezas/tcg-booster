@@ -9,6 +9,7 @@ import { computeAchievements, computeStreak } from '../../core/economy/achieveme
 import { PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
 import { pullScore } from '../../core/pack/pack-opener';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { FeedbackService } from '../../shared/services/feedback.service';
 
 interface BestPull extends PulledCardRecord {
   openedAt: number;
@@ -26,6 +27,7 @@ export class StatsPage {
   protected readonly collection = inject(CollectionService);
   protected readonly auth = inject(AuthService);
   private readonly catalog = inject(CatalogService);
+  protected readonly feedback = inject(FeedbackService);
   protected readonly confirmReset = signal(false);
 
   /** Se recarga cuando cambia el nº de sobres abiertos. */

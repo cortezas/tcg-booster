@@ -7,6 +7,7 @@ import { GameId } from '../../core/models';
 import { revealOrder } from '../../core/pack/pack-opener';
 import { OpenedPack, PackService } from '../../core/pack/pack.service';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
+import { FeedbackService } from '../../shared/services/feedback.service';
 import { TiltService } from '../../shared/services/tilt.service';
 import { BoosterPackComponent } from './components/booster-pack.component';
 import { PackSummaryComponent } from './components/pack-summary.component';
@@ -30,6 +31,7 @@ export class PackOpeningPage {
   private readonly tilt = inject(TiltService);
   private readonly router = inject(Router);
   private readonly backs = inject(CardBackService);
+  private readonly feedback = inject(FeedbackService);
 
   /** Parámetros de ruta */
   readonly gameId = input.required<GameId>();
@@ -45,6 +47,16 @@ export class PackOpeningPage {
 
   /** Se guarda en cuanto se rasga, para no perder cartas si el usuario sale. */
   private saving: Promise<RevealItem[]> | null = null;
+
+  // ── Varios sobres seguidos ──
+  protected readonly batchOptions = [1, 5, 10] as const;
+  /** Cuántos sobres seguidos (se elige antes de abrir el primero). */
+  protected readonly batchSize = signal<number>(1);
+  /** Sobre actual dentro de la tanda (0 = el primero). */
+  protected readonly batchIndex = signal(0);
+  /** Cartas de todos los sobres de la tanda (para el resumen conjunto). */
+  protected readonly batchItems = signal<RevealItem[]>([]);
+  protected readonly batchGods = signal(0);
 
   constructor() {
     effect(() => {
@@ -80,6 +92,7 @@ export class PackOpeningPage {
   }
 
   protected async onOpened(): Promise<void> {
+    this.feedback.tear();
     try {
       this.items.set(await this.save());
       this.stage.set('revealing');
@@ -91,7 +104,23 @@ export class PackOpeningPage {
   }
 
   protected onRevealFinished(): void {
-    this.stage.set('summary');
+    this.batchItems.update((all) => [...all, ...this.items()]);
+    if (this.pack()?.god) this.batchGods.update((n) => n + 1);
+    if (this.batchIndex() + 1 < this.batchSize()) {
+      // Siguiente sobre de la tanda, directamente.
+      this.batchIndex.update((i) => i + 1);
+      void this.prepare();
+    } else {
+      this.stage.set('summary');
+    }
+  }
+
+  /** Otra tanda del mismo tamaño. */
+  protected again(): void {
+    this.batchIndex.set(0);
+    this.batchItems.set([]);
+    this.batchGods.set(0);
+    void this.prepare();
   }
 
   protected goToCollection(): void {

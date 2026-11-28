@@ -165,6 +165,26 @@
     </div>
   }
 
+  <section class="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title" class="section-title">Ajustes de este dispositivo</h2>
+    <label class="toggle">
+      <span class="toggle__text">
+        <strong>Sonido</strong>
+        <span class="muted tiny">Al rasgar el sobre y revelar cartas</span>
+      </span>
+      <input type="checkbox" role="switch" [checked]="feedback.sound()" (change)="feedback.setSound($any($event.target).checked)" />
+    </label>
+    <label class="toggle" [class.toggle--off]="!feedback.canVibrate">
+      <span class="toggle__text">
+        <strong>Vibración</strong>
+        <span class="muted tiny">
+          @if (feedback.canVibrate) { Más intensa cuanto más rara la carta } @else { Este navegador no permite vibrar }
+        </span>
+      </span>
+      <input type="checkbox" role="switch" [disabled]="!feedback.canVibrate" [checked]="feedback.vibration() && feedback.canVibrate" (change)="feedback.setVibration($any($event.target).checked)" />
+    </label>
+  </section>
+
   <div class="danger-zone">
     @if (!confirmReset()) {
       <button type="button" class="btn btn--ghost" (click)="confirmReset.set(true)">Borrar mi colección…</button>
