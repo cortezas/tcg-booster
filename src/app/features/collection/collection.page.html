@@ -120,6 +120,7 @@
     [card]="s.card"
     [tier]="s.tier"
     [entry]="collection.entries().get(s.card.id)"
+    [gameId]="gameId()"
     (closed)="selected.set(null)"
   />
 }

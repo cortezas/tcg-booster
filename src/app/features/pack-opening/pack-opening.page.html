@@ -26,7 +26,7 @@
       }
       @case ('revealing') {
         @for (r of [round()]; track r) {
-          <app-reveal-stack [items]="items()" (finished)="onRevealFinished()" />
+          <app-reveal-stack [items]="items()" [gameId]="gameId()" (finished)="onRevealFinished()" />
         }
       }
       @case ('summary') {

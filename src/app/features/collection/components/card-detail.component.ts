@@ -25,7 +25,7 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       >
         <span class="card__flipper">
           <app-holo-card class="card__face" [card]="card()" [tier]="tier()" highRes touchTilt />
-          <app-card-back class="card__face card__face--back" />
+          <app-card-back class="card__face card__face--back" [gameId]="gameId()" />
         </span>
       </button>
       <p class="tip muted">Toca la carta para darle la vuelta · inclínala para ver el brillo</p>
@@ -140,6 +140,8 @@ export class CardDetailComponent {
   readonly card = input.required<Card>();
   readonly tier = input.required<RarityTier>();
   readonly entry = input<CollectionEntry | undefined>();
+  /** Juego de la carta: elige el dorso al darle la vuelta. */
+  readonly gameId = input<string>();
   readonly closed = output<void>();
 
   protected readonly flipped = signal(false);

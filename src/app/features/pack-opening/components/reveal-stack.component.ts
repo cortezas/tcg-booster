@@ -37,6 +37,8 @@ export class RevealStackComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly items = input.required<RevealItem[]>();
+  /** Juego del sobre: elige el dorso de las cartas boca abajo. */
+  readonly gameId = input<string>();
   readonly finished = output<void>();
 
   protected readonly index = signal(0);

@@ -6,6 +6,7 @@ import { CollectionService } from '../../core/collection/collection.service';
 import { GameId } from '../../core/models';
 import { revealOrder } from '../../core/pack/pack-opener';
 import { OpenedPack, PackService } from '../../core/pack/pack.service';
+import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { TiltService } from '../../shared/services/tilt.service';
 import { BoosterPackComponent } from './components/booster-pack.component';
 import { PackSummaryComponent } from './components/pack-summary.component';
@@ -28,6 +29,7 @@ export class PackOpeningPage {
   private readonly catalog = inject(CatalogService);
   private readonly tilt = inject(TiltService);
   private readonly router = inject(Router);
+  private readonly backs = inject(CardBackService);
 
   /** Parámetros de ruta */
   readonly gameId = input.required<GameId>();
@@ -56,7 +58,8 @@ export class PackOpeningPage {
     this.stage.set('loading');
     this.saving = null;
     try {
-      const pack = await this.packs.open(gameId, expansionId);
+      // El dorso del juego se carga a la vez que el sobre: listo antes del revelado.
+      const [pack] = await Promise.all([this.packs.open(gameId, expansionId), this.backs.preload(gameId)]);
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       // Precarga de imágenes para que el revelado sea instantáneo.
       for (const p of pack.cards) new Image().src = p.card.imageLarge;

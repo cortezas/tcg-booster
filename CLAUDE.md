@@ -69,7 +69,10 @@ src/app/
     config/app-config.ts     APP_CONFIG (backend de colección, Supabase)
   shared/
     components/holo-card     Efecto holográfico CSS por tier (vars CSS escritas fuera de Angular)
-    components/card-back, progress-bar
+    components/card-back     Dorso por juego: public/backs/<gameId>.png (CardBackService lo comprueba una vez);
+                             si no existe, dorso "TB". Pasa `gameId` a <app-card-back>. Tras añadir un PNG
+                             nuevo hay que reiniciar `ng serve` (no detecta archivos nuevos en public/).
+    components/progress-bar
     services/tilt.service.ts Giroscopio (pide permiso en iOS desde un gesto)
   features/
     games/ expansions/ collection/ pack-opening/ stats/
