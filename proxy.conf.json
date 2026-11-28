@@ -3,6 +3,16 @@
     "target": "https://optcgapi.com",
     "secure": true,
     "changeOrigin": true,
-    "pathRewrite": { "^/op-img": "/media" }
+    "pathRewrite": {
+      "^/op-img": "/media"
+    }
+  },
+  "/tcgp-img": {
+    "target": "https://tcgplayer-cdn.tcgplayer.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/tcgp-img": ""
+    }
   }
 }

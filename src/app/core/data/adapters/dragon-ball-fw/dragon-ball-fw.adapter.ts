@@ -1,41 +1,35 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { Card, Expansion, PackConfigFile, RarityTier } from '../../../models';
 import { GameDataAdapter } from '../../game-data-adapter';
+import dragonBallPackConfigs from '../../../pack/configs/dragon-ball-fw.pack-configs.json';
+import { dragonBallRarityTier } from './dragon-ball-rarities';
+
+const DATA_ROOT = 'assets/data/dragon-ball-fw';
 
 /**
- * TODO(dragon-ball-fw): implementar Dragon Ball Super Card Game Fusion World.
- * No hay API pública estable: la idea es un script de ingest que lea la lista
- * oficial de cartas y genere src/assets/data/dragon-ball-fw/ con el formato común.
- * Rarezas: C, UC, R, SR, SCR, L, SPR → RarityTier.
+ * Dragon Ball Super Card Game Fusion World. Lee los JSON de `npx tsx scripts/ingest-dragon-ball.ts` (TCGCSV,
+ * catálogo público de TCGplayer). Imágenes de tcgplayer-cdn por el proxy /tcgp-img/. Textos en inglés.
  */
 @Injectable({ providedIn: 'root' })
 export class DragonBallFwAdapter implements GameDataAdapter {
+  private readonly http = inject(HttpClient);
+
   readonly gameId = 'dragon-ball-fw' as const;
-  readonly packConfigs: PackConfigFile = {
-    gameId: 'dragon-ball-fw',
-    default: { id: 'dbfw-generic', name: 'Fusion World (genérico)', slots: [] },
-    eras: {},
-  };
+  readonly packConfigs = dragonBallPackConfigs as unknown as PackConfigFile;
 
   async loadExpansions(): Promise<Expansion[]> {
-    return [];
+    const sets = await firstValueFrom(this.http.get<Expansion[]>(`${DATA_ROOT}/sets.json`));
+    return [...sets].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
   }
 
-  async loadCards(_expansionId: string): Promise<Card[]> {
-    return [];
+  loadCards(expansionId: string): Promise<Card[]> {
+    return firstValueFrom(this.http.get<Card[]>(`${DATA_ROOT}/cards/${encodeURIComponent(expansionId)}.json`));
   }
 
   rarityTier(rarity: string): RarityTier {
-    const map: Record<string, RarityTier> = {
-      C: 'common',
-      UC: 'uncommon',
-      R: 'rare',
-      L: 'holo',
-      SR: 'ultra',
-      SPR: 'illustration',
-      SCR: 'special',
-    };
-    return map[rarity] ?? 'common';
+    return dragonBallRarityTier(rarity);
   }
 }

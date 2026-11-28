@@ -14,6 +14,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
+| `npx tsx scripts/ingest-dragon-ball.ts` | Dragon Ball Fusion World desde TCGCSV → `assets/data/dragon-ball-fw/` |
 | `npx tsx scripts/ingest-magic.ts` | Magic desde Scryfall → `assets/data/magic/` (`--only`, `--since`) |
 | `npm run i18n:pokemon` | Nombres, imágenes y logos en español desde TCGdex → `assets/data/pokemon/es/` (1 petición por expansión) |
 | `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
@@ -153,6 +154,16 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
   amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
   `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
 
+### Dragon Ball Super Fusion World (`adapters/dragon-ball-fw`)
+
+- Fuente: TCGCSV (espejo público del catálogo de TCGplayer, categoría 80): `npx tsx scripts/ingest-dragon-ball.ts`
+  (`--only=FB01`). Boosters FBxx y Manga Boosters SBxx publicados (sin starters, promos ni reimpresiones _AR).
+- Rarezas: C, UC, R, L (líder), SR, SCR y "<base> Alternate Art" / "Super Alternate Art" (por el nombre del
+  producto) → tiers en `dragon-ball-rarities.ts`. Sobre de 12 cartas (`dragon-ball-fw.pack-configs.json`,
+  tasas aproximadas). Textos en inglés, sin precios.
+- Imágenes de `tcgplayer-cdn.tcgplayer.com` sin CORS: proxy `/tcgp-img/*` (vercel.json, proxy.conf.json) y `sw.js`
+  las reescribe para cachearlas; `proxiedImage()` en pack-art para el color del sobre.
+
 ### Magic: The Gathering (`adapters/magic`)
 
 - Fuente: Scryfall (`npx tsx scripts/ingest-magic.ts`, `--only=blb`, `--since=2023-01-01`): expansiones y básicos
@@ -290,8 +301,7 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 3. Alojar imágenes propias (Supabase Storage / Vercel Blob) y cachearlas en el SW
    (las respuestas opacas cross-origin no siempre se cachean).
 4. Notificaciones de intercambios recibidos (ahora solo el contador en la pestaña Cambios).
-5. Dragon Ball Fusion World: buscar fuente de datos, `scripts/ingest/sources/dragon-ball-fw.source.ts`, adaptador y
-   `*.pack-configs.json`; `enabled: true` en `games.ts` (social y logros ya son multi-juego).
+5. Dragon Ball Fusion World: hecho (TCGCSV). Falta español y precios.
 6. Actualizaciones de la PWA instalada: `shared/services/app-update.service.ts` (SwUpdate) busca versión nueva al abrir,
    al volver a la app y cada 30 min; si llega en los primeros 6 s recarga sola (salvo abriendo un sobre), si no
    muestra "Nueva versión disponible · Actualizar".

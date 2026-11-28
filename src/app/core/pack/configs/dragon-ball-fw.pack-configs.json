@@ -1,0 +1,36 @@
+{
+  "gameId": "dragon-ball-fw",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": { "SR": 30, "L Alternate Art": 15, "SR Alternate Art": 25, "SCR": 15, "SCR Alternate Art": 10, "Super Alternate Art": 5 },
+    "fallback": ["SR", "L"]
+  },
+  "default": {
+    "id": "fw-booster",
+    "name": "Booster (12 cartas)",
+    "slots": [
+      { "label": "Comunes", "count": 7, "weights": { "C": 1 }, "fallback": ["UC"] },
+      { "label": "Infrecuentes", "count": 3, "weights": { "UC": 1 }, "fallback": ["C"] },
+      { "label": "Rara", "count": 1, "weights": { "R": 1 }, "fallback": ["UC"] },
+      {
+        "label": "Rara o mejor (% por sobre; aproximado)",
+        "count": 1,
+        "weights": {
+          "R": 50,
+          "L": 12,
+          "SR": 24,
+          "C Alternate Art": 1,
+          "UC Alternate Art": 2,
+          "R Alternate Art": 3,
+          "L Alternate Art": 2.5,
+          "SR Alternate Art": 2,
+          "SCR": 2.5,
+          "SCR Alternate Art": 0.7,
+          "Super Alternate Art": 0.3
+        },
+        "fallback": ["R", "UC"]
+      }
+    ]
+  },
+  "eras": {}
+}

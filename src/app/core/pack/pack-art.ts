@@ -61,7 +61,9 @@ const colorCache = new Map<string, Promise<string | null>>();
  * y proxy.conf.json en `ng serve`), así se pueden leer en un canvas y el SW las guarda.
  */
 export function proxiedImage(url: string): string {
-  return url.replace(/^https:\/\/optcgapi\.com\/media\//, '/op-img/');
+  return url
+    .replace(/^https:\/\/optcgapi\.com\/media\//, '/op-img/')
+    .replace(/^https:\/\/tcgplayer-cdn\.tcgplayer\.com\//, '/tcgp-img/');
 }
 
 export function dominantColor(url: string): Promise<string | null> {

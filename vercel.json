@@ -6,6 +6,7 @@
   "outputDirectory": "dist/tcg-booster/browser",
   "rewrites": [
     { "source": "/op-img/:path*", "destination": "https://optcgapi.com/media/:path*" },
+    { "source": "/tcgp-img/:path*", "destination": "https://tcgplayer-cdn.tcgplayer.com/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -18,7 +19,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/op-img/(.*)",
+      "source": "/(op-img|tcgp-img)/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
         { "key": "CDN-Cache-Control", "value": "public, max-age=31536000, immutable" }

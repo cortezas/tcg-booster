@@ -68,6 +68,19 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       magic("mtg-dsk-311", "Meathook Massacre II", "Mythic Variant", "https://cards.scryfall.io/normal/front/b/3/b3686075-cef4-48b7-ac50-3e27282a3f70.jpg?1783909413"),
     ],
   ],
+  // Dragon Ball Fusion World: artes alternativos (TCGCSV / TCGplayer).
+  "dragon-ball-fw": [
+    [
+      dbfw("dbfw-539434", "Son Goku", "SCR Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/539434_400w.jpg"),
+      dbfw("dbfw-539435", "Son Goku", "Super Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/539435_400w.jpg"),
+      dbfw("dbfw-547790", "Vegito", "SCR Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/547790_400w.jpg"),
+    ],
+    [
+      dbfw("dbfw-677550", "Son Goku", "Super Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/677550_400w.jpg"),
+      dbfw("dbfw-713348", "Son Goku", "Super Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/713348_400w.jpg"),
+      dbfw("dbfw-695869", "Vegito", "Super Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/695869_400w.jpg"),
+    ],
+  ],
   // WWE sin imágenes con permiso: diseño propio (las fotos subidas por el admin no se usan aquí).
   wwe: [
     [
@@ -86,6 +99,10 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
 function wwe(id: string, name: string, rarity: string, number: string, supertype: string): ShowcaseCard {
   const url = wweCardArt({ name, rarity, number, supertype });
   return { id, name, rarity, imageSmall: url, imageLarge: url };
+}
+
+function dbfw(id: string, name: string, rarity: string, url: string): ShowcaseCard {
+  return { id, name, rarity, imageSmall: url, imageLarge: url.replace("_400w", "_in_1000x1000") };
 }
 
 function magic(id: string, name: string, rarity: string, url: string): ShowcaseCard {
