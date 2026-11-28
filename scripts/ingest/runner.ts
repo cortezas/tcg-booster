@@ -15,7 +15,7 @@ import type { IngestOptions, IngestSource } from './ingest-source';
 export async function runIngest(source: IngestSource, opts: IngestOptions): Promise<void> {
   const outDir = join('src', 'assets', 'data', source.gameId);
   const cardsDir = join(outDir, 'cards');
-  const checkpointFile = join('scripts', '.cache', `${source.gameId}-ingest.json`);
+  const checkpointFile = join('scripts', '.cache', `${source.checkpointName ?? source.gameId}-ingest.json`);
   mkdirSync(cardsDir, { recursive: true });
   mkdirSync(dirname(checkpointFile), { recursive: true });
 

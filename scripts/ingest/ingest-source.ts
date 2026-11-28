@@ -16,6 +16,11 @@ export interface IngestOptions {
 
 export interface IngestSource {
   readonly gameId: string;
+  /**
+   * Nombre del checkpoint (scripts/.cache/<nombre>-ingest.json). Por defecto el gameId.
+   * Cambiarlo al cambiar de fuente evita saltarse expansiones descargadas de otra.
+   */
+  readonly checkpointName?: string;
   fetchExpansions(): Promise<Expansion[]>;
   fetchCards(expansion: Expansion): Promise<Card[]>;
 }

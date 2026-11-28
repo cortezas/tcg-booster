@@ -9,7 +9,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm start` | `ng serve` (http://localhost:4200) |
 | `npm run build` | Build de producción. **Debe pasar antes de cada commit.** |
 | `npm run test:ci` | Tests en Chrome headless (usa `CHROME_BIN` o `/opt/pw-browsers/chromium`) |
-| `npm run ingest:pokemon` | Ingesta reanudable desde pokemontcg.io (`--only=a,b`, `--force`) |
+| `npm run ingest:pokemon` | Ingesta reanudable desde TCGdex (`--only=a,b`, `--force`, `--source=pokemontcg` para la fuente antigua) |
 | `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
 | `npx tsc -p scripts/tsconfig.json` | Type-check de los scripts de Node |
 
@@ -79,6 +79,10 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - `Card.rarity` guarda la rareza **original** de la fuente; los `PackConfig` usan esos nombres.
   Cada adaptador traduce rareza → `RarityTier` (`common…hyper`) para la UI y el dramatismo.
 - `Expansion.era` lo calcula el ingest (`pokemon-eras.ts`) y selecciona el PackConfig.
+- Fuente de datos de Pokémon: **TCGdex** (`scripts/ingest/sources/tcgdex.source.ts`, gratis y sin key). pokemontcg.io
+  está deprecada (sin altas; keys válidas hasta el 1-3-2027). Las rarezas de TCGdex se traducen a los nombres de
+  pokemontcg.io (`canonicalRarity`) para que PackConfig, tiers y etiquetas no cambien. Se excluye TCG Pocket (`tcgp`).
+- Checkpoint por fuente: `scripts/.cache/<checkpointName>-ingest.json`.
 - Imágenes por URL a la CDN de la fuente (TODO: alojarlas nosotros).
 
 ### PackConfig
