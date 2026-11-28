@@ -9,7 +9,8 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { CardLanguageService } from '../../core/data/card-language';
 import { PushService } from '../../core/social/push.service';
-import { computeAchievements, computeStreak } from '../../core/economy/achievements';
+import { computeAchievements, computeStreak, MEDAL_LABEL, medalCount } from '../../core/economy/achievements';
+import { computePoints, countsFromEntries, tierCardsFromOpenings, totalsOf } from '../../core/economy/points';
 import { PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
 import { pullScore } from '../../core/pack/pack-opener';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
@@ -123,6 +124,15 @@ export class StatsPage {
     computeStreak(this.openings.hasValue() ? this.openings.value().map((o) => o.openedAt) : []),
   );
 
+  /** Puntos para el ranking (mismo cálculo que el de los amigos en Social). */
+  protected readonly points = computed(() =>
+    computePoints(
+      countsFromEntries([...this.collection.entries().values()]),
+      totalsOf(this.expansions.value() ?? []),
+      tierCardsFromOpenings(this.openings.hasValue() ? this.openings.value() : []),
+    ),
+  );
+
   protected readonly achievements = computed(() =>
     this.openings.hasValue()
       ? computeAchievements({
@@ -131,11 +141,14 @@ export class StatsPage {
           expansions: this.expansions.value() ?? [],
           wallet: this.collection.wallet(),
           streak: this.streak(),
+          points: this.points().total,
+          games: GAMES.filter((g) => g.enabled && !g.adminOnly),
         })
       : [],
   );
 
-  protected readonly achievementsDone = computed(() => this.achievements().filter((a) => a.done).length);
+  protected readonly medals = computed(() => medalCount(this.achievements()));
+  protected readonly medalLabel = MEDAL_LABEL;
 
   /** Etiquetas de los 7 días de la racha (L M X J V S D), terminando hoy. */
   protected readonly weekLabels = computed(() => {

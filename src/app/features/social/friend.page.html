@@ -31,6 +31,12 @@
         <button type="button" class="chip" [class.active]="game() === g.id" [attr.aria-pressed]="game() === g.id" (click)="setGame(g.id)">{{ g.name }}</button>
       }
     </div>
+    @if (data.value()?.points; as p) {
+      <p class="friend-points">
+        <span class="num">{{ p.total.toLocaleString('es-ES') }}</span> puntos
+        <span class="muted small">· {{ p.completedCount }} expansiones completas · {{ p.gameCount }} juegos</span>
+      </p>
+    }
     <div class="kpis">
       <div class="kpi"><span class="kpi__value num">{{ s.unique }}</span><span class="kpi__label">cartas distintas</span></div>
       <div class="kpi"><span class="kpi__value num">{{ s.pct }}%</span><span class="kpi__label">del juego</span></div>

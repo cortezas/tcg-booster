@@ -8,6 +8,7 @@ import { compareCollections, SocialService } from '../../core/social/social.serv
 import { lineFrom, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { computePoints, countsFromEntries, totalsOf } from '../../core/economy/points';
 import { SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
 
 type Side = 'get' | 'give';
@@ -55,8 +56,20 @@ export class FriendPage {
     loader: async ({ params }) => {
       const profile = await this.social.profileByUsername(params);
       if (!profile) return null;
-      const [entries] = await Promise.all([this.social.collectionOf(profile.id), this.collection.load()]);
-      return { profile, entries };
+      const [entries, tiers, allExpansions] = await Promise.all([
+        this.social.collectionOf(profile.id),
+        this.social.tierCounts().catch(() => new Map()),
+        Promise.all(SOCIAL_GAMES.map((g) => this.catalog.expansions(g.id).catch(() => []))),
+        this.collection.load(),
+      ]);
+      const socialGames = new Set<string>(SOCIAL_GAMES.map((g) => g.id));
+      // Puntos totales (todos los juegos), igual que en el ranking.
+      const points = computePoints(
+        countsFromEntries(entries.filter((e) => socialGames.has(e.gameId))),
+        totalsOf(allExpansions.flat()),
+        tiers.get(profile.id) ?? {},
+      );
+      return { profile, entries, points };
     },
   });
 

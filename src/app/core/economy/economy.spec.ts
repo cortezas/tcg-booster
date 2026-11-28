@@ -1,5 +1,6 @@
 import { CollectionEntry, Expansion, PackOpening, RarityTier } from '../models';
-import { computeAchievements, computeStreak } from './achievements';
+import { computeAchievements, computeStreak, medalCount } from './achievements';
+import { computePoints, POINTS } from './points';
 import { CRAFT_COST, DUST_VALUE, duplicatesOf, dustFor, dustPlan, EMPTY_WALLET } from './dust';
 import { IndexedDbCollectionRepository } from '../collection/indexeddb-collection.repository';
 import { InsufficientDustError } from '../collection/collection.repository';
@@ -128,15 +129,47 @@ describe('logros', () => {
       expansions,
       wallet: { ...EMPTY_WALLET, crafted: 1 },
       streak: { current: 1, best: 1, today: true, week: [] },
+      games: [{ id: 'pokemon', name: 'Pokémon' }],
     });
     const get = (id: string) => list.find((a) => a.id === id)!;
-    expect(get('packs-1').done).toBeTrue();
-    expect(get('packs-50').progress).toBe(2);
+    // Por niveles: 2 sobres → sin medalla, progreso hacia bronce (10).
+    expect(get('packs').medal).toBeNull();
+    expect(get('packs').progress).toBe(2);
+    expect(get('packs').target).toBe(10);
+    // 1 expansión completa → bronce de Completista y oro de Maestro de Pokémon.
+    expect(get('complete').medal).toBe('bronze');
+    expect(get('complete').target).toBe(3);
+    expect(get('master-pokemon').medal).toBe('gold');
+    expect(get('craft').medal).toBe('bronze');
     expect(get('first-holo').done).toBeTrue();
     expect(get('first-illustration').done).toBeTrue();
     expect(get('first-special').done).toBeFalse();
-    expect(get('complete-1').done).toBeTrue();
-    expect(get('craft-1').done).toBeTrue();
     expect(get('god-1').done).toBeTrue();
+    expect(medalCount(list)).toBe(4); // complete, half, craft, master
+  });
+});
+
+describe('puntos', () => {
+  it('suma cartas, rarezas, expansiones completas y a medias, y juegos', () => {
+    const totals = new Map([
+      ['pokemon/a', 10],
+      ['pokemon/b', 10],
+      ['magic/c', 100],
+    ]);
+    const p = computePoints(
+      [
+        { gameId: 'pokemon', expansionId: 'a', uniqueCards: 10 }, // completa
+        { gameId: 'pokemon', expansionId: 'b', uniqueCards: 5 }, // mitad
+        { gameId: 'magic', expansionId: 'c', uniqueCards: 3 },
+      ],
+      totals,
+      { rare: 2, hyper: 1 },
+    );
+    expect(p.cards).toBe(18);
+    expect(p.rarity).toBe(2 * POINTS.tier.rare! + POINTS.tier.hyper!);
+    expect(p.completedCount).toBe(1);
+    expect(p.halfCount).toBe(1);
+    expect(p.gameCount).toBe(2);
+    expect(p.total).toBe(18 + p.rarity + POINTS.completed + POINTS.half + 2 * POINTS.game);
   });
 });

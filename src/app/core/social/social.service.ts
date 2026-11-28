@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { SupabaseClientProvider } from '../auth/supabase-client';
-import { CollectionEntry, GameId, PulledCardRecord } from '../models';
+import { CollectionEntry, GameId, PulledCardRecord, RarityTier } from '../models';
 import { pullScore } from '../pack/pack-opener';
 
 export interface Profile {
@@ -97,6 +97,20 @@ export class SocialService {
       expansionId: r['expansion_id'] as string,
       uniqueCards: Number(r['unique_cards']),
     }));
+  }
+
+  /** Cartas distintas sacadas de sobres por usuario y rareza (desde rara), para los puntos. */
+  async tierCounts(): Promise<Map<string, Partial<Record<RarityTier, number>>>> {
+    const { data, error } = await (await this.db()).rpc('social_tier_counts');
+    if (error) throw error;
+    const out = new Map<string, Partial<Record<RarityTier, number>>>();
+    for (const r of data as Record<string, unknown>[]) {
+      const user = r['user_id'] as string;
+      const row = out.get(user) ?? {};
+      row[r['tier'] as RarityTier] = Number(r['cards']);
+      out.set(user, row);
+    }
+    return out;
   }
 
   async profileByUsername(username: string): Promise<Profile | null> {

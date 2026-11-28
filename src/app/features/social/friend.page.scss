@@ -243,3 +243,14 @@ button.cell {
 .games {
   margin-bottom: 16px;
 }
+
+.friend-points {
+  margin: 0 0 12px;
+  font-weight: 600;
+
+  > .num {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--complete);
+  }
+}

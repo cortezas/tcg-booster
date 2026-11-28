@@ -67,12 +67,15 @@
     }
 
     @case ('ranking') {
+      @if (metric() !== 'points') {
       <div class="chip-row metrics" role="group" aria-label="Juego">
         @for (g of games; track g.id) {
           <button type="button" class="chip" [class.active]="game() === g.id" [attr.aria-pressed]="game() === g.id" (click)="setGame(g.id)">{{ g.name }}</button>
         }
       </div>
+      }
       <div class="chip-row metrics" role="group" aria-label="Ordenar por">
+        <button type="button" class="chip" [class.active]="metric() === 'points'" [attr.aria-pressed]="metric() === 'points'" (click)="metric.set('points')">Puntos</button>
         <button type="button" class="chip" [class.active]="metric() === 'unique'" [attr.aria-pressed]="metric() === 'unique'" (click)="metric.set('unique')">Cartas distintas</button>
         <button type="button" class="chip" [class.active]="metric() === 'completed'" [attr.aria-pressed]="metric() === 'completed'" (click)="metric.set('completed')">Expansiones completas</button>
         <button type="button" class="chip" [class.active]="metric() === 'best'" [attr.aria-pressed]="metric() === 'best'" (click)="metric.set('best')">Mejor carta</button>
@@ -103,6 +106,7 @@
                 }
                 <span class="muted tiny">
                   @switch (metric()) {
+                    @case ('points') { {{ r.uniqueCards.toLocaleString('es-ES') }} cartas · todos los juegos }
                     @case ('unique') { {{ pct(r.pct) }} % de {{ gameName() }} }
                     @case ('completed') { {{ r.gameUnique }} cartas distintas }
                     @case ('best') {
@@ -116,7 +120,7 @@
                   <span class="rank__thumb" [attr.data-tier]="r.best.card.tier"><img [src]="r.best.card.imageSmall" alt="" loading="lazy" /></span>
                 }
               } @else {
-                <span class="rank__value num">{{ metric() === 'unique' ? r.gameUnique : r.completed }}</span>
+                <span class="rank__value num">{{ (metric() === 'points' ? r.points : metric() === 'unique' ? r.gameUnique : r.completed).toLocaleString('es-ES') }}</span>
               }
             </li>
           }
@@ -150,7 +154,7 @@
                 <span class="friend__text">
                   <strong>{{ f.username }}</strong>
                   <span class="muted tiny">
-                    {{ f.uniqueCards }} cartas · {{ f.packs }} sobres
+                    {{ f.points.toLocaleString('es-ES') }} puntos · {{ f.uniqueCards }} cartas
                     @if (f.lastOpenedAt) { · {{ f.lastOpenedAt | timeAgo }} }
                   </span>
                 </span>

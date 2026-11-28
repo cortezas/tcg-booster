@@ -248,6 +248,12 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
   (security definer, atómicas); la tabla `wallets` no tiene permisos de escritura. En local, `meta.wallet` en Dexie.
   Límite conocido: el nivel de rareza lo manda el cliente (los datos de cartas no están en la BD).
 - **Rachas y logros**: se calculan del histórico (`achievements.ts`), no se guardan. Rachas por día local.
+  Logros por niveles con medallas (bronce/plata/oro/platino: `TRACKS`), "Maestro de <juego>" (oro al completar una
+  expansión de ese juego) y logros sueltos (primera holo…, sobre dios). `medalCount()` = medallas totales.
+- **Puntos** (`points.ts`, en Estadísticas y ranking de Social por defecto): 1 por carta distinta + extra por rareza
+  sacada de sobres (rara 2 … hiper 50) + 250 por expansión completa + 25 por expansión a ≥50 % + 50 por juego.
+  Mismo cálculo para todos: amigos con `social_expansion_counts` + `social_tier_counts` (SQL, desde
+  `pack_openings`) y los totales de las expansiones. Si cambias los valores de `POINTS`, cambian para todos a la vez.
 
 ### Colección (`features/collection`)
 
