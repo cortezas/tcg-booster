@@ -16,7 +16,7 @@
 
   <div class="layout">
     <div class="heroes">
-      @for (game of active; track game.id) {
+      @for (game of active(); track game.id) {
         <app-game-hero [game]="game" [openings]="openings.value() ?? []" [still]="still" />
       }
     </div>

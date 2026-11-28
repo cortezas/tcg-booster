@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { adminGuard, authGuard, guestGuard, socialGuard } from './core/auth/auth.guard';
+import { adminGuard, authGuard, gameGuard, guestGuard, socialGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -52,18 +52,21 @@ export const routes: Routes = [
       },
       {
         path: ':gameId',
+        canActivate: [gameGuard],
         title: 'Expansiones · TCG Booster',
         loadComponent: () =>
           import('./features/expansions/expansions-list.page').then((m) => m.ExpansionsListPage),
       },
       {
         path: ':gameId/:expansionId',
+        canActivate: [gameGuard],
         title: 'Colección · TCG Booster',
         loadComponent: () =>
           import('./features/collection/collection.page').then((m) => m.CollectionPage),
       },
       {
         path: ':gameId/:expansionId/open',
+        canActivate: [gameGuard],
         title: 'Abrir sobre · TCG Booster',
         loadComponent: () =>
           import('./features/pack-opening/pack-opening.page').then((m) => m.PackOpeningPage),

@@ -154,7 +154,7 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 
 ### WWE (`adapters/wwe`)
 
-- Sin API ni imágenes con permiso (TCDB lo prohíbe). Datos copiados a mano de la lista de 2026 Topps Chrome WWE
+- **En pruebas: solo el admin** (`adminOnly` en `games.ts` + `gameGuard` en las rutas `:gameId`). Sin API ni imágenes con permiso (TCDB lo prohíbe). Datos copiados a mano de la lista de 2026 Topps Chrome WWE
   (`scripts/data/wwe-2026-chrome.ts` → `npx tsx scripts/build-wwe.ts` → `assets/data/wwe/`): base 1-200 + 301
   (`Base` común, `Legend` rara), Iconic Imprints 226-300 (ultra), Alternate Persona 201-225 (especial).
   `supertype` = marca (Raw, SmackDown, NXT, Legend). Refractor = holo inverso (reverseFor Base/Legend).

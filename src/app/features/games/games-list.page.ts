@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { AuthService } from '../../core/auth/auth.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { SHOWCASE } from '../../core/data/showcase';
 import { CollectionService } from '../../core/collection/collection.service';
@@ -24,7 +25,11 @@ export class GamesListPage {
   private readonly tilt = inject(TiltService);
   private readonly doc = inject(DOCUMENT);
 
-  protected readonly active = this.catalog.games.filter((g) => g.enabled);
+  private readonly auth = inject(AuthService);
+  /** Juegos activos; los "adminOnly" (en pruebas) solo para el admin. */
+  protected readonly active = computed(() =>
+    this.catalog.games.filter((g) => g.enabled && (!g.adminOnly || this.auth.isAdmin())),
+  );
   protected readonly upcoming = this.catalog.games.filter((g) => !g.enabled);
 
   /** prefers-reduced-motion: sin rotación ni inclinación. */

@@ -6,6 +6,8 @@ export interface Game {
   name: string;
   /** false = aún sin datos (se muestra como "Próximamente"). */
   enabled: boolean;
+  /** Solo lo ve el admin (juego en pruebas, p. ej. WWE). */
+  adminOnly?: boolean;
   accentColor: string;
   emoji: string;
 }

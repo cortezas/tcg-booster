@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
+import { GAMES } from '../data/games';
 import { AuthService } from './auth.service';
 
 /** Exige sesión cuando Supabase está activo. En modo local deja pasar siempre. */
@@ -24,6 +25,17 @@ export const socialGuard: CanActivateFn = () => {
 
 /** Solo el administrador (con Supabase activo). El resto vuelve al inicio. */
 export const adminGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const home = inject(Router).createUrlTree(['/']);
+  if (!auth.enabled) return home;
+  await auth.whenReady().catch(() => undefined);
+  return auth.isAdmin() ? true : home;
+};
+
+/** Juegos en pruebas (`adminOnly`): solo el admin entra; el resto vuelve al inicio. */
+export const gameGuard: CanActivateFn = async (route) => {
+  const game = GAMES.find((g) => g.id === route.paramMap.get('gameId'));
+  if (!game?.adminOnly) return true;
   const auth = inject(AuthService);
   const home = inject(Router).createUrlTree(['/']);
   if (!auth.enabled) return home;
