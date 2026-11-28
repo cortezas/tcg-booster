@@ -18,6 +18,10 @@
   --art-side: 8.5%;
 
   display: block;
+  // width + min-width 0: el tamaño lo pone el contenedor, nunca la imagen (Safari de iPhone agrandaba
+  // las columnas del resumen con el tamaño real de la imagen).
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 63 / 88;
   perspective: 700px;
   position: relative;
@@ -69,6 +73,9 @@
 }
 
 .holo__img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;

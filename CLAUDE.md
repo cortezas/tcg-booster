@@ -259,7 +259,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    (`CHARGE_MS` en `reveal-item.ts`).
    Ojo: no poner `filter` en elementos con `transform-style: preserve-3d` (rompe el flip).
    El sobre (`booster-pack`) imita un envoltorio real: foil del color de la carta de portada (`core/pack/pack-art.ts`:
-   `coverCard` elige una SIR/IR de un Pokémon de la expansión, `dominantColor` saca el color con canvas; las de
+   `coverCard` elige una SIR/IR de un Pokémon de la expansión, `dominantColor` saca el color con canvas (lee la imagen
+   con fetch + createImageBitmap: con <img> Safari reutilizaba la copia sin CORS y salía el color por defecto); las de
    optcgapi van por el proxy `/op-img/`), su ilustración recortada, logo y bordes dentados (máscaras CSS). La chispa sigue
    al dedo, la tira vuela y asoman las cartas. `packHint` pone un aura (y temblor si es muy buena) sin decir qué hay.
    Ojo: el sobre se GUARDA al primer gesto de rasgar (aunque no se termine), para no perder cartas.

@@ -119,14 +119,15 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       margin: 0;
       padding: 0;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px 10px;
       @media (min-width: 640px) {
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
     .cell {
       position: relative;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 4px;

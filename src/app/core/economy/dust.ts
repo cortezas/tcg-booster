@@ -5,14 +5,15 @@ import { CollectionEntry, RarityTier } from '../models';
  * OJO: duplicado en SQL (`public.dust_value`, supabase/migrations/*_economy.sql): cambia los dos.
  */
 export const DUST_VALUE: Record<RarityTier, number> = {
-  common: 5,
-  uncommon: 10,
-  rare: 20,
-  holo: 40,
-  ultra: 100,
-  illustration: 150,
-  special: 400,
-  hyper: 600,
+  // Bajados ~a la mitad (28-11-2026): daban demasiado. Igual en SQL: *_dust_rebalance.sql.
+  common: 2,
+  uncommon: 5,
+  rare: 10,
+  holo: 20,
+  ultra: 50,
+  illustration: 75,
+  special: 200,
+  hyper: 300,
 };
 
 /**

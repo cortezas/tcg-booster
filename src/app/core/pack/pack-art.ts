@@ -67,33 +67,59 @@ export function proxiedImage(url: string): string {
 export function dominantColor(url: string): Promise<string | null> {
   let p = colorCache.get(url);
   if (!p) {
-    p = new Promise<string | null>((resolve) => {
-      if (typeof document === 'undefined') return resolve(null);
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.decoding = 'async';
-      img.onload = () => {
-        try {
-          const size = 24;
-          const canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          if (!ctx) return resolve(null);
-          // Solo la ventana de la ilustración (parte alta de la carta).
-          const h = img.naturalHeight;
-          ctx.drawImage(img, 0, h * 0.1, img.naturalWidth, h * 0.42, 0, 0, size, size);
-          resolve(pickVivid(ctx.getImageData(0, 0, size, size).data));
-        } catch {
-          resolve(null); // lienzo "contaminado" (sin CORS)
-        }
-      };
-      img.onerror = () => resolve(null);
-      img.src = proxiedImage(url);
-    });
+    p = readColor(proxiedImage(url));
     colorCache.set(url, p);
   }
   return p;
+}
+
+/**
+ * Primero con fetch (modo CORS) + createImageBitmap: Safari reutiliza la <img> ya cargada sin CORS y
+ * el canvas quedaba "contaminado" (en iPhone el sobre salía siempre del color por defecto). Si falla
+ * (navegador sin createImageBitmap, SVG…), se prueba con una <img crossOrigin> y una URL distinta.
+ */
+async function readColor(src: string): Promise<string | null> {
+  if (typeof document === 'undefined') return null;
+  try {
+    const res = await fetch(src, { mode: 'cors', credentials: 'omit' });
+    if (res.ok && typeof createImageBitmap === 'function') {
+      const bitmap = await createImageBitmap(await res.blob());
+      try {
+        return sample(bitmap, bitmap.width, bitmap.height);
+      } finally {
+        bitmap.close();
+      }
+    }
+  } catch {
+    /* se prueba con <img> */
+  }
+  return new Promise<string | null>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    img.onload = () => {
+      try {
+        resolve(sample(img, img.naturalWidth, img.naturalHeight));
+      } catch {
+        resolve(null); // lienzo "contaminado" (sin CORS)
+      }
+    };
+    img.onerror = () => resolve(null);
+    // Parámetro propio: que Safari no reutilice la copia sin CORS de su caché de imágenes.
+    img.src = src.startsWith('data:') ? src : `${src}${src.includes('?') ? '&' : '?'}tb-color`;
+  });
+}
+
+function sample(source: CanvasImageSource, width: number, height: number): string | null {
+  const size = 24;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  // Solo la ventana de la ilustración (parte alta de la carta).
+  ctx.drawImage(source, 0, height * 0.1, width, height * 0.42, 0, 0, size, size);
+  return pickVivid(ctx.getImageData(0, 0, size, size).data);
 }
 
 /** Media de los píxeles más saturados, aclarada lo justo para que luzca como metal. */
