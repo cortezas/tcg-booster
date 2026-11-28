@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { APP_CONFIG } from '../config/app-config';
+import { isDemoMode } from '../config/demo-mode';
 
 /**
  * Cliente de Supabase compartido (auth + colección). Se carga con import()
@@ -14,7 +15,10 @@ export class SupabaseClientProvider {
 
   /** true si la app está configurada para usar Supabase (login + colección en la nube). */
   readonly enabled =
-    this.config.collectionBackend === 'supabase' && !!this.config.supabase.url && !!this.config.supabase.anonKey;
+    !isDemoMode() &&
+    this.config.collectionBackend === 'supabase' &&
+    !!this.config.supabase.url &&
+    !!this.config.supabase.anonKey;
 
   client(): Promise<SupabaseClient> {
     if (!this.enabled) {

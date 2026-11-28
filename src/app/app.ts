@@ -6,6 +6,7 @@ import { filter, map } from 'rxjs';
 
 import { SupabaseClientProvider } from './core/auth/supabase-client';
 import { AppUpdateService } from './shared/services/app-update.service';
+import { exitDemoMode, isDemoMode } from './core/config/demo-mode';
 import { ImportNotice } from './core/collection/collection.service';
 
 @Component({
@@ -20,6 +21,15 @@ import { ImportNotice } from './core/collection/collection.service';
           <path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18" />
         </svg>
         <span><strong>Sin conexión.</strong> Tu colección sigue aquí; las imágenes nuevas cargarán al volver.</span>
+      </div>
+    }
+    @if (demo) {
+      <div class="notice notice--demo" role="status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" />
+        </svg>
+        <span><strong>Modo demo.</strong> Colección de prueba en este dispositivo; no toca tu cuenta.</span>
+        <button type="button" class="btn btn--ghost notice__action" (click)="exitDemo()">Salir</button>
       </div>
     }
     @if (updates.ready()) {
@@ -118,6 +128,9 @@ import { ImportNotice } from './core/collection/collection.service';
     }
     .notice span {
       flex: 1;
+    }
+    .notice--demo > svg {
+      color: var(--accent-2);
     }
     .notice--update > svg {
       color: var(--accent-2);
@@ -292,6 +305,8 @@ export class App {
   /** La pestaña Social solo existe con Supabase (login). */
   protected readonly socialEnabled = inject(SupabaseClientProvider).enabled;
   protected readonly imported = this.importNotice.result;
+  protected readonly demo = isDemoMode();
+  protected readonly exitDemo = exitDemoMode;
 
   protected readonly online = signal(this.doc.defaultView?.navigator.onLine ?? true);
 

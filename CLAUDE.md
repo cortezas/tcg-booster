@@ -89,6 +89,18 @@ supabase/migrations/       Esquema + RLS + add_cards, is_admin, import_local_col
 supabase/functions/        Edge Functions (admin-users: alta/contraseña/borrado de usuarios)
 ```
 
+### Modo demo (`core/config/demo-mode.ts`)
+
+`/?demo=1` (o "Probar sin cuenta" en el login) activa una colección local en otra base de IndexedDB
+(`tcg-booster-demo`), sin login ni Supabase (`SupabaseClientProvider.enabled` = false, sin Social). Se recuerda en
+sessionStorage (solo esa ventana); la barra "Modo demo · Salir" o `?demo=0` lo quita. Úsalo para probar aperturas
+de sobres sin tocar ninguna cuenta real (el sobre se guarda al primer gesto de rasgar).
+
+### Keep-alive de Supabase
+
+El plan gratis se pausa tras 7 días sin uso: `.github/workflows/keepalive.yml` llama a diario a `public.ping()`
+(migración `*_keepalive.sql`) con la clave publishable. Se puede lanzar a mano con `gh workflow run keepalive.yml`.
+
 ### Social (solo con Supabase)
 
 `core/social/social.service.ts` lee perfiles, colecciones y sobres ajenos (RLS ya lo permite) y usa funciones
