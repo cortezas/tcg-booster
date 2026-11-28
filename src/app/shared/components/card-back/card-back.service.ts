@@ -5,9 +5,9 @@ import { Injectable, inject, signal } from '@angular/core';
 type BackState = 'loading' | 'ready' | 'missing';
 
 /**
- * Dorso por juego: `public/backs/<gameId>.png` (se sirve en `/backs/<gameId>.png`).
- * Variantes por tipo de carta: `public/backs/<gameId>-<variante>.png` (p. ej. los líderes de
- * One Piece tienen el dorso rojo: `one-piece-leader.png`); si la variante no existe se usa
+ * Dorso por juego: `public/backs/<gameId>.jpg` (se sirve en `/backs/<gameId>.jpg`).
+ * Variantes por tipo de carta: `public/backs/<gameId>-<variante>.jpg` (p. ej. los líderes de
+ * One Piece tienen el dorso rojo: `one-piece-leader.jpg`); si la variante no existe se usa
  * el del juego, y si tampoco, el dorso "TB".
  * Cada imagen se comprueba una sola vez; así no hay 404 repetidos ni parpadeos.
  */
@@ -18,7 +18,8 @@ export class CardBackService {
   private readonly probes = new Map<string, Promise<boolean>>();
 
   static path(gameId: string): string {
-    return `backs/${encodeURIComponent(gameId)}.png`;
+    // JPG a ~630 px de ancho: ligeros para la PWA (las esquinas las recorta el componente).
+    return `backs/${encodeURIComponent(gameId)}.jpg`;
   }
 
   /** URL de la imagen si ya está cargada (variante o, si no, la del juego); null si no hay. */

@@ -14,8 +14,8 @@ describe('CardBackService', () => {
   });
 
   it('construye la ruta pública por juego', () => {
-    expect(CardBackService.path('one-piece')).toBe('backs/one-piece.png');
-    expect(CardBackService.path('one-piece-leader')).toBe('backs/one-piece-leader.png');
+    expect(CardBackService.path('one-piece')).toBe('backs/one-piece.jpg');
+    expect(CardBackService.path('one-piece-leader')).toBe('backs/one-piece-leader.jpg');
   });
 
   it('los líderes de One Piece piden el dorso rojo; el resto, el normal', () => {

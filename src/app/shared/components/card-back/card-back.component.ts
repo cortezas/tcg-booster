@@ -8,7 +8,7 @@ export function backVariant(card: { supertype: string }): string | null {
 }
 
 /**
- * Dorso de carta. Si el juego tiene imagen propia (`public/backs/<gameId>.png`) se usa;
+ * Dorso de carta. Si el juego tiene imagen propia (`public/backs/<gameId>.jpg`) se usa;
  * si no, el dorso "TB". El borde y el halo toman --tier del ancestro con data-tier
  * (así la carta boca abajo ya insinúa su rareza), también sobre la imagen.
  */
