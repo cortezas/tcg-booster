@@ -189,6 +189,28 @@
         <button type="button" role="radio" [class.on]="cardLang.language() === 'en'" [attr.aria-checked]="cardLang.language() === 'en'" (click)="cardLang.set('en')">EN</button>
       </span>
     </div>
+    @if (push.available) {
+      <label class="toggle" [class.toggle--off]="push.permission() === 'denied'">
+        <span class="toggle__text">
+          <strong>Avisos</strong>
+          <span class="muted tiny">
+            @if (push.permission() === 'denied') {
+              Bloqueados en el navegador: permítelos en los ajustes del sitio
+            } @else {
+              Cambios recibidos y aceptados, y tu racha a las 20:00
+            }
+          </span>
+          @if (pushError(); as err) { <span class="tiny push-error">{{ err }}</span> }
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          [disabled]="push.busy() || push.permission() === 'denied'"
+          [checked]="!!push.subscription()"
+          (change)="togglePush($any($event.target).checked)"
+        />
+      </label>
+    }
     <label class="toggle">
       <span class="toggle__text">
         <strong>Sonido</strong>

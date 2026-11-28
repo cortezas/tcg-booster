@@ -7,6 +7,7 @@ import { CollectionService } from '../../core/collection/collection.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { CardLanguageService } from '../../core/data/card-language';
+import { PushService } from '../../core/social/push.service';
 import { computeAchievements, computeStreak } from '../../core/economy/achievements';
 import { PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
 import { pullScore } from '../../core/pack/pack-opener';
@@ -32,6 +33,22 @@ export class StatsPage {
   protected readonly feedback = inject(FeedbackService);
   private readonly cardInfo = inject(CardInfoService);
   protected readonly cardLang = inject(CardLanguageService);
+  protected readonly push = inject(PushService);
+  protected readonly pushError = signal<string | null>(null);
+
+  protected async togglePush(on: boolean): Promise<void> {
+    this.pushError.set(null);
+    try {
+      if (on) await this.push.enable();
+      else await this.push.disable();
+    } catch {
+      this.pushError.set(
+        this.push.permission() === 'denied'
+          ? 'Has bloqueado los avisos en el navegador.'
+          : 'No se pudieron activar. Inténtalo otra vez.',
+      );
+    }
+  }
 
   /** Valor de mercado de toda la colección (precios de Cardmarket descargados). */
   protected readonly value = resource({

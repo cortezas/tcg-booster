@@ -133,6 +133,12 @@ Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda n
 `fallback` y, en último caso, cualquier carta. Para ajustar una expansión concreta, añade una
 entrada en `expansions` del JSON.
 
+### Avisos push (`core/social/push.service.ts`)
+
+SwPush + `push_subscriptions` + Edge Function `notify` (`test`, `trade` tras proponer/responder, `streak` diaria
+por pg_cron con cabecera `x-cron-secret`). Claves VAPID: pública en `environment.push.vapidPublicKey`, privada solo
+en secretos de Supabase. Sin clave pública el interruptor no aparece. Activación: `docs/supabase.md → Avisos push`.
+
 ### Economía (`core/economy`)
 
 - **Sobres ilimitados** (sin límite diario ni temporizador).

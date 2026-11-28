@@ -18,4 +18,8 @@ export const environment: AppConfig = {
   auth: {
     usernameDomain: 'tcg-booster.app',
   },
+  // Avisos push: pega aquí la clave PÚBLICA VAPID (ver docs/supabase.md → Avisos push).
+  push: {
+    vapidPublicKey: '',
+  },
 };

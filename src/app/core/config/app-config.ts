@@ -16,6 +16,10 @@ export interface AppConfig {
     /** Dominio "falso" para convertir usuarios en emails: raul → raul@<dominio>. */
     usernameDomain: string;
   };
+  /** Avisos push. Clave PÚBLICA VAPID (la privada solo en los secretos de Supabase). Vacía = sin avisos. */
+  push?: {
+    vapidPublicKey: string;
+  };
 }
 
 export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG');

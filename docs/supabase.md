@@ -111,6 +111,43 @@ La primera vez que alguien inicia sesión en un dispositivo, la colección que t
 - Si falla (sin red) no bloquea la carga y se reintenta en el siguiente arranque.
 - La copia local no se borra.
 
+## Avisos push (cambios y racha)
+
+Ya están la tabla `push_subscriptions`, la Edge Function `notify` y el interruptor en Estadísticas → Ajustes.
+Falta activarlos (una vez):
+
+1. Generar las claves VAPID de la app:
+
+   ```powershell
+   npx.cmd web-push generate-vapid-keys
+   ```
+
+2. Guardarlas como secretos de Supabase (la privada **nunca** en el repo) junto con un secreto para la tarea diaria
+   (cualquier texto largo aleatorio):
+
+   ```powershell
+   npx.cmd supabase secrets set VAPID_PUBLIC_KEY=<pública> VAPID_PRIVATE_KEY=<privada> VAPID_SUBJECT=mailto:admin@tcg-booster.app CRON_SECRET=<aleatorio>
+   ```
+
+3. Pegar la clave **pública** en `src/environments/environment.ts → push.vapidPublicKey`.
+
+4. Programar el recordatorio de racha (SQL Editor; cron va en UTC: 19:00 UTC = 20:00 en invierno en España):
+
+   ```sql
+   create extension if not exists pg_cron;
+   create extension if not exists pg_net;
+   select cron.schedule('tcg-racha', '0 19 * * *', $$
+     select net.http_post(
+       url := 'https://xxxpsyadtaanalfksosb.supabase.co/functions/v1/notify',
+       headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', '<CRON_SECRET>'),
+       body := '{"kind":"streak"}'::jsonb
+     );
+   $$);
+   ```
+
+Los avisos solo funcionan con el build de producción (service worker) servido por HTTPS o `localhost`; en
+iPhone, solo con la app añadida a la pantalla de inicio. Al activarlos llega un aviso de prueba.
+
 ## Pendiente
 
 - Ver las colecciones de los amigos (fase social).

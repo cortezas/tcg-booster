@@ -4,6 +4,7 @@ import { AuthService } from '../auth/auth.service';
 import { SupabaseClientProvider } from '../auth/supabase-client';
 import { CollectionService } from '../collection/collection.service';
 import { Card, RarityTier } from '../models';
+import { PushService } from './push.service';
 import { Profile } from './social.service';
 
 export type TradeStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled';
@@ -78,6 +79,7 @@ export class TradeService {
   private readonly supabase = inject(SupabaseClientProvider);
   private readonly auth = inject(AuthService);
   private readonly collection = inject(CollectionService);
+  private readonly push = inject(PushService);
 
   private readonly _trades = signal<Trade[]>([]);
   readonly trades = this._trades.asReadonly();
@@ -103,12 +105,18 @@ export class TradeService {
   }
 
   async propose(to: string, offer: readonly TradeLine[], request: readonly TradeLine[]): Promise<void> {
-    await this.rpc('propose_trade', { p_to: to, p_offer: offer.map(toRow), p_request: request.map(toRow) });
+    const trade = await this.rpc<{ id: number }>('propose_trade', {
+      p_to: to,
+      p_offer: offer.map(toRow),
+      p_request: request.map(toRow),
+    });
+    if (trade?.id) this.push.notifyTrade(trade.id);
     await this.load();
   }
 
   async respond(id: number, accept: boolean): Promise<void> {
     await this.rpc('respond_trade', { p_trade_id: id, p_accept: accept });
+    this.push.notifyTrade(id);
     if (accept) await this.collection.refresh();
     await this.load();
   }
@@ -118,9 +126,10 @@ export class TradeService {
     await this.load();
   }
 
-  private async rpc(fn: string, args: Record<string, unknown>): Promise<void> {
-    const { error } = await (await this.supabase.client()).rpc(fn, args);
+  private async rpc<T = unknown>(fn: string, args: Record<string, unknown>): Promise<T> {
+    const { data, error } = await (await this.supabase.client()).rpc(fn, args);
     if (error) throw error;
+    return data as T;
   }
 }
 
