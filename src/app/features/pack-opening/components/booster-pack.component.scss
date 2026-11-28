@@ -843,3 +843,57 @@ $teeth: 8px;
 .pack__top .pack__brand {
   display: none;
 }
+
+// ── Ilustración hasta abajo, sin desenfoque ──
+// La ventana de arte de la carta, ampliada hasta cubrir todo el cuerpo; abajo, un degradado oscuro del color del
+// sobre (no un desenfoque) para que se lean el juego, la expansión y el pie.
+.pack__art-fill {
+  display: none;
+}
+
+.pack__art {
+  inset: 0;
+  height: auto;
+  background-size: 232% auto;
+  background-position: 50% 17%;
+  mask: none;
+}
+
+.pack__foil {
+  background:
+    linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.4) 0%,
+      transparent 22%,
+      transparent 50%,
+      color-mix(in srgb, var(--pc-deep) 70%, transparent) 74%,
+      color-mix(in srgb, var(--pc-deep) 94%, transparent) 100%
+    ),
+    linear-gradient(125deg, transparent 40%, rgb(255 255 255 / 0.12) 50%, transparent 60%);
+}
+
+.pack__top-art {
+  filter: blur(3px) saturate(1.2) brightness(0.62);
+  background-size: 232% auto;
+  background-position: 50% 0%;
+}
+
+// Encuadre por juego: dónde empieza la ilustración dentro de la carta (para no enseñar marco ni texto).
+:host([data-game='magic']) .pack__art {
+  background-position: 50% 22%;
+}
+
+:host([data-game='yugioh']) .pack__art {
+  // La ilustración de Yu-Gi-Oh! va más abajo (debajo del nombre y el atributo) y es casi cuadrada.
+  background-size: 290% auto;
+  background-position: 50% 29%;
+}
+
+:host([data-game='yugioh']) .pack__top-art {
+  background-size: 290% auto;
+  background-position: 50% 22%;
+}
+
+.pack__top-art {
+  filter: blur(6px) saturate(1.2) brightness(0.6);
+}

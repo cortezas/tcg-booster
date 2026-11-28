@@ -32,6 +32,7 @@ import { FeedbackService } from '../../../shared/services/feedback.service';
     '[class.is-tearing]': 'progress() > 0 && !torn()',
     '[class.from-right]': "direction() === 'left'",
     '[attr.data-hint]': 'hint()',
+    '[attr.data-game]': 'gameId() || null',
     '[style.--tear]': 'progress()',
     '[style.--pack-color]': 'color()',
   },
@@ -43,6 +44,8 @@ export class BoosterPackComponent {
   readonly name = input.required<string>();
   /** Juego (para la parte de abajo del sobre). */
   readonly gameName = input<string>('');
+  /** Juego: ajusta el encuadre de la ilustración (cada juego la tiene a una altura distinta de la carta). */
+  readonly gameId = input<string>('');
   readonly series = input<string>('');
   readonly cardCount = input<number>(10);
   /** Color del envoltorio (sale de la ilustración de la portada; si no, el del juego). */

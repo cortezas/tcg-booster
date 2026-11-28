@@ -332,10 +332,10 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    con fetch + createImageBitmap: con <img> Safari reutilizaba la copia sin CORS y salía el color por defecto); las de
    optcgapi van por el proxy `/op-img/`), su ilustración recortada, logo y bordes dentados (máscaras CSS). La chispa sigue
    al dedo, la tira vuela y asoman las cartas. `packHint` pone un aura (y temblor si es muy buena) sin decir qué hay.
-   Aspecto "con cuerpo" (bloque final de `booster-pack.component.scss`): ilustración a sangre limitada a la ventana
-   de arte (58 % de alto, sin la caja de texto), abombado del plástico (`.pack__pillow`), canto con grosor
-   (`.pack__edge`), sombra en el suelo, título en cinta si no hay logo y relleno de la parte baja con la misma
-   ilustración ampliada y desenfocada (`.pack__art-fill`), para que no quede hueco. La tira de arriba lleva la misma
+   Aspecto "con cuerpo" (bloque final de `booster-pack.component.scss`): la ventana de arte de la carta de portada,
+   ampliada (232 %) hasta cubrir todo el cuerpo sin desenfoque y con un degradado oscuro abajo; encuadre por juego
+   con `[data-game]` (Yu-Gi-Oh! y Magic tienen el arte más abajo). Abombado del plástico (`.pack__pillow`), canto
+   con grosor (`.pack__edge`) y sombra en el suelo. La tira de arriba lleva la misma
    ilustración oscurecida (`.pack__top-art`) para ir a juego, y abajo (`.pack__lower`) van el juego (`gameName`), el
    nombre de la expansión si no hay logo y el pie (tipo de sobre · nº de cartas). Comprobado con capturas de Chrome headless.
    Ojo: el sobre se GUARDA al primer gesto de rasgar (aunque no se termine), para no perder cartas.
