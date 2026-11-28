@@ -220,5 +220,7 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 4. Notificaciones de intercambios recibidos (ahora solo el contador en la pestaña Cambios).
 5. Dragon Ball Fusion World: buscar fuente de datos, `scripts/ingest/sources/dragon-ball-fw.source.ts`, adaptador y
    `*.pack-configs.json`; `enabled: true` en `games.ts`. Social/ranking/logros multi-juego.
-6. `vercel.json` con rewrite de SPA y despliegue.
+6. Despliegue en Vercel: `vercel.json` (build `npm run build` → `dist/tcg-booster/browser`, rewrite SPA a
+   `index.html`, sin caché para index/ngsw, caché inmutable para los JS/CSS con hash). Los avisos push solo
+   funcionan en el despliegue (HTTPS + service worker).
 7. Iconos propios de la PWA (ahora son los de Angular, conviene rehacerlos con el monograma "TB") y sonidos opcionales al revelar.
