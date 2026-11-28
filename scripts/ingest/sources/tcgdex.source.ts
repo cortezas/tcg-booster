@@ -47,6 +47,7 @@ interface TcgdexCard extends TcgdexCardBrief {
   rarity?: string;
   category?: string;
   stage?: string;
+  variants?: { normal?: boolean; reverse?: boolean; holo?: boolean; firstEdition?: boolean };
 }
 
 /** Rarezas de TCGdex → nombre canónico (pokemontcg.io). */
@@ -84,17 +85,38 @@ const RARITY_TO_CANONICAL: Record<string, string> = {
   'shiny rare vmax': 'Shiny Rare',
   'shiny ultra rare': 'Shiny Ultra Rare',
   'triple rare': 'Ultra Rare',
+
+  // 30th Celebration y otros sets especiales de Megaevolución
+  'pikachu rare': 'Illustration Rare',
+  'rgb rare': 'Special Illustration Rare',
+  'futuristic rare': 'Special Illustration Rare',
+  'mega attack rare': 'Ultra Rare',
 };
 
-export function canonicalRarity(rarity: string | undefined): string {
+/** Eras en las que pokemontcg.io (y por tanto los PackConfig) llama "Rare Ultra" a las full art. */
+const RARE_ULTRA_SERIES = new Set(['dp', 'pl', 'hgss', 'col', 'bw', 'xy', 'sm', 'swsh']);
+
+/**
+ * Rareza de TCGdex → nombre canónico de pokemontcg.io, teniendo en cuenta la serie,
+ * porque pokemontcg.io no usa el mismo nombre en todas las eras.
+ */
+export function canonicalRarity(rarity: string | undefined, serieId = ''): string {
   if (!rarity) return 'Common';
-  return RARITY_TO_CANONICAL[rarity.trim().toLowerCase()] ?? rarity;
+  const name = RARITY_TO_CANONICAL[rarity.trim().toLowerCase()] ?? rarity;
+  if (name === 'Ultra Rare' && RARE_ULTRA_SERIES.has(serieId)) return 'Rare Ultra';
+  if (serieId === 'sm' && name === 'Shiny Rare') return 'Rare Shiny';
+  if (serieId === 'sm' && name === 'Shiny Ultra Rare') return 'Rare Shiny GX';
+  if (serieId === 'sv' && name === 'Rare Secret') return 'Hyper Rare';
+  return name;
 }
 
 export class TcgdexSource implements IngestSource {
   readonly gameId = 'pokemon';
-  /** Checkpoint propio: no se mezcla con lo descargado de pokemontcg.io. */
-  readonly checkpointName = 'pokemon-tcgdex';
+  /**
+   * Checkpoint propio: no se mezcla con lo descargado de pokemontcg.io.
+   * v2: distingue "Rare Holo" por variantes (la v1 dejaba las holo como "Rare").
+   */
+  readonly checkpointName = 'pokemon-tcgdex-v2';
 
   private readonly client = new RateLimitedClient({ minIntervalMs: 120, maxRetries: 6 });
   private readonly sets = new Map<string, TcgdexSet>();
@@ -142,16 +164,20 @@ export class TcgdexSource implements IngestSource {
       }
       let rarity = rarities.get(brief.id);
       let detail: TcgdexCard | null = null;
-      if (rarity === undefined) {
+      // Sin rareza indexada, o "Rare" (TCGdex no separa las holo): hace falta el detalle.
+      if (rarity === undefined || canonicalRarity(rarity) === 'Rare') {
         detail = await this.client.getJson<TcgdexCard>(`${API}/${this.lang}/cards/${encodeURIComponent(brief.id)}`);
-        rarity = detail.rarity;
+        rarity = detail.rarity ?? rarity;
       }
+      let canonical = canonicalRarity(rarity, set.serie.id);
+      // Holo de verdad: solo existe en versión holo (sin impresión normal).
+      if (canonical === 'Rare' && detail?.variants?.holo && !detail.variants.normal) canonical = 'Rare Holo';
       cards.push({
         id: brief.id,
         expansionId: expansion.id,
         number: brief.localId,
         name: brief.name,
-        rarity: canonicalRarity(rarity),
+        rarity: canonical,
         imageSmall: `${brief.image}/low.webp`,
         imageLarge: `${brief.image}/high.webp`,
         supertype: detail?.category ?? 'Pokémon',

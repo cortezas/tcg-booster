@@ -534,7 +534,9 @@
             "ACE SPEC Rare": 4,
             "Illustration Rare": 9.5,
             "Special Illustration Rare": 3.2,
-            "Hyper Rare": 1.8
+            "Hyper Rare": 1.8,
+            "Shiny Rare": 6,
+            "Shiny Ultra Rare": 1
           },
           "reverseFor": [
             "Common",
