@@ -60,6 +60,8 @@
                 <div class="expansion__logo">
                   @if (exp.logoUrl && !brokenLogos().has(exp.id)) {
                     <img [src]="exp.logoUrl" [alt]="exp.name" loading="lazy" (error)="markLogoBroken(exp.id)" />
+                  } @else if (exp.coverUrl && !brokenLogos().has(exp.id)) {
+                    <img class="expansion__cover" [src]="exp.coverUrl" alt="" loading="lazy" (error)="markLogoBroken(exp.id)" />
                   } @else {
                     <span class="expansion__initials" aria-hidden="true">{{ initials(exp.name) }}</span>
                   }

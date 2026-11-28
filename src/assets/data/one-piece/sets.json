@@ -9,6 +9,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 154,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP01-120_p2.jpg",
     "printedTotal": 121
   },
   {
@@ -21,6 +22,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 154,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP02-013_p2.jpg",
     "printedTotal": 121
   },
   {
@@ -33,6 +35,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 154,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP03-122_p2.jpg",
     "printedTotal": 127
   },
   {
@@ -45,6 +48,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 155,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP04-083_p2.jpg",
     "printedTotal": 130
   },
   {
@@ -57,6 +61,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 154,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP05-069_p2.jpg",
     "printedTotal": 125
   },
   {
@@ -69,6 +74,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 151,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP06-118_p2.jpg",
     "printedTotal": 126
   },
   {
@@ -81,18 +87,20 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 151,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP07-051_p2.jpg",
     "printedTotal": 126
   },
   {
     "id": "EB-01",
     "gameId": "one-piece",
-    "name": "Extra Booster: Memorial Collection",
+    "name": "Memorial Collection",
     "series": "Extra Booster",
     "era": "EB",
     "releaseDate": "2024-05-03",
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 80,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/EB01-006_p2.jpg",
     "printedTotal": 61
   },
   {
@@ -105,6 +113,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 151,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP08-118_p2.jpg",
     "printedTotal": 126
   },
   {
@@ -117,6 +126,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 159,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP09-051_p2.jpg",
     "printedTotal": 127
   },
   {
@@ -129,6 +139,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 151,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP10-119_p2.jpg",
     "printedTotal": 126
   },
   {
@@ -141,18 +152,20 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 156,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP11-118_p2.jpg",
     "printedTotal": 127
   },
   {
     "id": "EB-02",
     "gameId": "one-piece",
-    "name": "Extra Booster: Anime 25th Collection",
+    "name": "Anime 25th Collection",
     "series": "Extra Booster",
     "era": "EB",
     "releaseDate": "2025-05-09",
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 105,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/EB02-061_p2.jpg",
     "printedTotal": 87
   },
   {
@@ -165,30 +178,33 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 155,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP12-118_p2_Xxs1TDY.jpg",
     "printedTotal": 127
   },
   {
     "id": "PRB-01",
     "gameId": "one-piece",
-    "name": "Premium Booster - The Best",
+    "name": "The Best",
     "series": "Premium Booster",
     "era": "PRB",
     "releaseDate": "2024-11-08",
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 309,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP01-016_p8.jpg",
     "printedTotal": 110
   },
   {
     "id": "PRB-02",
     "gameId": "one-piece",
-    "name": "Premium Booster - The Best - Vol. 2",
+    "name": "The Best - Vol. 2",
     "series": "Premium Booster",
     "era": "PRB",
     "releaseDate": "2025-10-03",
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 304,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP06-119_p3.jpg",
     "printedTotal": 173
   },
   {
@@ -201,6 +217,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 173,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP13-118_p1_Ly1IuQY.jpg",
     "printedTotal": 129
   },
   {
@@ -213,18 +230,20 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 198,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP14-119_p2.jpg",
     "printedTotal": 160
   },
   {
     "id": "EB-03",
     "gameId": "one-piece",
-    "name": "Extra Booster: One Piece Heroines Edition",
+    "name": "One Piece Heroines Edition",
     "series": "Extra Booster",
     "era": "EB",
     "releaseDate": "2026-02-20",
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 94,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/EB03-061_p2.jpg",
     "printedTotal": 66
   },
   {
@@ -237,6 +256,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 196,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/EB04-044_p2.jpg",
     "printedTotal": 158
   },
   {
@@ -249,6 +269,7 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 153,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP16-063_p2_t7zoqfj.jpg",
     "printedTotal": 125
   },
   {
@@ -261,18 +282,20 @@
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 161,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP17-005_p2.jpg",
     "printedTotal": 130
   },
   {
     "id": "EB-05",
     "gameId": "one-piece",
-    "name": "Extra Booster: One Piece Heroines Edition Vol. 2",
+    "name": "One Piece Heroines Edition Vol. 2",
     "series": "Extra Booster",
     "era": "EB",
     "releaseDate": "2026-10-16",
     "logoUrl": "",
     "symbolUrl": "",
     "totalCards": 87,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/EB05-014_p2.jpg",
     "printedTotal": 72
   }
 ]

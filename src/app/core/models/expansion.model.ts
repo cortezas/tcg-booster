@@ -13,6 +13,8 @@ export interface Expansion {
   /** Formato ISO yyyy-mm-dd */
   releaseDate: string;
   logoUrl: string;
+  /** Imagen de una carta destacada, para juegos sin logo de expansión (One Piece). */
+  coverUrl?: string;
   symbolUrl: string;
   /** Número total de cartas (incluye secretas). */
   totalCards: number;

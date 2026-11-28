@@ -90,7 +90,8 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr;
+  // minmax(0, …): con "1fr" a secas la columna crece hasta el nombre más largo y se sale de la pantalla.
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 
   @media (min-width: 640px) {
@@ -140,6 +141,22 @@
     }
   }
 
+  // Sin logo (One Piece): la ilustración de una carta destacada del set.
+  &__logo:has(.expansion__cover) {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  &__cover {
+    width: 100%;
+    height: 100%;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: 50% 22%;
+    transform: scale(1.35);
+    transform-origin: 50% 22%;
+  }
+
   &__initials {
     font-family: var(--font-display);
     font-weight: 700;
@@ -170,6 +187,8 @@
     font-weight: 600;
 
     span {
+      // Sin min-width: 0 el texto no se recorta y estira la fila fuera de la pantalla.
+      min-width: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;

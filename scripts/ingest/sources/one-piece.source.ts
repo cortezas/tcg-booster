@@ -105,7 +105,8 @@ export class OnePieceSource implements IngestSource {
       out.push({
         id: s.set_id,
         gameId: 'one-piece',
-        name: s.set_name,
+        // "Extra Booster: …" / "Premium Booster - …": el tipo ya sale como grupo en la lista.
+        name: s.set_name.replace(/^(Extra|Premium) Booster\s*[:-]\s*/i, '').trim() || s.set_name,
         series,
         era,
         // Sin fecha conocida: orden de la API a partir de la última conocida.
@@ -139,6 +140,10 @@ export class OnePieceSource implements IngestSource {
     }
     cards.sort((a, b) => a.number.localeCompare(b.number, 'en', { numeric: true }) || a.id.localeCompare(b.id));
     expansion.totalCards = cards.length;
+    // Portada del set en la lista (no hay logos): la carta más vistosa.
+    const COVER = ['Manga Rare', 'Secret Alternate Art', 'Leader Alternate Art', 'Super Parallel', 'Alternate Art', 'Secret Rare', 'Super Rare', 'Leader'];
+    const cover = COVER.map((r) => cards.find((c) => c.rarity === r)).find(Boolean);
+    if (cover) expansion.coverUrl = cover.imageSmall;
     expansion.printedTotal = new Set(cards.map((c) => c.number)).size;
     return cards;
   }
