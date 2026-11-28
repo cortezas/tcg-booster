@@ -58,3 +58,6 @@ as $$
 $$;
 
 revoke execute on function public.streak_reminders() from public, anon, authenticated;
+
+-- La Edge Function notify la llama con la service key.
+grant execute on function public.streak_reminders() to service_role;

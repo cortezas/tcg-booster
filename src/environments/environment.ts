@@ -20,6 +20,6 @@ export const environment: AppConfig = {
   },
   // Avisos push: pega aquí la clave PÚBLICA VAPID (ver docs/supabase.md → Avisos push).
   push: {
-    vapidPublicKey: '',
+    vapidPublicKey: 'BPPYNwgtXcd1OqBYy4PiN50YreM3rJPeBVcE1qJCxi_i8GVEAT5cIwXTLbzyQWGtVeE7TaK8ng191ZmGaRejsrQ',
   },
 };
