@@ -263,3 +263,17 @@
     }
   }
 }
+
+// Viendo a un amigo: la tiene repetida y a ti te falta.
+.cell__for-you {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+}

@@ -1,0 +1,160 @@
+<section class="page social">
+  <header class="intro">
+    <span class="eyebrow">Tus colegas</span>
+    <h1 class="display">Social</h1>
+  </header>
+
+  <div class="chip-row tabs" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" class="chip" [class.active]="tab() === 'activity'" [attr.aria-selected]="tab() === 'activity'" (click)="tab.set('activity')">Actividad</button>
+    <button type="button" role="tab" class="chip" [class.active]="tab() === 'ranking'" [attr.aria-selected]="tab() === 'ranking'" (click)="tab.set('ranking')">Ranking</button>
+    <button type="button" role="tab" class="chip" [class.active]="tab() === 'friends'" [attr.aria-selected]="tab() === 'friends'" (click)="tab.set('friends')">Amigos</button>
+  </div>
+
+  @switch (tab()) {
+    @case ('activity') {
+      @if (activity.isLoading() && !activity.hasValue()) {
+        <ul class="feed" aria-busy="true" aria-label="Cargando actividad">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <li class="feed__item"><span class="skeleton sk-thumb"></span><span class="skeleton sk-line"></span></li>
+          }
+        </ul>
+      } @else if (activity.error()) {
+        <div class="empty-state">
+          <h2>No se pudo cargar el muro</h2>
+          <p>{{ errorText(activity.error()) }}</p>
+          <button type="button" class="btn btn--ghost" (click)="activity.reload()">Reintentar</button>
+        </div>
+      } @else {
+        <ul class="feed">
+          @for (a of activity.value() ?? []; track a.id) {
+            <li class="feed__item">
+              <span class="feed__thumb" [attr.data-tier]="a.card.tier">
+                <img [src]="a.card.imageSmall" alt="" loading="lazy" draggable="false" />
+              </span>
+              <div class="feed__text">
+                <p>
+                  @if (isMe(a.user.id)) {
+                    <strong>Has</strong>
+                  } @else {
+                    <a class="feed__user" [routerLink]="['/social', a.user.username]">{{ a.user.username }}</a> ha
+                  }
+                  sacado <strong>{{ a.card.name }}</strong>
+                </p>
+                <p class="feed__meta">
+                  <span class="feed__rarity" [attr.data-tier]="a.card.tier"><span class="dot"></span>{{ a.card.rarity | rarityLabel }}@if (a.card.reverse) { · reverse }</span>
+                  @if (a.card.isNew) { <span class="badge badge--new">NUEVA</span> }
+                </p>
+                <p class="muted tiny">
+                  {{ a.expansionName }} · {{ a.openedAt | timeAgo }}
+                  @if (a.extraHits > 0) { · +{{ a.extraHits }} más en el sobre }
+                </p>
+              </div>
+            </li>
+          } @empty {
+            <li class="empty-state">
+              <h2>Aún no hay nada</h2>
+              <p>Cuando alguien saque una holo o algo mejor, aparecerá aquí.</p>
+            </li>
+          }
+        </ul>
+      }
+    }
+
+    @case ('ranking') {
+      <div class="chip-row metrics" role="group" aria-label="Ordenar por">
+        <button type="button" class="chip" [class.active]="metric() === 'unique'" [attr.aria-pressed]="metric() === 'unique'" (click)="metric.set('unique')">Cartas distintas</button>
+        <button type="button" class="chip" [class.active]="metric() === 'completed'" [attr.aria-pressed]="metric() === 'completed'" (click)="metric.set('completed')">Expansiones completas</button>
+        <button type="button" class="chip" [class.active]="metric() === 'best'" [attr.aria-pressed]="metric() === 'best'" (click)="metric.set('best')">Mejor carta</button>
+      </div>
+      @if (board.isLoading() && !board.hasValue()) {
+        <ol class="rank" aria-busy="true" aria-label="Cargando ranking">
+          @for (i of [1, 2, 3]; track i) {
+            <li class="rank__row"><span class="skeleton sk-avatar"></span><span class="skeleton sk-line"></span></li>
+          }
+        </ol>
+      } @else if (board.error()) {
+        <div class="empty-state">
+          <h2>No se pudo cargar el ranking</h2>
+          <p>{{ errorText(board.error()) }}</p>
+          <button type="button" class="btn btn--ghost" (click)="board.reload()">Reintentar</button>
+        </div>
+      } @else {
+        <ol class="rank">
+          @for (r of ranked(); track r.id; let i = $index) {
+            <li class="rank__row" [class.rank__row--me]="isMe(r.id)">
+              <span class="rank__pos num" [class.rank__pos--top]="i < 3">{{ i + 1 }}</span>
+              <span class="avatar" aria-hidden="true">{{ r.username.slice(0, 1).toUpperCase() }}</span>
+              <div class="rank__who">
+                @if (isMe(r.id)) {
+                  <strong>{{ r.username }} <span class="badge">Tú</span></strong>
+                } @else {
+                  <a [routerLink]="['/social', r.username]"><strong>{{ r.username }}</strong></a>
+                }
+                <span class="muted tiny">
+                  @switch (metric()) {
+                    @case ('unique') { {{ pct(r.pct) }} % del juego · {{ r.packs }} sobres }
+                    @case ('completed') { {{ r.uniqueCards }} cartas distintas }
+                    @case ('best') {
+                      @if (r.best) { {{ r.best.card.name }} · {{ r.best.card.rarity | rarityLabel }} } @else { Sin sobres todavía }
+                    }
+                  }
+                </span>
+              </div>
+              @if (metric() === 'best') {
+                @if (r.best) {
+                  <span class="rank__thumb" [attr.data-tier]="r.best.card.tier"><img [src]="r.best.card.imageSmall" alt="" loading="lazy" /></span>
+                }
+              } @else {
+                <span class="rank__value num">{{ metric() === 'unique' ? r.uniqueCards : r.completed }}</span>
+              }
+            </li>
+          }
+        </ol>
+      }
+    }
+
+    @case ('friends') {
+      @if (board.isLoading() && !board.hasValue()) {
+        <ul class="friends" aria-busy="true" aria-label="Cargando amigos">
+          @for (i of [1, 2, 3]; track i) {
+            <li class="friend"><span class="skeleton sk-avatar"></span><span class="skeleton sk-line"></span></li>
+          }
+        </ul>
+      } @else if (board.error()) {
+        <div class="empty-state">
+          <h2>No se pudieron cargar tus amigos</h2>
+          <p>{{ errorText(board.error()) }}</p>
+          <button type="button" class="btn btn--ghost" (click)="board.reload()">Reintentar</button>
+        </div>
+      } @else {
+        <ul class="friends">
+          @for (f of friends(); track f.id) {
+            <li>
+              <a class="friend" [routerLink]="['/social', f.username]">
+                <span class="avatar" aria-hidden="true">{{ f.username.slice(0, 1).toUpperCase() }}</span>
+                <span class="friend__text">
+                  <strong>{{ f.username }}</strong>
+                  <span class="muted tiny">
+                    {{ f.uniqueCards }} cartas · {{ f.packs }} sobres
+                    @if (f.lastOpenedAt) { · {{ f.lastOpenedAt | timeAgo }} }
+                  </span>
+                </span>
+                @if (f.best) {
+                  <span class="rank__thumb" [attr.data-tier]="f.best.card.tier"><img [src]="f.best.card.imageSmall" alt="" loading="lazy" /></span>
+                }
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+              </a>
+            </li>
+          } @empty {
+            <li class="empty-state">
+              <h2>Todavía estás solo</h2>
+              <p>
+                @if (auth.isAdmin()) { Crea cuentas para tus colegas desde Estadísticas → Usuarios. } @else { Pide al admin que dé de alta a tus colegas. }
+              </p>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>

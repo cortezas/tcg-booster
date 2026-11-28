@@ -3,7 +3,8 @@ import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
-import { Card, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
+import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
+import { SocialService } from '../../core/social/social.service';
 import { CardDetailComponent } from './components/card-detail.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
@@ -14,6 +15,7 @@ interface CardView {
   card: Card;
   tier: RarityTier;
   count: number;
+  forYou: boolean;
 }
 
 @Component({
@@ -26,10 +28,29 @@ interface CardView {
 export class CollectionPage {
   private readonly catalog = inject(CatalogService);
   protected readonly collection = inject(CollectionService);
+  private readonly social = inject(SocialService);
 
   /** Parámetros de ruta */
   readonly gameId = input.required<GameId>();
   readonly expansionId = input.required<string>();
+  /** Query param `?de=usuario`: ver la colección de un amigo (solo lectura). */
+  readonly de = input<string>();
+
+  /** Colección del amigo en esta expansión (null = la mía). */
+  protected readonly friend = resource({
+    params: () => (this.de() ? { username: this.de()!, expansionId: this.expansionId() } : undefined),
+    loader: async ({ params }) => {
+      const profile = await this.social.profileByUsername(params.username);
+      if (!profile) throw new Error(`No existe "${params.username}"`);
+      const entries = await this.social.collectionOf(profile.id, params.expansionId);
+      return new Map<string, CollectionEntry>(entries.map((e) => [e.cardId, e]));
+    },
+  });
+
+  /** Entradas que se muestran: las del amigo o las mías. */
+  protected readonly entries = computed<ReadonlyMap<string, CollectionEntry>>(() =>
+    this.de() ? (this.friend.value() ?? new Map()) : this.collection.entries(),
+  );
 
   protected readonly ownership = signal<OwnershipFilter>('all');
   protected readonly rarityFilter = signal<string | null>(null);
@@ -52,8 +73,14 @@ export class CollectionPage {
 
   protected readonly views = computed<CardView[]>(() => {
     if (!this.data.hasValue()) return [];
-    const entries = this.collection.entries();
-    return this.data.value().cards.map((c) => ({ ...c, count: entries.get(c.card.id)?.count ?? 0 }));
+    const entries = this.entries();
+    const mine = this.collection.entries();
+    return this.data.value().cards.map((c) => ({
+      ...c,
+      count: entries.get(c.card.id)?.count ?? 0,
+      // Viendo a un amigo: la tiene repetida y a ti te falta (candidata a cambio).
+      forYou: !!this.de() && (entries.get(c.card.id)?.count ?? 0) >= 2 && !mine.has(c.card.id),
+    }));
   });
 
   protected readonly owned = computed(() => this.views().filter((v) => v.count > 0).length);

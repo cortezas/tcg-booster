@@ -1,0 +1,207 @@
+import { Injectable, inject } from '@angular/core';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { SupabaseClientProvider } from '../auth/supabase-client';
+import { CollectionEntry, GameId, PulledCardRecord } from '../models';
+import { pullScore } from '../pack/pack-opener';
+
+export interface Profile {
+  id: string;
+  username: string;
+}
+
+export interface LeaderboardRow extends Profile {
+  uniqueCards: number;
+  totalCards: number;
+  packs: number;
+  lastOpenedAt: number | null;
+}
+
+export interface BestPull {
+  userId: string;
+  gameId: GameId;
+  card: PulledCardRecord;
+  expansionName: string;
+  openedAt: number;
+}
+
+export interface ExpansionCount {
+  userId: string;
+  gameId: GameId;
+  expansionId: string;
+  uniqueCards: number;
+}
+
+/** Entrada del muro: la mejor carta de un sobre de alguien. */
+export interface ActivityItem {
+  id: number;
+  user: Profile;
+  gameId: GameId;
+  expansionId: string;
+  expansionName: string;
+  openedAt: number;
+  card: PulledCardRecord;
+  /** Otras cartas buenas del mismo sobre (holo o mejor). */
+  extraHits: number;
+}
+
+/** Desde qué carta sale en el muro: holo o mejor (pullScore ≥ holo normal). */
+export const ACTIVITY_MIN_SCORE = pullScore({ tier: 'holo', reverse: false });
+
+/** PostgREST devuelve como mucho 1000 filas por petición: se pagina. */
+const PAGE = 1000;
+
+/**
+ * Datos sociales desde Supabase. Las políticas RLS dejan a cualquier usuario con sesión
+ * leer perfiles, colecciones y sobres de los demás; los agregados los calculan funciones
+ * SQL (supabase/migrations/*_social.sql) para no descargar colecciones enteras.
+ */
+@Injectable({ providedIn: 'root' })
+export class SocialService {
+  private readonly supabase = inject(SupabaseClientProvider);
+
+  /** Solo hay social con Supabase (en local no hay amigos). */
+  readonly enabled = this.supabase.enabled;
+
+  async leaderboard(): Promise<LeaderboardRow[]> {
+    const { data, error } = await (await this.db()).rpc('social_leaderboard');
+    if (error) throw error;
+    return (data as Record<string, unknown>[]).map((r) => ({
+      id: r['user_id'] as string,
+      username: r['username'] as string,
+      uniqueCards: Number(r['unique_cards']),
+      totalCards: Number(r['total_cards']),
+      packs: Number(r['packs']),
+      lastOpenedAt: r['last_opened_at'] ? Date.parse(r['last_opened_at'] as string) : null,
+    }));
+  }
+
+  async bestPulls(): Promise<BestPull[]> {
+    const { data, error } = await (await this.db()).rpc('social_best_pulls');
+    if (error) throw error;
+    return (data as Record<string, unknown>[]).map((r) => ({
+      userId: r['user_id'] as string,
+      gameId: r['game_id'] as GameId,
+      card: r['card'] as PulledCardRecord,
+      expansionName: r['expansion_name'] as string,
+      openedAt: Date.parse(r['opened_at'] as string),
+    }));
+  }
+
+  async expansionCounts(): Promise<ExpansionCount[]> {
+    const { data, error } = await (await this.db()).rpc('social_expansion_counts');
+    if (error) throw error;
+    return (data as Record<string, unknown>[]).map((r) => ({
+      userId: r['user_id'] as string,
+      gameId: r['game_id'] as GameId,
+      expansionId: r['expansion_id'] as string,
+      uniqueCards: Number(r['unique_cards']),
+    }));
+  }
+
+  async profileByUsername(username: string): Promise<Profile | null> {
+    const { data, error } = await (await this.db())
+      .from('profiles')
+      .select('id, username')
+      .eq('username', username)
+      .maybeSingle();
+    if (error) throw error;
+    return (data as Profile | null) ?? null;
+  }
+
+  /** Colección de otro usuario (opcionalmente de una sola expansión). */
+  async collectionOf(userId: string, expansionId?: string): Promise<CollectionEntry[]> {
+    const db = await this.db();
+    const rows: Record<string, unknown>[] = [];
+    for (let from = 0; ; from += PAGE) {
+      let q = db
+        .from('collections')
+        .select('card_id, game_id, expansion_id, count, first_obtained_at')
+        .eq('user_id', userId)
+        .order('card_id')
+        .range(from, from + PAGE - 1);
+      if (expansionId) q = q.eq('expansion_id', expansionId);
+      const { data, error } = await q;
+      if (error) throw error;
+      rows.push(...(data as Record<string, unknown>[]));
+      if (data.length < PAGE) break;
+    }
+    return rows.map((r) => ({
+      cardId: r['card_id'] as string,
+      gameId: r['game_id'] as GameId,
+      expansionId: r['expansion_id'] as string,
+      count: r['count'] as number,
+      firstObtainedAt: Date.parse(r['first_obtained_at'] as string),
+    }));
+  }
+
+  /** Últimos sobres de todos con alguna carta buena (holo o mejor), del más reciente al más antiguo. */
+  async activity(limit = 40): Promise<ActivityItem[]> {
+    const { data, error } = await (await this.db())
+      .from('pack_openings')
+      .select('id, game_id, expansion_id, expansion_name, opened_at, cards, profiles(id, username)')
+      .order('opened_at', { ascending: false })
+      .limit(limit * 3);
+    if (error) throw error;
+    return toActivity(data as unknown as ActivityRow[]).slice(0, limit);
+  }
+
+  private db(): Promise<SupabaseClient> {
+    return this.supabase.client();
+  }
+}
+
+export interface ActivityRow {
+  id: number;
+  game_id: string;
+  expansion_id: string;
+  expansion_name: string;
+  opened_at: string;
+  cards: PulledCardRecord[];
+  profiles: Profile | Profile[] | null;
+}
+
+/** Convierte sobres en entradas del muro: la mejor carta de cada sobre, si es holo o mejor. */
+export function toActivity(rows: readonly ActivityRow[]): ActivityItem[] {
+  const items: ActivityItem[] = [];
+  for (const row of rows) {
+    const user = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    if (!user || !row.cards?.length) continue;
+    const hits = row.cards.filter((c) => pullScore(c) >= ACTIVITY_MIN_SCORE).sort((a, b) => pullScore(b) - pullScore(a));
+    if (!hits.length) continue;
+    items.push({
+      id: row.id,
+      user,
+      gameId: row.game_id as GameId,
+      expansionId: row.expansion_id,
+      expansionName: row.expansion_name,
+      openedAt: Date.parse(row.opened_at),
+      card: hits[0],
+      extraHits: hits.length - 1,
+    });
+  }
+  return items;
+}
+
+/** Cartas para intercambiar entre dos colecciones (solo ids; la UI carga los datos de carta). */
+export interface Comparison {
+  /** Te faltan y el otro las tiene repetidas. */
+  theyCanGive: CollectionEntry[];
+  /** Le faltan al otro y tú las tienes repetidas. */
+  youCanGive: CollectionEntry[];
+  /** Las tenéis los dos. */
+  shared: number;
+}
+
+export function compareCollections(
+  mine: ReadonlyMap<string, CollectionEntry>,
+  theirs: readonly CollectionEntry[],
+  gameId?: string,
+): Comparison {
+  const theirsById = new Map(theirs.map((e) => [e.cardId, e]));
+  const inGame = (e: CollectionEntry) => !gameId || e.gameId === gameId;
+  const theyCanGive = theirs.filter((e) => inGame(e) && e.count >= 2 && !mine.has(e.cardId));
+  const youCanGive = [...mine.values()].filter((e) => inGame(e) && e.count >= 2 && !theirsById.has(e.cardId));
+  const shared = theirs.filter((e) => inGame(e) && mine.has(e.cardId)).length;
+  return { theyCanGive, youCanGive, shared };
+}

@@ -1,0 +1,222 @@
+:host {
+  display: block;
+}
+
+.social {
+  max-width: 720px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+
+  h1 {
+    font-size: 1.75rem;
+  }
+}
+
+.tabs,
+.metrics {
+  margin-bottom: 16px;
+}
+
+.metrics {
+  margin-top: -4px;
+}
+
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg-elev-3);
+  font-weight: 700;
+}
+
+.tiny {
+  font-size: 0.75rem;
+}
+
+// Miniatura de carta con halo de su rareza.
+%thumb {
+  flex: none;
+  aspect-ratio: 63 / 88;
+  border-radius: 4.6% / 3.4%;
+  overflow: hidden;
+  background: var(--silhouette);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--tier) 60%, transparent),
+    0 0 16px color-mix(in srgb, var(--tier) 35%, transparent);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+// ───────────── Muro ─────────────
+.feed__item {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+}
+
+.feed__thumb {
+  @extend %thumb;
+  width: 58px;
+}
+
+.feed__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.feed__user {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+
+.feed__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.feed__rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tier);
+  font-weight: 600;
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tier-fill);
+  }
+}
+
+// ───────────── Ranking ─────────────
+.rank__row,
+.friend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.rank__row--me {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.rank__pos {
+  width: 22px;
+  text-align: center;
+  color: var(--text-faint);
+  font-weight: 700;
+
+  &--top {
+    color: var(--complete);
+  }
+}
+
+.rank__who,
+.friend__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .muted {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.rank__value {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.rank__thumb {
+  @extend %thumb;
+  width: 34px;
+}
+
+.friend svg {
+  flex: none;
+  color: var(--text-faint);
+}
+
+// ───────────── Esqueletos ─────────────
+.sk-thumb {
+  width: 58px;
+  aspect-ratio: 63 / 88;
+  flex: none;
+}
+
+.sk-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.sk-line {
+  flex: 1;
+  max-width: 200px;
+  height: 14px;
+  align-self: center;
+}

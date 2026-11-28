@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
+import { SupabaseClientProvider } from './core/auth/supabase-client';
 import { ImportNotice } from './core/collection/collection.service';
 
 @Component({
@@ -47,6 +48,16 @@ import { ImportNotice } from './core/collection/collection.service';
         </span>
         <span>Juegos</span>
       </a>
+      @if (socialEnabled) {
+        <a routerLink="/social" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <span class="tabbar__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />
+            </svg>
+          </span>
+          <span>Social</span>
+        </a>
+      }
       <a routerLink="/stats" routerLinkActive="active" ariaCurrentWhenActive="page">
         <span class="tabbar__icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -257,6 +268,8 @@ export class App {
   );
 
   protected readonly importNotice = inject(ImportNotice);
+  /** La pestaña Social solo existe con Supabase (login). */
+  protected readonly socialEnabled = inject(SupabaseClientProvider).enabled;
   protected readonly imported = this.importNotice.result;
 
   protected readonly online = signal(this.doc.defaultView?.navigator.onLine ?? true);

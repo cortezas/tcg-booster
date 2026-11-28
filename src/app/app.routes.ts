@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { adminGuard, authGuard, guestGuard } from './core/auth/auth.guard';
+import { adminGuard, authGuard, guestGuard, socialGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -23,6 +23,18 @@ export const routes: Routes = [
         path: 'stats',
         title: 'Estadísticas · TCG Booster',
         loadComponent: () => import('./features/stats/stats.page').then((m) => m.StatsPage),
+      },
+      {
+        path: 'social',
+        title: 'Social · TCG Booster',
+        canActivate: [socialGuard],
+        loadComponent: () => import('./features/social/social.page').then((m) => m.SocialPage),
+      },
+      {
+        path: 'social/:username',
+        title: 'Amigo · TCG Booster',
+        canActivate: [socialGuard],
+        loadComponent: () => import('./features/social/friend.page').then((m) => m.FriendPage),
       },
       {
         path: 'admin',

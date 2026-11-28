@@ -16,6 +16,12 @@ export const authGuard: CanActivateFn = async (_route, state) => {
   return auth.user() ? true : router.createUrlTree(['/login'], { queryParams: { next: state.url } });
 };
 
+/** Social solo existe con Supabase (en local no hay amigos): si no, al inicio. */
+export const socialGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.enabled ? true : inject(Router).createUrlTree(['/']);
+};
+
 /** Solo el administrador (con Supabase activo). El resto vuelve al inicio. */
 export const adminGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);

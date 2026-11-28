@@ -1,0 +1,85 @@
+<section class="page friend">
+  <header class="page-header">
+    <a class="back-link" routerLink="/social" aria-label="Volver a Social"></a>
+    <span class="avatar" aria-hidden="true">{{ username().slice(0, 1).toUpperCase() }}</span>
+    <div class="titles">
+      <span class="eyebrow">Colección de</span>
+      <h1>{{ username() }}</h1>
+    </div>
+  </header>
+
+  @if (data.isLoading() && !data.hasValue()) {
+    <div class="kpis" aria-hidden="true">
+      @for (i of [1, 2, 3]; track i) { <span class="skeleton kpi kpi--sk"></span> }
+    </div>
+    <span class="skeleton sk-block"></span>
+  } @else if (data.error()) {
+    <div class="empty-state">
+      <h2>No se pudo cargar su colección</h2>
+      <p>{{ errorText() }}</p>
+      <button type="button" class="btn btn--ghost" (click)="data.reload()">Reintentar</button>
+    </div>
+  } @else if (data.value() === null) {
+    <div class="empty-state">
+      <h2>No existe "{{ username() }}"</h2>
+      <p>Puede que el admin haya borrado la cuenta.</p>
+      <a class="btn btn--ghost" routerLink="/social">Volver</a>
+    </div>
+  } @else if (stats(); as s) {
+    <div class="kpis">
+      <div class="kpi"><span class="kpi__value num">{{ s.unique }}</span><span class="kpi__label">cartas distintas</span></div>
+      <div class="kpi"><span class="kpi__value num">{{ s.pct }}%</span><span class="kpi__label">del juego</span></div>
+      <div class="kpi"><span class="kpi__value num">{{ s.dupes }}</span><span class="kpi__label">repetidas</span></div>
+    </div>
+
+    <h2 class="section-title">Para cambiar</h2>
+    <div class="chip-row" role="tablist" aria-label="Repetidas">
+      <button type="button" role="tab" class="chip" [class.active]="side() === 'get'" [attr.aria-selected]="side() === 'get'" (click)="side.set('get')">
+        Te puede dar <span class="num">{{ comparison()?.theyCanGive?.length ?? 0 }}</span>
+      </button>
+      <button type="button" role="tab" class="chip" [class.active]="side() === 'give'" [attr.aria-selected]="side() === 'give'" (click)="side.set('give')">
+        Le puedes dar <span class="num">{{ comparison()?.youCanGive?.length ?? 0 }}</span>
+      </button>
+    </div>
+    <p class="muted small hint">
+      {{ side() === 'get' ? 'Cartas que te faltan y ' + username() + ' tiene repetidas.' : 'Cartas que le faltan y tú tienes repetidas.' }}
+    </p>
+
+    @if (trades.isLoading() && !trades.hasValue()) {
+      <ul class="cards" aria-busy="true" aria-label="Cargando cartas">
+        @for (i of [1, 2, 3, 4]; track i) { <li><span class="skeleton cell cell--sk"></span></li> }
+      </ul>
+    } @else {
+      <ul class="cards">
+        @for (t of current(); track t.card.id) {
+          <li class="cell" [attr.data-tier]="t.tier" [attr.aria-label]="t.card.name + ', ' + (t.card.rarity | rarityLabel) + ', ' + t.count + ' copias'">
+            <img [src]="t.card.imageSmall" alt="" loading="lazy" draggable="false" />
+            <span class="cell__count num">×{{ t.count }}</span>
+          </li>
+        } @empty {
+          <li class="empty muted">
+            {{ side() === 'get' ? 'No tiene repetidas que te falten.' : 'No tienes repetidas que le falten.' }}
+          </li>
+        }
+      </ul>
+    }
+
+    <h2 class="section-title">Sus expansiones</h2>
+    <ul class="exps">
+      @for (p of progress(); track p.expansion.id) {
+        <li>
+          <a class="exp" [routerLink]="['/', p.expansion.gameId, p.expansion.id]" [queryParams]="{ de: username() }">
+            <span class="exp__text">
+              <strong>{{ p.expansion.name }}</strong>
+              <span class="muted tiny num">{{ p.owned }}/{{ p.expansion.totalCards }}</span>
+            </span>
+            <app-progress-bar [value]="p.owned" [max]="p.expansion.totalCards" [label]="'Progreso en ' + p.expansion.name" />
+            <span class="num small">{{ p.pct }}%</span>
+          </a>
+        </li>
+      } @empty {
+        <li class="empty muted">Todavía no ha abierto ningún sobre.</li>
+      }
+    </ul>
+  }
+</section>

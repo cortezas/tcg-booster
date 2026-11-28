@@ -1,9 +1,13 @@
 <section class="page">
   <header class="page-header">
-    <a class="back-link" [routerLink]="['/', gameId()]" aria-label="Volver a expansiones"></a>
+    @if (de(); as friendName) {
+      <a class="back-link" [routerLink]="['/social', friendName]" [attr.aria-label]="'Volver al perfil de ' + friendName"></a>
+    } @else {
+      <a class="back-link" [routerLink]="['/', gameId()]" aria-label="Volver a expansiones"></a>
+    }
     <div class="title">
       @if (data.hasValue() && data.value().expansion; as exp) {
-        <span class="eyebrow">{{ exp.series | seriesLabel }}</span>
+        <span class="eyebrow">@if (de(); as friendName) { Colección de {{ friendName }} } @else { {{ exp.series | seriesLabel }} }</span>
         <h1>{{ exp.name }}</h1>
       } @else {
         <h1>Colección</h1>
@@ -14,7 +18,7 @@
     }
   </header>
 
-  @if (data.isLoading()) {
+  @if (data.isLoading() || (de() && friend.isLoading())) {
     <div class="summary" aria-hidden="true">
       <span class="skeleton" style="width: 120px; height: 28px"></span>
       <span class="skeleton" style="height: 8px"></span>
@@ -24,6 +28,12 @@
         <li><span class="skeleton cell cell--sk"></span></li>
       }
     </ul>
+  } @else if (de() && friend.error()) {
+    <div class="empty-state">
+      <h2>No pudimos cargar su colección</h2>
+      <p>{{ friend.error()?.message || 'Comprueba la conexión e inténtalo otra vez.' }}</p>
+      <button type="button" class="btn" (click)="friend.reload()">Reintentar</button>
+    </div>
   } @else if (data.error()) {
     <div class="empty-state">
       <h2>No pudimos cargar esta expansión</h2>
@@ -35,7 +45,7 @@
       <div class="summary__count">
         <span class="num"><strong>{{ owned() }}</strong><span class="of">/{{ total() }}</span></span>
         <span class="muted small">
-          @if (missing() === 0) { ¡Completa! } @else { Te faltan {{ missing() }} }
+          @if (missing() === 0) { ¡Completa! } @else if (de()) { Le faltan {{ missing() }} } @else { Te faltan {{ missing() }} }
         </span>
       </div>
       <div class="segbar" role="progressbar" aria-label="Progreso de la expansión" aria-valuemin="0" [attr.aria-valuemax]="total()" [attr.aria-valuenow]="owned()">
@@ -48,7 +58,7 @@
       </div>
     </div>
 
-    @if (owned() === 0) {
+    @if (owned() === 0 && !de()) {
       <div class="first-banner">
         <span class="first-banner__icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12l-1 4H7z" /><path d="M7 7v14h10V7" /><path d="M9 12h6" /></svg>
@@ -62,8 +72,8 @@
       <div class="filters" role="toolbar" aria-label="Filtros">
         <div class="chip-row">
           <button type="button" class="chip" [class.active]="ownership() === 'all'" [attr.aria-pressed]="ownership() === 'all'" (click)="ownership.set('all')">Todas</button>
-          <button type="button" class="chip" [class.active]="ownership() === 'owned'" [attr.aria-pressed]="ownership() === 'owned'" (click)="ownership.set('owned')">Tengo</button>
-          <button type="button" class="chip" [class.active]="ownership() === 'missing'" [attr.aria-pressed]="ownership() === 'missing'" (click)="ownership.set('missing')">Me faltan</button>
+          <button type="button" class="chip" [class.active]="ownership() === 'owned'" [attr.aria-pressed]="ownership() === 'owned'" (click)="ownership.set('owned')">{{ de() ? 'Tiene' : 'Tengo' }}</button>
+          <button type="button" class="chip" [class.active]="ownership() === 'missing'" [attr.aria-pressed]="ownership() === 'missing'" (click)="ownership.set('missing')">{{ de() ? 'Le faltan' : 'Me faltan' }}</button>
           <span class="divider" aria-hidden="true"></span>
           @for (r of rarities(); track r.rarity) {
             <button
@@ -96,6 +106,9 @@
               @if (v.count > 1) {
                 <span class="cell__count num">×{{ v.count }}</span>
               }
+              @if (v.forYou) {
+                <span class="cell__for-you">Te falta</span>
+              }
               @if (v.count === 0) {
                 <span class="cell__number num">{{ v.card.number }}</span>
               }
@@ -106,12 +119,14 @@
         }
       </ul>
 
+    @if (!de()) {
     <div class="open-bar">
       <a class="btn btn--primary" [routerLink]="['open']">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12l-1 4H7z" /><path d="M7 7v14h10V7" /><path d="M9 12h6" /></svg>
         {{ owned() === 0 ? 'Abrir tu primer sobre' : 'Abrir sobre' }}
       </a>
     </div>
+    }
   }
 </section>
 
@@ -119,7 +134,7 @@
   <app-card-detail
     [card]="s.card"
     [tier]="s.tier"
-    [entry]="collection.entries().get(s.card.id)"
+    [entry]="de() ? undefined : collection.entries().get(s.card.id)"
     [gameId]="gameId()"
     (closed)="selected.set(null)"
   />

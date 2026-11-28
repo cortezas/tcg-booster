@@ -85,7 +85,16 @@ supabase/migrations/       Esquema + RLS + add_cards, is_admin, import_local_col
 supabase/functions/        Edge Functions (admin-users: alta/contraseña/borrado de usuarios)
 ```
 
-Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats` · `/admin` (solo admin) · `/login`.
+### Social (solo con Supabase)
+
+`core/social/social.service.ts` lee perfiles, colecciones y sobres ajenos (RLS ya lo permite) y usa funciones
+SQL para los agregados (`social_leaderboard`, `social_best_pulls`, `social_expansion_counts`, `pull_score`).
+`/social`: muro (mejor carta de cada sobre con holo o mejor), ranking (cartas distintas, expansiones completas,
+mejor carta) y amigos. `/social/:username`: comparar repetidas ("te puede dar" / "le puedes dar") y sus
+expansiones; la colección de un amigo es la página normal con `?de=usuario` (solo lectura, marca "Te falta").
+PostgREST devuelve máx. 1000 filas: `collectionOf` pagina.
+
+Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
 
 ### Datos
 
@@ -145,7 +154,7 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    sobres sin reverse, etc.).
 3. Alojar imágenes propias (Supabase Storage / Vercel Blob) y cachearlas en el SW
    (las respuestas opacas cross-origin no siempre se cachean).
-4. Social sobre Supabase: ver colecciones de amigos, comparar e intercambios.
+4. Intercambios de repetidas entre amigos (propuesta → aceptar/rechazar, atómico con RLS).
 5. One Piece (optcgapi.com) y Dragon Ball Fusion World: implementar `scripts/ingest/sources/*`,
    adaptadores y sus `*.pack-configs.json`; poner `enabled: true` en `games.ts`.
 6. `vercel.json` con rewrite de SPA y despliegue.
