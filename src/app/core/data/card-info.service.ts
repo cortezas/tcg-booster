@@ -70,17 +70,25 @@ export class CardInfoService {
   private readonly info = new Map<string, Promise<CardInfo | null>>();
   private readonly priceFiles = new Map<string, Promise<PriceFile | null>>();
 
-  /** Ficha de una carta; null si el juego no tiene API o no hay datos. */
-  details(gameId: GameId, cardId: string): Promise<CardInfo | null> {
+  /**
+   * Ficha de una carta en el idioma pedido (si no existe en español, en inglés);
+   * null si el juego no tiene API o no hay datos.
+   */
+  details(gameId: GameId, cardId: string, lang: 'es' | 'en' = 'es'): Promise<CardInfo | null> {
     if (gameId !== 'pokemon') return Promise.resolve(null);
-    let p = this.info.get(cardId);
+    const key = `${lang}:${cardId}`;
+    let p = this.info.get(key);
     if (!p) {
-      p = fetch(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(cardId)}`)
-        .then((r) => (r.ok ? (r.json() as Promise<TcgdexCardDetail>) : null))
+      const get = (l: string) =>
+        fetch(`https://api.tcgdex.net/v2/${l}/cards/${encodeURIComponent(cardId)}`).then((r) =>
+          r.ok ? (r.json() as Promise<TcgdexCardDetail>) : null,
+        );
+      p = get(lang)
+        .then((d) => d ?? (lang === 'en' ? null : get('en')))
         .then((d) => (d ? toInfo(d) : null));
       // Si falla (sin red) no se cachea el error: se reintenta la próxima vez.
-      p.catch(() => this.info.delete(cardId));
-      this.info.set(cardId, p);
+      p.catch(() => this.info.delete(key));
+      this.info.set(key, p);
     }
     return p;
   }

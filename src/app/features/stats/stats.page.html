@@ -179,6 +179,16 @@
 
   <section class="settings" aria-labelledby="settings-title">
     <h2 id="settings-title" class="section-title">Ajustes de este dispositivo</h2>
+    <div class="toggle toggle--select">
+      <span class="toggle__text">
+        <strong>Idioma de las cartas</strong>
+        <span class="muted tiny">Español donde exista (desde Blanco y Negro); las más antiguas, en inglés</span>
+      </span>
+      <span class="seg" role="radiogroup" aria-label="Idioma de las cartas">
+        <button type="button" role="radio" [class.on]="cardLang.language() === 'es'" [attr.aria-checked]="cardLang.language() === 'es'" (click)="cardLang.set('es')">ES</button>
+        <button type="button" role="radio" [class.on]="cardLang.language() === 'en'" [attr.aria-checked]="cardLang.language() === 'en'" (click)="cardLang.set('en')">EN</button>
+      </span>
+    </div>
     <label class="toggle">
       <span class="toggle__text">
         <strong>Sonido</strong>

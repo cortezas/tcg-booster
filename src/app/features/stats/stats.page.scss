@@ -496,3 +496,31 @@
   width: 120px;
   height: 30px;
 }
+
+.toggle--select {
+  cursor: default;
+}
+
+.seg {
+  flex: none;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-elev-3);
+
+  button {
+    min-width: 44px;
+    min-height: 34px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-dim);
+    font: 700 0.8rem var(--font-body);
+    cursor: pointer;
+
+    &.on {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+  }
+}

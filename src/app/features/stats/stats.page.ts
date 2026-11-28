@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
+import { CardLanguageService } from '../../core/data/card-language';
 import { computeAchievements, computeStreak } from '../../core/economy/achievements';
 import { PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
 import { pullScore } from '../../core/pack/pack-opener';
@@ -30,6 +31,7 @@ export class StatsPage {
   private readonly catalog = inject(CatalogService);
   protected readonly feedback = inject(FeedbackService);
   private readonly cardInfo = inject(CardInfoService);
+  protected readonly cardLang = inject(CardLanguageService);
 
   /** Valor de mercado de toda la colección (precios de Cardmarket descargados). */
   protected readonly value = resource({

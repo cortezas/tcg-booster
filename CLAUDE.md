@@ -12,6 +12,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run ingest:pokemon` | Ingesta reanudable desde TCGdex (`--only=a,b`, `--force`, `--source=pokemontcg` para la fuente antigua) |
 | `npm run sim:completion` | Simula cuántos sobres hacen falta para completar cada expansión (`--trials`, `--only`, `--out`) → `docs/completion-*.md` |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
+| `npm run i18n:pokemon` | Nombres, imágenes y logos en español desde TCGdex → `assets/data/pokemon/es/` (1 petición por expansión) |
 | `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
 | `npx tsc -p scripts/tsconfig.json` | Type-check de los scripts de Node |
 
@@ -112,6 +113,10 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - Fuente de datos de Pokémon: **TCGdex** (`scripts/ingest/sources/tcgdex.source.ts`, gratis y sin key). pokemontcg.io
   está deprecada (sin altas; keys válidas hasta el 1-3-2027). Las rarezas de TCGdex se traducen a los nombres de
   pokemontcg.io (`canonicalRarity`) para que PackConfig, tiers y etiquetas no cambien. Se excluye TCG Pocket (`tcgp`).
+- **Español**: `assets/data/pokemon/es/` (sets.json + cards/<set>.json) se aplica encima del inglés en el adaptador
+  (`core/data/card-language.ts`) si el idioma de las cartas es ES (por defecto; Estadísticas → Ajustes, por
+  dispositivo). TCGdex lo tiene casi todo desde BW (81/151 expansiones, 13,7k cartas); WOTC/EX/DP siguen en inglés.
+  La ficha de carta se pide en español y, si no existe, en inglés. Los ids de carta son los mismos en ambos idiomas.
 - Checkpoint por fuente: `scripts/.cache/<checkpointName>-ingest.json`.
 - Imágenes por URL a la CDN de la fuente (TODO: alojarlas nosotros).
 

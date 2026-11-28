@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, re
 
 import { CollectionService } from '../../../core/collection/collection.service';
 import { CardInfoService, euros } from '../../../core/data/card-info.service';
+import { CardLanguageService } from '../../../core/data/card-language';
 import { Card, CollectionEntry, GameId, RarityTier } from '../../../core/models';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
@@ -21,6 +22,16 @@ const TYPE_ES: Record<string, string> = {
   Fairy: 'Hada',
   Dragon: 'Dragón',
   Colorless: 'Incoloro',
+};
+
+/** Al revés (la ficha en español ya trae los tipos traducidos): para colorear la energía. */
+const TYPE_EN: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(TYPE_ES).map(([en, es]) => [es, en])),
+  // TCGdex en español usa algunas formas en femenino.
+  Incolora: 'Colorless',
+  Metálica: 'Metal',
+  Psíquica: 'Psychic',
+  Oscura: 'Darkness',
 };
 
 /**
@@ -108,7 +119,7 @@ const TYPE_ES: Record<string, string> = {
             <div class="move">
               <p class="move__head">
                 <span class="cost">
-                  @for (c of a.cost; track $index) { <span class="energy" [attr.data-type]="c" [attr.title]="typeName(c)"></span> }
+                  @for (c of a.cost; track $index) { <span class="energy" [attr.data-type]="energyKey(c)" [attr.title]="typeName(c)"></span> }
                 </span>
                 <strong>{{ a.name }}</strong>
                 @if (a.damage) { <span class="num dmg">{{ a.damage }}</span> }
@@ -117,9 +128,6 @@ const TYPE_ES: Record<string, string> = {
             </div>
           }
           @if (d.effect) { <p class="move__text">{{ d.effect }}</p> }
-          @if (d.attacks.length || d.abilities.length || d.effect) {
-            <p class="muted tiny">Textos de la carta en inglés.</p>
-          }
         }
       </section>
 
@@ -409,6 +417,7 @@ const TYPE_ES: Record<string, string> = {
 export class CardDetailComponent {
   private readonly info = inject(CardInfoService);
   private readonly collection = inject(CollectionService);
+  private readonly lang = inject(CardLanguageService);
 
   readonly card = input.required<Card>();
   readonly tier = input.required<RarityTier>();
@@ -423,8 +432,8 @@ export class CardDetailComponent {
   protected readonly markError = signal('');
 
   protected readonly details = resource({
-    params: () => ({ gameId: (this.gameId() ?? 'pokemon') as GameId, id: this.card().id }),
-    loader: ({ params }) => this.info.details(params.gameId, params.id),
+    params: () => ({ gameId: (this.gameId() ?? 'pokemon') as GameId, id: this.card().id, lang: this.lang.language() }),
+    loader: ({ params }) => this.info.details(params.gameId, params.id, params.lang),
   });
 
   /** Es tuya (no la de un amigo): se puede marcar como favorita. */
@@ -451,6 +460,10 @@ export class CardDetailComponent {
 
   protected typeName(t: string): string {
     return TYPE_ES[t] ?? t;
+  }
+
+  protected energyKey(t: string): string {
+    return TYPE_EN[t] ?? t;
   }
 
   protected typeNames(types: readonly string[]): string {
