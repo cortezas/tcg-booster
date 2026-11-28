@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { GameId } from '../../core/models';
+import { coverCard, dominantColor, PackHint, packHint } from '../../core/pack/pack-art';
 import { revealOrder } from '../../core/pack/pack-opener';
 import { OpenedPack, PackService } from '../../core/pack/pack.service';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
@@ -73,6 +74,8 @@ export class PackOpeningPage {
       // El dorso del juego se carga a la vez que el sobre: listo antes del revelado.
       const [pack] = await Promise.all([this.packs.open(gameId, expansionId), this.backs.preload(gameId)]);
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
+      await this.dress(gameId, expansionId);
+      this.hint.set(packHint(pack.cards, pack.god));
       // Precarga de imágenes para que el revelado sea instantáneo.
       for (const p of pack.cards) new Image().src = p.card.imageLarge;
       this.pack.set(pack);
@@ -85,6 +88,26 @@ export class PackOpeningPage {
     }
   }
 
+  // ── Aspecto del envoltorio ──
+  protected readonly coverArt = signal<string | null>(null);
+  protected readonly packColor = signal<string | null>(null);
+  protected readonly hint = signal<PackHint>('none');
+  private dressedFor: string | null = null;
+
+  /** Portada (carta destacada) y color del envoltorio; una vez por expansión. */
+  private async dress(gameId: GameId, expansionId: string): Promise<void> {
+    const key = `${gameId}/${expansionId}`;
+    if (this.dressedFor === key) return;
+    this.dressedFor = key;
+    const cards = await this.catalog.cards(gameId, expansionId);
+    const cover = coverCard(cards, (r) => this.catalog.adapter(gameId).rarityTier(r), expansionId);
+    this.coverArt.set(cover?.imageLarge || cover?.imageSmall || null);
+    if (cover?.imageLarge) new Image().src = cover.imageLarge;
+    // El color no bloquea: si tarda o no hay CORS, se queda el del juego.
+    this.packColor.set(null);
+    if (cover) void dominantColor(cover.imageSmall).then((c) => this.dressedFor === key && this.packColor.set(c));
+  }
+
   protected onInteracted(): void {
     // Gesto del usuario: momento válido para pedir permiso del giroscopio en iOS.
     void this.tilt.enable();
@@ -92,7 +115,6 @@ export class PackOpeningPage {
   }
 
   protected async onOpened(): Promise<void> {
-    this.feedback.tear();
     try {
       this.items.set(await this.save());
       this.stage.set('revealing');

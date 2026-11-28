@@ -2,17 +2,24 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 
+import { PackHint } from '../../../core/pack/pack-art';
+import { FeedbackService } from '../../../shared/services/feedback.service';
+
 /**
- * Sobre cerrado.
- * - Deslizar por la tira superior (en cualquier sentido) lo rasga.
+ * Sobre cerrado, al estilo de un envoltorio real: foil metalizado del color de la
+ * expansión, ilustración de una carta destacada, logo y bordes dentados.
+ * - Deslizar por la tira superior lo rasga: la tira se levanta y una chispa sigue al dedo,
+ *   con crujido de envoltorio; al terminar, la tira sale volando y asoman las cartas.
  * - Un toque le da la vuelta para ver el dorso; otro toque lo devuelve.
  * - Con teclado: Enter/Espacio lo rasga, "Dar la vuelta" lo gira.
+ * - `hint`: aura (y temblor si es muy buena) cuando dentro hay algo bueno, sin decir qué.
  */
 @Component({
   selector: 'app-booster-pack',
@@ -22,17 +29,25 @@ import {
   host: {
     '[class.is-torn]': 'torn()',
     '[class.is-flipped]': 'flipped()',
+    '[class.is-tearing]': 'progress() > 0 && !torn()',
     '[class.from-right]': "direction() === 'left'",
+    '[attr.data-hint]': 'hint()',
     '[style.--tear]': 'progress()',
-    '[style.--pack-accent]': 'accent()',
+    '[style.--pack-color]': 'color()',
   },
 })
 export class BoosterPackComponent {
-  readonly logoUrl = input.required<string>();
+  private readonly feedback = inject(FeedbackService);
+
+  readonly logoUrl = input<string>('');
   readonly name = input.required<string>();
   readonly series = input<string>('');
   readonly cardCount = input<number>(10);
-  readonly accent = input('#ff8a5b');
+  /** Color del envoltorio (sale de la ilustración de la portada; si no, el del juego). */
+  readonly color = input('#ff8a5b');
+  /** Imagen de la carta de portada (se recorta su ventana de ilustración). */
+  readonly artUrl = input<string | null>(null);
+  readonly hint = input<PackHint>('none');
 
   /** Se emite al empezar a rasgar (gesto del usuario: sirve para pedir permisos). */
   readonly interacted = output<void>();
@@ -42,6 +57,7 @@ export class BoosterPackComponent {
   protected readonly progress = signal(0);
   protected readonly torn = signal(false);
   protected readonly flipped = signal(false);
+  protected readonly logoFailed = signal(false);
   /** Sentido del rasgado: hacia la derecha o hacia la izquierda. */
   protected readonly direction = signal<'right' | 'left' | null>(null);
   private readonly packEl = viewChild.required<ElementRef<HTMLElement>>('pack');
@@ -66,9 +82,14 @@ export class BoosterPackComponent {
     if (!this.direction()) this.direction.set(dx > 0 ? 'right' : 'left');
     const sign = this.direction() === 'right' ? 1 : -1;
     const width = this.packEl().nativeElement.getBoundingClientRect().width;
-    const p = Math.max(0, Math.min(1, (dx * sign) / (width * 0.75)));
+    const p = Math.max(0, Math.min(1, (dx * sign) / (width * 0.8)));
     if (p > 0) this.notify();
-    this.progress.set(Math.max(this.progress(), p));
+    const before = this.progress();
+    if (p > before) {
+      this.progress.set(p);
+      // Crujido proporcional a lo que avanza el corte.
+      this.feedback.tearStep(p - before);
+    }
     if (p >= 1) this.complete();
   }
 
@@ -106,9 +127,13 @@ export class BoosterPackComponent {
     const from = this.progress();
     const start = performance.now();
     const duration = 380 * (1 - from) + 60;
+    let last = from;
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      this.progress.set(from + (1 - from) * t);
+      const p = from + (1 - from) * t;
+      this.feedback.tearStep(p - last);
+      last = p;
+      this.progress.set(p);
       if (t < 1) requestAnimationFrame(step);
       else this.complete();
     };
@@ -119,7 +144,8 @@ export class BoosterPackComponent {
     if (this.torn()) return;
     this.notify();
     this.torn.set(true);
-    navigator.vibrate?.(25);
-    setTimeout(() => this.opened.emit(), 650);
+    this.feedback.tear();
+    // Tira volando → asoman las cartas → el sobre cae y empieza el revelado.
+    setTimeout(() => this.opened.emit(), 1050);
   }
 }

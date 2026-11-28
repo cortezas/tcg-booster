@@ -28,7 +28,9 @@
               [name]="p.expansion.name"
               [series]="p.expansion.series | seriesLabel"
               [cardCount]="p.cards.length"
-              [accent]="accent()"
+              [color]="packColor() ?? accent()"
+              [artUrl]="coverArt()"
+              [hint]="hint()"
               (interacted)="onInteracted()"
               (opened)="onOpened()"
             />

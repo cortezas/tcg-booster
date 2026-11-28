@@ -68,22 +68,94 @@ export class FeedbackService {
     if (on) this.vibrate(20);
   }
 
-  /** Rasgar el sobre: ruido filtrado que barre hacia agudos. */
+  private lastGrainAt = 0;
+  private lastBuzzAt = 0;
+
+  /**
+   * Mientras el dedo rasga: crujido de envoltorio (granos cortos de ruido a frecuencias
+   * al azar). `amount` = cuánto ha avanzado el corte (0..1): más rápido, más granos.
+   */
+  tearStep(amount: number): void {
+    if (amount <= 0) return;
+    const now = performance.now();
+    if (now - this.lastBuzzAt > 70) {
+      this.lastBuzzAt = now;
+      this.vibrate(6);
+    }
+    const ctx = this.audio();
+    if (!ctx || now - this.lastGrainAt < 18) return;
+    this.lastGrainAt = now;
+    const grains = Math.min(6, 1 + Math.round(amount * 60));
+    const t0 = ctx.currentTime;
+    for (let i = 0; i < grains; i++) {
+      const t = t0 + i * (0.004 + Math.random() * 0.01);
+      const src = ctx.createBufferSource();
+      src.buffer = this.noise(ctx, 0.03);
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = 1800 + Math.random() * 4200;
+      band.Q.value = 1.5 + Math.random() * 3;
+      src.connect(band).connect(this.envelope(ctx, t, 0.05 + Math.random() * 0.09, 0.001, 0.012 + Math.random() * 0.02)).connect(ctx.destination);
+      src.start(t);
+      src.stop(t + 0.05);
+    }
+  }
+
+  /**
+   * Final del rasgado: desgarro de plástico (ruido con envolvente a saltos que barre a
+   * agudos), un golpe sordo al soltarse la tira y unos crujidos sueltos después.
+   */
   tear(): void {
+    this.vibrate([18, 30, 12]);
     const ctx = this.audio();
     if (!ctx) return;
     const t = ctx.currentTime;
+    const dur = 0.32;
+
+    // Desgarro: ganancia a saltos de ~7 ms (fibras que ceden de una en una).
     const src = ctx.createBufferSource();
-    src.buffer = this.noise(ctx, 0.45);
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(600, t);
-    filter.frequency.exponentialRampToValueAtTime(4000, t + 0.4);
-    filter.Q.value = 0.8;
-    const gain = this.envelope(ctx, t, 0.35, 0.02, 0.4);
-    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.buffer = this.noise(ctx, dur + 0.05);
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 0.9;
+    band.frequency.setValueAtTime(900, t);
+    band.frequency.exponentialRampToValueAtTime(5200, t + dur);
+    const high = ctx.createBiquadFilter();
+    high.type = 'highpass';
+    high.frequency.value = 500;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    for (let s = 0; s < dur; s += 0.007) {
+      const level = (0.12 + Math.random() * 0.28) * (1 - (s / dur) * 0.5);
+      gain.gain.setValueAtTime(level, t + s);
+    }
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
+    src.connect(band).connect(high).connect(gain).connect(ctx.destination);
     src.start(t);
-    this.vibrate(15);
+    src.stop(t + dur + 0.06);
+
+    // Golpe sordo al soltarse la tira.
+    const thump = ctx.createOscillator();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(140, t + dur - 0.02);
+    thump.frequency.exponentialRampToValueAtTime(60, t + dur + 0.09);
+    thump.connect(this.envelope(ctx, t + dur - 0.02, 0.18, 0.004, 0.1)).connect(ctx.destination);
+    thump.start(t + dur - 0.02);
+    thump.stop(t + dur + 0.14);
+
+    // Crujidos sueltos del envoltorio.
+    for (let i = 0; i < 5; i++) {
+      const tc = t + dur + 0.05 + i * (0.03 + Math.random() * 0.05);
+      const c = ctx.createBufferSource();
+      c.buffer = this.noise(ctx, 0.03);
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.value = 2500 + Math.random() * 3500;
+      f.Q.value = 2;
+      c.connect(f).connect(this.envelope(ctx, tc, 0.04 + Math.random() * 0.05, 0.001, 0.02)).connect(ctx.destination);
+      c.start(tc);
+      c.stop(tc + 0.05);
+    }
   }
 
   /** Pasar carta: toque corto. */

@@ -11,17 +11,39 @@
   (keydown.enter)="onActivate()"
   (keydown.space)="onActivate(); $event.preventDefault()"
 >
+  <!-- Aura de "aquí hay algo bueno": no dice qué es. -->
+  <div class="pack__aura" aria-hidden="true"></div>
+
   <div class="pack__flipper">
     <!-- Cara delantera -->
     <div class="pack__face pack__face--front">
+      <!-- Cartas que asoman al abrir -->
+      <div class="pack__cards" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+
       <div class="pack__top">
         <div class="pack__crimp"></div>
+        <span class="pack__brand">TCG BOOSTER</span>
       </div>
-      <div class="pack__tearline" aria-hidden="true"></div>
+      <div class="pack__tearline" aria-hidden="true">
+        <span class="pack__spark"></span>
+      </div>
       <div class="pack__body">
+        @if (artUrl(); as art) {
+          <div class="pack__art" [style.background-image]="'url(' + art + ')'" aria-hidden="true"></div>
+        }
         <div class="pack__foil" aria-hidden="true"></div>
-        <img class="pack__logo" [src]="logoUrl()" [alt]="name()" draggable="false" />
-        <div class="pack__label">SOBRE</div>
+        @if (logoUrl()) {
+          <img class="pack__logo" [src]="logoUrl()" [alt]="name()" draggable="false" (error)="logoFailed.set(true)" [class.is-hidden]="logoFailed()" />
+        }
+        @if (!logoUrl() || logoFailed()) {
+          <strong class="pack__title">{{ name() }}</strong>
+        }
+        <div class="pack__footer">
+          <span>{{ series() }}</span>
+          <span class="num">{{ cardCount() }} cartas</span>
+        </div>
         <div class="pack__crimp pack__crimp--bottom"></div>
       </div>
     </div>
@@ -32,7 +54,9 @@
       <div class="back">
         <span class="back__eyebrow">{{ series() }}</span>
         <strong class="back__name">{{ name() }}</strong>
-        <img class="back__logo" [src]="logoUrl()" alt="" draggable="false" />
+        @if (logoUrl() && !logoFailed()) {
+          <img class="back__logo" [src]="logoUrl()" alt="" draggable="false" />
+        }
         <div class="back__count"><span class="num">{{ cardCount() }}</span> cartas por sobre</div>
         <div class="back__tiers">
           <span data-tier="common"></span><span data-tier="uncommon"></span><span data-tier="rare"></span

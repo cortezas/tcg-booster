@@ -50,6 +50,19 @@ export class RevealStackComponent {
   protected readonly leaving = signal<{ index: number; dir: 'left' | 'right' | 'up' } | null>(null);
 
   protected readonly current = computed(() => this.items()[this.index()]);
+
+  /** Tier que tiñe el fondo: solo mientras carga o estalla una carta buena (ultra o mejor). */
+  protected readonly tintTier = computed(() => {
+    const item = this.current();
+    if (!item || this.phase() === 'idle' || !isBigHit(item.pulled.tier)) return null;
+    return item.pulled.tier;
+  });
+
+  /** Partículas del estallido: posiciones pseudoaleatorias fijas (deterministas). */
+  protected readonly particles = Array.from({ length: 22 }, (_, i) => {
+    const r = (n: number) => ((Math.sin((i + 1) * n) * 10000) % 1 + 1) % 1;
+    return { i, a: Math.round(r(12.9898) * 360), d: Math.round(55 + r(78.233) * 75), s: Math.round(3 + r(39.346) * 6), t: Math.round(r(11.135) * 180) };
+  });
   protected readonly currentFaceUp = computed(() => this.isFaceUp(this.index()));
 
   private drag: { x: number; y: number; dx: number; el: HTMLElement } | null = null;

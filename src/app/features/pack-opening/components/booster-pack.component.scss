@@ -1,6 +1,11 @@
+// Sobre: envoltorio de foil metalizado del color de la expansión (--pack-color), con la
+// ilustración de una carta destacada, logo y bordes dentados como los sobres reales.
 :host {
   --tear: 0;
-  --pack-accent: #ff8a5b;
+  --pack-color: #ff8a5b;
+  --pc-light: color-mix(in oklab, var(--pack-color) 45%, #fff);
+  --pc-dark: color-mix(in oklab, var(--pack-color) 70%, #000);
+  --pc-deep: color-mix(in oklab, var(--pack-color) 18%, #05060a);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -9,8 +14,8 @@
 
 .pack {
   position: relative;
-  width: min(62vw, 250px);
-  aspect-ratio: 5 / 7.8;
+  width: min(64vw, 260px);
+  aspect-ratio: 5 / 8.6;
   touch-action: none;
   cursor: grab;
   outline: none;
@@ -21,7 +26,7 @@
   &:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 8px;
-    border-radius: 18px;
+    border-radius: 12px;
   }
 }
 
@@ -39,21 +44,19 @@
 .pack__face {
   position: absolute;
   inset: 0;
-  border-radius: 18px;
-  box-shadow: 0 30px 50px -10px rgb(0 0 0 / 0.7);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 
   &--back {
     transform: rotateY(180deg);
-    border-radius: 18px;
+    border-radius: 6px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     background:
-      repeating-linear-gradient(135deg, color-mix(in srgb, var(--pack-accent) 6%, transparent) 0 2px, transparent 2px 14px),
-      linear-gradient(195deg, color-mix(in srgb, var(--pack-accent) 18%, #0a0c12), #0f0b0a 70%);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pack-accent) 50%, transparent);
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
+      linear-gradient(170deg, var(--pc-dark), var(--pc-deep) 70%);
+    box-shadow: 0 30px 50px -10px rgb(0 0 0 / 0.7);
 
     > .pack__crimp {
       position: relative;
@@ -63,6 +66,325 @@
   }
 }
 
+// ───────────── Foil (tira superior y cuerpo) ─────────────
+%foil {
+  background:
+    // reflejo que recorre el sobre
+    linear-gradient(112deg, transparent 32%, rgb(255 255 255 / 0.38) 44%, rgb(255 255 255 / 0.08) 50%, transparent 58%),
+    // metal cepillado
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+    // degradado metálico del color de la expansión
+    linear-gradient(160deg, var(--pc-light) 0%, var(--pack-color) 24%, var(--pc-dark) 52%, var(--pack-color) 76%, var(--pc-light) 100%);
+  background-size:
+    260% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+// Dientes del sellado (máscara en zigzag), arriba o abajo.
+$teeth: 8px;
+
+.pack__top {
+  @extend %foil;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  transform-origin: 0% 100%;
+  // Se levanta según avanza el corte.
+  transform: rotate(calc(var(--tear) * -9deg)) translateY(calc(var(--tear) * -6px));
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.25);
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / #{$teeth} 100% repeat-x;
+  animation: sheen 5s linear infinite;
+}
+
+.pack__brand {
+  position: relative;
+  margin-top: 18%;
+  font-family: var(--font-display);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+.pack__crimp {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 42%;
+  // Estrías del sellado.
+  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 2px, rgb(255 255 255 / 0.12) 2px 4px);
+
+  &--bottom {
+    inset: auto 0 0 0;
+    height: 5%;
+  }
+}
+
+.pack__tearline {
+  position: absolute;
+  top: 12%;
+  left: 5%;
+  right: 5%;
+  height: 0;
+  border-top: 2px dashed rgb(255 255 255 / 0.45);
+  z-index: 4;
+  transition: opacity 0.2s;
+}
+
+// Chispa que sigue al dedo por la línea de corte.
+.pack__spark {
+  position: absolute;
+  top: -5px;
+  left: calc(var(--tear) * 100%);
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 10px 3px rgb(255 255 255 / 0.9),
+    0 0 26px 8px color-mix(in srgb, var(--pc-light) 80%, transparent);
+  opacity: 0;
+  transition: opacity 0.15s;
+
+  // Estela ya cortada.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    width: calc(var(--tear) * 230px);
+    max-width: 260px;
+    height: 2px;
+    background: linear-gradient(to left, rgb(255 255 255 / 0.9), transparent);
+  }
+}
+
+:host(.is-tearing) .pack__spark {
+  opacity: 1;
+}
+
+:host(.from-right) .pack__spark {
+  left: auto;
+  right: calc(var(--tear) * 100%);
+  margin: 0 -4px 0 0;
+
+  &::before {
+    right: auto;
+    left: 4px;
+    background: linear-gradient(to right, rgb(255 255 255 / 0.9), transparent);
+  }
+}
+
+:host(.from-right) .pack__top {
+  transform-origin: 100% 100%;
+  transform: rotate(calc(var(--tear) * 9deg)) translateY(calc(var(--tear) * -6px));
+}
+
+.pack__body {
+  @extend %foil;
+  position: absolute;
+  top: 12%;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  overflow: hidden;
+  box-shadow: 0 30px 50px -10px rgb(0 0 0 / 0.7);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - #{$teeth}) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / #{$teeth} #{$teeth * 2} repeat-x;
+  animation: sheen 5s linear infinite;
+}
+
+// Ilustración de la carta de portada: su ventana de arte, fundida con el foil.
+.pack__art {
+  position: absolute;
+  top: 15%;
+  left: 6%;
+  right: 6%;
+  height: 58%;
+  border-radius: 10px;
+  background-repeat: no-repeat;
+  // Solo la parte alta de la carta (la ilustración), sin la caja de texto.
+  background-size: 124% auto;
+  background-position: 50% 24%;
+  mask: linear-gradient(to bottom, transparent 0, #000 14%, #000 78%, transparent 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+// Brillo holográfico suave encima de todo.
+.pack__foil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(80% 55% at 50% 42%, transparent 60%, color-mix(in srgb, var(--pc-deep) 55%, transparent) 130%),
+    linear-gradient(125deg, transparent 40%, rgb(255 255 255 / 0.12) 50%, transparent 60%);
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+
+.pack__logo {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  translate: -50% 0;
+  width: 78%;
+  max-height: 20%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.55));
+
+  &.is-hidden {
+    display: none;
+  }
+}
+
+.pack__title {
+  position: absolute;
+  top: 4%;
+  left: 8%;
+  right: 8%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+}
+
+.pack__footer {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 9%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.92);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+
+  span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Cartas dentro del sobre (asoman al abrirlo).
+.pack__cards {
+  position: absolute;
+  top: 9%;
+  left: 10%;
+  right: 10%;
+  height: 50%;
+  z-index: 1;
+
+  span {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    background:
+      repeating-conic-gradient(from 0deg at 50% 50%, #161a27 0 6deg, #10131d 6deg 12deg);
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.85),
+      inset 0 0 0 5px #0a0c12,
+      0 -4px 12px rgb(0 0 0 / 0.4);
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+}
+
+// ───────────── Aviso de carta buena (sin decir cuál) ─────────────
+.pack__aura {
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 238 180 / 0.75), rgb(255 214 120 / 0.25) 55%, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+:host([data-hint='low']) .pack__aura {
+  opacity: 0.22;
+  animation: aura 2.8s ease-in-out infinite;
+}
+
+:host([data-hint='mid']) .pack__aura {
+  opacity: 0.42;
+  animation: aura 2.2s ease-in-out infinite;
+}
+
+:host([data-hint='high']) .pack__aura {
+  opacity: 0.7;
+  animation: aura 1.6s ease-in-out infinite;
+}
+
+// Muy buena: además, un temblor de vez en cuando.
+:host([data-hint='high']:not(.is-torn):not(.is-flipped)) .pack {
+  animation:
+    float 3.2s ease-in-out infinite,
+    shake 2.6s ease-in-out infinite;
+}
+
+// ───────────── Rasgado ─────────────
+:host(.is-torn) .pack {
+  animation: none;
+  cursor: default;
+}
+
+:host(.is-torn) .pack__top {
+  transition:
+    transform 0.55s cubic-bezier(0.3, 0.6, 0.4, 1),
+    opacity 0.55s ease;
+  transform: translate(85%, -170%) rotate(36deg);
+  opacity: 0;
+}
+
+:host(.is-torn.from-right) .pack__top {
+  transform: translate(-85%, -170%) rotate(-36deg);
+}
+
+:host(.is-torn) .pack__tearline {
+  opacity: 0;
+}
+
+// Asoman las cartas, escalonadas.
+:host(.is-torn) .pack__cards span {
+  &:nth-child(1) {
+    transform: translateY(-30%) rotate(-3deg);
+    transition-delay: 0.18s;
+  }
+  &:nth-child(2) {
+    transform: translateY(-38%);
+    transition-delay: 0.26s;
+  }
+  &:nth-child(3) {
+    transform: translateY(-34%) rotate(3deg);
+    transition-delay: 0.34s;
+  }
+}
+
+// El aura estalla al abrirlo.
+:host(.is-torn:not([data-hint='none'])) .pack__aura {
+  animation: aura-burst 0.9s ease-out forwards;
+}
+
+// Y el sobre se va hacia abajo para dar paso al revelado.
+:host(.is-torn) .pack__flipper {
+  animation: pack-out 0.42s 0.66s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+// ───────────── Dorso ─────────────
 .back {
   flex: 1;
   display: flex;
@@ -78,7 +400,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--pack-accent) 55%, #fff);
+    color: var(--pc-light);
   }
 
   &__name {
@@ -91,8 +413,7 @@
     width: 55%;
     max-height: 18%;
     object-fit: contain;
-    opacity: 0.55;
-    filter: grayscale(0.4);
+    opacity: 0.6;
     margin: 4px 0;
   }
 
@@ -142,116 +463,7 @@
   }
 }
 
-.pack__top,
-.pack__body {
-  position: absolute;
-  left: 0;
-  right: 0;
-  background:
-    linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.12) 48%, transparent 60%),
-    repeating-linear-gradient(135deg, color-mix(in srgb, var(--pack-accent) 8%, transparent) 0 2px, transparent 2px 14px),
-    linear-gradient(165deg, color-mix(in srgb, var(--pack-accent) 22%, #0a0c12), #0f0b0a 60%, color-mix(in srgb, var(--pack-accent) 18%, #0a0c12));
-  background-size:
-    250% 100%,
-    100% 100%,
-    100% 100%;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pack-accent) 50%, transparent);
-}
-
-.pack__top {
-  top: 0;
-  height: 12%;
-  border-radius: 18px 18px 0 0;
-  transform-origin: 0% 100%;
-  transform: rotate(calc(var(--tear) * -7deg)) translateY(calc(var(--tear) * -4px));
-  z-index: 2;
-}
-
-.pack__crimp {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 30%;
-  border-radius: inherit;
-  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.3) 0 2px, rgb(255 255 255 / 0.08) 2px 4px);
-
-  &--bottom {
-    inset: auto 0 0 0;
-    height: 4%;
-    border-radius: 0;
-  }
-}
-
-.pack__tearline {
-  position: absolute;
-  top: 12%;
-  left: 0;
-  right: 0;
-  height: 0;
-  border-top: 2px dashed color-mix(in srgb, var(--pack-accent) 55%, transparent);
-  z-index: 3;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4px;
-    left: 0;
-    right: auto;
-    height: 6px;
-    width: calc(var(--tear) * 100%);
-    border-radius: 3px;
-    background: #ffe2d1;
-    box-shadow:
-      0 0 18px var(--pack-accent),
-      0 0 4px #fff;
-  }
-}
-
-:host(.from-right) .pack__tearline::after {
-  left: auto;
-  right: 0;
-}
-
-:host(.from-right) .pack__top {
-  transform-origin: 100% 100%;
-  transform: rotate(calc(var(--tear) * 7deg)) translateY(calc(var(--tear) * -4px));
-}
-
-.pack__body {
-  top: 12%;
-  bottom: 0;
-  border-radius: 0 0 18px 18px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10%;
-  animation: sheen 5s linear infinite;
-}
-
-.pack__foil {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(60% 40% at 50% 45%, color-mix(in srgb, var(--pack-accent) 25%, transparent), transparent 70%);
-}
-
-.pack__logo {
-  position: relative;
-  width: 74%;
-  max-height: 30%;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.6));
-}
-
-.pack__label {
-  position: relative;
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  font-size: 0.7rem;
-  color: color-mix(in srgb, var(--pack-accent) 60%, #fff);
-}
-
+// ───────────── Ayudas ─────────────
 .hints {
   display: flex;
   flex-direction: column;
@@ -285,38 +497,12 @@
   color: var(--text);
 
   svg {
-    color: var(--pack-accent);
+    color: var(--pc-light);
     animation: nudge 1.2s ease-in-out infinite;
   }
 }
 
-// ───────────── Rasgado ─────────────
-:host(.is-torn) .pack {
-  animation: none;
-  cursor: default;
-}
-
-:host(.is-torn) .pack__top {
-  transition:
-    transform 0.55s cubic-bezier(0.3, 0.6, 0.4, 1),
-    opacity 0.55s ease;
-  transform: translate(70%, -140%) rotate(28deg);
-  opacity: 0;
-}
-
-:host(.is-torn.from-right) .pack__top {
-  transform: translate(-70%, -140%) rotate(-28deg);
-}
-
-:host(.is-torn) .pack__tearline {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-:host(.is-torn) .pack__body {
-  animation: drop 0.5s 0.2s cubic-bezier(0.5, 0, 0.75, 0) forwards;
-}
-
+// ───────────── Animaciones ─────────────
 @keyframes float {
   0%,
   100% {
@@ -327,24 +513,58 @@
   }
 }
 
+@keyframes shake {
+  0%,
+  82%,
+  100% {
+    translate: 0 0;
+  }
+  85% {
+    translate: -3px 0;
+  }
+  88% {
+    translate: 3px 0;
+  }
+  91% {
+    translate: -2px 0;
+  }
+  94% {
+    translate: 2px 0;
+  }
+}
+
+@keyframes aura {
+  50% {
+    scale: 1.08;
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes aura-burst {
+  to {
+    opacity: 1;
+    scale: 1.6;
+  }
+}
+
 @keyframes sheen {
   from {
     background-position:
-      150% 0,
+      160% 0,
       0 0,
       0 0;
   }
   to {
     background-position:
-      -150% 0,
+      -160% 0,
       0 0,
       0 0;
   }
 }
 
-@keyframes drop {
+@keyframes pack-out {
   to {
-    transform: translateY(110%);
+    transform: translateY(70%) scale(0.92);
     opacity: 0;
   }
 }
@@ -352,5 +572,18 @@
 @keyframes nudge {
   50% {
     transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pack,
+  .pack__top,
+  .pack__body,
+  .pack__aura,
+  .hint svg {
+    animation: none !important;
+  }
+  :host([data-hint='high']:not(.is-torn):not(.is-flipped)) .pack {
+    animation: none;
   }
 }

@@ -1,3 +1,6 @@
+<!-- Fondo que se tiñe del color de la rareza al cargar y revelar las cartas buenas. -->
+<div class="tint" aria-hidden="true" [attr.data-tier]="tintTier()" [class.is-on]="!!tintTier()" [class.is-burst]="phase() === 'burst'"></div>
+
 <div class="counter">
   <span>{{ index() < items().length ? index() + 1 : items().length }} / {{ items().length }}</span>
   <button type="button" class="skip" (click)="skip()">Saltar</button>
@@ -40,6 +43,12 @@
         <div class="burst" aria-hidden="true">
           @for (r of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; track r) {
             <span class="ray" [style.--a]="r * 30 + 'deg'"></span>
+          }
+          <!-- Partículas (solo en ilustración, especial e hiper): ángulo y distancia "al azar" fijos. -->
+          @if (item.pulled.tier === 'illustration' || item.pulled.tier === 'special' || item.pulled.tier === 'hyper') {
+            @for (p of particles; track p.i) {
+              <span class="particle" [style.--a]="p.a + 'deg'" [style.--d]="p.d + '%'" [style.--s]="p.s + 'px'" [style.--t]="p.t + 'ms'"></span>
+            }
           }
         </div>
       </div>
