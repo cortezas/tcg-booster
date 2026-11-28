@@ -482,3 +482,17 @@
     }
   }
 }
+
+.kpi--wide {
+  grid-column: 1 / -1;
+}
+
+.kpi__value--money {
+  color: var(--complete);
+}
+
+.sk-kpi {
+  display: block;
+  width: 120px;
+  height: 30px;
+}

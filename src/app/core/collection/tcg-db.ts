@@ -8,11 +8,22 @@ export interface MetaEntry {
   value: string;
 }
 
+/** Favorita ('fav') o en la lista de deseos ('wish'). */
+export type MarkKind = 'fav' | 'wish';
+
+export interface CardMark {
+  cardId: string;
+  kind: MarkKind;
+  gameId: string;
+  expansionId: string;
+}
+
 /** Base de datos local (IndexedDB) gestionada con Dexie. */
 export class TcgDb extends Dexie {
   collection!: Table<CollectionEntry, string>;
   packOpenings!: Table<PackOpening, number>;
   meta!: Table<MetaEntry, string>;
+  marks!: Table<CardMark, [string, MarkKind]>;
 
   constructor(name = 'tcg-booster') {
     super(name);
@@ -22,6 +33,9 @@ export class TcgDb extends Dexie {
     });
     this.version(2).stores({
       meta: 'key',
+    });
+    this.version(3).stores({
+      marks: '[cardId+kind], kind',
     });
   }
 }

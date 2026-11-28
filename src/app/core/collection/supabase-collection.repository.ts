@@ -4,6 +4,7 @@ import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
 import { CardToAdd, CollectionRepository, InsufficientDustError } from './collection.repository';
 import { LocalImportResult, importLocalCollection } from './local-import';
+import { CardMark, MarkKind } from './tcg-db';
 
 interface CollectionRow {
   card_id: string;
@@ -113,6 +114,33 @@ export class SupabaseCollectionRepository extends CollectionRepository {
       .eq('user_id', await this.userId());
     if (error) throw error;
     return count ?? 0;
+  }
+
+  async getMarks(): Promise<CardMark[]> {
+    const db = await this.client();
+    const { data, error } = await db
+      .from('card_marks')
+      .select('card_id, kind, game_id, expansion_id')
+      .eq('user_id', await this.userId());
+    if (error) throw error;
+    return (data as { card_id: string; kind: MarkKind; game_id: string; expansion_id: string }[]).map((r) => ({
+      cardId: r.card_id,
+      kind: r.kind,
+      gameId: r.game_id,
+      expansionId: r.expansion_id,
+    }));
+  }
+
+  async setMark(mark: CardMark, on: boolean): Promise<void> {
+    const db = await this.client();
+    const userId = await this.userId();
+    const { error } = on
+      ? await db.from('card_marks').upsert(
+          { user_id: userId, card_id: mark.cardId, kind: mark.kind, game_id: mark.gameId, expansion_id: mark.expansionId },
+          { onConflict: 'user_id,card_id,kind', ignoreDuplicates: true },
+        )
+      : await db.from('card_marks').delete().eq('user_id', userId).eq('card_id', mark.cardId).eq('kind', mark.kind);
+    if (error) throw error;
   }
 
   async getWallet(): Promise<Wallet> {

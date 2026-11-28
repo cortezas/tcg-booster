@@ -11,6 +11,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run test:ci` | Tests en Chrome headless (usa `CHROME_BIN` o `/opt/pw-browsers/chromium`) |
 | `npm run ingest:pokemon` | Ingesta reanudable desde TCGdex (`--only=a,b`, `--force`, `--source=pokemontcg` para la fuente antigua) |
 | `npm run sim:completion` | Simula cuántos sobres hacen falta para completar cada expansión (`--trials`, `--only`, `--out`) → `docs/completion-*.md` |
+| `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
 | `npx tsc -p scripts/tsconfig.json` | Type-check de los scripts de Node |
 
@@ -139,6 +140,18 @@ entrada en `expansions` del JSON.
   (security definer, atómicas); la tabla `wallets` no tiene permisos de escritura. En local, `meta.wallet` en Dexie.
   Límite conocido: el nivel de rareza lo manda el cliente (los datos de cartas no están en la BD).
 - **Rachas y logros**: se calculan del histórico (`achievements.ts`), no se guardan. Rachas por día local.
+
+### Colección (`features/collection`)
+
+- Vistas **Cuadrícula** (con filtros, incl. Favoritas/Deseos) y **Carpeta** 3×3 por número (páginas con
+  botones o deslizando). La vista elegida se recuerda en localStorage (`tb-collection-view`).
+- **Detalle de carta**: girar, inclinar, Ampliar (pantalla completa, doble toque acerca), Favorita, y ficha en
+  vivo de TCGdex (`core/data/card-info.service.ts`: ilustrador, PS, tipo, debilidad, ataques en inglés, precio de
+  Cardmarket). El SW cachea `api.tcgdex.net` (freshness, 7 días) para verla sin red.
+- **Valor**: copias × tendencia de Cardmarket con los JSON de `prices/` (por expansión en la colección y total en
+  Estadísticas). TCGdex solo da precios por carta (ni sets ni GraphQL), por eso se pre-descargan.
+- **Favoritas / Deseos**: tabla `card_marks` (los amigos pueden ver tus deseos) o `marks` en Dexie (v3).
+  Deseos se marcan en la hoja de comprar con polvo de una carta que falta.
 
 ### Portada (`features/games`)
 

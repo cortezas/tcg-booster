@@ -41,6 +41,18 @@
       <span class="kpi__value num">{{ collection.wallet().crafted }}</span>
       <span class="kpi__label">compradas con polvo</span>
     </div>
+    <div class="kpi kpi--wide">
+      @if (value.value(); as v) {
+        <span class="kpi__value num kpi__value--money">{{ eur(v.total) }}</span>
+        <span class="kpi__label">
+          valor de mercado (Cardmarket)
+          @if (v.priced < v.cards) { · {{ v.priced }} de {{ v.cards }} cartas con precio }
+        </span>
+      } @else {
+        <span class="skeleton sk-kpi"></span>
+        <span class="kpi__label">valor de mercado</span>
+      }
+    </div>
   </div>
 
   <section class="streak" aria-labelledby="streak-title">

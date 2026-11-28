@@ -56,6 +56,14 @@
           <span class="segbar__rest" [style.flex-grow]="missing()"></span>
         }
       </div>
+      @if (value.value(); as v) {
+        @if (v.priced > 0) {
+          <p class="value muted small">
+            Valor de mercado: <strong class="num">{{ eur(v.total) }}</strong>
+            @if (v.priced < v.cards) { <span class="tiny">({{ v.priced }} de {{ v.cards }} con precio)</span> }
+          </p>
+        }
+      }
     </div>
 
     @if (!de()) {
@@ -100,11 +108,54 @@
         </div>
       </div>
     }
+      <div class="viewbar" role="group" aria-label="Vista">
+        <button type="button" class="viewbar__btn" [class.active]="view() === 'grid'" [attr.aria-pressed]="view() === 'grid'" (click)="setView('grid')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>
+          Cuadrícula
+        </button>
+        <button type="button" class="viewbar__btn" [class.active]="view() === 'binder'" [attr.aria-pressed]="view() === 'binder'" (click)="setView('binder')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z" /><path d="M8 3v18" /></svg>
+          Carpeta
+        </button>
+      </div>
+
+    @if (view() === 'binder') {
+      <div class="binder" (pointerdown)="onBinderDown($event)" (pointerup)="onBinderUp($event)">
+        <ul class="binder__page" [attr.aria-label]="'Página ' + (page() + 1) + ' de ' + pages()">
+          @for (v of binderSlots(); track v.card.id) {
+            <li class="pocket">
+              <button
+                type="button"
+                class="cell"
+                [attr.data-tier]="v.tier"
+                [class.missing]="v.count === 0"
+                [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count : 'Carta ' + v.card.number + ', sin conseguir'"
+                [attr.aria-disabled]="v.count === 0 && !!de()"
+                (click)="open(v)"
+              >
+                <img [src]="v.card.imageSmall" alt="" loading="lazy" draggable="false" />
+                @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
+                @if (v.count === 0) { <span class="cell__number num">{{ v.card.number }}</span> }
+              </button>
+            </li>
+          }
+        </ul>
+        <div class="binder__nav">
+          <button type="button" class="btn btn--ghost" [disabled]="page() === 0" (click)="turn(-1)" aria-label="Página anterior">Anterior</button>
+          <span class="num muted small">{{ page() + 1 }} / {{ pages() }}</span>
+          <button type="button" class="btn btn--ghost" [disabled]="page() >= pages() - 1" (click)="turn(1)" aria-label="Página siguiente">Siguiente</button>
+        </div>
+      </div>
+    } @else {
       <div class="filters" role="toolbar" aria-label="Filtros">
         <div class="chip-row">
           <button type="button" class="chip" [class.active]="ownership() === 'all'" [attr.aria-pressed]="ownership() === 'all'" (click)="ownership.set('all')">Todas</button>
           <button type="button" class="chip" [class.active]="ownership() === 'owned'" [attr.aria-pressed]="ownership() === 'owned'" (click)="ownership.set('owned')">{{ de() ? 'Tiene' : 'Tengo' }}</button>
           <button type="button" class="chip" [class.active]="ownership() === 'missing'" [attr.aria-pressed]="ownership() === 'missing'" (click)="ownership.set('missing')">{{ de() ? 'Le faltan' : 'Me faltan' }}</button>
+          @if (!de()) {
+            <button type="button" class="chip" [class.active]="ownership() === 'fav'" [attr.aria-pressed]="ownership() === 'fav'" (click)="ownership.set('fav')">Favoritas</button>
+            <button type="button" class="chip" [class.active]="ownership() === 'wish'" [attr.aria-pressed]="ownership() === 'wish'" (click)="ownership.set('wish')">Deseos</button>
+          }
           <span class="divider" aria-hidden="true"></span>
           @for (r of rarities(); track r.rarity) {
             <button
@@ -149,6 +200,7 @@
           <li class="empty muted">No hay cartas con este filtro.</li>
         }
       </ul>
+    }
 
     @if (!de()) {
     <div class="open-bar">

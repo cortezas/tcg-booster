@@ -1,17 +1,37 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, resource, signal } from '@angular/core';
 
-import { Card, CollectionEntry, RarityTier } from '../../../core/models';
+import { CollectionService } from '../../../core/collection/collection.service';
+import { CardInfoService, euros } from '../../../core/data/card-info.service';
+import { Card, CollectionEntry, GameId, RarityTier } from '../../../core/models';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 
-/** Vista ampliada de una carta (inclinable con el dedo o el giroscopio). */
+/** Tipos de energía de Pokémon en español (para costes de ataque y debilidades). */
+const TYPE_ES: Record<string, string> = {
+  Grass: 'Planta',
+  Fire: 'Fuego',
+  Water: 'Agua',
+  Lightning: 'Rayo',
+  Psychic: 'Psíquico',
+  Fighting: 'Lucha',
+  Darkness: 'Oscuro',
+  Metal: 'Metálico',
+  Fairy: 'Hada',
+  Dragon: 'Dragón',
+  Colorless: 'Incoloro',
+};
+
+/**
+ * Vista ampliada de una carta: girarla, inclinarla, ampliarla, marcarla como favorita
+ * y ver su ficha (ilustrador, ataques, precio de Cardmarket).
+ */
 @Component({
   selector: 'app-card-detail',
   imports: [HoloCardComponent, CardBackComponent, DatePipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'closed.emit()' },
+  host: { '(document:keydown.escape)': 'zoomed() ? zoomed.set(false) : closed.emit()' },
   template: `
     <div class="backdrop" (click)="closed.emit()"></div>
     <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="card().name">
@@ -28,7 +48,21 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
           <app-card-back class="card__face card__face--back" [gameId]="gameId()" />
         </span>
       </button>
-      <p class="tip muted">Toca la carta para darle la vuelta · inclínala para ver el brillo</p>
+
+      <div class="tools">
+        @if (owned()) {
+          <button type="button" class="tool" [class.on]="isFav()" [attr.aria-pressed]="isFav()" (click)="toggle('fav')">
+            <svg width="18" height="18" viewBox="0 0 24 24" [attr.fill]="isFav() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" /></svg>
+            Favorita
+          </button>
+        }
+        <button type="button" class="tool" (click)="zoomed.set(true)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5M11 8v6M8 11h6" /></svg>
+          Ampliar
+        </button>
+      </div>
+      <p class="error" role="alert">{{ markError() }}</p>
+
       <div class="info">
         <h2>{{ card().name }}</h2>
         <p class="rarity" [attr.data-tier]="tier()"><span class="dot"></span>{{ card().rarity | rarityLabel }} <span class="num muted">· {{ card().number }}</span></p>
@@ -36,36 +70,103 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
           <p class="muted">Tienes <strong class="num">{{ e.count }}</strong> · desde {{ e.firstObtainedAt | date: 'd MMM y' }}</p>
         }
       </div>
-      <button type="button" class="btn" (click)="closed.emit()">Cerrar</button>
+
+      <section class="facts" aria-label="Ficha de la carta">
+        @if (details.isLoading()) {
+          <span class="skeleton sk"></span>
+          <span class="skeleton sk sk--short"></span>
+        } @else if (details.error() || (details.hasValue() && !details.value())) {
+          <p class="muted small">
+            {{ offline() ? 'Sin conexión: la ficha y el precio se verán cuando vuelva la red.' : 'No hay ficha disponible para esta carta.' }}
+          </p>
+        } @else if (details.value(); as d) {
+          @if (d.price?.trend; as trend) {
+            <div class="price">
+              <span class="muted small">Precio en Cardmarket</span>
+              <strong class="num">{{ eur(trend) }}</strong>
+              <span class="muted tiny">
+                @if (d.price?.avg30) { Media 30 días {{ eur(d.price!.avg30!) }} · }
+                @if (d.price?.low) { desde {{ eur(d.price!.low!) }} }
+              </span>
+            </div>
+          }
+          <dl class="grid">
+            @if (d.illustrator) { <dt>Ilustración</dt><dd>{{ d.illustrator }}</dd> }
+            @if (d.hp) { <dt>PS</dt><dd class="num">{{ d.hp }}</dd> }
+            @if (d.types.length) { <dt>Tipo</dt><dd>{{ typeNames(d.types) }}</dd> }
+            @if (d.stage) { <dt>Fase</dt><dd>{{ stageName(d.stage) }}</dd> }
+            @if (d.weaknesses.length) { <dt>Debilidad</dt><dd>{{ typeNames(weaknessTypes(d)) }} {{ d.weaknesses[0].value }}</dd> }
+            @if (d.retreat !== null) { <dt>Retirada</dt><dd class="num">{{ d.retreat }}</dd> }
+          </dl>
+          @for (a of d.abilities; track a.name) {
+            <div class="move">
+              <p class="move__head"><span class="tag">Habilidad</span> <strong>{{ a.name }}</strong></p>
+              <p class="move__text">{{ a.effect }}</p>
+            </div>
+          }
+          @for (a of d.attacks; track a.name) {
+            <div class="move">
+              <p class="move__head">
+                <span class="cost">
+                  @for (c of a.cost; track $index) { <span class="energy" [attr.data-type]="c" [attr.title]="typeName(c)"></span> }
+                </span>
+                <strong>{{ a.name }}</strong>
+                @if (a.damage) { <span class="num dmg">{{ a.damage }}</span> }
+              </p>
+              @if (a.effect) { <p class="move__text">{{ a.effect }}</p> }
+            </div>
+          }
+          @if (d.effect) { <p class="move__text">{{ d.effect }}</p> }
+          @if (d.attacks.length || d.abilities.length || d.effect) {
+            <p class="muted tiny">Textos de la carta en inglés.</p>
+          }
+        }
+      </section>
+
+      <button type="button" class="btn close" (click)="closed.emit()">Cerrar</button>
     </div>
+
+    @if (zoomed()) {
+      <div class="zoom" role="dialog" aria-modal="true" aria-label="Carta ampliada">
+        <div class="zoom__scroller" [class.is-big]="zoomBig()" (dblclick)="zoomBig.set(!zoomBig())">
+          <img [src]="card().imageLarge || card().imageSmall" [alt]="card().name" draggable="false" />
+        </div>
+        <div class="zoom__bar">
+          <button type="button" class="btn btn--ghost" (click)="zoomBig.set(!zoomBig())">{{ zoomBig() ? 'Encajar' : 'Acercar' }}</button>
+          <button type="button" class="btn" (click)="zoomed.set(false); zoomBig.set(false)">Cerrar</button>
+        </div>
+      </div>
+    }
   `,
   styles: `
     :host {
       position: fixed;
       inset: 0;
       z-index: 80;
-      display: grid;
-      place-items: center;
     }
     .backdrop {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: rgb(6 7 11 / 0.9);
+      background: rgb(6 7 11 / 0.92);
       backdrop-filter: blur(6px);
       animation: fade 0.2s ease;
     }
     .sheet {
       position: relative;
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 16px;
+      gap: 12px;
+      padding: calc(20px + env(safe-area-inset-top)) var(--page-pad) calc(24px + env(safe-area-inset-bottom));
       animation: zoom 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
     }
     .card {
+      flex: none;
       display: block;
-      width: min(80vw, 360px, calc((100dvh - 260px) * 63 / 88));
+      width: min(72vw, 340px, calc((100dvh - 300px) * 63 / 88));
       aspect-ratio: 63 / 88;
       padding: 0;
       border: 0;
@@ -95,9 +196,34 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
     .card__face--back {
       transform: rotateY(180deg);
     }
-    .tip {
-      margin: -4px 0 0;
-      font-size: 0.78rem;
+    .tools {
+      display: flex;
+      gap: 8px;
+    }
+    .tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--bg-elev-2);
+      color: var(--text-dim);
+      font: 600 0.82rem var(--font-body);
+      cursor: pointer;
+    }
+    .tool.on {
+      color: var(--complete);
+      background: color-mix(in srgb, var(--complete) 14%, var(--bg-elev-2));
+    }
+    .error {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #ff9c9c;
+    }
+    .error:empty {
+      display: none;
     }
     .info {
       text-align: center;
@@ -123,6 +249,150 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       border-radius: 50%;
       background: var(--tier-fill);
     }
+    .facts {
+      width: min(100%, 420px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .price {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+    }
+    .price strong {
+      font-size: 1.4rem;
+      color: var(--complete);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 14px;
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+      font-size: 0.88rem;
+    }
+    .grid dt {
+      color: var(--text-dim);
+    }
+    .grid dd {
+      margin: 0;
+    }
+    .move {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+    }
+    .move p {
+      margin: 0;
+    }
+    .move__head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .move__head strong {
+      flex: 1;
+    }
+    .move__text {
+      margin-top: 4px !important;
+      font-size: 0.84rem;
+      color: var(--text-dim);
+    }
+    .dmg {
+      font-weight: 700;
+    }
+    .tag {
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #0a0c12;
+      background: var(--tier-illustration);
+    }
+    .cost {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .energy {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #9aa3b5;
+      box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35);
+    }
+    .energy[data-type='Grass'] { background: #4cc38a; }
+    .energy[data-type='Fire'] { background: #ff7a45; }
+    .energy[data-type='Water'] { background: #5b9bff; }
+    .energy[data-type='Lightning'] { background: #f2c14e; }
+    .energy[data-type='Psychic'] { background: #a77bff; }
+    .energy[data-type='Fighting'] { background: #c47a4a; }
+    .energy[data-type='Darkness'] { background: #3a4157; }
+    .energy[data-type='Metal'] { background: #b8c0cc; }
+    .energy[data-type='Fairy'] { background: #f06fc8; }
+    .energy[data-type='Dragon'] { background: #c9a227; }
+    .energy[data-type='Colorless'] { background: #eef0f6; }
+    .small {
+      font-size: 0.84rem;
+      margin: 0;
+      text-align: center;
+    }
+    .tiny {
+      font-size: 0.72rem;
+      margin: 0;
+    }
+    .sk {
+      display: block;
+      height: 64px;
+      border-radius: var(--radius);
+    }
+    .sk--short {
+      height: 120px;
+    }
+    .close {
+      margin-top: 4px;
+    }
+    /* Zoom a pantalla completa: doble toque o "Acercar" para ver detalles. */
+    .zoom {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      background: #05060a;
+    }
+    .zoom__scroller {
+      flex: 1;
+      overflow: auto;
+      display: grid;
+      place-items: center;
+      padding: calc(12px + env(safe-area-inset-top)) 12px 12px;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+    .zoom__scroller img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 4.6% / 3.4%;
+    }
+    .zoom__scroller.is-big {
+      place-items: start;
+    }
+    .zoom__scroller.is-big img {
+      max-width: none;
+      max-height: none;
+      width: 220%;
+    }
+    .zoom__bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px var(--page-pad) calc(12px + env(safe-area-inset-bottom));
+    }
     @keyframes fade {
       from {
         opacity: 0;
@@ -130,13 +400,16 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
     }
     @keyframes zoom {
       from {
-        transform: scale(0.85);
+        transform: scale(0.9);
         opacity: 0;
       }
     }
   `,
 })
 export class CardDetailComponent {
+  private readonly info = inject(CardInfoService);
+  private readonly collection = inject(CollectionService);
+
   readonly card = input.required<Card>();
   readonly tier = input.required<RarityTier>();
   readonly entry = input<CollectionEntry | undefined>();
@@ -145,4 +418,50 @@ export class CardDetailComponent {
   readonly closed = output<void>();
 
   protected readonly flipped = signal(false);
+  protected readonly zoomed = signal(false);
+  protected readonly zoomBig = signal(false);
+  protected readonly markError = signal('');
+
+  protected readonly details = resource({
+    params: () => ({ gameId: (this.gameId() ?? 'pokemon') as GameId, id: this.card().id }),
+    loader: ({ params }) => this.info.details(params.gameId, params.id),
+  });
+
+  /** Es tuya (no la de un amigo): se puede marcar como favorita. */
+  protected readonly owned = computed(() => !!this.entry());
+  protected readonly isFav = computed(() => this.collection.favorites().has(this.card().id));
+
+  protected async toggle(kind: 'fav' | 'wish'): Promise<void> {
+    this.markError.set('');
+    const c = this.card();
+    try {
+      await this.collection.toggleMark({ cardId: c.id, gameId: (this.gameId() ?? 'pokemon') as GameId, expansionId: c.expansionId }, kind);
+    } catch {
+      this.markError.set('No se pudo guardar. Inténtalo otra vez.');
+    }
+  }
+
+  protected offline(): boolean {
+    return typeof navigator !== 'undefined' && !navigator.onLine;
+  }
+
+  protected eur(n: number): string {
+    return euros(n);
+  }
+
+  protected typeName(t: string): string {
+    return TYPE_ES[t] ?? t;
+  }
+
+  protected typeNames(types: readonly string[]): string {
+    return types.map((t) => this.typeName(t)).join(', ');
+  }
+
+  protected weaknessTypes(d: { weaknesses: { type: string }[] }): string[] {
+    return d.weaknesses.map((w) => w.type);
+  }
+
+  protected stageName(stage: string): string {
+    return { Basic: 'Básico', Stage1: 'Fase 1', Stage2: 'Fase 2', VMAX: 'VMAX', VSTAR: 'VSTAR', MEGA: 'Mega' }[stage] ?? stage;
+  }
 }

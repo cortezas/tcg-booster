@@ -5,13 +5,27 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
 import { SocialService } from '../../core/social/social.service';
+import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { duplicatesOf } from '../../core/economy/dust';
+
+function readView(): ViewMode {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'binder' ? 'binder' : 'grid';
+  } catch {
+    return 'grid';
+  }
+}
 import { CardDetailComponent } from './components/card-detail.component';
 import { CraftSheetComponent } from './components/craft-sheet.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 
-type OwnershipFilter = 'all' | 'owned' | 'missing';
+type OwnershipFilter = 'all' | 'owned' | 'missing' | 'fav' | 'wish';
+type ViewMode = 'grid' | 'binder';
+
+/** Cartas por página de la carpeta (3×3, como las de verdad). */
+export const BINDER_PAGE = 9;
+const VIEW_KEY = 'tb-collection-view';
 
 interface CardView {
   card: Card;
@@ -31,6 +45,7 @@ export class CollectionPage {
   private readonly catalog = inject(CatalogService);
   protected readonly collection = inject(CollectionService);
   private readonly social = inject(SocialService);
+  private readonly info = inject(CardInfoService);
 
   /** Parámetros de ruta */
   readonly gameId = input.required<GameId>();
@@ -112,12 +127,67 @@ export class CollectionPage {
   protected readonly filtered = computed(() => {
     const own = this.ownership();
     const rarity = this.rarityFilter();
-    return this.views().filter(
-      (v) =>
-        (own === 'all' || (own === 'owned' ? v.count > 0 : v.count === 0)) &&
-        (rarity === null || v.card.rarity === rarity),
-    );
+    const favs = this.collection.favorites();
+    const wish = this.collection.wishlist();
+    const keep = (v: CardView) => {
+      switch (own) {
+        case 'owned':
+          return v.count > 0;
+        case 'missing':
+          return v.count === 0;
+        case 'fav':
+          return favs.has(v.card.id);
+        case 'wish':
+          return wish.has(v.card.id);
+        default:
+          return true;
+      }
+    };
+    return this.views().filter((v) => keep(v) && (rarity === null || v.card.rarity === rarity));
   });
+
+  // ── Vista carpeta (3×3, por número, todas las cartas como en un álbum) ──
+  protected readonly view = signal<ViewMode>(readView());
+  protected readonly page = signal(0);
+  protected readonly pages = computed(() => Math.max(1, Math.ceil(this.views().length / BINDER_PAGE)));
+  protected readonly binderSlots = computed(() => {
+    const start = Math.min(this.page(), this.pages() - 1) * BINDER_PAGE;
+    return this.views().slice(start, start + BINDER_PAGE);
+  });
+
+  protected setView(mode: ViewMode): void {
+    this.view.set(mode);
+    try {
+      localStorage.setItem(VIEW_KEY, mode);
+    } catch {
+      /* sin almacenamiento: solo esta visita */
+    }
+  }
+
+  protected turn(delta: number): void {
+    this.page.update((p) => Math.max(0, Math.min(this.pages() - 1, p + delta)));
+  }
+
+  private swipeX: number | null = null;
+  protected onBinderDown(e: PointerEvent): void {
+    this.swipeX = e.clientX;
+  }
+  protected onBinderUp(e: PointerEvent): void {
+    if (this.swipeX === null) return;
+    const dx = e.clientX - this.swipeX;
+    this.swipeX = null;
+    if (Math.abs(dx) > 50) this.turn(dx < 0 ? 1 : -1);
+  }
+
+  // ── Valor (precios de Cardmarket descargados con npm run prices:pokemon) ──
+  protected readonly value = resource({
+    params: () => [...this.entries().values()].filter((e) => e.expansionId === this.expansionId()),
+    loader: ({ params }) => this.info.valueOf(params),
+  });
+
+  protected eur(n: number): string {
+    return euros(n);
+  }
 
   protected toggleRarity(rarity: string): void {
     this.rarityFilter.update((r) => (r === rarity ? null : rarity));

@@ -32,6 +32,10 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
           <p class="muted small">Te faltan {{ (cost() - dust()).toLocaleString('es-ES') }} de polvo. Convierte repetidas para conseguirlo.</p>
         }
         <p class="error" role="alert">{{ error() }}</p>
+        <button type="button" class="wish" [class.on]="wished()" [attr.aria-pressed]="wished()" (click)="toggleWish()">
+          <svg width="16" height="16" viewBox="0 0 24 24" [attr.fill]="wished() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+          {{ wished() ? 'En tu lista de deseos' : 'Añadir a deseos' }}
+        </button>
       </div>
       <div class="actions">
         <button type="button" class="btn btn--ghost" (click)="closed.emit()">Cerrar</button>
@@ -136,6 +140,25 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
     .error:empty {
       display: none;
     }
+    .wish {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      margin-top: 4px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--bg-elev-2);
+      color: var(--text-dim);
+      font: 600 0.8rem var(--font-body);
+      cursor: pointer;
+    }
+    .wish.on {
+      color: var(--tier-ultra);
+      background: color-mix(in srgb, var(--tier-ultra) 14%, var(--bg-elev-2));
+    }
     .actions {
       grid-column: 1 / -1;
       display: grid;
@@ -158,6 +181,17 @@ export class CraftSheetComponent {
   protected readonly cost = computed(() => CRAFT_COST[this.tier()]);
   protected readonly dust = computed(() => this.collection.wallet().dust);
   protected readonly enough = computed(() => this.dust() >= this.cost());
+
+  protected readonly wished = computed(() => this.collection.wishlist().has(this.card().id));
+
+  protected async toggleWish(): Promise<void> {
+    const c = this.card();
+    try {
+      await this.collection.toggleMark({ cardId: c.id, gameId: this.gameId(), expansionId: c.expansionId }, 'wish');
+    } catch {
+      this.error.set('No se pudo guardar en tu lista de deseos.');
+    }
+  }
 
   protected async buy(): Promise<void> {
     if (this.busy() || !this.enough()) return;

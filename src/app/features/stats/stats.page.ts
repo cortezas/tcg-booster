@@ -5,6 +5,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, resource, signal 
 import { AuthService } from '../../core/auth/auth.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { CatalogService } from '../../core/data/catalog.service';
+import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { computeAchievements, computeStreak } from '../../core/economy/achievements';
 import { PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
 import { pullScore } from '../../core/pack/pack-opener';
@@ -28,6 +29,17 @@ export class StatsPage {
   protected readonly auth = inject(AuthService);
   private readonly catalog = inject(CatalogService);
   protected readonly feedback = inject(FeedbackService);
+  private readonly cardInfo = inject(CardInfoService);
+
+  /** Valor de mercado de toda la colección (precios de Cardmarket descargados). */
+  protected readonly value = resource({
+    params: () => [...this.collection.entries().values()],
+    loader: ({ params }) => this.cardInfo.valueOf(params),
+  });
+
+  protected eur(n: number): string {
+    return euros(n);
+  }
   protected readonly confirmReset = signal(false);
 
   /** Se recarga cuando cambia el nº de sobres abiertos. */

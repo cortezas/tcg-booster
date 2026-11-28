@@ -1,7 +1,7 @@
 import { CRAFT_COST, DUST_VALUE, DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, PackOpening, RarityTier } from '../models';
 import { CardToAdd, CollectionRepository, InsufficientDustError } from './collection.repository';
-import { MetaEntry, TcgDb } from './tcg-db';
+import { CardMark, MetaEntry, TcgDb } from './tcg-db';
 
 const WALLET_KEY = 'wallet';
 
@@ -61,6 +61,15 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
       await this.db.packOpenings.clear();
       await this.db.meta.delete(WALLET_KEY);
     });
+  }
+
+  getMarks(): Promise<CardMark[]> {
+    return this.db.marks.toArray();
+  }
+
+  async setMark(mark: CardMark, on: boolean): Promise<void> {
+    if (on) await this.db.marks.put(mark);
+    else await this.db.marks.delete([mark.cardId, mark.kind]);
   }
 
   async getWallet(): Promise<Wallet> {

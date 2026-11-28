@@ -1,5 +1,6 @@
 import { CollectionEntry, GameId, PackOpening, RarityTier } from '../models';
 import type { DustItem, Wallet } from '../economy/dust';
+import type { CardMark } from './tcg-db';
 import type { LocalImportResult } from './local-import';
 
 export interface CardToAdd {
@@ -36,6 +37,10 @@ export abstract class CollectionRepository {
   abstract countOpenings(): Promise<number>;
   /** Borra toda la colección y el histórico. */
   abstract clear(): Promise<void>;
+
+  // ── Favoritas y deseos ──
+  abstract getMarks(): Promise<CardMark[]>;
+  abstract setMark(mark: CardMark, on: boolean): Promise<void>;
 
   // ── Polvo ──
   abstract getWallet(): Promise<Wallet>;

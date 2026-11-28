@@ -4,6 +4,9 @@ import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
 import { OpenedPack } from '../pack/pack.service';
 import { CardToAdd, CollectionRepository } from './collection.repository';
+import { CardMark, MarkKind } from './tcg-db';
+
+const markKey = (cardId: string, kind: MarkKind) => `${kind}:${cardId}`;
 import type { LocalImportResult } from './local-import';
 
 /**
@@ -79,8 +82,46 @@ export class CollectionService {
       this._packsOpened.set(packs);
       this._wallet.set(wallet);
       this._loaded.set(true);
+      // Favoritas y deseos: no bloquean la carga de la colección.
+      void this.repo
+        .getMarks()
+        .then((marks) => this._marks.set(new Map(marks.map((m) => [markKey(m.cardId, m.kind), m]))))
+        .catch((err) => console.warn('No se pudieron leer favoritas/deseos', err));
     })();
     return this.loading;
+  }
+
+  // ── Favoritas y lista de deseos ──
+  private readonly _marks = signal<ReadonlyMap<string, CardMark>>(new Map());
+  readonly favorites = computed(() => this.idsOf('fav'));
+  readonly wishlist = computed(() => this.idsOf('wish'));
+
+  private idsOf(kind: MarkKind): ReadonlySet<string> {
+    const ids = new Set<string>();
+    for (const m of this._marks().values()) if (m.kind === kind) ids.add(m.cardId);
+    return ids;
+  }
+
+  /** Marca o desmarca (optimista: si falla el guardado, se deshace y se relanza el error). */
+  async toggleMark(card: CardToAdd, kind: MarkKind): Promise<boolean> {
+    const key = markKey(card.cardId, kind);
+    const on = !this._marks().has(key);
+    const mark: CardMark = { cardId: card.cardId, kind, gameId: card.gameId, expansionId: card.expansionId };
+    const apply = (value: boolean) =>
+      this._marks.update((m) => {
+        const next = new Map(m);
+        if (value) next.set(key, mark);
+        else next.delete(key);
+        return next;
+      });
+    apply(on);
+    try {
+      await this.repo.setMark(mark, on);
+      return on;
+    } catch (err) {
+      apply(!on);
+      throw err;
+    }
   }
 
   /** Vuelve a leer colección, sobres y polvo (p. ej. tras aceptar un intercambio). */
