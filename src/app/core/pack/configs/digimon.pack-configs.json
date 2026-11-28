@@ -7,7 +7,7 @@
   },
   "default": {
     "id": "digimon-booster",
-    "name": "Booster (12 cartas)",
+    "name": "Sobre (12 cartas)",
     "slots": [
       { "label": "Comunes", "count": 6, "weights": { "Common": 1 }, "fallback": ["Uncommon"] },
       { "label": "Infrecuentes", "count": 4, "weights": { "Uncommon": 1 }, "fallback": ["Common"] },

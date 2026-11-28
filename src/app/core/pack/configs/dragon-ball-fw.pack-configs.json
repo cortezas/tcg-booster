@@ -7,7 +7,7 @@
   },
   "default": {
     "id": "fw-booster",
-    "name": "Booster (12 cartas)",
+    "name": "Sobre (12 cartas)",
     "slots": [
       { "label": "Comunes", "count": 7, "weights": { "C": 1 }, "fallback": ["UC"] },
       { "label": "Infrecuentes", "count": 3, "weights": { "UC": 1 }, "fallback": ["C"] },

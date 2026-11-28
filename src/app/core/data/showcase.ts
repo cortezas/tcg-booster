@@ -94,6 +94,19 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       ygo("ygo-584239", "Ultimate Dragon of Pride and Soul", "Quarter Century Secret Rare", "https://tcgplayer-cdn.tcgplayer.com/product/584239_400w.jpg"),
     ],
   ],
+  // Riftbound: sobrenumeradas y firmadas (TCGCSV / TCGplayer).
+  riftbound: [
+    [
+      rift("rb-653095", "Volibear, Relentless Storm", "Overnumbered", "https://tcgplayer-cdn.tcgplayer.com/product/653095_400w.jpg"),
+      rift("rb-653094", "Kai'Sa, Daughter of the Void", "Signature", "https://tcgplayer-cdn.tcgplayer.com/product/653094_400w.jpg"),
+      rift("rb-653097", "Jinx, Loose Cannon", "Overnumbered", "https://tcgplayer-cdn.tcgplayer.com/product/653097_400w.jpg"),
+    ],
+    [
+      rift("rb-666789", "Seal of Rage", "Overnumbered", "https://tcgplayer-cdn.tcgplayer.com/product/666789_400w.jpg"),
+      rift("rb-685524", "Jhin, Virtuoso", "Signature", "https://tcgplayer-cdn.tcgplayer.com/product/685524_400w.jpg"),
+      rift("rb-722856", "Ekko, Boy Who Shattered Time", "Overnumbered", "https://tcgplayer-cdn.tcgplayer.com/product/722856_400w.jpg"),
+    ],
+  ],
   // Digimon: secretas de arte alternativo (TCGCSV / TCGplayer).
   digimon: [
     [
@@ -132,6 +145,10 @@ function dbfw(id: string, name: string, rarity: string, url: string): ShowcaseCa
 }
 
 function ygo(id: string, name: string, rarity: string, url: string): ShowcaseCard {
+  return { id, name, rarity, imageSmall: url, imageLarge: url.replace("_400w", "_in_1000x1000") };
+}
+
+function rift(id: string, name: string, rarity: string, url: string): ShowcaseCard {
   return { id, name, rarity, imageSmall: url, imageLarge: url.replace("_400w", "_in_1000x1000") };
 }
 

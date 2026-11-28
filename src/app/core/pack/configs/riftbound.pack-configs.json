@@ -1,0 +1,26 @@
+{
+  "gameId": "riftbound",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": { "Epic": 40, "Alternate Art": 35, "Overnumbered": 18, "Signature": 7 },
+    "fallback": ["Epic", "Rare"]
+  },
+  "default": {
+    "id": "riftbound-booster",
+    "name": "Sobre (14 cartas)",
+    "slots": [
+      { "label": "Comunes", "count": 7, "weights": { "Common": 1 }, "fallback": ["Uncommon"] },
+      { "label": "Poco comunes", "count": 3, "weights": { "Uncommon": 1 }, "fallback": ["Common"] },
+      { "label": "Rara o épica (épica ~1 de cada 5)", "count": 2, "weights": { "Rare": 80, "Epic": 20 }, "fallback": ["Rare", "Uncommon"] },
+      {
+        "label": "Foil (cualquier rareza; % por sobre, aproximado)",
+        "count": 1,
+        "weights": { "Common": 54, "Uncommon": 25, "Rare": 12, "Epic": 4, "Alternate Art": 4, "Overnumbered": 0.8, "Signature": 0.2 },
+        "reverseFor": ["Common", "Uncommon", "Rare", "Epic"],
+        "fallback": ["Common"]
+      },
+      { "label": "Runa", "count": 1, "weights": { "Rune": 1 }, "fallback": ["Common"] }
+    ]
+  },
+  "eras": {}
+}

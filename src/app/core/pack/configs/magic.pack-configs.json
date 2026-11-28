@@ -7,7 +7,7 @@
   },
   "default": {
     "id": "play-booster",
-    "name": "Play Booster (14 cartas)",
+    "name": "Sobre de juego (14 cartas)",
     "slots": [
       { "label": "Comunes", "count": 6, "weights": { "Common": 1 }, "fallback": ["Uncommon"] },
       { "label": "Infrecuentes", "count": 3, "weights": { "Uncommon": 1 }, "fallback": ["Common"] },

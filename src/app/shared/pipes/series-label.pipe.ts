@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-/** Nombres en español de las series/eras de Pokémon (tal como vienen de TCGdex/pokemontcg.io). */
+/** Nombres en español de las series/eras (Pokémon desde TCGdex/pokemontcg.io y los tipos de sobre del resto). */
 export const POKEMON_SERIES_LABELS_ES: Record<string, string> = {
   'Diamond & Pearl': 'Diamante y Perla',
   Platinum: 'Platino',
@@ -12,6 +12,13 @@ export const POKEMON_SERIES_LABELS_ES: Record<string, string> = {
   'Scarlet & Violet': 'Escarlata y Púrpura',
   'Mega Evolution': 'Megaevolución',
   'E-Card': 'e-Card',
+  // Otros juegos (One Piece, Dragon Ball, Digimon, WWE).
+  Booster: 'Sobres de expansión',
+  'Extra Booster': 'Sobres extra',
+  'Premium Booster': 'Sobres premium',
+  'Manga Booster': 'Sobres manga',
+  'Advanced Booster': 'Sobres avanzados',
+  'Topps Chrome': 'Topps Chrome',
 };
 
 export function seriesLabel(series: string | null | undefined): string {

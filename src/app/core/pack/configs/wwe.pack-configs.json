@@ -7,7 +7,7 @@
   },
   "default": {
     "id": "wwe-chrome",
-    "name": "Chrome (6 cartas)",
+    "name": "Sobre Chrome (6 cartas)",
     "slots": [
       { "label": "Base", "count": 4, "weights": { "Base": 88, "Legend": 12 }, "fallback": ["Base"] },
       {

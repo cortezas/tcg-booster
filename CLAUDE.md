@@ -14,6 +14,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
+| `npx tsx scripts/ingest-riftbound.ts` | Riftbound (LoL) desde TCGCSV → `assets/data/riftbound/` |
 | `npx tsx scripts/ingest-yugioh.ts` | Yu-Gi-Oh! (expansiones principales desde 2023) desde TCGCSV → `assets/data/yugioh/` |
 | `npx tsx scripts/ingest-digimon.ts` | Digimon desde TCGCSV → `assets/data/digimon/` |
 | `npx tsx scripts/ingest-dragon-ball.ts` | Dragon Ball Fusion World desde TCGCSV → `assets/data/dragon-ball-fw/` |
@@ -43,7 +44,9 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
   nunca en el cliente. Cambios de esquema: nueva migración en `supabase/migrations` + `npx supabase db push --remote`.
   Toda tabla nueva lleva RLS **y** `grant … to authenticated` en su migración (el proyecto no da privilegios por defecto).
   Proyecto: `xxxpsyadtaanalfksosb`; `environment.ts` ya apunta a él (`collectionBackend: 'supabase'`).
-- Rarezas visibles en español con el pipe `rarityLabel` (`POKEMON_RARITY_LABELS_ES`); `Card.rarity` sigue en inglés.
+- Rarezas visibles en español con el pipe `rarityLabel` (tablas `*_RARITY_LABELS_ES` de cada juego); `Card.rarity`
+  sigue en inglés. Series/tipos de sobre con `seriesLabel`. Nombres de carta en español solo donde hay fuente
+  (Pokémon desde BW, Magic ~80 %); One Piece, Dragon Ball, Digimon y Yu-Gi-Oh! van en inglés (sin fuente abierta).
 - Diseño de referencia (pantallas + sistema): https://claude.ai/artifact/Fo8Si6sg9gnXiaWb4ZXZfK
 - TypeScript estricto (+ `strictTemplates`). JSON importable (`resolveJsonModule`).
 - Textos de la UI en español.
@@ -158,6 +161,14 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Ranking y perfil de
   amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
   `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
+
+### Riftbound: League of Legends (`adapters/riftbound`)
+
+- Fuente: TCGCSV (categoría 89): `npx tsx scripts/ingest-riftbound.ts` (`--only=OGN`). Expansiones principales
+  (`MAIN_SETS`: OGN, SFD, UNL, VEN, RAD; sin mazos de inicio, bundles ni promos). Rarezas Common/Uncommon/Rare/Epic,
+  "Rune" (runas básicas, con su hueco) y Showcase por etiqueta: "Alternate Art", "Overnumbered", "Signature".
+- Sobre de 14 cartas (`riftbound.pack-configs.json`): 7 comunes, 3 poco comunes, 2 raras/épicas, 1 foil (se llama
+  "foil" en la UI) y 1 runa. Sin dorso oficial descargable: dorso propio del juego.
 
 ### Yu-Gi-Oh! (`adapters/yugioh`)
 

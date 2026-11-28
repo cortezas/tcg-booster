@@ -18,7 +18,7 @@
   },
   "default": {
     "id": "op-booster",
-    "name": "Booster (12 cartas)",
+    "name": "Sobre (12 cartas)",
     "slots": [
       { "label": "Comunes", "count": 7, "weights": { "Common": 1 }, "fallback": ["Uncommon"] },
       { "label": "Infrecuentes", "count": 3, "weights": { "Uncommon": 1 }, "fallback": ["Common"] },
@@ -47,7 +47,7 @@
   "eras": {
     "OP": {
       "id": "op-booster",
-      "name": "Booster (12 cartas)",
+      "name": "Sobre (12 cartas)",
       "slots": [
         { "label": "Comunes", "count": 7, "weights": { "Common": 1 }, "fallback": ["Uncommon"] },
         { "label": "Infrecuentes", "count": 3, "weights": { "Uncommon": 1 }, "fallback": ["Common"] },
@@ -75,7 +75,7 @@
     },
     "EB": {
       "id": "eb-booster",
-      "name": "Extra Booster (12 cartas)",
+      "name": "Sobre extra (12 cartas)",
       "slots": [
         { "label": "Comunes", "count": 6, "weights": { "Common": 1 }, "fallback": ["Uncommon"] },
         { "label": "Infrecuentes", "count": 3, "weights": { "Uncommon": 1 }, "fallback": ["Common"] },
@@ -102,7 +102,7 @@
     },
     "PRB": {
       "id": "prb-booster",
-      "name": "Premium Booster (10 cartas)",
+      "name": "Sobre premium (10 cartas)",
       "slots": [
         { "label": "Comunes / infrecuentes", "count": 2, "weights": { "Common": 2, "Uncommon": 1 }, "fallback": ["Uncommon", "Common"] },
         { "label": "Raras / promos", "count": 2, "weights": { "Rare": 4, "Promo": 1 }, "fallback": ["Uncommon"] },

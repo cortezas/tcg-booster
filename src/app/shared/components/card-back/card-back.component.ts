@@ -150,7 +150,7 @@ export class CardBackComponent {
     const name = this.game()?.name ?? 'TCG Booster';
     return name
       .split(/[\s:]+/)
-      .filter((w) => /^[A-Za-z]/.test(w))
+      .filter((w) => /^[A-Za-z]/.test(w) && !/^(of|the|de|la|el|card|game|trading)$/i.test(w))
       .slice(0, 3)
       .map((w) => w[0].toUpperCase())
       .join('');
