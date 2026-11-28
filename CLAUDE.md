@@ -245,7 +245,7 @@ del dorso.
 ### Magic: The Gathering (`adapters/magic`)
 
 - Fuente: Scryfall (`npx tsx scripts/ingest-magic.ts`, `--only=blb`, `--since=2020-01-01`): expansiones y básicos
-  (`expansion`/`core`) desde 2020 (el valor por defecto de `--since` es 2023: pásalo siempre), sin colecciones digitales ni complementos (`SKIP`). Imágenes enlazadas a
+  (`expansion`/`core`) desde 2015 (el valor por defecto de `--since` es 2023: pasa `--since=2015-01-01`), sin colecciones digitales ni complementos (`SKIP`). Imágenes enlazadas a
   `cards.scryfall.io` (CORS sí; las cachea `sw.js`). Condiciones: citar Scryfall (lo hace el detalle de carta),
   no recortar artista/copyright, uso gratuito.
 - Rarezas: Common/Uncommon/Rare/Mythic, "Basic Land", "Special" y "<Rareza> Variant" (sin borde, showcase, arte
