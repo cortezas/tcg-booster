@@ -23,32 +23,16 @@ interface PackOpeningRow {
 
 /**
  * Colección en Supabase (tablas de supabase/migrations).
- * PREPARADO, NO CONECTADO: no se usa salvo que environment.collectionBackend = 'supabase'.
- * El cliente se carga con import() dinámico para no engordar el bundle inicial.
+ * Se usa cuando environment.collectionBackend = 'supabase'; el login lo gestiona AuthService
+ * y authGuard garantiza que hay sesión antes de cargar la colección.
  *
  * TODO(supabase):
- *  - Pantalla de login (magic link) y gestión de sesión.
  *  - Migrar la colección local de IndexedDB a Supabase en el primer login.
  *  - Vista de colecciones de amigos (las políticas RLS ya permiten leerlas).
  */
 export class SupabaseCollectionRepository extends CollectionRepository {
-  private clientPromise?: Promise<SupabaseClient>;
-
-  constructor(
-    private readonly url: string,
-    private readonly anonKey: string,
-  ) {
+  constructor(private readonly client: () => Promise<SupabaseClient>) {
     super();
-    if (!url || !anonKey) {
-      throw new Error('Supabase no está configurado: rellena url y anonKey en environment.ts');
-    }
-  }
-
-  private client(): Promise<SupabaseClient> {
-    this.clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
-      createClient(this.url, this.anonKey),
-    );
-    return this.clientPromise;
   }
 
   private async userId(): Promise<string> {

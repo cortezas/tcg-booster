@@ -156,27 +156,28 @@
     box-shadow: none;
   }
 
+  // Las que faltan: la carta real en gris y apagada, con su número encima.
   &.missing {
     cursor: default;
     background: var(--silhouette);
     box-shadow: inset 0 0 0 1px #262b3b;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
 
-  &__seal {
-    width: 22%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tier) 45%, transparent);
+    img {
+      filter: grayscale(1) brightness(0.32) contrast(1.15);
+      opacity: 0.85;
+    }
   }
 
   &__number {
-    font-size: 0.72rem;
-    color: var(--text-faint);
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    background: rgb(10 12 18 / 0.75);
   }
 
   &__count {
@@ -196,39 +197,39 @@
   padding: 24px 0;
 }
 
-// ───────────── Vacío ─────────────
-.first {
-  padding-top: 32px;
-}
+// ───────────── Primera vez ─────────────
+.first-banner {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  margin-bottom: 6px;
+  border-radius: 16px;
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--border);
 
-.fan {
-  position: relative;
-  width: 200px;
-  height: 160px;
-  margin-bottom: 8px;
+  strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+  }
 
-  span {
-    position: absolute;
-    top: 14px;
-    width: 92px;
-    aspect-ratio: 63 / 88;
-    border-radius: 10px;
-    background: var(--silhouette);
-    box-shadow: inset 0 0 0 1px #262b3b;
+  p {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-dim);
   }
-  span:nth-child(1) {
-    left: 20px;
-    transform: rotate(-12deg);
-  }
-  span:nth-child(2) {
-    left: 88px;
-    transform: rotate(12deg);
-  }
-  span:nth-child(3) {
-    left: 54px;
-    top: 0;
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
     background: var(--bg-elev-2);
-    box-shadow: inset 0 0 0 1px #3a4157;
+    color: var(--tier-illustration);
   }
 }
 

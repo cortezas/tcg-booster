@@ -49,12 +49,16 @@
     </div>
 
     @if (owned() === 0) {
-      <div class="empty-state first">
-        <div class="fan" aria-hidden="true"><span></span><span></span><span></span></div>
-        <h2>Tu álbum está en blanco</h2>
-        <p>{{ total() }} cartas por descubrir. La primera siempre hace ilusión.</p>
+      <div class="first-banner">
+        <span class="first-banner__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12l-1 4H7z" /><path d="M7 7v14h10V7" /><path d="M9 12h6" /></svg>
+        </span>
+        <div>
+          <strong>Tu álbum está en blanco</strong>
+          <p>{{ total() }} cartas por descubrir. Abre tu primer sobre y empieza a llenarlo.</p>
+        </div>
       </div>
-    } @else {
+    }
       <div class="filters" role="toolbar" aria-label="Filtros">
         <div class="chip-row">
           <button type="button" class="chip" [class.active]="ownership() === 'all'" [attr.aria-pressed]="ownership() === 'all'" (click)="ownership.set('all')">Todas</button>
@@ -88,13 +92,11 @@
               [attr.aria-disabled]="v.count === 0"
               (click)="open(v)"
             >
-              @if (v.count > 0) {
-                <img [src]="v.card.imageSmall" alt="" loading="lazy" draggable="false" />
-                @if (v.count > 1) {
-                  <span class="cell__count num">×{{ v.count }}</span>
-                }
-              } @else {
-                <span class="cell__seal" aria-hidden="true"></span>
+              <img [src]="v.card.imageSmall" alt="" loading="lazy" draggable="false" />
+              @if (v.count > 1) {
+                <span class="cell__count num">×{{ v.count }}</span>
+              }
+              @if (v.count === 0) {
                 <span class="cell__number num">{{ v.card.number }}</span>
               }
             </button>
@@ -103,7 +105,6 @@
           <li class="empty muted">No hay cartas con este filtro.</li>
         }
       </ul>
-    }
 
     <div class="open-bar">
       <a class="btn btn--primary" [routerLink]="['open']">

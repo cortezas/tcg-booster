@@ -1,0 +1,156 @@
+:host {
+  display: block;
+}
+
+.login {
+  min-height: 100dvh;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: calc(32px + env(safe-area-inset-top)) var(--page-pad) calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+.fan {
+  position: relative;
+  height: 150px;
+  align-self: center;
+  width: 230px;
+
+  span {
+    position: absolute;
+    top: 10px;
+    width: 88px;
+    aspect-ratio: 63 / 88;
+    border-radius: 10px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--tier) 35%, #0a0c12), #0e1118);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--tier) 60%, transparent),
+      0 0 30px color-mix(in srgb, var(--tier) 30%, transparent);
+  }
+  span:nth-child(1) {
+    left: 10px;
+    top: 26px;
+    transform: rotate(-14deg);
+  }
+  span:nth-child(2) {
+    left: 71px;
+    transform: rotate(-2deg);
+  }
+  span:nth-child(3) {
+    left: 132px;
+    top: 22px;
+    transform: rotate(12deg);
+  }
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+
+  &__logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  .btn {
+    margin-top: 6px;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--text);
+    font-size: 1rem; // 16px: evita el zoom automático de iOS al enfocar
+    outline: none;
+
+    &:focus {
+      box-shadow: inset 0 0 0 2px var(--focus);
+    }
+
+    &[aria-invalid='true'] {
+      box-shadow: inset 0 0 0 1px rgb(255 122 122 / 0.6);
+    }
+  }
+
+  &__row {
+    position: relative;
+    display: flex;
+
+    input {
+      padding-right: 52px;
+    }
+  }
+
+  &__toggle {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-dim);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+}
+
+.error {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #ff9c9c;
+}
+
+.foot {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+}

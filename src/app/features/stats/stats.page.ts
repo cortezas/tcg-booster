@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
 
+import { AuthService } from '../../core/auth/auth.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
 import { pullScore } from '../../core/pack/pack-opener';
@@ -21,6 +22,7 @@ interface BestPull extends PulledCardRecord {
 })
 export class StatsPage {
   protected readonly collection = inject(CollectionService);
+  protected readonly auth = inject(AuthService);
   protected readonly confirmReset = signal(false);
 
   /** Se recarga cuando cambia el nº de sobres abiertos. */
@@ -72,6 +74,12 @@ export class StatsPage {
     }
     return total ? Math.round((fresh / total) * 100) : 0;
   });
+
+  protected async signOut(): Promise<void> {
+    await this.auth.signOut();
+    // Recarga completa para vaciar la colección en memoria.
+    window.location.assign('/login');
+  }
 
   protected async reset(): Promise<void> {
     await this.collection.reset();

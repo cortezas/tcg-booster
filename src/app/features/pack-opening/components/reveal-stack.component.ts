@@ -100,10 +100,6 @@ export class RevealStackComponent {
     else this.reveal();
   }
 
-  protected skipAll(): void {
-    this.finished.emit();
-  }
-
   private reveal(): void {
     const i = this.index();
     const item = this.items()[i];

@@ -1,5 +1,6 @@
-import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
+import { EnvironmentProviders, inject, makeEnvironmentProviders } from '@angular/core';
 
+import { SupabaseClientProvider } from '../auth/supabase-client';
 import { APP_CONFIG, AppConfig } from '../config/app-config';
 import { CollectionRepository } from './collection.repository';
 import { IndexedDbCollectionRepository } from './indexeddb-collection.repository';
@@ -15,8 +16,12 @@ export function provideCollection(config: AppConfig): EnvironmentProviders {
         switch (config.collectionBackend) {
           case 'indexeddb':
             return new IndexedDbCollectionRepository();
-          case 'supabase':
-            return new SupabaseCollectionRepository(config.supabase.url, config.supabase.anonKey);
+          case 'supabase': {
+            const supabase = inject(SupabaseClientProvider);
+            // Sin URL/anon key no hay nube: seguimos en local para no romper la app.
+            if (!supabase.enabled) return new IndexedDbCollectionRepository();
+            return new SupabaseCollectionRepository(() => supabase.client());
+          }
           default:
             throw new Error(`Backend de colección no soportado: ${config.collectionBackend}`);
         }

@@ -3,7 +3,7 @@
   class="pack"
   role="button"
   tabindex="0"
-  [attr.aria-label]="'Abrir sobre de ' + name()"
+  [attr.aria-label]="'Sobre de ' + name() + '. Desliza la parte de arriba para abrirlo, o pulsa Intro.'"
   (pointerdown)="onPointerDown($event)"
   (pointermove)="onPointerMove($event)"
   (pointerup)="onPointerUp()"
@@ -11,20 +11,55 @@
   (keydown.enter)="onActivate()"
   (keydown.space)="onActivate(); $event.preventDefault()"
 >
-  <div class="pack__top">
-    <div class="pack__crimp"></div>
-  </div>
-  <div class="pack__tearline" aria-hidden="true"></div>
-  <div class="pack__body">
-    <div class="pack__foil" aria-hidden="true"></div>
-    <img class="pack__logo" [src]="logoUrl()" [alt]="name()" draggable="false" />
-    <div class="pack__label">SOBRE</div>
-    <div class="pack__crimp pack__crimp--bottom"></div>
+  <div class="pack__flipper">
+    <!-- Cara delantera -->
+    <div class="pack__face pack__face--front">
+      <div class="pack__top">
+        <div class="pack__crimp"></div>
+      </div>
+      <div class="pack__tearline" aria-hidden="true"></div>
+      <div class="pack__body">
+        <div class="pack__foil" aria-hidden="true"></div>
+        <img class="pack__logo" [src]="logoUrl()" [alt]="name()" draggable="false" />
+        <div class="pack__label">SOBRE</div>
+        <div class="pack__crimp pack__crimp--bottom"></div>
+      </div>
+    </div>
+
+    <!-- Dorso -->
+    <div class="pack__face pack__face--back" aria-hidden="true">
+      <div class="pack__crimp"></div>
+      <div class="back">
+        <span class="back__eyebrow">{{ series() }}</span>
+        <strong class="back__name">{{ name() }}</strong>
+        <img class="back__logo" [src]="logoUrl()" alt="" draggable="false" />
+        <div class="back__count"><span class="num">{{ cardCount() }}</span> cartas por sobre</div>
+        <div class="back__tiers">
+          <span data-tier="common"></span><span data-tier="uncommon"></span><span data-tier="rare"></span
+          ><span data-tier="holo"></span><span data-tier="ultra"></span><span data-tier="illustration"></span
+          ><span data-tier="special"></span><span data-tier="hyper"></span>
+        </div>
+        <p class="back__note">Cartas ordenadas de menor a mayor rareza. Las mejores salen boca abajo.</p>
+        <div class="back__barcode"></div>
+        <span class="back__brand">TCG BOOSTER</span>
+      </div>
+      <div class="pack__crimp pack__crimp--bottom"></div>
+    </div>
   </div>
 </div>
 @if (!torn()) {
-  <p class="hint">
-    Desliza por la línea de arriba para rasgar
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-  </p>
+  <div class="hints">
+    <p class="hint">
+      @if (flipped()) {
+        Toca el sobre para darle la vuelta
+      } @else {
+        Desliza por la línea de arriba para rasgar
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      }
+    </p>
+    <button type="button" class="flip-btn" (click)="toggleFlip()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" /></svg>
+      {{ flipped() ? 'Ver la parte delantera' : 'Dar la vuelta' }}
+    </button>
+  </div>
 }

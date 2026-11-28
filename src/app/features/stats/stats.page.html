@@ -1,7 +1,16 @@
 <section class="page">
   <header class="intro">
-    <span class="eyebrow">Tu bóveda</span>
-    <h1 class="display">Estadísticas</h1>
+    <div>
+      <span class="eyebrow">Tu bóveda</span>
+      <h1 class="display">Estadísticas</h1>
+    </div>
+    @if (auth.enabled && auth.username(); as name) {
+      <div class="account">
+        <span class="account__avatar" aria-hidden="true">{{ name.slice(0, 1).toUpperCase() }}</span>
+        <span class="account__name">{{ name }}</span>
+        <button type="button" class="btn btn--ghost account__out" (click)="signOut()">Salir</button>
+      </div>
+    }
   </header>
 
   <div class="kpis">
@@ -97,7 +106,7 @@
     @if (!confirmReset()) {
       <button type="button" class="btn btn--ghost" (click)="confirmReset.set(true)">Borrar mi colección…</button>
     } @else {
-      <p>¿Seguro? Se borran todas tus cartas y el historial de sobres de este dispositivo.</p>
+      <p>¿Seguro? Se borran todas tus cartas y el historial de sobres{{ auth.enabled ? ' de tu cuenta' : ' de este dispositivo' }}.</p>
       <div class="row">
         <button type="button" class="btn btn--danger" (click)="reset()">Sí, borrar todo</button>
         <button type="button" class="btn" (click)="confirmReset.set(false)">Cancelar</button>

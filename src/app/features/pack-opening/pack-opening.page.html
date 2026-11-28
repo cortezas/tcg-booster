@@ -15,6 +15,8 @@
             <app-booster-pack
               [logoUrl]="p.expansion.logoUrl"
               [name]="p.expansion.name"
+              [series]="p.expansion.series"
+              [cardCount]="p.cards.length"
               [accent]="accent()"
               (interacted)="onInteracted()"
               (opened)="onOpened()"

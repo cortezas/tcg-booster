@@ -3,11 +3,18 @@ import { InjectionToken } from '@angular/core';
 export type CollectionBackend = 'indexeddb' | 'supabase';
 
 export interface AppConfig {
-  /** Dónde se guarda la colección del usuario. */
+  /**
+   * Dónde se guarda la colección del usuario.
+   * 'supabase' activa también el login (usuario + contraseña).
+   */
   collectionBackend: CollectionBackend;
   supabase: {
     url: string;
     anonKey: string;
+  };
+  auth: {
+    /** Dominio "falso" para convertir usuarios en emails: raul → raul@<dominio>. */
+    usernameDomain: string;
   };
 }
 

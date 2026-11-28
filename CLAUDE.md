@@ -26,6 +26,9 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 - Fuentes autoalojadas con `@fontsource` (Unbounded títulos, Inter texto, JetBrains Mono números), declaradas en
   `angular.json > styles`. Sin peticiones a Google Fonts (la PWA funciona offline).
 - Escritorio (≥1024 px): la barra inferior pasa a carril lateral (`--rail-w`). Se oculta en `/…/open`.
+- Login (solo con Supabase configurado): usuario + contraseña creados por el admin; `AuthService` convierte
+  `raul` en `raul@<auth.usernameDomain>`. `authGuard` protege todas las rutas salvo `/login`. Sin Supabase la app
+  funciona en local sin login. Guía: `docs/supabase.md`.
 - Rarezas visibles en español con el pipe `rarityLabel` (`POKEMON_RARITY_LABELS_ES`); `Card.rarity` sigue en inglés.
 - Diseño de referencia (pantallas + sistema): https://claude.ai/artifact/Fo8Si6sg9gnXiaWb4ZXZfK
 - TypeScript estricto (+ `strictTemplates`). JSON importable (`resolveJsonModule`).

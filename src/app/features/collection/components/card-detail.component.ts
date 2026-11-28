@@ -1,20 +1,34 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 
 import { Card, CollectionEntry, RarityTier } from '../../../core/models';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
+import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 
 /** Vista ampliada de una carta (inclinable con el dedo o el giroscopio). */
 @Component({
   selector: 'app-card-detail',
-  imports: [HoloCardComponent, DatePipe, RarityLabelPipe],
+  imports: [HoloCardComponent, CardBackComponent, DatePipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'closed.emit()' },
   template: `
     <div class="backdrop" (click)="closed.emit()"></div>
     <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="card().name">
-      <app-holo-card class="card" [card]="card()" [tier]="tier()" highRes touchTilt />
+      <button
+        type="button"
+        class="card"
+        [class.is-flipped]="flipped()"
+        [attr.data-tier]="tier()"
+        [attr.aria-label]="flipped() ? 'Ver la parte delantera' : 'Dar la vuelta a la carta'"
+        (click)="flipped.set(!flipped())"
+      >
+        <span class="card__flipper">
+          <app-holo-card class="card__face" [card]="card()" [tier]="tier()" highRes touchTilt />
+          <app-card-back class="card__face card__face--back" />
+        </span>
+      </button>
+      <p class="tip muted">Toca la carta para darle la vuelta · inclínala para ver el brillo</p>
       <div class="info">
         <h2>{{ card().name }}</h2>
         <p class="rarity" [attr.data-tier]="tier()"><span class="dot"></span>{{ card().rarity | rarityLabel }} <span class="num muted">· {{ card().number }}</span></p>
@@ -50,7 +64,40 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       animation: zoom 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
     }
     .card {
-      width: min(80vw, 360px, calc((100dvh - 220px) * 63 / 88));
+      display: block;
+      width: min(80vw, 360px, calc((100dvh - 260px) * 63 / 88));
+      aspect-ratio: 63 / 88;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      perspective: 1200px;
+      border-radius: 4.6% / 3.4%;
+    }
+    /* Sin filter aquí: aplanaría el 3D y rompería el giro. */
+    .card__flipper {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+    }
+    .card.is-flipped .card__flipper {
+      transform: rotateY(180deg);
+    }
+    .card__face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card__face--back {
+      transform: rotateY(180deg);
+    }
+    .tip {
+      margin: -4px 0 0;
+      font-size: 0.78rem;
     }
     .info {
       text-align: center;
@@ -94,4 +141,6 @@ export class CardDetailComponent {
   readonly tier = input.required<RarityTier>();
   readonly entry = input<CollectionEntry | undefined>();
   readonly closed = output<void>();
+
+  protected readonly flipped = signal(false);
 }

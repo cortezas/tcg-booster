@@ -200,11 +200,11 @@ export class App {
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
 
-  /** Oculta la barra inferior durante la apertura de sobre. */
+  /** Oculta la navegación durante la apertura de sobre y en el login. */
   protected readonly immersive = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
-      map((e) => /\/open(\?|$)/.test((e as NavigationEnd).urlAfterRedirects)),
+      map((e) => /\/open(\?|$)|^\/login/.test((e as NavigationEnd).urlAfterRedirects)),
     ),
     { initialValue: false },
   );
