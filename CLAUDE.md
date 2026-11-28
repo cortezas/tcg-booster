@@ -204,8 +204,8 @@ del dorso.
 
 ### Magic: The Gathering (`adapters/magic`)
 
-- Fuente: Scryfall (`npx tsx scripts/ingest-magic.ts`, `--only=blb`, `--since=2023-01-01`): expansiones y básicos
-  (`expansion`/`core`) desde 2023, sin colecciones digitales ni complementos (`SKIP`). Imágenes enlazadas a
+- Fuente: Scryfall (`npx tsx scripts/ingest-magic.ts`, `--only=blb`, `--since=2020-01-01`): expansiones y básicos
+  (`expansion`/`core`) desde 2020 (el valor por defecto de `--since` es 2023: pásalo siempre), sin colecciones digitales ni complementos (`SKIP`). Imágenes enlazadas a
   `cards.scryfall.io` (CORS sí; las cachea `sw.js`). Condiciones: citar Scryfall (lo hace el detalle de carta),
   no recortar artista/copyright, uso gratuito.
 - Rarezas: Common/Uncommon/Rare/Mythic, "Basic Land", "Special" y "<Rareza> Variant" (sin borde, showcase, arte
@@ -325,7 +325,11 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    con prefers-reduced-motion la vibración empieza apagada.
 5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado; cada sobre se rasga y revela, el siguiente sale
    directo ("Sobre 2 de 5") y al final un resumen conjunto (15 mejores). "Saltar" va al resumen del sobre.
-6. Reverse holo: foil fuera de la ilustración, con barrido lento en reposo y etiqueta "Holo inverso" en el resumen.
+6. Revelado (`reveal-stack`): la carta sigue al dedo con inclinación 3D y se lanza con la velocidad del gesto
+   (`fling`); si la de debajo es ultra o mejor, su borde brilla y sale "Algo brilla debajo…" (anticipación); al
+   revelar ultra o mejor aparece un rótulo grande con la rareza (`hit-banner`) y en especial/hiper tiembla la pila.
+   Todo con alternativa sin movimiento (prefers-reduced-motion). Tests en `reveal-stack.component.spec.ts`.
+7. Reverse holo: foil fuera de la ilustración, con barrido lento en reposo y etiqueta "Holo inverso" en el resumen.
 
 ## Tests
 

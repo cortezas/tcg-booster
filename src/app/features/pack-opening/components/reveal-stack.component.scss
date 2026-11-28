@@ -387,3 +387,154 @@
   position: relative;
   z-index: 1;
 }
+
+// ── Anticipación: la carta de debajo es buena y su borde asoma brillando ──
+.slot.is-next-hit {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--tier-color) 80%, transparent));
+  animation: next-glow 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes next-glow {
+  from {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tier-color) 50%, transparent));
+  }
+  to {
+    filter: drop-shadow(0 0 20px var(--tier-color)) brightness(1.1);
+  }
+}
+
+.caption__hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--complete);
+  animation: hint-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes hint-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// ── Temblor de la pila (especiales e hiper) ──
+.stack.is-shaking {
+  animation: stack-shake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes stack-shake {
+  10%,
+  90% {
+    transform: translate(-2px, 1px);
+  }
+  20%,
+  80% {
+    transform: translate(4px, -2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate(-6px, 2px) rotate(-0.6deg);
+  }
+  40%,
+  60% {
+    transform: translate(6px, -2px) rotate(0.6deg);
+  }
+}
+
+// ── Rótulo de carta buena ──
+.hit-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 38%;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+
+  span {
+    max-width: 92vw;
+    padding: 10px 22px;
+    border-radius: 14px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.4rem, 7.5vw, 2.6rem);
+    line-height: 1.05;
+    text-align: center;
+    letter-spacing: -0.01em;
+    color: #fff;
+    background: color-mix(in srgb, #05060a 55%, transparent);
+    backdrop-filter: blur(6px);
+    box-shadow:
+      0 0 0 2px var(--tier),
+      0 0 40px color-mix(in srgb, var(--tier) 70%, transparent);
+    text-shadow: 0 0 18px var(--tier);
+    animation: banner-slam 1.7s cubic-bezier(0.2, 1.4, 0.3, 1) both;
+  }
+
+  &[data-tier='special'] span,
+  &[data-tier='hyper'] span {
+    background-image: linear-gradient(color-mix(in srgb, #05060a 55%, transparent), color-mix(in srgb, #05060a 55%, transparent));
+    box-shadow:
+      0 0 0 3px var(--tier),
+      0 0 70px var(--tier);
+  }
+
+  &[data-tier='hyper'] span {
+    animation-duration: 2.2s;
+    color: #fff4cf;
+  }
+}
+
+@keyframes banner-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-6deg);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(0.92) rotate(1deg);
+  }
+  22% {
+    transform: scale(1.04) rotate(0deg);
+  }
+  30%,
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06) translateY(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot.is-next-hit,
+  .caption__hint {
+    animation: none;
+  }
+  .stack.is-shaking {
+    animation: none;
+  }
+  .hit-banner span {
+    animation: banner-fade 1.7s ease both;
+  }
+}
+
+@keyframes banner-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+}

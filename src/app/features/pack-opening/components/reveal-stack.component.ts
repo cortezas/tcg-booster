@@ -12,6 +12,7 @@ import {
 
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
+import { RarityTier } from '../../../core/models';
 import { CHARGE_MS, isBigHit, RevealItem, startsFaceDown } from './reveal-item';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 import { FeedbackService } from '../../../shared/services/feedback.service';
@@ -48,6 +49,11 @@ export class RevealStackComponent {
   protected readonly phase = signal<Phase>('idle');
   protected readonly flash = signal(false);
   protected readonly leaving = signal<{ index: number; dir: 'left' | 'right' | 'up' } | null>(null);
+  /** Rótulo grande al revelar una carta buena (ultra o mejor). */
+  protected readonly banner = signal<{ tier: RarityTier; text: string; key: number } | null>(null);
+  /** Temblor de la pila al revelar una especial o mejor. */
+  protected readonly shake = signal(false);
+  private readonly rarityLabel = new RarityLabelPipe();
 
   protected readonly current = computed(() => this.items()[this.index()]);
 
@@ -65,7 +71,25 @@ export class RevealStackComponent {
   });
   protected readonly currentFaceUp = computed(() => this.isFaceUp(this.index()));
 
-  private drag: { x: number; y: number; dx: number; el: HTMLElement } | null = null;
+  /** ¿La carta de debajo es buena y aún está boca abajo? Su borde asoma brillando (anticipación). */
+  protected readonly nextIsHit = computed(() => {
+    const next = this.items()[this.index() + 1];
+    return !!next && isBigHit(next.pulled.tier) && startsFaceDown(next);
+  });
+
+  protected isNextHit(i: number): boolean {
+    return i === this.index() + 1 && this.nextIsHit();
+  }
+
+  private drag: {
+    x: number;
+    y: number;
+    dx: number;
+    dy: number;
+    el: HTMLElement;
+    /** Últimas posiciones para calcular la velocidad al soltar (lanzar la carta). */
+    trail: { x: number; y: number; t: number }[];
+  } | null = null;
   private timers: ReturnType<typeof setTimeout>[] = [];
 
   constructor() {
@@ -91,28 +115,63 @@ export class RevealStackComponent {
     if (i !== this.index() || this.phase() !== 'idle') return;
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
-    this.drag = { x: e.clientX, y: e.clientY, dx: 0, el };
+    this.drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, el, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
   }
 
   protected onPointerMove(e: PointerEvent): void {
     if (!this.drag || !this.currentFaceUp()) return;
     const dx = e.clientX - this.drag.x;
+    const dy = e.clientY - this.drag.y;
     this.drag.dx = dx;
+    this.drag.dy = dy;
+    this.drag.trail.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+    if (this.drag.trail.length > 5) this.drag.trail.shift();
+    // La carta sigue al dedo y se inclina en 3D hacia donde va.
     this.drag.el.style.transition = 'none';
-    this.drag.el.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    this.drag.el.style.transform =
+      `translate(${dx}px, ${dy * 0.35}px) rotate(${dx / 16}deg) ` +
+      `perspective(900px) rotateY(${Math.max(-25, Math.min(25, dx / 6))}deg)`;
   }
 
   protected onPointerUp(): void {
     const drag = this.drag;
     if (!drag) return;
     this.drag = null;
+    const first = drag.trail[0];
+    const last = drag.trail[drag.trail.length - 1];
+    const dt = Math.max(1, last.t - first.t);
+    const vx = (last.x - first.x) / dt; // px/ms
+    const vy = (last.y - first.y) / dt;
+    const flung = Math.abs(vx) > 0.55 || Math.abs(vy) > 0.55;
+    const far = Math.abs(drag.dx) > 70 || Math.abs(drag.dy) > 90;
+    if (this.currentFaceUp() && (far || (flung && Math.hypot(drag.dx, drag.dy) > 20))) {
+      this.fling(drag.el, drag.dx, drag.dy, vx, vy);
+      return;
+    }
     drag.el.style.transition = '';
     drag.el.style.transform = '';
-    if (Math.abs(drag.dx) > 70) {
-      this.next(drag.dx > 0 ? 'right' : 'left');
-    } else if (Math.abs(drag.dx) < 10) {
-      this.tap();
-    }
+    if (Math.hypot(drag.dx, drag.dy) < 10) this.tap();
+  }
+
+  /** Lanza la carta en la dirección y con la velocidad del gesto, y pasa a la siguiente. */
+  private fling(el: HTMLElement, dx: number, dy: number, vx: number, vy: number): void {
+    const speed = Math.max(1.2, Math.hypot(vx, vy));
+    const bx = vx || dx;
+    const by = vy || dy;
+    const len = Math.hypot(bx, by) || 1;
+    const ux = bx / len;
+    const uy = by / len;
+    const dist = 900;
+    const ms = Math.round(Math.max(180, Math.min(420, dist / speed)));
+    el.style.transition = `transform ${ms}ms cubic-bezier(0.2, 0.6, 0.4, 1), opacity ${ms}ms ease-in`;
+    el.style.transform = `translate(${dx + ux * dist}px, ${dy + uy * dist}px) rotate(${ux * 45}deg)`;
+    el.style.opacity = '0';
+    const i = this.index();
+    this.banner.set(null);
+    this.feedback.tick();
+    // No se restauran los estilos: esa carta ya no vuelve a ser la actual y sale del DOM en el siguiente paso.
+    if (i + 1 >= this.items().length) this.later(() => this.finished.emit(), Math.min(ms, 300));
+    this.index.set(i + 1);
   }
 
   protected tap(): void {
@@ -130,6 +189,7 @@ export class RevealStackComponent {
     this.later(() => {
       this.faceUp.update((s) => new Set(s).add(i));
       this.feedback.reveal(tier);
+      if (isBigHit(tier)) this.showBanner(tier, item.pulled.card.rarity);
       if (isBigHit(tier) || tier === 'holo') {
         this.phase.set('burst');
         if (tier === 'special' || tier === 'hyper') {
@@ -143,6 +203,17 @@ export class RevealStackComponent {
     }, CHARGE_MS[tier]);
   }
 
+  private showBanner(tier: RarityTier, rarity: string): void {
+    const text = `¡${this.rarityLabel.transform(rarity).toUpperCase()}!`;
+    const key = Date.now();
+    this.banner.set({ tier, text, key });
+    if (tier === 'special' || tier === 'hyper') {
+      this.shake.set(true);
+      this.later(() => this.shake.set(false), 600);
+    }
+    this.later(() => this.banner()?.key === key && this.banner.set(null), tier === 'hyper' ? 2200 : 1700);
+  }
+
   /** Salta al resumen (las cartas ya están guardadas). */
   protected skip(): void {
     this.timers.forEach(clearTimeout);
@@ -151,6 +222,7 @@ export class RevealStackComponent {
 
   private next(dir: 'left' | 'right' | 'up'): void {
     const i = this.index();
+    this.banner.set(null);
     this.feedback.tick();
     this.leaving.set({ index: i, dir });
     if (i + 1 >= this.items().length) {
