@@ -1,0 +1,4 @@
+/** Cómo se llama la versión "holo inverso" en cada juego (Magic: foil; WWE: refractor). */
+export function reverseName(gameId: string | undefined): string {
+  return gameId === 'magic' ? 'foil' : gameId === 'wwe' ? 'refractor' : 'holo inverso';
+}

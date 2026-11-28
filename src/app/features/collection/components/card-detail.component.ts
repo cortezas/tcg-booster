@@ -10,6 +10,7 @@ import { CardLanguageService } from '../../../core/data/card-language';
 import { Card, CollectionEntry, GameId, RarityTier } from '../../../core/models';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
+import { reverseName } from '../../../core/data/reverse-name';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 
 /** Tipos de energía de Pokémon en español (para costes de ataque y debilidades). */
@@ -99,13 +100,13 @@ const TYPE_EN: Record<string, string> = {
         @if (entry(); as e) {
           <p class="muted">
             Tienes <strong class="num">{{ e.count }}</strong>
-            @if (reverseCount() > 0) { · <strong class="num">{{ reverseCount() }}</strong> en holo inverso }
+            @if (reverseCount() > 0) { · <strong class="num">{{ reverseCount() }}</strong> en {{ revName() }} }
             · desde {{ e.firstObtainedAt | date: 'd MMM y' }}
           </p>
           @if (reverseCount() > 0) {
             <div class="versions" role="radiogroup" aria-label="Versión">
               <button type="button" role="radio" [class.on]="!showReverse()" [attr.aria-checked]="!showReverse()" [disabled]="reverseCount() >= e.count" (click)="reverseView.set(false)">Normal</button>
-              <button type="button" role="radio" [class.on]="showReverse()" [attr.aria-checked]="showReverse()" (click)="reverseView.set(true)">Holo inverso</button>
+              <button type="button" role="radio" [class.on]="showReverse()" [attr.aria-checked]="showReverse()" (click)="reverseView.set(true)">{{ revLabel() }}</button>
             </div>
           }
         }
@@ -113,6 +114,19 @@ const TYPE_EN: Record<string, string> = {
 
       <section class="facts" aria-label="Ficha de la carta">
         @if (gameId() === 'magic') {
+          @if (magicPrice(); as mp) {
+            <div class="price">
+              <span class="muted small">Precio en Cardmarket{{ showReverse() && mp.foil ? ' (foil)' : '' }}</span>
+              <strong class="num">{{ eur(showReverse() && mp.foil ? mp.foil : mp.normal) }}</strong>
+              @if (mp.foil && !showReverse()) { <span class="muted tiny">Foil {{ eur(mp.foil) }}</span> }
+            </div>
+          }
+          @if (card().typeLine || card().artist) {
+            <dl class="mtg-facts">
+              @if (card().typeLine) { <div><dt>Tipo</dt><dd>{{ card().typeLine }}</dd></div> }
+              @if (card().artist) { <div><dt>Ilustrador</dt><dd>{{ card().artist }}</dd></div> }
+            </dl>
+          }
           <!-- Condiciones de Scryfall: citar la fuente; Magic es de Wizards of the Coast (contenido de fans). -->
           <p class="muted small">
             Imagen y datos: <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.
@@ -489,6 +503,25 @@ const TYPE_EN: Record<string, string> = {
       gap: 10px;
       padding: 12px var(--page-pad) calc(12px + env(safe-area-inset-bottom));
     }
+    .mtg-facts {
+      display: grid;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+    .mtg-facts div {
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .mtg-facts dt {
+      flex: none;
+      width: 84px;
+      color: var(--text-faint);
+    }
+    .mtg-facts dd {
+      margin: 0;
+      color: var(--text);
+    }
     .tool.busy {
       opacity: 0.6;
     }
@@ -581,6 +614,18 @@ export class CardDetailComponent {
 
   /** Es tuya (no la de un amigo): se puede marcar como favorita. */
   protected readonly owned = computed(() => !!this.entry());
+  protected readonly revName = computed(() => reverseName(this.gameId()));
+  protected readonly revLabel = computed(() => this.revName()[0].toUpperCase() + this.revName().slice(1));
+
+  /** Magic: precio de Cardmarket que trae Scryfall (normal y foil), del archivo de precios de la expansión. */
+  private readonly magicPrices = resource({
+    params: () => (this.gameId() === 'magic' ? this.card().expansionId : undefined),
+    loader: ({ params }) => this.info.prices('magic', params),
+  });
+  protected readonly magicPrice = computed(() => {
+    const p = this.magicPrices.value()?.prices[this.card().id];
+    return p ? { normal: p.t, foil: p.r ?? null } : null;
+  });
   protected readonly isFav = computed(() => this.collection.favorites().has(this.card().id));
 
   protected async toggle(kind: 'fav' | 'wish'): Promise<void> {

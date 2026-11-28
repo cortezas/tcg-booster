@@ -58,8 +58,8 @@
       </div>
       @if (master(); as m) {
         <p class="master muted small">
-          Set maestro (con holo inverso): <strong class="num">{{ m.owned }}/{{ m.total }}</strong>
-          <span class="tiny">· {{ m.reverses }}/{{ m.eligible }} inversas</span>
+          Set maestro (con {{ revName() }}): <strong class="num">{{ m.owned }}/{{ m.total }}</strong>
+          <span class="tiny">· {{ m.reverses }}/{{ m.eligible }} {{ revName() }}</span>
         </p>
       }
       @if (value.value(); as v) {
@@ -136,7 +136,7 @@
                 [attr.data-tier]="v.tier"
                 [class.missing]="v.count === 0"
                 [class.has-reverse]="v.reverse > 0"
-                [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' holo inverso)' : '') : 'Carta ' + v.card.number + ', sin conseguir'"
+                [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', sin conseguir'"
                 [attr.aria-disabled]="v.count === 0 && !!de()"
                 (click)="open(v)"
               >
@@ -189,7 +189,7 @@
               [attr.data-tier]="v.tier"
               [class.missing]="v.count === 0"
                 [class.has-reverse]="v.reverse > 0"
-              [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', ' + (de() ? 'tiene ' : 'tienes ') + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' holo inverso)' : '') : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir' + (de() ? '' : ', comprar con polvo')"
+              [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', ' + (de() ? 'tiene ' : 'tienes ') + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir' + (de() ? '' : ', comprar con polvo')"
               [attr.aria-disabled]="v.count === 0 && !!de()"
               (click)="open(v)"
             >

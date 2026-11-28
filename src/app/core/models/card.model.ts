@@ -13,4 +13,8 @@ export interface Card {
   /** Pokémon / Trainer / Energy (o el equivalente en otros juegos). */
   supertype: string;
   subtypes?: string[];
+  /** Línea de tipo completa ("Legendary Creature — Elf"), en juegos que la tienen (Magic). */
+  typeLine?: string;
+  /** Ilustrador, si la fuente lo da en los datos (Magic). */
+  artist?: string;
 }

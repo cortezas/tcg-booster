@@ -5,6 +5,7 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
 import { SocialService } from '../../core/social/social.service';
+import { reverseName } from '../../core/data/reverse-name';
 import { CardInfoService, euros, reverseCheck } from '../../core/data/card-info.service';
 import { duplicatesOf } from '../../core/economy/dust';
 import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
@@ -52,6 +53,8 @@ export class CollectionPage {
 
   /** Parámetros de ruta */
   readonly gameId = input.required<GameId>();
+  /** "holo inverso", "foil" (Magic) o "refractor" (WWE). */
+  protected readonly revName = computed(() => reverseName(this.gameId()));
   readonly expansionId = input.required<string>();
   /** Query param `?de=usuario`: ver la colección de un amigo (solo lectura). */
   readonly de = input<string>();

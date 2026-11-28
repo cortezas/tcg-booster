@@ -162,7 +162,10 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - Rarezas: Common/Uncommon/Rare/Mythic, "Basic Land", "Special" y "<Rareza> Variant" (sin borde, showcase, arte
   extendido…) → tiers en `magic-rarities.ts`. `supertype` = tipo (Creature, Instant, Land…).
 - Sobre: Play Booster de 14 cartas (`magic.pack-configs.json`): mítica ~1/7 en el hueco de rara, comodín, foil
-  (se guarda como holo inverso) y tierra. Sin precios, ficha ni español todavía.
+  (se guarda como holo inverso; en la UI se llama "foil": `reverseName()` en `core/data/reverse-name.ts`) y tierra.
+- La ingesta también escribe `prices/<set>.json` (Cardmarket EUR de Scryfall: `t` normal, `r` foil) y
+  `es/cards/<set>.json` (nombre, tipo e imagen de la impresión en español: campos `n`, `t`, `u`, `ul`; ~80 %).
+  `Card.typeLine` y `Card.artist` se muestran en el detalle con la cita a Scryfall. Dorso: `public/backs/magic.jpg`.
 
 ### WWE (`adapters/wwe`)
 

@@ -52,7 +52,16 @@ interface ScryCard {
   full_art: boolean;
   booster: boolean;
   image_uris?: { small: string; normal: string; large: string };
-  card_faces?: { image_uris?: { small: string; normal: string; large: string }; type_line?: string }[];
+  card_faces?: {
+    image_uris?: { small: string; normal: string; large: string };
+    type_line?: string;
+    printed_name?: string;
+    printed_type_line?: string;
+  }[];
+  artist?: string;
+  printed_name?: string;
+  printed_type_line?: string;
+  prices?: { eur?: string | null; eur_foil?: string | null };
 }
 
 const outDir = join(process.cwd(), 'src/assets/data/magic');
@@ -85,12 +94,19 @@ function supertype(c: ScryCard): string {
   return 'Other';
 }
 
-async function allCards(code: string): Promise<ScryCard[]> {
+async function allCards(code: string, lang = 'en'): Promise<ScryCard[]> {
   const out: ScryCard[] = [];
   let url: string | null =
-    `${API}/cards/search?q=${encodeURIComponent(`set:${code} unique:prints`)}&order=set&include_variations=true`;
+    `${API}/cards/search?q=${encodeURIComponent(`set:${code} unique:prints lang:${lang}`)}&order=set&include_variations=true`;
   while (url) {
-    const page: { data: ScryCard[]; has_more: boolean; next_page?: string } = await client.getJson(url);
+    let page: { data: ScryCard[]; has_more: boolean; next_page?: string };
+    try {
+      page = await client.getJson(url);
+    } catch (err) {
+      // Sin impresiones en ese idioma: Scryfall responde 404.
+      if (lang !== 'en' && /404/.test(String(err))) return out;
+      throw err;
+    }
     out.push(...page.data);
     url = page.has_more && page.next_page ? page.next_page : null;
   }
@@ -121,11 +137,42 @@ async function main(): Promise<void> {
           imageSmall: img.normal,
           imageLarge: img.large,
           supertype: supertype(c),
+          typeLine: c.type_line ?? c.card_faces?.map((f) => f.type_line).join(' // '),
+          ...(c.artist ? { artist: c.artist } : {}),
         };
       });
     const ids = new Set<string>();
     const unique = cards.filter((c) => !ids.has(c.id) && !!ids.add(c.id));
     writeFileSync(join(outDir, 'cards', `${set.code}.json`), JSON.stringify(unique));
+
+    // Precios de Cardmarket (EUR) que da Scryfall: t = normal, r = foil (se guarda como "holo inverso").
+    const prices: Record<string, { t: number; r?: number }> = {};
+    for (const c of raw) {
+      const id = `mtg-${set.code}-${c.collector_number}`;
+      const t = Number(c.prices?.eur ?? NaN);
+      const f = Number(c.prices?.eur_foil ?? NaN);
+      if (t > 0) prices[id] = { t, ...(f > 0 ? { r: f } : {}) };
+      else if (f > 0) prices[id] = { t: f };
+    }
+    mkdirSync(join(outDir, 'prices'), { recursive: true });
+    writeFileSync(
+      join(outDir, 'prices', `${set.code}.json`),
+      JSON.stringify({ updated: new Date().toISOString(), v: 3, prices }),
+    );
+
+    // Español: nombre, tipo e imagen de la impresión en español (mismo número de coleccionista).
+    const es: Record<string, { n: string; t?: string; u?: string; ul?: string }> = {};
+    for (const c of await allCards(set.code, 'es')) {
+      const id = `mtg-${set.code}-${c.collector_number}`;
+      if (!ids.has(id)) continue;
+      const name = c.printed_name ?? c.card_faces?.map((f) => f.printed_name).filter(Boolean).join(' // ');
+      const img = c.image_uris ?? c.card_faces?.[0]?.image_uris;
+      if (!name) continue;
+      const type = c.printed_type_line ?? c.card_faces?.map((f) => f.printed_type_line).filter(Boolean).join(' // ');
+      es[id] = { n: name, ...(type ? { t: type } : {}), ...(img ? { u: img.normal, ul: img.large } : {}) };
+    }
+    mkdirSync(join(outDir, 'es', 'cards'), { recursive: true });
+    writeFileSync(join(outDir, 'es', 'cards', `${set.code}.json`), JSON.stringify(es));
     const cover = unique.find((c) => c.rarity === 'Mythic Variant') ?? unique.find((c) => c.rarity === 'Mythic');
     expansions.push({
       id: set.code,
@@ -143,7 +190,8 @@ async function main(): Promise<void> {
     console.log(
       `[${i + 1}/${sets.length}] ${set.code} ${set.name}: ${unique.length} cartas ` +
         `(C ${count('Common')}, U ${count('Uncommon')}, R ${count('Rare')}, M ${count('Mythic')}, ` +
-        `variantes ${unique.filter((c) => c.rarity.endsWith('Variant')).length})`,
+        `variantes ${unique.filter((c) => c.rarity.endsWith('Variant')).length}; ` +
+        `${Object.keys(prices).length} con precio, ${Object.keys(es).length} en español)`,
     );
   }
   expansions.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
