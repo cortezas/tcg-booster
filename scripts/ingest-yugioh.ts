@@ -1,0 +1,124 @@
+/**
+ * Ingesta de Yu-Gi-Oh! TCG desde TCGCSV (https://tcgcsv.com): espejo público y gratuito del catálogo de
+ * TCGplayer (categoría 2). Solo las expansiones principales (core boosters) desde 2023: lista `CORE_SETS`.
+ * (YGOPRODeck pide no enlazar sus imágenes; TCGplayer sí se usa por el proxy /tcgp-img/, como Digimon.)
+ *   npx tsx scripts/ingest-yugioh.ts [--only=INFO,ROTA]
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import type { Card, Expansion } from '../src/app/core/models';
+import { RateLimitedClient } from './ingest/http';
+
+const API = 'https://tcgcsv.com/tcgplayer/2';
+const outDir = join(process.cwd(), 'src/assets/data/yugioh');
+
+/** Expansiones principales (las de sobres de 3 en 3 meses). Añade aquí las nuevas. */
+const CORE_SETS = new Set([
+  'CYAC', 'DUNE', 'AGOV', 'PHNI', 'LEDE', 'INFO', 'ROTA', 'SUDA', 'ALIN', 'DOOD', 'PHRE', 'BPRO', 'BLZD', 'CORI', 'BETB',
+]);
+
+const RARITIES = new Set([
+  'Common',
+  'Rare',
+  'Super Rare',
+  'Ultra Rare',
+  'Secret Rare',
+  'Quarter Century Secret Rare',
+  'Starlight Rare',
+  'Platinum Secret Rare',
+  'Ghost Rare',
+  "Collector's Rare",
+  'Ultimate Rare',
+  'Prismatic Ultimate Rare',
+]);
+
+const args = Object.fromEntries(
+  process.argv.slice(2).map((a) => {
+    const [k, v] = a.replace(/^--/, '').split('=');
+    return [k, v ?? 'true'];
+  }),
+);
+const only = args['only'] ? new Set(String(args['only']).split(',')) : null;
+
+const client = new RateLimitedClient({
+  minIntervalMs: 200,
+  maxRetries: 6,
+  headers: { 'User-Agent': 'TCGBoosterIngest/1.0', Accept: 'application/json' },
+});
+
+interface Group {
+  groupId: number;
+  name: string;
+  abbreviation: string;
+  publishedOn: string;
+}
+
+interface Product {
+  productId: number;
+  name: string;
+  extendedData?: { name: string; value: string }[];
+}
+
+function image(productId: number, size: '400w' | 'in_1000x1000'): string {
+  return `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_${size}.jpg`;
+}
+
+async function main(): Promise<void> {
+  const { results: groups } = await client.getJson<{ results: Group[] }>(`${API}/groups`);
+  const today = new Date().toISOString().slice(0, 10);
+  const sets = groups
+    .filter((g) => CORE_SETS.has(g.abbreviation) && g.publishedOn.slice(0, 10) <= today)
+    .filter((g) => !only || only.has(g.abbreviation))
+    .sort((a, b) => a.publishedOn.localeCompare(b.publishedOn));
+  mkdirSync(join(outDir, 'cards'), { recursive: true });
+  const expansions: Expansion[] = [];
+  for (const [i, g] of sets.entries()) {
+    const { results } = await client.getJson<{ results: Product[] }>(`${API}/${g.groupId}/products`);
+    const cards: Card[] = [];
+    for (const p of results) {
+      const ext = (n: string) => p.extendedData?.find((e) => e.name === n)?.value;
+      const rarity = ext('Rarity');
+      if (!rarity || !RARITIES.has(rarity)) continue; // cajas, sobres…
+      cards.push({
+        id: `ygo-${p.productId}`,
+        expansionId: g.abbreviation,
+        number: ext('Number') ?? String(p.productId),
+        // La rareza ya va aparte: "(Quarter Century Secret Rare)" y similares fuera del nombre.
+        name: p.name.replace(/\s*\([^)]*Rare[^)]*\)/gi, '').trim(),
+        rarity,
+        imageSmall: image(p.productId, '400w'),
+        imageLarge: image(p.productId, 'in_1000x1000'),
+        supertype: ext('Card Type') ?? 'Monster',
+      });
+    }
+    cards.sort((a, b) => a.number.localeCompare(b.number) || a.rarity.length - b.rarity.length);
+    writeFileSync(join(outDir, 'cards', `${g.abbreviation}.json`), JSON.stringify(cards));
+    const cover =
+      cards.find((c) => c.rarity === 'Starlight Rare') ??
+      cards.find((c) => c.rarity === 'Quarter Century Secret Rare') ??
+      cards.find((c) => c.rarity === 'Secret Rare');
+    expansions.push({
+      id: g.abbreviation,
+      gameId: 'yugioh',
+      name: g.name,
+      series: g.publishedOn.slice(0, 4),
+      era: 'CORE',
+      releaseDate: g.publishedOn.slice(0, 10),
+      logoUrl: '',
+      symbolUrl: '',
+      ...(cover ? { coverUrl: cover.imageSmall } : {}),
+      totalCards: cards.length,
+    });
+    const count: Record<string, number> = {};
+    for (const c of cards) count[c.rarity] = (count[c.rarity] ?? 0) + 1;
+    console.log(`[${i + 1}/${sets.length}] ${g.abbreviation} ${g.name}: ${cards.length} cartas ${JSON.stringify(count)}`);
+  }
+  expansions.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
+  writeFileSync(join(outDir, 'sets.json'), JSON.stringify(expansions));
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

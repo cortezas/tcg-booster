@@ -5,6 +5,7 @@ import { GameDataAdapter } from './game-data-adapter';
 import { GAMES } from './games';
 import { PokemonAdapter } from './adapters/pokemon/pokemon.adapter';
 import { OnePieceAdapter } from './adapters/one-piece/one-piece.adapter';
+import { YugiohAdapter } from './adapters/yugioh/yugioh.adapter';
 import { DigimonAdapter } from './adapters/digimon/digimon.adapter';
 import { MagicAdapter } from './adapters/magic/magic.adapter';
 import { WweAdapter } from './adapters/wwe/wwe.adapter';
@@ -17,7 +18,7 @@ import { DragonBallFwAdapter } from './adapters/dragon-ball-fw/dragon-ball-fw.ad
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly adapters = new Map<GameId, GameDataAdapter>(
-    [inject(PokemonAdapter), inject(OnePieceAdapter), inject(MagicAdapter), inject(DigimonAdapter), inject(WweAdapter), inject(DragonBallFwAdapter)].map(
+    [inject(PokemonAdapter), inject(OnePieceAdapter), inject(MagicAdapter), inject(YugiohAdapter), inject(DigimonAdapter), inject(WweAdapter), inject(DragonBallFwAdapter)].map(
       (a) => [a.gameId, a] as const,
     ),
   );

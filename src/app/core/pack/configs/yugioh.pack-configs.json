@@ -1,0 +1,32 @@
+{
+  "gameId": "yugioh",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": { "Ultra Rare": 35, "Secret Rare": 30, "Collector's Rare": 10, "Quarter Century Secret Rare": 15, "Starlight Rare": 10 },
+    "fallback": ["Ultra Rare", "Super Rare"]
+  },
+  "default": {
+    "id": "ygo-core",
+    "name": "Booster (9 cartas)",
+    "slots": [
+      { "label": "Comunes", "count": 7, "weights": { "Common": 1 }, "fallback": ["Rare"] },
+      { "label": "Súper rara", "count": 1, "weights": { "Super Rare": 1 }, "fallback": ["Rare"] },
+      {
+        "label": "Foil (% por sobre; aproximado)",
+        "count": 1,
+        "weights": {
+          "Super Rare": 64,
+          "Ultra Rare": 20,
+          "Secret Rare": 9,
+          "Collector's Rare": 2,
+          "Quarter Century Secret Rare": 2.5,
+          "Starlight Rare": 1.5,
+          "Platinum Secret Rare": 0.5,
+          "Ghost Rare": 0.5
+        },
+        "fallback": ["Super Rare", "Rare"]
+      }
+    ]
+  },
+  "eras": {}
+}

@@ -81,6 +81,19 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       dbfw("dbfw-695869", "Vegito", "Super Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/695869_400w.jpg"),
     ],
   ],
+  // Yu-Gi-Oh!: Starlight y secretas del 25.º aniversario (TCGCSV / TCGplayer).
+  yugioh: [
+    [
+      ygo("ygo-722657", "Gorgonic Umbral Horror", "Starlight Rare", "https://tcgplayer-cdn.tcgplayer.com/product/722657_400w.jpg"),
+      ygo("ygo-719835", "Swiftwind Panther Warrior", "Starlight Rare", "https://tcgplayer-cdn.tcgplayer.com/product/719835_400w.jpg"),
+      ygo("ygo-703787", "Black Chaos", "Starlight Rare", "https://tcgplayer-cdn.tcgplayer.com/product/703787_400w.jpg"),
+    ],
+    [
+      ygo("ygo-559173", "Sengenjin Wakes from a Millennium", "Quarter Century Secret Rare", "https://tcgplayer-cdn.tcgplayer.com/product/559173_400w.jpg"),
+      ygo("ygo-610804", "Paladins of Bonds and Unity", "Quarter Century Secret Rare", "https://tcgplayer-cdn.tcgplayer.com/product/610804_400w.jpg"),
+      ygo("ygo-584239", "Ultimate Dragon of Pride and Soul", "Quarter Century Secret Rare", "https://tcgplayer-cdn.tcgplayer.com/product/584239_400w.jpg"),
+    ],
+  ],
   // Digimon: secretas de arte alternativo (TCGCSV / TCGplayer).
   digimon: [
     [
@@ -115,6 +128,10 @@ function wwe(id: string, name: string, rarity: string, number: string, supertype
 }
 
 function dbfw(id: string, name: string, rarity: string, url: string): ShowcaseCard {
+  return { id, name, rarity, imageSmall: url, imageLarge: url.replace("_400w", "_in_1000x1000") };
+}
+
+function ygo(id: string, name: string, rarity: string, url: string): ShowcaseCard {
   return { id, name, rarity, imageSmall: url, imageLarge: url.replace("_400w", "_in_1000x1000") };
 }
 

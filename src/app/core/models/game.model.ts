@@ -1,5 +1,5 @@
 /** Identificadores de juego soportados. Añade aquí nuevos juegos. */
-export type GameId = 'pokemon' | 'one-piece' | 'magic' | 'digimon' | 'wwe' | 'dragon-ball-fw';
+export type GameId = 'pokemon' | 'one-piece' | 'magic' | 'yugioh' | 'digimon' | 'wwe' | 'dragon-ball-fw';
 
 export interface Game {
   id: GameId;
