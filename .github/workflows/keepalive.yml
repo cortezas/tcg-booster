@@ -1,0 +1,27 @@
+# Mantiene despierto el proyecto de Supabase: el plan gratis se pausa tras 7 días sin
+# actividad y la app dejaría de funcionar. Llama a diario a public.ping() (no lee datos).
+# La clave es la "publishable" (pública por diseño, la misma de environment.ts).
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '17 6 * * *' # todos los días a las 06:17 UTC
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping a Supabase
+        env:
+          SUPABASE_URL: https://xxxpsyadtaanalfksosb.supabase.co
+          SUPABASE_KEY: sb_publishable_BEmot549I1JEgEY8HaQ5aQ_8oj3hQhp
+        run: |
+          status=$(curl -s -o response.txt -w '%{http_code}' -X POST \
+            "$SUPABASE_URL/rest/v1/rpc/ping" \
+            -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}')
+          echo "HTTP $status: $(cat response.txt)"
+          test "$status" = "200"
