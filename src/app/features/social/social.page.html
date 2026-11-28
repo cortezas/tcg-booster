@@ -67,6 +67,11 @@
     }
 
     @case ('ranking') {
+      <div class="chip-row metrics" role="group" aria-label="Juego">
+        @for (g of games; track g.id) {
+          <button type="button" class="chip" [class.active]="game() === g.id" [attr.aria-pressed]="game() === g.id" (click)="setGame(g.id)">{{ g.name }}</button>
+        }
+      </div>
       <div class="chip-row metrics" role="group" aria-label="Ordenar por">
         <button type="button" class="chip" [class.active]="metric() === 'unique'" [attr.aria-pressed]="metric() === 'unique'" (click)="metric.set('unique')">Cartas distintas</button>
         <button type="button" class="chip" [class.active]="metric() === 'completed'" [attr.aria-pressed]="metric() === 'completed'" (click)="metric.set('completed')">Expansiones completas</button>
@@ -98,8 +103,8 @@
                 }
                 <span class="muted tiny">
                   @switch (metric()) {
-                    @case ('unique') { {{ pct(r.pct) }} % del juego · {{ r.packs }} sobres }
-                    @case ('completed') { {{ r.uniqueCards }} cartas distintas }
+                    @case ('unique') { {{ pct(r.pct) }} % de {{ gameName() }} }
+                    @case ('completed') { {{ r.gameUnique }} cartas distintas }
                     @case ('best') {
                       @if (r.best) { {{ r.best.card.name }} · {{ r.best.card.rarity | rarityLabel }} } @else { Sin sobres todavía }
                     }
@@ -111,7 +116,7 @@
                   <span class="rank__thumb" [attr.data-tier]="r.best.card.tier"><img [src]="r.best.card.imageSmall" alt="" loading="lazy" /></span>
                 }
               } @else {
-                <span class="rank__value num">{{ metric() === 'unique' ? r.uniqueCards : r.completed }}</span>
+                <span class="rank__value num">{{ metric() === 'unique' ? r.gameUnique : r.completed }}</span>
               }
             </li>
           }

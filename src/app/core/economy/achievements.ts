@@ -120,9 +120,13 @@ const DEFS: readonly Def[] = [
 ];
 
 export function computeAchievements({ openings, entries, expansions, wallet, streak }: AchievementInput): Achievement[] {
-  const totals = new Map(expansions.map((e) => [e.id, e.totalCards]));
+  // Clave juego/expansión: cuenta las expansiones completas de todos los juegos.
+  const totals = new Map(expansions.map((e) => [`${e.gameId}/${e.id}`, e.totalCards]));
   const perExpansion = new Map<string, number>();
-  for (const e of entries) perExpansion.set(e.expansionId, (perExpansion.get(e.expansionId) ?? 0) + 1);
+  for (const e of entries) {
+    const key = `${e.gameId}/${e.expansionId}`;
+    perExpansion.set(key, (perExpansion.get(key) ?? 0) + 1);
+  }
   let completed = 0;
   for (const [id, n] of perExpansion) if (n >= (totals.get(id) ?? Infinity)) completed++;
 

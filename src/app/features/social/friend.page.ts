@@ -8,8 +8,8 @@ import { compareCollections, SocialService } from '../../core/social/social.serv
 import { lineFrom, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
 
-const GAME: GameId = 'pokemon';
 type Side = 'get' | 'give';
 
 interface TradeCard {
@@ -37,33 +37,46 @@ export class FriendPage {
   readonly username = input.required<string>();
 
   protected readonly side = signal<Side>('get');
+  protected readonly games = SOCIAL_GAMES;
+  protected readonly game = signal<GameId>(storedSocialGame());
+
+  protected setGame(id: GameId): void {
+    if (id === this.game()) return;
+    this.game.set(id);
+    storeSocialGame(id);
+    // Lo elegido para cambiar era del otro juego.
+    this.requestIds.set(new Set());
+    this.offerIds.set(new Set());
+    this.proposeMsg.set(null);
+  }
 
   protected readonly data = resource({
     params: () => this.username(),
     loader: async ({ params }) => {
       const profile = await this.social.profileByUsername(params);
       if (!profile) return null;
-      const [entries, expansions] = await Promise.all([
-        this.social.collectionOf(profile.id),
-        this.catalog.expansions(GAME),
-        this.collection.load(),
-      ]);
-      return { profile, entries, expansions };
+      const [entries] = await Promise.all([this.social.collectionOf(profile.id), this.collection.load()]);
+      return { profile, entries };
     },
   });
 
+  private readonly expansions = resource({
+    params: () => this.game(),
+    loader: ({ params }) => this.catalog.expansions(params),
+  });
+
   protected readonly comparison = computed(() =>
-    this.data.value() ? compareCollections(this.collection.entries(), this.data.value()!.entries, GAME) : null,
+    this.data.value() ? compareCollections(this.collection.entries(), this.data.value()!.entries, this.game()) : null,
   );
 
   /** Datos de carta de las repetidas a cambiar (carga solo las expansiones implicadas). */
   protected readonly trades = resource({
-    params: () => this.comparison(),
-    loader: async ({ params }) => {
-      if (!params) return { get: [], give: [] };
+    params: () => ({ cmp: this.comparison(), game: this.game() }),
+    loader: async ({ params: { cmp, game } }) => {
+      if (!cmp) return { get: [], give: [] };
       return {
-        get: await this.resolve(params.theyCanGive),
-        give: await this.resolve(params.youCanGive),
+        get: await this.resolve(game, cmp.theyCanGive),
+        give: await this.resolve(game, cmp.youCanGive),
       };
     },
   });
@@ -77,9 +90,10 @@ export class FriendPage {
   protected readonly progress = computed(() => {
     const d = this.data.value();
     if (!d) return [];
+    const game = this.game();
     const owned = new Map<string, number>();
-    for (const e of d.entries) if (e.gameId === GAME) owned.set(e.expansionId, (owned.get(e.expansionId) ?? 0) + 1);
-    return d.expansions
+    for (const e of d.entries) if (e.gameId === game) owned.set(e.expansionId, (owned.get(e.expansionId) ?? 0) + 1);
+    return (this.expansions.value() ?? [])
       .filter((e) => owned.has(e.id))
       .map((e) => ({ expansion: e, owned: owned.get(e.id)!, pct: Math.floor((owned.get(e.id)! / e.totalCards) * 100) }))
       .sort((a, b) => b.pct - a.pct || b.owned - a.owned);
@@ -88,9 +102,10 @@ export class FriendPage {
   protected readonly stats = computed(() => {
     const d = this.data.value();
     if (!d) return null;
-    const total = d.expansions.reduce((n, e) => n + e.totalCards, 0);
-    const unique = d.entries.filter((e) => e.gameId === GAME).length;
-    const dupes = d.entries.reduce((n, e) => n + Math.max(0, e.count - 1), 0);
+    const total = (this.expansions.value() ?? []).reduce((n, e) => n + e.totalCards, 0);
+    const mine = d.entries.filter((e) => e.gameId === this.game());
+    const unique = mine.length;
+    const dupes = mine.reduce((n, e) => n + Math.max(0, e.count - 1), 0);
     const pct = total ? Math.floor((unique / total) * 1000) / 10 : 0;
     return { unique, dupes, pct: pct.toLocaleString('es-ES', { maximumFractionDigits: 1 }) };
   });
@@ -140,13 +155,13 @@ export class FriendPage {
     }
   }
 
-  private async resolve(entries: readonly CollectionEntry[]): Promise<TradeCard[]> {
+  private async resolve(game: GameId, entries: readonly CollectionEntry[]): Promise<TradeCard[]> {
     const byExp = new Map<string, CollectionEntry[]>();
     for (const e of entries) byExp.set(e.expansionId, [...(byExp.get(e.expansionId) ?? []), e]);
-    const adapter = this.catalog.adapter(GAME);
+    const adapter = this.catalog.adapter(game);
     const lists = await Promise.all(
       [...byExp].map(async ([expansionId, es]) => {
-        const cards = await this.catalog.cards(GAME, expansionId).catch(() => [] as Card[]);
+        const cards = await this.catalog.cards(game, expansionId).catch(() => [] as Card[]);
         const byId = new Map(cards.map((c) => [c.id, c]));
         return es
           .map((e) => ({ e, card: byId.get(e.cardId) }))

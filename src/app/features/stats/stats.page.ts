@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, resource, signal 
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CollectionService } from '../../core/collection/collection.service';
+import { GAMES } from '../../core/data/games';
 import { CatalogService } from '../../core/data/catalog.service';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { CardLanguageService } from '../../core/data/card-language';
@@ -112,7 +113,11 @@ export class StatsPage {
   });
 
   // ── Rachas y logros (se calculan del histórico; no se guardan) ──
-  private readonly expansions = resource({ loader: () => this.catalog.expansions('pokemon') });
+  /** Expansiones de todos los juegos activos (para logros de expansiones completas). */
+  private readonly expansions = resource({
+    loader: async () =>
+      (await Promise.all(GAMES.filter((g) => g.enabled).map((g) => this.catalog.expansions(g.id).catch(() => [])))).flat(),
+  });
 
   protected readonly streak = computed(() =>
     computeStreak(this.openings.hasValue() ? this.openings.value().map((o) => o.openedAt) : []),

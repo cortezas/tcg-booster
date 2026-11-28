@@ -145,8 +145,9 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
   `one-piece.pack-configs.json`; números de completado en `docs/completion-one-piece.md`
   (`npm run sim:completion -- --game=one-piece`).
 - Sin fechas en la API: `RELEASE` en la fuente (las de 2026 son aproximadas). Sin precios ni ficha ni español.
-- Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Social/ranking y
-  logros siguen contando solo Pokémon (`GAME` en social.page/friend.page; `expansions('pokemon')` en stats).
+- Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Ranking y perfil de
+  amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
+  `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
 
 ### PackConfig
 
@@ -250,7 +251,7 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    (las respuestas opacas cross-origin no siempre se cachean).
 4. Notificaciones de intercambios recibidos (ahora solo el contador en la pestaña Cambios).
 5. Dragon Ball Fusion World: buscar fuente de datos, `scripts/ingest/sources/dragon-ball-fw.source.ts`, adaptador y
-   `*.pack-configs.json`; `enabled: true` en `games.ts`. Social/ranking/logros multi-juego.
+   `*.pack-configs.json`; `enabled: true` en `games.ts` (social y logros ya son multi-juego).
 6. Actualizaciones de la PWA instalada: `shared/services/app-update.service.ts` (SwUpdate) busca versión nueva al abrir,
    al volver a la app y cada 30 min; si llega en los primeros 6 s recarga sola (salvo abriendo un sobre), si no
    muestra "Nueva versión disponible · Actualizar".

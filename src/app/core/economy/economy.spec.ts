@@ -121,7 +121,7 @@ describe('logros', () => {
       god,
     });
     const entries = [1, 2].map((i) => ({ cardId: `c${i}`, gameId: 'pokemon', expansionId: 'e', count: 1, firstObtainedAt: 0 })) as CollectionEntry[];
-    const expansions = [{ id: 'e', totalCards: 2 }] as Expansion[];
+    const expansions = [{ id: 'e', gameId: 'pokemon', totalCards: 2 }] as Expansion[];
     const list = computeAchievements({
       openings: [opening('common'), opening('illustration', true)],
       entries,
