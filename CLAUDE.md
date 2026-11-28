@@ -10,6 +10,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run build` | Build de producción. **Debe pasar antes de cada commit.** |
 | `npm run test:ci` | Tests en Chrome headless (usa `CHROME_BIN` o `/opt/pw-browsers/chromium`) |
 | `npm run ingest:pokemon` | Ingesta reanudable desde TCGdex (`--only=a,b`, `--force`, `--source=pokemontcg` para la fuente antigua) |
+| `npm run sim:completion` | Simula cuántos sobres hacen falta para completar cada expansión (`--trials`, `--only`, `--out`) → `docs/completion-*.md` |
 | `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
 | `npx tsc -p scripts/tsconfig.json` | Type-check de los scripts de Node |
 
@@ -53,7 +54,8 @@ src/app/
       adapters/pokemon|one-piece|dragon-ball-fw
     pack/
       rng.ts                 RNG con semilla (mulberry32) + weightedPick
-      pack-opener.ts         Lógica PURA de apertura (testeada) + revealOrder
+      pack-opener.ts         Lógica PURA de apertura (testeada) + revealOrder; createPackOpener precalcula por expansión
+      completion-sim.ts      Simulación de "sobres hasta completar" (total, por tier, mitad, % repetidas)
       pack-config.resolver.ts expansión > era > default
       configs/*.pack-configs.json
       pack.service.ts        Fachada Angular

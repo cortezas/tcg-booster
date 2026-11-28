@@ -56,31 +56,64 @@ export function slotProbabilities(slot: PackSlot, cards: readonly Card[]): Recor
  * mientras haya alternativas.
  */
 export function openPack({ cards, config, rng, rarityTier }: OpenPackInput): PulledCard[] {
-  if (cards.length === 0) return [];
+  return createPackOpener(cards, config, rarityTier)(rng);
+}
+
+/**
+ * Prepara una expansión + config una sola vez (agrupa por rareza y calcula los pesos
+ * efectivos de cada slot) y devuelve una función que abre sobres. Mismo resultado que
+ * `openPack`, pero sin repetir ese trabajo en cada sobre (simulaciones de miles de sobres).
+ */
+export function createPackOpener(
+  cards: readonly Card[],
+  config: PackConfig,
+  rarityTier: (rarity: string) => RarityTier,
+): (rng: Rng) => PulledCard[] {
+  if (cards.length === 0) return () => [];
   const byRarity = groupByRarity(cards);
-  const used = new Set<string>();
-  const pulled: PulledCard[] = [];
+  const slots = config.slots.map((slot) => ({
+    slot,
+    weights: effectiveWeights(slot, byRarity),
+    reverseFor: new Set(slot.reverseFor ?? []),
+  }));
+  const tiers = new Map<string, RarityTier>();
+  const tierOf = (rarity: string): RarityTier => {
+    let t = tiers.get(rarity);
+    if (!t) tiers.set(rarity, (t = rarityTier(rarity)));
+    return t;
+  };
 
-  config.slots.forEach((slot, slotIndex) => {
-    const weights = effectiveWeights(slot, byRarity);
-    for (let i = 0; i < slot.count; i++) {
-      const rarity = weights.length > 0 ? weightedPick(weights, rng) : undefined;
-      const pool = rarity ? (byRarity.get(rarity) ?? cards) : cards;
-      const reverse = rarity !== undefined && (slot.reverseFor?.includes(rarity) ?? false);
-      const card = pickUnused(pool, reverse, used, rng);
-      used.add(usedKey(card, reverse));
-      pulled.push({ card, tier: rarityTier(card.rarity), reverse, slotIndex });
-    }
-  });
-
-  return pulled;
+  return (rng) => {
+    const used = new Set<string>();
+    const pulled: PulledCard[] = [];
+    slots.forEach(({ slot, weights, reverseFor }, slotIndex) => {
+      for (let i = 0; i < slot.count; i++) {
+        const rarity = weights.length > 0 ? weightedPick(weights, rng) : undefined;
+        const pool = rarity ? (byRarity.get(rarity) ?? cards) : cards;
+        const reverse = rarity !== undefined && reverseFor.has(rarity);
+        const card = pickUnused(pool, reverse, used, rng);
+        used.add(usedKey(card, reverse));
+        pulled.push({ card, tier: tierOf(card.rarity), reverse, slotIndex });
+      }
+    });
+    return pulled;
+  };
 }
 
 function usedKey(card: Card, reverse: boolean): string {
   return `${card.id}|${reverse ? 'r' : 'n'}`;
 }
 
+/**
+ * Carta al azar del pool que no haya salido ya en este sobre (con el mismo acabado).
+ * Primero prueba unas cuantas tiradas directas (lo normal con pools grandes) y solo si
+ * fallan filtra el pool: misma distribución uniforme entre las no usadas.
+ */
 function pickUnused(pool: readonly Card[], reverse: boolean, used: Set<string>, rng: Rng): Card {
+  for (let tries = 0; tries < 4; tries++) {
+    const card = pool[Math.floor(rng.next() * pool.length)];
+    if (!used.has(usedKey(card, reverse))) return card;
+  }
   const available = pool.filter((c) => !used.has(usedKey(c, reverse)));
   const source = available.length > 0 ? available : pool;
   return source[Math.floor(rng.next() * source.length)];

@@ -155,11 +155,11 @@
           "label": "Rara",
           "count": 1,
           "weights": {
-            "Rare": 62,
-            "Rare Holo": 25,
-            "Rare Holo EX": 10,
-            "Rare Holo Star": 1.5,
-            "Rare Secret": 1.5
+            "Rare": 59.4,
+            "Rare Holo": 27.8,
+            "Rare Holo EX": 8.3,
+            "Rare Holo Star": 1.4,
+            "Rare Secret": 2.8
           },
           "fallback": [
             "Rare Holo",
@@ -215,12 +215,13 @@
           "label": "Rara",
           "count": 1,
           "weights": {
-            "Rare": 60,
+            "Rare": 52.5,
             "Rare Holo": 25,
-            "Rare Holo LV.X": 8,
-            "Rare Prime": 6,
-            "LEGEND": 3,
-            "Rare Secret": 1
+            "Rare Holo LV.X": 5.6,
+            "Rare Prime": 11.1,
+            "LEGEND": 2.8,
+            "Rare Secret": 1.4,
+            "Rare Ultra": 1.4
           },
           "fallback": [
             "Rare Holo",
@@ -276,12 +277,12 @@
           "label": "Rara",
           "count": 1,
           "weights": {
-            "Rare": 60,
+            "Rare": 58.8,
             "Rare Holo": 25,
-            "Rare Holo EX": 9,
-            "Rare Ultra": 4,
-            "Rare ACE": 2,
-            "Rare Secret": 1.5
+            "Rare Holo EX": 8.3,
+            "Rare Ultra": 2.8,
+            "Rare ACE": 4.2,
+            "Rare Secret": 1.4
           },
           "fallback": [
             "Rare Holo",
@@ -337,12 +338,11 @@
           "label": "Rara",
           "count": 1,
           "weights": {
-            "Rare": 58,
-            "Rare Holo": 25,
-            "Rare Holo EX": 10,
-            "Rare BREAK": 5,
-            "Rare Ultra": 3,
-            "Rare Secret": 1.5
+            "Rare": 76.4,
+            "Rare Holo EX": 11.1,
+            "Rare BREAK": 8.3,
+            "Rare Ultra": 2.8,
+            "Rare Secret": 1.4
           },
           "fallback": [
             "Rare Holo",
@@ -398,15 +398,15 @@
           "label": "Rara",
           "count": 1,
           "weights": {
-            "Rare": 55,
-            "Rare Holo": 25,
-            "Rare Holo GX": 12,
-            "Rare Prism Star": 4,
-            "Rare Ultra": 5,
+            "Rare": 49.6,
+            "Rare Holo": 20,
+            "Rare Holo GX": 12.5,
+            "Rare Prism Star": 8.3,
+            "Rare Ultra": 3.7,
             "Rare Shiny": 2,
             "Rare Shiny GX": 1,
-            "Rare Rainbow": 2,
-            "Rare Secret": 1.5
+            "Rare Rainbow": 2.8,
+            "Rare Secret": 1.4
           },
           "fallback": [
             "Rare Holo",
@@ -444,12 +444,12 @@
           "label": "Reverse holo",
           "count": 1,
           "weights": {
-            "Common": 60,
-            "Uncommon": 30,
-            "Rare": 10,
-            "Radiant Rare": 1.5,
-            "Amazing Rare": 1.5,
-            "Trainer Gallery Rare Holo": 3
+            "Common": 50,
+            "Uncommon": 25,
+            "Rare": 3.4,
+            "Radiant Rare": 5.5,
+            "Amazing Rare": 5,
+            "Trainer Gallery Rare Holo": 11.1
           },
           "reverseFor": [
             "Common",
@@ -465,14 +465,14 @@
           "label": "Rara",
           "count": 1,
           "weights": {
-            "Rare": 30,
-            "Rare Holo": 40,
-            "Rare Holo V": 15,
-            "Rare Holo VMAX": 5,
-            "Rare Holo VSTAR": 4,
-            "Rare Ultra": 4,
-            "Rare Rainbow": 1.5,
-            "Rare Secret": 1
+            "Rare": 44.3,
+            "Rare Holo": 22,
+            "Rare Holo V": 14.3,
+            "Rare Holo VMAX": 6.7,
+            "Rare Holo VSTAR": 6.7,
+            "Rare Ultra": 3.3,
+            "Rare Rainbow": 1.4,
+            "Rare Secret": 0.9
           },
           "fallback": [
             "Rare Holo",
@@ -528,13 +528,13 @@
           "label": "Reverse / hit (IR, SIR, Hyper)",
           "count": 1,
           "weights": {
-            "Common": 45,
+            "Common": 50,
             "Uncommon": 25,
-            "Rare": 12,
-            "ACE SPEC Rare": 4,
-            "Illustration Rare": 9.5,
-            "Special Illustration Rare": 3.2,
-            "Hyper Rare": 1.8,
+            "Rare": 7.3,
+            "ACE SPEC Rare": 5,
+            "Illustration Rare": 7.7,
+            "Special Illustration Rare": 3.1,
+            "Hyper Rare": 1.85,
             "Shiny Rare": 6,
             "Shiny Ultra Rare": 1
           },
@@ -552,9 +552,9 @@
           "label": "Rara",
           "count": 1,
           "weights": {
-            "Rare": 73,
-            "Double Rare": 20,
-            "Ultra Rare": 7
+            "Rare": 76.6,
+            "Double Rare": 16.7,
+            "Ultra Rare": 6.7
           },
           "fallback": [
             "Rare Holo",
@@ -610,13 +610,13 @@
           "label": "Reverse / hit (IR, SIR, Hyper)",
           "count": 1,
           "weights": {
-            "Common": 45,
+            "Common": 50,
             "Uncommon": 25,
-            "Rare": 12,
-            "Illustration Rare": 9.5,
-            "Special Illustration Rare": 3.2,
-            "Hyper Rare": 1.5,
-            "Mega Hyper Rare": 0.3
+            "Rare": 12.2,
+            "Illustration Rare": 7.7,
+            "Special Illustration Rare": 3.1,
+            "Hyper Rare": 1.85,
+            "Mega Hyper Rare": 0.11
           },
           "reverseFor": [
             "Common",
@@ -632,9 +632,9 @@
           "label": "Rara",
           "count": 1,
           "weights": {
-            "Rare": 73,
-            "Double Rare": 20,
-            "Ultra Rare": 7
+            "Rare": 76.6,
+            "Double Rare": 16.7,
+            "Ultra Rare": 6.7
           },
           "fallback": [
             "Rare Holo",

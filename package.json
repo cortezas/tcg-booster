@@ -9,7 +9,8 @@
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI",
     "ingest:pokemon": "tsx scripts/ingest-pokemon.ts",
-    "data:sample": "tsx scripts/generate-sample-data.ts"
+    "data:sample": "tsx scripts/generate-sample-data.ts",
+    "sim:completion": "tsx scripts/simulate-completion.ts"
   },
   "prettier": {
     "printWidth": 100,
