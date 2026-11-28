@@ -75,7 +75,7 @@ export const AUTO_GAMES: readonly AutoGame[] = [
   { id: 'vanguard', name: 'Cardfight!! Vanguard', category: 16, accent: '#1c7ed6' },
 ];
 
-const MAX_SETS = 20;
+const MAX_SETS = 35;
 const MIN_CARDS = 30;
 const TIERS: readonly RarityTier[] = ['common', 'uncommon', 'rare', 'holo', 'ultra', 'illustration', 'special', 'hyper'];
 

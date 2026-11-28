@@ -15,12 +15,20 @@ const outDir = join(process.cwd(), 'src/assets/data/yugioh');
 
 /** Expansiones principales (las de sobres de 3 en 3 meses) desde 2017. Añade aquí las nuevas. */
 const CORE_SETS = new Set([
+  'PRIO', 'DUEA', 'NECH', 'SECE', 'CROS', 'CORE', 'DOCS', 'BOSH', 'SHVI', 'TDIL', 'INOV', 'RATE', 'MACR', 'COTD',
   'CIBR', 'EXFO', 'FLOD', 'CYHO', 'SOFU', 'SAST', 'DANE', 'RIRA', 'CHIM', 'IGAS',
   'ETCO', 'ROTD', 'PHRA', 'BLVO', 'LIOV', 'DAMA', 'BODE', 'BACH', 'DIFO', 'POTE', 'DABL', 'PHHY',
   'CYAC', 'DUNE', 'AGOV', 'PHNI', 'LEDE', 'INFO', 'ROTA', 'SUDA', 'ALIN', 'DOOD', 'PHRE', 'BPRO', 'BLZD', 'CORI', 'BETB',
 ]);
 /** Colecciones secundarias con sobres propios (Maze, sets de 60 cartas…). */
-const SIDE_SETS = new Set(['GRCR', 'TAMA', 'AMDE', 'MAZE', 'WISU', 'VASM', 'MZMI', 'MZTM', 'DUAD', 'JUSH']);
+const SIDE_SETS = new Set([
+  'GRCR', 'TAMA', 'AMDE', 'MAZE', 'WISU', 'VASM', 'MZMI', 'MZTM', 'DUAD', 'JUSH',
+  // Legendary Duelists, Battles of Legend, Rarity Collection, Mega-Packs y otras colecciones especiales.
+  'LED3', 'LED4', 'LED5', 'LED6', 'LED7', 'LED8', 'LED9', 'LDS1', 'LDS2', 'LDS3',
+  'BLLR', 'BLRR', 'BLHR', 'BLAR', 'BLCR', 'BLMR', 'BLC1', 'BLTR', 'BLMM',
+  'RA01', 'RA02', 'RA03', 'RA04', 'RA05', 'MP22', 'MP23', 'MP24', 'MP25',
+  'GFTP', 'GFP2', 'KICO', 'FIGA', 'DRL2', 'DRL3', 'DUPO', 'MAGO',
+]);
 
 const RARITIES = new Set([
   'Common',
@@ -83,7 +91,8 @@ async function main(): Promise<void> {
     for (const p of results) {
       const ext = (n: string) => p.extendedData?.find((e) => e.name === n)?.value;
       const rarity = ext('Rarity');
-      if (!rarity || !RARITIES.has(rarity)) continue; // cajas, sobres…
+      // Cualquier "Common" o "… Rare" (las colecciones especiales tienen Gold, Mosaic, Starfoil…); fuera cajas y sobres.
+      if (!rarity || !(RARITIES.has(rarity) || /^(common|.*rare)$/i.test(rarity))) continue;
       cards.push({
         id: `ygo-${p.productId}`,
         expansionId: g.abbreviation,
