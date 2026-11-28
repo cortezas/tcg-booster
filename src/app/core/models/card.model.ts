@@ -10,6 +10,8 @@ export interface Card {
   // en vez de enlazar a la CDN de la fuente.
   imageSmall: string;
   imageLarge: string;
+  /** Otra cara de las cartas de doble cara (Magic que se transforman, líderes de Dragon Ball). */
+  imageBack?: string;
   /** Pokémon / Trainer / Energy (o el equivalente en otros juegos). */
   supertype: string;
   subtypes?: string[];

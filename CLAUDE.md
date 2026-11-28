@@ -14,6 +14,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
+| `npx tsx scripts/ingest-digimon.ts` | Digimon desde TCGCSV → `assets/data/digimon/` |
 | `npx tsx scripts/ingest-dragon-ball.ts` | Dragon Ball Fusion World desde TCGCSV → `assets/data/dragon-ball-fw/` |
 | `npx tsx scripts/ingest-magic.ts` | Magic desde Scryfall → `assets/data/magic/` (`--only`, `--since`) |
 | `npm run i18n:pokemon` | Nombres, imágenes y logos en español desde TCGdex → `assets/data/pokemon/es/` (1 petición por expansión) |
@@ -83,7 +84,8 @@ src/app/
     components/holo-card     Efecto holográfico CSS por tier (vars CSS escritas fuera de Angular)
     components/card-back     Dorso por juego: public/backs/<gameId>.jpg, y por tipo <gameId>-<variante>.jpg
                              (`backVariant`: líderes de One Piece → one-piece-leader.jpg, dorso rojo);
-                             si no existe, dorso "TB". Pasa `gameId` a <app-card-back>. Tras añadir un PNG
+                             si no existe, dorso propio generado con el color y nombre del juego. Dorsos
+                             oficiales: pokemon, one-piece(-leader), magic, dragon-ball-fw. Pasa `gameId` a <app-card-back>. Tras añadir un PNG
                              nuevo hay que reiniciar `ng serve` (no detecta archivos nuevos en public/).
     components/card-fan      Abanico de 3 cartas reales (holo + halo por tier); `size="sm"` para "Próximamente"
     components/progress-bar
@@ -155,6 +157,20 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Ranking y perfil de
   amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
   `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
+
+### Digimon Card Game (`adapters/digimon`)
+
+- Fuente: TCGCSV (categoría 63): `npx tsx scripts/ingest-digimon.ts` (`--only=BT-24`). BT, EX, Release Special y
+  Advanced Boosters publicados (sin starters, promos, eventos ni Limited Packs). Rarezas Common…Secret Rare y
+  "<base> Alternate Art" (etiquetas del nombre: Alternate Art, Textured…; "(X Antibody)" es parte del nombre).
+  Sobre de 12 cartas (`digimon.pack-configs.json`, tasas aproximadas). Imágenes por el proxy `/tcgp-img/`.
+- Sin dorso oficial descargable: usa el dorso propio por juego (`card-back.component.ts`, color `accentColor`).
+
+### Cartas de doble cara
+
+`Card.imageBack`: Magic que se transforman (`card_faces[1]` de Scryfall, también en español `ub`) y líderes de
+Dragon Ball (segunda imagen de TCGplayer `<id>_1_…jpg`). En el detalle, al girar la carta se ve esa cara en vez
+del dorso.
 
 ### Dragon Ball Super Fusion World (`adapters/dragon-ball-fw`)
 

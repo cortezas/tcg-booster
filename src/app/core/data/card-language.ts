@@ -40,7 +40,7 @@ export class CardLanguageService {
 /** es/sets.json */
 export type SetNamesEs = Record<string, { n: string; l?: string }>;
 /** es/cards/<set>.json */
-export type CardNamesEs = Record<string, { n: string; i?: string; t?: string; u?: string; ul?: string }>;
+export type CardNamesEs = Record<string, { n: string; i?: string; t?: string; u?: string; ul?: string; ub?: string }>;
 
 /** Aplica nombre (y logo) en español a las expansiones que lo tengan. */
 export function localizeExpansions(sets: readonly Expansion[], es: SetNamesEs | null): Expansion[] {
@@ -58,7 +58,15 @@ export function localizeCards(cards: readonly Card[], es: CardNamesEs | null): C
     const t = es[c.id];
     if (!t) return c;
     // u/ul = URL completas de la imagen (Magic); i = base de TCGdex (+ /low.webp, /high.webp); t = tipo.
-    if (t.u) return { ...c, name: t.n, imageSmall: t.u, imageLarge: t.ul ?? t.u, ...(t.t ? { typeLine: t.t } : {}) };
+    if (t.u)
+      return {
+        ...c,
+        name: t.n,
+        imageSmall: t.u,
+        imageLarge: t.ul ?? t.u,
+        ...(t.ub ? { imageBack: t.ub } : {}),
+        ...(t.t ? { typeLine: t.t } : {}),
+      };
     return t.i ? { ...c, name: t.n, imageSmall: `${t.i}/low.webp`, imageLarge: `${t.i}/high.webp` } : { ...c, name: t.n };
   });
 }

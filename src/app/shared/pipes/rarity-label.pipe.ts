@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { ONE_PIECE_RARITY_LABELS_ES } from '../../core/data/adapters/one-piece/one-piece-rarities';
 import { DRAGON_BALL_RARITY_LABELS_ES } from '../../core/data/adapters/dragon-ball-fw/dragon-ball-rarities';
+import { DIGIMON_RARITY_LABELS_ES } from '../../core/data/adapters/digimon/digimon-rarities';
 import { MAGIC_RARITY_LABELS_ES } from '../../core/data/adapters/magic/magic-rarities';
 import { WWE_RARITY_LABELS_ES } from '../../core/data/adapters/wwe/wwe-rarities';
 import { POKEMON_RARITY_LABELS_ES } from '../../core/data/adapters/pokemon/pokemon-rarities';
@@ -14,6 +15,6 @@ import { POKEMON_RARITY_LABELS_ES } from '../../core/data/adapters/pokemon/pokem
 export class RarityLabelPipe implements PipeTransform {
   transform(rarity: string | null | undefined): string {
     if (!rarity) return '';
-    return POKEMON_RARITY_LABELS_ES[rarity] ?? ONE_PIECE_RARITY_LABELS_ES[rarity] ?? MAGIC_RARITY_LABELS_ES[rarity] ?? WWE_RARITY_LABELS_ES[rarity] ?? DRAGON_BALL_RARITY_LABELS_ES[rarity] ?? rarity;
+    return POKEMON_RARITY_LABELS_ES[rarity] ?? ONE_PIECE_RARITY_LABELS_ES[rarity] ?? MAGIC_RARITY_LABELS_ES[rarity] ?? WWE_RARITY_LABELS_ES[rarity] ?? DRAGON_BALL_RARITY_LABELS_ES[rarity] ?? DIGIMON_RARITY_LABELS_ES[rarity] ?? rarity;
   }
 }

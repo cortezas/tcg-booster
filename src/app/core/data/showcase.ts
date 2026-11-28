@@ -81,6 +81,19 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       dbfw("dbfw-695869", "Vegito", "Super Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/695869_400w.jpg"),
     ],
   ],
+  // Digimon: secretas de arte alternativo (TCGCSV / TCGplayer).
+  digimon: [
+    [
+      digi("digi-670190", "Homeros", "Secret Rare Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/670190_400w.jpg"),
+      digi("digi-668676", "Jupitermon", "Secret Rare Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/668676_400w.jpg"),
+      digi("digi-672576", "ExMaquinamon", "Secret Rare Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/672576_400w.jpg"),
+    ],
+    [
+      digi("digi-710864", "Jupitermon: Wrath Mode", "Secret Rare Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/710864_400w.jpg"),
+      digi("digi-716735", "Imperialdramon: Paladin Mode", "Secret Rare Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/716735_400w.jpg"),
+      digi("digi-692095", "GraceNovamon", "Secret Rare Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/692095_400w.jpg"),
+    ],
+  ],
   // WWE sin imágenes con permiso: diseño propio (las fotos subidas por el admin no se usan aquí).
   wwe: [
     [
@@ -102,6 +115,10 @@ function wwe(id: string, name: string, rarity: string, number: string, supertype
 }
 
 function dbfw(id: string, name: string, rarity: string, url: string): ShowcaseCard {
+  return { id, name, rarity, imageSmall: url, imageLarge: url.replace("_400w", "_in_1000x1000") };
+}
+
+function digi(id: string, name: string, rarity: string, url: string): ShowcaseCard {
   return { id, name, rarity, imageSmall: url, imageLarge: url.replace("_400w", "_in_1000x1000") };
 }
 

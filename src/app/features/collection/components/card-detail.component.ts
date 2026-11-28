@@ -61,12 +61,17 @@ const TYPE_EN: Record<string, string> = {
         class="card"
         [class.is-flipped]="flipped()"
         [attr.data-tier]="tier()"
-        [attr.aria-label]="flipped() ? 'Ver la parte delantera' : 'Dar la vuelta a la carta'"
+        [attr.aria-label]="flipped() ? 'Ver la parte delantera' : card().imageBack ? 'Ver la otra cara' : 'Dar la vuelta a la carta'"
         (click)="flipped.set(!flipped())"
       >
         <span class="card__flipper">
           <app-holo-card class="card__face" [card]="shownCard()" [tier]="tier()" [reverse]="showReverse()" highRes touchTilt />
-          <app-card-back class="card__face card__face--back" [gameId]="gameId()" [variant]="backVariant(card())" />
+          @if (card().imageBack; as back) {
+            <!-- Carta de doble cara: por detrás, su otra cara. -->
+            <img class="card__face card__face--back card__other-face" [src]="back" [alt]="card().name + ' (otra cara)'" draggable="false" />
+          } @else {
+            <app-card-back class="card__face card__face--back" [gameId]="gameId()" [variant]="backVariant(card())" />
+          }
         </span>
       </button>
 
@@ -521,6 +526,13 @@ const TYPE_EN: Record<string, string> = {
     .mtg-facts dd {
       margin: 0;
       color: var(--text);
+    }
+    .card__other-face {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4.6% / 3.4%;
     }
     .tool.busy {
       opacity: 0.6;

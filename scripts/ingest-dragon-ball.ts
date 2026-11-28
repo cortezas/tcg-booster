@@ -38,6 +38,7 @@ interface Product {
   productId: number;
   name: string;
   imageUrl: string;
+  imageCount?: number;
   extendedData?: { name: string; value: string }[];
 }
 
@@ -57,8 +58,8 @@ function cleanName(name: string): string {
     .trim();
 }
 
-function image(productId: number, size: '400w' | 'in_1000x1000'): string {
-  return `https://tcgplayer-cdn.tcgplayer.com/product/${productId}_${size}.jpg`;
+function image(productId: number, size: '400w' | 'in_1000x1000', face = 0): string {
+  return `https://tcgplayer-cdn.tcgplayer.com/product/${productId}${face ? `_${face}` : ''}_${size}.jpg`;
 }
 
 async function main(): Promise<void> {
@@ -86,6 +87,10 @@ async function main(): Promise<void> {
         imageSmall: image(p.productId, '400w'),
         imageLarge: image(p.productId, 'in_1000x1000'),
         supertype: ext('CardType') ?? 'Battle',
+        // Líderes: segunda imagen de TCGplayer = lado "despertado" (Awaken).
+        ...(ext('CardType') === 'Leader' && (p.imageCount ?? 0) >= 2
+          ? { imageBack: image(p.productId, 'in_1000x1000', 1) }
+          : {}),
       });
     }
     // Por número y, a igual número, la normal antes que sus artes alternativos.

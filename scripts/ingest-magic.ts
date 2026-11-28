@@ -136,6 +136,7 @@ async function main(): Promise<void> {
           rarity: magicRarity(c),
           imageSmall: img.normal,
           imageLarge: img.large,
+          ...(c.card_faces?.[1]?.image_uris ? { imageBack: c.card_faces[1].image_uris.large } : {}),
           supertype: supertype(c),
           typeLine: c.type_line ?? c.card_faces?.map((f) => f.type_line).join(' // '),
           ...(c.artist ? { artist: c.artist } : {}),
@@ -161,7 +162,7 @@ async function main(): Promise<void> {
     );
 
     // Español: nombre, tipo e imagen de la impresión en español (mismo número de coleccionista).
-    const es: Record<string, { n: string; t?: string; u?: string; ul?: string }> = {};
+    const es: Record<string, { n: string; t?: string; u?: string; ul?: string; ub?: string }> = {};
     for (const c of await allCards(set.code, 'es')) {
       const id = `mtg-${set.code}-${c.collector_number}`;
       if (!ids.has(id)) continue;
@@ -169,7 +170,8 @@ async function main(): Promise<void> {
       const img = c.image_uris ?? c.card_faces?.[0]?.image_uris;
       if (!name) continue;
       const type = c.printed_type_line ?? c.card_faces?.map((f) => f.printed_type_line).filter(Boolean).join(' // ');
-      es[id] = { n: name, ...(type ? { t: type } : {}), ...(img ? { u: img.normal, ul: img.large } : {}) };
+      const back = c.card_faces?.[1]?.image_uris?.large;
+      es[id] = { n: name, ...(type ? { t: type } : {}), ...(img ? { u: img.normal, ul: img.large } : {}), ...(back ? { ub: back } : {}) };
     }
     mkdirSync(join(outDir, 'es', 'cards'), { recursive: true });
     writeFileSync(join(outDir, 'es', 'cards', `${set.code}.json`), JSON.stringify(es));
