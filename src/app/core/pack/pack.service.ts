@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
+import { CardInfoService, knowsReverse } from '../data/card-info.service';
 import { CatalogService } from '../data/catalog.service';
 import { Expansion, GameId, PackConfig } from '../models';
 import { godPackConfig, isGodPack } from './god-pack';
@@ -21,6 +22,7 @@ export interface OpenedPack {
 @Injectable({ providedIn: 'root' })
 export class PackService {
   private readonly catalog = inject(CatalogService);
+  private readonly cardInfo = inject(CardInfoService);
 
   configFor(gameId: GameId, expansion: Expansion): PackConfig {
     return resolvePackConfig(this.catalog.adapter(gameId).packConfigs, expansion);
@@ -40,6 +42,19 @@ export class PackService {
       rng: createRng(seed),
       rarityTier: (r) => adapter.rarityTier(r),
     });
-    return { seed, expansion, config, cards: pulled, god };
+    // Sin versión holo inversa real (dato de TCGdex en los precios), sale normal.
+    const noReverse = await this.cardsWithoutReverse(gameId, expansionId);
+    const fixed = noReverse ? pulled.map((p) => (p.reverse && noReverse(p.card.id) ? { ...p, reverse: false } : p)) : pulled;
+    return { seed, expansion, config, cards: fixed, god };
+  }
+
+  /**
+   * Función "esta carta NO tiene holo inverso", o null si no se sabe (sin precios o
+   * descargados antes de que el script guardara ese dato).
+   */
+  private async cardsWithoutReverse(gameId: GameId, expansionId: string): Promise<((id: string) => boolean) | null> {
+    const file = await this.cardInfo.prices(gameId, expansionId).catch(() => null);
+    if (!knowsReverse(file)) return null;
+    return (id) => !file.prices[id]?.rv;
   }
 }

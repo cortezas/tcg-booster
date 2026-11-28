@@ -61,7 +61,7 @@ const TYPE_EN: Record<string, string> = {
         (click)="flipped.set(!flipped())"
       >
         <span class="card__flipper">
-          <app-holo-card class="card__face" [card]="card()" [tier]="tier()" highRes touchTilt />
+          <app-holo-card class="card__face" [card]="card()" [tier]="tier()" [reverse]="showReverse()" highRes touchTilt />
           <app-card-back class="card__face card__face--back" [gameId]="gameId()" [variant]="backVariant(card())" />
         </span>
       </button>
@@ -84,7 +84,17 @@ const TYPE_EN: Record<string, string> = {
         <h2>{{ card().name }}</h2>
         <p class="rarity" [attr.data-tier]="tier()"><span class="dot"></span>{{ card().rarity | rarityLabel }} <span class="num muted">· {{ card().number }}</span></p>
         @if (entry(); as e) {
-          <p class="muted">Tienes <strong class="num">{{ e.count }}</strong> · desde {{ e.firstObtainedAt | date: 'd MMM y' }}</p>
+          <p class="muted">
+            Tienes <strong class="num">{{ e.count }}</strong>
+            @if (reverseCount() > 0) { · <strong class="num">{{ reverseCount() }}</strong> en holo inverso }
+            · desde {{ e.firstObtainedAt | date: 'd MMM y' }}
+          </p>
+          @if (reverseCount() > 0) {
+            <div class="versions" role="radiogroup" aria-label="Versión">
+              <button type="button" role="radio" [class.on]="!showReverse()" [attr.aria-checked]="!showReverse()" [disabled]="reverseCount() >= e.count" (click)="reverseView.set(false)">Normal</button>
+              <button type="button" role="radio" [class.on]="showReverse()" [attr.aria-checked]="showReverse()" (click)="reverseView.set(true)">Holo inverso</button>
+            </div>
+          }
         }
       </div>
 
@@ -97,7 +107,13 @@ const TYPE_EN: Record<string, string> = {
             {{ offline() ? 'Sin conexión: la ficha y el precio se verán cuando vuelva la red.' : 'No hay ficha disponible para esta carta.' }}
           </p>
         } @else if (details.value(); as d) {
-          @if (d.price?.trend; as trend) {
+          @if (showReverse() && d.price?.reverseTrend; as revTrend) {
+            <div class="price">
+              <span class="muted small">Precio en Cardmarket (holo inverso)</span>
+              <strong class="num">{{ eur(revTrend) }}</strong>
+              @if (d.price?.trend) { <span class="muted tiny">Normal {{ eur(d.price!.trend!) }}</span> }
+            </div>
+          } @else if (d.price?.trend; as trend) {
             <div class="price">
               <span class="muted small">Precio en Cardmarket</span>
               <strong class="num">{{ eur(trend) }}</strong>
@@ -280,6 +296,36 @@ const TYPE_EN: Record<string, string> = {
       border-radius: 50%;
       background: var(--tier-fill);
     }
+    .versions {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: var(--bg-elev-2);
+    }
+    .versions button {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-dim);
+      font: 600 0.8rem var(--font-body);
+      cursor: pointer;
+    }
+    .versions button.on {
+      color: #0a0c12;
+      background: linear-gradient(115deg, hsl(190 100% 80%), hsl(300 100% 82%), hsl(50 100% 78%));
+    }
+    .versions button:not(:last-child).on {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .versions button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
     .facts {
       width: min(100%, 420px);
       display: flex;
@@ -451,6 +497,17 @@ export class CardDetailComponent {
 
   protected readonly flipped = signal(false);
   protected readonly backVariant = backVariant;
+
+  // ── Versión normal / holo inverso ──
+  protected readonly reverseCount = computed(() => Math.min(this.entry()?.reverseCount ?? 0, this.entry()?.count ?? 0));
+  /** Elección del usuario; si no ha elegido, se ve en inverso solo si todas sus copias lo son. */
+  protected readonly reverseView = signal<boolean | null>(null);
+  protected readonly showReverse = computed(() => {
+    const choice = this.reverseView();
+    if (choice !== null) return choice && this.reverseCount() > 0;
+    const e = this.entry();
+    return !!e && this.reverseCount() > 0 && this.reverseCount() >= e.count;
+  });
   protected readonly zoomed = signal(false);
   protected readonly zoomBig = signal(false);
   protected readonly markError = signal('');

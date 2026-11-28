@@ -11,6 +11,7 @@ interface CollectionRow {
   game_id: string;
   expansion_id: string;
   count: number;
+  reverse_count?: number;
   first_obtained_at: string;
 }
 
@@ -53,7 +54,7 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     const db = await this.client();
     const { data, error } = await db
       .from('collections')
-      .select('card_id, game_id, expansion_id, count, first_obtained_at')
+      .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
       .eq('user_id', await this.userId());
     if (error) throw error;
     return (data as CollectionRow[]).map(toEntry);
@@ -67,6 +68,7 @@ export class SupabaseCollectionRepository extends CollectionRepository {
         game_id: c.gameId,
         expansion_id: c.expansionId,
         qty: 1,
+        reverse: !!c.reverse,
       })),
       p_obtained_at: new Date(obtainedAt).toISOString(),
     });
@@ -158,7 +160,7 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     const ids = items.map((i) => i.cardId);
     const { data: rows, error: readError } = await db
       .from('collections')
-      .select('card_id, game_id, expansion_id, count, first_obtained_at')
+      .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
       .eq('user_id', await this.userId())
       .in('card_id', ids);
     if (readError) throw readError;
@@ -179,7 +181,7 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     }
     const { data: row, error: readError } = await db
       .from('collections')
-      .select('card_id, game_id, expansion_id, count, first_obtained_at')
+      .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
       .eq('user_id', await this.userId())
       .eq('card_id', card.cardId)
       .single();
@@ -215,6 +217,7 @@ function toEntry(row: CollectionRow): CollectionEntry {
     gameId: row.game_id as GameId,
     expansionId: row.expansion_id,
     count: row.count,
+    reverseCount: row.reverse_count ?? 0,
     firstObtainedAt: Date.parse(row.first_obtained_at),
   };
 }

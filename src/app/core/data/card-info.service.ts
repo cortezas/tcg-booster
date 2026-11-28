@@ -17,6 +17,8 @@ export interface MarketPrice {
   updated: string | null;
   /** Producto en Cardmarket (para enlazar). */
   productId: number | null;
+  /** Tendencia del holo inverso (si existe esa versión). */
+  reverseTrend: number | null;
 }
 
 /** Ficha detallada de una carta (TCGdex, en inglés). */
@@ -31,9 +33,12 @@ export interface CardInfo {
   retreat: number | null;
   effect: string | null;
   price: MarketPrice | null;
+  /** ¿Existe versión holo inversa de esta carta? (null = no se sabe) */
+  hasReverse: boolean | null;
 }
 
 interface TcgdexCardDetail {
+  variants?: { reverse?: boolean } | null;
   illustrator?: string;
   hp?: number;
   types?: string[];
@@ -55,9 +60,20 @@ interface TcgdexCardDetail {
   } | null;
 }
 
+/** Desde aquí los archivos de precios guardan "rv" (existe holo inverso); antes, no se sabe. */
+export const RV_SINCE = Date.parse('2026-11-28T13:40:00Z');
+
+/** ¿El archivo sabe qué cartas tienen holo inverso? */
+export function knowsReverse(file: PriceFile | null | undefined): file is PriceFile {
+  return !!file && ((file.v ?? 0) >= 2 || Date.parse(file.updated) >= RV_SINCE);
+}
+
 export interface PriceFile {
   updated: string;
-  prices: Record<string, { t: number; a?: number }>;
+  /** 2 = guarda rv (existe holo inverso). */
+  v?: number;
+  /** t = tendencia, a = media 30 días, r = holo inverso, rv = existe versión holo inversa. */
+  prices: Record<string, { t: number; a?: number; r?: number; rv?: 1 }>;
 }
 
 /**
@@ -143,11 +159,14 @@ export function sumValue(
     const prices = files.get(key)?.prices;
     for (const e of entries) {
       cards++;
-      const p = prices?.[e.cardId]?.t;
-      if (p == null) continue;
+      const price = prices?.[e.cardId];
+      if (price?.t == null) continue;
       priced++;
-      total += p * e.count;
-      top.push({ entry: e, price: p });
+      // Las copias en holo inverso valen su propio precio (si lo hay).
+      const rev = Math.min(e.reverseCount ?? 0, e.count);
+      const revPrice = price.r ?? price.t;
+      total += price.t * (e.count - rev) + revPrice * rev;
+      top.push({ entry: e, price: rev > 0 ? Math.max(price.t, revPrice) : price.t });
     }
   }
   top.sort((a, b) => b.price - a.price);
@@ -178,8 +197,10 @@ function toInfo(d: TcgdexCardDetail): CardInfo {
           low: cm.low ?? null,
           updated: cm.updated ?? null,
           productId: cm.idProduct ?? null,
+          reverseTrend: d.variants?.reverse && cm.trend && cm['trend-holo'] ? cm['trend-holo'] : null,
         }
       : null,
+    hasReverse: d.variants ? !!d.variants.reverse : null,
   };
 }
 

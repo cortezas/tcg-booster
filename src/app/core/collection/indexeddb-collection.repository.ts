@@ -1,4 +1,4 @@
-import { CRAFT_COST, DUST_VALUE, DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
+import { CRAFT_COST, DustItem, dustFor, dustPlan, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, PackOpening, RarityTier } from '../models';
 import { CardToAdd, CollectionRepository, InsufficientDustError } from './collection.repository';
 import { CardMark, MetaEntry, TcgDb } from './tcg-db';
@@ -31,8 +31,20 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
 
       for (const card of cards) {
         const entry = byId.get(card.cardId);
-        if (entry) entry.count++;
-        else byId.set(card.cardId, { ...card, count: 1, firstObtainedAt: obtainedAt });
+        const rev = card.reverse ? 1 : 0;
+        if (entry) {
+          entry.count++;
+          entry.reverseCount = (entry.reverseCount ?? 0) + rev;
+        } else {
+          byId.set(card.cardId, {
+            cardId: card.cardId,
+            gameId: card.gameId,
+            expansionId: card.expansionId,
+            count: 1,
+            reverseCount: rev,
+            firstObtainedAt: obtainedAt,
+          });
+        }
       }
       const updated = [...byId.values()];
       await this.db.collection.bulkPut(updated);
@@ -83,12 +95,17 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
       for (const item of items) {
         const e = await this.db.collection.get(item.cardId);
         if (!e || e.count <= 1 || item.qty <= 0) continue;
-        const remove = Math.min(item.qty, e.count - 1);
-        const updated = { ...e, count: e.count - remove };
+        const plan = dustPlan(e.count, e.reverseCount ?? 0, item.qty);
+        if (plan.normal + plan.reverse === 0) continue;
+        const updated = {
+          ...e,
+          count: e.count - plan.normal - plan.reverse,
+          reverseCount: (e.reverseCount ?? 0) - plan.reverse,
+        };
         await this.db.collection.put(updated);
         entries.push(updated);
-        wallet.dust += remove * DUST_VALUE[item.tier];
-        wallet.dusted += remove;
+        wallet.dust += dustFor(item.tier, plan);
+        wallet.dusted += plan.normal + plan.reverse;
       }
       await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
       return { wallet, entries };

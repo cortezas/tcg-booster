@@ -5,8 +5,9 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
 import { SocialService } from '../../core/social/social.service';
-import { CardInfoService, euros } from '../../core/data/card-info.service';
+import { CardInfoService, euros, knowsReverse } from '../../core/data/card-info.service';
 import { duplicatesOf } from '../../core/economy/dust';
+import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
 
 function readView(): ViewMode {
   try {
@@ -31,6 +32,8 @@ interface CardView {
   card: Card;
   tier: RarityTier;
   count: number;
+  /** Copias en holo inverso. */
+  reverse: number;
   forYou: boolean;
 }
 
@@ -95,6 +98,7 @@ export class CollectionPage {
     return this.data.value().cards.map((c) => ({
       ...c,
       count: entries.get(c.card.id)?.count ?? 0,
+      reverse: entries.get(c.card.id)?.reverseCount ?? 0,
       // Viendo a un amigo: la tiene repetida y a ti te falta (candidata a cambio).
       forYou: !!this.de() && (entries.get(c.card.id)?.count ?? 0) >= 2 && !mine.has(c.card.id),
     }));
@@ -188,6 +192,35 @@ export class CollectionPage {
   protected eur(n: number): string {
     return euros(n);
   }
+
+  // ── Set maestro: cada carta + su holo inverso (si esa versión existe) ──
+  private readonly reverseInfo = resource({
+    params: () => ({ gameId: this.gameId(), expansionId: this.expansionId() }),
+    loader: ({ params }) => this.info.prices(params.gameId, params.expansionId),
+  });
+
+  /** Cartas con versión holo inversa: según TCGdex (rv) o, si no hay datos, según los slots de reverse. */
+  private readonly reverseEligible = computed<ReadonlySet<string>>(() => {
+    const views = this.views();
+    const file = this.reverseInfo.value();
+    // Archivos de precios con el dato "rv" (desde que el script lo guarda): fuente fiable.
+    if (knowsReverse(file)) {
+      return new Set(views.filter((v) => file.prices[v.card.id]?.rv).map((v) => v.card.id));
+    }
+    const exp = this.data.value()?.expansion;
+    if (!exp) return new Set();
+    const config = resolvePackConfig(this.catalog.adapter(this.gameId()).packConfigs, exp);
+    const rarities = new Set(config.slots.flatMap((s) => s.reverseFor ?? []));
+    return new Set(views.filter((v) => rarities.has(v.card.rarity)).map((v) => v.card.id));
+  });
+
+  protected readonly master = computed(() => {
+    const eligible = this.reverseEligible();
+    if (!eligible.size) return null;
+    const views = this.views();
+    const reverses = views.filter((v) => v.reverse > 0 && eligible.has(v.card.id)).length;
+    return { owned: this.owned() + reverses, total: views.length + eligible.size, reverses, eligible: eligible.size };
+  });
 
   protected toggleRarity(rarity: string): void {
     this.rarityFilter.update((r) => (r === rarity ? null : rarity));

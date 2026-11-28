@@ -165,7 +165,7 @@ export class CollectionService {
 
     const now = Date.now();
     const updated = await this.repo.addCards(
-      pack.cards.map((p) => ({ cardId: p.card.id, gameId, expansionId: pack.expansion.id })),
+      pack.cards.map((p) => ({ cardId: p.card.id, gameId, expansionId: pack.expansion.id, reverse: p.reverse })),
       now,
     );
     const opening: PackOpening = {

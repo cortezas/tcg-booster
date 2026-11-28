@@ -179,6 +179,16 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
 - **Favoritas / Deseos**: tabla `card_marks` (los amigos pueden ver tus deseos) o `marks` en Dexie (v3).
   Deseos se marcan en la hoja de comprar con polvo de una carta que falta.
 
+### Holo inverso
+
+Versión aparte de una carta: `CollectionEntry.reverseCount` / `collections.reverse_count` (0..count). Los sobres la
+suman (`add_cards` con `reverse`), el polvo y los cambios gastan primero copias normales y conservan una inversa
+(`dustPlan` en `dust.ts` = mismas reglas que `dust_duplicates` / `trade_move` en SQL); una inversa convertida da ×1,5.
+Precios: `prices/<set>.json` guarda `r` (holo inverso) y `rv` (existe esa versión según TCGdex `variants.reverse`);
+`knowsReverse(file)` dice si el archivo trae ese dato (`v: 2`). Con él: el sobre no saca inversos de cartas que no
+lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colección muestra el **set maestro**
+(cartas + inversos existentes). En la colección: marca "INV ×N" con brillo; en el detalle, Normal / Holo inverso.
+
 ### Portada (`features/games`)
 
 Abanico con las 3 mejores cartas del usuario ("Tu bóveda", sacadas del histórico de sobres, sin cargar

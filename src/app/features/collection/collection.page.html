@@ -56,6 +56,12 @@
           <span class="segbar__rest" [style.flex-grow]="missing()"></span>
         }
       </div>
+      @if (master(); as m) {
+        <p class="master muted small">
+          Set maestro (con holo inverso): <strong class="num">{{ m.owned }}/{{ m.total }}</strong>
+          <span class="tiny">· {{ m.reverses }}/{{ m.eligible }} inversas</span>
+        </p>
+      }
       @if (value.value(); as v) {
         @if (v.priced > 0) {
           <p class="value muted small">
@@ -129,12 +135,14 @@
                 class="cell"
                 [attr.data-tier]="v.tier"
                 [class.missing]="v.count === 0"
+                [class.has-reverse]="v.reverse > 0"
                 [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count : 'Carta ' + v.card.number + ', sin conseguir'"
                 [attr.aria-disabled]="v.count === 0 && !!de()"
                 (click)="open(v)"
               >
                 <img [src]="v.card.imageSmall" alt="" loading="lazy" draggable="false" />
                 @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
+                @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }
                 @if (v.count === 0) { <span class="cell__number num">{{ v.card.number }}</span> }
               </button>
             </li>
@@ -180,6 +188,7 @@
               class="cell"
               [attr.data-tier]="v.tier"
               [class.missing]="v.count === 0"
+                [class.has-reverse]="v.reverse > 0"
               [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', ' + (de() ? 'tiene ' : 'tienes ') + v.count : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir' + (de() ? '' : ', comprar con polvo')"
               [attr.aria-disabled]="v.count === 0 && !!de()"
               (click)="open(v)"
@@ -187,6 +196,9 @@
               <img [src]="v.card.imageSmall" alt="" loading="lazy" draggable="false" />
               @if (v.count > 1) {
                 <span class="cell__count num">×{{ v.count }}</span>
+              }
+              @if (v.reverse > 0) {
+                <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span>
               }
               @if (v.forYou) {
                 <span class="cell__for-you">Te falta</span>

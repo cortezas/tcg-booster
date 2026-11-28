@@ -1,6 +1,6 @@
 import { CollectionEntry, Expansion, PackOpening, RarityTier } from '../models';
 import { computeAchievements, computeStreak } from './achievements';
-import { CRAFT_COST, DUST_VALUE, duplicatesOf, EMPTY_WALLET } from './dust';
+import { CRAFT_COST, DUST_VALUE, duplicatesOf, dustFor, dustPlan, EMPTY_WALLET } from './dust';
 import { IndexedDbCollectionRepository } from '../collection/indexeddb-collection.repository';
 import { InsufficientDustError } from '../collection/collection.repository';
 import { TcgDb } from '../collection/tcg-db';
@@ -68,6 +68,41 @@ describe('polvo', () => {
       expect(bought.entry.count).toBe(1);
       expect(bought.wallet.dust).toBe(4 * DUST_VALUE.holo - CRAFT_COST.common);
       expect((await repo.getWallet()).crafted).toBe(1);
+    } finally {
+      await db.delete();
+    }
+  });
+});
+
+describe('holo inverso', () => {
+  it('al convertir se gastan primero las normales y se conserva una inversa', () => {
+    // 4 copias, 1 inversa: se pueden convertir 3 (las normales); queda la inversa.
+    expect(dustPlan(4, 1, 3)).toEqual({ normal: 3, reverse: 0 });
+    // 3 copias todas inversas: se convierten 2 inversas.
+    expect(dustPlan(3, 3, 2)).toEqual({ normal: 0, reverse: 2 });
+    // 1 copia: nada.
+    expect(dustPlan(1, 1, 1)).toEqual({ normal: 0, reverse: 0 });
+    // Una inversa convertida vale ×1,5 (redondeando hacia arriba).
+    expect(dustFor('common', { normal: 1, reverse: 1 })).toBe(DUST_VALUE.common + Math.ceil(DUST_VALUE.common * 1.5));
+  });
+
+  it('IndexedDB: los sobres suman inversos y el polvo los respeta', async () => {
+    const db = new TcgDb(`tcg-rev-${Math.random().toString(36).slice(2)}`);
+    const repo = new IndexedDbCollectionRepository(db);
+    try {
+      await repo.addCards(
+        [
+          { cardId: 'a', gameId: 'pokemon', expansionId: 'e', reverse: true },
+          { cardId: 'a', gameId: 'pokemon', expansionId: 'e' },
+          { cardId: 'a', gameId: 'pokemon', expansionId: 'e', reverse: true },
+        ],
+        1,
+      );
+      expect((await db.collection.get('a'))).toEqual(jasmine.objectContaining({ count: 3, reverseCount: 2 }));
+      const { wallet } = await repo.dustDuplicates([{ cardId: 'a', qty: 2, tier: 'common' }]);
+      // Se va la normal y una inversa; queda 1 inversa.
+      expect((await db.collection.get('a'))).toEqual(jasmine.objectContaining({ count: 1, reverseCount: 1 }));
+      expect(wallet.dust).toBe(DUST_VALUE.common + Math.ceil(DUST_VALUE.common * 1.5));
     } finally {
       await db.delete();
     }

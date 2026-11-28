@@ -422,3 +422,59 @@
     }
   }
 }
+
+// ───────────── Holo inverso ─────────────
+.master {
+  margin: 6px 0 0;
+
+  strong {
+    color: var(--text);
+  }
+
+  .tiny {
+    font-size: 0.72rem;
+  }
+}
+
+// Carta con alguna copia en holo inverso: brillo que la recorre y marca "INV".
+.cell.has-reverse::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 25%, hsl(190 100% 80% / 0.35) 40%, hsl(300 100% 80% / 0.35) 50%, hsl(50 100% 75% / 0.35) 60%, transparent 75%);
+  background-size: 250% 250%;
+  mix-blend-mode: color-dodge;
+  animation: rev-sweep 3.4s ease-in-out infinite alternate;
+}
+
+.cell__rev {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  z-index: 2;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0a0c12;
+  background: linear-gradient(115deg, hsl(190 100% 80%), hsl(300 100% 82%), hsl(50 100% 78%));
+}
+
+@keyframes rev-sweep {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell.has-reverse::before {
+    animation: none;
+  }
+}

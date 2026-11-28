@@ -116,7 +116,7 @@ export class SocialService {
     for (let from = 0; ; from += PAGE) {
       let q = db
         .from('collections')
-        .select('card_id, game_id, expansion_id, count, first_obtained_at')
+        .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
         .eq('user_id', userId)
         .order('card_id')
         .range(from, from + PAGE - 1);
@@ -131,6 +131,7 @@ export class SocialService {
       gameId: r['game_id'] as GameId,
       expansionId: r['expansion_id'] as string,
       count: r['count'] as number,
+      reverseCount: (r['reverse_count'] as number | undefined) ?? 0,
       firstObtainedAt: Date.parse(r['first_obtained_at'] as string),
     }));
   }

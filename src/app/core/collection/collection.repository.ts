@@ -7,6 +7,8 @@ export interface CardToAdd {
   cardId: string;
   gameId: GameId;
   expansionId: string;
+  /** Copia en holo inverso. */
+  reverse?: boolean;
 }
 
 /**

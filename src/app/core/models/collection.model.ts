@@ -7,6 +7,8 @@ export interface CollectionEntry {
   gameId: GameId;
   expansionId: string;
   count: number;
+  /** Cuántas de esas copias son holo inverso (0..count). Sin dato = 0. */
+  reverseCount?: number;
   /** epoch ms */
   firstObtainedAt: number;
 }

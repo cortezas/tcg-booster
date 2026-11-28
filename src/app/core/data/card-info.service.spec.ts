@@ -28,6 +28,13 @@ describe('valor de la colección', () => {
     expect(v.top[0].entry.cardId).toBe('b');
   });
 
+  it('las copias en holo inverso valen su propio precio', () => {
+    const byExp = new Map([['pokemon/x', [{ ...e('c', 3), reverseCount: 1 }, { ...e('d', 1), reverseCount: 1 }]]]);
+    const files = new Map([['pokemon/x', { updated: '', prices: { c: { t: 0.1, r: 0.5 }, d: { t: 2 } } }]]);
+    // c: 2 normales × 0,10 + 1 inversa × 0,50; d: inversa sin precio propio → el normal.
+    expect(sumValue(byExp, files).total).toBe(2.7);
+  });
+
   it('formatea en euros', () => {
     expect(euros(1234.5).replace(/\s/g, ' ')).toMatch(/1\.?234,50 €/);
   });

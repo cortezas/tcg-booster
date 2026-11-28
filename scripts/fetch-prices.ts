@@ -8,7 +8,7 @@
  * TCGdex solo da precios en /cards/{id} (ni el listado de sets ni GraphQL los traen), así que
  * es una petición por carta con rate limit. Cada expansión se escribe al terminarla: si se corta,
  * al relanzarlo sigue por la siguiente. Formato: { updated, prices: { cardId: { t, a } } }
- * con t = tendencia y a = media 30 días (EUR); cartas sin precio no aparecen.
+ * con t = tendencia, a = media 30 días y r = holo inverso (EUR); cartas sin precio no aparecen.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +20,7 @@ interface CardRef {
 }
 
 interface TcgdexPricing {
+  variants?: { reverse?: boolean } | null;
   pricing?: {
     cardmarket?: {
       trend?: number | null;
@@ -32,7 +33,10 @@ interface TcgdexPricing {
 
 export interface PriceFile {
   updated: string;
-  prices: Record<string, { t: number; a?: number }>;
+  /** 2 = guarda rv (existe holo inverso). */
+  v?: number;
+  /** t = tendencia, a = media 30 días, r = holo inverso (EUR), rv = existe versión holo inversa. */
+  prices: Record<string, { t: number; a?: number; r?: number; rv?: 1 }>;
 }
 
 const args = Object.fromEntries(
@@ -81,13 +85,22 @@ async function main(): Promise<void> {
         const cm = detail.pricing?.cardmarket;
         const trend = cm?.trend || cm?.['trend-holo'] || cm?.avg30 || cm?.avg;
         if (trend && trend > 0) {
-          prices[card.id] = cm?.avg30 ? { t: round(trend), a: round(cm.avg30) } : { t: round(trend) };
+          const entry: PriceFile['prices'][string] = { t: round(trend) };
+          if (cm?.avg30) entry.a = round(cm.avg30);
+          // Holo inverso: Cardmarket lo da como versión "holo" de una carta que no es holo de por sí.
+          // rv = existe versión holo inversa de esta carta (TCGdex: variants.reverse).
+          if (detail.variants?.reverse) {
+            entry.rv = 1;
+            const rev = cm?.['trend-holo'];
+            if (cm?.trend && rev && rev > 0) entry.r = round(rev);
+          }
+          prices[card.id] = entry;
         }
       } catch (err) {
         console.warn(`  ⚠ ${card.id}: ${(err as Error).message}`);
       }
     }
-    const out: PriceFile = { updated: new Date().toISOString(), prices };
+    const out: PriceFile = { updated: new Date().toISOString(), v: 2, prices };
     writeFileSync(file, JSON.stringify(out));
     console.log(`[${done}/${sets.length}] ${set.id} (${set.name}): ${Object.keys(prices).length}/${cards.length} con precio`);
   }
