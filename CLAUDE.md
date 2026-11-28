@@ -172,8 +172,8 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 
 ### Yu-Gi-Oh! (`adapters/yugioh`)
 
-- Fuente: TCGCSV (categoría 2): `npx tsx scripts/ingest-yugioh.ts` (`--only=INFO`). Solo las expansiones principales
-  desde 2023 (lista `CORE_SETS`: añade ahí las nuevas). YGOPRODeck pide no enlazar sus imágenes: no usarlo para eso.
+- Fuente: TCGCSV (categoría 2): `npx tsx scripts/ingest-yugioh.ts` (`--only=INFO`). Principales desde 2020 (`CORE_SETS`)
+  y secundarias (`SIDE_SETS`: Maze, sets de 60…); añade ahí las nuevas. YGOPRODeck pide no enlazar sus imágenes.
 - Cada rareza es un producto aparte (Common, Super, Ultra, Secret, Quarter Century Secret, Starlight…) → tiers en
   `yugioh-rarities.ts`. Sobre de 9 cartas (`yugioh.pack-configs.json`: 7 comunes, 1 súper y 1 foil; aproximado).
   Imágenes por `/tcgp-img/`. Dorso oficial: `public/backs/yugioh.jpg`.

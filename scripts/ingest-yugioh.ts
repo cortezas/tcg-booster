@@ -1,6 +1,6 @@
 /**
  * Ingesta de Yu-Gi-Oh! TCG desde TCGCSV (https://tcgcsv.com): espejo público y gratuito del catálogo de
- * TCGplayer (categoría 2). Solo las expansiones principales (core boosters) desde 2023: lista `CORE_SETS`.
+ * TCGplayer (categoría 2). Expansiones principales desde 2020 (`CORE_SETS`) y colecciones secundarias (`SIDE_SETS`).
  * (YGOPRODeck pide no enlazar sus imágenes; TCGplayer sí se usa por el proxy /tcgp-img/, como Digimon.)
  *   npx tsx scripts/ingest-yugioh.ts [--only=INFO,ROTA]
  */
@@ -13,10 +13,13 @@ import { RateLimitedClient } from './ingest/http';
 const API = 'https://tcgcsv.com/tcgplayer/2';
 const outDir = join(process.cwd(), 'src/assets/data/yugioh');
 
-/** Expansiones principales (las de sobres de 3 en 3 meses). Añade aquí las nuevas. */
+/** Expansiones principales (las de sobres de 3 en 3 meses) desde 2020. Añade aquí las nuevas. */
 const CORE_SETS = new Set([
+  'ETCO', 'ROTD', 'PHRA', 'BLVO', 'LIOV', 'DAMA', 'BODE', 'BACH', 'DIFO', 'POTE', 'DABL', 'PHHY',
   'CYAC', 'DUNE', 'AGOV', 'PHNI', 'LEDE', 'INFO', 'ROTA', 'SUDA', 'ALIN', 'DOOD', 'PHRE', 'BPRO', 'BLZD', 'CORI', 'BETB',
 ]);
+/** Colecciones secundarias con sobres propios (Maze, sets de 60 cartas…). */
+const SIDE_SETS = new Set(['GRCR', 'TAMA', 'AMDE', 'MAZE', 'WISU', 'VASM', 'MZMI', 'MZTM', 'DUAD', 'JUSH']);
 
 const RARITIES = new Set([
   'Common',
@@ -68,7 +71,7 @@ async function main(): Promise<void> {
   const { results: groups } = await client.getJson<{ results: Group[] }>(`${API}/groups`);
   const today = new Date().toISOString().slice(0, 10);
   const sets = groups
-    .filter((g) => CORE_SETS.has(g.abbreviation) && g.publishedOn.slice(0, 10) <= today)
+    .filter((g) => (CORE_SETS.has(g.abbreviation) || SIDE_SETS.has(g.abbreviation)) && g.publishedOn.slice(0, 10) <= today)
     .filter((g) => !only || only.has(g.abbreviation))
     .sort((a, b) => a.publishedOn.localeCompare(b.publishedOn));
   mkdirSync(join(outDir, 'cards'), { recursive: true });
@@ -102,8 +105,8 @@ async function main(): Promise<void> {
       id: g.abbreviation,
       gameId: 'yugioh',
       name: g.name,
-      series: g.publishedOn.slice(0, 4),
-      era: 'CORE',
+      series: SIDE_SETS.has(g.abbreviation) ? 'Colecciones especiales' : g.publishedOn.slice(0, 4),
+      era: SIDE_SETS.has(g.abbreviation) ? 'SIDE' : 'CORE',
       releaseDate: g.publishedOn.slice(0, 10),
       logoUrl: '',
       symbolUrl: '',
