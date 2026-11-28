@@ -2,6 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 
 import { CardBackService } from './card-back.service';
 
+/** Variante de dorso de una carta: los líderes de One Piece llevan el dorso rojo. */
+export function backVariant(card: { supertype: string }): string | null {
+  return /^leader$/i.test(card.supertype) ? 'leader' : null;
+}
+
 /**
  * Dorso de carta. Si el juego tiene imagen propia (`public/backs/<gameId>.png`) se usa;
  * si no, el dorso "TB". El borde y el halo toman --tier del ancestro con data-tier
@@ -79,6 +84,8 @@ export class CardBackComponent {
 
   /** Juego de la carta; sin él (o sin imagen) se usa el dorso "TB". */
   readonly gameId = input<string>();
+  /** Variante de dorso por tipo de carta (p. ej. 'leader' en One Piece). */
+  readonly variant = input<string | null>(null);
 
-  protected readonly src = computed(() => this.backs.url(this.gameId()));
+  protected readonly src = computed(() => this.backs.url(this.gameId(), this.variant()));
 }

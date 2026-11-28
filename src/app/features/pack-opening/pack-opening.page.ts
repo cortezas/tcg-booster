@@ -72,7 +72,11 @@ export class PackOpeningPage {
     this.saving = null;
     try {
       // El dorso del juego se carga a la vez que el sobre: listo antes del revelado.
-      const [pack] = await Promise.all([this.packs.open(gameId, expansionId), this.backs.preload(gameId)]);
+      const [pack] = await Promise.all([
+        this.packs.open(gameId, expansionId),
+        this.backs.preload(gameId),
+        this.backs.preload(`${gameId}-leader`),
+      ]);
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       await this.dress(gameId, expansionId);
       this.hint.set(packHint(pack.cards, pack.god));

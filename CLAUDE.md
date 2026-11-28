@@ -73,7 +73,8 @@ src/app/
     config/app-config.ts     APP_CONFIG (backend de colección, Supabase)
   shared/
     components/holo-card     Efecto holográfico CSS por tier (vars CSS escritas fuera de Angular)
-    components/card-back     Dorso por juego: public/backs/<gameId>.png (CardBackService lo comprueba una vez);
+    components/card-back     Dorso por juego: public/backs/<gameId>.png, y por tipo <gameId>-<variante>.png
+                             (`backVariant`: líderes de One Piece → one-piece-leader.png, dorso rojo);
                              si no existe, dorso "TB". Pasa `gameId` a <app-card-back>. Tras añadir un PNG
                              nuevo hay que reiniciar `ng serve` (no detecta archivos nuevos en public/).
     components/card-fan      Abanico de 3 cartas reales (holo + halo por tier); `size="sm"` para "Próximamente"

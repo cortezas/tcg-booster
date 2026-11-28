@@ -6,8 +6,10 @@ type BackState = 'loading' | 'ready' | 'missing';
 
 /**
  * Dorso por juego: `public/backs/<gameId>.png` (se sirve en `/backs/<gameId>.png`).
- * Se comprueba una sola vez por juego cargando la imagen; si no existe o falla,
- * las cartas usan el dorso "TB". Así no hay 404 repetidos ni parpadeos.
+ * Variantes por tipo de carta: `public/backs/<gameId>-<variante>.png` (p. ej. los líderes de
+ * One Piece tienen el dorso rojo: `one-piece-leader.png`); si la variante no existe se usa
+ * el del juego, y si tampoco, el dorso "TB".
+ * Cada imagen se comprueba una sola vez; así no hay 404 repetidos ni parpadeos.
  */
 @Injectable({ providedIn: 'root' })
 export class CardBackService {
@@ -19,13 +21,21 @@ export class CardBackService {
     return `backs/${encodeURIComponent(gameId)}.png`;
   }
 
-  /** URL de la imagen si ya está cargada; null mientras carga o si no hay. */
-  url(gameId: string | undefined): string | null {
+  /** URL de la imagen si ya está cargada (variante o, si no, la del juego); null si no hay. */
+  url(gameId: string | undefined, variant?: string | null): string | null {
     if (!gameId) return null;
-    const state = this.states().get(gameId);
+    if (variant) {
+      const v = this.ready(`${gameId}-${variant}`);
+      if (v) return v;
+    }
+    return this.ready(gameId);
+  }
+
+  private ready(key: string): string | null {
+    const state = this.states().get(key);
     // Se llama desde computed(): no se puede escribir un signal aquí, se carga después.
-    if (state === undefined) queueMicrotask(() => void this.preload(gameId));
-    return state === 'ready' ? CardBackService.path(gameId) : null;
+    if (state === undefined) queueMicrotask(() => void this.preload(key));
+    return state === 'ready' ? CardBackService.path(key) : null;
   }
 
   /** Carga (una vez) el dorso del juego. Resuelve true si existe. */

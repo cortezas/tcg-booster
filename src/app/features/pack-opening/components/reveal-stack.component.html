@@ -26,7 +26,7 @@
         (pointercancel)="onPointerUp()"
       >
         <div class="flipper" [class.is-face-up]="isFaceUp(i)">
-          <app-card-back class="face face--back" [gameId]="gameId()" />
+          <app-card-back class="face face--back" [gameId]="gameId()" [variant]="backVariant(item.pulled.card)" />
           <div class="face face--front">
             <app-holo-card
               [card]="item.pulled.card"

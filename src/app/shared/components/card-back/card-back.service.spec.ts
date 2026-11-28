@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
+import { backVariant } from './card-back.component';
 import { CardBackService } from './card-back.service';
 
 describe('CardBackService', () => {
@@ -14,5 +15,19 @@ describe('CardBackService', () => {
 
   it('construye la ruta pública por juego', () => {
     expect(CardBackService.path('one-piece')).toBe('backs/one-piece.png');
+    expect(CardBackService.path('one-piece-leader')).toBe('backs/one-piece-leader.png');
+  });
+
+  it('los líderes de One Piece piden el dorso rojo; el resto, el normal', () => {
+    expect(backVariant({ supertype: 'Leader' })).toBe('leader');
+    expect(backVariant({ supertype: 'Character' })).toBeNull();
+    expect(backVariant({ supertype: 'Pokémon' })).toBeNull();
+  });
+
+  it('si no existe la variante ni el del juego, no hay imagen (dorso TB)', async () => {
+    const backs = TestBed.inject(CardBackService);
+    await backs.preload('juego-x');
+    await backs.preload('juego-x-leader');
+    expect(backs.url('juego-x', 'leader')).toBeNull();
   });
 });

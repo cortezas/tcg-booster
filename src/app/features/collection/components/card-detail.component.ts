@@ -6,7 +6,7 @@ import { CardInfoService, euros } from '../../../core/data/card-info.service';
 import { CardLanguageService } from '../../../core/data/card-language';
 import { Card, CollectionEntry, GameId, RarityTier } from '../../../core/models';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
-import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
+import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 
 /** Tipos de energía de Pokémon en español (para costes de ataque y debilidades). */
@@ -56,7 +56,7 @@ const TYPE_EN: Record<string, string> = {
       >
         <span class="card__flipper">
           <app-holo-card class="card__face" [card]="card()" [tier]="tier()" highRes touchTilt />
-          <app-card-back class="card__face card__face--back" [gameId]="gameId()" />
+          <app-card-back class="card__face card__face--back" [gameId]="gameId()" [variant]="backVariant(card())" />
         </span>
       </button>
 
@@ -427,6 +427,7 @@ export class CardDetailComponent {
   readonly closed = output<void>();
 
   protected readonly flipped = signal(false);
+  protected readonly backVariant = backVariant;
   protected readonly zoomed = signal(false);
   protected readonly zoomBig = signal(false);
   protected readonly markError = signal('');

@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
-import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
+import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { CHARGE_MS, isBigHit, RevealItem, startsFaceDown } from './reveal-item';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 import { FeedbackService } from '../../../shared/services/feedback.service';
@@ -70,6 +70,10 @@ export class RevealStackComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.timers.forEach(clearTimeout));
+  }
+
+  protected backVariant(card: { supertype: string }): string | null {
+    return backVariant(card);
   }
 
   protected isFaceUp(i: number): boolean {
