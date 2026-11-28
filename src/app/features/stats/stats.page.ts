@@ -142,7 +142,7 @@ export class StatsPage {
           wallet: this.collection.wallet(),
           streak: this.streak(),
           points: this.points().total,
-          games: GAMES.filter((g) => g.enabled && !g.adminOnly),
+          games: GAMES.filter((g) => g.enabled && !g.adminOnly && !g.auto),
         })
       : [],
   );

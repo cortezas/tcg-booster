@@ -10,7 +10,7 @@ import { TradeService } from '../../core/social/trade.service';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { TradesInboxComponent } from './trades-inbox.component';
 import { computePoints, totalsOf } from '../../core/economy/points';
-import { SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
+import { POINT_GAMES, SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
 import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
 
 type Tab = 'activity' | 'ranking' | 'friends' | 'trades';
@@ -71,7 +71,7 @@ export class SocialPage {
         this.social.bestPulls(),
         this.social.expansionCounts(),
         this.social.tierCounts(),
-        Promise.all(SOCIAL_GAMES.map((g) => this.catalog.expansions(g.id).catch(() => []))),
+        Promise.all(POINT_GAMES.map((g) => this.catalog.expansions(g.id).catch(() => []))),
       ]);
       return { rows, best, counts, tiers, totals: totalsOf(allExpansions.flat()) };
     },
@@ -86,7 +86,7 @@ export class SocialPage {
   protected readonly ranked = computed<RankedRow[]>(() => {
     if (!this.board.hasValue()) return [];
     const { rows, best, counts, tiers, totals: allTotals } = this.board.value();
-    const socialGames = new Set<string>(SOCIAL_GAMES.map((g) => g.id));
+    const socialGames = new Set<string>(POINT_GAMES.map((g) => g.id));
     const game = this.game();
     const expansions = this.expansions.value() ?? [];
     const totals = new Map(expansions.map((e) => [e.id, e.totalCards]));

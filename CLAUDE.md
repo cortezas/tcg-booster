@@ -14,6 +14,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
+| `npx tsx scripts/ingest-auto.ts` | Los 18 juegos automáticos de "Más juegos" (TCGCSV) + `auto-games.generated.ts` |
 | `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
 | `npx tsx scripts/ingest-riftbound.ts` | Riftbound (LoL) desde TCGCSV → `assets/data/riftbound/` |
 | `npx tsx scripts/ingest-yugioh.ts` | Yu-Gi-Oh! (expansiones principales desde 2023) desde TCGCSV → `assets/data/yugioh/` |
@@ -162,6 +163,19 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Ranking y perfil de
   amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
   `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
+
+### Juegos automáticos (`scripts/ingest-auto.ts`, sección "Más juegos")
+
+- 18 juegos de TCGCSV sin reglas a mano: Union Arena, Pokémon (Japón), Flesh and Blood, Final Fantasy, Dragon Ball
+  Super: Masters, Weiss Schwarz, hololive, Godzilla, Palworld, Cyberpunk, Transformers, Bakugan, Shadowverse: Evolve,
+  CookieRun, Grand Archive, Sorcery, Force of Will y Vanguard. `npx tsx scripts/ingest-auto.ts [--only=palworld]`.
+- El script elige solo las expansiones (descarta promos, mazos, bundles…; máx. 20 más nuevas), ordena las rarezas
+  (palabras clave → `keywordLevel`, si no por frecuencia; `levels`/`skip` por juego para corregir) y genera
+  `adapters/auto/auto-games.generated.ts` (niveles, sobre de 12 y escaparate; NO editar a mano) + los datos.
+- `AutoGameAdapter` (sin DI) se registra en `CatalogService`; `GameId` incluye `AutoGameId`; en `games.ts` llevan
+  `auto: true` → portada en "Más juegos" (tarjetas compactas), sin selector en Social ni "Maestro de…", pero sí
+  cuentan para los puntos (`POINT_GAMES`). Naruto (categoría 93) aún sin cartas en el catálogo.
+- Rarezas en inglés salvo las que ya traduce el pipe. Dorso propio por juego.
 
 ### Star Wars: Unlimited, Disney Lorcana y Gundam (ingesta genérica de TCGCSV)
 

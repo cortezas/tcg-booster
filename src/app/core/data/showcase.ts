@@ -1,5 +1,6 @@
 import { GameId } from '../models';
 import { wweCardArt } from './adapters/wwe/wwe-card-art';
+import { AUTO_GAMES } from './adapters/auto/auto-games.generated';
 
 /** Carta de escaparate (portada de un juego). Datos mínimos para no cargar expansiones enteras. */
 export interface ShowcaseCard {
@@ -169,6 +170,8 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       wwe('wwe-chrome-2026-289', 'Charlotte Flair', 'Iconic Imprints', '289', 'SmackDown'),
     ],
   ],
+  // Juegos automáticos: sus mejores cartas (generado).
+  ...Object.fromEntries(AUTO_GAMES.filter((g) => g.showcase.length).map((g) => [g.id, g.showcase])),
 };
 
 function wwe(id: string, name: string, rarity: string, number: string, supertype: string): ShowcaseCard {

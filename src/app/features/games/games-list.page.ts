@@ -28,8 +28,10 @@ export class GamesListPage {
   private readonly auth = inject(AuthService);
   /** Juegos activos; los "adminOnly" (en pruebas) solo para el admin. */
   protected readonly active = computed(() =>
-    this.catalog.games.filter((g) => g.enabled && (!g.adminOnly || this.auth.isAdmin())),
+    this.catalog.games.filter((g) => g.enabled && !g.auto && (!g.adminOnly || this.auth.isAdmin())),
   );
+  /** Juegos de la ingesta automática: tarjetas compactas en "Más juegos". */
+  protected readonly more = this.catalog.games.filter((g) => g.enabled && g.auto);
   protected readonly upcoming = this.catalog.games.filter((g) => !g.enabled);
 
   /** prefers-reduced-motion: sin rotación ni inclinación. */

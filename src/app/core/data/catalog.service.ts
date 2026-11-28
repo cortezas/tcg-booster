@@ -1,4 +1,8 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+
+import { AutoGameAdapter } from './adapters/auto/auto-game';
+import { AUTO_GAMES } from './adapters/auto/auto-games.generated';
 
 import { Card, Expansion, Game, GameId } from '../models';
 import { GameDataAdapter } from './game-data-adapter';
@@ -21,11 +25,16 @@ import { DragonBallFwAdapter } from './adapters/dragon-ball-fw/dragon-ball-fw.ad
  */
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
+  private readonly http = inject(HttpClient);
   private readonly adapters = new Map<GameId, GameDataAdapter>(
     [inject(PokemonAdapter), inject(OnePieceAdapter), inject(MagicAdapter), inject(YugiohAdapter), inject(RiftboundAdapter), inject(StarWarsUnlimitedAdapter), inject(LorcanaAdapter), inject(GundamAdapter), inject(DigimonAdapter), inject(WweAdapter), inject(DragonBallFwAdapter)].map(
       (a) => [a.gameId, a] as const,
     ),
   );
+
+  constructor() {
+    for (const def of AUTO_GAMES) this.adapters.set(def.id, new AutoGameAdapter(this.http, def));
+  }
 
   private readonly expansionsCache = new Map<GameId, Promise<Expansion[]>>();
   private readonly cardsCache = new Map<string, Promise<Card[]>>();

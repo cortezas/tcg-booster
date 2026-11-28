@@ -1,4 +1,5 @@
 import { Game } from '../models';
+import { AUTO_GAMES } from './adapters/auto/auto-games.generated';
 
 export const GAMES: readonly Game[] = [
   { id: 'pokemon', name: 'Pokémon TCG', enabled: true, accentColor: '#ff8a5b', emoji: '⚡' },
@@ -13,4 +14,6 @@ export const GAMES: readonly Game[] = [
   { id: 'dragon-ball-fw', name: 'Dragon Ball Fusion World', enabled: true, accentColor: '#ff8a1f', emoji: '🐉' },
   // En pruebas: solo el admin (adminOnly + gameGuard).
   { id: 'wwe', name: 'WWE', enabled: true, adminOnly: true, accentColor: '#d4202a', emoji: '🤼' },
+  // Juegos de la ingesta automática (scripts/ingest-auto.ts): van en "Más juegos".
+  ...AUTO_GAMES.map((g): Game => ({ id: g.id, name: g.name, enabled: true, auto: true, accentColor: g.accent, emoji: '' })),
 ];

@@ -1,5 +1,9 @@
-/** Identificadores de juego soportados. Añade aquí nuevos juegos. */
-export type GameId = 'pokemon' | 'one-piece' | 'magic' | 'yugioh' | 'riftbound' | 'star-wars-unlimited' | 'lorcana' | 'gundam' | 'digimon' | 'wwe' | 'dragon-ball-fw';
+import type { AutoGameId } from '../data/adapters/auto/auto-games.generated';
+
+/** Identificadores de juego soportados. Añade aquí nuevos juegos (los automáticos salen de ingest-auto.ts). */
+export type GameId =
+  | AutoGameId
+  | 'pokemon' | 'one-piece' | 'magic' | 'yugioh' | 'riftbound' | 'star-wars-unlimited' | 'lorcana' | 'gundam' | 'digimon' | 'wwe' | 'dragon-ball-fw';
 
 export interface Game {
   id: GameId;
@@ -8,6 +12,8 @@ export interface Game {
   enabled: boolean;
   /** Solo lo ve el admin (juego en pruebas, p. ej. WWE). */
   adminOnly?: boolean;
+  /** Juego de la ingesta automática (va en "Más juegos" en la portada). */
+  auto?: boolean;
   accentColor: string;
   emoji: string;
 }

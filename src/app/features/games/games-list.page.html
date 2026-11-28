@@ -19,6 +19,24 @@
       @for (game of active(); track game.id) {
         <app-game-hero [game]="game" [openings]="openings.value() ?? []" [still]="still" />
       }
+
+      @if (more.length) {
+        <section class="more" aria-labelledby="more-title">
+          <h2 id="more-title" class="eyebrow">Más juegos <span class="num">· {{ more.length }}</span></h2>
+          <ul>
+            @for (game of more; track game.id) {
+              <li>
+                <a class="more__card" [routerLink]="['/', game.id]" [style.--game]="game.accentColor">
+                  @if (upcomingFan(game.id); as mini) {
+                    <span class="more__art"><app-card-fan size="sm" still [cards]="mini" /></span>
+                  }
+                  <strong>{{ game.name }}</strong>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
     </div>
 
     <div class="side">
