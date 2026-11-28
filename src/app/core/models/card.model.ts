@@ -17,6 +17,8 @@ export interface Card {
   subtypes?: string[];
   /** Línea de tipo completa ("Legendary Creature — Elf"), en juegos que la tienen (Magic). */
   typeLine?: string;
-  /** Ilustrador, si la fuente lo da en los datos (Magic). */
+  /** Ilustrador, si la fuente lo da en los datos (Magic), o autor y licencia de la foto (fútbol). */
   artist?: string;
+  /** Placa propia sobre la imagen (cartas hechas a partir de una foto, p. ej. fútbol). */
+  plate?: { title: string; sub: string; color: string; color2?: string };
 }

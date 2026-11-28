@@ -306,3 +306,52 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
 :host([data-tier='hyper']) {
   --glow-color: var(--tier-hyper);
 }
+
+// Placa de las cartas hechas a partir de una foto (fútbol): franja con los colores del club, nombre y club.
+.holo__plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 22% 7% 6%;
+  container-type: inline-size;
+  background:
+    linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.72) 38%, rgb(0 0 0 / 0.86)),
+    linear-gradient(90deg, var(--c1), var(--c2));
+  background-size:
+    100% 100%,
+    100% 4px;
+  background-position:
+    0 0,
+    0 100%;
+  background-repeat: no-repeat;
+}
+
+.holo__plate-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 9.5cqi;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.holo__plate-sub {
+  font-size: 5.6cqi;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Marco con los colores del club alrededor de la foto.
+.holo__face:has(.holo__plate) {
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--tier, #888) 80%, transparent),
+    0 10px 24px -8px rgb(0 0 0 / 0.7);
+}

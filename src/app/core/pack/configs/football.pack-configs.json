@@ -1,0 +1,68 @@
+{
+  "gameId": "football",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Crack": 50,
+      "Estrella": 35,
+      "Icono": 15
+    },
+    "fallback": [
+      "Crack",
+      "Destacado"
+    ]
+  },
+  "default": {
+    "id": "football-sobre",
+    "name": "Sobre (8 cartas)",
+    "slots": [
+      {
+        "label": "Base",
+        "count": 4,
+        "weights": {
+          "Base": 1
+        },
+        "fallback": [
+          "Titular"
+        ]
+      },
+      {
+        "label": "Titulares",
+        "count": 2,
+        "weights": {
+          "Titular": 1
+        },
+        "fallback": [
+          "Base"
+        ]
+      },
+      {
+        "label": "Destacado o mejor",
+        "count": 1,
+        "weights": {
+          "Destacado": 80,
+          "Crack": 18,
+          "Estrella": 2
+        },
+        "fallback": [
+          "Titular"
+        ]
+      },
+      {
+        "label": "Estrella (% por sobre)",
+        "count": 1,
+        "weights": {
+          "Titular": 45,
+          "Destacado": 30,
+          "Crack": 17,
+          "Estrella": 6.5,
+          "Icono": 1.5
+        },
+        "fallback": [
+          "Titular"
+        ]
+      }
+    ]
+  },
+  "eras": {}
+}

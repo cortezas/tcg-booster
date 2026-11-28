@@ -22,7 +22,9 @@ self.addEventListener('fetch', (event) => {
     url.hostname === 'assets.tcgdex.net' ||
     url.hostname === 'images.pokemontcg.io' ||
     url.hostname === 'cards.scryfall.io' ||
-    url.hostname === 'svgs.scryfall.io'
+    url.hostname === 'svgs.scryfall.io' ||
+    url.hostname === 'upload.wikimedia.org' ||
+    url.hostname === 'thumb.wikimedia.org'
   ) {
     target = req.url;
   } else if (url.hostname === 'optcgapi.com' && url.pathname.startsWith('/media/')) {

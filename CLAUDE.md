@@ -14,6 +14,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
+| `npx tsx scripts/ingest-football.ts` | Fútbol (LaLiga) desde Wikidata + fotos libres de Commons |
 | `npx tsx scripts/ingest-auto.ts` | Los 18 juegos automáticos de "Más juegos" (TCGCSV) + `auto-games.generated.ts` |
 | `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
 | `npx tsx scripts/ingest-riftbound.ts` | Riftbound (LoL) desde TCGCSV → `assets/data/riftbound/` |
@@ -163,6 +164,16 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Ranking y perfil de
   amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
   `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
+
+### Fútbol · LaLiga (`adapters/football`)
+
+- Sin cromos con copyright (Panini/Topps no tienen fuente abierta y TCDB prohíbe reutilizar): `npx tsx
+  scripts/ingest-football.ts` saca la plantilla actual de los 20 equipos de la temporada de Wikidata (`--season`,
+  por defecto 2026-27 = Q138806502), solo jugadores (P21 masculino) con foto, y la foto LIBRE de Wikimedia Commons
+  con autor y licencia (`Card.artist`, se muestra en el detalle: atribución obligatoria).
+- La carta es la foto con una placa propia (`Card.plate` → `.holo__plate` en holo-card: nombre, club · posición y
+  franja con los colores del club). Rareza por fama (nº de Wikipedias): Icono, Estrella, Crack, Destacado, Titular,
+  Base. Sobre de 8 (`football.pack-configs.json`). Imágenes de thumb/upload.wikimedia.org (CORS sí; en `sw.js`).
 
 ### Juegos automáticos (`scripts/ingest-auto.ts`, sección "Más juegos")
 

@@ -118,7 +118,16 @@ const TYPE_EN: Record<string, string> = {
       </div>
 
       <section class="facts" aria-label="Ficha de la carta">
-        @if (gameId() === 'magic') {
+        @if (gameId() === 'football') {
+          @if (card().typeLine) {
+            <dl class="mtg-facts"><div><dt>Club</dt><dd>{{ card().typeLine }}</dd></div></dl>
+          }
+          <!-- Fotos con licencia libre: autor y licencia obligatorios. -->
+          <p class="muted small">
+            Foto: {{ card().artist }}, vía <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>.
+            Datos: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. App de fans, no oficial.
+          </p>
+        } @else if (gameId() === 'magic') {
           @if (magicPrice(); as mp) {
             <div class="price">
               <span class="muted small">Precio en Cardmarket{{ showReverse() && mp.foil ? ' (foil)' : '' }}</span>
