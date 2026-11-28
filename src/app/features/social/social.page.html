@@ -8,6 +8,12 @@
     <button type="button" role="tab" class="chip" [class.active]="tab() === 'activity'" [attr.aria-selected]="tab() === 'activity'" (click)="tab.set('activity')">Actividad</button>
     <button type="button" role="tab" class="chip" [class.active]="tab() === 'ranking'" [attr.aria-selected]="tab() === 'ranking'" (click)="tab.set('ranking')">Ranking</button>
     <button type="button" role="tab" class="chip" [class.active]="tab() === 'friends'" [attr.aria-selected]="tab() === 'friends'" (click)="tab.set('friends')">Amigos</button>
+    <button type="button" role="tab" class="chip" [class.active]="tab() === 'trades'" [attr.aria-selected]="tab() === 'trades'" (click)="tab.set('trades')">
+      Cambios
+      @if (trades.incomingPending() > 0) {
+        <span class="badge badge--new num" [attr.aria-label]="trades.incomingPending() + ' pendientes'">{{ trades.incomingPending() }}</span>
+      }
+    </button>
   </div>
 
   @switch (tab()) {
@@ -111,6 +117,10 @@
           }
         </ol>
       }
+    }
+
+    @case ('trades') {
+      <app-trades-inbox />
     }
 
     @case ('friends') {

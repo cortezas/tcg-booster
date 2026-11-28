@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -6,10 +6,12 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { GameId } from '../../core/models';
 import { pullScore } from '../../core/pack/pack-opener';
 import { BestPull, ExpansionCount, LeaderboardRow, SocialService } from '../../core/social/social.service';
+import { TradeService } from '../../core/social/trade.service';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { TradesInboxComponent } from './trades-inbox.component';
 import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
 
-type Tab = 'activity' | 'ranking' | 'friends';
+type Tab = 'activity' | 'ranking' | 'friends' | 'trades';
 type Metric = 'unique' | 'completed' | 'best';
 
 export interface RankedRow extends LeaderboardRow {
@@ -27,7 +29,7 @@ const GAME: GameId = 'pokemon';
 
 @Component({
   selector: 'app-social-page',
-  imports: [RouterLink, RarityLabelPipe, TimeAgoPipe],
+  imports: [RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './social.page.html',
   styleUrl: './social.page.scss',
@@ -37,7 +39,15 @@ export class SocialPage {
   private readonly catalog = inject(CatalogService);
   protected readonly auth = inject(AuthService);
 
-  protected readonly tab = signal<Tab>('activity');
+  protected readonly trades = inject(TradeService);
+  /** Query param `?tab=cambios` para abrir directamente la bandeja. */
+  readonly tabParam = input<string>(undefined, { alias: 'tab' });
+  protected readonly tab = linkedSignal<Tab>(() => (this.tabParam() === 'cambios' ? 'trades' : 'activity'));
+
+  constructor() {
+    // Carga los cambios en segundo plano para el contador de pendientes.
+    void this.trades.load().catch(() => undefined);
+  }
   protected readonly metric = signal<Metric>('unique');
 
   protected readonly activity = resource({ loader: () => this.social.activity() });

@@ -1,0 +1,146 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+
+import { AuthService } from '../auth/auth.service';
+import { SupabaseClientProvider } from '../auth/supabase-client';
+import { CollectionService } from '../collection/collection.service';
+import { Card, RarityTier } from '../models';
+import { Profile } from './social.service';
+
+export type TradeStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled';
+
+/** Carta de un intercambio. Los datos de carta van copiados solo para mostrarla. */
+export interface TradeLine {
+  cardId: string;
+  qty: number;
+  name: string;
+  rarity: string;
+  tier: RarityTier;
+  imageSmall: string;
+}
+
+export interface Trade {
+  id: number;
+  from: Profile;
+  to: Profile;
+  status: TradeStatus;
+  /** Lo que da quien propone. */
+  offer: TradeLine[];
+  /** Lo que pide a quien recibe. */
+  request: TradeLine[];
+  createdAt: number;
+  resolvedAt: number | null;
+}
+
+interface TradeRow {
+  id: number;
+  from_user: string;
+  to_user: string;
+  status: TradeStatus;
+  offer: LineRow[];
+  request: LineRow[];
+  created_at: string;
+  resolved_at: string | null;
+  from_profile: Profile | null;
+  to_profile: Profile | null;
+}
+
+interface LineRow {
+  card_id: string;
+  qty: number;
+  name: string;
+  rarity: string;
+  tier: RarityTier;
+  image_small: string;
+}
+
+/** Errores del servidor → mensajes en español. */
+export function tradeErrorMessage(err: unknown): string {
+  const e = err as { message?: string; hint?: string } | null;
+  const text = `${e?.message ?? ''} ${e?.hint ?? ''}`;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return 'Sin conexión. Inténtalo al volver a tener red.';
+  if (/stale|Ya no tiene/i.test(text)) return 'Alguno de los dos ya no tiene esas repetidas. Rechaza o propón otro.';
+  if (/not_pending|ya no está pendiente|No se puede cancelar/i.test(text)) return 'Este intercambio ya no está pendiente.';
+  if (/not_duplicates|repetidas/i.test(text)) return e?.message ?? 'Solo se pueden cambiar cartas repetidas.';
+  if (/vacío|Demasiadas|Destinatario/i.test(text)) return e?.message ?? 'Intercambio no válido.';
+  return 'No se pudo completar. Inténtalo otra vez.';
+}
+
+export function lineFrom(card: Card, tier: RarityTier, qty = 1): TradeLine {
+  return { cardId: card.id, qty, name: card.name, rarity: card.rarity, tier, imageSmall: card.imageSmall };
+}
+
+/**
+ * Intercambios de repetidas (supabase/migrations/*_trades.sql). Todo cambio pasa por
+ * funciones atómicas del servidor; al aceptar se recarga la colección.
+ */
+@Injectable({ providedIn: 'root' })
+export class TradeService {
+  private readonly supabase = inject(SupabaseClientProvider);
+  private readonly auth = inject(AuthService);
+  private readonly collection = inject(CollectionService);
+
+  private readonly _trades = signal<Trade[]>([]);
+  readonly trades = this._trades.asReadonly();
+  /** Propuestas que esperan tu respuesta (para el aviso en Social). */
+  readonly incomingPending = computed(
+    () => this._trades().filter((t) => t.status === 'pending' && t.to.id === this.auth.user()?.id).length,
+  );
+
+  async load(): Promise<Trade[]> {
+    const db = await this.supabase.client();
+    const { data, error } = await db
+      .from('trades')
+      .select(
+        'id, from_user, to_user, status, offer, request, created_at, resolved_at, ' +
+          'from_profile:profiles!trades_from_user_fkey(id, username), to_profile:profiles!trades_to_user_fkey(id, username)',
+      )
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    const trades = (data as unknown as TradeRow[]).map(toTrade);
+    this._trades.set(trades);
+    return trades;
+  }
+
+  async propose(to: string, offer: readonly TradeLine[], request: readonly TradeLine[]): Promise<void> {
+    await this.rpc('propose_trade', { p_to: to, p_offer: offer.map(toRow), p_request: request.map(toRow) });
+    await this.load();
+  }
+
+  async respond(id: number, accept: boolean): Promise<void> {
+    await this.rpc('respond_trade', { p_trade_id: id, p_accept: accept });
+    if (accept) await this.collection.refresh();
+    await this.load();
+  }
+
+  async cancel(id: number): Promise<void> {
+    await this.rpc('cancel_trade', { p_trade_id: id });
+    await this.load();
+  }
+
+  private async rpc(fn: string, args: Record<string, unknown>): Promise<void> {
+    const { error } = await (await this.supabase.client()).rpc(fn, args);
+    if (error) throw error;
+  }
+}
+
+function toRow(l: TradeLine): LineRow {
+  return { card_id: l.cardId, qty: l.qty, name: l.name, rarity: l.rarity, tier: l.tier, image_small: l.imageSmall };
+}
+
+function toLine(r: LineRow): TradeLine {
+  return { cardId: r.card_id, qty: r.qty, name: r.name, rarity: r.rarity, tier: r.tier, imageSmall: r.image_small };
+}
+
+export function toTrade(r: TradeRow): Trade {
+  return {
+    id: r.id,
+    from: r.from_profile ?? { id: r.from_user, username: '?' },
+    to: r.to_profile ?? { id: r.to_user, username: '?' },
+    status: r.status,
+    offer: (r.offer ?? []).map(toLine),
+    request: (r.request ?? []).map(toLine),
+    createdAt: Date.parse(r.created_at),
+    resolvedAt: r.resolved_at ? Date.parse(r.resolved_at) : null,
+  };
+}

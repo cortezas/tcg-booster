@@ -83,6 +83,19 @@ export class CollectionService {
     return this.loading;
   }
 
+  /** Vuelve a leer colección, sobres y polvo (p. ej. tras aceptar un intercambio). */
+  async refresh(): Promise<void> {
+    await this.load();
+    const [entries, packs, wallet] = await Promise.all([
+      this.repo.getAll(),
+      this.repo.countOpenings(),
+      this.repo.getWallet().catch(() => this._wallet()),
+    ]);
+    this._entries.set(new Map(entries.map((e) => [e.cardId, e])));
+    this._packsOpened.set(packs);
+    this._wallet.set(wallet);
+  }
+
   count(cardId: string): number {
     return this._entries().get(cardId)?.count ?? 0;
   }

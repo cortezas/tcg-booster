@@ -94,6 +94,12 @@ mejor carta) y amigos. `/social/:username`: comparar repetidas ("te puede dar" /
 expansiones; la colección de un amigo es la página normal con `?de=usuario` (solo lectura, marca "Te falta").
 PostgREST devuelve máx. 1000 filas: `collectionOf` pagina.
 
+**Intercambios** (`core/social/trade.service.ts`, migración `*_trades.sql`): en el perfil de un amigo se tocan
+repetidas suyas y tuyas → "Proponer cambio"; en Social → Cambios (`/social?tab=cambios`) se aceptan, rechazan o
+cancelan. Solo repetidas (quien da conserva ≥1 copia). `propose_trade`, `respond_trade`, `cancel_trade` son
+security definer y atómicas; al aceptar se revalida todo con bloqueo de filas y `game_id`/`expansion_id` se copian
+de la fila del que da (los datos de carta del JSON son solo para mostrar). La tabla `trades` no admite escrituras.
+
 Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
 
 ### Datos
@@ -167,7 +173,7 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    sobres sin reverse, etc.).
 3. Alojar imágenes propias (Supabase Storage / Vercel Blob) y cachearlas en el SW
    (las respuestas opacas cross-origin no siempre se cachean).
-4. Intercambios de repetidas entre amigos (propuesta → aceptar/rechazar, atómico con RLS).
+4. Notificaciones de intercambios recibidos (ahora solo el contador en la pestaña Cambios).
 5. One Piece (optcgapi.com) y Dragon Ball Fusion World: implementar `scripts/ingest/sources/*`,
    adaptadores y sus `*.pack-configs.json`; poner `enabled: true` en `games.ts`.
 6. `vercel.json` con rewrite de SPA y despliegue.

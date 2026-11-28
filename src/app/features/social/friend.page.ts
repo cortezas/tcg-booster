@@ -5,6 +5,7 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../core/models';
 import { compareCollections, SocialService } from '../../core/social/social.service';
+import { lineFrom, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 
@@ -30,6 +31,7 @@ export class FriendPage {
   private readonly social = inject(SocialService);
   private readonly catalog = inject(CatalogService);
   private readonly collection = inject(CollectionService);
+  private readonly tradesApi = inject(TradeService);
 
   /** Parámetro de ruta */
   readonly username = input.required<string>();
@@ -92,6 +94,51 @@ export class FriendPage {
     const pct = total ? Math.floor((unique / total) * 1000) / 10 : 0;
     return { unique, dupes, pct: pct.toLocaleString('es-ES', { maximumFractionDigits: 1 }) };
   });
+
+  // ── Proponer intercambio (1 copia de cada carta elegida) ──
+  /** Cartas suyas que pides (de "Te puede dar"). */
+  protected readonly requestIds = signal<ReadonlySet<string>>(new Set());
+  /** Repetidas tuyas que ofreces (de "Le puedes dar"). */
+  protected readonly offerIds = signal<ReadonlySet<string>>(new Set());
+  protected readonly proposing = signal(false);
+  protected readonly proposeMsg = signal<{ ok: boolean; text: string } | null>(null);
+
+  protected isSelected(id: string): boolean {
+    return (this.side() === 'get' ? this.requestIds() : this.offerIds()).has(id);
+  }
+
+  protected toggle(id: string): void {
+    const target = this.side() === 'get' ? this.requestIds : this.offerIds;
+    target.update((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    this.proposeMsg.set(null);
+  }
+
+  protected readonly selectionCount = computed(() => this.requestIds().size + this.offerIds().size);
+
+  protected async propose(): Promise<void> {
+    const d = this.data.value();
+    const t = this.trades.value();
+    if (!d || !t || this.proposing()) return;
+    const pick = (list: TradeCard[], ids: ReadonlySet<string>) =>
+      list.filter((c) => ids.has(c.card.id)).map((c) => lineFrom(c.card, c.tier));
+    this.proposing.set(true);
+    this.proposeMsg.set(null);
+    try {
+      await this.tradesApi.propose(d.profile.id, pick(t.give, this.offerIds()), pick(t.get, this.requestIds()));
+      this.requestIds.set(new Set());
+      this.offerIds.set(new Set());
+      this.proposeMsg.set({ ok: true, text: `Propuesta enviada a ${d.profile.username}. La verás en Social → Cambios.` });
+    } catch (err) {
+      this.proposeMsg.set({ ok: false, text: tradeErrorMessage(err) });
+    } finally {
+      this.proposing.set(false);
+    }
+  }
 
   private async resolve(entries: readonly CollectionEntry[]): Promise<TradeCard[]> {
     const byExp = new Map<string, CollectionEntry[]>();
