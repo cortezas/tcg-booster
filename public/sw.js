@@ -22,6 +22,9 @@ self.addEventListener('fetch', (event) => {
     target = req.url;
   } else if (url.hostname === 'optcgapi.com' && url.pathname.startsWith('/media/')) {
     target = self.location.origin + '/op-img/' + url.pathname.slice('/media/'.length) + url.search;
+  } else if (url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/storage/v1/object/sign/card-images/')) {
+    // Fotos subidas por el admin (WWE): URL firmada estable durante 30 días (CardImagesService).
+    target = req.url;
   } else if (url.origin === self.location.origin && url.pathname.startsWith('/op-img/')) {
     target = req.url;
   }

@@ -1,0 +1,267 @@
+import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { CardImagesService } from '../../core/data/card-images.service';
+import { CatalogService } from '../../core/data/catalog.service';
+import { Card } from '../../core/models';
+
+const GAME = 'wwe' as const;
+
+type Filter = 'missing' | 'all';
+
+/**
+ * Admin → Imágenes WWE: subir la foto de cada carta. Toca una carta para subir la suya, o elige varias
+ * fotos a la vez nombradas con el número de la carta ("12.jpg", "226.webp") y se asignan solas.
+ */
+@Component({
+  selector: 'app-admin-images-page',
+  imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="page admin-images">
+      <header class="page-header">
+        <a class="back-link" routerLink="/stats" aria-label="Volver a estadísticas"></a>
+        <div class="titles">
+          <span class="eyebrow">Administración</span>
+          <h1>Imágenes WWE</h1>
+        </div>
+      </header>
+
+      <p class="muted small intro">
+        Se guardan en un almacenamiento privado: solo las ven los usuarios con cuenta. Para subir muchas de golpe,
+        nombra cada foto con el número de la carta (por ejemplo <span class="num">12.jpg</span> o
+        <span class="num">226.webp</span>).
+      </p>
+
+      <label class="btn btn--primary bulk" [class.busy]="busy()">
+        <input type="file" accept="image/*" multiple class="visually-hidden" [disabled]="busy()" (change)="bulk($event)" />
+        {{ busy() ? progressText() : 'Subir varias por número' }}
+      </label>
+      @if (message(); as m) {
+        <p class="small msg" [class.msg--error]="m.error" role="status">{{ m.text }}</p>
+      }
+
+      @if (data.isLoading() && !data.hasValue()) {
+        <div class="grid" aria-busy="true" aria-label="Cargando cartas">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) { <span class="skeleton cell"></span> }
+        </div>
+      } @else if (data.error()) {
+        <div class="empty-state">
+          <h2>No se pudieron cargar las cartas</h2>
+          <p>Comprueba la conexión e inténtalo otra vez.</p>
+          <button type="button" class="btn btn--ghost" (click)="data.reload()">Reintentar</button>
+        </div>
+      } @else {
+        <div class="chip-row" role="group" aria-label="Mostrar">
+          <button type="button" class="chip" [class.active]="filter() === 'missing'" [attr.aria-pressed]="filter() === 'missing'" (click)="filter.set('missing')">
+            Sin foto <span class="num">{{ missingCount() }}</span>
+          </button>
+          <button type="button" class="chip" [class.active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">
+            Todas <span class="num">{{ cards().length }}</span>
+          </button>
+        </div>
+        <ul class="grid">
+          @for (c of shown(); track c.id) {
+            <li>
+              <label class="cell" [attr.aria-label]="'Subir foto de ' + c.name + ', número ' + c.number">
+                <input type="file" accept="image/*" class="visually-hidden" [disabled]="busy()" (change)="one(c, $event)" />
+                <img [src]="c.imageSmall" alt="" loading="lazy" decoding="async" />
+                @if (hasPhoto(c.id)) { <span class="badge badge--complete">Foto</span> }
+              </label>
+              @if (hasPhoto(c.id)) {
+                <button type="button" class="remove" [disabled]="busy()" [attr.aria-label]="'Quitar foto de ' + c.name" (click)="removePhoto(c)">Quitar</button>
+              }
+            </li>
+          } @empty {
+            <li class="empty-state wide">
+              <h2>Todas tienen foto</h2>
+              <p>Puedes cambiar cualquiera desde "Todas".</p>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  `,
+  styles: `
+    .intro {
+      margin: 0 0 14px;
+    }
+    .bulk {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .busy {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    label.btn:focus-within,
+    .cell:focus-within {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .msg {
+      margin: 0 0 12px;
+      color: var(--complete);
+    }
+    .msg--error {
+      color: #ffc9c9;
+    }
+    .chip-row {
+      margin: 12px 0;
+    }
+    .grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+    .cell {
+      position: relative;
+      display: block;
+      aspect-ratio: 5 / 7;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--bg-elev-2);
+    }
+    .cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cell .badge {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+    }
+    li {
+      display: grid;
+      gap: 4px;
+    }
+    .remove {
+      min-height: 32px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--bg-elev-2);
+      color: var(--text-dim);
+      font: 600 0.75rem var(--font-body);
+      cursor: pointer;
+    }
+    .wide {
+      grid-column: 1 / -1;
+    }
+  `,
+})
+export class AdminImagesPage {
+  private readonly catalog = inject(CatalogService);
+  private readonly images = inject(CardImagesService);
+
+  protected readonly filter = signal<Filter>('missing');
+  protected readonly busy = signal(false);
+  private readonly done = signal(0);
+  private readonly total = signal(0);
+  protected readonly message = signal<{ text: string; error: boolean } | null>(null);
+  /** Cartas a las que se ha subido foto en esta visita (además de las que ya tenían). */
+  private readonly uploaded = signal<ReadonlySet<string>>(new Set());
+
+  protected readonly data = resource({
+    loader: async () => {
+      const expansions = await this.catalog.expansions(GAME);
+      const lists = await Promise.all(expansions.map((e) => this.catalog.cards(GAME, e.id)));
+      return lists.flat();
+    },
+  });
+
+  protected readonly cards = computed<Card[]>(() => this.data.value() ?? []);
+  protected hasPhoto(id: string): boolean {
+    if (this.uploaded().has(id)) return true;
+    const c = this.cards().find((x) => x.id === id);
+    return !!c && !c.imageSmall.startsWith('data:');
+  }
+  protected readonly missingCount = computed(() => this.cards().filter((c) => !this.hasPhoto(c.id)).length);
+  protected readonly shown = computed(() =>
+    this.filter() === 'all' ? this.cards() : this.cards().filter((c) => !this.hasPhoto(c.id)),
+  );
+  protected readonly progressText = computed(() => `Subiendo ${this.done()} de ${this.total()}…`);
+
+  protected async one(card: Card, event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) await this.run([{ card, file }]);
+  }
+
+  protected async removePhoto(card: Card): Promise<void> {
+    this.busy.set(true);
+    try {
+      await this.images.remove(GAME, card.expansionId, card.id);
+      this.uploaded.update((s) => {
+        const next = new Set(s);
+        next.delete(card.id);
+        return next;
+      });
+      this.catalog.forget(GAME, card.expansionId);
+      this.message.set({ text: `Foto de ${card.name} quitada.`, error: false });
+      this.data.reload();
+    } catch {
+      this.message.set({ text: 'No se pudo quitar la foto.', error: true });
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async bulk(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    const byNumber = new Map(this.cards().map((c) => [c.number, c]));
+    const jobs: { card: Card; file: File }[] = [];
+    const unknown: string[] = [];
+    for (const file of files) {
+      const num = file.name.match(/^0*(\d+)/)?.[1];
+      const card = num ? byNumber.get(num) : undefined;
+      if (card) jobs.push({ card, file });
+      else unknown.push(file.name);
+    }
+    await this.run(jobs, unknown);
+  }
+
+  private async run(jobs: { card: Card; file: File }[], unknown: string[] = []): Promise<void> {
+    if (!jobs.length) {
+      if (unknown.length) this.message.set({ text: `Ninguna foto tiene un número de carta válido en el nombre.`, error: true });
+      return;
+    }
+    this.busy.set(true);
+    this.message.set(null);
+    this.done.set(0);
+    this.total.set(jobs.length);
+    const failed: string[] = [];
+    const expansions = new Set<string>();
+    for (const { card, file } of jobs) {
+      try {
+        await this.images.upload(GAME, card.expansionId, card.id, file);
+        expansions.add(card.expansionId);
+        this.uploaded.update((s) => new Set(s).add(card.id));
+      } catch {
+        failed.push(card.number);
+      }
+      this.done.update((n) => n + 1);
+    }
+    for (const e of expansions) this.catalog.forget(GAME, e);
+    this.busy.set(false);
+    const ok = jobs.length - failed.length;
+    const parts = [`${ok} ${ok === 1 ? 'foto subida' : 'fotos subidas'}`];
+    if (failed.length) parts.push(`fallaron: ${failed.join(', ')}`);
+    if (unknown.length) parts.push(`sin número válido: ${unknown.slice(0, 5).join(', ')}${unknown.length > 5 ? '…' : ''}`);
+    this.message.set({ text: parts.join(' · ') + '.', error: failed.length > 0 });
+    this.data.reload();
+  }
+}

@@ -5,6 +5,7 @@ import { GameDataAdapter } from './game-data-adapter';
 import { GAMES } from './games';
 import { PokemonAdapter } from './adapters/pokemon/pokemon.adapter';
 import { OnePieceAdapter } from './adapters/one-piece/one-piece.adapter';
+import { WweAdapter } from './adapters/wwe/wwe.adapter';
 import { DragonBallFwAdapter } from './adapters/dragon-ball-fw/dragon-ball-fw.adapter';
 
 /**
@@ -14,7 +15,7 @@ import { DragonBallFwAdapter } from './adapters/dragon-ball-fw/dragon-ball-fw.ad
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly adapters = new Map<GameId, GameDataAdapter>(
-    [inject(PokemonAdapter), inject(OnePieceAdapter), inject(DragonBallFwAdapter)].map(
+    [inject(PokemonAdapter), inject(OnePieceAdapter), inject(WweAdapter), inject(DragonBallFwAdapter)].map(
       (a) => [a.gameId, a] as const,
     ),
   );
@@ -46,6 +47,11 @@ export class CatalogService {
 
   async expansion(gameId: GameId, expansionId: string): Promise<Expansion | undefined> {
     return (await this.expansions(gameId)).find((e) => e.id === expansionId);
+  }
+
+  /** Olvida las cartas cacheadas de una expansión (p. ej. tras subir una imagen). */
+  forget(gameId: GameId, expansionId: string): void {
+    this.cardsCache.delete(`${gameId}/${expansionId}`);
   }
 
   cards(gameId: GameId, expansionId: string): Promise<Card[]> {

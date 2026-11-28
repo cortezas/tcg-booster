@@ -1,6 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, resource, signal } from '@angular/core';
 
+import { AuthService } from '../../../core/auth/auth.service';
+import { CardImagesService } from '../../../core/data/card-images.service';
+import { CatalogService } from '../../../core/data/catalog.service';
 import { CollectionService } from '../../../core/collection/collection.service';
 import { CardInfoService, euros } from '../../../core/data/card-info.service';
 import { CardLanguageService } from '../../../core/data/card-language';
@@ -61,7 +64,7 @@ const TYPE_EN: Record<string, string> = {
         (click)="flipped.set(!flipped())"
       >
         <span class="card__flipper">
-          <app-holo-card class="card__face" [card]="card()" [tier]="tier()" [reverse]="showReverse()" highRes touchTilt />
+          <app-holo-card class="card__face" [card]="shownCard()" [tier]="tier()" [reverse]="showReverse()" highRes touchTilt />
           <app-card-back class="card__face card__face--back" [gameId]="gameId()" [variant]="backVariant(card())" />
         </span>
       </button>
@@ -77,8 +80,18 @@ const TYPE_EN: Record<string, string> = {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5M11 8v6M8 11h6" /></svg>
           Ampliar
         </button>
+        @if (canUpload()) {
+          <label class="tool" [class.busy]="uploading()">
+            <input type="file" accept="image/*" class="visually-hidden" [disabled]="uploading()" (change)="upload($event)" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></svg>
+            {{ uploading() ? 'Subiendo…' : 'Subir imagen' }}
+          </label>
+        }
       </div>
       <p class="error" role="alert">{{ markError() }}</p>
+      @if (uploadMsg()) {
+        <p class="muted small upload-msg" role="status">{{ uploadMsg() }}</p>
+      }
 
       <div class="info">
         <h2>{{ card().name }}</h2>
@@ -470,6 +483,17 @@ const TYPE_EN: Record<string, string> = {
       gap: 10px;
       padding: 12px var(--page-pad) calc(12px + env(safe-area-inset-bottom));
     }
+    .tool.busy {
+      opacity: 0.6;
+    }
+    .tool:focus-within {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .upload-msg {
+      margin: 0;
+      text-align: center;
+    }
     @keyframes fade {
       from {
         opacity: 0;
@@ -494,6 +518,38 @@ export class CardDetailComponent {
   /** Juego de la carta: elige el dorso al darle la vuelta. */
   readonly gameId = input<string>();
   readonly closed = output<void>();
+
+  // ── Imagen propia (WWE: el admin sube la foto de la carta) ──
+  private readonly auth = inject(AuthService);
+  private readonly cardImages = inject(CardImagesService);
+  private readonly catalog = inject(CatalogService);
+  protected readonly canUpload = computed(() => this.gameId() === 'wwe' && this.auth.isAdmin());
+  protected readonly uploading = signal(false);
+  protected readonly uploadMsg = signal('');
+  private readonly preview = signal<string | null>(null);
+  protected readonly shownCard = computed(() => {
+    const p = this.preview();
+    return p ? { ...this.card(), imageSmall: p, imageLarge: p } : this.card();
+  });
+
+  protected async upload(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || this.uploading()) return;
+    this.uploading.set(true);
+    this.uploadMsg.set('');
+    try {
+      const card = this.card();
+      this.preview.set(await this.cardImages.upload('wwe', card.expansionId, card.id, file));
+      this.catalog.forget('wwe', card.expansionId);
+      this.uploadMsg.set('Imagen guardada. La verán todos los que tengan cuenta.');
+    } catch {
+      this.uploadMsg.set('No se pudo subir la imagen. Inténtalo otra vez.');
+    } finally {
+      this.uploading.set(false);
+    }
+  }
 
   protected readonly flipped = signal(false);
   protected readonly backVariant = backVariant;

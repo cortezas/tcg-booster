@@ -1,4 +1,5 @@
 import { GameId } from '../models';
+import { wweCardArt } from './adapters/wwe/wwe-card-art';
 
 /** Carta de escaparate (portada de un juego). Datos mínimos para no cargar expansiones enteras. */
 export interface ShowcaseCard {
@@ -49,7 +50,25 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       optcg('OP07-051_p2', 'Boa Hancock (Manga)', 'Manga Rare'),
     ],
   ],
+  // WWE sin imágenes con permiso: diseño propio (las fotos subidas por el admin no se usan aquí).
+  wwe: [
+    [
+      wwe('wwe-chrome-2026-218', 'Roman Leakee', 'Alternate Persona', '218', 'SmackDown'),
+      wwe('wwe-chrome-2026-1', 'The Rock', 'Legend', '1', 'Legend'),
+      wwe('wwe-chrome-2026-249', 'CM Punk', 'Iconic Imprints', '249', 'Raw'),
+    ],
+    [
+      wwe('wwe-chrome-2026-203', '"Mean" Mark Callous', 'Alternate Persona', '203', 'Legend'),
+      wwe('wwe-chrome-2026-7', '"Stone Cold" Steve Austin', 'Legend', '7', 'Legend'),
+      wwe('wwe-chrome-2026-289', 'Charlotte Flair', 'Iconic Imprints', '289', 'SmackDown'),
+    ],
+  ],
 };
+
+function wwe(id: string, name: string, rarity: string, number: string, supertype: string): ShowcaseCard {
+  const url = wweCardArt({ name, rarity, number, supertype });
+  return { id, name, rarity, imageSmall: url, imageLarge: url };
+}
 
 function optcg(id: string, name: string, rarity: string): ShowcaseCard {
   const url = `https://optcgapi.com/media/static/Card_Images/${id}.jpg`;

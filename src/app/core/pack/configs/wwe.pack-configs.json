@@ -1,0 +1,29 @@
+{
+  "gameId": "wwe",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": { "Legend": 40, "Iconic Imprints": 45, "Alternate Persona": 15 },
+    "fallback": ["Legend"]
+  },
+  "default": {
+    "id": "wwe-chrome",
+    "name": "Chrome (6 cartas)",
+    "slots": [
+      { "label": "Base", "count": 4, "weights": { "Base": 88, "Legend": 12 }, "fallback": ["Base"] },
+      {
+        "label": "Refractor (holo inverso)",
+        "count": 1,
+        "weights": { "Base": 80, "Legend": 20 },
+        "reverseFor": ["Base", "Legend"],
+        "fallback": ["Base"]
+      },
+      {
+        "label": "Hit (% por sobre; ajustado: en la caja real Iconic 1:230 y Alternate 1:689)",
+        "count": 1,
+        "weights": { "Base": 40, "Legend": 42, "Iconic Imprints": 14, "Alternate Persona": 4 },
+        "fallback": ["Legend", "Base"]
+      }
+    ]
+  },
+  "eras": {}
+}

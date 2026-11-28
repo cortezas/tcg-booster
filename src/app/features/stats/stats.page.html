@@ -10,6 +10,7 @@
         <span class="account__name">{{ name }}</span>
         @if (auth.isAdmin()) {
           <a class="btn btn--ghost account__out" routerLink="/admin">Usuarios</a>
+          <a class="btn btn--ghost account__out" routerLink="/admin/imagenes">Imágenes</a>
         }
         <button type="button" class="btn btn--ghost account__out" (click)="signOut()">Salir</button>
       </div>

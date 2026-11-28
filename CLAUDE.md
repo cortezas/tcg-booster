@@ -152,6 +152,19 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
   amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
   `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
 
+### WWE (`adapters/wwe`)
+
+- Sin API ni imágenes con permiso (TCDB lo prohíbe). Datos copiados a mano de la lista de 2026 Topps Chrome WWE
+  (`scripts/data/wwe-2026-chrome.ts` → `npx tsx scripts/build-wwe.ts` → `assets/data/wwe/`): base 1-200 + 301
+  (`Base` común, `Legend` rara), Iconic Imprints 226-300 (ultra), Alternate Persona 201-225 (especial).
+  `supertype` = marca (Raw, SmackDown, NXT, Legend). Refractor = holo inverso (reverseFor Base/Legend).
+- Sobre de 6 cartas (`wwe.pack-configs.json`); probabilidades de hits **ajustadas** (la caja real es 1:230 / 1:689).
+- Imagen: la foto subida por el admin o, si no hay, diseño propio en SVG (`wweCardArt`, data URL por marca y rareza).
+- Fotos: Admin → Imágenes (`/admin/imagenes`, subida en lote por número "12.jpg") o "Subir imagen" en el detalle.
+  `CardImagesService`: bucket PRIVADO `card-images` + tabla `card_images` (migración `*_card_images.sql`; leer con
+  cuenta, escribir admin), URL firmadas de 30 días reutilizadas desde localStorage para que el SW las cachee.
+  Nunca subir esas imágenes al repo (es público).
+
 ### PackConfig
 
 `slots[]`, cada uno con `count`, `weights` (rareza → peso, no hace falta que sumen 100),
