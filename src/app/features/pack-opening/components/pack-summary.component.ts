@@ -11,6 +11,9 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="head">
+      @if (god()) {
+        <span class="god" role="status">Sobre dios · todas holo o mejor</span>
+      }
       <span class="eyebrow">Resumen del sobre</span>
       <h2 class="title">
         @if (newCount() > 0) {
@@ -56,6 +59,17 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       flex-direction: column;
       gap: 6px;
       margin-bottom: 20px;
+    }
+    .god {
+      align-self: flex-start;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      color: #1a1405;
+      background: var(--tier-hyper-fill);
+      box-shadow: 0 0 24px rgb(242 193 78 / 0.45);
     }
     .title {
       font-family: var(--font-display);
@@ -138,6 +152,7 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 })
 export class PackSummaryComponent {
   readonly items = input.required<RevealItem[]>();
+  readonly god = input(false);
   readonly again = output<void>();
   readonly collection = output<void>();
 

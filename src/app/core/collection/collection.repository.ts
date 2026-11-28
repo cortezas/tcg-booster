@@ -1,4 +1,5 @@
-import { CollectionEntry, GameId, PackOpening } from '../models';
+import { CollectionEntry, GameId, PackOpening, RarityTier } from '../models';
+import type { DustItem, Wallet } from '../economy/dust';
 import type { LocalImportResult } from './local-import';
 
 export interface CardToAdd {
@@ -35,4 +36,20 @@ export abstract class CollectionRepository {
   abstract countOpenings(): Promise<number>;
   /** Borra toda la colección y el histórico. */
   abstract clear(): Promise<void>;
+
+  // ── Polvo ──
+  abstract getWallet(): Promise<Wallet>;
+  /**
+   * Convierte repetidas en polvo (siempre deja 1 copia de cada carta).
+   * Devuelve el monedero y las entradas afectadas.
+   */
+  abstract dustDuplicates(items: readonly DustItem[]): Promise<{ wallet: Wallet; entries: CollectionEntry[] }>;
+  /** Compra una carta con polvo (+1 copia). Lanza `InsufficientDustError` si no llega. */
+  abstract craft(card: CardToAdd, tier: RarityTier): Promise<{ wallet: Wallet; entry: CollectionEntry }>;
+}
+
+export class InsufficientDustError extends Error {
+  constructor() {
+    super('No tienes polvo suficiente.');
+  }
 }

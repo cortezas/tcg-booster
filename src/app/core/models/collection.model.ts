@@ -31,4 +31,6 @@ export interface PackOpening {
   openedAt: number;
   seed: string;
   cards: PulledCardRecord[];
+  /** Sobre dios. */
+  god?: boolean;
 }

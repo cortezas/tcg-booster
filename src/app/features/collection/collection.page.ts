@@ -5,7 +5,9 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
 import { SocialService } from '../../core/social/social.service';
+import { duplicatesOf } from '../../core/economy/dust';
 import { CardDetailComponent } from './components/card-detail.component';
+import { CraftSheetComponent } from './components/craft-sheet.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 
@@ -20,7 +22,7 @@ interface CardView {
 
 @Component({
   selector: 'app-collection-page',
-  imports: [RouterLink, CardDetailComponent, RarityLabelPipe, SeriesLabelPipe],
+  imports: [RouterLink, CardDetailComponent, CraftSheetComponent, RarityLabelPipe, SeriesLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection.page.html',
   styleUrl: './collection.page.scss',
@@ -123,5 +125,39 @@ export class CollectionPage {
 
   protected open(view: CardView): void {
     if (view.count > 0) this.selected.set(view);
+    else if (!this.de()) this.crafting.set(view);
+  }
+
+  // ── Polvo ──
+  protected readonly crafting = signal<CardView | null>(null);
+  protected readonly confirmDust = signal(false);
+  protected readonly dusting = signal(false);
+  protected readonly dustMessage = signal<string | null>(null);
+
+  /** Repetidas de esta expansión (todas las copias menos 1) y el polvo que darían. */
+  protected readonly duplicates = computed(() => {
+    const tiers = new Map(this.views().map((v) => [v.card.id, v.tier]));
+    const entries = this.views().filter((v) => v.count > 1).map((v) => this.collection.entries().get(v.card.id)!).filter(Boolean);
+    return duplicatesOf(entries, (id) => tiers.get(id));
+  });
+
+  protected async dustAll(): Promise<void> {
+    if (this.dusting()) return;
+    this.dusting.set(true);
+    this.dustMessage.set(null);
+    try {
+      const { cards } = this.duplicates();
+      const gained = await this.collection.dustDuplicates(this.duplicates().items);
+      this.dustMessage.set(`+${gained.toLocaleString('es-ES')} de polvo (${cards} ${cards === 1 ? 'repetida' : 'repetidas'})`);
+      this.confirmDust.set(false);
+    } catch {
+      this.dustMessage.set(
+        typeof navigator !== 'undefined' && !navigator.onLine
+          ? 'Sin conexión: no se ha convertido nada.'
+          : 'No se pudo convertir. Inténtalo otra vez.',
+      );
+    } finally {
+      this.dusting.set(false);
+    }
   }
 }

@@ -1,0 +1,107 @@
+import { CollectionEntry, Expansion, PackOpening, RarityTier } from '../models';
+import { computeAchievements, computeStreak } from './achievements';
+import { CRAFT_COST, DUST_VALUE, duplicatesOf, EMPTY_WALLET } from './dust';
+import { IndexedDbCollectionRepository } from '../collection/indexeddb-collection.repository';
+import { InsufficientDustError } from '../collection/collection.repository';
+import { TcgDb } from '../collection/tcg-db';
+
+const DAY = 86_400_000;
+const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h).getTime();
+
+describe('rachas', () => {
+  it('cuenta días seguidos hasta hoy (o ayer) y la mejor racha', () => {
+    const now = at(2026, 11, 28);
+    const opened = [at(2026, 11, 20), at(2026, 11, 21), at(2026, 11, 22), at(2026, 11, 26), at(2026, 11, 27), at(2026, 11, 27, 22)];
+    const s = computeStreak(opened, now);
+    expect(s.today).toBeFalse();
+    expect(s.current).toBe(2); // 26 y 27 (hoy aún no cuenta ni la rompe)
+    expect(s.best).toBe(3);
+    // Ventana del 22 al 28: abrió el 22, 26 y 27.
+    expect(s.week).toEqual([true, false, false, false, true, true, false]);
+  });
+
+  it('se rompe si ayer no abriste', () => {
+    expect(computeStreak([at(2026, 11, 25)], at(2026, 11, 28)).current).toBe(0);
+    expect(computeStreak([], Date.now())).toEqual({ current: 0, best: 0, today: false, week: Array(7).fill(false) });
+  });
+
+  it('cruza meses', () => {
+    expect(computeStreak([at(2026, 10, 31), at(2026, 11, 1)], at(2026, 11, 1)).current).toBe(2);
+    expect(DAY).toBeGreaterThan(0);
+  });
+});
+
+describe('polvo', () => {
+  it('repetidas: todas las copias menos 1, con su valor', () => {
+    const tiers: Record<string, RarityTier> = { a: 'common', b: 'special', c: 'rare' };
+    const entries = [
+      { cardId: 'a', count: 3 },
+      { cardId: 'b', count: 2 },
+      { cardId: 'c', count: 1 },
+    ] as CollectionEntry[];
+    const d = duplicatesOf(entries, (id) => tiers[id]);
+    expect(d.cards).toBe(3);
+    expect(d.dust).toBe(2 * DUST_VALUE.common + DUST_VALUE.special);
+  });
+
+  it('IndexedDB: convertir y comprar son atómicos y nunca dejan 0 copias', async () => {
+    const db = new TcgDb(`tcg-econ-${Math.random().toString(36).slice(2)}`);
+    const repo = new IndexedDbCollectionRepository(db);
+    try {
+      await db.collection.bulkPut([
+        { cardId: 'x', gameId: 'pokemon', expansionId: 'e', count: 5, firstObtainedAt: 1 },
+        { cardId: 'y', gameId: 'pokemon', expansionId: 'e', count: 1, firstObtainedAt: 1 },
+      ]);
+      const { wallet } = await repo.dustDuplicates([
+        { cardId: 'x', qty: 99, tier: 'holo' },
+        { cardId: 'y', qty: 1, tier: 'hyper' },
+      ]);
+      expect(wallet.dust).toBe(4 * DUST_VALUE.holo);
+      expect(wallet.dusted).toBe(4);
+      expect((await db.collection.get('x'))!.count).toBe(1);
+      expect((await db.collection.get('y'))!.count).toBe(1);
+
+      await expectAsync(repo.craft({ cardId: 'z', gameId: 'pokemon', expansionId: 'e' }, 'ultra')).toBeRejectedWithError(
+        InsufficientDustError,
+      );
+      const bought = await repo.craft({ cardId: 'z', gameId: 'pokemon', expansionId: 'e' }, 'common');
+      expect(bought.entry.count).toBe(1);
+      expect(bought.wallet.dust).toBe(4 * DUST_VALUE.holo - CRAFT_COST.common);
+      expect((await repo.getWallet()).crafted).toBe(1);
+    } finally {
+      await db.delete();
+    }
+  });
+});
+
+describe('logros', () => {
+  it('marca los conseguidos y el progreso del resto', () => {
+    const opening = (tier: RarityTier, god = false): PackOpening => ({
+      gameId: 'pokemon',
+      expansionId: 'e',
+      expansionName: 'E',
+      openedAt: 0,
+      seed: 's',
+      cards: [{ cardId: 'c', name: 'c', rarity: '', tier, reverse: false, isNew: true, imageSmall: '' }],
+      god,
+    });
+    const entries = [1, 2].map((i) => ({ cardId: `c${i}`, gameId: 'pokemon', expansionId: 'e', count: 1, firstObtainedAt: 0 })) as CollectionEntry[];
+    const expansions = [{ id: 'e', totalCards: 2 }] as Expansion[];
+    const list = computeAchievements({
+      openings: [opening('common'), opening('illustration', true)],
+      entries,
+      expansions,
+      wallet: { ...EMPTY_WALLET, crafted: 1 },
+      streak: { current: 1, best: 1, today: true, week: [] },
+    });
+    const get = (id: string) => list.find((a) => a.id === id)!;
+    expect(get('packs-1').done).toBeTrue();
+    expect(get('packs-50').progress).toBe(2);
+    expect(get('first-holo').done).toBeTrue();
+    expect(get('first-illustration').done).toBeTrue();
+    expect(get('first-special').done).toBeFalse();
+    expect(get('complete-1').done).toBeTrue();
+    expect(get('craft-1').done).toBeTrue();
+    expect(get('god-1').done).toBeTrue();
+  });
+});

@@ -1,5 +1,44 @@
 {
   "gameId": "pokemon",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Rare Holo": 20,
+      "Rare Holo EX": 10,
+      "Rare Holo GX": 10,
+      "Rare Holo V": 10,
+      "Rare Holo VMAX": 6,
+      "Rare Holo VSTAR": 6,
+      "Rare Holo LV.X": 8,
+      "Rare Prime": 8,
+      "LEGEND": 3,
+      "Rare BREAK": 6,
+      "Rare Holo Star": 3,
+      "Rare Prism Star": 5,
+      "Rare ACE": 4,
+      "ACE SPEC Rare": 4,
+      "Rare Ultra": 8,
+      "Double Rare": 10,
+      "Ultra Rare": 8,
+      "Trainer Gallery Rare Holo": 8,
+      "Radiant Rare": 5,
+      "Amazing Rare": 5,
+      "Illustration Rare": 12,
+      "Rare Shiny": 5,
+      "Shiny Rare": 5,
+      "Shiny Ultra Rare": 3,
+      "Rare Shiny GX": 3,
+      "Special Illustration Rare": 5,
+      "Rare Secret": 3,
+      "Rare Rainbow": 3,
+      "Hyper Rare": 3,
+      "Mega Hyper Rare": 1
+    },
+    "fallback": [
+      "Rare Holo",
+      "Rare"
+    ]
+  },
   "default": {
     "id": "generic",
     "name": "Genérico (10 cartas)",

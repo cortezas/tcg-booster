@@ -121,6 +121,19 @@ Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda n
 `fallback` y, en último caso, cualquier carta. Para ajustar una expansión concreta, añade una
 entrada en `expansions` del JSON.
 
+### Economía (`core/economy`)
+
+- **Sobres ilimitados** (sin límite diario ni temporizador).
+- **Sobre dios** (`godPack` en el JSON de configs, 1/2000): todas las cartas holo o mejor. Se decide con
+  `isGodPack(seed)` (RNG derivado de la semilla: reproducible y sin alterar los sobres normales). Se guarda
+  `PackOpening.god` / `pack_openings.god`.
+- **Polvo**: "Convertir repetidas" en cada expansión (deja siempre 1 copia) y comprar con polvo una carta que
+  falta (tocando su hueco en la colección). Precios en `dust.ts` (`DUST_VALUE`, `CRAFT_COST`) **duplicados en SQL**
+  (`dust_value`, `craft_cost`): cambia los dos. En Supabase solo se escribe vía `dust_duplicates` / `craft_card`
+  (security definer, atómicas); la tabla `wallets` no tiene permisos de escritura. En local, `meta.wallet` en Dexie.
+  Límite conocido: el nivel de rareza lo manda el cliente (los datos de cartas no están en la BD).
+- **Rachas y logros**: se calculan del histórico (`achievements.ts`), no se guardan. Rachas por día local.
+
 ### Portada (`features/games`)
 
 Abanico con las 3 mejores cartas del usuario ("Tu bóveda", sacadas del histórico de sobres, sin cargar

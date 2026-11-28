@@ -261,3 +261,149 @@
     font-size: 0.82rem;
   }
 }
+
+.kpi__value--dust {
+  color: var(--tier-special);
+}
+
+.tiny {
+  font-size: 0.72rem;
+}
+
+// ───────────── Racha ─────────────
+.streak {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-elev);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  h2 {
+    margin: 0 0 4px;
+  }
+
+  &__value {
+    margin: 0;
+    color: var(--text-dim);
+
+    strong {
+      font-size: 2rem;
+      color: var(--tier-illustration);
+      margin-right: 4px;
+    }
+  }
+
+  &__note {
+    margin: 0;
+    text-align: right;
+  }
+
+  &__week {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+
+    li {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+  }
+
+  &__dot {
+    width: 100%;
+    max-width: 34px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-elev-3);
+  }
+
+  li.on &__dot {
+    background: var(--tier-illustration);
+    box-shadow: 0 0 10px rgb(255 138 91 / 0.4);
+  }
+}
+
+// ───────────── Logros ─────────────
+.ach-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ach {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+  opacity: 0.75;
+
+  &.done {
+    opacity: 1;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier) 45%, transparent);
+  }
+
+  &__icon {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--text-faint);
+    background: var(--bg-elev-3);
+  }
+
+  &.done &__icon {
+    color: var(--accent-ink);
+    background: var(--tier-fill);
+  }
+
+  &__text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    strong {
+      font-size: 0.9rem;
+    }
+  }
+
+  &__bar {
+    display: block;
+    height: 4px;
+    margin-top: 4px;
+    border-radius: 999px;
+    background: var(--bg-elev-3);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--tier-fill);
+    }
+  }
+}

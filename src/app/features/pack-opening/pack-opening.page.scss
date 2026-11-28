@@ -52,3 +52,31 @@
 [data-stage='summary'] .stage {
   justify-content: flex-start;
 }
+
+// Sobre dios: aviso dorado sobre el revelado.
+.god-banner {
+  margin: 0 0 12px;
+  align-self: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #1a1405;
+  background: var(--tier-hyper-fill);
+  box-shadow: 0 0 32px rgb(242 193 78 / 0.5);
+  animation: god-pulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes god-pulse {
+  to {
+    box-shadow: 0 0 48px rgb(242 193 78 / 0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .god-banner {
+    animation: none;
+  }
+}

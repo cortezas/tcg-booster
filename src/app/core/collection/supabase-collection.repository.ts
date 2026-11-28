@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { CollectionEntry, GameId, PackOpening, PulledCardRecord } from '../models';
-import { CardToAdd, CollectionRepository } from './collection.repository';
+import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
+import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
+import { CardToAdd, CollectionRepository, InsufficientDustError } from './collection.repository';
 import { LocalImportResult, importLocalCollection } from './local-import';
 
 interface CollectionRow {
@@ -20,6 +21,7 @@ interface PackOpeningRow {
   seed: string;
   opened_at: string;
   cards: PulledCardRecord[];
+  god?: boolean;
 }
 
 /**
@@ -82,6 +84,7 @@ export class SupabaseCollectionRepository extends CollectionRepository {
         seed: opening.seed,
         opened_at: new Date(opening.openedAt).toISOString(),
         cards: opening.cards,
+        god: !!opening.god,
       })
       .select()
       .single();
@@ -112,6 +115,50 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return count ?? 0;
   }
 
+  async getWallet(): Promise<Wallet> {
+    const { data, error } = await (await this.client()).rpc('my_wallet');
+    if (error) throw error;
+    return toWallet(data as WalletRow);
+  }
+
+  async dustDuplicates(items: readonly DustItem[]): Promise<{ wallet: Wallet; entries: CollectionEntry[] }> {
+    const db = await this.client();
+    const { data, error } = await db.rpc('dust_duplicates', {
+      p_items: items.map((i) => ({ card_id: i.cardId, qty: i.qty, tier: i.tier })),
+    });
+    if (error) throw error;
+    const ids = items.map((i) => i.cardId);
+    const { data: rows, error: readError } = await db
+      .from('collections')
+      .select('card_id, game_id, expansion_id, count, first_obtained_at')
+      .eq('user_id', await this.userId())
+      .in('card_id', ids);
+    if (readError) throw readError;
+    return { wallet: toWallet(data as WalletRow), entries: (rows as CollectionRow[]).map(toEntry) };
+  }
+
+  async craft(card: CardToAdd, tier: RarityTier): Promise<{ wallet: Wallet; entry: CollectionEntry }> {
+    const db = await this.client();
+    const { data, error } = await db.rpc('craft_card', {
+      p_card_id: card.cardId,
+      p_game_id: card.gameId,
+      p_expansion_id: card.expansionId,
+      p_tier: tier,
+    });
+    if (error) {
+      if (/insuficiente|insufficient/i.test(`${error.message} ${error.hint ?? ''}`)) throw new InsufficientDustError();
+      throw error;
+    }
+    const { data: row, error: readError } = await db
+      .from('collections')
+      .select('card_id, game_id, expansion_id, count, first_obtained_at')
+      .eq('user_id', await this.userId())
+      .eq('card_id', card.cardId)
+      .single();
+    if (readError) throw readError;
+    return { wallet: toWallet(data as WalletRow), entry: toEntry(row as CollectionRow) };
+  }
+
   async clear(): Promise<void> {
     const db = await this.client();
     const userId = await this.userId();
@@ -122,6 +169,16 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     if (a.error) throw a.error;
     if (b.error) throw b.error;
   }
+}
+
+interface WalletRow {
+  dust: number;
+  crafted: number;
+  dusted: number;
+}
+
+function toWallet(row: WalletRow | null): Wallet {
+  return row ? { dust: row.dust, crafted: row.crafted, dusted: row.dusted } : { ...EMPTY_WALLET };
 }
 
 function toEntry(row: CollectionRow): CollectionEntry {
@@ -143,5 +200,6 @@ function toOpening(row: PackOpeningRow): PackOpening {
     seed: row.seed,
     openedAt: Date.parse(row.opened_at),
     cards: row.cards,
+    ...(row.god ? { god: true } : {}),
   };
 }

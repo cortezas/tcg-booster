@@ -4,6 +4,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, resource, signal 
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CollectionService } from '../../core/collection/collection.service';
+import { CatalogService } from '../../core/data/catalog.service';
+import { computeAchievements, computeStreak } from '../../core/economy/achievements';
 import { PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
 import { pullScore } from '../../core/pack/pack-opener';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
@@ -23,6 +25,7 @@ interface BestPull extends PulledCardRecord {
 export class StatsPage {
   protected readonly collection = inject(CollectionService);
   protected readonly auth = inject(AuthService);
+  private readonly catalog = inject(CatalogService);
   protected readonly confirmReset = signal(false);
 
   /** Se recarga cuando cambia el nº de sobres abiertos. */
@@ -73,6 +76,33 @@ export class StatsPage {
       fresh += o.cards.filter((c) => c.isNew).length;
     }
     return total ? Math.round((fresh / total) * 100) : 0;
+  });
+
+  // ── Rachas y logros (se calculan del histórico; no se guardan) ──
+  private readonly expansions = resource({ loader: () => this.catalog.expansions('pokemon') });
+
+  protected readonly streak = computed(() =>
+    computeStreak(this.openings.hasValue() ? this.openings.value().map((o) => o.openedAt) : []),
+  );
+
+  protected readonly achievements = computed(() =>
+    this.openings.hasValue()
+      ? computeAchievements({
+          openings: this.openings.value(),
+          entries: [...this.collection.entries().values()],
+          expansions: this.expansions.value() ?? [],
+          wallet: this.collection.wallet(),
+          streak: this.streak(),
+        })
+      : [],
+  );
+
+  protected readonly achievementsDone = computed(() => this.achievements().filter((a) => a.done).length);
+
+  /** Etiquetas de los 7 días de la racha (L M X J V S D), terminando hoy. */
+  protected readonly weekLabels = computed(() => {
+    const letters = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+    return Array.from({ length: 7 }, (_, i) => letters[new Date(Date.now() - (6 - i) * 86_400_000).getDay()]);
   });
 
   protected async signOut(): Promise<void> {

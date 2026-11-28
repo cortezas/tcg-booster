@@ -25,12 +25,15 @@
         }
       }
       @case ('revealing') {
+        @if (pack()?.god) {
+          <p class="god-banner" role="status">Sobre dios</p>
+        }
         @for (r of [round()]; track r) {
           <app-reveal-stack [items]="items()" [gameId]="gameId()" (finished)="onRevealFinished()" />
         }
       }
       @case ('summary') {
-        <app-pack-summary [items]="items()" (again)="prepare()" (collection)="goToCollection()" />
+        <app-pack-summary [items]="items()" [god]="!!pack()?.god" (again)="prepare()" (collection)="goToCollection()" />
       }
       @case ('error') {
         <p>{{ error() }}</p>

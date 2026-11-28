@@ -35,6 +35,7 @@ function pack(...ns: number[]): OpenedPack {
     expansion,
     config: { id: 't', name: 't', slots: [] },
     cards: ns.map((n, i) => ({ card: card(n), tier: 'common', reverse: false, slotIndex: i })),
+    god: false,
   };
 }
 

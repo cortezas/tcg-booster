@@ -33,7 +33,67 @@
       <span class="kpi__value num">{{ newCardsRate() }}%</span>
       <span class="kpi__label">eran nuevas</span>
     </div>
+    <div class="kpi">
+      <span class="kpi__value num kpi__value--dust">{{ collection.wallet().dust.toLocaleString('es-ES') }}</span>
+      <span class="kpi__label">de polvo</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__value num">{{ collection.wallet().crafted }}</span>
+      <span class="kpi__label">compradas con polvo</span>
+    </div>
   </div>
+
+  <section class="streak" aria-labelledby="streak-title">
+    <div class="streak__head">
+      <div>
+        <h2 id="streak-title" class="eyebrow">Racha</h2>
+        <p class="streak__value">
+          <strong class="num">{{ streak().current }}</strong> {{ streak().current === 1 ? 'día' : 'días' }}
+        </p>
+      </div>
+      <p class="muted small streak__note">
+        Récord: <span class="num">{{ streak().best }}</span><br />
+        @if (streak().today) { Hoy ya has abierto } @else if (streak().current > 0) { Abre un sobre hoy para seguir } @else { Abre un sobre para empezar }
+      </p>
+    </div>
+    <ol class="streak__week" aria-label="Últimos 7 días">
+      @for (on of streak().week; track $index; let i = $index) {
+        <li [class.on]="on" [attr.aria-label]="weekLabels()[i] + (on ? ': abriste' : ': sin sobres')">
+          <span class="streak__dot"></span><span class="tiny muted">{{ weekLabels()[i] }}</span>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="achievements" aria-labelledby="ach-title">
+    <div class="section-head">
+      <h2 id="ach-title" class="section-title">Logros</h2>
+      <span class="muted small num">{{ achievementsDone() }}/{{ achievements().length }}</span>
+    </div>
+    <ul class="ach-grid">
+      @for (a of achievements(); track a.id) {
+        <li class="ach" [class.done]="a.done" [attr.data-tier]="a.tier">
+          <span class="ach__icon" aria-hidden="true">
+            @if (a.done) {
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            }
+          </span>
+          <span class="ach__text">
+            <strong>{{ a.title }}</strong>
+            <span class="muted tiny">{{ a.description }}</span>
+            @if (!a.done && a.target > 1) {
+              <span class="ach__bar" role="progressbar" [attr.aria-valuenow]="a.progress" aria-valuemin="0" [attr.aria-valuemax]="a.target" [attr.aria-label]="a.title">
+                <span [style.width.%]="(a.progress / a.target) * 100"></span>
+              </span>
+              <span class="tiny muted num">{{ a.progress.toLocaleString('es-ES') }}/{{ a.target.toLocaleString('es-ES') }}</span>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
 
   @if (openings.isLoading() && !openings.hasValue()) {
     <div class="pulls" aria-busy="true" aria-label="Cargando estadísticas">

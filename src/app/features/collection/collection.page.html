@@ -58,6 +58,37 @@
       </div>
     </div>
 
+    @if (!de()) {
+      <div class="dust">
+        <span class="dust__balance">
+          <span class="muted small">Polvo</span>
+          <strong class="num">{{ collection.wallet().dust.toLocaleString('es-ES') }}</strong>
+        </span>
+        @if (duplicates().cards > 0 && !confirmDust()) {
+          <button type="button" class="btn btn--ghost dust__btn" (click)="confirmDust.set(true); dustMessage.set(null)">
+            Convertir {{ duplicates().cards }} {{ duplicates().cards === 1 ? 'repetida' : 'repetidas' }}
+          </button>
+        }
+      </div>
+      @if (confirmDust()) {
+        <div class="dust-confirm" role="group" aria-label="Convertir repetidas en polvo">
+          <p>
+            Convertir <strong>{{ duplicates().cards }}</strong> {{ duplicates().cards === 1 ? 'repetida' : 'repetidas' }} en
+            <strong class="num">{{ duplicates().dust.toLocaleString('es-ES') }}</strong> de polvo. Te quedas con 1 copia de cada.
+          </p>
+          <div class="dust-confirm__actions">
+            <button type="button" class="btn btn--ghost" (click)="confirmDust.set(false)">Cancelar</button>
+            <button type="button" class="btn btn--primary" [disabled]="dusting()" (click)="dustAll()">
+              {{ dusting() ? 'Convirtiendo…' : 'Convertir' }}
+            </button>
+          </div>
+        </div>
+      }
+      @if (dustMessage(); as msg) {
+        <p class="dust-msg" role="status">{{ msg }}</p>
+      }
+    }
+
     @if (owned() === 0 && !de()) {
       <div class="first-banner">
         <span class="first-banner__icon" aria-hidden="true">
@@ -98,8 +129,8 @@
               class="cell"
               [attr.data-tier]="v.tier"
               [class.missing]="v.count === 0"
-              [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', tienes ' + v.count : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir'"
-              [attr.aria-disabled]="v.count === 0"
+              [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', ' + (de() ? 'tiene ' : 'tienes ') + v.count : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir' + (de() ? '' : ', comprar con polvo')"
+              [attr.aria-disabled]="v.count === 0 && !!de()"
               (click)="open(v)"
             >
               <img [src]="v.card.imageSmall" alt="" loading="lazy" draggable="false" />
@@ -137,5 +168,15 @@
     [entry]="de() ? undefined : collection.entries().get(s.card.id)"
     [gameId]="gameId()"
     (closed)="selected.set(null)"
+  />
+}
+
+@if (crafting(); as c) {
+  <app-craft-sheet
+    [card]="c.card"
+    [tier]="c.tier"
+    [gameId]="gameId()"
+    (closed)="crafting.set(null)"
+    (crafted)="crafting.set(null); dustMessage.set('Has comprado ' + c.card.name)"
   />
 }

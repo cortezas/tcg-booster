@@ -1,8 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { CollectionEntry, GameId, PackOpening, PulledCardRecord } from '../models';
+import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
+import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
 import { OpenedPack } from '../pack/pack.service';
-import { CollectionRepository } from './collection.repository';
+import { CardToAdd, CollectionRepository } from './collection.repository';
 import type { LocalImportResult } from './local-import';
 
 /**
@@ -31,6 +32,9 @@ export class CollectionService {
   readonly packsOpened = this._packsOpened.asReadonly();
   readonly loaded = this._loaded.asReadonly();
   private readonly importNotice = inject(ImportNotice);
+  private readonly _wallet = signal<Wallet>({ ...EMPTY_WALLET });
+  /** Polvo y contadores (cartas compradas, repetidas convertidas). */
+  readonly wallet = this._wallet.asReadonly();
 
   /** Nº de cartas distintas por expansión. */
   readonly uniqueByExpansion = computed(() => {
@@ -63,9 +67,17 @@ export class CollectionService {
       } catch (err) {
         console.warn('No se pudo subir la colección local; se reintentará', err);
       }
-      const [entries, packs] = await Promise.all([this.repo.getAll(), this.repo.countOpenings()]);
+      const [entries, packs, wallet] = await Promise.all([
+        this.repo.getAll(),
+        this.repo.countOpenings(),
+        this.repo.getWallet().catch((err) => {
+          console.warn('No se pudo leer el polvo', err);
+          return { ...EMPTY_WALLET };
+        }),
+      ]);
       this._entries.set(new Map(entries.map((e) => [e.cardId, e])));
       this._packsOpened.set(packs);
+      this._wallet.set(wallet);
       this._loaded.set(true);
     })();
     return this.loading;
@@ -109,6 +121,7 @@ export class CollectionService {
       openedAt: now,
       seed: pack.seed,
       cards: records,
+      ...(pack.god ? { god: true } : {}),
     };
     await this.repo.addOpening(opening);
 
@@ -129,5 +142,32 @@ export class CollectionService {
     await this.repo.clear();
     this._entries.set(new Map());
     this._packsOpened.set(0);
+    this._wallet.set(await this.repo.getWallet().catch(() => ({ ...EMPTY_WALLET })));
+  }
+
+  /** Convierte repetidas en polvo (deja 1 copia de cada). Devuelve el polvo ganado. */
+  async dustDuplicates(items: readonly DustItem[]): Promise<number> {
+    if (!items.length) return 0;
+    const before = this._wallet().dust;
+    const { wallet, entries } = await this.repo.dustDuplicates(items);
+    this.merge(entries);
+    this._wallet.set(wallet);
+    return wallet.dust - before;
+  }
+
+  /** Compra una carta con polvo. */
+  async craft(card: CardToAdd, tier: RarityTier): Promise<CollectionEntry> {
+    const { wallet, entry } = await this.repo.craft(card, tier);
+    this.merge([entry]);
+    this._wallet.set(wallet);
+    return entry;
+  }
+
+  private merge(entries: readonly CollectionEntry[]): void {
+    this._entries.update((map) => {
+      const next = new Map(map);
+      for (const e of entries) next.set(e.cardId, e);
+      return next;
+    });
   }
 }

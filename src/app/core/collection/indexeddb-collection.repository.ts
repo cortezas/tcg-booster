@@ -1,6 +1,17 @@
-import { CollectionEntry, PackOpening } from '../models';
-import { CardToAdd, CollectionRepository } from './collection.repository';
-import { TcgDb } from './tcg-db';
+import { CRAFT_COST, DUST_VALUE, DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
+import { CollectionEntry, PackOpening, RarityTier } from '../models';
+import { CardToAdd, CollectionRepository, InsufficientDustError } from './collection.repository';
+import { MetaEntry, TcgDb } from './tcg-db';
+
+const WALLET_KEY = 'wallet';
+
+function readWallet(entry: MetaEntry | undefined): Wallet {
+  try {
+    return entry ? { ...EMPTY_WALLET, ...(JSON.parse(entry.value) as Partial<Wallet>) } : { ...EMPTY_WALLET };
+  } catch {
+    return { ...EMPTY_WALLET };
+  }
+}
 
 export class IndexedDbCollectionRepository extends CollectionRepository {
   constructor(private readonly db: TcgDb = new TcgDb()) {
@@ -45,9 +56,50 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
   }
 
   async clear(): Promise<void> {
-    await this.db.transaction('rw', this.db.collection, this.db.packOpenings, async () => {
+    await this.db.transaction('rw', this.db.collection, this.db.packOpenings, this.db.meta, async () => {
       await this.db.collection.clear();
       await this.db.packOpenings.clear();
+      await this.db.meta.delete(WALLET_KEY);
+    });
+  }
+
+  async getWallet(): Promise<Wallet> {
+    return readWallet(await this.db.meta.get(WALLET_KEY));
+  }
+
+  dustDuplicates(items: readonly DustItem[]): Promise<{ wallet: Wallet; entries: CollectionEntry[] }> {
+    return this.db.transaction('rw', this.db.collection, this.db.meta, async () => {
+      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
+      const entries: CollectionEntry[] = [];
+      for (const item of items) {
+        const e = await this.db.collection.get(item.cardId);
+        if (!e || e.count <= 1 || item.qty <= 0) continue;
+        const remove = Math.min(item.qty, e.count - 1);
+        const updated = { ...e, count: e.count - remove };
+        await this.db.collection.put(updated);
+        entries.push(updated);
+        wallet.dust += remove * DUST_VALUE[item.tier];
+        wallet.dusted += remove;
+      }
+      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
+      return { wallet, entries };
+    });
+  }
+
+  craft(card: CardToAdd, tier: RarityTier): Promise<{ wallet: Wallet; entry: CollectionEntry }> {
+    return this.db.transaction('rw', this.db.collection, this.db.meta, async () => {
+      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
+      const cost = CRAFT_COST[tier];
+      if (wallet.dust < cost) throw new InsufficientDustError();
+      const existing = await this.db.collection.get(card.cardId);
+      const entry: CollectionEntry = existing
+        ? { ...existing, count: existing.count + 1 }
+        : { ...card, count: 1, firstObtainedAt: Date.now() };
+      await this.db.collection.put(entry);
+      wallet.dust -= cost;
+      wallet.crafted += 1;
+      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
+      return { wallet, entry };
     });
   }
 }

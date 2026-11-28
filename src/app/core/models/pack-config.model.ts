@@ -33,4 +33,14 @@ export interface PackConfigFile {
   default: PackConfig;
   eras: Record<string, PackConfig>;
   expansions?: Record<string, PackConfig>;
+  /** "Sobre dios": muy raro, todas las cartas de nivel holo o superior. */
+  godPack?: GodPackConfig;
+}
+
+export interface GodPackConfig {
+  /** Probabilidad por sobre (0..1), p. ej. 0.0005 = 1 de cada 2000. */
+  chance: number;
+  /** Pesos para TODOS los huecos del sobre dios (rarezas que no existan se ignoran). */
+  weights: Record<string, number>;
+  fallback?: string[];
 }
