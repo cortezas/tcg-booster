@@ -5,6 +5,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 
 import { SupabaseClientProvider } from './core/auth/supabase-client';
+import { AppUpdateService } from './shared/services/app-update.service';
 import { ImportNotice } from './core/collection/collection.service';
 
 @Component({
@@ -19,6 +20,15 @@ import { ImportNotice } from './core/collection/collection.service';
           <path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18" />
         </svg>
         <span><strong>Sin conexión.</strong> Tu colección sigue aquí; las imágenes nuevas cargarán al volver.</span>
+      </div>
+    }
+    @if (updates.ready()) {
+      <div class="notice notice--update" role="status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" />
+        </svg>
+        <span><strong>Nueva versión disponible.</strong></span>
+        <button type="button" class="btn btn--primary notice__action" (click)="updates.apply()">Actualizar</button>
       </div>
     }
     @if (imported(); as done) {
@@ -108,6 +118,16 @@ import { ImportNotice } from './core/collection/collection.service';
     }
     .notice span {
       flex: 1;
+    }
+    .notice--update > svg {
+      color: var(--accent-2);
+    }
+    .notice__action {
+      flex: none;
+      min-height: 36px;
+      padding: 0 14px;
+      margin-right: 8px;
+      font-size: 0.82rem;
     }
     .notice__close {
       flex: none;
@@ -267,6 +287,7 @@ export class App {
     { initialValue: false },
   );
 
+  protected readonly updates = inject(AppUpdateService);
   protected readonly importNotice = inject(ImportNotice);
   /** La pestaña Social solo existe con Supabase (login). */
   protected readonly socialEnabled = inject(SupabaseClientProvider).enabled;
@@ -275,6 +296,7 @@ export class App {
   protected readonly online = signal(this.doc.defaultView?.navigator.onLine ?? true);
 
   constructor() {
+    this.updates.start();
     const win = this.doc.defaultView;
     if (!win) return;
     const update = () => this.online.set(win.navigator.onLine);

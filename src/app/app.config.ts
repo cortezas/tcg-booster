@@ -31,7 +31,8 @@ export const appConfig: ApplicationConfig = {
     provideCollection(environment),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
-      registrationStrategy: 'registerWhenStable:30000',
+      // Pronto: así la app instalada detecta antes las versiones nuevas (ver AppUpdateService).
+      registrationStrategy: 'registerWhenStable:5000',
     }),
   ],
 };

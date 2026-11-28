@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 
 import { App } from './app';
 import { APP_CONFIG, AppConfig } from './core/config/app-config';
@@ -16,7 +17,11 @@ describe('App', () => {
   function tabs(supabase: boolean): string[] {
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), { provide: APP_CONFIG, useValue: config(supabase) }],
+      providers: [
+        provideRouter([]),
+        provideServiceWorker('ngsw-worker.js', { enabled: false }),
+        { provide: APP_CONFIG, useValue: config(supabase) },
+      ],
     });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
