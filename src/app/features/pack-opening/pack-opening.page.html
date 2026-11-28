@@ -7,7 +7,13 @@
   <div class="stage">
     @switch (stage()) {
       @case ('loading') {
-        <p class="muted">Preparando sobre…</p>
+        <p class="muted" role="status">Preparando sobre…</p>
+        @if (slow()) {
+          <p class="muted small slow">
+            La conexión va lenta: estamos bajando las cartas de esta expansión. La próxima vez irá al momento.
+          </p>
+          <button type="button" class="btn btn--ghost" (click)="prepare()">Reintentar</button>
+        }
       }
       @case ('sealed') {
         @if (pack(); as p) {

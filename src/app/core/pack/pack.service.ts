@@ -53,7 +53,9 @@ export class PackService {
    * descargados antes de que el script guardara ese dato).
    */
   private async cardsWithoutReverse(gameId: GameId, expansionId: string): Promise<((id: string) => boolean) | null> {
-    const file = await this.cardInfo.prices(gameId, expansionId).catch(() => null);
+    // Como mucho 2,5 s: con mala cobertura no se bloquea el sobre (si no llega, se usan las reglas del sobre).
+    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500));
+    const file = await Promise.race([this.cardInfo.prices(gameId, expansionId).catch(() => null), timeout]);
     const has = reverseCheck(file);
     return has ? (id) => !has(id) : null;
   }

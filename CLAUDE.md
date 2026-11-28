@@ -347,7 +347,9 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 
 ### Apertura de sobre
 
-1. `PackService.open()` precalcula el sobre (semilla aleatoria) y precarga imágenes.
+1. `PackService.open()` precalcula el sobre (semilla aleatoria) y precarga imágenes. Para no quedarse en
+   "Preparando sobre" con mala cobertura: los dorsos se cargan en segundo plano, los precios (solo para saber qué
+   cartas tienen holo inverso) esperan como mucho 2,5 s y a los 5 s se avisa de que la conexión va lenta.
 2. Al primer gesto sobre el sobre: se pide el giroscopio y se guarda el sobre (`registerPack`),
    así no se pierde aunque el usuario salga a mitad.
 3. `revealOrder` ordena de peor a mejor; las cartas desde `rare` salen boca abajo con carga

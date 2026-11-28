@@ -186,8 +186,9 @@ async function ingestLeague(league: League): Promise<Expansion> {
       number: p.number || String(i + 1),
       name: p.name,
       rarity: rarityOf(i),
-      imageSmall: photo.thumb,
-      imageLarge: photo.thumb,
+      // Miniatura ligera para cuadrícula y sobre (500 px); la grande (960 px) solo al ampliar.
+      imageSmall: photo.thumb.replace(/\/\d+px-/, '/500px-'),
+      imageLarge: photo.thumb.replace(/\/\d+px-/, '/960px-'),
       supertype: p.position,
       typeLine: `${team.name} · ${p.position}`,
       artist: photo.credit,

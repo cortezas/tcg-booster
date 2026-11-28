@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked, DestroyRef } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
@@ -61,6 +61,7 @@ export class PackOpeningPage {
   protected readonly batchGods = signal(0);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.slowTimer && clearTimeout(this.slowTimer));
     effect(() => {
       const gameId = this.gameId();
       const expansionId = this.expansionId();
@@ -68,16 +69,22 @@ export class PackOpeningPage {
     });
   }
 
+  /** La carga va lenta (mala cobertura): se avisa en vez de dejar solo "Preparando sobre". */
+  protected readonly slow = signal(false);
+  private slowTimer: ReturnType<typeof setTimeout> | null = null;
+
   protected async prepare(gameId = this.gameId(), expansionId = this.expansionId()): Promise<void> {
     this.stage.set('loading');
     this.saving = null;
+    this.slow.set(false);
+    if (this.slowTimer) clearTimeout(this.slowTimer);
+    this.slowTimer = setTimeout(() => this.stage() === 'loading' && this.slow.set(true), 5000);
     try {
-      // El dorso del juego se carga a la vez que el sobre: listo antes del revelado.
-      const [pack] = await Promise.all([
-        this.packs.open(gameId, expansionId),
-        this.backs.preload(gameId),
-        this.backs.preload(`${gameId}-leader`),
-      ]);
+      // Los dorsos se cargan en segundo plano (hacen falta al revelar, no para enseñar el sobre):
+      // con poca cobertura, esperarlos dejaba la pantalla en "Preparando sobre".
+      void this.backs.preload(gameId);
+      void this.backs.preload(`${gameId}-leader`);
+      const pack = await this.packs.open(gameId, expansionId);
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       await this.dress(gameId, expansionId);
       this.hint.set(packHint(pack.cards, pack.god));
@@ -86,6 +93,7 @@ export class PackOpeningPage {
       this.pack.set(pack);
       this.round.update((r) => r + 1);
       this.stage.set('sealed');
+      this.slow.set(false);
     } catch (err) {
       console.error(err);
       this.error.set(err instanceof Error ? err.message : 'No se pudo abrir el sobre.');
