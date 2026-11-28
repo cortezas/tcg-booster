@@ -2,6 +2,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { CollectionService } from '../../../core/collection/collection.service';
+import { APP_CONFIG } from '../../../core/config/app-config';
+import { CatalogService } from '../../../core/data/catalog.service';
 import { CardInfoService } from '../../../core/data/card-info.service';
 
 import { Card, RarityTier } from '../../../core/models';
@@ -28,6 +30,9 @@ describe('PackSummaryComponent', () => {
       providers: [
         { provide: CollectionService, useValue: { entries: signal(new Map()), favorites: signal(new Set()), wallet: signal({ dust: 0, crafted: 0, dusted: 0 }) } },
         { provide: CardInfoService, useValue: { details: () => Promise.resolve(null) } },
+        { provide: CatalogService, useValue: { forget: () => undefined } },
+        // El detalle de carta usa AuthService (subir imagen solo admin): sin Supabase en el test.
+        { provide: APP_CONFIG, useValue: { collectionBackend: 'indexeddb', supabase: { url: '', anonKey: '' }, auth: { usernameDomain: 'x' } } },
       ],
     });
   });
