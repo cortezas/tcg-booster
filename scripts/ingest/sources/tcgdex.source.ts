@@ -93,6 +93,9 @@ const RARITY_TO_CANONICAL: Record<string, string> = {
   'mega attack rare': 'Ultra Rare',
 };
 
+/** Eras en las que todas las raras son holo: no se separan en "Rare Holo". */
+const ALL_RARES_HOLO_SERIES = new Set(['sv', 'me']);
+
 /** Eras en las que pokemontcg.io (y por tanto los PackConfig) llama "Rare Ultra" a las full art. */
 const RARE_ULTRA_SERIES = new Set(['dp', 'pl', 'hgss', 'col', 'bw', 'xy', 'sm', 'swsh']);
 
@@ -121,6 +124,7 @@ export class TcgdexSource implements IngestSource {
   private readonly client = new RateLimitedClient({ minIntervalMs: 120, maxRetries: 6 });
   private readonly sets = new Map<string, TcgdexSet>();
   private rarityById: Map<string, string> | null = null;
+  lastFetchNote?: string;
 
   constructor(private readonly lang = 'en') {}
 
@@ -171,7 +175,15 @@ export class TcgdexSource implements IngestSource {
       }
       let canonical = canonicalRarity(rarity, set.serie.id);
       // Holo de verdad: solo existe en versión holo (sin impresión normal).
-      if (canonical === 'Rare' && detail?.variants?.holo && !detail.variants.normal) canonical = 'Rare Holo';
+      // En SV y Megaevolución todas las raras son holo y los PackConfig las llaman "Rare".
+      if (
+        canonical === 'Rare' &&
+        !ALL_RARES_HOLO_SERIES.has(set.serie.id) &&
+        detail?.variants?.holo &&
+        !detail.variants.normal
+      ) {
+        canonical = 'Rare Holo';
+      }
       cards.push({
         id: brief.id,
         expansionId: expansion.id,
@@ -184,7 +196,7 @@ export class TcgdexSource implements IngestSource {
         ...(detail?.stage ? { subtypes: [detail.stage] } : {}),
       });
     }
-    if (missingImage) console.log(`    (${missingImage} cartas sin imagen en TCGdex, omitidas)`);
+    this.lastFetchNote = missingImage ? `${missingImage} sin imagen en TCGdex, omitidas` : undefined;
     return cards.sort(compareCardNumbers);
   }
 

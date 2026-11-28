@@ -46,7 +46,8 @@ export async function runIngest(source: IngestSource, opts: IngestOptions): Prom
     checkpoint.done[expansion.id] = Date.now();
     saveCheckpoint();
     writeSetsIndex(join(outDir, 'sets.json'), expansions, cardsDir);
-    console.log(`  ↓ ${label}: ${cards.length} cartas`);
+    const note = source.lastFetchNote ? ` (${source.lastFetchNote})` : '';
+    console.log(`  ↓ ${label}: ${cards.length} cartas${note}`);
   }
 
   const written = writeSetsIndex(join(outDir, 'sets.json'), expansions, cardsDir);

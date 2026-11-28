@@ -23,4 +23,6 @@ export interface IngestSource {
   readonly checkpointName?: string;
   fetchExpansions(): Promise<Expansion[]>;
   fetchCards(expansion: Expansion): Promise<Card[]>;
+  /** Nota opcional sobre la última expansión descargada (se imprime en su misma línea). */
+  readonly lastFetchNote?: string;
 }
