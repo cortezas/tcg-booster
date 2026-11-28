@@ -51,6 +51,7 @@ src/app/
       game-data-adapter.ts   Interfaz común por juego (expansiones, cartas, rareza→tier, pack configs)
       catalog.service.ts     Elige adaptador por gameId y cachea
       games.ts               Lista de juegos (enabled: false = "Próximamente")
+      showcase.ts            Cartas destacadas por juego para la portada (tríos; sin entrada = candado)
       adapters/pokemon|one-piece|dragon-ball-fw
     pack/
       rng.ts                 RNG con semilla (mulberry32) + weightedPick
@@ -72,6 +73,7 @@ src/app/
     components/card-back     Dorso por juego: public/backs/<gameId>.png (CardBackService lo comprueba una vez);
                              si no existe, dorso "TB". Pasa `gameId` a <app-card-back>. Tras añadir un PNG
                              nuevo hay que reiniciar `ng serve` (no detecta archivos nuevos en public/).
+    components/card-fan      Abanico de 3 cartas reales (holo + halo por tier); `size="sm"` para "Próximamente"
     components/progress-bar
     services/tilt.service.ts Giroscopio (pide permiso en iOS desde un gesto)
   features/
@@ -109,6 +111,13 @@ cola larga (mitad en ~10-20 sobres, completa en cientos-miles); las comunes sigu
 Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda ninguna se usa
 `fallback` y, en último caso, cualquier carta. Para ajustar una expansión concreta, añade una
 entrada en `expansions` del JSON.
+
+### Portada (`features/games`)
+
+Abanico con las 3 mejores cartas del usuario ("Tu bóveda", sacadas del histórico de sobres, sin cargar
+expansiones) o, si no tiene, las de `core/data/showcase.ts`. Rota cada 7 s (precarga el siguiente trío en baja
+resolución); con `prefers-reduced-motion` no rota ni se inclina. Giroscopio: Android al cargar, iOS al primer toque.
+El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 
 ### Apertura de sobre
 

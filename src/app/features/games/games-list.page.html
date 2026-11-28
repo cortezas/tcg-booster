@@ -17,13 +17,20 @@
   <div class="layout">
     @for (game of active; track game.id) {
       <a class="hero" [routerLink]="['/', game.id]">
-        <div class="hero__fan" aria-hidden="true">
-          <span data-tier="rare"></span>
-          <span data-tier="illustration"></span>
-          <span data-tier="holo"></span>
-        </div>
+        @if (fan().length) {
+          <app-card-fan class="hero__fan" [cards]="fan()" [still]="still" />
+        } @else {
+          <div class="hero__fan hero__fan--empty" aria-hidden="true">
+            <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+          </div>
+        }
         <div class="hero__text">
-          <span class="badge badge--active">Activo</span>
+          <span class="hero__badges">
+            <span class="badge badge--active">Activo</span>
+            @if (isVault()) {
+              <span class="badge">Tu bóveda</span>
+            }
+          </span>
           <h2 class="display">{{ game.name }}</h2>
           <span class="muted small">
             @if (expansionCount() !== null) {
@@ -44,7 +51,7 @@
     }
 
     <div class="side">
-      @if (last.hasValue() && last.value(); as o) {
+      @if (last(); as o) {
         <a class="resume" [routerLink]="['/', o.gameId, o.expansionId]">
           <span class="resume__icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z" /></svg>
@@ -63,9 +70,13 @@
           <ul>
             @for (game of upcoming; track game.id) {
               <li class="soon__card" aria-disabled="true">
-                <span class="soon__art" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-                </span>
+                @if (upcomingFan(game.id); as mini) {
+                  <span class="soon__art soon__art--fan"><app-card-fan size="sm" still [cards]="mini" /></span>
+                } @else {
+                  <span class="soon__art" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                  </span>
+                }
                 <strong>{{ game.name }}</strong>
                 <span class="muted small">Te avisamos al abrir</span>
               </li>
