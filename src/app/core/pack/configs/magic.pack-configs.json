@@ -1,0 +1,48 @@
+{
+  "gameId": "magic",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": { "Rare": 30, "Mythic": 20, "Rare Variant": 25, "Mythic Variant": 15, "Special": 10 },
+    "fallback": ["Rare", "Mythic"]
+  },
+  "default": {
+    "id": "play-booster",
+    "name": "Play Booster (14 cartas)",
+    "slots": [
+      { "label": "Comunes", "count": 6, "weights": { "Common": 1 }, "fallback": ["Uncommon"] },
+      { "label": "Infrecuentes", "count": 3, "weights": { "Uncommon": 1 }, "fallback": ["Common"] },
+      {
+        "label": "Rara o mítica (mítica ~1 de cada 7)",
+        "count": 1,
+        "weights": { "Rare": 85.7, "Mythic": 14.3 },
+        "fallback": ["Rare", "Uncommon"]
+      },
+      {
+        "label": "Comodín (% por sobre)",
+        "count": 1,
+        "weights": {
+          "Common": 41.7,
+          "Uncommon": 33.3,
+          "Rare": 6.7,
+          "Mythic": 1.1,
+          "Common Variant": 4,
+          "Uncommon Variant": 4,
+          "Rare Variant": 6.5,
+          "Mythic Variant": 1.2,
+          "Special": 1.5
+        },
+        "fallback": ["Common"]
+      },
+      {
+        "label": "Foil (cualquier rareza; salen como foil = holo inverso)",
+        "count": 1,
+        "weights": { "Common": 58, "Uncommon": 26, "Rare": 7, "Mythic": 1.4, "Rare Variant": 2, "Mythic Variant": 0.4, "Basic Land": 5 },
+        "reverseFor": ["Common", "Uncommon", "Rare", "Mythic", "Rare Variant", "Mythic Variant", "Basic Land"],
+        "fallback": ["Common"]
+      },
+      { "label": "Tierra", "count": 1, "weights": { "Basic Land": 1 }, "fallback": ["Common"] },
+      { "label": "Común extra", "count": 1, "weights": { "Common": 1 }, "fallback": ["Uncommon"] }
+    ]
+  },
+  "eras": {}
+}

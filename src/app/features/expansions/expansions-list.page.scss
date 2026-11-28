@@ -214,3 +214,8 @@
     color: var(--text-dim);
   }
 }
+
+// Los símbolos de Magic (Scryfall) son SVG negros: en claro para que se vean sobre el tema oscuro.
+.expansion__symbol[src*='svgs.scryfall.io'] {
+  filter: invert(1) brightness(0.9);
+}

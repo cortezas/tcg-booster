@@ -14,6 +14,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
+| `npx tsx scripts/ingest-magic.ts` | Magic desde Scryfall → `assets/data/magic/` (`--only`, `--since`) |
 | `npm run i18n:pokemon` | Nombres, imágenes y logos en español desde TCGdex → `assets/data/pokemon/es/` (1 petición por expansión) |
 | `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
 | `npx tsc -p scripts/tsconfig.json` | Type-check de los scripts de Node |
@@ -151,6 +152,17 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Ranking y perfil de
   amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
   `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
+
+### Magic: The Gathering (`adapters/magic`)
+
+- Fuente: Scryfall (`npx tsx scripts/ingest-magic.ts`, `--only=blb`, `--since=2023-01-01`): expansiones y básicos
+  (`expansion`/`core`) desde 2023, sin colecciones digitales ni complementos (`SKIP`). Imágenes enlazadas a
+  `cards.scryfall.io` (CORS sí; las cachea `sw.js`). Condiciones: citar Scryfall (lo hace el detalle de carta),
+  no recortar artista/copyright, uso gratuito.
+- Rarezas: Common/Uncommon/Rare/Mythic, "Basic Land", "Special" y "<Rareza> Variant" (sin borde, showcase, arte
+  extendido…) → tiers en `magic-rarities.ts`. `supertype` = tipo (Creature, Instant, Land…).
+- Sobre: Play Booster de 14 cartas (`magic.pack-configs.json`): mítica ~1/7 en el hueco de rara, comodín, foil
+  (se guarda como holo inverso) y tierra. Sin precios, ficha ni español todavía.
 
 ### WWE (`adapters/wwe`)
 

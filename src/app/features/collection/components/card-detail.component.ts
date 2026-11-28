@@ -112,7 +112,13 @@ const TYPE_EN: Record<string, string> = {
       </div>
 
       <section class="facts" aria-label="Ficha de la carta">
-        @if (details.isLoading()) {
+        @if (gameId() === 'magic') {
+          <!-- Condiciones de Scryfall: citar la fuente; Magic es de Wizards of the Coast (contenido de fans). -->
+          <p class="muted small">
+            Imagen y datos: <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.
+            Magic: The Gathering © Wizards of the Coast. App de fans, gratuita y no oficial.
+          </p>
+        } @else if (details.isLoading()) {
           <span class="skeleton sk"></span>
           <span class="skeleton sk sk--short"></span>
         } @else if (details.error() || (details.hasValue() && !details.value())) {

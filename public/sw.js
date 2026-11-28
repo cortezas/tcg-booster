@@ -18,7 +18,12 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   let target = null;
-  if (url.hostname === 'assets.tcgdex.net' || url.hostname === 'images.pokemontcg.io') {
+  if (
+    url.hostname === 'assets.tcgdex.net' ||
+    url.hostname === 'images.pokemontcg.io' ||
+    url.hostname === 'cards.scryfall.io' ||
+    url.hostname === 'svgs.scryfall.io'
+  ) {
     target = req.url;
   } else if (url.hostname === 'optcgapi.com' && url.pathname.startsWith('/media/')) {
     target = self.location.origin + '/op-img/' + url.pathname.slice('/media/'.length) + url.search;

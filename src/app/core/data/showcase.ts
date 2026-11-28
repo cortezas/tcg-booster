@@ -50,6 +50,24 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       optcg('OP07-051_p2', 'Boa Hancock (Manga)', 'Manga Rare'),
     ],
   ],
+  // Magic: variantes míticas (Scryfall).
+  magic: [
+    [
+      magic("mtg-fin-321", "Vivi Ornitier", "Mythic Variant", "https://cards.scryfall.io/normal/front/a/d/ada6aeb6-8c9f-4498-9326-b4da0fcb19a3.jpg?1783906533"),
+      magic("mtg-fin-317", "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel", "Mythic Variant", "https://cards.scryfall.io/normal/front/8/3/83c82209-47d5-4c4c-b8ec-96ab907e15d3.jpg?1783906538"),
+      magic("mtg-fin-323", "Terra, Magical Adept // Esper Terra", "Mythic Variant", "https://cards.scryfall.io/normal/front/0/c/0cf789e7-045c-4ad1-abc3-23eabda54f02.jpg?1783906538"),
+    ],
+    [
+      magic("mtg-blb-284", "Season of Loss", "Mythic Variant", "https://cards.scryfall.io/normal/front/2/a/2a428d58-b376-489e-8224-17a41ef6e81b.jpg?1783910775"),
+      magic("mtg-blb-287", "Beza, the Bounding Spring", "Mythic Variant", "https://cards.scryfall.io/normal/front/0/f/0fc98b72-d268-4ce5-93b4-57c812a24eff.jpg?1783910772"),
+      magic("mtg-blb-288", "Eluge, the Shoreless Sea", "Mythic Variant", "https://cards.scryfall.io/normal/front/d/f/df9da428-3af7-4027-b3f0-9138d953c37b.jpg?1783910772"),
+    ],
+    [
+      magic("mtg-dsk-317", "The Rollercrusher Ride", "Mythic Variant", "https://cards.scryfall.io/normal/front/4/d/4d14e9ee-f82f-4062-b972-9486377dacdb.jpg?1783909411"),
+      magic("mtg-dsk-328", "Kaito, Bane of Nightmares", "Mythic Variant", "https://cards.scryfall.io/normal/front/7/9/79d24cf8-107e-4b5b-a4f5-a7498647abef.jpg?1787975292"),
+      magic("mtg-dsk-311", "Meathook Massacre II", "Mythic Variant", "https://cards.scryfall.io/normal/front/b/3/b3686075-cef4-48b7-ac50-3e27282a3f70.jpg?1783909413"),
+    ],
+  ],
   // WWE sin imágenes con permiso: diseño propio (las fotos subidas por el admin no se usan aquí).
   wwe: [
     [
@@ -67,6 +85,10 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
 
 function wwe(id: string, name: string, rarity: string, number: string, supertype: string): ShowcaseCard {
   const url = wweCardArt({ name, rarity, number, supertype });
+  return { id, name, rarity, imageSmall: url, imageLarge: url };
+}
+
+function magic(id: string, name: string, rarity: string, url: string): ShowcaseCard {
   return { id, name, rarity, imageSmall: url, imageLarge: url };
 }
 
