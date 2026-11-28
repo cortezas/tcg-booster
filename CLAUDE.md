@@ -43,6 +43,9 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 - Diseño de referencia (pantallas + sistema): https://claude.ai/artifact/Fo8Si6sg9gnXiaWb4ZXZfK
 - TypeScript estricto (+ `strictTemplates`). JSON importable (`resolveJsonModule`).
 - Textos de la UI en español.
+- Accesibilidad: texto ≥4,5:1 sobre cualquier `--bg*` (`--text-faint` es el mínimo, ya ajustado); botones de carta con
+  `aria-label` (nombre, rareza, copias, holo inverso) y la `<img>` con `alt=""`; nunca `outline: none` sin un
+  `:focus-visible`/`:focus-within` alternativo. Imágenes de rejilla con `loading="lazy" decoding="async"`.
 - Dexie para IndexedDB. `@supabase/supabase-js` solo vía `import()` dinámico.
 
 ## Arquitectura
