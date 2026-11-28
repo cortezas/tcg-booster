@@ -168,8 +168,9 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 ### Fútbol · LaLiga (`adapters/football`)
 
 - Sin cromos con copyright (Panini/Topps no tienen fuente abierta y TCDB prohíbe reutilizar): `npx tsx
-  scripts/ingest-football.ts` saca la plantilla actual de los 20 equipos de la temporada de Wikidata (`--season`,
-  por defecto 2026-27 = Q138806502), solo jugadores (P21 masculino) con foto, y la foto LIBRE de Wikimedia Commons
+  scripts/ingest-football.ts [--only=premier]` saca, por liga (`LEAGUES`: LaLiga, Premier, Serie A, Bundesliga,
+  Ligue 1, Primeira; cada una es una expansión), los equipos de la temporada 2026-27 de Wikidata (P1923 o, si aún
+  no están, clubes actuales P118), solo jugadores (P21 masculino) con foto, y la foto LIBRE de Wikimedia Commons
   con autor y licencia (`Card.artist`, se muestra en el detalle: atribución obligatoria).
 - La carta es la foto con una placa propia (`Card.plate` → `.holo__plate` en holo-card: nombre, club · posición y
   franja con los colores del club). Rareza por fama (nº de Wikipedias): Icono, Estrella, Crack, Destacado, Titular,

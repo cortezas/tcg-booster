@@ -1,11 +1,13 @@
 /**
- * Fútbol (LaLiga) con datos abiertos: plantillas de Wikidata y fotos LIBRES de Wikimedia Commons.
+ * Fútbol (grandes ligas de Europa) con datos abiertos: plantillas de Wikidata y fotos LIBRES de Wikimedia Commons.
  * No usa imágenes de cromos/cartas con copyright (Panini, Topps…): cada carta es la foto libre del jugador con
  * una placa propia (club, posición, colores del equipo). Cada foto guarda autor y licencia (atribución obligatoria).
- *   npx tsx scripts/ingest-football.ts [--season=Q138806502]
+ *   npx tsx scripts/ingest-football.ts [--only=laliga,premier]
+ * Cada liga es una expansión. Equipos: los participantes de la temporada en Wikidata (P1923) o, si aún no están,
+ * los clubes que figuran ahora en la liga (P118 sin fecha de fin).
  * Rareza por fama (nº de Wikipedias con artículo del jugador): Icono > Estrella > Crack > Destacado > Titular > Base.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Card, Expansion } from '../src/app/core/models';
@@ -20,9 +22,25 @@ const args = Object.fromEntries(
     return [k, v ?? 'true'];
   }),
 );
-/** Temporada 2026-27 de Primera División (Wikidata). */
-const SEASON = String(args['season'] ?? 'Q138806502');
-const EXPANSION_ID = 'laliga-2026-27';
+interface League {
+  key: string;
+  name: string;
+  /** Liga en Wikidata. */
+  league: string;
+  /** Temporada 2026-27 en Wikidata, si ya tiene los equipos participantes. */
+  season?: string;
+}
+
+/** Ligas: cada una es una expansión "<Liga> 2026-27". */
+const LEAGUES: readonly League[] = [
+  { key: 'laliga', name: 'LaLiga', league: 'Q324867', season: 'Q138806502' },
+  { key: 'premier', name: 'Premier League', league: 'Q9448' },
+  { key: 'serie-a', name: 'Serie A', league: 'Q15804' },
+  { key: 'bundesliga', name: 'Bundesliga', league: 'Q82595', season: 'Q138320695' },
+  { key: 'ligue-1', name: 'Ligue 1', league: 'Q13394', season: 'Q138944362' },
+  { key: 'primeira', name: 'Primeira Liga', league: 'Q182994' },
+];
+const only = args['only'] ? new Set(String(args['only']).split(',')) : null;
 const PER_TEAM = 26;
 const outDir = join(process.cwd(), 'src/assets/data/football');
 
@@ -52,11 +70,15 @@ interface Player {
 
 const RARITIES = ['Base', 'Titular', 'Destacado', 'Crack', 'Estrella', 'Icono'] as const;
 
-async function main(): Promise<void> {
-  // 1) Equipos de la temporada y sus colores.
+async function ingestLeague(league: League): Promise<Expansion> {
+  const EXPANSION_ID = `${league.key}-2026-27`;
+  // 1) Equipos (participantes de la temporada o clubes actuales de la liga) y sus colores.
+  const teamPattern = league.season
+    ? `wd:${league.season} wdt:P1923 ?team .`
+    : `?team p:P118 ?ls . ?ls ps:P118 wd:${league.league} . FILTER NOT EXISTS { ?ls pq:P582 ?lend } ?team wdt:P31/wdt:P279* wd:Q476028 .`;
   const teamRows = await sparql(`
     SELECT ?team ?teamLabel ?color WHERE {
-      wd:${SEASON} wdt:P1923 ?team .
+      ${teamPattern}
       OPTIONAL { ?team wdt:P6364 ?c . ?c wdt:P465 ?color }
       SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en". }
     }`);
@@ -178,8 +200,8 @@ async function main(): Promise<void> {
   const expansion: Expansion = {
     id: EXPANSION_ID,
     gameId: 'football',
-    name: 'LaLiga 2026-27',
-    series: 'LaLiga',
+    name: `${league.name} 2026-27`,
+    series: 'Ligas 2026-27',
     era: 'LIGA',
     releaseDate: '2026-08-14',
     logoUrl: '',
@@ -188,14 +210,35 @@ async function main(): Promise<void> {
     totalCards: cards.length,
   };
   mkdirSync(join(outDir, 'cards'), { recursive: true });
-  writeFileSync(join(outDir, 'sets.json'), JSON.stringify([expansion]));
   writeFileSync(join(outDir, 'cards', `${EXPANSION_ID}.json`), JSON.stringify(cards));
   const count: Record<string, number> = {};
   for (const c of cards) count[c.rarity] = (count[c.rarity] ?? 0) + 1;
-  console.log(`${cards.length} cartas ${JSON.stringify(count)}`);
+  console.log(`${league.name}: ${cards.length} cartas ${JSON.stringify(count)}`);
   console.log('Iconos:', cards.filter((c) => c.rarity === 'Icono').map((c) => c.name).join(', '));
   console.log('Estrellas:', cards.filter((c) => c.rarity === 'Estrella').map((c) => c.name).join(', '));
   void RARITIES;
+  return expansion;
+}
+
+async function main(): Promise<void> {
+  const setsFile = join(outDir, 'sets.json');
+  // Las ligas que no se vuelven a descargar conservan su expansión.
+  const sets = new Map<string, Expansion>(
+    (existsSync(setsFile) ? (JSON.parse(readFileSync(setsFile, 'utf8')) as Expansion[]) : []).map((e) => [e.id, e]),
+  );
+  for (const league of LEAGUES) {
+    if (only && !only.has(league.key)) continue;
+    try {
+      const exp = await ingestLeague(league);
+      sets.set(exp.id, exp);
+    } catch (err) {
+      console.warn(`⚠ ${league.name}: ${(err as Error).message}`);
+    }
+  }
+  const order = LEAGUES.map((l) => `${l.key}-2026-27`);
+  const list = [...sets.values()].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  writeFileSync(setsFile, JSON.stringify(list));
+  console.log(`${list.length} ligas en sets.json`);
 }
 
 main().catch((err) => {
