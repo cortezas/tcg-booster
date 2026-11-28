@@ -15,7 +15,7 @@
       {
         "label": "Foil (cualquier rareza; % por sobre, aproximado)",
         "count": 1,
-        "weights": { "Common": 54, "Uncommon": 25, "Rare": 12, "Epic": 4, "Alternate Art": 4, "Overnumbered": 0.8, "Signature": 0.2 },
+        "weights": { "Common": 53, "Uncommon": 24.5, "Rare": 12, "Epic": 4, "Alternate Art": 4.4, "Overnumbered": 1.5, "Signature": 0.6 },
         "reverseFor": ["Common", "Uncommon", "Rare", "Epic"],
         "fallback": ["Common"]
       },
