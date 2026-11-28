@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+import { ONE_PIECE_RARITY_LABELS_ES } from '../../core/data/adapters/one-piece/one-piece-rarities';
 import { POKEMON_RARITY_LABELS_ES } from '../../core/data/adapters/pokemon/pokemon-rarities';
 
 /**
@@ -10,6 +11,6 @@ import { POKEMON_RARITY_LABELS_ES } from '../../core/data/adapters/pokemon/pokem
 export class RarityLabelPipe implements PipeTransform {
   transform(rarity: string | null | undefined): string {
     if (!rarity) return '';
-    return POKEMON_RARITY_LABELS_ES[rarity] ?? rarity;
+    return POKEMON_RARITY_LABELS_ES[rarity] ?? ONE_PIECE_RARITY_LABELS_ES[rarity] ?? rarity;
   }
 }

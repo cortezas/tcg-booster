@@ -1,0 +1,32 @@
+<a class="hero" [routerLink]="['/', game().id]" [style.--game-accent]="game().accentColor">
+  @if (fan().length) {
+    <app-card-fan class="hero__fan" [cards]="fan()" [still]="still()" />
+  } @else {
+    <div class="hero__fan hero__fan--empty" aria-hidden="true">
+      <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+    </div>
+  }
+  <div class="hero__text">
+    <span class="hero__badges">
+      <span class="badge badge--active">Activo</span>
+      @if (isVault()) {
+        <span class="badge">Tu bóveda</span>
+      }
+    </span>
+    <h2 class="display">{{ game().name }}</h2>
+    <span class="muted small">
+      @if (expansionCount() !== null) {
+        {{ expansionCount() }} expansiones · {{ eraCount() }} {{ eraWord() }}
+      } @else {
+        <span class="skeleton sk-line"></span>
+      }
+    </span>
+  </div>
+  <div class="hero__progress">
+    <app-progress-bar [value]="ownedCards()" [max]="totalCards()" [label]="'Progreso en ' + game().name" />
+    <span class="num small">{{ globalPct() }}%</span>
+    <span class="hero__go" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7" /></svg>
+    </span>
+  </div>
+</a>

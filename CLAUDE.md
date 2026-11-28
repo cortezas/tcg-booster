@@ -11,6 +11,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run test:ci` | Tests en Chrome headless (usa `CHROME_BIN` o `/opt/pw-browsers/chromium`) |
 | `npm run ingest:pokemon` | Ingesta reanudable desde TCGdex (`--only=a,b`, `--force`, `--source=pokemontcg` para la fuente antigua) |
 | `npm run sim:completion` | Simula cuántos sobres hacen falta para completar cada expansión (`--trials`, `--only`, `--out`) → `docs/completion-*.md` |
+| `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npm run i18n:pokemon` | Nombres, imágenes y logos en español desde TCGdex → `assets/data/pokemon/es/` (1 petición por expansión) |
 | `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
@@ -120,6 +121,19 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - Checkpoint por fuente: `scripts/.cache/<checkpointName>-ingest.json`.
 - Imágenes por URL a la CDN de la fuente (TODO: alojarlas nosotros).
 
+### One Piece
+
+- Fuente: optcgapi.com (`scripts/ingest/sources/one-piece.source.ts`). `Card.id` = `card_image_id` (único: los
+  artes alternativos comparten número `card_set_id` y van con sufijo `_p1`, `_p2`…). La rareza canónica sale de la
+  rareza base + etiquetas del nombre ("(Manga)", "(SPR)", "(SP)", "(TR)", "(Parallel)"…): ver `onePieceRarity`.
+  Rarezas → tiers y etiquetas en `adapters/one-piece/one-piece-rarities.ts`.
+- Eras: `OP` (booster 12 cartas), `EB` (extra), `PRB` (premium, casi todo foil/alt). Config en
+  `one-piece.pack-configs.json`; números de completado en `docs/completion-one-piece.md`
+  (`npm run sim:completion -- --game=one-piece`).
+- Sin fechas en la API: `RELEASE` en la fuente (las de 2026 son aproximadas). Sin precios ni ficha ni español.
+- Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Social/ranking y
+  logros siguen contando solo Pokémon (`GAME` en social.page/friend.page; `expansions('pokemon')` en stats).
+
 ### PackConfig
 
 `slots[]`, cada uno con `count`, `weights` (rareza → peso, no hace falta que sumen 100),
@@ -204,7 +218,7 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 3. Alojar imágenes propias (Supabase Storage / Vercel Blob) y cachearlas en el SW
    (las respuestas opacas cross-origin no siempre se cachean).
 4. Notificaciones de intercambios recibidos (ahora solo el contador en la pestaña Cambios).
-5. One Piece (optcgapi.com) y Dragon Ball Fusion World: implementar `scripts/ingest/sources/*`,
-   adaptadores y sus `*.pack-configs.json`; poner `enabled: true` en `games.ts`.
+5. Dragon Ball Fusion World: buscar fuente de datos, `scripts/ingest/sources/dragon-ball-fw.source.ts`, adaptador y
+   `*.pack-configs.json`; `enabled: true` en `games.ts`. Social/ranking/logros multi-juego.
 6. `vercel.json` con rewrite de SPA y despliegue.
 7. Iconos propios de la PWA (ahora son los de Angular, conviene rehacerlos con el monograma "TB") y sonidos opcionales al revelar.

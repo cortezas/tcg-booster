@@ -43,7 +43,8 @@
       "name": "card-images",
       "urls": [
         "https://images.pokemontcg.io/**",
-        "https://assets.tcgdex.net/**"
+        "https://assets.tcgdex.net/**",
+        "https://optcgapi.com/media/**"
       ],
       "cacheConfig": {
         "strategy": "performance",

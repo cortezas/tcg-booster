@@ -9,6 +9,7 @@
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI",
     "ingest:pokemon": "tsx scripts/ingest-pokemon.ts",
+    "ingest:one-piece": "tsx scripts/ingest-one-piece.ts",
     "data:sample": "tsx scripts/generate-sample-data.ts",
     "sim:completion": "tsx scripts/simulate-completion.ts",
     "prices:pokemon": "tsx scripts/fetch-prices.ts",

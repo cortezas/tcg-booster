@@ -1,45 +1,35 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { Card, Expansion, PackConfigFile, RarityTier } from '../../../models';
 import { GameDataAdapter } from '../../game-data-adapter';
+import onePiecePackConfigs from '../../../pack/configs/one-piece.pack-configs.json';
+import { onePieceRarityTier } from './one-piece-rarities';
+
+const DATA_ROOT = 'assets/data/one-piece';
 
 /**
- * TODO(one-piece): implementar.
- * Fuente prevista: https://optcgapi.com (sets + cartas). Pasos:
- *  1. Implementar `scripts/ingest/sources/one-piece.source.ts` para generar
- *     src/assets/data/one-piece/sets.json y cards/{setId}.json con el mismo formato.
- *  2. Mapear rarezas: C, UC, R, SR, SEC, L, SP, TR → RarityTier.
- *  3. Crear one-piece.pack-configs.json (12 cartas: 7 C, 3 UC, 1 R, 1 hueco SR/SEC/L/SP...).
- *  4. Poner `enabled: true` en GAMES.
+ * One Piece Card Game. Lee los JSON que genera `npm run ingest:one-piece` (optcgapi.com).
+ * Los textos y nombres vienen en inglés (no hay fuente en español).
  */
 @Injectable({ providedIn: 'root' })
 export class OnePieceAdapter implements GameDataAdapter {
+  private readonly http = inject(HttpClient);
+
   readonly gameId = 'one-piece' as const;
-  readonly packConfigs: PackConfigFile = {
-    gameId: 'one-piece',
-    default: { id: 'one-piece-generic', name: 'One Piece (genérico)', slots: [] },
-    eras: {},
-  };
+  readonly packConfigs = onePiecePackConfigs as unknown as PackConfigFile;
 
   async loadExpansions(): Promise<Expansion[]> {
-    return [];
+    const sets = await firstValueFrom(this.http.get<Expansion[]>(`${DATA_ROOT}/sets.json`));
+    return [...sets].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
   }
 
-  async loadCards(_expansionId: string): Promise<Card[]> {
-    return [];
+  loadCards(expansionId: string): Promise<Card[]> {
+    return firstValueFrom(this.http.get<Card[]>(`${DATA_ROOT}/cards/${encodeURIComponent(expansionId)}.json`));
   }
 
   rarityTier(rarity: string): RarityTier {
-    const map: Record<string, RarityTier> = {
-      C: 'common',
-      UC: 'uncommon',
-      R: 'rare',
-      SR: 'ultra',
-      L: 'holo',
-      SEC: 'special',
-      SP: 'illustration',
-      TR: 'hyper',
-    };
-    return map[rarity] ?? 'common';
+    return onePieceRarityTier(rarity);
   }
 }

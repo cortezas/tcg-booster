@@ -300,3 +300,15 @@
     }
   }
 }
+
+// Varios juegos activos: una tarjeta debajo de otra.
+.heroes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+:host(app-game-hero) {
+  display: block;
+}

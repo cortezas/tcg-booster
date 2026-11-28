@@ -4,6 +4,7 @@
  *   npm run sim:completion                       # todas, 60 simulaciones cada una
  *   npm run sim:completion -- --trials=200 --only=base1,sv03.5
  *   npm run sim:completion -- --out=docs/completion-before.md
+ *   npm run sim:completion -- --game=one-piece --out=docs/completion-one-piece.md
  *
  * Usa la misma lógica de apertura que la app (createPackOpener) con RNG con semilla,
  * así que el resultado es reproducible. Escribe una tabla Markdown (por era y por
@@ -12,6 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { onePieceRarityTier } from '../src/app/core/data/adapters/one-piece/one-piece-rarities';
 import { pokemonRarityTier } from '../src/app/core/data/adapters/pokemon/pokemon-rarities';
 import { Card, Expansion, PackConfigFile, RARITY_TIER_ORDER, RarityTier } from '../src/app/core/models';
 import { CompletionReport, PacksStats, simulateCompletion } from '../src/app/core/pack/completion-sim';
@@ -29,9 +31,11 @@ const only = args['only'] ? new Set(String(args['only']).split(',')) : null;
 const out = String(args['out'] ?? 'docs/completion-sim.md');
 
 const root = process.cwd();
-const dataDir = join(root, 'src/assets/data/pokemon');
+const game = String(args['game'] ?? 'pokemon');
+const tierOf = game === 'one-piece' ? onePieceRarityTier : pokemonRarityTier;
+const dataDir = join(root, 'src/assets/data', game);
 const configs = JSON.parse(
-  readFileSync(join(root, 'src/app/core/pack/configs/pokemon.pack-configs.json'), 'utf8'),
+  readFileSync(join(root, `src/app/core/pack/configs/${game}.pack-configs.json`), 'utf8'),
 ) as PackConfigFile;
 const sets = (JSON.parse(readFileSync(join(dataDir, 'sets.json'), 'utf8')) as Expansion[]).filter(
   (s) => !only || only.has(s.id),
@@ -59,7 +63,7 @@ for (const set of sets) {
   const cards = JSON.parse(readFileSync(join(dataDir, 'cards', `${set.id}.json`), 'utf8')) as Card[];
   if (!cards.length) continue;
   const config = resolvePackConfig(configs, set);
-  const report = simulateCompletion({ cards, config, rarityTier: pokemonRarityTier, trials, cap, seed: set.id });
+  const report = simulateCompletion({ cards, config, rarityTier: tierOf, trials, cap, seed: set.id });
   rows.push({ set, report });
   process.stdout.write(`\r${rows.length}/${sets.length} ${set.id.padEnd(14)}`);
 }
