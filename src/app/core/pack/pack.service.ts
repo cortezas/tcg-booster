@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { CardInfoService, knowsReverse } from '../data/card-info.service';
+import { CardInfoService, reverseCheck } from '../data/card-info.service';
 import { CatalogService } from '../data/catalog.service';
 import { Expansion, GameId, PackConfig } from '../models';
 import { godPackConfig, isGodPack } from './god-pack';
@@ -54,7 +54,7 @@ export class PackService {
    */
   private async cardsWithoutReverse(gameId: GameId, expansionId: string): Promise<((id: string) => boolean) | null> {
     const file = await this.cardInfo.prices(gameId, expansionId).catch(() => null);
-    if (!knowsReverse(file)) return null;
-    return (id) => !file.prices[id]?.rv;
+    const has = reverseCheck(file);
+    return has ? (id) => !has(id) : null;
   }
 }

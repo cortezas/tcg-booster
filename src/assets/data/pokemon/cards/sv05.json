@@ -1,1 +1,2224 @@
-[{"id":"sv05-001","expansionId":"sv05","number":"001","name":"Scyther","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/001/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/001/high.webp","supertype":"Pokémon"},{"id":"sv05-002","expansionId":"sv05","number":"002","name":"Pineco","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/002/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/002/high.webp","supertype":"Pokémon"},{"id":"sv05-003","expansionId":"sv05","number":"003","name":"Seedot","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/003/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/003/high.webp","supertype":"Pokémon"},{"id":"sv05-004","expansionId":"sv05","number":"004","name":"Nuzleaf","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/004/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/004/high.webp","supertype":"Pokémon"},{"id":"sv05-005","expansionId":"sv05","number":"005","name":"Shiftry","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/005/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/005/high.webp","supertype":"Pokémon"},{"id":"sv05-006","expansionId":"sv05","number":"006","name":"Shroomish","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/006/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/006/high.webp","supertype":"Pokémon"},{"id":"sv05-007","expansionId":"sv05","number":"007","name":"Breloom","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/007/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/007/high.webp","supertype":"Pokémon"},{"id":"sv05-008","expansionId":"sv05","number":"008","name":"Roselia","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/008/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/008/high.webp","supertype":"Pokémon"},{"id":"sv05-009","expansionId":"sv05","number":"009","name":"Roserade","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/009/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/009/high.webp","supertype":"Pokémon"},{"id":"sv05-010","expansionId":"sv05","number":"010","name":"Turtwig","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/010/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/010/high.webp","supertype":"Pokémon"},{"id":"sv05-011","expansionId":"sv05","number":"011","name":"Grotle","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/011/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/011/high.webp","supertype":"Pokémon"},{"id":"sv05-012","expansionId":"sv05","number":"012","name":"Torterra ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/012/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/012/high.webp","supertype":"Pokémon"},{"id":"sv05-013","expansionId":"sv05","number":"013","name":"Shaymin","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/013/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/013/high.webp","supertype":"Pokémon"},{"id":"sv05-014","expansionId":"sv05","number":"014","name":"Cottonee","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/014/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/014/high.webp","supertype":"Pokémon"},{"id":"sv05-015","expansionId":"sv05","number":"015","name":"Whimsicott","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/015/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/015/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"sv05-016","expansionId":"sv05","number":"016","name":"Deerling","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/016/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/016/high.webp","supertype":"Pokémon"},{"id":"sv05-017","expansionId":"sv05","number":"017","name":"Sawsbuck","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/017/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/017/high.webp","supertype":"Pokémon"},{"id":"sv05-018","expansionId":"sv05","number":"018","name":"Grubbin","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/018/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/018/high.webp","supertype":"Pokémon"},{"id":"sv05-019","expansionId":"sv05","number":"019","name":"Dhelmise","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/019/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/019/high.webp","supertype":"Pokémon"},{"id":"sv05-020","expansionId":"sv05","number":"020","name":"Bramblin","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/020/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/020/high.webp","supertype":"Pokémon"},{"id":"sv05-021","expansionId":"sv05","number":"021","name":"Brambleghast","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/021/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/021/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"sv05-022","expansionId":"sv05","number":"022","name":"Scovillain ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/022/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/022/high.webp","supertype":"Pokémon"},{"id":"sv05-023","expansionId":"sv05","number":"023","name":"Rellor","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/023/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/023/high.webp","supertype":"Pokémon"},{"id":"sv05-024","expansionId":"sv05","number":"024","name":"Rabsca","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/024/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/024/high.webp","supertype":"Pokémon"},{"id":"sv05-025","expansionId":"sv05","number":"025","name":"Iron Leaves ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/025/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/025/high.webp","supertype":"Pokémon"},{"id":"sv05-026","expansionId":"sv05","number":"026","name":"Ponyta","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/026/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/026/high.webp","supertype":"Pokémon"},{"id":"sv05-027","expansionId":"sv05","number":"027","name":"Rapidash","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/027/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/027/high.webp","supertype":"Pokémon"},{"id":"sv05-028","expansionId":"sv05","number":"028","name":"Slugma","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/028/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/028/high.webp","supertype":"Pokémon"},{"id":"sv05-029","expansionId":"sv05","number":"029","name":"Magcargo","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/029/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/029/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"sv05-030","expansionId":"sv05","number":"030","name":"Victini","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/030/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/030/high.webp","supertype":"Pokémon"},{"id":"sv05-031","expansionId":"sv05","number":"031","name":"Heatmor","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/031/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/031/high.webp","supertype":"Pokémon"},{"id":"sv05-032","expansionId":"sv05","number":"032","name":"Litten","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/032/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/032/high.webp","supertype":"Pokémon"},{"id":"sv05-033","expansionId":"sv05","number":"033","name":"Torracat","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/033/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/033/high.webp","supertype":"Pokémon"},{"id":"sv05-034","expansionId":"sv05","number":"034","name":"Incineroar ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/034/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/034/high.webp","supertype":"Pokémon"},{"id":"sv05-035","expansionId":"sv05","number":"035","name":"Turtonator","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/035/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/035/high.webp","supertype":"Pokémon"},{"id":"sv05-036","expansionId":"sv05","number":"036","name":"Sizzlipede","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/036/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/036/high.webp","supertype":"Pokémon"},{"id":"sv05-037","expansionId":"sv05","number":"037","name":"Centiskorch","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/037/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/037/high.webp","supertype":"Pokémon"},{"id":"sv05-038","expansionId":"sv05","number":"038","name":"Gouging Fire ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/038/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/038/high.webp","supertype":"Pokémon"},{"id":"sv05-039","expansionId":"sv05","number":"039","name":"Totodile","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/039/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/039/high.webp","supertype":"Pokémon"},{"id":"sv05-040","expansionId":"sv05","number":"040","name":"Croconaw","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/040/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/040/high.webp","supertype":"Pokémon"},{"id":"sv05-041","expansionId":"sv05","number":"041","name":"Feraligatr","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/041/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/041/high.webp","supertype":"Pokemon","subtypes":["Stage2"]},{"id":"sv05-042","expansionId":"sv05","number":"042","name":"Carvanha","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/042/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/042/high.webp","supertype":"Pokémon"},{"id":"sv05-043","expansionId":"sv05","number":"043","name":"Sharpedo","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/043/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/043/high.webp","supertype":"Pokémon"},{"id":"sv05-044","expansionId":"sv05","number":"044","name":"Keldeo","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/044/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/044/high.webp","supertype":"Pokémon"},{"id":"sv05-045","expansionId":"sv05","number":"045","name":"Snom","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/045/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/045/high.webp","supertype":"Pokémon"},{"id":"sv05-046","expansionId":"sv05","number":"046","name":"Frosmoth","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/046/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/046/high.webp","supertype":"Pokémon"},{"id":"sv05-047","expansionId":"sv05","number":"047","name":"Wiglett","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/047/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/047/high.webp","supertype":"Pokémon"},{"id":"sv05-048","expansionId":"sv05","number":"048","name":"Finizen","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/048/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/048/high.webp","supertype":"Pokémon"},{"id":"sv05-049","expansionId":"sv05","number":"049","name":"Palafin","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/049/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/049/high.webp","supertype":"Pokémon"},{"id":"sv05-050","expansionId":"sv05","number":"050","name":"Walking Wake ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/050/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/050/high.webp","supertype":"Pokémon"},{"id":"sv05-051","expansionId":"sv05","number":"051","name":"Pikachu","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/051/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/051/high.webp","supertype":"Pokémon"},{"id":"sv05-052","expansionId":"sv05","number":"052","name":"Raichu","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/052/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/052/high.webp","supertype":"Pokémon"},{"id":"sv05-053","expansionId":"sv05","number":"053","name":"Electabuzz","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/053/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/053/high.webp","supertype":"Pokémon"},{"id":"sv05-054","expansionId":"sv05","number":"054","name":"Electivire","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/054/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/054/high.webp","supertype":"Pokémon"},{"id":"sv05-055","expansionId":"sv05","number":"055","name":"Charjabug","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/055/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/055/high.webp","supertype":"Pokémon"},{"id":"sv05-056","expansionId":"sv05","number":"056","name":"Vikavolt","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/056/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/056/high.webp","supertype":"Pokémon"},{"id":"sv05-057","expansionId":"sv05","number":"057","name":"Zeraora","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/057/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/057/high.webp","supertype":"Pokémon"},{"id":"sv05-058","expansionId":"sv05","number":"058","name":"Yamper","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/058/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/058/high.webp","supertype":"Pokémon"},{"id":"sv05-059","expansionId":"sv05","number":"059","name":"Boltund","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/059/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/059/high.webp","supertype":"Pokémon"},{"id":"sv05-060","expansionId":"sv05","number":"060","name":"Wugtrio ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/060/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/060/high.webp","supertype":"Pokémon"},{"id":"sv05-061","expansionId":"sv05","number":"061","name":"Iron Hands","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/061/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/061/high.webp","supertype":"Pokémon"},{"id":"sv05-062","expansionId":"sv05","number":"062","name":"Iron Thorns","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/062/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/062/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"sv05-063","expansionId":"sv05","number":"063","name":"Mr. Mime","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/063/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/063/high.webp","supertype":"Pokémon"},{"id":"sv05-064","expansionId":"sv05","number":"064","name":"Marill","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/064/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/064/high.webp","supertype":"Pokémon"},{"id":"sv05-065","expansionId":"sv05","number":"065","name":"Azumarill","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/065/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/065/high.webp","supertype":"Pokémon"},{"id":"sv05-066","expansionId":"sv05","number":"066","name":"Girafarig","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/066/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/066/high.webp","supertype":"Pokémon"},{"id":"sv05-067","expansionId":"sv05","number":"067","name":"Latias","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/067/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/067/high.webp","supertype":"Pokémon"},{"id":"sv05-068","expansionId":"sv05","number":"068","name":"Bronzor","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/068/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/068/high.webp","supertype":"Pokémon"},{"id":"sv05-069","expansionId":"sv05","number":"069","name":"Bronzong","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/069/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/069/high.webp","supertype":"Pokémon"},{"id":"sv05-070","expansionId":"sv05","number":"070","name":"Solosis","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/070/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/070/high.webp","supertype":"Pokémon"},{"id":"sv05-071","expansionId":"sv05","number":"071","name":"Duosion","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/071/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/071/high.webp","supertype":"Pokémon"},{"id":"sv05-072","expansionId":"sv05","number":"072","name":"Reuniclus","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/072/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/072/high.webp","supertype":"Pokémon"},{"id":"sv05-073","expansionId":"sv05","number":"073","name":"Elgyem","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/073/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/073/high.webp","supertype":"Pokémon"},{"id":"sv05-074","expansionId":"sv05","number":"074","name":"Beheeyem","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/074/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/074/high.webp","supertype":"Pokémon"},{"id":"sv05-075","expansionId":"sv05","number":"075","name":"Cutiefly","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/075/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/075/high.webp","supertype":"Pokémon"},{"id":"sv05-076","expansionId":"sv05","number":"076","name":"Ribombee","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/076/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/076/high.webp","supertype":"Pokémon"},{"id":"sv05-077","expansionId":"sv05","number":"077","name":"Scream Tail","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/077/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/077/high.webp","supertype":"Pokémon"},{"id":"sv05-078","expansionId":"sv05","number":"078","name":"Flutter Mane","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/078/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/078/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"sv05-079","expansionId":"sv05","number":"079","name":"Iron Valiant","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/079/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/079/high.webp","supertype":"Pokémon"},{"id":"sv05-080","expansionId":"sv05","number":"080","name":"Iron Valiant","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/080/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/080/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"sv05-081","expansionId":"sv05","number":"081","name":"Iron Crown ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/081/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/081/high.webp","supertype":"Pokémon"},{"id":"sv05-082","expansionId":"sv05","number":"082","name":"Meditite","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/082/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/082/high.webp","supertype":"Pokémon"},{"id":"sv05-083","expansionId":"sv05","number":"083","name":"Medicham","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/083/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/083/high.webp","supertype":"Pokémon"},{"id":"sv05-084","expansionId":"sv05","number":"084","name":"Relicanth","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/084/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/084/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"sv05-085","expansionId":"sv05","number":"085","name":"Drilbur","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/085/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/085/high.webp","supertype":"Pokémon"},{"id":"sv05-086","expansionId":"sv05","number":"086","name":"Excadrill","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/086/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/086/high.webp","supertype":"Pokémon"},{"id":"sv05-087","expansionId":"sv05","number":"087","name":"Golett","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/087/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/087/high.webp","supertype":"Pokémon"},{"id":"sv05-088","expansionId":"sv05","number":"088","name":"Golurk","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/088/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/088/high.webp","supertype":"Pokémon"},{"id":"sv05-089","expansionId":"sv05","number":"089","name":"Rockruff","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/089/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/089/high.webp","supertype":"Pokémon"},{"id":"sv05-090","expansionId":"sv05","number":"090","name":"Lycanroc","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/090/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/090/high.webp","supertype":"Pokémon"},{"id":"sv05-091","expansionId":"sv05","number":"091","name":"Mudbray","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/091/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/091/high.webp","supertype":"Pokémon"},{"id":"sv05-092","expansionId":"sv05","number":"092","name":"Mudsdale","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/092/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/092/high.webp","supertype":"Pokémon"},{"id":"sv05-093","expansionId":"sv05","number":"093","name":"Rolycoly","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/093/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/093/high.webp","supertype":"Pokémon"},{"id":"sv05-094","expansionId":"sv05","number":"094","name":"Carkol","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/094/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/094/high.webp","supertype":"Pokémon"},{"id":"sv05-095","expansionId":"sv05","number":"095","name":"Coalossal","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/095/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/095/high.webp","supertype":"Pokémon"},{"id":"sv05-096","expansionId":"sv05","number":"096","name":"Great Tusk","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/096/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/096/high.webp","supertype":"Pokémon"},{"id":"sv05-097","expansionId":"sv05","number":"097","name":"Great Tusk","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/097/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/097/high.webp","supertype":"Pokémon"},{"id":"sv05-098","expansionId":"sv05","number":"098","name":"Sandy Shocks","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/098/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/098/high.webp","supertype":"Pokémon"},{"id":"sv05-099","expansionId":"sv05","number":"099","name":"Iron Boulder ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/099/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/099/high.webp","supertype":"Pokémon"},{"id":"sv05-100","expansionId":"sv05","number":"100","name":"Ekans","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/100/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/100/high.webp","supertype":"Pokémon"},{"id":"sv05-101","expansionId":"sv05","number":"101","name":"Arbok","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/101/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/101/high.webp","supertype":"Pokémon"},{"id":"sv05-102","expansionId":"sv05","number":"102","name":"Gastly","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/102/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/102/high.webp","supertype":"Pokémon"},{"id":"sv05-103","expansionId":"sv05","number":"103","name":"Haunter","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/103/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/103/high.webp","supertype":"Pokémon"},{"id":"sv05-104","expansionId":"sv05","number":"104","name":"Gengar ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/104/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/104/high.webp","supertype":"Pokémon"},{"id":"sv05-105","expansionId":"sv05","number":"105","name":"Poochyena","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/105/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/105/high.webp","supertype":"Pokémon"},{"id":"sv05-106","expansionId":"sv05","number":"106","name":"Mightyena","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/106/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/106/high.webp","supertype":"Pokémon"},{"id":"sv05-107","expansionId":"sv05","number":"107","name":"Sableye","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/107/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/107/high.webp","supertype":"Pokémon"},{"id":"sv05-108","expansionId":"sv05","number":"108","name":"Farigiraf ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/108/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/108/high.webp","supertype":"Pokémon"},{"id":"sv05-109","expansionId":"sv05","number":"109","name":"Roaring Moon","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/109/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/109/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"sv05-110","expansionId":"sv05","number":"110","name":"Forretress","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/110/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/110/high.webp","supertype":"Pokémon"},{"id":"sv05-111","expansionId":"sv05","number":"111","name":"Scizor ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/111/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/111/high.webp","supertype":"Pokémon"},{"id":"sv05-112","expansionId":"sv05","number":"112","name":"Mawile","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/112/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/112/high.webp","supertype":"Pokémon"},{"id":"sv05-113","expansionId":"sv05","number":"113","name":"Beldum","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/113/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/113/high.webp","supertype":"Pokémon"},{"id":"sv05-114","expansionId":"sv05","number":"114","name":"Metang","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/114/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/114/high.webp","supertype":"Pokémon"},{"id":"sv05-115","expansionId":"sv05","number":"115","name":"Metagross","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/115/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/115/high.webp","supertype":"Pokémon"},{"id":"sv05-116","expansionId":"sv05","number":"116","name":"Meltan","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/116/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/116/high.webp","supertype":"Pokémon"},{"id":"sv05-117","expansionId":"sv05","number":"117","name":"Melmetal","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/117/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/117/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"sv05-118","expansionId":"sv05","number":"118","name":"Iron Treads","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/118/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/118/high.webp","supertype":"Pokémon"},{"id":"sv05-119","expansionId":"sv05","number":"119","name":"Koraidon","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/119/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/119/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"sv05-120","expansionId":"sv05","number":"120","name":"Koraidon ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/120/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/120/high.webp","supertype":"Pokémon"},{"id":"sv05-121","expansionId":"sv05","number":"121","name":"Miraidon","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/121/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/121/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"sv05-122","expansionId":"sv05","number":"122","name":"Miraidon ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/122/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/122/high.webp","supertype":"Pokémon"},{"id":"sv05-123","expansionId":"sv05","number":"123","name":"Raging Bolt ex","rarity":"Double Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/123/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/123/high.webp","supertype":"Pokémon"},{"id":"sv05-124","expansionId":"sv05","number":"124","name":"Lickitung","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/124/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/124/high.webp","supertype":"Pokémon"},{"id":"sv05-125","expansionId":"sv05","number":"125","name":"Lickilicky","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/125/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/125/high.webp","supertype":"Pokémon"},{"id":"sv05-126","expansionId":"sv05","number":"126","name":"Hoothoot","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/126/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/126/high.webp","supertype":"Pokémon"},{"id":"sv05-127","expansionId":"sv05","number":"127","name":"Noctowl","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/127/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/127/high.webp","supertype":"Pokémon"},{"id":"sv05-128","expansionId":"sv05","number":"128","name":"Dunsparce","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/128/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/128/high.webp","supertype":"Pokémon"},{"id":"sv05-129","expansionId":"sv05","number":"129","name":"Dudunsparce","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/129/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/129/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"sv05-130","expansionId":"sv05","number":"130","name":"Skitty","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/130/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/130/high.webp","supertype":"Pokémon"},{"id":"sv05-131","expansionId":"sv05","number":"131","name":"Delcatty","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/131/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/131/high.webp","supertype":"Pokémon"},{"id":"sv05-132","expansionId":"sv05","number":"132","name":"Chatot","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/132/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/132/high.webp","supertype":"Pokémon"},{"id":"sv05-133","expansionId":"sv05","number":"133","name":"Pidove","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/133/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/133/high.webp","supertype":"Pokémon"},{"id":"sv05-134","expansionId":"sv05","number":"134","name":"Tranquill","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/134/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/134/high.webp","supertype":"Pokémon"},{"id":"sv05-135","expansionId":"sv05","number":"135","name":"Unfezant","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/135/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/135/high.webp","supertype":"Pokémon"},{"id":"sv05-136","expansionId":"sv05","number":"136","name":"Minccino","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/136/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/136/high.webp","supertype":"Pokémon"},{"id":"sv05-137","expansionId":"sv05","number":"137","name":"Cinccino","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/137/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/137/high.webp","supertype":"Pokémon"},{"id":"sv05-138","expansionId":"sv05","number":"138","name":"Drampa","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/138/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/138/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"sv05-139","expansionId":"sv05","number":"139","name":"Iron Jugulis","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/139/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/139/high.webp","supertype":"Pokémon"},{"id":"sv05-140","expansionId":"sv05","number":"140","name":"Ancient Booster Energy Capsule","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/140/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/140/high.webp","supertype":"Pokémon"},{"id":"sv05-141","expansionId":"sv05","number":"141","name":"Awakening Drum","rarity":"ACE SPEC Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/141/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/141/high.webp","supertype":"Pokémon"},{"id":"sv05-142","expansionId":"sv05","number":"142","name":"Bianca's Devotion","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/142/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/142/high.webp","supertype":"Pokémon"},{"id":"sv05-143","expansionId":"sv05","number":"143","name":"Boxed Order","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/143/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/143/high.webp","supertype":"Pokémon"},{"id":"sv05-144","expansionId":"sv05","number":"144","name":"Buddy-Buddy Poffin","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/144/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/144/high.webp","supertype":"Pokémon"},{"id":"sv05-145","expansionId":"sv05","number":"145","name":"Ciphermaniac's Codebreaking","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/145/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/145/high.webp","supertype":"Pokémon"},{"id":"sv05-146","expansionId":"sv05","number":"146","name":"Eri","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/146/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/146/high.webp","supertype":"Pokémon"},{"id":"sv05-147","expansionId":"sv05","number":"147","name":"Explorer's Guidance","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/147/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/147/high.webp","supertype":"Pokémon"},{"id":"sv05-148","expansionId":"sv05","number":"148","name":"Full Metal Lab","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/148/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/148/high.webp","supertype":"Pokémon"},{"id":"sv05-149","expansionId":"sv05","number":"149","name":"Future Booster Energy Capsule","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/149/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/149/high.webp","supertype":"Pokémon"},{"id":"sv05-150","expansionId":"sv05","number":"150","name":"Hand Trimmer","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/150/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/150/high.webp","supertype":"Pokémon"},{"id":"sv05-151","expansionId":"sv05","number":"151","name":"Heavy Baton","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/151/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/151/high.webp","supertype":"Pokémon"},{"id":"sv05-152","expansionId":"sv05","number":"152","name":"Hero's Cape","rarity":"ACE SPEC Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/152/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/152/high.webp","supertype":"Pokémon"},{"id":"sv05-153","expansionId":"sv05","number":"153","name":"Master Ball","rarity":"ACE SPEC Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/153/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/153/high.webp","supertype":"Pokémon"},{"id":"sv05-154","expansionId":"sv05","number":"154","name":"Maximum Belt","rarity":"ACE SPEC Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/154/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/154/high.webp","supertype":"Pokémon"},{"id":"sv05-155","expansionId":"sv05","number":"155","name":"Morty's Conviction","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/155/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/155/high.webp","supertype":"Pokémon"},{"id":"sv05-156","expansionId":"sv05","number":"156","name":"Perilous Jungle","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/156/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/156/high.webp","supertype":"Pokémon"},{"id":"sv05-157","expansionId":"sv05","number":"157","name":"Prime Catcher","rarity":"ACE SPEC Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/157/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/157/high.webp","supertype":"Pokémon"},{"id":"sv05-158","expansionId":"sv05","number":"158","name":"Reboot Pod","rarity":"ACE SPEC Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/158/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/158/high.webp","supertype":"Pokémon"},{"id":"sv05-159","expansionId":"sv05","number":"159","name":"Rescue Board","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/159/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/159/high.webp","supertype":"Pokémon"},{"id":"sv05-160","expansionId":"sv05","number":"160","name":"Salvatore","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/160/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/160/high.webp","supertype":"Pokémon"},{"id":"sv05-161","expansionId":"sv05","number":"161","name":"Mist Energy","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/161/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/161/high.webp","supertype":"Pokémon"},{"id":"sv05-162","expansionId":"sv05","number":"162","name":"Neo Upper Energy","rarity":"ACE SPEC Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/162/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/162/high.webp","supertype":"Pokémon"},{"id":"sv05-163","expansionId":"sv05","number":"163","name":"Shiftry","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/163/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/163/high.webp","supertype":"Pokémon"},{"id":"sv05-164","expansionId":"sv05","number":"164","name":"Grotle","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/164/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/164/high.webp","supertype":"Pokémon"},{"id":"sv05-165","expansionId":"sv05","number":"165","name":"Deerling","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/165/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/165/high.webp","supertype":"Pokémon"},{"id":"sv05-166","expansionId":"sv05","number":"166","name":"Sawsbuck","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/166/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/166/high.webp","supertype":"Pokémon"},{"id":"sv05-167","expansionId":"sv05","number":"167","name":"Litten","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/167/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/167/high.webp","supertype":"Pokémon"},{"id":"sv05-168","expansionId":"sv05","number":"168","name":"Snom","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/168/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/168/high.webp","supertype":"Pokémon"},{"id":"sv05-169","expansionId":"sv05","number":"169","name":"Charjabug","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/169/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/169/high.webp","supertype":"Pokémon"},{"id":"sv05-170","expansionId":"sv05","number":"170","name":"Bronzor","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/170/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/170/high.webp","supertype":"Pokémon"},{"id":"sv05-171","expansionId":"sv05","number":"171","name":"Reuniclus","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/171/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/171/high.webp","supertype":"Pokémon"},{"id":"sv05-172","expansionId":"sv05","number":"172","name":"Cutiefly","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/172/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/172/high.webp","supertype":"Pokémon"},{"id":"sv05-173","expansionId":"sv05","number":"173","name":"Relicanth","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/173/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/173/high.webp","supertype":"Pokémon"},{"id":"sv05-174","expansionId":"sv05","number":"174","name":"Excadrill","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/174/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/174/high.webp","supertype":"Pokémon"},{"id":"sv05-175","expansionId":"sv05","number":"175","name":"Mudsdale","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/175/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/175/high.webp","supertype":"Pokémon"},{"id":"sv05-176","expansionId":"sv05","number":"176","name":"Arbok","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/176/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/176/high.webp","supertype":"Pokémon"},{"id":"sv05-177","expansionId":"sv05","number":"177","name":"Gastly","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/177/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/177/high.webp","supertype":"Pokémon"},{"id":"sv05-178","expansionId":"sv05","number":"178","name":"Metagross","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/178/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/178/high.webp","supertype":"Pokémon"},{"id":"sv05-179","expansionId":"sv05","number":"179","name":"Meltan","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/179/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/179/high.webp","supertype":"Pokémon"},{"id":"sv05-180","expansionId":"sv05","number":"180","name":"Lickitung","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/180/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/180/high.webp","supertype":"Pokémon"},{"id":"sv05-181","expansionId":"sv05","number":"181","name":"Chatot","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/181/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/181/high.webp","supertype":"Pokémon"},{"id":"sv05-182","expansionId":"sv05","number":"182","name":"Minccino","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/182/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/182/high.webp","supertype":"Pokémon"},{"id":"sv05-183","expansionId":"sv05","number":"183","name":"Cinccino","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/183/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/183/high.webp","supertype":"Pokémon"},{"id":"sv05-184","expansionId":"sv05","number":"184","name":"Drampa","rarity":"Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/184/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/184/high.webp","supertype":"Pokémon"},{"id":"sv05-185","expansionId":"sv05","number":"185","name":"Torterra ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/185/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/185/high.webp","supertype":"Pokémon"},{"id":"sv05-186","expansionId":"sv05","number":"186","name":"Iron Leaves ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/186/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/186/high.webp","supertype":"Pokémon"},{"id":"sv05-187","expansionId":"sv05","number":"187","name":"Incineroar ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/187/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/187/high.webp","supertype":"Pokémon"},{"id":"sv05-188","expansionId":"sv05","number":"188","name":"Gouging Fire ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/188/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/188/high.webp","supertype":"Pokémon"},{"id":"sv05-189","expansionId":"sv05","number":"189","name":"Walking Wake ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/189/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/189/high.webp","supertype":"Pokémon"},{"id":"sv05-190","expansionId":"sv05","number":"190","name":"Wugtrio ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/190/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/190/high.webp","supertype":"Pokémon"},{"id":"sv05-191","expansionId":"sv05","number":"191","name":"Iron Crown ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/191/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/191/high.webp","supertype":"Pokémon"},{"id":"sv05-192","expansionId":"sv05","number":"192","name":"Iron Boulder ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/192/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/192/high.webp","supertype":"Pokémon"},{"id":"sv05-193","expansionId":"sv05","number":"193","name":"Gengar ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/193/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/193/high.webp","supertype":"Pokémon"},{"id":"sv05-194","expansionId":"sv05","number":"194","name":"Farigiraf ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/194/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/194/high.webp","supertype":"Pokémon"},{"id":"sv05-195","expansionId":"sv05","number":"195","name":"Scizor ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/195/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/195/high.webp","supertype":"Pokémon"},{"id":"sv05-196","expansionId":"sv05","number":"196","name":"Raging Bolt ex","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/196/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/196/high.webp","supertype":"Pokémon"},{"id":"sv05-197","expansionId":"sv05","number":"197","name":"Bianca's Devotion","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/197/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/197/high.webp","supertype":"Pokémon"},{"id":"sv05-198","expansionId":"sv05","number":"198","name":"Ciphermaniac's Codebreaking","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/198/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/198/high.webp","supertype":"Pokémon"},{"id":"sv05-199","expansionId":"sv05","number":"199","name":"Eri","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/199/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/199/high.webp","supertype":"Pokémon"},{"id":"sv05-200","expansionId":"sv05","number":"200","name":"Explorer's Guidance","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/200/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/200/high.webp","supertype":"Pokémon"},{"id":"sv05-201","expansionId":"sv05","number":"201","name":"Morty's Conviction","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/201/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/201/high.webp","supertype":"Pokémon"},{"id":"sv05-202","expansionId":"sv05","number":"202","name":"Salvatore","rarity":"Ultra Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/202/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/202/high.webp","supertype":"Pokémon"},{"id":"sv05-203","expansionId":"sv05","number":"203","name":"Iron Leaves ex","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/203/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/203/high.webp","supertype":"Pokémon"},{"id":"sv05-204","expansionId":"sv05","number":"204","name":"Gouging Fire ex","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/204/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/204/high.webp","supertype":"Pokémon"},{"id":"sv05-205","expansionId":"sv05","number":"205","name":"Walking Wake ex","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/205/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/205/high.webp","supertype":"Pokémon"},{"id":"sv05-206","expansionId":"sv05","number":"206","name":"Iron Crown ex","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/206/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/206/high.webp","supertype":"Pokémon"},{"id":"sv05-207","expansionId":"sv05","number":"207","name":"Iron Boulder ex","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/207/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/207/high.webp","supertype":"Pokémon"},{"id":"sv05-208","expansionId":"sv05","number":"208","name":"Raging Bolt ex","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/208/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/208/high.webp","supertype":"Pokémon"},{"id":"sv05-209","expansionId":"sv05","number":"209","name":"Bianca's Devotion","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/209/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/209/high.webp","supertype":"Pokémon"},{"id":"sv05-210","expansionId":"sv05","number":"210","name":"Eri","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/210/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/210/high.webp","supertype":"Pokémon"},{"id":"sv05-211","expansionId":"sv05","number":"211","name":"Morty's Conviction","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/211/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/211/high.webp","supertype":"Pokémon"},{"id":"sv05-212","expansionId":"sv05","number":"212","name":"Salvatore","rarity":"Special Illustration Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/212/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/212/high.webp","supertype":"Pokémon"},{"id":"sv05-213","expansionId":"sv05","number":"213","name":"Iron Leaves ex","rarity":"Hyper Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/213/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/213/high.webp","supertype":"Pokémon"},{"id":"sv05-214","expansionId":"sv05","number":"214","name":"Gouging Fire ex","rarity":"Hyper Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/214/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/214/high.webp","supertype":"Pokémon"},{"id":"sv05-215","expansionId":"sv05","number":"215","name":"Walking Wake ex","rarity":"Hyper Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/215/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/215/high.webp","supertype":"Pokémon"},{"id":"sv05-216","expansionId":"sv05","number":"216","name":"Iron Crown ex","rarity":"Hyper Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/216/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/216/high.webp","supertype":"Pokémon"},{"id":"sv05-217","expansionId":"sv05","number":"217","name":"Iron Boulder ex","rarity":"Hyper Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/217/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/217/high.webp","supertype":"Pokémon"},{"id":"sv05-218","expansionId":"sv05","number":"218","name":"Raging Bolt ex","rarity":"Hyper Rare","imageSmall":"https://assets.tcgdex.net/en/sv/sv05/218/low.webp","imageLarge":"https://assets.tcgdex.net/en/sv/sv05/218/high.webp","supertype":"Pokémon"}]
+[
+  {
+    "id": "sv05-001",
+    "expansionId": "sv05",
+    "number": "001",
+    "name": "Scyther",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/001/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/001/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-002",
+    "expansionId": "sv05",
+    "number": "002",
+    "name": "Pineco",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/002/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/002/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-003",
+    "expansionId": "sv05",
+    "number": "003",
+    "name": "Seedot",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/003/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/003/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-004",
+    "expansionId": "sv05",
+    "number": "004",
+    "name": "Nuzleaf",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/004/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/004/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-005",
+    "expansionId": "sv05",
+    "number": "005",
+    "name": "Shiftry",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/005/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/005/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-006",
+    "expansionId": "sv05",
+    "number": "006",
+    "name": "Shroomish",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/006/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/006/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-007",
+    "expansionId": "sv05",
+    "number": "007",
+    "name": "Breloom",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/007/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/007/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-008",
+    "expansionId": "sv05",
+    "number": "008",
+    "name": "Roselia",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/008/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/008/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-009",
+    "expansionId": "sv05",
+    "number": "009",
+    "name": "Roserade",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/009/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/009/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-010",
+    "expansionId": "sv05",
+    "number": "010",
+    "name": "Turtwig",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/010/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/010/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-011",
+    "expansionId": "sv05",
+    "number": "011",
+    "name": "Grotle",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/011/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/011/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-012",
+    "expansionId": "sv05",
+    "number": "012",
+    "name": "Torterra ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/012/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/012/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-013",
+    "expansionId": "sv05",
+    "number": "013",
+    "name": "Shaymin",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/013/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/013/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-014",
+    "expansionId": "sv05",
+    "number": "014",
+    "name": "Cottonee",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/014/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/014/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-015",
+    "expansionId": "sv05",
+    "number": "015",
+    "name": "Whimsicott",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/015/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/015/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "sv05-016",
+    "expansionId": "sv05",
+    "number": "016",
+    "name": "Deerling",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/016/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/016/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-017",
+    "expansionId": "sv05",
+    "number": "017",
+    "name": "Sawsbuck",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/017/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/017/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-018",
+    "expansionId": "sv05",
+    "number": "018",
+    "name": "Grubbin",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/018/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/018/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-019",
+    "expansionId": "sv05",
+    "number": "019",
+    "name": "Dhelmise",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/019/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/019/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-020",
+    "expansionId": "sv05",
+    "number": "020",
+    "name": "Bramblin",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/020/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/020/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-021",
+    "expansionId": "sv05",
+    "number": "021",
+    "name": "Brambleghast",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/021/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/021/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "sv05-022",
+    "expansionId": "sv05",
+    "number": "022",
+    "name": "Scovillain ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/022/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/022/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-023",
+    "expansionId": "sv05",
+    "number": "023",
+    "name": "Rellor",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/023/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/023/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-024",
+    "expansionId": "sv05",
+    "number": "024",
+    "name": "Rabsca",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/024/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/024/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-025",
+    "expansionId": "sv05",
+    "number": "025",
+    "name": "Iron Leaves ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/025/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/025/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-026",
+    "expansionId": "sv05",
+    "number": "026",
+    "name": "Ponyta",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/026/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/026/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-027",
+    "expansionId": "sv05",
+    "number": "027",
+    "name": "Rapidash",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/027/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/027/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-028",
+    "expansionId": "sv05",
+    "number": "028",
+    "name": "Slugma",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/028/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/028/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-029",
+    "expansionId": "sv05",
+    "number": "029",
+    "name": "Magcargo",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/029/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/029/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "sv05-030",
+    "expansionId": "sv05",
+    "number": "030",
+    "name": "Victini",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/030/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/030/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-031",
+    "expansionId": "sv05",
+    "number": "031",
+    "name": "Heatmor",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/031/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/031/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-032",
+    "expansionId": "sv05",
+    "number": "032",
+    "name": "Litten",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/032/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/032/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-033",
+    "expansionId": "sv05",
+    "number": "033",
+    "name": "Torracat",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/033/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/033/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-034",
+    "expansionId": "sv05",
+    "number": "034",
+    "name": "Incineroar ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/034/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/034/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-035",
+    "expansionId": "sv05",
+    "number": "035",
+    "name": "Turtonator",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/035/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/035/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-036",
+    "expansionId": "sv05",
+    "number": "036",
+    "name": "Sizzlipede",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/036/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/036/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-037",
+    "expansionId": "sv05",
+    "number": "037",
+    "name": "Centiskorch",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/037/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/037/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-038",
+    "expansionId": "sv05",
+    "number": "038",
+    "name": "Gouging Fire ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/038/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/038/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-039",
+    "expansionId": "sv05",
+    "number": "039",
+    "name": "Totodile",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/039/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/039/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-040",
+    "expansionId": "sv05",
+    "number": "040",
+    "name": "Croconaw",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/040/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/040/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-041",
+    "expansionId": "sv05",
+    "number": "041",
+    "name": "Feraligatr",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/041/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/041/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage2"
+    ]
+  },
+  {
+    "id": "sv05-042",
+    "expansionId": "sv05",
+    "number": "042",
+    "name": "Carvanha",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/042/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/042/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-043",
+    "expansionId": "sv05",
+    "number": "043",
+    "name": "Sharpedo",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/043/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/043/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-044",
+    "expansionId": "sv05",
+    "number": "044",
+    "name": "Keldeo",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/044/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/044/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-045",
+    "expansionId": "sv05",
+    "number": "045",
+    "name": "Snom",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/045/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/045/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-046",
+    "expansionId": "sv05",
+    "number": "046",
+    "name": "Frosmoth",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/046/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/046/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-047",
+    "expansionId": "sv05",
+    "number": "047",
+    "name": "Wiglett",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/047/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/047/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-048",
+    "expansionId": "sv05",
+    "number": "048",
+    "name": "Finizen",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/048/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/048/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-049",
+    "expansionId": "sv05",
+    "number": "049",
+    "name": "Palafin",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/049/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/049/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-050",
+    "expansionId": "sv05",
+    "number": "050",
+    "name": "Walking Wake ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/050/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/050/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-051",
+    "expansionId": "sv05",
+    "number": "051",
+    "name": "Pikachu",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/051/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/051/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-052",
+    "expansionId": "sv05",
+    "number": "052",
+    "name": "Raichu",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/052/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/052/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-053",
+    "expansionId": "sv05",
+    "number": "053",
+    "name": "Electabuzz",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/053/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/053/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-054",
+    "expansionId": "sv05",
+    "number": "054",
+    "name": "Electivire",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/054/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/054/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-055",
+    "expansionId": "sv05",
+    "number": "055",
+    "name": "Charjabug",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/055/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/055/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-056",
+    "expansionId": "sv05",
+    "number": "056",
+    "name": "Vikavolt",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/056/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/056/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-057",
+    "expansionId": "sv05",
+    "number": "057",
+    "name": "Zeraora",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/057/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/057/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-058",
+    "expansionId": "sv05",
+    "number": "058",
+    "name": "Yamper",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/058/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/058/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-059",
+    "expansionId": "sv05",
+    "number": "059",
+    "name": "Boltund",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/059/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/059/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-060",
+    "expansionId": "sv05",
+    "number": "060",
+    "name": "Wugtrio ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/060/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/060/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-061",
+    "expansionId": "sv05",
+    "number": "061",
+    "name": "Iron Hands",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/061/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/061/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-062",
+    "expansionId": "sv05",
+    "number": "062",
+    "name": "Iron Thorns",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/062/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/062/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "sv05-063",
+    "expansionId": "sv05",
+    "number": "063",
+    "name": "Mr. Mime",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/063/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/063/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-064",
+    "expansionId": "sv05",
+    "number": "064",
+    "name": "Marill",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/064/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/064/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-065",
+    "expansionId": "sv05",
+    "number": "065",
+    "name": "Azumarill",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/065/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/065/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-066",
+    "expansionId": "sv05",
+    "number": "066",
+    "name": "Girafarig",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/066/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/066/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-067",
+    "expansionId": "sv05",
+    "number": "067",
+    "name": "Latias",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/067/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/067/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-068",
+    "expansionId": "sv05",
+    "number": "068",
+    "name": "Bronzor",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/068/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/068/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-069",
+    "expansionId": "sv05",
+    "number": "069",
+    "name": "Bronzong",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/069/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/069/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-070",
+    "expansionId": "sv05",
+    "number": "070",
+    "name": "Solosis",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/070/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/070/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-071",
+    "expansionId": "sv05",
+    "number": "071",
+    "name": "Duosion",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/071/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/071/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-072",
+    "expansionId": "sv05",
+    "number": "072",
+    "name": "Reuniclus",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/072/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/072/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-073",
+    "expansionId": "sv05",
+    "number": "073",
+    "name": "Elgyem",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/073/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/073/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-074",
+    "expansionId": "sv05",
+    "number": "074",
+    "name": "Beheeyem",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/074/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/074/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-075",
+    "expansionId": "sv05",
+    "number": "075",
+    "name": "Cutiefly",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/075/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/075/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-076",
+    "expansionId": "sv05",
+    "number": "076",
+    "name": "Ribombee",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/076/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/076/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-077",
+    "expansionId": "sv05",
+    "number": "077",
+    "name": "Scream Tail",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/077/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/077/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-078",
+    "expansionId": "sv05",
+    "number": "078",
+    "name": "Flutter Mane",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/078/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/078/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "sv05-079",
+    "expansionId": "sv05",
+    "number": "079",
+    "name": "Iron Valiant",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/079/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/079/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-080",
+    "expansionId": "sv05",
+    "number": "080",
+    "name": "Iron Valiant",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/080/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/080/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "sv05-081",
+    "expansionId": "sv05",
+    "number": "081",
+    "name": "Iron Crown ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/081/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/081/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-082",
+    "expansionId": "sv05",
+    "number": "082",
+    "name": "Meditite",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/082/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/082/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-083",
+    "expansionId": "sv05",
+    "number": "083",
+    "name": "Medicham",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/083/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/083/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-084",
+    "expansionId": "sv05",
+    "number": "084",
+    "name": "Relicanth",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/084/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/084/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "sv05-085",
+    "expansionId": "sv05",
+    "number": "085",
+    "name": "Drilbur",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/085/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/085/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-086",
+    "expansionId": "sv05",
+    "number": "086",
+    "name": "Excadrill",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/086/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/086/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-087",
+    "expansionId": "sv05",
+    "number": "087",
+    "name": "Golett",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/087/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/087/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-088",
+    "expansionId": "sv05",
+    "number": "088",
+    "name": "Golurk",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/088/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/088/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-089",
+    "expansionId": "sv05",
+    "number": "089",
+    "name": "Rockruff",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/089/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/089/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-090",
+    "expansionId": "sv05",
+    "number": "090",
+    "name": "Lycanroc",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/090/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/090/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-091",
+    "expansionId": "sv05",
+    "number": "091",
+    "name": "Mudbray",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/091/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/091/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-092",
+    "expansionId": "sv05",
+    "number": "092",
+    "name": "Mudsdale",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/092/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/092/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-093",
+    "expansionId": "sv05",
+    "number": "093",
+    "name": "Rolycoly",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/093/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/093/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-094",
+    "expansionId": "sv05",
+    "number": "094",
+    "name": "Carkol",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/094/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/094/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-095",
+    "expansionId": "sv05",
+    "number": "095",
+    "name": "Coalossal",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/095/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/095/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-096",
+    "expansionId": "sv05",
+    "number": "096",
+    "name": "Great Tusk",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/096/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/096/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-097",
+    "expansionId": "sv05",
+    "number": "097",
+    "name": "Great Tusk",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/097/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/097/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-098",
+    "expansionId": "sv05",
+    "number": "098",
+    "name": "Sandy Shocks",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/098/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/098/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-099",
+    "expansionId": "sv05",
+    "number": "099",
+    "name": "Iron Boulder ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/099/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/099/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-100",
+    "expansionId": "sv05",
+    "number": "100",
+    "name": "Ekans",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/100/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/100/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-101",
+    "expansionId": "sv05",
+    "number": "101",
+    "name": "Arbok",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/101/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/101/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-102",
+    "expansionId": "sv05",
+    "number": "102",
+    "name": "Gastly",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/102/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/102/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-103",
+    "expansionId": "sv05",
+    "number": "103",
+    "name": "Haunter",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/103/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/103/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-104",
+    "expansionId": "sv05",
+    "number": "104",
+    "name": "Gengar ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/104/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/104/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-105",
+    "expansionId": "sv05",
+    "number": "105",
+    "name": "Poochyena",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/105/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/105/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-106",
+    "expansionId": "sv05",
+    "number": "106",
+    "name": "Mightyena",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/106/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/106/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-107",
+    "expansionId": "sv05",
+    "number": "107",
+    "name": "Sableye",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/107/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/107/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-108",
+    "expansionId": "sv05",
+    "number": "108",
+    "name": "Farigiraf ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/108/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/108/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-109",
+    "expansionId": "sv05",
+    "number": "109",
+    "name": "Roaring Moon",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/109/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/109/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "sv05-110",
+    "expansionId": "sv05",
+    "number": "110",
+    "name": "Forretress",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/110/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/110/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-111",
+    "expansionId": "sv05",
+    "number": "111",
+    "name": "Scizor ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/111/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/111/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-112",
+    "expansionId": "sv05",
+    "number": "112",
+    "name": "Mawile",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/112/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/112/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-113",
+    "expansionId": "sv05",
+    "number": "113",
+    "name": "Beldum",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/113/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/113/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-114",
+    "expansionId": "sv05",
+    "number": "114",
+    "name": "Metang",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/114/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/114/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-115",
+    "expansionId": "sv05",
+    "number": "115",
+    "name": "Metagross",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/115/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/115/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-116",
+    "expansionId": "sv05",
+    "number": "116",
+    "name": "Meltan",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/116/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/116/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-117",
+    "expansionId": "sv05",
+    "number": "117",
+    "name": "Melmetal",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/117/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/117/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "sv05-118",
+    "expansionId": "sv05",
+    "number": "118",
+    "name": "Iron Treads",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/118/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/118/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-119",
+    "expansionId": "sv05",
+    "number": "119",
+    "name": "Koraidon",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/119/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/119/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "sv05-120",
+    "expansionId": "sv05",
+    "number": "120",
+    "name": "Koraidon ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/120/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/120/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-121",
+    "expansionId": "sv05",
+    "number": "121",
+    "name": "Miraidon",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/121/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/121/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "sv05-122",
+    "expansionId": "sv05",
+    "number": "122",
+    "name": "Miraidon ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/122/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/122/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-123",
+    "expansionId": "sv05",
+    "number": "123",
+    "name": "Raging Bolt ex",
+    "rarity": "Double Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/123/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/123/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-124",
+    "expansionId": "sv05",
+    "number": "124",
+    "name": "Lickitung",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/124/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/124/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-125",
+    "expansionId": "sv05",
+    "number": "125",
+    "name": "Lickilicky",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/125/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/125/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-126",
+    "expansionId": "sv05",
+    "number": "126",
+    "name": "Hoothoot",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/126/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/126/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-127",
+    "expansionId": "sv05",
+    "number": "127",
+    "name": "Noctowl",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/127/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/127/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-128",
+    "expansionId": "sv05",
+    "number": "128",
+    "name": "Dunsparce",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/128/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/128/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-129",
+    "expansionId": "sv05",
+    "number": "129",
+    "name": "Dudunsparce",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/129/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/129/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "sv05-130",
+    "expansionId": "sv05",
+    "number": "130",
+    "name": "Skitty",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/130/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/130/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-131",
+    "expansionId": "sv05",
+    "number": "131",
+    "name": "Delcatty",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/131/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/131/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-132",
+    "expansionId": "sv05",
+    "number": "132",
+    "name": "Chatot",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/132/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/132/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-133",
+    "expansionId": "sv05",
+    "number": "133",
+    "name": "Pidove",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/133/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/133/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-134",
+    "expansionId": "sv05",
+    "number": "134",
+    "name": "Tranquill",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/134/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/134/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-135",
+    "expansionId": "sv05",
+    "number": "135",
+    "name": "Unfezant",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/135/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/135/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-136",
+    "expansionId": "sv05",
+    "number": "136",
+    "name": "Minccino",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/136/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/136/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-137",
+    "expansionId": "sv05",
+    "number": "137",
+    "name": "Cinccino",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/137/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/137/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-138",
+    "expansionId": "sv05",
+    "number": "138",
+    "name": "Drampa",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/138/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/138/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "sv05-139",
+    "expansionId": "sv05",
+    "number": "139",
+    "name": "Iron Jugulis",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/139/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/139/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-140",
+    "expansionId": "sv05",
+    "number": "140",
+    "name": "Ancient Booster Energy Capsule",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/140/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/140/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-141",
+    "expansionId": "sv05",
+    "number": "141",
+    "name": "Awakening Drum",
+    "rarity": "ACE SPEC Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/141/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/141/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-142",
+    "expansionId": "sv05",
+    "number": "142",
+    "name": "Bianca's Devotion",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/142/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/142/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-143",
+    "expansionId": "sv05",
+    "number": "143",
+    "name": "Boxed Order",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/143/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/143/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-144",
+    "expansionId": "sv05",
+    "number": "144",
+    "name": "Buddy-Buddy Poffin",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/144/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/144/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-145",
+    "expansionId": "sv05",
+    "number": "145",
+    "name": "Ciphermaniac's Codebreaking",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/145/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/145/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-146",
+    "expansionId": "sv05",
+    "number": "146",
+    "name": "Eri",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/146/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/146/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-147",
+    "expansionId": "sv05",
+    "number": "147",
+    "name": "Explorer's Guidance",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/147/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/147/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-148",
+    "expansionId": "sv05",
+    "number": "148",
+    "name": "Full Metal Lab",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/148/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/148/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-149",
+    "expansionId": "sv05",
+    "number": "149",
+    "name": "Future Booster Energy Capsule",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/149/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/149/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-150",
+    "expansionId": "sv05",
+    "number": "150",
+    "name": "Hand Trimmer",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/150/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/150/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-151",
+    "expansionId": "sv05",
+    "number": "151",
+    "name": "Heavy Baton",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/151/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/151/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-152",
+    "expansionId": "sv05",
+    "number": "152",
+    "name": "Hero's Cape",
+    "rarity": "ACE SPEC Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/152/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/152/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-153",
+    "expansionId": "sv05",
+    "number": "153",
+    "name": "Master Ball",
+    "rarity": "ACE SPEC Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/153/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/153/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-154",
+    "expansionId": "sv05",
+    "number": "154",
+    "name": "Maximum Belt",
+    "rarity": "ACE SPEC Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/154/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/154/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-155",
+    "expansionId": "sv05",
+    "number": "155",
+    "name": "Morty's Conviction",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/155/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/155/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-156",
+    "expansionId": "sv05",
+    "number": "156",
+    "name": "Perilous Jungle",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/156/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/156/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-157",
+    "expansionId": "sv05",
+    "number": "157",
+    "name": "Prime Catcher",
+    "rarity": "ACE SPEC Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/157/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/157/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-158",
+    "expansionId": "sv05",
+    "number": "158",
+    "name": "Reboot Pod",
+    "rarity": "ACE SPEC Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/158/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/158/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-159",
+    "expansionId": "sv05",
+    "number": "159",
+    "name": "Rescue Board",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/159/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/159/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-160",
+    "expansionId": "sv05",
+    "number": "160",
+    "name": "Salvatore",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/160/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/160/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-161",
+    "expansionId": "sv05",
+    "number": "161",
+    "name": "Mist Energy",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/161/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/161/high.webp",
+    "supertype": "Energy"
+  },
+  {
+    "id": "sv05-162",
+    "expansionId": "sv05",
+    "number": "162",
+    "name": "Neo Upper Energy",
+    "rarity": "ACE SPEC Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/162/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/162/high.webp",
+    "supertype": "Energy"
+  },
+  {
+    "id": "sv05-163",
+    "expansionId": "sv05",
+    "number": "163",
+    "name": "Shiftry",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/163/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/163/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-164",
+    "expansionId": "sv05",
+    "number": "164",
+    "name": "Grotle",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/164/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/164/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-165",
+    "expansionId": "sv05",
+    "number": "165",
+    "name": "Deerling",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/165/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/165/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-166",
+    "expansionId": "sv05",
+    "number": "166",
+    "name": "Sawsbuck",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/166/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/166/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-167",
+    "expansionId": "sv05",
+    "number": "167",
+    "name": "Litten",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/167/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/167/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-168",
+    "expansionId": "sv05",
+    "number": "168",
+    "name": "Snom",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/168/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/168/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-169",
+    "expansionId": "sv05",
+    "number": "169",
+    "name": "Charjabug",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/169/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/169/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-170",
+    "expansionId": "sv05",
+    "number": "170",
+    "name": "Bronzor",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/170/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/170/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-171",
+    "expansionId": "sv05",
+    "number": "171",
+    "name": "Reuniclus",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/171/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/171/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-172",
+    "expansionId": "sv05",
+    "number": "172",
+    "name": "Cutiefly",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/172/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/172/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-173",
+    "expansionId": "sv05",
+    "number": "173",
+    "name": "Relicanth",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/173/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/173/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-174",
+    "expansionId": "sv05",
+    "number": "174",
+    "name": "Excadrill",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/174/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/174/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-175",
+    "expansionId": "sv05",
+    "number": "175",
+    "name": "Mudsdale",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/175/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/175/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-176",
+    "expansionId": "sv05",
+    "number": "176",
+    "name": "Arbok",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/176/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/176/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-177",
+    "expansionId": "sv05",
+    "number": "177",
+    "name": "Gastly",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/177/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/177/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-178",
+    "expansionId": "sv05",
+    "number": "178",
+    "name": "Metagross",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/178/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/178/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-179",
+    "expansionId": "sv05",
+    "number": "179",
+    "name": "Meltan",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/179/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/179/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-180",
+    "expansionId": "sv05",
+    "number": "180",
+    "name": "Lickitung",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/180/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/180/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-181",
+    "expansionId": "sv05",
+    "number": "181",
+    "name": "Chatot",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/181/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/181/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-182",
+    "expansionId": "sv05",
+    "number": "182",
+    "name": "Minccino",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/182/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/182/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-183",
+    "expansionId": "sv05",
+    "number": "183",
+    "name": "Cinccino",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/183/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/183/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-184",
+    "expansionId": "sv05",
+    "number": "184",
+    "name": "Drampa",
+    "rarity": "Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/184/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/184/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-185",
+    "expansionId": "sv05",
+    "number": "185",
+    "name": "Torterra ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/185/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/185/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-186",
+    "expansionId": "sv05",
+    "number": "186",
+    "name": "Iron Leaves ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/186/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/186/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-187",
+    "expansionId": "sv05",
+    "number": "187",
+    "name": "Incineroar ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/187/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/187/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-188",
+    "expansionId": "sv05",
+    "number": "188",
+    "name": "Gouging Fire ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/188/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/188/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-189",
+    "expansionId": "sv05",
+    "number": "189",
+    "name": "Walking Wake ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/189/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/189/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-190",
+    "expansionId": "sv05",
+    "number": "190",
+    "name": "Wugtrio ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/190/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/190/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-191",
+    "expansionId": "sv05",
+    "number": "191",
+    "name": "Iron Crown ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/191/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/191/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-192",
+    "expansionId": "sv05",
+    "number": "192",
+    "name": "Iron Boulder ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/192/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/192/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-193",
+    "expansionId": "sv05",
+    "number": "193",
+    "name": "Gengar ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/193/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/193/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-194",
+    "expansionId": "sv05",
+    "number": "194",
+    "name": "Farigiraf ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/194/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/194/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-195",
+    "expansionId": "sv05",
+    "number": "195",
+    "name": "Scizor ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/195/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/195/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-196",
+    "expansionId": "sv05",
+    "number": "196",
+    "name": "Raging Bolt ex",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/196/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/196/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-197",
+    "expansionId": "sv05",
+    "number": "197",
+    "name": "Bianca's Devotion",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/197/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/197/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-198",
+    "expansionId": "sv05",
+    "number": "198",
+    "name": "Ciphermaniac's Codebreaking",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/198/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/198/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-199",
+    "expansionId": "sv05",
+    "number": "199",
+    "name": "Eri",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/199/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/199/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-200",
+    "expansionId": "sv05",
+    "number": "200",
+    "name": "Explorer's Guidance",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/200/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/200/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-201",
+    "expansionId": "sv05",
+    "number": "201",
+    "name": "Morty's Conviction",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/201/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/201/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-202",
+    "expansionId": "sv05",
+    "number": "202",
+    "name": "Salvatore",
+    "rarity": "Ultra Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/202/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/202/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-203",
+    "expansionId": "sv05",
+    "number": "203",
+    "name": "Iron Leaves ex",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/203/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/203/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-204",
+    "expansionId": "sv05",
+    "number": "204",
+    "name": "Gouging Fire ex",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/204/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/204/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-205",
+    "expansionId": "sv05",
+    "number": "205",
+    "name": "Walking Wake ex",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/205/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/205/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-206",
+    "expansionId": "sv05",
+    "number": "206",
+    "name": "Iron Crown ex",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/206/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/206/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-207",
+    "expansionId": "sv05",
+    "number": "207",
+    "name": "Iron Boulder ex",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/207/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/207/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-208",
+    "expansionId": "sv05",
+    "number": "208",
+    "name": "Raging Bolt ex",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/208/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/208/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-209",
+    "expansionId": "sv05",
+    "number": "209",
+    "name": "Bianca's Devotion",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/209/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/209/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-210",
+    "expansionId": "sv05",
+    "number": "210",
+    "name": "Eri",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/210/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/210/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-211",
+    "expansionId": "sv05",
+    "number": "211",
+    "name": "Morty's Conviction",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/211/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/211/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-212",
+    "expansionId": "sv05",
+    "number": "212",
+    "name": "Salvatore",
+    "rarity": "Special Illustration Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/212/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/212/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sv05-213",
+    "expansionId": "sv05",
+    "number": "213",
+    "name": "Iron Leaves ex",
+    "rarity": "Hyper Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/213/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/213/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-214",
+    "expansionId": "sv05",
+    "number": "214",
+    "name": "Gouging Fire ex",
+    "rarity": "Hyper Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/214/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/214/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-215",
+    "expansionId": "sv05",
+    "number": "215",
+    "name": "Walking Wake ex",
+    "rarity": "Hyper Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/215/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/215/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-216",
+    "expansionId": "sv05",
+    "number": "216",
+    "name": "Iron Crown ex",
+    "rarity": "Hyper Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/216/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/216/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-217",
+    "expansionId": "sv05",
+    "number": "217",
+    "name": "Iron Boulder ex",
+    "rarity": "Hyper Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/217/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/217/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sv05-218",
+    "expansionId": "sv05",
+    "number": "218",
+    "name": "Raging Bolt ex",
+    "rarity": "Hyper Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/sv/sv05/218/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sv/sv05/218/high.webp",
+    "supertype": "Pokémon"
+  }
+]

@@ -1,1 +1,942 @@
-[{"id":"sma-SV1","expansionId":"sma","number":"SV1","name":"Scyther","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV1/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV1/high.webp","supertype":"Pokémon"},{"id":"sma-SV2","expansionId":"sma","number":"SV2","name":"Rowlet","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV2/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV2/high.webp","supertype":"Pokémon"},{"id":"sma-SV3","expansionId":"sma","number":"SV3","name":"Dartrix","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV3/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV3/high.webp","supertype":"Pokémon"},{"id":"sma-SV4","expansionId":"sma","number":"SV4","name":"Wimpod","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV4/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV4/high.webp","supertype":"Pokémon"},{"id":"sma-SV5","expansionId":"sma","number":"SV5","name":"Pheromosa","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV5/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV5/high.webp","supertype":"Pokémon"},{"id":"sma-SV6","expansionId":"sma","number":"SV6","name":"Charmander","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV6/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV6/high.webp","supertype":"Pokémon"},{"id":"sma-SV7","expansionId":"sma","number":"SV7","name":"Charmeleon","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV7/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV7/high.webp","supertype":"Pokémon"},{"id":"sma-SV8","expansionId":"sma","number":"SV8","name":"Alolan Vulpix","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV8/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV8/high.webp","supertype":"Pokémon"},{"id":"sma-SV9","expansionId":"sma","number":"SV9","name":"Wooper","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV9/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV9/high.webp","supertype":"Pokémon"},{"id":"sma-SV10","expansionId":"sma","number":"SV10","name":"Quagsire","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV10/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV10/high.webp","supertype":"Pokémon"},{"id":"sma-SV11","expansionId":"sma","number":"SV11","name":"Froakie","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV11/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV11/high.webp","supertype":"Pokémon"},{"id":"sma-SV12","expansionId":"sma","number":"SV12","name":"Frogadier","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV12/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV12/high.webp","supertype":"Pokémon"},{"id":"sma-SV13","expansionId":"sma","number":"SV13","name":"Voltorb","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV13/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV13/high.webp","supertype":"Pokémon"},{"id":"sma-SV14","expansionId":"sma","number":"SV14","name":"Xurkitree","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV14/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV14/high.webp","supertype":"Pokémon"},{"id":"sma-SV15","expansionId":"sma","number":"SV15","name":"Seviper","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV15/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV15/high.webp","supertype":"Pokémon"},{"id":"sma-SV16","expansionId":"sma","number":"SV16","name":"Shuppet","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV16/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV16/high.webp","supertype":"Pokémon"},{"id":"sma-SV17","expansionId":"sma","number":"SV17","name":"Inkay","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV17/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV17/high.webp","supertype":"Pokémon"},{"id":"sma-SV18","expansionId":"sma","number":"SV18","name":"Malamar","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV18/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV18/high.webp","supertype":"Pokémon"},{"id":"sma-SV19","expansionId":"sma","number":"SV19","name":"Poipole","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV19/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV19/high.webp","supertype":"Pokémon"},{"id":"sma-SV20","expansionId":"sma","number":"SV20","name":"Sudowoodo","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV20/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV20/high.webp","supertype":"Pokémon"},{"id":"sma-SV21","expansionId":"sma","number":"SV21","name":"Riolu","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV21/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV21/high.webp","supertype":"Pokémon"},{"id":"sma-SV22","expansionId":"sma","number":"SV22","name":"Lucario","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV22/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV22/high.webp","supertype":"Pokémon"},{"id":"sma-SV23","expansionId":"sma","number":"SV23","name":"Rockruff","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV23/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV23/high.webp","supertype":"Pokémon"},{"id":"sma-SV24","expansionId":"sma","number":"SV24","name":"Buzzwole","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV24/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV24/high.webp","supertype":"Pokémon"},{"id":"sma-SV25","expansionId":"sma","number":"SV25","name":"Zorua","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV25/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV25/high.webp","supertype":"Pokémon"},{"id":"sma-SV26","expansionId":"sma","number":"SV26","name":"Guzzlord","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV26/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV26/high.webp","supertype":"Pokémon"},{"id":"sma-SV27","expansionId":"sma","number":"SV27","name":"Magnemite","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV27/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV27/high.webp","supertype":"Pokémon"},{"id":"sma-SV28","expansionId":"sma","number":"SV28","name":"Magneton","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV28/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV28/high.webp","supertype":"Pokémon"},{"id":"sma-SV29","expansionId":"sma","number":"SV29","name":"Magnezone","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV29/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV29/high.webp","supertype":"Pokémon"},{"id":"sma-SV30","expansionId":"sma","number":"SV30","name":"Beldum","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV30/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV30/high.webp","supertype":"Pokémon"},{"id":"sma-SV31","expansionId":"sma","number":"SV31","name":"Metang","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV31/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV31/high.webp","supertype":"Pokémon"},{"id":"sma-SV32","expansionId":"sma","number":"SV32","name":"Celesteela","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV32/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV32/high.webp","supertype":"Pokémon"},{"id":"sma-SV33","expansionId":"sma","number":"SV33","name":"Kartana","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV33/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV33/high.webp","supertype":"Pokémon"},{"id":"sma-SV34","expansionId":"sma","number":"SV34","name":"Ralts","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV34/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV34/high.webp","supertype":"Pokémon"},{"id":"sma-SV35","expansionId":"sma","number":"SV35","name":"Kirlia","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV35/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV35/high.webp","supertype":"Pokémon"},{"id":"sma-SV36","expansionId":"sma","number":"SV36","name":"Diancie","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV36/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV36/high.webp","supertype":"Pokémon"},{"id":"sma-SV37","expansionId":"sma","number":"SV37","name":"Altaria","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV37/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV37/high.webp","supertype":"Pokémon"},{"id":"sma-SV38","expansionId":"sma","number":"SV38","name":"Gible","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV38/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV38/high.webp","supertype":"Pokémon"},{"id":"sma-SV39","expansionId":"sma","number":"SV39","name":"Gabite","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV39/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV39/high.webp","supertype":"Pokémon"},{"id":"sma-SV40","expansionId":"sma","number":"SV40","name":"Garchomp","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV40/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV40/high.webp","supertype":"Pokémon"},{"id":"sma-SV41","expansionId":"sma","number":"SV41","name":"Eevee","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV41/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV41/high.webp","supertype":"Pokémon"},{"id":"sma-SV42","expansionId":"sma","number":"SV42","name":"Swablu","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV42/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV42/high.webp","supertype":"Pokémon"},{"id":"sma-SV43","expansionId":"sma","number":"SV43","name":"Noibat","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV43/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV43/high.webp","supertype":"Pokémon"},{"id":"sma-SV44","expansionId":"sma","number":"SV44","name":"Oranguru","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV44/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV44/high.webp","supertype":"Pokémon"},{"id":"sma-SV45","expansionId":"sma","number":"SV45","name":"Type: Null","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV45/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV45/high.webp","supertype":"Pokémon"},{"id":"sma-SV46","expansionId":"sma","number":"SV46","name":"Leafeon-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV46/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV46/high.webp","supertype":"Pokémon"},{"id":"sma-SV47","expansionId":"sma","number":"SV47","name":"Decidueye-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV47/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV47/high.webp","supertype":"Pokémon"},{"id":"sma-SV48","expansionId":"sma","number":"SV48","name":"Golisopod-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV48/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV48/high.webp","supertype":"Pokémon"},{"id":"sma-SV49","expansionId":"sma","number":"SV49","name":"Charizard-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV49/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV49/high.webp","supertype":"Pokémon"},{"id":"sma-SV50","expansionId":"sma","number":"SV50","name":"Ho-Oh-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV50/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV50/high.webp","supertype":"Pokémon"},{"id":"sma-SV51","expansionId":"sma","number":"SV51","name":"Reshiram-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV51/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV51/high.webp","supertype":"Pokémon"},{"id":"sma-SV52","expansionId":"sma","number":"SV52","name":"Turtonator-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV52/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV52/high.webp","supertype":"Pokémon"},{"id":"sma-SV53","expansionId":"sma","number":"SV53","name":"Alolan Ninetales-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV53/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV53/high.webp","supertype":"Pokémon"},{"id":"sma-SV54","expansionId":"sma","number":"SV54","name":"Articuno-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV54/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV54/high.webp","supertype":"Pokémon"},{"id":"sma-SV55","expansionId":"sma","number":"SV55","name":"Glaceon-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV55/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV55/high.webp","supertype":"Pokémon"},{"id":"sma-SV56","expansionId":"sma","number":"SV56","name":"Greninja-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV56/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV56/high.webp","supertype":"Pokémon"},{"id":"sma-SV57","expansionId":"sma","number":"SV57","name":"Electrode-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV57/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV57/high.webp","supertype":"Pokémon"},{"id":"sma-SV58","expansionId":"sma","number":"SV58","name":"Xurkitree-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV58/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV58/high.webp","supertype":"Pokémon"},{"id":"sma-SV59","expansionId":"sma","number":"SV59","name":"Mewtwo-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV59/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV59/high.webp","supertype":"Pokémon"},{"id":"sma-SV60","expansionId":"sma","number":"SV60","name":"Espeon-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV60/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV60/high.webp","supertype":"Pokémon"},{"id":"sma-SV61","expansionId":"sma","number":"SV61","name":"Banette-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV61/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV61/high.webp","supertype":"Pokémon"},{"id":"sma-SV62","expansionId":"sma","number":"SV62","name":"Nihilego-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV62/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV62/high.webp","supertype":"Pokémon"},{"id":"sma-SV63","expansionId":"sma","number":"SV63","name":"Naganadel-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV63/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV63/high.webp","supertype":"Pokémon"},{"id":"sma-SV64","expansionId":"sma","number":"SV64","name":"Lucario-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV64/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV64/high.webp","supertype":"Pokémon"},{"id":"sma-SV65","expansionId":"sma","number":"SV65","name":"Zygarde-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV65/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV65/high.webp","supertype":"Pokémon"},{"id":"sma-SV66","expansionId":"sma","number":"SV66","name":"Lycanroc-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV66/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV66/high.webp","supertype":"Pokémon"},{"id":"sma-SV67","expansionId":"sma","number":"SV67","name":"Lycanroc-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV67/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV67/high.webp","supertype":"Pokémon"},{"id":"sma-SV68","expansionId":"sma","number":"SV68","name":"Buzzwole-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV68/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV68/high.webp","supertype":"Pokémon"},{"id":"sma-SV69","expansionId":"sma","number":"SV69","name":"Umbreon-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV69/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV69/high.webp","supertype":"Pokémon"},{"id":"sma-SV70","expansionId":"sma","number":"SV70","name":"Darkrai-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV70/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV70/high.webp","supertype":"Pokémon"},{"id":"sma-SV71","expansionId":"sma","number":"SV71","name":"Guzzlord-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV71/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV71/high.webp","supertype":"Pokémon"},{"id":"sma-SV72","expansionId":"sma","number":"SV72","name":"Scizor-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV72/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV72/high.webp","supertype":"Pokémon"},{"id":"sma-SV73","expansionId":"sma","number":"SV73","name":"Kartana-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV73/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV73/high.webp","supertype":"Pokémon"},{"id":"sma-SV74","expansionId":"sma","number":"SV74","name":"Stakataka-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV74/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV74/high.webp","supertype":"Pokémon"},{"id":"sma-SV75","expansionId":"sma","number":"SV75","name":"Gardevoir-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV75/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV75/high.webp","supertype":"Pokémon"},{"id":"sma-SV76","expansionId":"sma","number":"SV76","name":"Sylveon-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV76/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV76/high.webp","supertype":"Pokémon"},{"id":"sma-SV77","expansionId":"sma","number":"SV77","name":"Altaria-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV77/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV77/high.webp","supertype":"Pokémon"},{"id":"sma-SV78","expansionId":"sma","number":"SV78","name":"Noivern-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV78/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV78/high.webp","supertype":"Pokémon"},{"id":"sma-SV79","expansionId":"sma","number":"SV79","name":"Silvally-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV79/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV79/high.webp","supertype":"Pokémon"},{"id":"sma-SV80","expansionId":"sma","number":"SV80","name":"Drampa-GX","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV80/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV80/high.webp","supertype":"Pokémon"},{"id":"sma-SV81","expansionId":"sma","number":"SV81","name":"Aether Foundation Employee","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV81/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV81/high.webp","supertype":"Pokémon"},{"id":"sma-SV82","expansionId":"sma","number":"SV82","name":"Cynthia","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV82/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV82/high.webp","supertype":"Pokémon"},{"id":"sma-SV83","expansionId":"sma","number":"SV83","name":"Fisherman","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV83/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV83/high.webp","supertype":"Pokémon"},{"id":"sma-SV84","expansionId":"sma","number":"SV84","name":"Guzma","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV84/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV84/high.webp","supertype":"Pokémon"},{"id":"sma-SV85","expansionId":"sma","number":"SV85","name":"Hiker","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV85/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV85/high.webp","supertype":"Pokémon"},{"id":"sma-SV86","expansionId":"sma","number":"SV86","name":"Lady","rarity":"Rare Shiny","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV86/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV86/high.webp","supertype":"Pokémon"},{"id":"sma-SV87","expansionId":"sma","number":"SV87","name":"Aether Paradise Conservation Area","rarity":"Rare Secret","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV87/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV87/high.webp","supertype":"Pokémon"},{"id":"sma-SV88","expansionId":"sma","number":"SV88","name":"Brooklet Hill","rarity":"Rare Secret","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV88/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV88/high.webp","supertype":"Pokémon"},{"id":"sma-SV89","expansionId":"sma","number":"SV89","name":"Mt. Coronet","rarity":"Rare Secret","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV89/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV89/high.webp","supertype":"Pokémon"},{"id":"sma-SV90","expansionId":"sma","number":"SV90","name":"Shrine of Punishment","rarity":"Rare Secret","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV90/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV90/high.webp","supertype":"Pokémon"},{"id":"sma-SV91","expansionId":"sma","number":"SV91","name":"Tapu Bulu-GX","rarity":"Rare Secret","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV91/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV91/high.webp","supertype":"Pokémon"},{"id":"sma-SV92","expansionId":"sma","number":"SV92","name":"Tapu Fini-GX","rarity":"Rare Secret","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV92/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV92/high.webp","supertype":"Pokémon"},{"id":"sma-SV93","expansionId":"sma","number":"SV93","name":"Tapu Koko-GX","rarity":"Rare Secret","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV93/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV93/high.webp","supertype":"Pokémon"},{"id":"sma-SV94","expansionId":"sma","number":"SV94","name":"Tapu Lele-GX","rarity":"Rare Secret","imageSmall":"https://assets.tcgdex.net/en/sm/sma/SV94/low.webp","imageLarge":"https://assets.tcgdex.net/en/sm/sma/SV94/high.webp","supertype":"Pokémon"}]
+[
+  {
+    "id": "sma-SV1",
+    "expansionId": "sma",
+    "number": "SV1",
+    "name": "Scyther",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV1/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV1/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV2",
+    "expansionId": "sma",
+    "number": "SV2",
+    "name": "Rowlet",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV2/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV2/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV3",
+    "expansionId": "sma",
+    "number": "SV3",
+    "name": "Dartrix",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV3/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV3/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV4",
+    "expansionId": "sma",
+    "number": "SV4",
+    "name": "Wimpod",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV4/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV4/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV5",
+    "expansionId": "sma",
+    "number": "SV5",
+    "name": "Pheromosa",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV5/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV5/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV6",
+    "expansionId": "sma",
+    "number": "SV6",
+    "name": "Charmander",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV6/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV6/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV7",
+    "expansionId": "sma",
+    "number": "SV7",
+    "name": "Charmeleon",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV7/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV7/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV8",
+    "expansionId": "sma",
+    "number": "SV8",
+    "name": "Alolan Vulpix",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV8/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV8/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV9",
+    "expansionId": "sma",
+    "number": "SV9",
+    "name": "Wooper",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV9/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV9/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV10",
+    "expansionId": "sma",
+    "number": "SV10",
+    "name": "Quagsire",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV10/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV10/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV11",
+    "expansionId": "sma",
+    "number": "SV11",
+    "name": "Froakie",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV11/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV11/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV12",
+    "expansionId": "sma",
+    "number": "SV12",
+    "name": "Frogadier",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV12/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV12/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV13",
+    "expansionId": "sma",
+    "number": "SV13",
+    "name": "Voltorb",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV13/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV13/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV14",
+    "expansionId": "sma",
+    "number": "SV14",
+    "name": "Xurkitree",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV14/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV14/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV15",
+    "expansionId": "sma",
+    "number": "SV15",
+    "name": "Seviper",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV15/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV15/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV16",
+    "expansionId": "sma",
+    "number": "SV16",
+    "name": "Shuppet",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV16/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV16/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV17",
+    "expansionId": "sma",
+    "number": "SV17",
+    "name": "Inkay",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV17/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV17/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV18",
+    "expansionId": "sma",
+    "number": "SV18",
+    "name": "Malamar",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV18/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV18/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV19",
+    "expansionId": "sma",
+    "number": "SV19",
+    "name": "Poipole",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV19/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV19/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV20",
+    "expansionId": "sma",
+    "number": "SV20",
+    "name": "Sudowoodo",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV20/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV20/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV21",
+    "expansionId": "sma",
+    "number": "SV21",
+    "name": "Riolu",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV21/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV21/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV22",
+    "expansionId": "sma",
+    "number": "SV22",
+    "name": "Lucario",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV22/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV22/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV23",
+    "expansionId": "sma",
+    "number": "SV23",
+    "name": "Rockruff",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV23/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV23/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV24",
+    "expansionId": "sma",
+    "number": "SV24",
+    "name": "Buzzwole",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV24/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV24/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV25",
+    "expansionId": "sma",
+    "number": "SV25",
+    "name": "Zorua",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV25/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV25/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV26",
+    "expansionId": "sma",
+    "number": "SV26",
+    "name": "Guzzlord",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV26/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV26/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV27",
+    "expansionId": "sma",
+    "number": "SV27",
+    "name": "Magnemite",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV27/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV27/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV28",
+    "expansionId": "sma",
+    "number": "SV28",
+    "name": "Magneton",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV28/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV28/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV29",
+    "expansionId": "sma",
+    "number": "SV29",
+    "name": "Magnezone",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV29/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV29/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV30",
+    "expansionId": "sma",
+    "number": "SV30",
+    "name": "Beldum",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV30/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV30/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV31",
+    "expansionId": "sma",
+    "number": "SV31",
+    "name": "Metang",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV31/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV31/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV32",
+    "expansionId": "sma",
+    "number": "SV32",
+    "name": "Celesteela",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV32/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV32/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV33",
+    "expansionId": "sma",
+    "number": "SV33",
+    "name": "Kartana",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV33/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV33/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV34",
+    "expansionId": "sma",
+    "number": "SV34",
+    "name": "Ralts",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV34/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV34/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV35",
+    "expansionId": "sma",
+    "number": "SV35",
+    "name": "Kirlia",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV35/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV35/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV36",
+    "expansionId": "sma",
+    "number": "SV36",
+    "name": "Diancie",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV36/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV36/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV37",
+    "expansionId": "sma",
+    "number": "SV37",
+    "name": "Altaria",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV37/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV37/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV38",
+    "expansionId": "sma",
+    "number": "SV38",
+    "name": "Gible",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV38/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV38/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV39",
+    "expansionId": "sma",
+    "number": "SV39",
+    "name": "Gabite",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV39/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV39/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV40",
+    "expansionId": "sma",
+    "number": "SV40",
+    "name": "Garchomp",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV40/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV40/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV41",
+    "expansionId": "sma",
+    "number": "SV41",
+    "name": "Eevee",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV41/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV41/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV42",
+    "expansionId": "sma",
+    "number": "SV42",
+    "name": "Swablu",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV42/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV42/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV43",
+    "expansionId": "sma",
+    "number": "SV43",
+    "name": "Noibat",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV43/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV43/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV44",
+    "expansionId": "sma",
+    "number": "SV44",
+    "name": "Oranguru",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV44/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV44/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV45",
+    "expansionId": "sma",
+    "number": "SV45",
+    "name": "Type: Null",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV45/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV45/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV46",
+    "expansionId": "sma",
+    "number": "SV46",
+    "name": "Leafeon-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV46/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV46/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV47",
+    "expansionId": "sma",
+    "number": "SV47",
+    "name": "Decidueye-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV47/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV47/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV48",
+    "expansionId": "sma",
+    "number": "SV48",
+    "name": "Golisopod-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV48/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV48/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV49",
+    "expansionId": "sma",
+    "number": "SV49",
+    "name": "Charizard-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV49/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV49/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV50",
+    "expansionId": "sma",
+    "number": "SV50",
+    "name": "Ho-Oh-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV50/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV50/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV51",
+    "expansionId": "sma",
+    "number": "SV51",
+    "name": "Reshiram-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV51/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV51/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV52",
+    "expansionId": "sma",
+    "number": "SV52",
+    "name": "Turtonator-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV52/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV52/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV53",
+    "expansionId": "sma",
+    "number": "SV53",
+    "name": "Alolan Ninetales-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV53/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV53/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV54",
+    "expansionId": "sma",
+    "number": "SV54",
+    "name": "Articuno-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV54/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV54/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV55",
+    "expansionId": "sma",
+    "number": "SV55",
+    "name": "Glaceon-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV55/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV55/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV56",
+    "expansionId": "sma",
+    "number": "SV56",
+    "name": "Greninja-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV56/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV56/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV57",
+    "expansionId": "sma",
+    "number": "SV57",
+    "name": "Electrode-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV57/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV57/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV58",
+    "expansionId": "sma",
+    "number": "SV58",
+    "name": "Xurkitree-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV58/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV58/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV59",
+    "expansionId": "sma",
+    "number": "SV59",
+    "name": "Mewtwo-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV59/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV59/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV60",
+    "expansionId": "sma",
+    "number": "SV60",
+    "name": "Espeon-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV60/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV60/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV61",
+    "expansionId": "sma",
+    "number": "SV61",
+    "name": "Banette-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV61/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV61/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV62",
+    "expansionId": "sma",
+    "number": "SV62",
+    "name": "Nihilego-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV62/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV62/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV63",
+    "expansionId": "sma",
+    "number": "SV63",
+    "name": "Naganadel-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV63/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV63/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV64",
+    "expansionId": "sma",
+    "number": "SV64",
+    "name": "Lucario-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV64/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV64/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV65",
+    "expansionId": "sma",
+    "number": "SV65",
+    "name": "Zygarde-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV65/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV65/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV66",
+    "expansionId": "sma",
+    "number": "SV66",
+    "name": "Lycanroc-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV66/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV66/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV67",
+    "expansionId": "sma",
+    "number": "SV67",
+    "name": "Lycanroc-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV67/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV67/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV68",
+    "expansionId": "sma",
+    "number": "SV68",
+    "name": "Buzzwole-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV68/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV68/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV69",
+    "expansionId": "sma",
+    "number": "SV69",
+    "name": "Umbreon-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV69/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV69/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV70",
+    "expansionId": "sma",
+    "number": "SV70",
+    "name": "Darkrai-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV70/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV70/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV71",
+    "expansionId": "sma",
+    "number": "SV71",
+    "name": "Guzzlord-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV71/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV71/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV72",
+    "expansionId": "sma",
+    "number": "SV72",
+    "name": "Scizor-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV72/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV72/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV73",
+    "expansionId": "sma",
+    "number": "SV73",
+    "name": "Kartana-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV73/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV73/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV74",
+    "expansionId": "sma",
+    "number": "SV74",
+    "name": "Stakataka-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV74/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV74/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV75",
+    "expansionId": "sma",
+    "number": "SV75",
+    "name": "Gardevoir-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV75/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV75/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV76",
+    "expansionId": "sma",
+    "number": "SV76",
+    "name": "Sylveon-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV76/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV76/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV77",
+    "expansionId": "sma",
+    "number": "SV77",
+    "name": "Altaria-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV77/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV77/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV78",
+    "expansionId": "sma",
+    "number": "SV78",
+    "name": "Noivern-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV78/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV78/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV79",
+    "expansionId": "sma",
+    "number": "SV79",
+    "name": "Silvally-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV79/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV79/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV80",
+    "expansionId": "sma",
+    "number": "SV80",
+    "name": "Drampa-GX",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV80/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV80/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV81",
+    "expansionId": "sma",
+    "number": "SV81",
+    "name": "Aether Foundation Employee",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV81/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV81/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV82",
+    "expansionId": "sma",
+    "number": "SV82",
+    "name": "Cynthia",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV82/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV82/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV83",
+    "expansionId": "sma",
+    "number": "SV83",
+    "name": "Fisherman",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV83/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV83/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV84",
+    "expansionId": "sma",
+    "number": "SV84",
+    "name": "Guzma",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV84/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV84/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV85",
+    "expansionId": "sma",
+    "number": "SV85",
+    "name": "Hiker",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV85/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV85/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV86",
+    "expansionId": "sma",
+    "number": "SV86",
+    "name": "Lady",
+    "rarity": "Rare Shiny",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV86/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV86/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV87",
+    "expansionId": "sma",
+    "number": "SV87",
+    "name": "Aether Paradise Conservation Area",
+    "rarity": "Rare Secret",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV87/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV87/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV88",
+    "expansionId": "sma",
+    "number": "SV88",
+    "name": "Brooklet Hill",
+    "rarity": "Rare Secret",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV88/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV88/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV89",
+    "expansionId": "sma",
+    "number": "SV89",
+    "name": "Mt. Coronet",
+    "rarity": "Rare Secret",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV89/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV89/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV90",
+    "expansionId": "sma",
+    "number": "SV90",
+    "name": "Shrine of Punishment",
+    "rarity": "Rare Secret",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV90/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV90/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "sma-SV91",
+    "expansionId": "sma",
+    "number": "SV91",
+    "name": "Tapu Bulu-GX",
+    "rarity": "Rare Secret",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV91/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV91/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV92",
+    "expansionId": "sma",
+    "number": "SV92",
+    "name": "Tapu Fini-GX",
+    "rarity": "Rare Secret",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV92/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV92/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV93",
+    "expansionId": "sma",
+    "number": "SV93",
+    "name": "Tapu Koko-GX",
+    "rarity": "Rare Secret",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV93/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV93/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "sma-SV94",
+    "expansionId": "sma",
+    "number": "SV94",
+    "name": "Tapu Lele-GX",
+    "rarity": "Rare Secret",
+    "imageSmall": "https://assets.tcgdex.net/en/sm/sma/SV94/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/sm/sma/SV94/high.webp",
+    "supertype": "Pokémon"
+  }
+]

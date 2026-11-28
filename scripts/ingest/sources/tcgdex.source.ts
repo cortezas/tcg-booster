@@ -113,17 +113,35 @@ export function canonicalRarity(rarity: string | undefined, serieId = ''): strin
   return name;
 }
 
+/**
+ * id de carta → categoría ("Trainer" / "Energy"; el resto son Pokémon). TCGdex devuelve la categoría
+ * entera en /categories/{nombre}: 2 peticiones en vez de una por carta.
+ */
+export async function fetchCategoryMap(
+  client = new RateLimitedClient({ minIntervalMs: 120, maxRetries: 6 }),
+  lang = 'en',
+): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  for (const name of ['Trainer', 'Energy']) {
+    const res = await client.getJson<{ cards?: TcgdexCardBrief[] }>(`${API}/${lang}/categories/${name}`);
+    for (const c of res.cards ?? []) map.set(c.id, name);
+  }
+  return map;
+}
+
 export class TcgdexSource implements IngestSource {
   readonly gameId = 'pokemon';
   /**
    * Checkpoint propio: no se mezcla con lo descargado de pokemontcg.io.
    * v2: distingue "Rare Holo" por variantes (la v1 dejaba las holo como "Rare").
+   * supertype sale de /categories (antes casi todo salía "Pokémon"; arreglado con fix-pokemon-categories.ts).
    */
   readonly checkpointName = 'pokemon-tcgdex-v2';
 
   private readonly client = new RateLimitedClient({ minIntervalMs: 120, maxRetries: 6 });
   private readonly sets = new Map<string, TcgdexSet>();
   private rarityById: Map<string, string> | null = null;
+  private categoryById: Promise<Map<string, string>> | null = null;
   lastFetchNote?: string;
 
   constructor(private readonly lang = 'en') {}
@@ -157,6 +175,8 @@ export class TcgdexSource implements IngestSource {
       this.sets.get(expansion.id) ??
       (await this.client.getJson<TcgdexSet>(`${API}/${this.lang}/sets/${encodeURIComponent(expansion.id)}`));
     const rarities = await this.rarityMap();
+    this.categoryById ??= fetchCategoryMap(this.client, this.lang);
+    const categories = await this.categoryById;
 
     const cards: Card[] = [];
     let missingImage = 0;
@@ -192,7 +212,8 @@ export class TcgdexSource implements IngestSource {
         rarity: canonical,
         imageSmall: `${brief.image}/low.webp`,
         imageLarge: `${brief.image}/high.webp`,
-        supertype: detail?.category ?? 'Pokémon',
+        // El detalle solo se pide para algunas cartas: la categoría sale del índice (entrenador/energía).
+        supertype: categories.get(brief.id) ?? 'Pokémon',
         ...(detail?.stage ? { subtypes: [detail.stage] } : {}),
       });
     }

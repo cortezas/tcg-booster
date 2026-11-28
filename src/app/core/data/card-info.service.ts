@@ -39,6 +39,7 @@ export interface CardInfo {
 
 interface TcgdexCardDetail {
   variants?: { reverse?: boolean } | null;
+  variants_detailed?: { variantId?: string }[] | null;
   illustrator?: string;
   hp?: number;
   types?: string[];
@@ -63,15 +64,28 @@ interface TcgdexCardDetail {
 /** Desde aquí los archivos de precios guardan "rv" (existe holo inverso); antes, no se sabe. */
 export const RV_SINCE = Date.parse('2026-11-28T13:40:00Z');
 
-/** ¿El archivo sabe qué cartas tienen holo inverso? */
-export function knowsReverse(file: PriceFile | null | undefined): file is PriceFile {
-  return !!file && ((file.v ?? 0) >= 2 || Date.parse(file.updated) >= RV_SINCE);
+/**
+ * ¿Tiene esta carta versión holo inversa? null = el archivo no lo sabe (sin datos fiables:
+ * en XY/SM TCGdex da variantes "generated" que siempre dicen que no) → usar el PackConfig.
+ */
+export function reverseCheck(file: PriceFile | null | undefined): ((cardId: string) => boolean) | null {
+  if (!file) return null;
+  if ((file.v ?? 0) >= 3) {
+    if (!file.noReverse) return null;
+    const without = new Set(file.noReverse);
+    return (id) => !without.has(id);
+  }
+  // v2 (o sin versión pero posterior a RV_SINCE): solo se descargó así hasta BW, con datos reales.
+  if ((file.v ?? 0) >= 2 || Date.parse(file.updated) >= RV_SINCE) return (id) => !!file.prices[id]?.rv;
+  return null;
 }
 
 export interface PriceFile {
   updated: string;
-  /** 2 = guarda rv (existe holo inverso). */
+  /** 2 = guarda rv (existe holo inverso). 3 = además noReverse si los datos de variantes son fiables. */
   v?: number;
+  /** Cartas sin versión holo inversa (solo con variantes reales de TCGdex). */
+  noReverse?: string[];
   /** t = tendencia, a = media 30 días, r = holo inverso, rv = existe versión holo inversa. */
   prices: Record<string, { t: number; a?: number; r?: number; rv?: 1 }>;
 }
@@ -200,7 +214,9 @@ function toInfo(d: TcgdexCardDetail): CardInfo {
           reverseTrend: d.variants?.reverse && cm.trend && cm['trend-holo'] ? cm['trend-holo'] : null,
         }
       : null,
-    hasReverse: d.variants ? !!d.variants.reverse : null,
+    // Variantes "generated" (XY, SM…): TCGdex no sabe si hay inverso.
+    hasReverse:
+      d.variants && !(d.variants_detailed ?? []).some((v) => v.variantId === 'generated') ? !!d.variants.reverse : null,
   };
 }
 

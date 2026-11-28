@@ -1,1 +1,278 @@
-[{"id":"cel25-1","expansionId":"cel25","number":"1","name":"Ho-Oh","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/1/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/1/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-2","expansionId":"cel25","number":"2","name":"Reshiram","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/2/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/2/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-3","expansionId":"cel25","number":"3","name":"Kyogre","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/3/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/3/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-4","expansionId":"cel25","number":"4","name":"Palkia","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/4/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/4/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-5","expansionId":"cel25","number":"5","name":"Pikachu","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/5/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/5/high.webp","supertype":"Pokémon"},{"id":"cel25-6","expansionId":"cel25","number":"6","name":"Flying Pikachu V","rarity":"Rare Holo V","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/6/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/6/high.webp","supertype":"Pokémon"},{"id":"cel25-7","expansionId":"cel25","number":"7","name":"Flying Pikachu VMAX","rarity":"Rare Holo VMAX","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/7/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/7/high.webp","supertype":"Pokémon"},{"id":"cel25-8","expansionId":"cel25","number":"8","name":"Surfing Pikachu V","rarity":"Rare Holo V","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/8/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/8/high.webp","supertype":"Pokémon"},{"id":"cel25-9","expansionId":"cel25","number":"9","name":"Surfing Pikachu VMAX","rarity":"Rare Holo VMAX","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/9/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/9/high.webp","supertype":"Pokémon"},{"id":"cel25-10","expansionId":"cel25","number":"10","name":"Zekrom","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/10/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/10/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-11","expansionId":"cel25","number":"11","name":"Mew","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/11/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/11/high.webp","supertype":"Pokémon"},{"id":"cel25-12","expansionId":"cel25","number":"12","name":"Xerneas","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/12/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/12/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-13","expansionId":"cel25","number":"13","name":"Cosmog","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/13/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/13/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-14","expansionId":"cel25","number":"14","name":"Cosmoem","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/14/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/14/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"cel25-15","expansionId":"cel25","number":"15","name":"Lunala","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/15/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/15/high.webp","supertype":"Pokémon"},{"id":"cel25-16","expansionId":"cel25","number":"16","name":"Zacian V","rarity":"Rare Holo V","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/16/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/16/high.webp","supertype":"Pokémon"},{"id":"cel25-17","expansionId":"cel25","number":"17","name":"Groudon","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/17/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/17/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-18","expansionId":"cel25","number":"18","name":"Zamazenta V","rarity":"Rare Holo V","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/18/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/18/high.webp","supertype":"Pokémon"},{"id":"cel25-19","expansionId":"cel25","number":"19","name":"Yveltal","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/19/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/19/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-20","expansionId":"cel25","number":"20","name":"Dialga","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/20/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/20/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-21","expansionId":"cel25","number":"21","name":"Solgaleo","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/21/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/21/high.webp","supertype":"Pokémon"},{"id":"cel25-22","expansionId":"cel25","number":"22","name":"Lugia","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/22/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/22/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"cel25-23","expansionId":"cel25","number":"23","name":"Professor's Research (Professor Oak)","rarity":"Rare Holo","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/23/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/23/high.webp","supertype":"Pokémon"},{"id":"cel25-24","expansionId":"cel25","number":"24","name":"Professor's Research (Professor Oak)","rarity":"Rare Ultra","imageSmall":"https://assets.tcgdex.net/en/swsh/cel25/24/low.webp","imageLarge":"https://assets.tcgdex.net/en/swsh/cel25/24/high.webp","supertype":"Pokémon"}]
+[
+  {
+    "id": "cel25-1",
+    "expansionId": "cel25",
+    "number": "1",
+    "name": "Ho-Oh",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/1/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/1/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-2",
+    "expansionId": "cel25",
+    "number": "2",
+    "name": "Reshiram",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/2/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/2/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-3",
+    "expansionId": "cel25",
+    "number": "3",
+    "name": "Kyogre",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/3/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/3/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-4",
+    "expansionId": "cel25",
+    "number": "4",
+    "name": "Palkia",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/4/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/4/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-5",
+    "expansionId": "cel25",
+    "number": "5",
+    "name": "Pikachu",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/5/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/5/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-6",
+    "expansionId": "cel25",
+    "number": "6",
+    "name": "Flying Pikachu V",
+    "rarity": "Rare Holo V",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/6/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/6/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-7",
+    "expansionId": "cel25",
+    "number": "7",
+    "name": "Flying Pikachu VMAX",
+    "rarity": "Rare Holo VMAX",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/7/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/7/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-8",
+    "expansionId": "cel25",
+    "number": "8",
+    "name": "Surfing Pikachu V",
+    "rarity": "Rare Holo V",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/8/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/8/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-9",
+    "expansionId": "cel25",
+    "number": "9",
+    "name": "Surfing Pikachu VMAX",
+    "rarity": "Rare Holo VMAX",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/9/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/9/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-10",
+    "expansionId": "cel25",
+    "number": "10",
+    "name": "Zekrom",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/10/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/10/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-11",
+    "expansionId": "cel25",
+    "number": "11",
+    "name": "Mew",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/11/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/11/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-12",
+    "expansionId": "cel25",
+    "number": "12",
+    "name": "Xerneas",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/12/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/12/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-13",
+    "expansionId": "cel25",
+    "number": "13",
+    "name": "Cosmog",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/13/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/13/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-14",
+    "expansionId": "cel25",
+    "number": "14",
+    "name": "Cosmoem",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/14/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/14/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "cel25-15",
+    "expansionId": "cel25",
+    "number": "15",
+    "name": "Lunala",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/15/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/15/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-16",
+    "expansionId": "cel25",
+    "number": "16",
+    "name": "Zacian V",
+    "rarity": "Rare Holo V",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/16/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/16/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-17",
+    "expansionId": "cel25",
+    "number": "17",
+    "name": "Groudon",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/17/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/17/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-18",
+    "expansionId": "cel25",
+    "number": "18",
+    "name": "Zamazenta V",
+    "rarity": "Rare Holo V",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/18/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/18/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-19",
+    "expansionId": "cel25",
+    "number": "19",
+    "name": "Yveltal",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/19/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/19/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-20",
+    "expansionId": "cel25",
+    "number": "20",
+    "name": "Dialga",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/20/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/20/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-21",
+    "expansionId": "cel25",
+    "number": "21",
+    "name": "Solgaleo",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/21/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/21/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "cel25-22",
+    "expansionId": "cel25",
+    "number": "22",
+    "name": "Lugia",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/22/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/22/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "cel25-23",
+    "expansionId": "cel25",
+    "number": "23",
+    "name": "Professor's Research (Professor Oak)",
+    "rarity": "Rare Holo",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/23/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/23/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "cel25-24",
+    "expansionId": "cel25",
+    "number": "24",
+    "name": "Professor's Research (Professor Oak)",
+    "rarity": "Rare Ultra",
+    "imageSmall": "https://assets.tcgdex.net/en/swsh/cel25/24/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/swsh/cel25/24/high.webp",
+    "supertype": "Trainer"
+  }
+]

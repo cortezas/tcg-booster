@@ -1,1 +1,360 @@
-[{"id":"dc1-1","expansionId":"dc1","number":"1","name":"Team Magma's Numel","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/1/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/1/high.webp","supertype":"Pokémon"},{"id":"dc1-2","expansionId":"dc1","number":"2","name":"Team Magma's Camerupt","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/2/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/2/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"dc1-3","expansionId":"dc1","number":"3","name":"Team Aqua's Spheal","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/3/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/3/high.webp","supertype":"Pokémon"},{"id":"dc1-4","expansionId":"dc1","number":"4","name":"Team Aqua's Sealeo","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/4/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/4/high.webp","supertype":"Pokémon"},{"id":"dc1-5","expansionId":"dc1","number":"5","name":"Team Aqua's Walrein","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/5/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/5/high.webp","supertype":"Pokemon","subtypes":["Stage2"]},{"id":"dc1-6","expansionId":"dc1","number":"6","name":"Team Aqua's Kyogre EX","rarity":"Rare Ultra","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/6/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/6/high.webp","supertype":"Pokémon"},{"id":"dc1-7","expansionId":"dc1","number":"7","name":"Team Aqua's Grimer","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/7/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/7/high.webp","supertype":"Pokémon"},{"id":"dc1-8","expansionId":"dc1","number":"8","name":"Team Aqua's Muk","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/8/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/8/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"dc1-9","expansionId":"dc1","number":"9","name":"Team Aqua's Seviper","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/9/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/9/high.webp","supertype":"Pokémon"},{"id":"dc1-10","expansionId":"dc1","number":"10","name":"Team Magma's Baltoy","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/10/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/10/high.webp","supertype":"Pokémon"},{"id":"dc1-11","expansionId":"dc1","number":"11","name":"Team Magma's Claydol","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/11/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/11/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"dc1-12","expansionId":"dc1","number":"12","name":"Team Magma's Aron","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/12/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/12/high.webp","supertype":"Pokémon"},{"id":"dc1-13","expansionId":"dc1","number":"13","name":"Team Magma's Lairon","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/13/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/13/high.webp","supertype":"Pokémon"},{"id":"dc1-14","expansionId":"dc1","number":"14","name":"Team Magma's Aggron","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/14/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/14/high.webp","supertype":"Pokemon","subtypes":["Stage2"]},{"id":"dc1-15","expansionId":"dc1","number":"15","name":"Team Magma's Groudon EX","rarity":"Rare Ultra","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/15/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/15/high.webp","supertype":"Pokémon"},{"id":"dc1-16","expansionId":"dc1","number":"16","name":"Team Aqua's Poochyena","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/16/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/16/high.webp","supertype":"Pokémon"},{"id":"dc1-17","expansionId":"dc1","number":"17","name":"Team Magma's Poochyena","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/17/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/17/high.webp","supertype":"Pokémon"},{"id":"dc1-18","expansionId":"dc1","number":"18","name":"Team Aqua's Mightyena","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/18/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/18/high.webp","supertype":"Pokémon"},{"id":"dc1-19","expansionId":"dc1","number":"19","name":"Team Magma's Mightyena","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/19/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/19/high.webp","supertype":"Pokémon"},{"id":"dc1-20","expansionId":"dc1","number":"20","name":"Team Aqua's Carvanha","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/20/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/20/high.webp","supertype":"Pokémon"},{"id":"dc1-21","expansionId":"dc1","number":"21","name":"Team Aqua's Sharpedo","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/21/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/21/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"dc1-22","expansionId":"dc1","number":"22","name":"Team Magma's Zangoose","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/22/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/22/high.webp","supertype":"Pokémon"},{"id":"dc1-23","expansionId":"dc1","number":"23","name":"Aqua Diffuser","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/23/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/23/high.webp","supertype":"Pokémon"},{"id":"dc1-24","expansionId":"dc1","number":"24","name":"Magma Pointer","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/24/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/24/high.webp","supertype":"Pokémon"},{"id":"dc1-25","expansionId":"dc1","number":"25","name":"Team Aqua Admin","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/25/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/25/high.webp","supertype":"Pokémon"},{"id":"dc1-26","expansionId":"dc1","number":"26","name":"Team Aqua Grunt","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/26/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/26/high.webp","supertype":"Pokémon"},{"id":"dc1-27","expansionId":"dc1","number":"27","name":"Team Aqua's Great Ball","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/27/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/27/high.webp","supertype":"Pokémon"},{"id":"dc1-28","expansionId":"dc1","number":"28","name":"Team Aqua's Secret Base","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/28/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/28/high.webp","supertype":"Pokémon"},{"id":"dc1-29","expansionId":"dc1","number":"29","name":"Team Magma Admin","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/29/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/29/high.webp","supertype":"Pokémon"},{"id":"dc1-30","expansionId":"dc1","number":"30","name":"Team Magma Grunt","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/30/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/30/high.webp","supertype":"Pokémon"},{"id":"dc1-31","expansionId":"dc1","number":"31","name":"Team Magma's Great Ball","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/31/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/31/high.webp","supertype":"Pokémon"},{"id":"dc1-32","expansionId":"dc1","number":"32","name":"Team Magma's Secret Base","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/32/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/32/high.webp","supertype":"Pokémon"},{"id":"dc1-33","expansionId":"dc1","number":"33","name":"Double Aqua Energy","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/33/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/33/high.webp","supertype":"Pokémon"},{"id":"dc1-34","expansionId":"dc1","number":"34","name":"Double Magma Energy","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/xy/dc1/34/low.webp","imageLarge":"https://assets.tcgdex.net/en/xy/dc1/34/high.webp","supertype":"Pokémon"}]
+[
+  {
+    "id": "dc1-1",
+    "expansionId": "dc1",
+    "number": "1",
+    "name": "Team Magma's Numel",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/1/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/1/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-2",
+    "expansionId": "dc1",
+    "number": "2",
+    "name": "Team Magma's Camerupt",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/2/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/2/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "dc1-3",
+    "expansionId": "dc1",
+    "number": "3",
+    "name": "Team Aqua's Spheal",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/3/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/3/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-4",
+    "expansionId": "dc1",
+    "number": "4",
+    "name": "Team Aqua's Sealeo",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/4/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/4/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-5",
+    "expansionId": "dc1",
+    "number": "5",
+    "name": "Team Aqua's Walrein",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/5/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/5/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage2"
+    ]
+  },
+  {
+    "id": "dc1-6",
+    "expansionId": "dc1",
+    "number": "6",
+    "name": "Team Aqua's Kyogre EX",
+    "rarity": "Rare Ultra",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/6/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/6/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-7",
+    "expansionId": "dc1",
+    "number": "7",
+    "name": "Team Aqua's Grimer",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/7/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/7/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-8",
+    "expansionId": "dc1",
+    "number": "8",
+    "name": "Team Aqua's Muk",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/8/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/8/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "dc1-9",
+    "expansionId": "dc1",
+    "number": "9",
+    "name": "Team Aqua's Seviper",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/9/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/9/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-10",
+    "expansionId": "dc1",
+    "number": "10",
+    "name": "Team Magma's Baltoy",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/10/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/10/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-11",
+    "expansionId": "dc1",
+    "number": "11",
+    "name": "Team Magma's Claydol",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/11/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/11/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "dc1-12",
+    "expansionId": "dc1",
+    "number": "12",
+    "name": "Team Magma's Aron",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/12/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/12/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-13",
+    "expansionId": "dc1",
+    "number": "13",
+    "name": "Team Magma's Lairon",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/13/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/13/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-14",
+    "expansionId": "dc1",
+    "number": "14",
+    "name": "Team Magma's Aggron",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/14/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/14/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage2"
+    ]
+  },
+  {
+    "id": "dc1-15",
+    "expansionId": "dc1",
+    "number": "15",
+    "name": "Team Magma's Groudon EX",
+    "rarity": "Rare Ultra",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/15/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/15/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-16",
+    "expansionId": "dc1",
+    "number": "16",
+    "name": "Team Aqua's Poochyena",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/16/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/16/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-17",
+    "expansionId": "dc1",
+    "number": "17",
+    "name": "Team Magma's Poochyena",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/17/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/17/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-18",
+    "expansionId": "dc1",
+    "number": "18",
+    "name": "Team Aqua's Mightyena",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/18/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/18/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-19",
+    "expansionId": "dc1",
+    "number": "19",
+    "name": "Team Magma's Mightyena",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/19/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/19/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-20",
+    "expansionId": "dc1",
+    "number": "20",
+    "name": "Team Aqua's Carvanha",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/20/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/20/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-21",
+    "expansionId": "dc1",
+    "number": "21",
+    "name": "Team Aqua's Sharpedo",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/21/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/21/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "dc1-22",
+    "expansionId": "dc1",
+    "number": "22",
+    "name": "Team Magma's Zangoose",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/22/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/22/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "dc1-23",
+    "expansionId": "dc1",
+    "number": "23",
+    "name": "Aqua Diffuser",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/23/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/23/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-24",
+    "expansionId": "dc1",
+    "number": "24",
+    "name": "Magma Pointer",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/24/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/24/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-25",
+    "expansionId": "dc1",
+    "number": "25",
+    "name": "Team Aqua Admin",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/25/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/25/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-26",
+    "expansionId": "dc1",
+    "number": "26",
+    "name": "Team Aqua Grunt",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/26/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/26/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-27",
+    "expansionId": "dc1",
+    "number": "27",
+    "name": "Team Aqua's Great Ball",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/27/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/27/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-28",
+    "expansionId": "dc1",
+    "number": "28",
+    "name": "Team Aqua's Secret Base",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/28/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/28/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-29",
+    "expansionId": "dc1",
+    "number": "29",
+    "name": "Team Magma Admin",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/29/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/29/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-30",
+    "expansionId": "dc1",
+    "number": "30",
+    "name": "Team Magma Grunt",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/30/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/30/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-31",
+    "expansionId": "dc1",
+    "number": "31",
+    "name": "Team Magma's Great Ball",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/31/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/31/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-32",
+    "expansionId": "dc1",
+    "number": "32",
+    "name": "Team Magma's Secret Base",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/32/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/32/high.webp",
+    "supertype": "Trainer"
+  },
+  {
+    "id": "dc1-33",
+    "expansionId": "dc1",
+    "number": "33",
+    "name": "Double Aqua Energy",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/33/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/33/high.webp",
+    "supertype": "Energy"
+  },
+  {
+    "id": "dc1-34",
+    "expansionId": "dc1",
+    "number": "34",
+    "name": "Double Magma Energy",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/xy/dc1/34/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/xy/dc1/34/high.webp",
+    "supertype": "Energy"
+  }
+]

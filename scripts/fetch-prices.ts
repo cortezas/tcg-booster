@@ -21,6 +21,7 @@ interface CardRef {
 
 interface TcgdexPricing {
   variants?: { reverse?: boolean } | null;
+  variants_detailed?: { type?: string; variantId?: string }[] | null;
   pricing?: {
     cardmarket?: {
       trend?: number | null;
@@ -33,8 +34,11 @@ interface TcgdexPricing {
 
 export interface PriceFile {
   updated: string;
-  /** 2 = guarda rv (existe holo inverso). */
+  /** 2 = guarda rv (existe holo inverso). 3 = además noReverse (lista completa) si los datos son fiables. */
   v?: number;
+  /** Cartas SIN versión holo inversa. Solo si TCGdex tiene variantes reales para la expansión
+   *  (en XY/SM vienen "generated" y siempre dicen reverse: false, así que no se guarda). */
+  noReverse?: string[];
   /** t = tendencia, a = media 30 días, r = holo inverso (EUR), rv = existe versión holo inversa. */
   prices: Record<string, { t: number; a?: number; r?: number; rv?: 1 }>;
 }
@@ -77,11 +81,17 @@ async function main(): Promise<void> {
     if (!existsSync(cardsFile)) continue;
     const cards = JSON.parse(readFileSync(cardsFile, 'utf8')) as CardRef[];
     const prices: PriceFile['prices'] = {};
+    const noReverse: string[] = [];
+    let variantsReal = true;
     for (const card of cards) {
       try {
         const detail = await client.getJson<TcgdexPricing>(
           `https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(card.id)}`,
         );
+        // Variantes "generated" = TCGdex no las conoce de verdad (XY, SM…): no fiarse de reverse.
+        const generated = (detail.variants_detailed ?? []).some((v) => v.variantId === 'generated');
+        if (generated || !detail.variants) variantsReal = false;
+        else if (!detail.variants.reverse) noReverse.push(card.id);
         const cm = detail.pricing?.cardmarket;
         const trend = cm?.trend || cm?.['trend-holo'] || cm?.avg30 || cm?.avg;
         if (trend && trend > 0) {
@@ -89,7 +99,7 @@ async function main(): Promise<void> {
           if (cm?.avg30) entry.a = round(cm.avg30);
           // Holo inverso: Cardmarket lo da como versión "holo" de una carta que no es holo de por sí.
           // rv = existe versión holo inversa de esta carta (TCGdex: variants.reverse).
-          if (detail.variants?.reverse) {
+          if (detail.variants?.reverse && !generated) {
             entry.rv = 1;
             const rev = cm?.['trend-holo'];
             if (cm?.trend && rev && rev > 0) entry.r = round(rev);
@@ -100,7 +110,12 @@ async function main(): Promise<void> {
         console.warn(`  ⚠ ${card.id}: ${(err as Error).message}`);
       }
     }
-    const out: PriceFile = { updated: new Date().toISOString(), v: 2, prices };
+    const out: PriceFile = {
+      updated: new Date().toISOString(),
+      v: 3,
+      ...(variantsReal ? { noReverse } : {}),
+      prices,
+    };
     writeFileSync(file, JSON.stringify(out));
     console.log(`[${done}/${sets.length}] ${set.id} (${set.name}): ${Object.keys(prices).length}/${cards.length} con precio`);
   }

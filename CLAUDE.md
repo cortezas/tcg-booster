@@ -13,6 +13,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run sim:completion` | Simula cuántos sobres hacen falta para completar cada expansión (`--trials`, `--only`, `--out`) → `docs/completion-*.md` |
 | `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
+| `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
 | `npm run i18n:pokemon` | Nombres, imágenes y logos en español desde TCGdex → `assets/data/pokemon/es/` (1 petición por expansión) |
 | `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
 | `npx tsc -p scripts/tsconfig.json` | Type-check de los scripts de Node |
@@ -196,8 +197,9 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
 Versión aparte de una carta: `CollectionEntry.reverseCount` / `collections.reverse_count` (0..count). Los sobres la
 suman (`add_cards` con `reverse`), el polvo y los cambios gastan primero copias normales y conservan una inversa
 (`dustPlan` en `dust.ts` = mismas reglas que `dust_duplicates` / `trade_move` en SQL); una inversa convertida da ×1,5.
-Precios: `prices/<set>.json` guarda `r` (holo inverso) y `rv` (existe esa versión según TCGdex `variants.reverse`);
-`knowsReverse(file)` dice si el archivo trae ese dato (`v: 2`). Con él: el sobre no saca inversos de cartas que no
+Precios: `prices/<set>.json` (`v: 3`) guarda `r` (precio del holo inverso) y `noReverse` (cartas sin esa versión según
+TCGdex `variants.reverse`). En XY/SM TCGdex trae variantes `"generated"` que siempre dicen "sin inverso": ahí no se
+guarda `noReverse` y se usan los `reverseFor` del PackConfig. `reverseCheck(file)` lo resume (null = no se sabe). Con él: el sobre no saca inversos de cartas que no
 lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colección muestra el **set maestro**
 (cartas + inversos existentes). En la colección: marca "INV ×N" con brillo; en el detalle, Normal / Holo inverso.
 

@@ -5,7 +5,7 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
 import { SocialService } from '../../core/social/social.service';
-import { CardInfoService, euros, knowsReverse } from '../../core/data/card-info.service';
+import { CardInfoService, euros, reverseCheck } from '../../core/data/card-info.service';
 import { duplicatesOf } from '../../core/economy/dust';
 import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
 
@@ -203,10 +203,9 @@ export class CollectionPage {
   private readonly reverseEligible = computed<ReadonlySet<string>>(() => {
     const views = this.views();
     const file = this.reverseInfo.value();
-    // Archivos de precios con el dato "rv" (desde que el script lo guarda): fuente fiable.
-    if (knowsReverse(file)) {
-      return new Set(views.filter((v) => file.prices[v.card.id]?.rv).map((v) => v.card.id));
-    }
+    // Archivos de precios con datos de variantes fiables (ver reverseCheck).
+    const has = reverseCheck(file);
+    if (has) return new Set(views.filter((v) => has(v.card.id)).map((v) => v.card.id));
     const exp = this.data.value()?.expansion;
     if (!exp) return new Set();
     const config = resolvePackConfig(this.catalog.adapter(this.gameId()).packConfigs, exp);

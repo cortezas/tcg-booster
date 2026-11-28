@@ -1,1 +1,187 @@
-[{"id":"pop9-1","expansionId":"pop9","number":"1","name":"Garchomp","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/1/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/1/high.webp","supertype":"Pokemon","subtypes":["Stage2"]},{"id":"pop9-2","expansionId":"pop9","number":"2","name":"Manaphy","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/2/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/2/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"pop9-3","expansionId":"pop9","number":"3","name":"Raichu","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/3/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/3/high.webp","supertype":"Pokemon","subtypes":["Stage1"]},{"id":"pop9-4","expansionId":"pop9","number":"4","name":"Regigigas","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/4/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/4/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"pop9-5","expansionId":"pop9","number":"5","name":"Rotom","rarity":"Rare","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/5/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/5/high.webp","supertype":"Pokemon","subtypes":["Basic"]},{"id":"pop9-6","expansionId":"pop9","number":"6","name":"Buizel","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/6/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/6/high.webp","supertype":"Pokémon"},{"id":"pop9-7","expansionId":"pop9","number":"7","name":"Croagunk","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/7/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/7/high.webp","supertype":"Pokémon"},{"id":"pop9-8","expansionId":"pop9","number":"8","name":"Gabite","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/8/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/8/high.webp","supertype":"Pokémon"},{"id":"pop9-9","expansionId":"pop9","number":"9","name":"Lopunny","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/9/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/9/high.webp","supertype":"Pokémon"},{"id":"pop9-10","expansionId":"pop9","number":"10","name":"Pachirisu","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/10/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/10/high.webp","supertype":"Pokémon"},{"id":"pop9-11","expansionId":"pop9","number":"11","name":"Pichu","rarity":"Uncommon","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/11/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/11/high.webp","supertype":"Pokémon"},{"id":"pop9-12","expansionId":"pop9","number":"12","name":"Buneary","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/12/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/12/high.webp","supertype":"Pokémon"},{"id":"pop9-13","expansionId":"pop9","number":"13","name":"Chimchar","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/13/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/13/high.webp","supertype":"Pokémon"},{"id":"pop9-14","expansionId":"pop9","number":"14","name":"Gible","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/14/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/14/high.webp","supertype":"Pokémon"},{"id":"pop9-15","expansionId":"pop9","number":"15","name":"Pikachu","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/15/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/15/high.webp","supertype":"Pokémon"},{"id":"pop9-16","expansionId":"pop9","number":"16","name":"Piplup","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/16/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/16/high.webp","supertype":"Pokémon"},{"id":"pop9-17","expansionId":"pop9","number":"17","name":"Turtwig","rarity":"Common","imageSmall":"https://assets.tcgdex.net/en/pop/pop9/17/low.webp","imageLarge":"https://assets.tcgdex.net/en/pop/pop9/17/high.webp","supertype":"Pokémon"}]
+[
+  {
+    "id": "pop9-1",
+    "expansionId": "pop9",
+    "number": "1",
+    "name": "Garchomp",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/1/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/1/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage2"
+    ]
+  },
+  {
+    "id": "pop9-2",
+    "expansionId": "pop9",
+    "number": "2",
+    "name": "Manaphy",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/2/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/2/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "pop9-3",
+    "expansionId": "pop9",
+    "number": "3",
+    "name": "Raichu",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/3/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/3/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Stage1"
+    ]
+  },
+  {
+    "id": "pop9-4",
+    "expansionId": "pop9",
+    "number": "4",
+    "name": "Regigigas",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/4/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/4/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "pop9-5",
+    "expansionId": "pop9",
+    "number": "5",
+    "name": "Rotom",
+    "rarity": "Rare",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/5/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/5/high.webp",
+    "supertype": "Pokémon",
+    "subtypes": [
+      "Basic"
+    ]
+  },
+  {
+    "id": "pop9-6",
+    "expansionId": "pop9",
+    "number": "6",
+    "name": "Buizel",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/6/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/6/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-7",
+    "expansionId": "pop9",
+    "number": "7",
+    "name": "Croagunk",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/7/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/7/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-8",
+    "expansionId": "pop9",
+    "number": "8",
+    "name": "Gabite",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/8/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/8/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-9",
+    "expansionId": "pop9",
+    "number": "9",
+    "name": "Lopunny",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/9/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/9/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-10",
+    "expansionId": "pop9",
+    "number": "10",
+    "name": "Pachirisu",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/10/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/10/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-11",
+    "expansionId": "pop9",
+    "number": "11",
+    "name": "Pichu",
+    "rarity": "Uncommon",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/11/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/11/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-12",
+    "expansionId": "pop9",
+    "number": "12",
+    "name": "Buneary",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/12/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/12/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-13",
+    "expansionId": "pop9",
+    "number": "13",
+    "name": "Chimchar",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/13/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/13/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-14",
+    "expansionId": "pop9",
+    "number": "14",
+    "name": "Gible",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/14/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/14/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-15",
+    "expansionId": "pop9",
+    "number": "15",
+    "name": "Pikachu",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/15/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/15/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-16",
+    "expansionId": "pop9",
+    "number": "16",
+    "name": "Piplup",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/16/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/16/high.webp",
+    "supertype": "Pokémon"
+  },
+  {
+    "id": "pop9-17",
+    "expansionId": "pop9",
+    "number": "17",
+    "name": "Turtwig",
+    "rarity": "Common",
+    "imageSmall": "https://assets.tcgdex.net/en/pop/pop9/17/low.webp",
+    "imageLarge": "https://assets.tcgdex.net/en/pop/pop9/17/high.webp",
+    "supertype": "Pokémon"
+  }
+]
