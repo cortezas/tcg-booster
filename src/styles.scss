@@ -82,6 +82,13 @@
   box-sizing: border-box;
 }
 
+// Sin zoom por doble toque (al abrir sobres rápido, iPhone ampliaba la pantalla y en la app instalada no
+// había forma de volver). Se puede seguir desplazando y pellizcando; :where() = especificidad 0, así los
+// elementos con su propio touch-action (el sobre, las cartas) mandan. Ver también ZoomGuardService.
+:where(html, body, *) {
+  touch-action: manipulation;
+}
+
 html,
 body {
   margin: 0;
@@ -431,4 +438,11 @@ h3 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+// Cualquier campo de texto a 16 px como mínimo: con menos, iPhone amplía la pantalla al enfocarlo.
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
 }

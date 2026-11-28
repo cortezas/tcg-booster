@@ -5,6 +5,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 
 import { SupabaseClientProvider } from './core/auth/supabase-client';
+import { ZoomGuardService } from './shared/services/zoom-guard.service';
 import { AppUpdateService } from './shared/services/app-update.service';
 import { exitDemoMode, isDemoMode } from './core/config/demo-mode';
 import { ImportNotice } from './core/collection/collection.service';
@@ -312,6 +313,7 @@ export class App {
 
   constructor() {
     this.updates.start();
+    inject(ZoomGuardService).start();
     const win = this.doc.defaultView;
     if (!win) return;
     const update = () => this.online.set(win.navigator.onLine);
