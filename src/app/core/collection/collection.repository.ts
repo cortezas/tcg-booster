@@ -1,4 +1,5 @@
 import { CollectionEntry, GameId, PackOpening } from '../models';
+import type { LocalImportResult } from './local-import';
 
 export interface CardToAdd {
   cardId: string;
@@ -12,6 +13,14 @@ export interface CardToAdd {
  * SupabaseCollectionRepository (remota). Se elige por config (APP_CONFIG).
  */
 export abstract class CollectionRepository {
+  /**
+   * Se llama una vez antes de la carga inicial. La implementación remota sube aquí la
+   * colección local del dispositivo (primer login). Devuelve cuánto importó, o null.
+   */
+  prepare(): Promise<LocalImportResult | null> {
+    return Promise.resolve(null);
+  }
+
   /** Todas las cartas del usuario. */
   abstract getAll(): Promise<CollectionEntry[]>;
   /**

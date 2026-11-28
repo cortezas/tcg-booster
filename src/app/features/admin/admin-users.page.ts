@@ -1,0 +1,143 @@
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, resource, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { AdminUser, AdminUsersService } from '../../core/auth/admin-users.service';
+import { AuthService } from '../../core/auth/auth.service';
+
+/** Credenciales recién creadas/cambiadas, para pasárselas al colega. */
+interface Handoff {
+  username: string;
+  password: string;
+  isNew: boolean;
+}
+
+/** Administración: crear cuentas para los colegas y cambiarles la contraseña. */
+@Component({
+  selector: 'app-admin-users-page',
+  imports: [DatePipe, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './admin-users.page.html',
+  styleUrl: './admin-users.page.scss',
+})
+export class AdminUsersPage {
+  private readonly api = inject(AdminUsersService);
+  protected readonly auth = inject(AuthService);
+
+  protected readonly users = resource({ loader: () => this.api.list() });
+
+  // Alta
+  protected readonly newUsername = signal('');
+  protected readonly newPassword = signal(generatePassword());
+  protected readonly creating = signal(false);
+  protected readonly createError = signal<string | null>(null);
+  protected readonly handoff = signal<Handoff | null>(null);
+  protected readonly copied = signal(false);
+
+  // Acciones por usuario
+  protected readonly editing = signal<{ id: string; mode: 'password' | 'delete' } | null>(null);
+  protected readonly editPassword = signal('');
+  protected readonly rowBusy = signal(false);
+  protected readonly rowError = signal<string | null>(null);
+
+  protected async create(event: Event): Promise<void> {
+    event.preventDefault();
+    if (this.creating()) return;
+    const username = this.newUsername().trim();
+    if (!username) {
+      this.createError.set('Escribe un nombre de usuario.');
+      return;
+    }
+    this.creating.set(true);
+    this.createError.set(null);
+    try {
+      const user = await this.api.create(username, this.newPassword());
+      this.handoff.set({ username: user.username, password: this.newPassword(), isNew: true });
+      this.copied.set(false);
+      this.newUsername.set('');
+      this.newPassword.set(generatePassword());
+      this.users.reload();
+    } catch (err) {
+      this.createError.set(messageOf(err));
+    } finally {
+      this.creating.set(false);
+    }
+  }
+
+  protected startEdit(user: AdminUser, mode: 'password' | 'delete'): void {
+    this.editing.set({ id: user.id, mode });
+    this.editPassword.set(mode === 'password' ? generatePassword() : '');
+    this.rowError.set(null);
+  }
+
+  protected cancelEdit(): void {
+    this.editing.set(null);
+    this.rowError.set(null);
+  }
+
+  protected async savePassword(user: AdminUser): Promise<void> {
+    if (this.rowBusy()) return;
+    this.rowBusy.set(true);
+    this.rowError.set(null);
+    try {
+      await this.api.setPassword(user.id, this.editPassword());
+      this.handoff.set({ username: user.username, password: this.editPassword(), isNew: false });
+      this.copied.set(false);
+      this.editing.set(null);
+    } catch (err) {
+      this.rowError.set(messageOf(err));
+    } finally {
+      this.rowBusy.set(false);
+    }
+  }
+
+  protected async remove(user: AdminUser): Promise<void> {
+    if (this.rowBusy()) return;
+    this.rowBusy.set(true);
+    this.rowError.set(null);
+    try {
+      await this.api.remove(user.id);
+      this.editing.set(null);
+      this.users.reload();
+    } catch (err) {
+      this.rowError.set(messageOf(err));
+    } finally {
+      this.rowBusy.set(false);
+    }
+  }
+
+  protected async copyHandoff(): Promise<void> {
+    const h = this.handoff();
+    if (!h) return;
+    const text = `TCG Booster\nUsuario: ${h.username}\nContraseña: ${h.password}\n${location.origin}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      this.copied.set(true);
+    } catch {
+      this.copied.set(false);
+    }
+  }
+
+  protected regenerate(): void {
+    this.newPassword.set(generatePassword());
+  }
+
+  protected value(event: Event): string {
+    return (event.target as HTMLInputElement).value;
+  }
+
+  protected errorText(): string {
+    return messageOf(this.users.error());
+  }
+}
+
+function messageOf(err: unknown): string {
+  return err instanceof Error ? err.message : 'No se pudo completar la operación.';
+}
+
+/** Contraseña fácil de dictar: sin caracteres ambiguos (0/O, 1/l/I). */
+export function generatePassword(length = 10): string {
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(length));
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+}

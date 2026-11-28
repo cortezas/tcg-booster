@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord } from '../models';
 import { CardToAdd, CollectionRepository } from './collection.repository';
+import { LocalImportResult, importLocalCollection } from './local-import';
 
 interface CollectionRow {
   card_id: string;
@@ -26,13 +27,17 @@ interface PackOpeningRow {
  * Se usa cuando environment.collectionBackend = 'supabase'; el login lo gestiona AuthService
  * y authGuard garantiza que hay sesión antes de cargar la colección.
  *
- * TODO(supabase):
- *  - Migrar la colección local de IndexedDB a Supabase en el primer login.
- *  - Vista de colecciones de amigos (las políticas RLS ya permiten leerlas).
+ * En el primer login sube la colección local de IndexedDB (`prepare` → local-import.ts).
+ *
+ * TODO(supabase): vista de colecciones de amigos (las políticas RLS ya permiten leerlas).
  */
 export class SupabaseCollectionRepository extends CollectionRepository {
   constructor(private readonly client: () => Promise<SupabaseClient>) {
     super();
+  }
+
+  override async prepare(): Promise<LocalImportResult | null> {
+    return importLocalCollection(await this.client(), await this.userId());
   }
 
   private async userId(): Promise<string> {

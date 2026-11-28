@@ -3,6 +3,16 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord } from '../models';
 import { OpenedPack } from '../pack/pack.service';
 import { CollectionRepository } from './collection.repository';
+import type { LocalImportResult } from './local-import';
+
+/**
+ * Aviso "hemos pasado tu colección a tu cuenta" (primer login). Separado de
+ * CollectionService para que la shell lo lea sin cargar la colección (p. ej. en /login).
+ */
+@Injectable({ providedIn: 'root' })
+export class ImportNotice {
+  readonly result = signal<LocalImportResult | null>(null);
+}
 
 /**
  * Estado de la colección en memoria (signals) sobre un CollectionRepository.
@@ -20,6 +30,7 @@ export class CollectionService {
   readonly entries = this._entries.asReadonly();
   readonly packsOpened = this._packsOpened.asReadonly();
   readonly loaded = this._loaded.asReadonly();
+  private readonly importNotice = inject(ImportNotice);
 
   /** Nº de cartas distintas por expansión. */
   readonly uniqueByExpansion = computed(() => {
@@ -44,6 +55,14 @@ export class CollectionService {
   /** Carga inicial (idempotente). */
   load(): Promise<void> {
     this.loading ??= (async () => {
+      // Primer login en este dispositivo: sube la colección local. Si falla (sin red…)
+      // no bloquea la carga; se reintenta en el siguiente arranque.
+      try {
+        const imported = await this.repo.prepare();
+        if (imported) this.importNotice.result.set(imported);
+      } catch (err) {
+        console.warn('No se pudo subir la colección local; se reintentará', err);
+      }
       const [entries, packs] = await Promise.all([this.repo.getAll(), this.repo.countOpenings()]);
       this._entries.set(new Map(entries.map((e) => [e.cardId, e])));
       this._packsOpened.set(packs);

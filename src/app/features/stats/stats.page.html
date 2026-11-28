@@ -8,6 +8,9 @@
       <div class="account">
         <span class="account__avatar" aria-hidden="true">{{ name.slice(0, 1).toUpperCase() }}</span>
         <span class="account__name">{{ name }}</span>
+        @if (auth.isAdmin()) {
+          <a class="btn btn--ghost account__out" routerLink="/admin">Usuarios</a>
+        }
         <button type="button" class="btn btn--ghost account__out" (click)="signOut()">Salir</button>
       </div>
     }

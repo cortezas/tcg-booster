@@ -2,7 +2,7 @@ import { Card, PackConfig, PackConfigFile, tierScore } from '../models';
 import { pokemonRarityTier } from '../data/adapters/pokemon/pokemon-rarities';
 import packConfigsJson from './configs/pokemon.pack-configs.json';
 import base1Json from '../../../assets/data/pokemon/cards/base1.json';
-import sv3pt5Json from '../../../assets/data/pokemon/cards/sv3pt5.json';
+import sv3pt5Json from '../../../assets/data/pokemon/cards/sv03.5.json';
 import { createRng } from './rng';
 import { packSize, resolvePackConfig } from './pack-config.resolver';
 import { openPack, PulledCard, revealOrder, slotProbabilities } from './pack-opener';

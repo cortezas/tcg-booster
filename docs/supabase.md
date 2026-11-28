@@ -3,11 +3,29 @@
 Sin Supabase la app funciona en local (IndexedDB, sin login). Con Supabase cada colega entra
 con **usuario y contraseña que le das tú**, y su colección se guarda en la nube.
 
+La CLI de Supabase está como dependencia de desarrollo (`npx supabase …`, en PowerShell
+`npx.cmd supabase …`).
+
 ## 1. Crear el proyecto (gratis)
 
 1. Entra en <https://supabase.com> → **New project**. Región: *West EU (Ireland)* o la más cercana.
-2. Cuando termine de crearse: **SQL Editor → New query**, pega el contenido de
-   `supabase/migrations/20261127000000_initial_schema.sql` y pulsa **Run**.
+2. Inicia sesión en la CLI (abre el navegador) y enlaza el repo con el proyecto
+   (el *project ref* es lo que va antes de `.supabase.co`):
+
+   ```powershell
+   npx.cmd supabase login
+   npx.cmd supabase link --project-ref <ref>
+   ```
+
+3. Aplica las migraciones de `supabase/migrations` y despliega la Edge Function:
+
+   ```powershell
+   npx.cmd supabase db push
+   npx.cmd supabase functions deploy admin-users
+   ```
+
+   Si el dominio de los usuarios no es `tcg-booster.app`:
+   `npx.cmd supabase secrets set USERNAME_DOMAIN=<dominio>` (el mismo que `environment.ts → auth.usernameDomain`).
 
 ## 2. Cerrar el registro (solo entra quien tú digas)
 
@@ -16,26 +34,41 @@ con **usuario y contraseña que le das tú**, y su colección se guarda en la nu
 - **Allow new users to sign up**: desactivado.
 - **Confirm email**: desactivado (los emails son ficticios, nadie los va a confirmar).
 
-## 3. Crear usuarios
+## 3. Tu usuario (admin)
 
 **Authentication → Users → Add user → Create new user**:
 
 | Campo | Valor |
 | --- | --- |
-| Email | `<usuario>@tcg-booster.app` (p. ej. `raul@tcg-booster.app`) |
-| Password | la que le vayas a dar |
+| Email | `raul@tcg-booster.app` |
+| Password | la tuya |
 | Auto Confirm User | ✔ |
 
-En la app tu colega solo escribe `raul` y su contraseña: la app añade `@tcg-booster.app` sola
-(se configura en `environment.ts → auth.usernameDomain`). El nombre que se muestra es lo que va
-antes de la `@`. Los emails no tienen que existir de verdad.
+Y hazte admin (SQL Editor, o `npx.cmd supabase db query --linked "<sql>"`):
 
-Para cambiar una contraseña: **Users → (usuario) → ⋯ → Send password recovery** no sirve con emails
-falsos; usa **⋯ → Update user** / bórralo y créalo de nuevo.
+```sql
+update auth.users
+   set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
+ where email = 'raul@tcg-booster.app';
+```
 
-## 4. Conectar la app
+El rol viaja en el JWT (`app_metadata.role`): si ya tenías la sesión abierta, sal y vuelve a entrar.
+`app_metadata` solo se puede escribir con la service key, así que nadie se puede hacer admin desde la app.
 
-**Project Settings → API** (o **Data API**): copia *Project URL* y la clave *anon / public*, y en
+## 4. Cuentas para los colegas
+
+Con tu cuenta de admin: **Estadísticas → Usuarios** (`/admin`). Desde ahí creas cuentas
+(usuario + contraseña generada, con botón para copiar y enviárselas), cambias contraseñas y
+borras cuentas. La pantalla llama a la Edge Function `admin-users`
+(`supabase/functions/admin-users`), que comprueba tu JWT y tu rol y es la única que usa la
+service key: la key nunca llega al navegador.
+
+Tu colega solo escribe `dani` y su contraseña: la app añade `@tcg-booster.app` sola. El nombre
+que se muestra es lo que va antes de la `@`; los emails no tienen que existir de verdad.
+
+## 5. Conectar la app
+
+**Project Settings → API**: copia *Project URL* y la clave *anon / publishable*, y en
 `src/environments/environment.ts`:
 
 ```ts
@@ -46,10 +79,25 @@ supabase: {
 },
 ```
 
-La anon key es pública por diseño: la seguridad la dan las políticas RLS de la migración
-(cada uno solo modifica lo suyo; entre amigos todos pueden ver las colecciones de los demás).
+La anon key es pública por diseño: la seguridad la dan las políticas RLS
+(cada uno solo modifica lo suyo; entre amigos todos pueden ver las colecciones de los demás;
+el nombre de usuario no se puede cambiar desde el cliente).
+
+## Colección local → cuenta (primer login)
+
+La primera vez que alguien inicia sesión en un dispositivo, la colección que tenía en local
+(IndexedDB, de antes de tener cuenta) se sube a su cuenta (`core/collection/local-import.ts`):
+
+- Las cartas se **suman** a lo que ya haya en la cuenta (se conserva la fecha más antigua) y
+  se añade el histórico de sobres. Aparece un aviso "Colección guardada en tu cuenta".
+- Es atómica e idempotente: la función `import_local_collection` registra
+  `(usuario, dispositivo)` en `local_imports` dentro de la misma transacción, así que un
+  reintento tras un corte no duplica nada.
+- Solo una vez por dispositivo: queda marcado en la tabla `meta` de IndexedDB y no se sube
+  a otra cuenta que entre después en ese mismo móvil.
+- Si falla (sin red) no bloquea la carga y se reintenta en el siguiente arranque.
+- La copia local no se borra.
 
 ## Pendiente
 
-- Migrar la colección local (IndexedDB) a la cuenta en el primer login.
-- Ver las colecciones de los amigos.
+- Ver las colecciones de los amigos (fase social).

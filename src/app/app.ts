@@ -4,6 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
+import { ImportNotice } from './core/collection/collection.service';
+
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -16,6 +18,21 @@ import { filter, map } from 'rxjs';
           <path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18" />
         </svg>
         <span><strong>Sin conexión.</strong> Tu colección sigue aquí; las imágenes nuevas cargarán al volver.</span>
+      </div>
+    }
+    @if (imported(); as done) {
+      <div class="notice" role="status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
+        </svg>
+        <span>
+          <strong>Colección guardada en tu cuenta.</strong>
+          Hemos subido {{ done.cards }} {{ done.cards === 1 ? 'carta' : 'cartas' }} y
+          {{ done.openings }} {{ done.openings === 1 ? 'sobre' : 'sobres' }} de este dispositivo.
+        </span>
+        <button type="button" class="notice__close" aria-label="Cerrar aviso" (click)="importNotice.result.set(null)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
       </div>
     }
     <nav class="tabbar" aria-label="Navegación principal">
@@ -63,6 +80,35 @@ import { filter, map } from 'rxjs';
       color: #ffc9c9;
       background: rgb(255 122 122 / 0.1);
       box-shadow: inset 0 -1px 0 rgb(255 122 122 / 0.25);
+    }
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: calc(8px + env(safe-area-inset-top)) 8px 8px var(--page-pad);
+      font-size: 0.85rem;
+      color: var(--text);
+      background: color-mix(in srgb, var(--complete) 12%, var(--bg));
+      box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--complete) 35%, transparent);
+    }
+    .notice > svg {
+      flex: none;
+      color: var(--complete);
+    }
+    .notice span {
+      flex: 1;
+    }
+    .notice__close {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
     }
     .tabbar {
       position: fixed;
@@ -143,7 +189,8 @@ import { filter, map } from 'rxjs';
         flex-direction: row;
         flex-wrap: wrap;
       }
-      .offline {
+      .offline,
+      .notice {
         flex-basis: 100%;
         padding-left: calc(var(--rail-w) + 48px);
       }
@@ -208,6 +255,9 @@ export class App {
     ),
     { initialValue: false },
   );
+
+  protected readonly importNotice = inject(ImportNotice);
+  protected readonly imported = this.importNotice.result;
 
   protected readonly online = signal(this.doc.defaultView?.navigator.onLine ?? true);
 

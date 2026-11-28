@@ -29,6 +29,12 @@ export class AuthService {
     return (u.user_metadata?.['username'] as string | undefined) ?? u.email?.split('@')[0] ?? null;
   });
 
+  /**
+   * Admin = app_metadata.role 'admin' (solo lo escribe la service key). Es solo para
+   * mostrar la UI: la Edge Function admin-users lo vuelve a comprobar en el servidor.
+   */
+  readonly isAdmin = computed(() => this._user()?.app_metadata?.['role'] === 'admin');
+
   /** Carga la sesión guardada (idempotente). */
   whenReady(): Promise<void> {
     if (!this.enabled) return Promise.resolve();

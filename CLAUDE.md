@@ -29,6 +29,9 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 - Login (solo con Supabase configurado): usuario + contraseña creados por el admin; `AuthService` convierte
   `raul` en `raul@<auth.usernameDomain>`. `authGuard` protege todas las rutas salvo `/login`. Sin Supabase la app
   funciona en local sin login. Guía: `docs/supabase.md`.
+- Admin = `app_metadata.role === 'admin'` (solo escribible con la service key; `AuthService.isAdmin`, `adminGuard`,
+  `is_admin()` en SQL). Todo lo que necesite la service key va en una Edge Function (`supabase/functions/*`, Deno),
+  nunca en el cliente. Cambios de esquema: nueva migración en `supabase/migrations` + `npx supabase db push`.
 - Rarezas visibles en español con el pipe `rarityLabel` (`POKEMON_RARITY_LABELS_ES`); `Card.rarity` sigue en inglés.
 - Diseño de referencia (pantallas + sistema): https://claude.ai/artifact/Fo8Si6sg9gnXiaWb4ZXZfK
 - TypeScript estricto (+ `strictTemplates`). JSON importable (`resolveJsonModule`).
@@ -55,7 +58,8 @@ src/app/
     collection/
       collection.repository.ts         Interfaz (clase abstracta = token DI)
       indexeddb-collection.repository.ts  Dexie (por defecto)
-      supabase-collection.repository.ts   Supabase (preparado)
+      supabase-collection.repository.ts   Supabase (prepare() sube la colección local en el primer login)
+      local-import.ts                  Importación local → cuenta (una vez por dispositivo, idempotente)
       collection.providers.ts          provideCollection(environment) elige implementación
       collection.service.ts            Estado en signals; registerPack() calcula "¡NUEVA!"
     config/app-config.ts     APP_CONFIG (backend de colección, Supabase)
@@ -68,10 +72,11 @@ src/app/
 scripts/
   ingest-pokemon.ts, generate-sample-data.ts
   ingest/ (IngestSource, runner reanudable, RateLimitedClient, sources/*)
-supabase/migrations/       Esquema + RLS + función add_cards
+supabase/migrations/       Esquema + RLS + add_cards, is_admin, import_local_collection
+supabase/functions/        Edge Functions (admin-users: alta/contraseña/borrado de usuarios)
 ```
 
-Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats`.
+Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats` · `/admin` (solo admin) · `/login`.
 
 ### Datos
 
@@ -107,6 +112,8 @@ entrada en `expansions` del JSON.
 - `core/pack/pack-opener.spec.ts`: determinismo, tamaños, distribución estadística con semilla
   (20.000 sobres, tolerancia 4,5σ), fallback, reverse, orden de revelado.
 - `core/collection/collection.service.spec.ts`: IndexedDB real con BD aleatoria, lógica de "¡NUEVA!".
+- `core/collection/local-import.spec.ts`: importación local → cuenta (una vez, reintento sin duplicar).
+- `core/auth/auth.guard.spec.ts`: `adminGuard`.
 
 ## Próximos pasos
 
@@ -116,8 +123,7 @@ entrada en `expansions` del JSON.
    sobres sin reverse, etc.).
 3. Alojar imágenes propias (Supabase Storage / Vercel Blob) y cachearlas en el SW
    (las respuestas opacas cross-origin no siempre se cachean).
-4. Supabase: login con magic link, migrar colección local en el primer login, ver colecciones de amigos,
-   comparar y (quizá) intercambios.
+4. Social sobre Supabase: ver colecciones de amigos, comparar e intercambios.
 5. One Piece (optcgapi.com) y Dragon Ball Fusion World: implementar `scripts/ingest/sources/*`,
    adaptadores y sus `*.pack-configs.json`; poner `enabled: true` en `games.ts`.
 6. `vercel.json` con rewrite de SPA y despliegue.

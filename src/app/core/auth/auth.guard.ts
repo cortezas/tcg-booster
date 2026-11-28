@@ -16,6 +16,15 @@ export const authGuard: CanActivateFn = async (_route, state) => {
   return auth.user() ? true : router.createUrlTree(['/login'], { queryParams: { next: state.url } });
 };
 
+/** Solo el administrador (con Supabase activo). El resto vuelve al inicio. */
+export const adminGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const home = inject(Router).createUrlTree(['/']);
+  if (!auth.enabled) return home;
+  await auth.whenReady().catch(() => undefined);
+  return auth.isAdmin() ? true : home;
+};
+
 /** La pantalla de login no tiene sentido con sesión iniciada (o sin Supabase). */
 export const guestGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
