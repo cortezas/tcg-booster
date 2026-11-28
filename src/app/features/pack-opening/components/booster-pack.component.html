@@ -35,6 +35,8 @@
       <div class="pack__edge" aria-hidden="true"></div>
       <div class="pack__body">
         @if (artUrl(); as art) {
+          <!-- Fondo: la misma ilustración muy ampliada y desenfocada, para que el arte cubra todo el sobre. -->
+          <div class="pack__art-fill" [style.background-image]="'url(' + art + ')'" aria-hidden="true"></div>
           <div class="pack__art" [style.background-image]="'url(' + art + ')'" aria-hidden="true"></div>
         }
         <div class="pack__foil" aria-hidden="true"></div>

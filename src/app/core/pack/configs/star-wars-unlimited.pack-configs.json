@@ -1,0 +1,95 @@
+{
+  "gameId": "star-wars-unlimited",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Legendary": 35,
+      "Rare Hyperspace": 20,
+      "Legendary Hyperspace": 20,
+      "Prestige": 12,
+      "Showcase": 10
+    },
+    "fallback": [
+      "Legendary",
+      "Rare"
+    ]
+  },
+  "default": {
+    "id": "swu-booster",
+    "name": "Sobre (15 cartas)",
+    "slots": [
+      {
+        "label": "Comunes",
+        "count": 8,
+        "weights": {
+          "Common": 1
+        },
+        "fallback": [
+          "Uncommon"
+        ]
+      },
+      {
+        "label": "Poco comunes",
+        "count": 3,
+        "weights": {
+          "Uncommon": 1
+        },
+        "fallback": [
+          "Common"
+        ]
+      },
+      {
+        "label": "Rara o legendaria (legendaria ~1 de cada 7)",
+        "count": 1,
+        "weights": {
+          "Rare": 82,
+          "Special": 4,
+          "Legendary": 14
+        },
+        "fallback": [
+          "Rare",
+          "Uncommon"
+        ]
+      },
+      {
+        "label": "Hiperespacio o común (2 por sobre)",
+        "count": 2,
+        "weights": {
+          "Common": 30,
+          "Common Hyperspace": 55,
+          "Uncommon Hyperspace": 10,
+          "Rare Hyperspace": 4,
+          "Special Hyperspace": 0.5,
+          "Legendary Hyperspace": 0.5
+        },
+        "fallback": [
+          "Common"
+        ]
+      },
+      {
+        "label": "Foil (cualquier rareza; % por sobre, aproximado)",
+        "count": 1,
+        "weights": {
+          "Common": 52,
+          "Uncommon": 25,
+          "Rare": 11,
+          "Legendary": 3,
+          "Rare Hyperspace": 2.5,
+          "Legendary Hyperspace": 1.5,
+          "Prestige": 3,
+          "Showcase": 2
+        },
+        "reverseFor": [
+          "Common",
+          "Uncommon",
+          "Rare",
+          "Legendary"
+        ],
+        "fallback": [
+          "Common"
+        ]
+      }
+    ]
+  },
+  "eras": {}
+}

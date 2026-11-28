@@ -17,11 +17,19 @@ export function coverCard(
   // Como los sobres reales: un Pokémon (o personaje), no un entrenador ni una energía.
   // (Ojo: la ingesta de TCGdex marca también entrenadores como "Pokémon"; los nombres con
   // posesivo — "Gladion's Final Battle" — son casi siempre entrenadores.)
-  const isCreature = (c: Card) => /pok[eé]mon|character|leader/i.test(c.supertype) && !/['’]s\s/.test(c.name);
+  const isCreature = (c: Card) =>
+    /pok[eé]mon|character|leader|unit|creature|monster|digimon|battle|champion|glimmer/i.test(c.supertype) &&
+    !/['’]s\s/.test(c.name);
+  // Cartas horizontales: recortadas en vertical se ve el texto (líderes y bases de Star Wars, campos de Riftbound).
+  const isLandscape = (c: Card) => /^(Base|Battlefield)$/i.test(c.supertype) || (c.id.startsWith('swu-') && /leader/i.test(c.supertype));
   for (const onlyCreatures of [true, false]) {
     for (const tier of COVER_PREFERENCE) {
       const pool = cards.filter(
-        (c) => tierOf(c.rarity) === tier && c.supertype !== 'Energy' && (!onlyCreatures || isCreature(c)),
+        (c) =>
+          tierOf(c.rarity) === tier &&
+          c.supertype !== 'Energy' &&
+          !isLandscape(c) &&
+          (!onlyCreatures || isCreature(c)),
       );
       if (pool.length) return pool[hash(expansionId) % pool.length];
     }

@@ -1,0 +1,81 @@
+{
+  "gameId": "lorcana",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Super Rare": 30,
+      "Legendary": 30,
+      "Epic": 20,
+      "Enchanted": 15,
+      "Iconic": 5
+    },
+    "fallback": [
+      "Legendary",
+      "Super Rare"
+    ]
+  },
+  "default": {
+    "id": "lorcana-booster",
+    "name": "Sobre (12 cartas)",
+    "slots": [
+      {
+        "label": "Comunes",
+        "count": 6,
+        "weights": {
+          "Common": 1
+        },
+        "fallback": [
+          "Uncommon"
+        ]
+      },
+      {
+        "label": "Poco comunes",
+        "count": 3,
+        "weights": {
+          "Uncommon": 1
+        },
+        "fallback": [
+          "Common"
+        ]
+      },
+      {
+        "label": "Rara o mejor",
+        "count": 2,
+        "weights": {
+          "Rare": 70,
+          "Super Rare": 22,
+          "Legendary": 8
+        },
+        "fallback": [
+          "Rare",
+          "Uncommon"
+        ]
+      },
+      {
+        "label": "Foil (cualquier rareza; % por sobre, aproximado)",
+        "count": 1,
+        "weights": {
+          "Common": 54,
+          "Uncommon": 24,
+          "Rare": 10,
+          "Super Rare": 4.5,
+          "Legendary": 2.5,
+          "Epic": 3,
+          "Enchanted": 1.6,
+          "Iconic": 0.4
+        },
+        "reverseFor": [
+          "Common",
+          "Uncommon",
+          "Rare",
+          "Super Rare",
+          "Legendary"
+        ],
+        "fallback": [
+          "Common"
+        ]
+      }
+    ]
+  },
+  "eras": {}
+}

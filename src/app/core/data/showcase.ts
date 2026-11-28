@@ -107,6 +107,42 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       rift("rb-722856", "Ekko, Boy Who Shattered Time", "Overnumbered", "https://tcgplayer-cdn.tcgplayer.com/product/722856_400w.jpg"),
     ],
   ],
+  'star-wars-unlimited': [
+    [
+      tcgp("swu-540431", "Superlaser Blast", "Legendary Hyperspace", "https://tcgplayer-cdn.tcgplayer.com/product/540431_400w.jpg"),
+      tcgp("swu-540428", "Avenger - Hunting Star Destroyer", "Legendary Hyperspace", "https://tcgplayer-cdn.tcgplayer.com/product/540428_400w.jpg"),
+      tcgp("swu-556547", "Supreme Leader Snoke - Shadow Ruler", "Legendary Hyperspace", "https://tcgplayer-cdn.tcgplayer.com/product/556547_400w.jpg"),
+    ],
+    [
+      tcgp("swu-622158", "Banshee - Crippling Command", "Prestige", "https://tcgplayer-cdn.tcgplayer.com/product/622158_400w.jpg"),
+      tcgp("swu-640748", "Second Sister - Seeking the Holocron", "Prestige", "https://tcgplayer-cdn.tcgplayer.com/product/640748_400w.jpg"),
+      tcgp("swu-661709", "Mina Bonteri - Stop This War", "Prestige", "https://tcgplayer-cdn.tcgplayer.com/product/661709_400w.jpg"),
+    ],
+  ],
+  'lorcana': [
+    [
+      tcgp("lor-510148", "Hades - King of Olympus", "Enchanted", "https://tcgplayer-cdn.tcgplayer.com/product/510148_400w.jpg"),
+      tcgp("lor-651106", "Minnie Mouse - Sweetheart Princess", "Iconic", "https://tcgplayer-cdn.tcgplayer.com/product/651106_400w.jpg"),
+      tcgp("lor-550544", "Cinderella - Melody Weaver", "Enchanted", "https://tcgplayer-cdn.tcgplayer.com/product/550544_400w.jpg"),
+    ],
+    [
+      tcgp("lor-660359", "Goofy - Ghost Hunter", "Epic", "https://tcgplayer-cdn.tcgplayer.com/product/660359_400w.jpg"),
+      tcgp("lor-673298", "Pocahontas - Peacekeeper", "Iconic", "https://tcgplayer-cdn.tcgplayer.com/product/673298_400w.jpg"),
+      tcgp("lor-692217", "Jessie - Lively Cowgirl", "Enchanted", "https://tcgplayer-cdn.tcgplayer.com/product/692217_400w.jpg"),
+    ],
+  ],
+  'gundam': [
+    [
+      tcgp("gcg-645356", "Gundam (LR+)", "LR+", "https://tcgplayer-cdn.tcgplayer.com/product/645356_400w.jpg"),
+      tcgp("gcg-645375", "Gundam (LR++)", "LR++", "https://tcgplayer-cdn.tcgplayer.com/product/645375_400w.jpg"),
+      tcgp("gcg-659247", "Psycho Gundam (LR+)", "LR+", "https://tcgplayer-cdn.tcgplayer.com/product/659247_400w.jpg"),
+    ],
+    [
+      tcgp("gcg-675699", "Gundam NT-1 (LR+)", "LR+", "https://tcgplayer-cdn.tcgplayer.com/product/675699_400w.jpg"),
+      tcgp("gcg-707600", "Strike Freedom Gundam (LR++)", "LR++", "https://tcgplayer-cdn.tcgplayer.com/product/707600_400w.jpg"),
+      tcgp("gcg-691977", "Unicorn Gundam (Destroy Mode) (SP) (LR+)", "LR+", "https://tcgplayer-cdn.tcgplayer.com/product/691977_400w.jpg"),
+    ],
+  ],
   // Digimon: secretas de arte alternativo (TCGCSV / TCGplayer).
   digimon: [
     [
@@ -150,6 +186,11 @@ function ygo(id: string, name: string, rarity: string, url: string): ShowcaseCar
 
 function rift(id: string, name: string, rarity: string, url: string): ShowcaseCard {
   return { id, name, rarity, imageSmall: url, imageLarge: url.replace("_400w", "_in_1000x1000") };
+}
+
+/** Cartas de TCGplayer (TCGCSV): la grande es la de 1000 px. */
+function tcgp(id: string, name: string, rarity: string, url: string): ShowcaseCard {
+  return { id, name, rarity, imageSmall: url, imageLarge: url.replace('_400w', '_in_1000x1000') };
 }
 
 function digi(id: string, name: string, rarity: string, url: string): ShowcaseCard {

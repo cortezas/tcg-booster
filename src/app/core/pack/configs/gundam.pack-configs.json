@@ -1,0 +1,73 @@
+{
+  "gameId": "gundam",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Legend Rare": 35,
+      "R+": 30,
+      "LR+": 25,
+      "LR++": 7,
+      "C++": 3
+    },
+    "fallback": [
+      "Legend Rare",
+      "Rare"
+    ]
+  },
+  "default": {
+    "id": "gundam-booster",
+    "name": "Sobre (12 cartas)",
+    "slots": [
+      {
+        "label": "Comunes",
+        "count": 7,
+        "weights": {
+          "Common": 1
+        },
+        "fallback": [
+          "Uncommon"
+        ]
+      },
+      {
+        "label": "Poco comunes",
+        "count": 3,
+        "weights": {
+          "Uncommon": 1
+        },
+        "fallback": [
+          "Common"
+        ]
+      },
+      {
+        "label": "Rara o legendaria",
+        "count": 1,
+        "weights": {
+          "Rare": 82,
+          "Legend Rare": 18
+        },
+        "fallback": [
+          "Rare",
+          "Uncommon"
+        ]
+      },
+      {
+        "label": "Paralela o normal (% por sobre, aproximado)",
+        "count": 1,
+        "weights": {
+          "Common": 50,
+          "Uncommon": 28,
+          "C+": 4,
+          "U+": 4,
+          "R+": 9,
+          "LR+": 4,
+          "C++": 0.5,
+          "LR++": 0.5
+        },
+        "fallback": [
+          "Common"
+        ]
+      }
+    ]
+  },
+  "eras": {}
+}

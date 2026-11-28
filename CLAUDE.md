@@ -14,6 +14,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
+| `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
 | `npx tsx scripts/ingest-riftbound.ts` | Riftbound (LoL) desde TCGCSV → `assets/data/riftbound/` |
 | `npx tsx scripts/ingest-yugioh.ts` | Yu-Gi-Oh! (expansiones principales desde 2023) desde TCGCSV → `assets/data/yugioh/` |
 | `npx tsx scripts/ingest-digimon.ts` | Digimon desde TCGCSV → `assets/data/digimon/` |
@@ -89,7 +90,7 @@ src/app/
     components/card-back     Dorso por juego: public/backs/<gameId>.jpg, y por tipo <gameId>-<variante>.jpg
                              (`backVariant`: líderes de One Piece → one-piece-leader.jpg, dorso rojo);
                              si no existe, dorso propio generado con el color y nombre del juego. Dorsos
-                             oficiales: pokemon, one-piece(-leader), magic, yugioh, dragon-ball-fw. Pasa `gameId` a <app-card-back>. Tras añadir un PNG
+                             oficiales: pokemon, one-piece(-leader), magic, yugioh, dragon-ball-fw, star-wars-unlimited, gundam. Pasa `gameId` a <app-card-back>. Tras añadir un PNG
                              nuevo hay que reiniciar `ng serve` (no detecta archivos nuevos en public/).
     components/card-fan      Abanico de 3 cartas reales (holo + halo por tier); `size="sm"` para "Próximamente"
     components/progress-bar
@@ -161,6 +162,19 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 - Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Ranking y perfil de
   amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
   `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
+
+### Star Wars: Unlimited, Disney Lorcana y Gundam (ingesta genérica de TCGCSV)
+
+- `npx tsx scripts/ingest-tcgcsv.ts --game=star-wars-unlimited|lorcana|gundam|all` (`--only=SOR`). Cada juego es una
+  entrada de `GAMES` en el script (categoría, expansiones, rareza canónica, limpieza del nombre, portada).
+  Adaptadores: `adapters/tcgcsv-game.adapter.ts` (base común) + uno mínimo por juego; rarezas y etiquetas en
+  `adapters/<juego>/<juego>-rarities.ts`; sobres en `configs/<juego>.pack-configs.json`.
+- Star Wars: Hyperspace como versión de cada rareza, Showcase y Prestige arriba; los foil de TCGplayer se descartan
+  (el foil es la versión inversa) y las Serialized (numeradas) también. Sobre de 15 con 2 huecos de hiperespacio.
+- Lorcana: Common…Legendary, Epic, Enchanted, Iconic. Gundam: Common…Legend Rare y paralelas (C+, U+, R+, LR+, LR++).
+- Dorsos oficiales: star-wars-unlimited.jpg y gundam.jpg; Lorcana usa el dorso propio (no hay uno oficial fiable).
+- Para añadir otro juego de TCGCSV: entrada en `GAMES`, adaptador, rarezas, sobre, `games.ts`, `GameId`, pipe de
+  rarezas y escaparate.
 
 ### Riftbound: League of Legends (`adapters/riftbound`)
 
@@ -320,7 +334,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    al dedo, la tira vuela y asoman las cartas. `packHint` pone un aura (y temblor si es muy buena) sin decir qué hay.
    Aspecto "con cuerpo" (bloque final de `booster-pack.component.scss`): ilustración a sangre limitada a la ventana
    de arte (58 % de alto, sin la caja de texto), abombado del plástico (`.pack__pillow`), canto con grosor
-   (`.pack__edge`), sombra en el suelo y título en cinta si no hay logo. Comprobado con capturas de Chrome headless.
+   (`.pack__edge`), sombra en el suelo, título en cinta si no hay logo y relleno de la parte baja con la misma
+   ilustración ampliada y desenfocada (`.pack__art-fill`), para que no quede hueco. Comprobado con capturas de Chrome headless.
    Ojo: el sobre se GUARDA al primer gesto de rasgar (aunque no se termine), para no perder cartas.
    En el revelado, ultra o mejor tiñen el fondo (`.tint`) e ilustración/especial/hiper lanzan partículas.
 4. Sonido y vibración: `shared/services/feedback.service.ts` (Web Audio sintetizado, sin archivos; patrones de

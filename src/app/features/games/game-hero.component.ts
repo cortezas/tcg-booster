@@ -58,7 +58,10 @@ export class GameHeroComponent {
   protected readonly eraCount = computed(() =>
     this.expansions.hasValue() ? new Set(this.expansions.value().map((e) => e.era).filter(Boolean)).size : null,
   );
-  protected readonly eraWord = computed(() => (this.game().id === 'pokemon' ? 'eras' : 'tipos de sobre'));
+  protected readonly eraWord = computed(() => {
+    const one = this.eraCount() === 1;
+    return this.game().id === 'pokemon' ? (one ? 'era' : 'eras') : one ? 'tipo de sobre' : 'tipos de sobre';
+  });
   protected readonly totalCards = computed(() =>
     this.expansions.hasValue() ? this.expansions.value().reduce((n, e) => n + e.totalCards, 0) : 0,
   );

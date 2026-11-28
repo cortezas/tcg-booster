@@ -1,6 +1,6 @@
 /**
  * Ingesta de Yu-Gi-Oh! TCG desde TCGCSV (https://tcgcsv.com): espejo público y gratuito del catálogo de
- * TCGplayer (categoría 2). Expansiones principales desde 2020 (`CORE_SETS`) y colecciones secundarias (`SIDE_SETS`).
+ * TCGplayer (categoría 2). Expansiones principales desde 2017 (`CORE_SETS`) y colecciones secundarias (`SIDE_SETS`).
  * (YGOPRODeck pide no enlazar sus imágenes; TCGplayer sí se usa por el proxy /tcgp-img/, como Digimon.)
  *   npx tsx scripts/ingest-yugioh.ts [--only=INFO,ROTA]
  */
@@ -13,8 +13,9 @@ import { RateLimitedClient } from './ingest/http';
 const API = 'https://tcgcsv.com/tcgplayer/2';
 const outDir = join(process.cwd(), 'src/assets/data/yugioh');
 
-/** Expansiones principales (las de sobres de 3 en 3 meses) desde 2020. Añade aquí las nuevas. */
+/** Expansiones principales (las de sobres de 3 en 3 meses) desde 2017. Añade aquí las nuevas. */
 const CORE_SETS = new Set([
+  'CIBR', 'EXFO', 'FLOD', 'CYHO', 'SOFU', 'SAST', 'DANE', 'RIRA', 'CHIM', 'IGAS',
   'ETCO', 'ROTD', 'PHRA', 'BLVO', 'LIOV', 'DAMA', 'BODE', 'BACH', 'DIFO', 'POTE', 'DABL', 'PHHY',
   'CYAC', 'DUNE', 'AGOV', 'PHNI', 'LEDE', 'INFO', 'ROTA', 'SUDA', 'ALIN', 'DOOD', 'PHRE', 'BPRO', 'BLZD', 'CORI', 'BETB',
 ]);

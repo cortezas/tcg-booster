@@ -730,3 +730,15 @@ $teeth: 8px;
     animation: none;
   }
 }
+
+// Relleno: la ilustración ampliada y desenfocada cubre todo el cuerpo (sin hueco abajo), teñida con el foil.
+.pack__art-fill {
+  position: absolute;
+  inset: -12%;
+  background-repeat: no-repeat;
+  background-size: 260% auto;
+  background-position: 50% 16%;
+  filter: blur(14px) saturate(1.35) brightness(0.85);
+  opacity: 0.9;
+  mask: linear-gradient(to bottom, transparent 0, #000 30%, #000 100%);
+}
