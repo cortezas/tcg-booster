@@ -98,6 +98,11 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
 
 `slots[]`, cada uno con `count`, `weights` (rareza → peso, no hace falta que sumen 100),
 `reverseFor` (rarezas que salen como reverse holo en ese slot) y `fallback`.
+En los slots de rara y de hit los pesos son **% por sobre** sacados de tasas públicas de cada era
+(p. ej. SV: doble 1/6, IR 1/13, SIR 1/32, hiper 1/54). No subirlos "para que salgan más": el ritmo de
+completado se mide con `npm run sim:completion` (tablas en `docs/completion-*.md`).
+Decisión de producto: **sobres ilimitados** (sin límite diario). Lo que hace que completar cueste es la
+cola larga (mitad en ~10-20 sobres, completa en cientos-miles); las comunes siguen el ritmo real.
 Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda ninguna se usa
 `fallback` y, en último caso, cualquier carta. Para ajustar una expansión concreta, añade una
 entrada en `expansions` del JSON.
@@ -116,6 +121,7 @@ entrada en `expansions` del JSON.
 - `core/pack/pack-opener.spec.ts`: determinismo, tamaños, distribución estadística con semilla
   (20.000 sobres, tolerancia 4,5σ), fallback, reverse, orden de revelado.
 - `core/collection/collection.service.spec.ts`: IndexedDB real con BD aleatoria, lógica de "¡NUEVA!".
+- `core/pack/completion-sim.spec.ts`: simulación determinista y detección de cartas inalcanzables.
 - `core/collection/local-import.spec.ts`: importación local → cuenta (una vez, reintento sin duplicar).
 - `core/auth/auth.guard.spec.ts`: `adminGuard`.
 
