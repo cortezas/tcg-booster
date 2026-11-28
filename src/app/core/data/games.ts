@@ -10,7 +10,7 @@ export const GAMES: readonly Game[] = [
   { id: 'star-wars-unlimited', name: "Star Wars: Unlimited", enabled: true, accentColor: '#e8c547', emoji: '⭐' },
   { id: 'lorcana', name: "Disney Lorcana", enabled: true, accentColor: '#7c6cf2', emoji: '✨' },
   { id: 'gundam', name: "Gundam Card Game", enabled: true, accentColor: '#e04848', emoji: '🤖' },
-  { id: 'football', name: 'Fútbol · LaLiga', enabled: true, accentColor: '#1f9d55', emoji: '⚽' },
+  { id: 'football', name: 'Fútbol · Ligas de Europa', enabled: true, accentColor: '#1f9d55', emoji: '⚽' },
   { id: 'digimon', name: 'Digimon Card Game', enabled: true, accentColor: '#3b82f6', emoji: '🦖' },
   { id: 'dragon-ball-fw', name: 'Dragon Ball Fusion World', enabled: true, accentColor: '#ff8a1f', emoji: '🐉' },
   // En pruebas: solo el admin (adminOnly + gameGuard).
