@@ -1,4 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+
+import { CollectionService } from '../../../core/collection/collection.service';
+import { CardInfoService } from '../../../core/data/card-info.service';
 
 import { Card, RarityTier } from '../../../core/models';
 import { PackSummaryComponent } from './pack-summary.component';
@@ -19,6 +23,15 @@ function item(n: number, tier: RarityTier, isNew = false, reverse = false): Reve
 }
 
 describe('PackSummaryComponent', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CollectionService, useValue: { entries: signal(new Map()), favorites: signal(new Set()), wallet: signal({ dust: 0, crafted: 0, dusted: 0 }) } },
+        { provide: CardInfoService, useValue: { details: () => Promise.resolve(null) } },
+      ],
+    });
+  });
+
   function render(items: RevealItem[], packs: number) {
     const fixture = TestBed.createComponent(PackSummaryComponent);
     fixture.componentRef.setInput('items', items);
@@ -32,6 +45,20 @@ describe('PackSummaryComponent', () => {
     expect(el.querySelectorAll('.cell').length).toBe(2);
     expect(el.querySelector('.reverse-tag')).not.toBeNull();
     expect(el.querySelector('.btn--primary')!.textContent!.trim()).toBe('Abrir otro sobre');
+  });
+
+  it('al tocar una carta se abre en grande y se cierra con la X', () => {
+    const fixture = TestBed.createComponent(PackSummaryComponent);
+    fixture.componentRef.setInput('items', [item(1, 'common'), item(2, 'special', true)]);
+    fixture.componentRef.setInput('gameId', 'pokemon');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelector('.cell') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-card-detail h2')?.textContent).toBe('Carta 2');
+    (el.querySelector('app-card-detail .close-x') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-card-detail')).toBeNull();
   });
 
   it('tanda: 15 mejores, el resto contado y la mejor primero', () => {

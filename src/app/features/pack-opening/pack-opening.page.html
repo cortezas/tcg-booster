@@ -46,7 +46,7 @@
         }
       }
       @case ('summary') {
-        <app-pack-summary [items]="batchItems()" [packs]="batchSize()" [god]="batchGods() > 0" (again)="again()" (collection)="goToCollection()" />
+        <app-pack-summary [items]="batchItems()" [gameId]="gameId()" [packs]="batchSize()" [god]="batchGods() > 0" (again)="again()" (collection)="goToCollection()" />
       }
       @case ('error') {
         <p>{{ error() }}</p>

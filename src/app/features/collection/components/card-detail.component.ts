@@ -45,7 +45,13 @@ const TYPE_EN: Record<string, string> = {
   host: { '(document:keydown.escape)': 'zoomed() ? zoomed.set(false) : closed.emit()' },
   template: `
     <div class="backdrop" (click)="closed.emit()"></div>
-    <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="card().name">
+    <!-- Cerrar siempre a mano, sin bajar hasta el final. -->
+    @if (!zoomed()) {
+      <button type="button" class="close-x" aria-label="Cerrar" (click)="closed.emit()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    }
+    <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="card().name" (click)="onSheetClick($event)">
       <button
         type="button"
         class="card"
@@ -151,6 +157,23 @@ const TYPE_EN: Record<string, string> = {
       position: fixed;
       inset: 0;
       z-index: 80;
+    }
+    .close-x {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      right: 10px;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgb(26 30 42 / 0.85);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      box-shadow: 0 4px 14px rgb(0 0 0 / 0.4);
+      cursor: pointer;
     }
     .backdrop {
       position: fixed;
@@ -449,6 +472,11 @@ export class CardDetailComponent {
     } catch {
       this.markError.set('No se pudo guardar. Inténtalo otra vez.');
     }
+  }
+
+  /** Tocar el fondo (fuera de la carta y de la ficha) también cierra. */
+  protected onSheetClick(e: MouseEvent): void {
+    if (e.target === e.currentTarget) this.closed.emit();
   }
 
   protected offline(): boolean {

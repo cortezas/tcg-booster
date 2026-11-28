@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 
+import { CollectionService } from '../../../core/collection/collection.service';
+import { CardDetailComponent } from '../../collection/components/card-detail.component';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { pullScore } from '../../../core/pack/pack-opener';
 import { RevealItem } from './reveal-item';
@@ -7,7 +9,7 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 
 @Component({
   selector: 'app-pack-summary',
-  imports: [HoloCardComponent, RarityLabelPipe],
+  imports: [HoloCardComponent, CardDetailComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="head">
@@ -32,7 +34,15 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
     </header>
     <ul class="grid">
       @for (item of shown(); track $index) {
-        <li class="cell" [class.is-best]="$first">
+        <li
+          class="cell"
+          [class.is-best]="$first"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'Ver ' + item.pulled.card.name + ' en grande'"
+          (click)="selected.set(item)"
+          (keydown.enter)="selected.set(item)"
+        >
           <app-holo-card
             [card]="item.pulled.card"
             [tier]="item.pulled.tier"
@@ -58,6 +68,16 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       </button>
       <button type="button" class="btn btn--ghost" (click)="collection.emit()">Ver colección</button>
     </div>
+
+    @if (selected(); as s) {
+      <app-card-detail
+        [card]="s.pulled.card"
+        [tier]="s.pulled.tier"
+        [entry]="entries().get(s.pulled.card.id)"
+        [gameId]="gameId()"
+        (closed)="selected.set(null)"
+      />
+    }
   `,
   styles: `
     :host {
@@ -163,15 +183,29 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       text-align: center;
       font-size: 0.85rem;
     }
+    /* Botones siempre a mano: pegados abajo aunque el resumen sea largo. */
     .actions {
-      display: flex;
-      flex-direction: column;
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 28px;
+      margin: 20px calc(var(--page-pad) * -1) 0;
+      padding: 18px var(--page-pad) calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(to bottom, transparent, var(--bg) 34%);
       @media (min-width: 640px) {
-        flex-direction: row;
+        display: flex;
         justify-content: center;
       }
+    }
+    .cell {
+      cursor: pointer;
+      border-radius: 8px;
+      outline: none;
+    }
+    .cell:focus-visible {
+      box-shadow: 0 0 0 2px var(--focus);
     }
     @keyframes rise {
       from {
@@ -182,7 +216,14 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
   `,
 })
 export class PackSummaryComponent {
+  private readonly collectionService = inject(CollectionService);
+  protected readonly entries = this.collectionService.entries;
+
   readonly items = input.required<RevealItem[]>();
+  /** Juego del sobre (para el dorso y la ficha de la carta ampliada). */
+  readonly gameId = input<string>();
+  /** Carta abierta en grande (como en la colección: inclinar, girar, ampliar). */
+  protected readonly selected = signal<RevealItem | null>(null);
   readonly god = input(false);
   /** Sobres de la tanda (1 = resumen normal). */
   readonly packs = input(1);
