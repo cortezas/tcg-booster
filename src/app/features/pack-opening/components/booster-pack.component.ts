@@ -41,6 +41,8 @@ export class BoosterPackComponent {
 
   readonly logoUrl = input<string>('');
   readonly name = input.required<string>();
+  /** Juego (para la parte de abajo del sobre). */
+  readonly gameName = input<string>('');
   readonly series = input<string>('');
   readonly cardCount = input<number>(10);
   /** Color del envoltorio (sale de la ilustración de la portada; si no, el del juego). */

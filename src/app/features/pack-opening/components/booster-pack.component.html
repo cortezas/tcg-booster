@@ -25,6 +25,10 @@
       </div>
 
       <div class="pack__top">
+        @if (artUrl(); as art) {
+          <!-- La misma ilustración, oscurecida: la tira parece parte del mismo envoltorio. -->
+          <div class="pack__top-art" [style.background-image]="'url(' + art + ')'" aria-hidden="true"></div>
+        }
         <div class="pack__crimp"></div>
         <span class="pack__brand">TCG BOOSTER</span>
       </div>
@@ -45,12 +49,19 @@
         @if (logoUrl()) {
           <img class="pack__logo" [src]="logoUrl()" [alt]="name()" draggable="false" (error)="logoFailed.set(true)" [class.is-hidden]="logoFailed()" />
         }
-        @if (!logoUrl() || logoFailed()) {
-          <strong class="pack__title">{{ name() }}</strong>
-        }
-        <div class="pack__footer">
-          <span>{{ series() }}</span>
-          <span class="num">{{ cardCount() }} cartas</span>
+        <!-- Parte de abajo: juego, expansión y datos del sobre (como la cara de un sobre real). -->
+        <div class="pack__lower">
+          @if (gameName()) {
+            <span class="pack__game">{{ gameName() }}</span>
+          }
+          @if (!logoUrl() || logoFailed()) {
+            <strong class="pack__set">{{ name() }}</strong>
+          }
+          <span class="pack__rule" aria-hidden="true"></span>
+          <div class="pack__footer">
+            <span>{{ series() }}</span>
+            <span class="num">{{ cardCount() }} cartas</span>
+          </div>
         </div>
         <div class="pack__crimp pack__crimp--bottom"></div>
       </div>

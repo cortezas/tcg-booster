@@ -742,3 +742,104 @@ $teeth: 8px;
   opacity: 0.9;
   mask: linear-gradient(to bottom, transparent 0, #000 30%, #000 100%);
 }
+
+
+// ── Tira de arriba a juego: la ilustración oscurecida y desenfocada bajo el foil ──
+.pack__top {
+  background-color: color-mix(in oklab, var(--pack-color) 35%, #05060a);
+  background-image:
+    linear-gradient(112deg, transparent 32%, rgb(255 255 255 / 0.3) 44%, rgb(255 255 255 / 0.06) 50%, transparent 58%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 3px);
+  background-size:
+    260% 100%,
+    100% 100%;
+  overflow: hidden;
+}
+
+.pack__top-art {
+  position: absolute;
+  inset: -40% -12%;
+  z-index: -1;
+  background-repeat: no-repeat;
+  background-size: 260% auto;
+  background-position: 50% 16%;
+  filter: blur(10px) saturate(1.4) brightness(0.7);
+}
+
+.pack__top .pack__crimp {
+  opacity: 0.85;
+}
+
+// Unión limpia entre la tira y el cuerpo (línea de soldadura).
+.pack__body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  z-index: 4;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent);
+  pointer-events: none;
+}
+
+// ── Parte de abajo ──
+.pack__lower {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 8%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.pack__game {
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(0.5rem, 2.6vw, 0.66rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--pc-light) 70%, #fff);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pack__set {
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 5.6vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow:
+    0 2px 0 rgb(0 0 0 / 0.45),
+    0 0 18px color-mix(in srgb, var(--pc-light) 70%, transparent),
+    0 4px 14px rgb(0 0 0 / 0.6);
+  overflow-wrap: anywhere;
+}
+
+.pack__rule {
+  width: 62%;
+  height: 1px;
+  margin: 2px 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pc-light) 85%, #fff), transparent);
+  opacity: 0.8;
+}
+
+.pack__lower .pack__footer {
+  position: static;
+  width: 100%;
+}
+
+// La marca de la app pisaba la línea de corte: fuera de la tira (sigue en el dorso del sobre).
+.pack__top .pack__brand {
+  display: none;
+}
