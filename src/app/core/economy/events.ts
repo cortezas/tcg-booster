@@ -2,7 +2,8 @@ import { Expansion } from '../models';
 
 /**
  * Eventos por fecha (sin servidor, iguales para todos):
- * - Sábado y domingo: "Fin de semana de hits": doble de probabilidad de ultra o mejor en cualquier sobre.
+ * - Hora de hits: el sábado de 20:00 a 21:00 y el domingo de 13:00 a 14:00 (hora local), doble de probabilidad
+ *   de ultra o mejor en cualquier sobre (`HITS_HOURS`).
  * - Miércoles: "Miércoles flashback": en cada juego, una expansión antigua (la misma para todos ese día)
  *   con doble de probabilidad de hits.
  */
@@ -12,15 +13,26 @@ export interface PackEvent {
   text: string;
 }
 
+/** Hora de hits por día de la semana (0 = domingo): [hora de inicio, hora de fin). */
+export const HITS_HOURS: Partial<Record<number, [number, number]>> = { 6: [20, 21], 0: [13, 14] };
+
 export function activeEvent(date = new Date()): PackEvent | null {
   const day = date.getDay();
-  if (day === 0 || day === 6) {
-    return { id: 'hits', title: 'Fin de semana de hits', text: 'Doble de probabilidad de sacar ultra o mejor en todos los sobres.' };
+  const hours = HITS_HOURS[day];
+  if (hours && date.getHours() >= hours[0] && date.getHours() < hours[1]) {
+    return { id: 'hits', title: '¡Hora de hits!', text: `Hasta las ${hours[1]}:00, doble de probabilidad de sacar ultra o mejor en todos los sobres.` };
   }
   if (day === 3) {
     return { id: 'flashback', title: 'Miércoles flashback', text: 'Cada juego tiene hoy una expansión antigua con doble de hits.' };
   }
   return null;
+}
+
+/** Aviso de la hora de hits de hoy que aún no ha empezado (para la portada), o null. */
+export function upcomingHitsHour(date = new Date()): string | null {
+  const hours = HITS_HOURS[date.getDay()];
+  if (!hours || date.getHours() >= hours[0]) return null;
+  return `Hoy de ${hours[0]}:00 a ${hours[1]}:00: hora de hits, doble de probabilidad de ultra o mejor.`;
 }
 
 /** Día local como número (para elegir lo mismo todo el día). */

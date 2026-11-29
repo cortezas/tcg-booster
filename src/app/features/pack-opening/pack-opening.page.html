@@ -34,6 +34,16 @@
           } @else {
             <p class="batch-progress num" role="status">Sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</p>
           }
+          @if (batchSize() === BOX_SIZE && batchIndex() === 0 && !boxOpened()) {
+            <!-- Caja: se abre la caja y luego sale el primer sobre. -->
+            <app-booster-box
+              [name]="p.expansion.name"
+              [gameName]="gameName()"
+              [artUrl]="coverArt()"
+              [color]="packColor() ?? accent()"
+              (opened)="boxOpened.set(true)"
+            />
+          } @else {
           @for (r of [round()]; track r) {
             <app-booster-pack
               [logoUrl]="p.expansion.logoUrl"
@@ -48,6 +58,7 @@
               (interacted)="onInteracted()"
               (opened)="onOpened()"
             />
+          }
           }
           <div class="pity" [class.is-ready]="forcedHit()" role="status">
             @if (forcedHit()) {

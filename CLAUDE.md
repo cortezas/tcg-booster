@@ -356,8 +356,10 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
 - **Hit garantizado (pity)**: tras `PITY_LIMIT` (30) sobres seguidos sin ultra o mejor (todos los juegos, del
   histórico), el siguiente trae uno seguro. Barra bajo el sobre ("Hit garantizado en N sobres").
 - **Caja**: opción de 36 sobres seguidos con al menos `BOX_MIN_HITS` (4) hits: los últimos sobres fuerzan hit si hace falta.
-- **Eventos** por fecha (iguales para todos, sin servidor): sábado y domingo "Fin de semana de hits" (doble de
-  probabilidad en todo); miércoles "Miércoles flashback" (una expansión antigua por juego con doble de hits,
+  Antes del primer sobre se ve la caja (`booster-box.component.ts`: ilustración de la expansión, tapa que se abre,
+  filas de sobres y uno que sube).
+- **Eventos** por fecha (iguales para todos, sin servidor): "Hora de hits" el sábado de 20 a 21 y el domingo de 13 a 14
+  (`HITS_HOURS`, doble de probabilidad en todo; la portada avisa antes); miércoles "Miércoles flashback" (una expansión antigua por juego con doble de hits,
   `flashbackExpansionId`, marcada en la lista). Aviso en la portada y en el sobre.
 - Cómo: `PackService.open(..., { forceHit, boost })` → `boostedPack` prueba semillas derivadas (`<seed>~n`) y guarda la
   usada: el sobre sigue siendo reproducible. `boost` = segunda oportunidad si el primero no trae hit (≈ ×2).

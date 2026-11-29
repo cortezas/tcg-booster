@@ -12,6 +12,7 @@ import { BOX_MIN_HITS, BOX_SIZE, hasHit, packsSinceHit, PITY_LIMIT } from '../..
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
 import { TiltService } from '../../shared/services/tilt.service';
+import { BoosterBoxComponent } from './components/booster-box.component';
 import { BoosterPackComponent } from './components/booster-pack.component';
 import { PackSummaryComponent } from './components/pack-summary.component';
 import { RevealItem } from './components/reveal-item';
@@ -22,7 +23,7 @@ type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterPackComponent, RevealStackComponent, PackSummaryComponent, SeriesLabelPipe],
+  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, PackSummaryComponent, SeriesLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
@@ -63,6 +64,8 @@ export class PackOpeningPage {
   private pityLoaded = false;
   /** Hits en la caja actual. */
   private boxHits = 0;
+  /** La caja ya se ha abierto (animación) y salen los sobres. */
+  protected readonly boxOpened = signal(false);
   /** Este sobre trae hit seguro (pity o caja). */
   protected readonly forcedHit = signal(false);
   protected readonly event = activeEvent();
@@ -180,6 +183,7 @@ export class PackOpeningPage {
   /** Otra tanda del mismo tamaño. */
   protected again(): void {
     this.boxHits = 0;
+    this.boxOpened.set(false);
     this.batchIndex.set(0);
     this.batchItems.set([]);
     this.batchGods.set(0);

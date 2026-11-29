@@ -1,9 +1,13 @@
-import { activeEvent, eventBoosts, flashbackExpansionId } from './events';
+import { activeEvent, eventBoosts, flashbackExpansionId, upcomingHitsHour } from './events';
 import { Expansion } from '../models';
 
 describe('eventos', () => {
-  it('fin de semana de hits y miércoles flashback', () => {
-    expect(activeEvent(new Date(2026, 10, 28))?.id).toBe('hits'); // sábado
+  it('hora de hits (sábado 20-21, domingo 13-14) y miércoles flashback', () => {
+    expect(activeEvent(new Date(2026, 10, 28, 20, 30))?.id).toBe('hits'); // sábado 20:30
+    expect(activeEvent(new Date(2026, 10, 28, 12))).toBeNull(); // sábado a mediodía
+    expect(upcomingHitsHour(new Date(2026, 10, 28, 12))).toContain('20:00');
+    expect(activeEvent(new Date(2026, 10, 29, 13, 10))?.id).toBe('hits'); // domingo 13:10
+    expect(activeEvent(new Date(2026, 10, 29, 15))).toBeNull();
     expect(activeEvent(new Date(2026, 10, 25))?.id).toBe('flashback'); // miércoles
     expect(activeEvent(new Date(2026, 10, 24))).toBeNull(); // martes
   });

@@ -7,7 +7,7 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { SHOWCASE } from '../../core/data/showcase';
 import { CollectionService } from '../../core/collection/collection.service';
 import { GameId } from '../../core/models';
-import { activeEvent } from '../../core/economy/events';
+import { activeEvent, upcomingHitsHour } from '../../core/economy/events';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
 import { TiltService } from '../../shared/services/tilt.service';
 import { GameHeroComponent } from './game-hero.component';
@@ -29,6 +29,7 @@ export class GamesListPage {
   private readonly auth = inject(AuthService);
   /** Evento de hoy (fin de semana de hits, miércoles flashback). */
   protected readonly event = activeEvent();
+  protected readonly hitsSoon = upcomingHitsHour();
   /** Juegos activos; los "adminOnly" (en pruebas) solo para el admin. */
   protected readonly active = computed(() =>
     this.catalog.games.filter((g) => g.enabled && !g.auto && (!g.adminOnly || this.auth.isAdmin())),
