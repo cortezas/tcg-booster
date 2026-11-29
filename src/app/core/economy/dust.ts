@@ -18,17 +18,20 @@ export const DUST_VALUE: Record<RarityTier, number> = {
 
 /**
  * Polvo que cuesta comprar una carta concreta que te falta.
- * OJO: duplicado en SQL (`public.craft_cost`).
+ * OJO: duplicado en SQL (`public.craft_cost`, último cambio en *_craft_rebalance.sql).
+ * Subido (29-11-2026): con ~50-70 de polvo por sobre, la mejor carta (6.000) salía por un día de sobres y no tenía
+ * gracia sacarla. Ahora las rarezas altas cuestan bastante más de lo que cuesta abrir hasta que salgan: lo normal es
+ * conseguirlas abriendo (o con un comodín del pase); comprarlas es el último recurso.
  */
 export const CRAFT_COST: Record<RarityTier, number> = {
   common: 40,
   uncommon: 80,
-  rare: 150,
-  holo: 300,
-  ultra: 800,
-  illustration: 1200,
-  special: 4000,
-  hyper: 6000,
+  rare: 250,
+  holo: 600,
+  ultra: 4000,
+  illustration: 8000,
+  special: 60000,
+  hyper: 100000,
 };
 
 export interface Wallet {

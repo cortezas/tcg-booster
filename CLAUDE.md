@@ -355,6 +355,9 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
   (`dust_value`, `craft_cost`): cambia los dos. En Supabase solo se escribe vía `dust_duplicates` / `craft_card`
   (security definer, atómicas); la tabla `wallets` no tiene permisos de escritura. En local, `meta.wallet` en Dexie.
   Límite conocido: el nivel de rareza lo manda el cliente (los datos de cartas no están en la BD).
+  Precios de compra (29-11-2026, `*_craft_rebalance.sql`): común 40, poco común 80, rara 250, holo 600, ultra 4.000,
+  ilustración 8.000, especial 60.000, hiper 100.000. Las rarezas altas tienen que costar MUCHO más que abrir sobres hasta
+  que salgan (≈50-70 de polvo por sobre): si no, se compran y abrir no tiene gracia. No bajarlos sin pensarlo.
 - **Rachas y logros**: se calculan del histórico (`achievements.ts`), no se guardan. Rachas por día local.
   Logros por niveles con medallas (bronce/plata/oro/platino: `TRACKS`), "Maestro de <juego>" (oro al completar una
   expansión de ese juego) y logros sueltos (primera holo…, sobre dios). `medalCount()` = medallas totales.
