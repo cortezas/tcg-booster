@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { useCardPlaceholder } from '../../shared/card-placeholder';
 import { OfflineService } from '../../core/data/offline.service';
 import { RouterLink } from '@angular/router';
 
@@ -49,6 +50,7 @@ interface CardView {
 export class CollectionPage {
   private readonly catalog = inject(CatalogService);
   protected readonly offline = inject(OfflineService);
+  protected readonly noImage = useCardPlaceholder;
   protected readonly offlineMsg = signal<string | null>(null);
 
   protected async downloadOffline(): Promise<void> {

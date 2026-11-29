@@ -199,6 +199,11 @@ export class CollectionService {
     return records;
   }
 
+  /** ¿Ya has abierto el sobre del día de esa fecha? (consulta directa: no depende de los últimos sobres). */
+  hasDaily(day: string): Promise<boolean> {
+    return this.repo.hasDaily(day);
+  }
+
   getOpenings(limit?: number): Promise<PackOpening[]> {
     return this.repo.getOpenings(limit);
   }

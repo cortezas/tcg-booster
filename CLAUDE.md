@@ -242,6 +242,11 @@ Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/
   Sobre de 12 cartas (`digimon.pack-configs.json`, tasas aproximadas). Imágenes por el proxy `/tcgp-img/`.
 - Sin dorso oficial descargable: usa el dorso propio por juego (`card-back.component.ts`, color `accentColor`).
 
+### Imágenes que no existen
+
+`shared/card-placeholder.ts`: si una imagen falla (p. ej. TCGplayer aún no tiene la foto de las Signature de
+Riftbound Radiant), holo-card y la colección ponen una carta de reserva (nombre, rareza, "Imagen aún no disponible").
+
 ### Cartas de doble cara
 
 `Card.imageBack`: Magic que se transforman (`card_faces[1]` de Scryfall, también en español `ub`) y líderes de
@@ -394,6 +399,8 @@ guardados en el dispositivo.
 - **Sobre del día** (`core/economy/daily.ts`): juego y expansión rotan por día (iguales para todos; `dailyGame`,
   `dailyExpansion`), semilla por usuario y día (`dailySeed`: no se puede recargar). Portada → `/:game/:exp/open?modo=diario`.
   Se guarda con `kind='daily'` y `daily_day` (índice único por usuario y día). Ranking en Social → Hoy (mejor carta).
+  Para saber si ya está abierto se usa `CollectionService.hasDaily(día)` (consulta directa): NO mirar los últimos N sobres
+  (con muchos sobres el del día quedaba fuera, la app dejaba repetirlo y la BD lo rechazaba).
 - **Retos semanales** (`core/economy/challenges.ts`): 3 por semana (lunes a domingo), deterministas; progreso con los
   sobres de la semana; al completarlos, "Reclamar" → tabla `challenge_claims` (+100 puntos al ranking: 4.º
   parámetro de `computePoints`) y medalla "Retador". En Estadísticas.

@@ -41,7 +41,7 @@ export class GamesListPage {
       const gameId = dailyGame(this.catalog.games);
       const expansion = dailyExpansion(await this.catalog.expansions(gameId));
       const today = todayKey();
-      const done = (await this.collection.getOpenings(40).catch(() => [])).some((o) => o.dailyDay === today);
+      const done = await this.collection.hasDaily(today).catch(() => false);
       return expansion ? { gameId, game: this.catalog.game(gameId)!, expansion, done } : null;
     },
   });

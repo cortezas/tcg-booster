@@ -37,6 +37,8 @@ export abstract class CollectionRepository {
   /** Histórico de sobres, del más reciente al más antiguo. */
   abstract getOpenings(limit?: number): Promise<PackOpening[]>;
   abstract countOpenings(): Promise<number>;
+  /** ¿Ya hay sobre del día para esa fecha local ("AAAA-MM-DD")? */
+  abstract hasDaily(day: string): Promise<boolean>;
   /** Borra toda la colección y el histórico. */
   abstract clear(): Promise<void>;
 

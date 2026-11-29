@@ -11,7 +11,7 @@
         (error)="failed.set(true)"
       />
     } @else {
-      <div class="holo__fallback">{{ card().name }}</div>
+      <img class="holo__img loaded" [src]="placeholder()" [alt]="card().name" draggable="false" />
     }
     @if (card().plate; as plate) {
       <div class="holo__plate" [style.--c1]="plate.color" [style.--c2]="plate.color2 ?? plate.color" aria-hidden="true">

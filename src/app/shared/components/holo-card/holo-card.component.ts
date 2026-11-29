@@ -12,6 +12,7 @@ import {
   signal,
 } from '@angular/core';
 
+import { cardPlaceholder } from '../../card-placeholder';
 import { RarityTier } from '../../../core/models';
 import { TiltService } from '../../services/tilt.service';
 
@@ -61,6 +62,8 @@ export class HoloCardComponent {
 
   protected readonly loaded = signal(false);
   protected readonly failed = signal(false);
+  /** Carta de reserva si la imagen no existe. */
+  protected readonly placeholder = computed(() => cardPlaceholder(this.card().name, (this.card() as { rarity?: string }).rarity ?? ''));
   protected readonly src = computed(() =>
     this.highRes() ? (this.card().imageLarge ?? this.card().imageSmall) : this.card().imageSmall,
   );

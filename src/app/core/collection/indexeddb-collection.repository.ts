@@ -63,6 +63,10 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     return (limit ? query.limit(limit) : query).toArray();
   }
 
+  async hasDaily(day: string): Promise<boolean> {
+    return (await this.db.packOpenings.filter((o) => o.dailyDay === day).count()) > 0;
+  }
+
   countOpenings(): Promise<number> {
     return this.db.packOpenings.count();
   }

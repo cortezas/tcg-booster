@@ -119,6 +119,18 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return rows.map(toOpening);
   }
 
+  async hasDaily(day: string): Promise<boolean> {
+    const db = await this.client();
+    const { data, error } = await db
+      .from('pack_openings')
+      .select('id')
+      .eq('user_id', await this.userId())
+      .eq('daily_day', day)
+      .limit(1);
+    if (error) throw error;
+    return (data ?? []).length > 0;
+  }
+
   async countOpenings(): Promise<number> {
     const db = await this.client();
     const { count, error } = await db

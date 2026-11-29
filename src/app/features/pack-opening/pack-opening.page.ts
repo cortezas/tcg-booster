@@ -139,8 +139,7 @@ export class PackOpeningPage {
       this.dailyDone.set(false);
       if (this.isDaily()) {
         const today = todayKey();
-        const recent = await this.collection.getOpenings(40).catch(() => []);
-        if (recent.some((o) => o.dailyDay === today)) {
+        if (await this.collection.hasDaily(today).catch(() => false)) {
           this.dailyDone.set(true);
           this.stage.set('error');
           this.error.set('Ya has abierto el sobre del día. ¡Vuelve mañana!');

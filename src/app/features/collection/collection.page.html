@@ -166,7 +166,7 @@
                 [attr.aria-disabled]="v.count === 0 && !!de()"
                 (click)="open(v)"
               >
-                <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" />
+                <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
                 @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
                 @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }
                 @if (v.count === 0) { <span class="cell__number num">{{ v.card.number }}</span> }
@@ -219,7 +219,7 @@
               [attr.aria-disabled]="v.count === 0 && !!de()"
               (click)="open(v)"
             >
-              <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" />
+              <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
               @if (v.count > 1) {
                 <span class="cell__count num">×{{ v.count }}</span>
               }
