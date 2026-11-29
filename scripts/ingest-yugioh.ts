@@ -1,6 +1,6 @@
 /**
  * Ingesta de Yu-Gi-Oh! TCG desde TCGCSV (https://tcgcsv.com): espejo público y gratuito del catálogo de
- * TCGplayer (categoría 2). Expansiones principales desde 2017 (`CORE_SETS`) y colecciones secundarias (`SIDE_SETS`).
+ * TCGplayer (categoría 2). Expansiones principales desde 2002 (`CORE_SETS`) y colecciones secundarias (`SIDE_SETS`).
  * (YGOPRODeck pide no enlazar sus imágenes; TCGplayer sí se usa por el proxy /tcgp-img/, como Digimon.)
  *   npx tsx scripts/ingest-yugioh.ts [--only=INFO,ROTA]
  */
@@ -15,6 +15,11 @@ const outDir = join(process.cwd(), 'src/assets/data/yugioh');
 
 /** Expansiones principales (las de sobres de 3 en 3 meses) desde 2017. Añade aquí las nuevas. */
 const CORE_SETS = new Set([
+  // Clásicas (2002-2014): de Legend of Blue Eyes a Legacy of the Valiant.
+  'LOB', 'MRD', 'SRL', 'PSV', 'LON', 'LOD', 'PGD', 'MFC', 'DCR', 'IOC', 'AST', 'SOD', 'RDS', 'FET', 'TLM', 'CRV', 'EEN',
+  'SOI', 'EOJ', 'POTD', 'CDIP', 'STON', 'FOTB', 'TAEV', 'GLAS', 'PTDN', 'LODT', 'TDGS', 'CSOC', 'CRMS', 'RGBT', 'ANPR',
+  'SOVR', 'ABPF', 'TSHD', 'DREV', 'STBL', 'STOR', 'EXVC', 'GENF', 'PHSW', 'ORCS', 'GAOV', 'REDU', 'ABYR', 'CBLZ',
+  'LTGY', 'JOTL', 'SHSP', 'LVAL',
   'PRIO', 'DUEA', 'NECH', 'SECE', 'CROS', 'CORE', 'DOCS', 'BOSH', 'SHVI', 'TDIL', 'INOV', 'RATE', 'MACR', 'COTD',
   'CIBR', 'EXFO', 'FLOD', 'CYHO', 'SOFU', 'SAST', 'DANE', 'RIRA', 'CHIM', 'IGAS',
   'ETCO', 'ROTD', 'PHRA', 'BLVO', 'LIOV', 'DAMA', 'BODE', 'BACH', 'DIFO', 'POTE', 'DABL', 'PHHY',
@@ -81,6 +86,8 @@ async function main(): Promise<void> {
   const today = new Date().toISOString().slice(0, 10);
   const sets = groups
     .filter((g) => (CORE_SETS.has(g.abbreviation) || SIDE_SETS.has(g.abbreviation)) && g.publishedOn.slice(0, 10) <= today)
+    // Ediciones especiales y reimpresiones comparten abreviatura con la expansión original: fuera.
+    .filter((g) => !/special edition|reprint/i.test(g.name))
     .filter((g) => !only || only.has(g.abbreviation))
     .sort((a, b) => a.publishedOn.localeCompare(b.publishedOn));
   mkdirSync(join(outDir, 'cards'), { recursive: true });

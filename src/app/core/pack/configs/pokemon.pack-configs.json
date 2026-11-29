@@ -684,5 +684,14 @@
       ]
     }
   },
-  "expansions": {}
+  "expansions": {
+    "swshp": {
+      "id": "swshp-promos",
+      "name": "Sobre de promos (10 cartas)",
+      "slots": [
+        { "label": "Promos", "count": 9, "weights": { "Promo": 1 }, "fallback": ["Rare Holo"] },
+        { "label": "Promo o especial", "count": 1, "weights": { "Promo": 96, "Rare Holo": 2.5, "Rare Ultra": 1.5 }, "fallback": ["Promo"] }
+      ]
+    }
+  }
 }

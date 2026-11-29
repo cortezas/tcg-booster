@@ -95,7 +95,8 @@ src/app/
                              (`backVariant`: líderes de One Piece → one-piece-leader.jpg, dorso rojo);
                              si no existe, dorso propio generado con el color y nombre del juego. Dorsos
                              oficiales: pokemon, one-piece(-leader), magic, yugioh, dragon-ball-fw, star-wars-unlimited, gundam;
-                             diseño propio: football y nba (campo y pista, sin logos). Pasa `gameId` a <app-card-back>. Tras añadir un PNG
+                             diseño propio: football y nba (campo y pista, sin logos) y riftbound (azul marino y oro, al estilo del
+                             oficial, sin el logo de LoL). Pasa `gameId` a <app-card-back>. Tras añadir un PNG
                              nuevo hay que reiniciar `ng serve` (no detecta archivos nuevos en public/).
     components/card-fan      Abanico de 3 cartas reales (holo + halo por tier); `size="sm"` para "Próximamente"
     components/progress-bar
@@ -219,11 +220,12 @@ Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/
   (`MAIN_SETS`: OGN, SFD, UNL, VEN, RAD; sin mazos de inicio, bundles ni promos). Rarezas Common/Uncommon/Rare/Epic,
   "Rune" (runas básicas, con su hueco) y Showcase por etiqueta: "Alternate Art", "Overnumbered", "Signature".
 - Sobre de 14 cartas (`riftbound.pack-configs.json`): 7 comunes, 3 poco comunes, 2 raras/épicas, 1 foil (se llama
-  "foil" en la UI) y 1 runa. Sin dorso oficial descargable: dorso propio del juego.
+  "foil" en la UI) y 1 runa. Dorso: `public/backs/riftbound.jpg` (diseño propio al estilo del oficial).
 
 ### Yu-Gi-Oh! (`adapters/yugioh`)
 
-- Fuente: TCGCSV (categoría 2): `npx tsx scripts/ingest-yugioh.ts` (`--only=INFO`). Principales desde 2020 (`CORE_SETS`)
+- Fuente: TCGCSV (categoría 2): `npx tsx scripts/ingest-yugioh.ts` (`--only=INFO`). Principales desde 2002 (`CORE_SETS`,
+  de LOB a LVAL las clásicas; se descartan "Special Edition" y reimpresiones con la misma abreviatura)
   y secundarias (`SIDE_SETS`: Maze, sets de 60…); añade ahí las nuevas. YGOPRODeck pide no enlazar sus imágenes.
 - Cada rareza es un producto aparte (Common, Super, Ultra, Secret, Quarter Century Secret, Starlight…) → tiers en
   `yugioh-rarities.ts`. Sobre de 9 cartas (`yugioh.pack-configs.json`: 7 comunes, 1 súper y 1 foil; aproximado).
@@ -256,7 +258,7 @@ del dorso.
 ### Magic: The Gathering (`adapters/magic`)
 
 - Fuente: Scryfall (`npx tsx scripts/ingest-magic.ts`, `--only=blb`, `--since=2020-01-01`): expansiones y básicos
-  (`expansion`/`core`) desde 2015 (el valor por defecto de `--since` es 2023: pasa `--since=2015-01-01`), sin colecciones digitales ni complementos (`SKIP`). Imágenes enlazadas a
+  (`expansion`/`core`) desde 1993 (el valor por defecto de `--since` es 2023: pasa `--since=1993-01-01`), sin colecciones digitales ni complementos (`SKIP`). Imágenes enlazadas a
   `cards.scryfall.io` (CORS sí; las cachea `sw.js`). Condiciones: citar Scryfall (lo hace el detalle de carta),
   no recortar artista/copyright, uso gratuito.
 - Rarezas: Common/Uncommon/Rare/Mythic, "Basic Land", "Special" y "<Rareza> Variant" (sin borde, showcase, arte
@@ -410,7 +412,7 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
 Cada juego muestra siempre su escaparate (`core/data/showcase.ts`: sus cartas más tochas), no las del usuario
 (decisión: no saturar). Rota cada 7 s (precarga el siguiente trío en baja
 resolución); con `prefers-reduced-motion` no rota ni se inclina. Giroscopio: Android al cargar, iOS al primer toque.
-El contador cuenta **eras de sobre** (`Expansion.era`), no series.
+El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del día sale arriba hasta que lo abres (luego desaparece hasta mañana).
 
 ### Apertura de sobre
 

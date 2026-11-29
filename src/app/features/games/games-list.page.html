@@ -35,6 +35,8 @@
   }
 
   @if (daily.value(); as d) {
+    <!-- Una vez abierto, desaparece hasta mañana. -->
+    @if (!d.done) {
     <a
       class="daily"
       [class.is-done]="d.done"
@@ -52,6 +54,7 @@
       </span>
       <span class="daily__go" aria-hidden="true">{{ d.done ? '✓' : 'Abrir' }}</span>
     </a>
+    }
   }
 
   <div class="layout">

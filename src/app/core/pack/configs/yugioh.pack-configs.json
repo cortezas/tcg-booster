@@ -15,8 +15,10 @@
         "label": "Foil (% por sobre; aproximado)",
         "count": 1,
         "weights": {
-          "Super Rare": 64,
+          "Super Rare": 60,
           "Ultra Rare": 20,
+          "Ultimate Rare": 3,
+          "Prismatic Ultimate Rare": 1,
           "Secret Rare": 9,
           "Collector's Rare": 2,
           "Quarter Century Secret Rare": 2.5,
