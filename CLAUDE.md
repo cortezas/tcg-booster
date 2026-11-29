@@ -389,7 +389,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    con `[data-game]` (Yu-Gi-Oh! y Magic tienen el arte más abajo). Abombado del plástico (`.pack__pillow`), canto
    con grosor (`.pack__edge`) y sombra en el suelo. La tira de arriba lleva la misma
    ilustración oscurecida (`.pack__top-art`) para ir a juego, y abajo (`.pack__lower`) van el juego (`gameName`), el
-   nombre de la expansión si no hay logo y el pie (tipo de sobre · nº de cartas). Comprobado con capturas de Chrome headless.
+   nombre de la expansión si no hay logo y el pie (tipo de sobre · nº de cartas). Comprobado con capturas de Chrome headless. Reverso del sobre: la misma ilustración en espejo y oscurecida
+   (`.pack__art--mirror`, como vista a través del plástico) con la info encima.
    Ojo: el sobre se GUARDA al primer gesto de rasgar (aunque no se termine), para no perder cartas.
    En el revelado, ultra o mejor tiñen el fondo (`.tint`) e ilustración/especial/hiper lanzan partículas.
 4. Sonido y vibración: `shared/services/feedback.service.ts` (Web Audio sintetizado, sin archivos; patrones de

@@ -81,6 +81,10 @@
 
     <!-- Dorso -->
     <div class="pack__face pack__face--back" aria-hidden="true">
+      @if (artUrl(); as art) {
+        <!-- La ilustración de delante vista "a través del plástico": en espejo y oscurecida. -->
+        <div class="pack__art pack__art--mirror" [style.background-image]="'url(' + art + ')'"></div>
+      }
       <div class="pack__crimp"></div>
       <div class="back">
         <span class="back__eyebrow">{{ series() }}</span>
