@@ -509,8 +509,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del 
    Mantener pulsado (380 ms quieto) hace que las cartas pasen solas cada 430 ms hasta soltar (`holding`); en el
    ordenador, Espacio / Intro / → pasan la carta (mantener la tecla = seguidas) y Esc salta.
    "Saltar" (`skip`) no va directo al resumen: se para en la siguiente carta NUEVA o buena (ultra o mejor,
-   `nextStop`); el botón dice "Siguiente nueva" / "Ir a la buena" / "Ir al resumen" (columna propia en `.counter`, no
-   se monta sobre el número). Tras saltar NO se pinta la carta de antes (`skipped`): quedaba encima de la actual (más
+   `nextStop`); el botón dice siempre "Saltar" (decir "Ir a la buena" / "Ir al resumen" era spoiler; columna propia en
+   `.counter`, no se monta sobre el número). Tras saltar NO se pinta la carta de antes (`skipped`): quedaba encima de la actual (más
    z-index) y tapaba la buena, que se giraba debajo y solo se veía un dorso.
    Jackpot de especial/hiper (rayos, ondas, confeti y sonido de campanas, `showJackpot` + `FeedbackService.jackpot`):
    activado (`JACKPOT_FX` y `jackpotSound`; aprobado por el usuario con la página de prueba).

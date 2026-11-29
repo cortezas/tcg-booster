@@ -320,11 +320,8 @@ export class RevealStackComponent {
     return -1;
   });
 
-  protected readonly skipLabel = computed(() => {
-    const j = this.nextStop();
-    if (j < 0) return 'Ir al resumen';
-    return this.items()[j].isNew ? 'Siguiente nueva' : 'Ir a la buena';
-  });
+  /** Siempre "Saltar": decir "Ir a la buena" o "Ir al resumen" destripaba si queda algo bueno en el sobre. */
+  protected readonly skipLabel = computed(() => 'Saltar');
 
   /** Salta hasta la siguiente carta nueva o buena; si no queda ninguna, al resumen (las cartas ya están guardadas). */
   protected skip(): void {
