@@ -147,6 +147,27 @@ export class CollectionService {
    */
   /** Id del último sobre guardado (para enlazarlo a un duelo). */
   readonly lastOpeningId = signal<number | null>(null);
+  /** Último sobre guardado (el pase de temporada suma su experiencia al momento). */
+  readonly lastOpening = signal<PackOpening | null>(null);
+
+  getOpeningsSince(since: number): Promise<PackOpening[]> {
+    return this.repo.getOpeningsSince(since);
+  }
+
+  /** Premio de polvo en local (con cuenta lo suma el servidor al reclamar). */
+  async addDust(amount: number): Promise<void> {
+    this._wallet.set(await this.repo.addDust(amount));
+  }
+
+  /** Da una carta (comodín canjeado en local) y refresca la colección. */
+  async grantCard(card: { cardId: string; gameId: GameId; expansionId: string }): Promise<void> {
+    const updated = await this.repo.addCards([{ ...card, reverse: false }], Date.now());
+    this._entries.update((map) => {
+      const next = new Map(map);
+      for (const e of updated) next.set(e.cardId, e);
+      return next;
+    });
+  }
 
   async registerPack(
     gameId: GameId,
@@ -189,6 +210,7 @@ export class CollectionService {
     };
     const saved = await this.repo.addOpening(opening);
     this.lastOpeningId.set(saved.id ?? null);
+    this.lastOpening.set(saved);
 
     this._entries.update((map) => {
       const next = new Map(map);

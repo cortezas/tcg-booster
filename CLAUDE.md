@@ -414,6 +414,23 @@ guardados en el dispositivo.
   (mejor `pull_score` ×100 + suma). Social → Duelos; medalla "Duelista" por victorias.
 - `CollectionService.registerPack(game, pack, { kind, dailyDay })` y `lastOpeningId` (para enlazar el sobre al duelo).
 
+### Pase de temporada (`core/economy/season.ts`, `season.service.ts`, `features/season`, migración `*_season_pass.sql`)
+
+- Temporada 1 "Bóveda Estelar" (`SEASON`, 6 semanas). 50 niveles, `levelCost(n) = 600 + 30·(n-1)`: ~5.000 sobres para el 50
+  (ritmo real: los que más juegan abren 600-750 sobres al día). XP (`XP`): sobre 10, carta nueva 1, ultra/ilustración
+  25, especial/hiper 60, sobre del día 150, reto semanal 600, duelo ganado 100. **Tope diario**: más de 3.000 XP de sobres
+  en un día cuenta un 25 % (`cappedDay`). La XP no se guarda: sale de los sobres de la temporada (`getOpeningsSince`) y
+  `CollectionService.lastOpening` la suma al momento.
+- Premios (`REWARDS`): pista normal y élite (élite = 5 retos semanales en la temporada). Polvo, comodines
+  (`wild_rare|ultra|special|star`: canjear por una carta que falte, botón en la hoja de comprar con polvo), sobres con
+  hit / dorados (chips al abrir un sobre: fuerzan ultra+ / especial+ con `minTier`), dorsos exclusivos (`season-*.jpg`,
+  `activeSeasonBack` en `season-cosmetics.ts` sustituye el dorso de todos los juegos), títulos (`profiles.title`, se ven en
+  Social) y en el 50 la carta exclusiva "Guardiana Estelar" (diseño propio en CSS) o un Comodín estelar.
+- Con cuenta: `season_claims` (lo reclamado), `season_uses` (lo gastado) y funciones `season_claim`, `season_use_pack`,
+  `season_redeem_wildcard`. Sin cuenta (demo): localStorage `tb-season-s1`.
+- Aviso en la app al subir de nivel (`SeasonService.notice`, banda arriba con "Ver pase", no sale abriendo sobres) y punto
+  en la pestaña "Pase" si hay premios por reclamar. Ruta `/temporada`.
+
 ### Holo inverso
 
 Versión aparte de una carta: `CollectionEntry.reverseCount` / `collections.reverse_count` (0..count). Los sobres la

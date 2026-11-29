@@ -390,3 +390,15 @@ ol {
 .daily-rank__row .rank__price {
   margin-left: auto;
 }
+
+.title-tag {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 2px 0;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #1a0d10;
+  background: linear-gradient(90deg, #ffcf5a, #ff5fb4);
+}

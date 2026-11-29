@@ -119,6 +119,27 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return rows.map(toOpening);
   }
 
+  async getOpeningsSince(since: number): Promise<PackOpening[]> {
+    const db = await this.client();
+    const uid = await this.userId();
+    const rows = await fetchAllPages<PackOpeningRow>((from, to) =>
+      db
+        .from('pack_openings')
+        .select('*')
+        .eq('user_id', uid)
+        .gte('opened_at', new Date(since).toISOString())
+        .order('opened_at', { ascending: false })
+        .order('id')
+        .range(from, to),
+    );
+    return rows.map(toOpening);
+  }
+
+  addDust(): Promise<Wallet> {
+    // Con cuenta, el polvo de los premios lo suma la función SQL `season_claim`.
+    return this.getWallet();
+  }
+
   async hasDaily(day: string): Promise<boolean> {
     const db = await this.client();
     const { data, error } = await db

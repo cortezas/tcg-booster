@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { CardInfoService, reverseCheck } from '../data/card-info.service';
 import { CatalogService } from '../data/catalog.service';
-import { Expansion, GameId, PackConfig } from '../models';
+import { Expansion, GameId, PackConfig, RarityTier } from '../models';
 import { godPackConfig, isGodPack } from './god-pack';
 import { resolvePackConfig } from './pack-config.resolver';
 import { boostedPack, serialsFor } from './pack-boost';
@@ -36,7 +36,7 @@ export class PackService {
     gameId: GameId,
     expansionId: string,
     seed = randomSeed(),
-    options: { forceHit?: boolean; boost?: boolean } = {},
+    options: { forceHit?: boolean; boost?: boolean; minTier?: RarityTier } = {},
   ): Promise<OpenedPack> {
     const expansion = await this.catalog.expansion(gameId, expansionId);
     if (!expansion) throw new Error(`Expansión desconocida: ${expansionId}`);

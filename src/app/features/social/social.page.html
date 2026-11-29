@@ -123,6 +123,7 @@
                 } @else {
                   <a [routerLink]="['/social', r.username]"><strong>{{ r.username }}</strong></a>
                 }
+                @if (titleOf(r.id); as t) { <span class="title-tag">{{ t }}</span> }
                 <span class="muted tiny">
                   @switch (metric()) {
                     @case ('points') { {{ r.uniqueCards.toLocaleString('es-ES') }} cartas · todos los juegos }

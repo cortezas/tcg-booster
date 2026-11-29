@@ -85,6 +85,11 @@ export class SocialPage {
   protected readonly collection = inject(CollectionService);
   private readonly router = inject(Router);
   protected readonly REACTIONS = REACTIONS;
+  /** Títulos del pase de temporada (junto al nombre en el ranking y en amigos). */
+  protected readonly titles = resource({ loader: () => this.extras.titles() });
+  protected titleOf(id: string): string | null {
+    return this.titles.value()?.get(id) ?? null;
+  }
 
   private readonly reactionsRes = resource({
     params: () => (this.activity.value() ?? []).map((a) => a.id),

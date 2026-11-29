@@ -1,0 +1,190 @@
+<section class="page season">
+  <section class="hero" aria-labelledby="season-title">
+    <div class="hero__main">
+      <span class="eyebrow-s">Temporada 1 · Pase de coleccionista</span>
+      <h1 class="season-name" id="season-title">{{ s.season.name }}</h1>
+      <p class="season-copy">
+        Cada sobre, reto y sacadón te da experiencia. Sube los 50 niveles antes de que acabe la temporada y llévate
+        dorsos, comodines para elegir cartas, sobres especiales y la carta exclusiva del final.
+      </p>
+      <div class="chips">
+        <span class="chip">Quedan <strong class="num">{{ days }} días</strong></span>
+        @if (s.claimable().length) {
+          <button type="button" class="chip chip--go" (click)="claimAll()">Reclamar {{ s.claimable().length }} {{ s.claimable().length === 1 ? 'premio' : 'premios' }}</button>
+        }
+        <span class="chip" [class.chip--ok]="s.eliteUnlocked()">
+          Élite: <strong class="num">{{ s.seasonChallenges() }}/{{ ELITE_CHALLENGES }}</strong> retos
+          @if (s.eliteUnlocked()) { · desbloqueada }
+        </span>
+      </div>
+
+      <div class="level-box">
+        <div class="ring" [style.--p]="pct() / 100">
+          <div class="ring__in"><span>Nivel</span><strong class="num">{{ s.info().level }}</strong></div>
+        </div>
+        <div class="xp">
+          <div class="xp__top">
+            @if (s.info().level < MAX_LEVEL) {
+              <span>Al nivel {{ s.info().level + 1 }}</span>
+              <strong class="num">{{ s.info().into.toLocaleString('es-ES') }} / {{ s.info().need.toLocaleString('es-ES') }} XP</strong>
+            } @else {
+              <span>¡Nivel máximo!</span>
+              <strong class="num">{{ s.info().total.toLocaleString('es-ES') }} XP</strong>
+            }
+          </div>
+          <div class="bar"><div class="bar__fill" [style.width.%]="pct()"></div></div>
+          <p class="xp__note">
+            Hoy: <span class="num">{{ s.todayRaw().toLocaleString('es-ES') }}</span> XP de sobres
+            @if (s.todayRaw() > DAILY_CAP) { · ya pasas el tope diario (cuenta un 25 %) } @else { · tope diario {{ DAILY_CAP.toLocaleString('es-ES') }} }
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="prize">
+      <span class="prize__label">Premio del nivel 50</span>
+      <div class="prize__card" [class.owned]="s.hasSeasonCard()" aria-label="Guardiana Estelar, carta exclusiva de la temporada">
+        <div class="prize__face"><span class="prize__serial">S1</span><div class="prize__star"></div><span class="prize__name">Guardiana Estelar</span></div>
+      </div>
+      <p class="prize__note">
+        @if (s.hasSeasonCard()) { ¡Es tuya! } @else { Carta exclusiva: no sale en ningún sobre. O cámbiala por un Comodín estelar. }
+      </p>
+    </div>
+  </section>
+
+  @if (msg(); as m) {
+    <p class="msg" role="status">{{ m }}</p>
+  }
+
+  <section aria-labelledby="track-title">
+    <div class="track-head">
+      <h2 id="track-title">Recompensas por nivel</h2>
+      <div class="legend">
+        <span><i class="dot dot--free"></i>Normal</span>
+        <span><i class="dot dot--elite"></i>Élite ({{ ELITE_CHALLENGES }} retos)</span>
+        <span><i class="dot dot--gold"></i>Hitos</span>
+      </div>
+    </div>
+    <div class="track-scroll">
+      <div class="track">
+        @for (n of levels; track n) {
+          @let fr = free.get(n);
+          @let el = elite.get(n);
+          <div class="cell" [style.grid-column]="n" style="grid-row: 1">
+            @if (fr) {
+              <button
+                type="button"
+                class="node"
+                [class]="'node node--' + state(fr) + (fr.big ? ' node--big' : '')"
+                [disabled]="state(fr) !== 'ready' || !!busy()"
+                [attr.aria-label]="'Nivel ' + n + ': ' + fr.name"
+                (click)="tap(fr)"
+              >
+                <span class="ico" [attr.data-ico]="icon(fr)"></span>
+                <span class="node__name">{{ fr.name }}</span>
+                @if (sparkKey()?.id === fr.id) { <span class="burst" aria-hidden="true"></span> }
+              </button>
+            }
+          </div>
+          <div class="lvl" [class.done]="n < s.info().level" [class.current]="n === s.info().level" [style.grid-column]="n" style="grid-row: 2">
+            <span class="num">{{ n }}</span>
+          </div>
+          <div class="cell" [style.grid-column]="n" style="grid-row: 3">
+            @if (el) {
+              <button
+                type="button"
+                [class]="'node node--elite node--' + state(el) + (el.big ? ' node--big' : '')"
+                [disabled]="state(el) !== 'ready' || !!busy()"
+                [attr.aria-label]="'Nivel ' + n + ' élite: ' + el.name"
+                (click)="tap(el)"
+              >
+                <span class="ico" [attr.data-ico]="icon(el)"></span>
+                <span class="node__name">{{ el.name }}</span>
+                @if (sparkKey()?.id === el.id) { <span class="burst" aria-hidden="true"></span> }
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h3>Tu inventario</h3>
+      @if (wildcards().length || (s.items()['hit_pack'] ?? 0) > 0 || (s.items()['gold_pack'] ?? 0) > 0) {
+        <ul class="inv">
+          @for (w of wildcards(); track w.kind) {
+            <li><span>{{ w.name }}</span><b class="num">×{{ w.n }}</b></li>
+          }
+          @if ((s.items()['hit_pack'] ?? 0) > 0) { <li><span>Sobres con hit</span><b class="num">×{{ s.items()['hit_pack'] }}</b></li> }
+          @if ((s.items()['gold_pack'] ?? 0) > 0) { <li><span>Sobres dorados</span><b class="num">×{{ s.items()['gold_pack'] }}</b></li> }
+        </ul>
+        <p class="hint">Los comodines se usan tocando una carta que te falte en cualquier colección. Los sobres especiales salen al abrir un sobre.</p>
+      } @else {
+        <p class="hint">Aquí aparecerán tus comodines y sobres especiales cuando los reclames.</p>
+      }
+    </div>
+
+    <div class="panel">
+      <h3>Dorsos y títulos</h3>
+      @if (s.ownedBacks().length || s.ownedTitles().length) {
+        <div class="cosmetics">
+          @for (b of s.ownedBacks(); track b) {
+            <button type="button" class="cos" [class.on]="s.activeBack() === b" (click)="s.useBack(s.activeBack() === b ? null : b)">
+              <img [src]="'backs/' + b + '.jpg'" alt="" />
+              <span>{{ s.activeBack() === b ? 'En uso' : 'Usar dorso' }}</span>
+            </button>
+          }
+        </div>
+        @if (s.ownedTitles().length) {
+          <div class="titles">
+            @for (t of s.ownedTitles(); track t) {
+              <button type="button" class="chip" [class.chip--ok]="s.title() === t" (click)="s.useTitle(s.title() === t ? null : t)">{{ t }}</button>
+            }
+          </div>
+          <p class="hint">El título sale junto a tu nombre en Social.</p>
+        }
+      } @else {
+        <p class="hint">Los dorsos se ponen en todas tus cartas boca abajo; los títulos salen en tu perfil.</p>
+      }
+    </div>
+
+    <div class="panel">
+      <h3>Cómo se gana experiencia</h3>
+      <ul class="inv">
+        <li><span>Abrir un sobre</span><b class="num">+{{ XP.pack }}</b></li>
+        <li><span>Carta nueva</span><b class="num">+{{ XP.newCard }}</b></li>
+        <li><span>Ultra o mejor</span><b class="num">+{{ XP.hit }}</b></li>
+        <li><span>Secreta, especial o dorada</span><b class="num">+{{ XP.bigHit }}</b></li>
+        <li><span>Sobre del día</span><b class="num">+{{ XP.daily }}</b></li>
+        <li><span>Reto semanal (en Estadísticas)</span><b class="num">+{{ XP.challenge }}</b></li>
+        <li><span>Ganar un duelo</span><b class="num">+{{ XP.duelWin }}</b></li>
+      </ul>
+      <p class="hint">A partir de {{ DAILY_CAP.toLocaleString('es-ES') }} XP de sobres en un día, el resto cuenta un 25 %. La pista élite se desbloquea con {{ ELITE_CHALLENGES }} retos semanales en la temporada.</p>
+    </div>
+  </section>
+
+  <a class="back-home" routerLink="/">Volver a los juegos</a>
+</section>
+
+@if (choosing(); as r) {
+  <div class="choice" role="dialog" aria-modal="true" aria-labelledby="choice-title">
+    <div class="choice__box">
+      <h2 id="choice-title">¡Nivel 50! Elige tu premio</h2>
+      <div class="choice__opts">
+        <button type="button" class="choice__opt" [disabled]="!!busy()" (click)="doClaim(r, 'card')">
+          <div class="prize__card mini"><div class="prize__face"><div class="prize__star"></div></div></div>
+          <strong>Guardiana Estelar</strong>
+          <span>Carta exclusiva de la temporada</span>
+        </button>
+        <button type="button" class="choice__opt" [disabled]="!!busy()" (click)="doClaim(r, 'wild_star')">
+          <span class="ico big" data-ico="wild"></span>
+          <strong>Comodín estelar</strong>
+          <span>La carta que quieras de cualquier expansión</span>
+        </button>
+      </div>
+      <button type="button" class="btn btn--ghost" (click)="choosing.set(null)">Pensarlo</button>
+    </div>
+  </div>
+}

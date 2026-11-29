@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { activeSeasonBack } from '../../../core/economy/season-cosmetics';
 import { Injectable, inject, signal } from '@angular/core';
 
 /** Estado del dorso de cada juego: aún sin comprobar, imagen lista o sin imagen (dorso "TB"). */
@@ -25,6 +26,12 @@ export class CardBackService {
   /** URL de la imagen si ya está cargada (variante o, si no, la del juego); null si no hay. */
   url(gameId: string | undefined, variant?: string | null): string | null {
     if (!gameId) return null;
+    // Dorso del pase de temporada elegido por el usuario: sustituye al de todos los juegos.
+    const season = activeSeasonBack();
+    if (season) {
+      const s = this.ready(season);
+      if (s) return s;
+    }
     if (variant) {
       const v = this.ready(`${gameId}-${variant}`);
       if (v) return v;

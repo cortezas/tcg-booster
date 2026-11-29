@@ -33,6 +33,23 @@
                 </button>
               }
             </div>
+            @if (batchSize() === 1 && ((season.items()['hit_pack'] ?? 0) > 0 || (season.items()['gold_pack'] ?? 0) > 0)) {
+              <div class="chip-row batch" role="group" aria-label="Sobres del pase">
+                @if ((season.items()['hit_pack'] ?? 0) > 0) {
+                  <button type="button" class="chip chip--pass" [class.active]="special() === 'hit_pack'" [attr.aria-pressed]="special() === 'hit_pack'" (click)="toggleSpecial('hit_pack')">
+                    Sobre con hit <span class="num">×{{ season.items()['hit_pack'] }}</span>
+                  </button>
+                }
+                @if ((season.items()['gold_pack'] ?? 0) > 0) {
+                  <button type="button" class="chip chip--pass chip--gold" [class.active]="special() === 'gold_pack'" [attr.aria-pressed]="special() === 'gold_pack'" (click)="toggleSpecial('gold_pack')">
+                    Sobre dorado <span class="num">×{{ season.items()['gold_pack'] }}</span>
+                  </button>
+                }
+              </div>
+              @if (special()) {
+                <p class="batch-note muted small">{{ special() === 'gold_pack' ? 'Este sobre trae especial o mejor seguro.' : 'Este sobre trae ultra o mejor seguro.' }}</p>
+              }
+            }
             @if (batchSize() === BOX_SIZE) {
               <p class="batch-note muted small">Una caja: 36 sobres seguidos con al menos 4 cartas ultra o mejor.</p>
             }

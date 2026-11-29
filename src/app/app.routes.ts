@@ -25,6 +25,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/stats/stats.page').then((m) => m.StatsPage),
       },
       {
+        path: 'temporada',
+        title: 'Pase de temporada · TCG Booster',
+        loadComponent: () => import('./features/season/season.page').then((m) => m.SeasonPage),
+      },
+      {
         path: 'buscar',
         title: 'Buscar · TCG Booster',
         loadComponent: () => import('./features/search/search.page').then((m) => m.SearchPage),

@@ -178,3 +178,21 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-ultra) 50%, transparent);
   }
 }
+
+.chip--pass {
+  border-color: #22d3ee;
+
+  &.active {
+    background: linear-gradient(135deg, #7c5cff, #22d3ee);
+    color: #04121a;
+  }
+}
+
+.chip--gold {
+  border-color: #ffcf5a;
+
+  &.active {
+    background: linear-gradient(135deg, #ffe9a8, #c9971c);
+    color: #1a1200;
+  }
+}

@@ -63,6 +63,19 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     return (limit ? query.limit(limit) : query).toArray();
   }
 
+  async getOpeningsSince(since: number): Promise<PackOpening[]> {
+    return (await this.db.packOpenings.where('openedAt').aboveOrEqual(since).toArray()).sort((a, b) => b.openedAt - a.openedAt);
+  }
+
+  addDust(amount: number): Promise<Wallet> {
+    return this.db.transaction('rw', this.db.meta, async () => {
+      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
+      wallet.dust += Math.max(0, amount);
+      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
+      return wallet;
+    });
+  }
+
   async hasDaily(day: string): Promise<boolean> {
     return (await this.db.packOpenings.filter((o) => o.dailyDay === day).count()) > 0;
   }

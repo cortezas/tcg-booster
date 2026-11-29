@@ -8,6 +8,7 @@ import { coverCard, dominantColor, PackHint, packHint } from '../../core/pack/pa
 import { revealOrder } from '../../core/pack/pack-opener';
 import { OpenedPack, PackService } from '../../core/pack/pack.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { SeasonService } from '../../core/economy/season.service';
 import { dailySeed, todayKey } from '../../core/economy/daily';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
@@ -41,6 +42,14 @@ export class PackOpeningPage {
   private readonly feedback = inject(FeedbackService);
   private readonly auth = inject(AuthService);
   private readonly extras = inject(SocialExtrasService);
+  protected readonly season = inject(SeasonService);
+  /** Sobre especial del pase elegido para el próximo sobre: con hit (ultra+) o dorado (especial+). */
+  protected readonly special = signal<'hit_pack' | 'gold_pack' | null>(null);
+
+  protected toggleSpecial(kind: 'hit_pack' | 'gold_pack'): void {
+    this.special.set(this.special() === kind ? null : kind);
+    void this.prepare();
+  }
 
   /** Parámetros de ruta */
   readonly gameId = input.required<GameId>();
@@ -132,7 +141,8 @@ export class PackOpeningPage {
       const boost = eventBoosts(this.event, expansionId, flashback);
       const remaining = this.batchSize() - this.batchIndex();
       const boxNeeds = this.batchSize() === BOX_SIZE && remaining <= BOX_MIN_HITS - this.boxHits;
-      const forceHit = this.pity() >= PITY_LIMIT - 1 || boxNeeds;
+      const special = this.batchSize() === 1 && !this.modo() ? this.special() : null;
+      const forceHit = this.pity() >= PITY_LIMIT - 1 || boxNeeds || !!special;
       this.forcedHit.set(forceHit);
       this.boosted.set(boost);
       let seed: string | undefined;
@@ -147,7 +157,11 @@ export class PackOpeningPage {
         }
         seed = dailySeed(this.auth.user()?.id ?? null);
       }
-      const pack = await this.packs.open(gameId, expansionId, seed, { forceHit, boost });
+      const pack = await this.packs.open(gameId, expansionId, seed, {
+        forceHit,
+        boost,
+        ...(special === 'gold_pack' ? { minTier: 'special' as const } : {}),
+      });
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       await this.dress(gameId, expansionId);
       this.hint.set(packHint(pack.cards, pack.god));
@@ -252,6 +266,11 @@ export class PackOpeningPage {
         : this.batchSize() === BOX_SIZE
           ? { kind: 'box' as const }
           : {};
+    const usedSpecial = this.batchSize() === 1 && !this.modo() ? this.special() : null;
+    if (usedSpecial) {
+      void this.season.usePack(usedSpecial);
+      this.special.set(null);
+    }
     this.saving ??= this.collection.registerPack(this.gameId(), pack, extra).then((records) => {
       if (this.isDuel()) void this.submitDuel();
       const hit = hasHit(pack.cards);

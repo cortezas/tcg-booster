@@ -9,6 +9,8 @@ import { ZoomGuardService } from './shared/services/zoom-guard.service';
 import { AppUpdateService } from './shared/services/app-update.service';
 import { exitDemoMode, isDemoMode } from './core/config/demo-mode';
 import { ImportNotice } from './core/collection/collection.service';
+import { AuthService } from './core/auth/auth.service';
+import { SeasonService } from './core/economy/season.service';
 
 @Component({
   selector: 'app-root',
@@ -41,6 +43,21 @@ import { ImportNotice } from './core/collection/collection.service';
         <span><strong>Nueva versión disponible.</strong></span>
         <button type="button" class="btn btn--primary notice__action" (click)="updates.apply()">Actualizar</button>
       </div>
+    }
+    @if (season.notice(); as n) {
+      @if (!immersive()) {
+        <div class="notice notice--season" role="status">
+          <span class="season-badge num" aria-hidden="true">{{ n.level }}</span>
+          <span>
+            <strong>¡Has subido al nivel {{ n.level }} del pase!</strong>
+            @if (n.claimable > 0) { Tienes {{ n.claimable }} {{ n.claimable === 1 ? 'premio' : 'premios' }} por reclamar. }
+          </span>
+          <a class="btn btn--primary notice__action" routerLink="/temporada" (click)="season.dismissNotice()">Ver pase</a>
+          <button type="button" class="notice__close" aria-label="Cerrar aviso" (click)="season.dismissNotice()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+      }
     }
     @if (imported(); as done) {
       <div class="notice" role="status">
@@ -79,6 +96,15 @@ import { ImportNotice } from './core/collection/collection.service';
           <span>Social</span>
         </a>
       }
+      <a routerLink="/temporada" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span class="tabbar__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" />
+          </svg>
+          @if (season.claimable().length) { <span class="tabbar__dot" aria-hidden="true"></span> }
+        </span>
+        <span>Pase</span>
+      </a>
       <a routerLink="/buscar" routerLinkActive="active" ariaCurrentWhenActive="page">
         <span class="tabbar__icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -101,6 +127,48 @@ import { ImportNotice } from './core/collection/collection.service';
     </main>
   `,
   styles: `
+    .notice--season {
+      background: linear-gradient(90deg, color-mix(in srgb, #7c5cff 30%, var(--bg-elev)), color-mix(in srgb, #22d3ee 22%, var(--bg-elev)));
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, #22d3ee 50%, transparent);
+      animation: season-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+    .season-badge {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #04121a;
+      background: #22d3ee;
+      box-shadow: 0 0 16px #22d3ee;
+    }
+    .tabbar__icon {
+      position: relative;
+    }
+    .tabbar__dot {
+      position: absolute;
+      top: -2px;
+      right: -4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 8px #22d3ee;
+    }
+    @keyframes season-in {
+      from {
+        transform: translateY(-12px);
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .notice--season {
+        animation: none;
+      }
+    }
+  
     :host {
       display: flex;
       flex-direction: column;
@@ -318,8 +386,15 @@ export class App {
   protected readonly exitDemo = exitDemoMode;
 
   protected readonly online = signal(this.doc.defaultView?.navigator.onLine ?? true);
+  protected readonly season = inject(SeasonService);
+  private readonly auth = inject(AuthService);
 
   constructor() {
+    // El pase se carga en cuanto hay sesión (o en local): así el aviso de nivel sale estés donde estés.
+    void this.auth
+      .whenReady()
+      .then(() => (!this.auth.enabled || this.auth.user() ? this.season.load() : undefined))
+      .catch(() => undefined);
     this.updates.start();
     inject(ZoomGuardService).start();
     const win = this.doc.defaultView;

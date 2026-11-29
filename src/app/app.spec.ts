@@ -4,6 +4,8 @@ import { provideServiceWorker } from '@angular/service-worker';
 
 import { App } from './app';
 import { APP_CONFIG, AppConfig } from './core/config/app-config';
+import { signal } from '@angular/core';
+import { SeasonService } from './core/economy/season.service';
 
 function config(supabase: boolean): AppConfig {
   return {
@@ -21,6 +23,8 @@ describe('App', () => {
         provideRouter([]),
         provideServiceWorker('ngsw-worker.js', { enabled: false }),
         { provide: APP_CONFIG, useValue: config(supabase) },
+        // El pase depende de la colección: en este test basta con su cara pública.
+        { provide: SeasonService, useValue: { notice: signal(null), claimable: signal([]), load: () => Promise.resolve(), dismissNotice: () => undefined } },
       ],
     });
     const fixture = TestBed.createComponent(App);
@@ -29,11 +33,11 @@ describe('App', () => {
     return [...el.querySelectorAll('.tabbar a')].map((a) => a.textContent!.trim());
   }
 
-  it('en local: Juegos, Buscar y Estadísticas', () => {
-    expect(tabs(false)).toEqual(['Juegos', 'Buscar', 'Estadísticas']);
+  it('en local: Juegos, Pase, Buscar y Estadísticas', () => {
+    expect(tabs(false)).toEqual(['Juegos', 'Pase', 'Buscar', 'Estadísticas']);
   });
 
   it('con Supabase añade la pestaña Social', () => {
-    expect(tabs(true)).toEqual(['Juegos', 'Social', 'Buscar', 'Estadísticas']);
+    expect(tabs(true)).toEqual(['Juegos', 'Social', 'Pase', 'Buscar', 'Estadísticas']);
   });
 });

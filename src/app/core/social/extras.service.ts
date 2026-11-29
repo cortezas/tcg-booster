@@ -184,6 +184,17 @@ export class SocialExtrasService {
     }
   }
 
+  // ── Títulos del pase de temporada ──
+  /** Título de cada usuario que tenga uno puesto (si la columna aún no existe, vacío). */
+  async titles(): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    if (!this.enabled) return out;
+    const { data, error } = await (await this.db()).from('profiles').select('id, title').not('title', 'is', null);
+    if (error) return out;
+    for (const r of data as { id: string; title: string }[]) out.set(r.id, r.title);
+    return out;
+  }
+
   // ── Mercadillo ──
   async listings(): Promise<MarketListing[]> {
     const { data, error } = await (await this.db())

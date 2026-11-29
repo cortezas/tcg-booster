@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 
+import { SeasonService } from '../../../core/economy/season.service';
+import { WILDCARD_NAME, wildcardFor } from '../../../core/economy/season';
 import { CollectionService } from '../../../core/collection/collection.service';
 import { InsufficientDustError } from '../../../core/collection/collection.repository';
 import { CRAFT_COST } from '../../../core/economy/dust';
@@ -37,6 +39,11 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
           {{ wished() ? 'En tu lista de deseos' : 'Añadir a deseos' }}
         </button>
       </div>
+      @if (wildcard(); as w) {
+        <button type="button" class="btn wild" [disabled]="busy()" (click)="redeem(w)">
+          Usar {{ wildName(w) }} <span class="muted small">(te quedan {{ season.items()[w] }})</span>
+        </button>
+      }
       <div class="actions">
         <button type="button" class="btn btn--ghost" (click)="closed.emit()">Cerrar</button>
         <button type="button" class="btn btn--primary" [disabled]="!enough() || busy()" (click)="buy()">
@@ -46,6 +53,16 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
     </div>
   `,
   styles: `
+    .wild {
+      width: 100%;
+      margin-top: 4px;
+      color: #1a1200;
+      background: linear-gradient(90deg, #ffe9a8, #ffcf5a);
+      border: 0;
+    }
+    .wild .muted {
+      color: rgb(26 18 0 / 0.7);
+    }
     :host {
       position: fixed;
       inset: 0;
@@ -183,6 +200,29 @@ export class CraftSheetComponent {
   protected readonly enough = computed(() => this.dust() >= this.cost());
 
   protected readonly wished = computed(() => this.collection.wishlist().has(this.card().id));
+
+  // ── Comodines del pase de temporada ──
+  protected readonly season = inject(SeasonService);
+  /** El comodín más barato que sirve para esta carta (si tienes). */
+  protected readonly wildcard = computed(() => wildcardFor(this.tier(), this.season.items()));
+  protected wildName(w: keyof typeof WILDCARD_NAME): string {
+    return WILDCARD_NAME[w].replace('Comodín', 'comodín');
+  }
+
+  protected async redeem(w: keyof typeof WILDCARD_NAME): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const c = this.card();
+      await this.season.redeem(w, { cardId: c.id, gameId: this.gameId(), expansionId: c.expansionId });
+      this.crafted.emit();
+    } catch {
+      this.error.set('No se pudo usar el comodín. Inténtalo otra vez.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
 
   protected async toggleWish(): Promise<void> {
     const c = this.card();

@@ -43,15 +43,18 @@ export function packsSinceHit(openings: readonly Pick<PackOpening, 'cards'>[]): 
 export function boostedPack<T extends { tier: RarityTier }>(
   seed: string,
   generate: (seed: string) => T[],
-  options: { forceHit?: boolean; boost?: boolean } = {},
+  options: { forceHit?: boolean; boost?: boolean; minTier?: RarityTier } = {},
 ): { seed: string; cards: T[] } {
+  // minTier: lo mínimo que tiene que traer (sobre dorado: especial o mejor). Sin él, ultra o mejor.
+  const min = options.minTier ? tierScore(options.minTier) : HIT_SCORE;
+  const hasHit = (cards: readonly { tier: RarityTier }[]) => cards.some((c) => tierScore(c.tier) >= min);
   const first = generate(seed);
   if (hasHit(first) || (!options.forceHit && !options.boost)) return { seed, cards: first };
   if (!options.forceHit) {
     const second = generate(`${seed}~b`);
     return hasHit(second) ? { seed: `${seed}~b`, cards: second } : { seed, cards: first };
   }
-  for (let i = 1; i <= 400; i++) {
+  for (let i = 1; i <= 2000; i++) {
     const s = `${seed}~${i}`;
     const cards = generate(s);
     if (hasHit(cards)) return { seed: s, cards };
