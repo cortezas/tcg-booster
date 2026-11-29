@@ -11,7 +11,10 @@ import { CardLanguageService } from '../../core/data/card-language';
 import { PushService } from '../../core/social/push.service';
 import { computeAchievements, computeStreak, MEDAL_LABEL, medalCount } from '../../core/economy/achievements';
 import { computePoints, countsFromEntries, tierCardsFromOpenings, totalsOf } from '../../core/economy/points';
-import { PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
+import { Card, GameId, PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
+import { Challenge, CHALLENGE_POINTS, weekKey, weeklyChallenges } from '../../core/economy/challenges';
+import { SocialExtrasService } from '../../core/social/extras.service';
+import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
 import { pullScore } from '../../core/pack/pack-opener';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { FeedbackService } from '../../shared/services/feedback.service';
@@ -23,7 +26,7 @@ interface BestPull extends PulledCardRecord {
 
 @Component({
   selector: 'app-stats-page',
-  imports: [DatePipe, RouterLink, RarityLabelPipe],
+  imports: [DatePipe, RouterLink, RarityLabelPipe, HoloCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './stats.page.html',
   styleUrl: './stats.page.scss',
@@ -37,6 +40,59 @@ export class StatsPage {
   protected readonly cardLang = inject(CardLanguageService);
   protected readonly push = inject(PushService);
   protected readonly pushError = signal<string | null>(null);
+  protected readonly extras = inject(SocialExtrasService);
+
+  constructor() {
+    void this.extras.loadClaims().catch(() => undefined);
+    void this.extras.loadBinder().catch(() => undefined);
+  }
+
+  // ── Retos de la semana ──
+  protected readonly week = weekKey();
+  protected readonly CHALLENGE_POINTS = CHALLENGE_POINTS;
+  protected readonly challenges = computed<Challenge[]>(() =>
+    weeklyChallenges(this.openings.hasValue() ? this.openings.value() : []),
+  );
+  protected readonly claimError = signal<string | null>(null);
+  protected isClaimed(c: Challenge): boolean {
+    return this.extras.claims().has(`${this.week}/${c.id}`);
+  }
+  protected async claim(c: Challenge): Promise<void> {
+    this.claimError.set(null);
+    try {
+      await this.extras.claim(this.week, c.id, CHALLENGE_POINTS);
+    } catch {
+      this.claimError.set('No se pudo reclamar. Inténtalo otra vez.');
+    }
+  }
+
+  /** Duelos ganados (solo con cuenta). */
+  private readonly duelWins = resource({
+    loader: async () => {
+      if (!this.extras.enabled) return 0;
+      const me = await this.extras.uid();
+      return (await this.extras.duels()).filter((d) => {
+        if (d.status !== 'done') return false;
+        const mine = d.challenger.id === me ? d.challengerScore : d.opponentScore;
+        const theirs = d.challenger.id === me ? d.opponentScore : d.challengerScore;
+        return (mine ?? 0) > (theirs ?? 0);
+      }).length;
+    },
+  });
+
+  // ── Mi top 9 (binder) ──
+  protected readonly binderCards = resource({
+    params: () => this.extras.binder(),
+    loader: async ({ params }) => {
+      const out: { card: Card; tier: RarityTier; gameId: GameId; expansionId: string }[] = [];
+      for (const b of params) {
+        const cards = await this.catalog.cards(b.gameId, b.expansionId).catch(() => [] as Card[]);
+        const card = cards.find((c) => c.id === b.cardId);
+        if (card) out.push({ card, tier: this.catalog.adapter(b.gameId).rarityTier(card.rarity), gameId: b.gameId, expansionId: b.expansionId });
+      }
+      return out;
+    },
+  });
 
   protected async togglePush(on: boolean): Promise<void> {
     this.pushError.set(null);
@@ -130,6 +186,7 @@ export class StatsPage {
       countsFromEntries([...this.collection.entries().values()]),
       totalsOf(this.expansions.value() ?? []),
       tierCardsFromOpenings(this.openings.hasValue() ? this.openings.value() : []),
+      this.extras.claims().size * CHALLENGE_POINTS,
     ),
   );
 
@@ -143,6 +200,8 @@ export class StatsPage {
           streak: this.streak(),
           points: this.points().total,
           games: GAMES.filter((g) => g.enabled && !g.adminOnly && !g.auto),
+          challenges: this.extras.claims().size,
+          duelWins: this.duelWins.value() ?? 0,
         })
       : [],
   );

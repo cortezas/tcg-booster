@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
+import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
 import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
@@ -24,7 +27,7 @@ interface TradeCard {
 /** Perfil de un amigo: comparar colecciones (para cambiar repetidas) y ver su colección. */
 @Component({
   selector: 'app-friend-page',
-  imports: [RouterLink, ProgressBarComponent, RarityLabelPipe],
+  imports: [RouterLink, ProgressBarComponent, RarityLabelPipe, HoloCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './friend.page.html',
   styleUrl: './friend.page.scss',
@@ -57,11 +60,13 @@ export class FriendPage {
     loader: async ({ params }) => {
       const profile = await this.social.profileByUsername(params);
       if (!profile) return null;
-      const [entries, tiers, allExpansions] = await Promise.all([
+      const [entries, tiers, allExpansions, , challengePoints, binder] = await Promise.all([
         this.social.collectionOf(profile.id),
         this.social.tierCounts().catch(() => new Map()),
         Promise.all(POINT_GAMES.map((g) => this.catalog.expansions(g.id).catch(() => []))),
         this.collection.load(),
+        this.extras.challengePoints().catch(() => new Map<string, number>()),
+        this.extras.binderOf(profile.id).catch(() => []),
       ]);
       const socialGames = new Set<string>(POINT_GAMES.map((g) => g.id));
       // Puntos totales (todos los juegos), igual que en el ranking.
@@ -69,8 +74,15 @@ export class FriendPage {
         countsFromEntries(entries.filter((e) => socialGames.has(e.gameId))),
         totalsOf(allExpansions.flat()),
         tiers.get(profile.id) ?? {},
+        challengePoints.get(profile.id) ?? 0,
       );
-      return { profile, entries, points };
+      // Su top 9, con los datos de cada carta.
+      const binderCards: { card: Card; tier: RarityTier; gameId: GameId; expansionId: string }[] = [];
+      for (const b of binder) {
+        const card = (await this.catalog.cards(b.gameId, b.expansionId).catch(() => [] as Card[])).find((c) => c.id === b.cardId);
+        if (card) binderCards.push({ card, tier: this.catalog.adapter(b.gameId).rarityTier(card.rarity), gameId: b.gameId, expansionId: b.expansionId });
+      }
+      return { profile, entries, points, binderCards };
     },
   });
 
@@ -78,6 +90,34 @@ export class FriendPage {
     params: () => this.game(),
     loader: ({ params }) => this.catalog.expansions(params),
   });
+
+  // ── Duelo ──
+  protected readonly extras = inject(SocialExtrasService);
+  private readonly router = inject(Router);
+  protected readonly duelOpen = signal(false);
+  protected readonly duelExpansion = signal<string>('');
+  protected readonly duelBusy = signal(false);
+  protected readonly duelMsg = signal<string | null>(null);
+  /** Expansiones del juego elegido, de la más nueva a la más vieja (para elegir la del duelo). */
+  protected readonly duelOptions = computed(() =>
+    [...(this.expansions.value() ?? [])].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)),
+  );
+
+  protected async challenge(): Promise<void> {
+    const d = this.data.value();
+    const exp = this.duelOptions().find((e) => e.id === (this.duelExpansion() || this.duelOptions()[0]?.id));
+    if (!d || !exp) return;
+    this.duelBusy.set(true);
+    this.duelMsg.set(null);
+    try {
+      const duel = await this.extras.createDuel(d.profile.id, this.game(), exp.id, exp.name);
+      void this.router.navigate(['/', this.game(), exp.id, 'open'], { queryParams: { modo: 'duelo', duelo: duel.id } });
+    } catch (err) {
+      this.duelMsg.set(extrasErrorMessage(err));
+    } finally {
+      this.duelBusy.set(false);
+    }
+  }
 
   protected readonly comparison = computed(() =>
     this.data.value() ? compareCollections(this.collection.entries(), this.data.value()!.entries, this.game()) : null,

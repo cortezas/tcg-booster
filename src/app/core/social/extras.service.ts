@@ -1,0 +1,353 @@
+import { Injectable, inject, signal } from '@angular/core';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { SupabaseClientProvider } from '../auth/supabase-client';
+import { Wallet } from '../economy/dust';
+import { GameId, PulledCardRecord, RarityTier } from '../models';
+
+/** Carta del binder ("mi top 9"). */
+export interface BinderCard {
+  gameId: GameId;
+  expansionId: string;
+  cardId: string;
+}
+
+export type ReactionKind = 'fire' | 'wow' | 'cry' | 'clap';
+export const REACTIONS: readonly { id: ReactionKind; emoji: string; label: string }[] = [
+  { id: 'fire', emoji: '🔥', label: 'Fuego' },
+  { id: 'wow', emoji: '😱', label: 'Flipante' },
+  { id: 'cry', emoji: '😭', label: 'Qué envidia' },
+  { id: 'clap', emoji: '👏', label: 'Bravo' },
+];
+
+export interface ReactionSummary {
+  counts: Partial<Record<ReactionKind, number>>;
+  mine: ReadonlySet<ReactionKind>;
+}
+
+export interface MarketListing {
+  id: number;
+  seller: { id: string; username: string };
+  cardId: string;
+  gameId: GameId;
+  expansionId: string;
+  reverse: boolean;
+  price: number;
+  card: { name: string; rarity: string; tier: RarityTier; imageSmall: string; expansionName: string };
+  status: 'open' | 'sold' | 'cancelled';
+  createdAt: number;
+}
+
+export interface Duel {
+  id: number;
+  challenger: { id: string; username: string };
+  opponent: { id: string; username: string };
+  gameId: GameId;
+  expansionId: string;
+  expansionName: string;
+  status: 'pending' | 'done' | 'declined';
+  challengerScore: number | null;
+  opponentScore: number | null;
+  challengerOpening: number | null;
+  opponentOpening: number | null;
+  createdAt: number;
+}
+
+export interface DailyEntry {
+  openingId: number;
+  user: { id: string; username: string };
+  cards: PulledCardRecord[];
+  openedAt: number;
+}
+
+const LOCAL_CLAIMS = 'tb-challenge-claims';
+const LOCAL_BINDER = 'tb-binder';
+
+/**
+ * Extras sociales (migración *_social_plus.sql): retos reclamados, reacciones, binder, mercadillo, duelos y ranking
+ * del sobre del día. Sin Supabase (modo local/demo), retos y binder se guardan en el dispositivo y lo demás no existe.
+ */
+@Injectable({ providedIn: 'root' })
+export class SocialExtrasService {
+  private readonly supabase = inject(SupabaseClientProvider);
+  readonly enabled = this.supabase.enabled;
+
+  // ── Retos ──
+  /** Retos reclamados por mí: "semana/id". */
+  readonly claims = signal<ReadonlySet<string>>(new Set());
+  /** Puntos de retos de cada usuario (para el ranking). */
+  async loadClaims(): Promise<void> {
+    if (!this.enabled) {
+      this.claims.set(new Set(readLocal<string[]>(LOCAL_CLAIMS, [])));
+      return;
+    }
+    const db = await this.db();
+    const uid = await this.uid();
+    const { data, error } = await db.from('challenge_claims').select('week, challenge_id').eq('user_id', uid);
+    if (error) throw error;
+    this.claims.set(new Set((data as { week: string; challenge_id: string }[]).map((r) => `${r.week}/${r.challenge_id}`)));
+  }
+
+  async claim(week: string, challengeId: string, points: number): Promise<void> {
+    const key = `${week}/${challengeId}`;
+    if (!this.enabled) {
+      const next = new Set(this.claims()).add(key);
+      writeLocal(LOCAL_CLAIMS, [...next]);
+      this.claims.set(next);
+      return;
+    }
+    const { error } = await (await this.db()).from('challenge_claims').insert({ week, challenge_id: challengeId, points });
+    if (error && error.code !== '23505') throw error;
+    this.claims.set(new Set(this.claims()).add(key));
+  }
+
+  /** Puntos de retos por usuario (todos). En local, solo los tuyos con id 'local'. */
+  async challengePoints(): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    if (!this.enabled) {
+      out.set('local', readLocal<string[]>(LOCAL_CLAIMS, []).length * 100);
+      return out;
+    }
+    const { data, error } = await (await this.db()).from('challenge_claims').select('user_id, points');
+    if (error) throw error;
+    for (const r of data as { user_id: string; points: number }[]) out.set(r.user_id, (out.get(r.user_id) ?? 0) + r.points);
+    return out;
+  }
+
+  // ── Reacciones ──
+  async reactions(openingIds: readonly number[]): Promise<Map<number, ReactionSummary>> {
+    const out = new Map<number, ReactionSummary>();
+    if (!this.enabled || !openingIds.length) return out;
+    const uid = await this.uid();
+    const { data, error } = await (await this.db())
+      .from('reactions')
+      .select('opening_id, user_id, emoji')
+      .in('opening_id', openingIds as number[]);
+    if (error) throw error;
+    for (const r of data as { opening_id: number; user_id: string; emoji: ReactionKind }[]) {
+      const s = out.get(r.opening_id) ?? { counts: {}, mine: new Set<ReactionKind>() };
+      s.counts[r.emoji] = (s.counts[r.emoji] ?? 0) + 1;
+      if (r.user_id === uid) (s.mine as Set<ReactionKind>).add(r.emoji);
+      out.set(r.opening_id, s);
+    }
+    return out;
+  }
+
+  async react(openingId: number, emoji: ReactionKind, on: boolean): Promise<void> {
+    const db = await this.db();
+    if (on) {
+      const { error } = await db.from('reactions').insert({ opening_id: openingId, emoji });
+      if (error && error.code !== '23505') throw error;
+    } else {
+      const { error } = await db.from('reactions').delete().eq('opening_id', openingId).eq('emoji', emoji).eq('user_id', await this.uid());
+      if (error) throw error;
+    }
+  }
+
+  // ── Binder ──
+  readonly binder = signal<BinderCard[]>([]);
+
+  async loadBinder(): Promise<void> {
+    if (!this.enabled) {
+      this.binder.set(readLocal<BinderCard[]>(LOCAL_BINDER, []));
+      return;
+    }
+    const { data, error } = await (await this.db()).from('profiles').select('binder').eq('id', await this.uid()).single();
+    if (error) throw error;
+    this.binder.set(((data as { binder: BinderCard[] | null }).binder ?? []).slice(0, 9));
+  }
+
+  async binderOf(userId: string): Promise<BinderCard[]> {
+    const { data, error } = await (await this.db()).from('profiles').select('binder').eq('id', userId).single();
+    if (error) throw error;
+    return ((data as { binder: BinderCard[] | null }).binder ?? []).slice(0, 9);
+  }
+
+  async setBinder(list: readonly BinderCard[]): Promise<void> {
+    const next = list.slice(0, 9);
+    const before = this.binder();
+    this.binder.set(next);
+    try {
+      if (!this.enabled) {
+        writeLocal(LOCAL_BINDER, next);
+        return;
+      }
+      const { error } = await (await this.db()).from('profiles').update({ binder: next }).eq('id', await this.uid());
+      if (error) throw error;
+    } catch (err) {
+      this.binder.set(before);
+      throw err;
+    }
+  }
+
+  // ── Mercadillo ──
+  async listings(): Promise<MarketListing[]> {
+    const { data, error } = await (await this.db())
+      .from('market_listings')
+      .select('*, profiles!market_listings_seller_fkey(id, username)')
+      .eq('status', 'open')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return (data as Record<string, unknown>[]).map(toListing);
+  }
+
+  async listCard(
+    cardId: string,
+    price: number,
+    card: MarketListing['card'],
+  ): Promise<void> {
+    const { error } = await (await this.db()).rpc('list_card', { p_card_id: cardId, p_price: price, p_card: card });
+    if (error) throw error;
+  }
+
+  async buy(id: number): Promise<Wallet> {
+    const { data, error } = await (await this.db()).rpc('buy_listing', { p_id: id });
+    if (error) throw error;
+    const w = data as { dust: number; crafted: number; dusted: number };
+    return { dust: w.dust, crafted: w.crafted, dusted: w.dusted };
+  }
+
+  async cancelListing(id: number): Promise<void> {
+    const { error } = await (await this.db()).rpc('cancel_listing', { p_id: id });
+    if (error) throw error;
+  }
+
+  // ── Duelos ──
+  async duels(): Promise<Duel[]> {
+    const { data, error } = await (await this.db())
+      .from('duels')
+      .select('*, c:profiles!duels_challenger_fkey(id, username), o:profiles!duels_opponent_fkey(id, username)')
+      .order('created_at', { ascending: false })
+      .limit(60);
+    if (error) throw error;
+    return (data as Record<string, unknown>[]).map(toDuel);
+  }
+
+  async createDuel(opponent: string, gameId: GameId, expansionId: string, expansionName: string): Promise<Duel> {
+    const { data, error } = await (await this.db()).rpc('create_duel', {
+      p_opponent: opponent,
+      p_game_id: gameId,
+      p_expansion_id: expansionId,
+      p_expansion_name: expansionName,
+    });
+    if (error) throw error;
+    return toDuel(data as Record<string, unknown>);
+  }
+
+  async submitDuel(duelId: number, openingId: number): Promise<void> {
+    const { error } = await (await this.db()).rpc('submit_duel', { p_duel: duelId, p_opening: openingId });
+    if (error) throw error;
+  }
+
+  async declineDuel(duelId: number): Promise<void> {
+    const { error } = await (await this.db()).rpc('decline_duel', { p_duel: duelId });
+    if (error) throw error;
+  }
+
+  // ── Sobre del día ──
+  async daily(day: string): Promise<DailyEntry[]> {
+    const { data, error } = await (await this.db())
+      .from('pack_openings')
+      .select('id, opened_at, cards, profiles(id, username)')
+      .eq('daily_day', day)
+      .limit(500);
+    if (error) throw error;
+    return (data as Record<string, unknown>[]).map((r) => {
+      const p = r['profiles'] as { id: string; username: string } | { id: string; username: string }[];
+      return {
+        openingId: r['id'] as number,
+        user: Array.isArray(p) ? p[0] : p,
+        cards: r['cards'] as PulledCardRecord[],
+        openedAt: Date.parse(r['opened_at'] as string),
+      };
+    });
+  }
+
+  async uid(): Promise<string> {
+    const { data } = await (await this.db()).auth.getUser();
+    if (!data.user) throw new Error('Sin sesión');
+    return data.user.id;
+  }
+
+  private db(): Promise<SupabaseClient> {
+    return this.supabase.client();
+  }
+}
+
+/** Mensaje legible de un error de mercadillo/duelos (pistas `hint` de las funciones SQL). */
+export function extrasErrorMessage(err: unknown): string {
+  const hint = (err as { hint?: string } | null)?.hint;
+  switch (hint) {
+    case 'insufficient_dust':
+      return 'No tienes polvo suficiente.';
+    case 'not_open':
+      return 'Esa carta ya no está a la venta.';
+    case 'own_listing':
+      return 'Es tu propia carta.';
+    case 'not_duplicate':
+      return 'Solo puedes vender repetidas (te quedas siempre con una).';
+    case 'bad_opening':
+      return 'Ese sobre no vale para el duelo.';
+    case 'already':
+      return 'Ya has abierto tu sobre de este duelo.';
+    case 'not_pending':
+      return 'Ese duelo ya no está pendiente.';
+  }
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return 'Sin conexión.';
+  return 'No se pudo completar. Inténtalo otra vez.';
+}
+
+function toListing(r: Record<string, unknown>): MarketListing {
+  const p = r['profiles'] as { id: string; username: string } | { id: string; username: string }[] | null;
+  return {
+    id: r['id'] as number,
+    seller: (Array.isArray(p) ? p[0] : p) ?? { id: r['seller'] as string, username: '?' },
+    cardId: r['card_id'] as string,
+    gameId: r['game_id'] as GameId,
+    expansionId: r['expansion_id'] as string,
+    reverse: !!r['reverse'],
+    price: r['price'] as number,
+    card: r['card'] as MarketListing['card'],
+    status: r['status'] as MarketListing['status'],
+    createdAt: Date.parse(r['created_at'] as string),
+  };
+}
+
+function toDuel(r: Record<string, unknown>): Duel {
+  const one = (v: unknown, id: unknown) => {
+    const p = (Array.isArray(v) ? v[0] : v) as { id: string; username: string } | null | undefined;
+    return p ?? { id: id as string, username: '?' };
+  };
+  return {
+    id: r['id'] as number,
+    challenger: one(r['c'], r['challenger']),
+    opponent: one(r['o'], r['opponent']),
+    gameId: r['game_id'] as GameId,
+    expansionId: r['expansion_id'] as string,
+    expansionName: r['expansion_name'] as string,
+    status: r['status'] as Duel['status'],
+    challengerScore: (r['challenger_score'] as number | null) ?? null,
+    opponentScore: (r['opponent_score'] as number | null) ?? null,
+    challengerOpening: (r['challenger_opening'] as number | null) ?? null,
+    opponentOpening: (r['opponent_opening'] as number | null) ?? null,
+    createdAt: Date.parse(r['created_at'] as string),
+  };
+}
+
+function readLocal<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocal(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* sin almacenamiento */
+  }
+}

@@ -34,6 +34,26 @@
     <p class="event event--soon" role="status">{{ text }}</p>
   }
 
+  @if (daily.value(); as d) {
+    <a
+      class="daily"
+      [class.is-done]="d.done"
+      [routerLink]="d.done ? (socialEnabled ? ['/social'] : ['/', d.gameId, d.expansion.id]) : ['/', d.gameId, d.expansion.id, 'open']"
+      [queryParams]="d.done ? (socialEnabled ? { tab: 'hoy' } : {}) : { modo: 'diario' }"
+      [style.--game]="d.game.accentColor"
+    >
+      @if (d.expansion.coverUrl || d.expansion.logoUrl) {
+        <img class="daily__art" [src]="d.expansion.logoUrl || d.expansion.coverUrl" alt="" loading="lazy" />
+      }
+      <span class="daily__text">
+        <span class="eyebrow">Sobre del día · {{ d.game.name }}</span>
+        <strong>{{ d.expansion.name }}</strong>
+        <span class="muted small">{{ d.done ? 'Ya lo has abierto · ver el ranking de hoy' : 'Uno gratis al día: compite con tus amigos por la mejor carta' }}</span>
+      </span>
+      <span class="daily__go" aria-hidden="true">{{ d.done ? '✓' : 'Abrir' }}</span>
+    </a>
+  }
+
   <div class="layout">
     <div class="heroes">
       @for (game of active(); track game.id) {

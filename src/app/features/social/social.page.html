@@ -6,6 +6,7 @@
 
   <div class="chip-row tabs" role="tablist" aria-label="Secciones">
     <button type="button" role="tab" class="chip" [class.active]="tab() === 'activity'" [attr.aria-selected]="tab() === 'activity'" (click)="tab.set('activity')">Actividad</button>
+    <button type="button" role="tab" class="chip" [class.active]="tab() === 'today'" [attr.aria-selected]="tab() === 'today'" (click)="tab.set('today')">Hoy</button>
     <button type="button" role="tab" class="chip" [class.active]="tab() === 'ranking'" [attr.aria-selected]="tab() === 'ranking'" (click)="tab.set('ranking')">Ranking</button>
     <button type="button" role="tab" class="chip" [class.active]="tab() === 'friends'" [attr.aria-selected]="tab() === 'friends'" (click)="tab.set('friends')">Amigos</button>
     <button type="button" role="tab" class="chip" [class.active]="tab() === 'trades'" [attr.aria-selected]="tab() === 'trades'" (click)="tab.set('trades')">
@@ -14,6 +15,8 @@
         <span class="badge badge--new num" [attr.aria-label]="trades.incomingPending() + ' pendientes'">{{ trades.incomingPending() }}</span>
       }
     </button>
+    <button type="button" role="tab" class="chip" [class.active]="tab() === 'market'" [attr.aria-selected]="tab() === 'market'" (click)="tab.set('market')">Mercadillo</button>
+    <button type="button" role="tab" class="chip" [class.active]="tab() === 'duels'" [attr.aria-selected]="tab() === 'duels'" (click)="tab.set('duels')">Duelos</button>
   </div>
 
   @switch (tab()) {
@@ -54,6 +57,22 @@
                   {{ a.expansionName }} · {{ a.openedAt | timeAgo }}
                   @if (a.extraHits > 0) { · +{{ a.extraHits }} más en el sobre }
                 </p>
+                @if (extras.enabled) {
+                  <div class="reactions" role="group" aria-label="Reacciones">
+                    @for (r of REACTIONS; track r.id) {
+                      <button
+                        type="button"
+                        class="reaction"
+                        [class.on]="reactionOf(a.id).mine.has(r.id)"
+                        [attr.aria-pressed]="reactionOf(a.id).mine.has(r.id)"
+                        [attr.aria-label]="r.label"
+                        (click)="react(a.id, r.id)"
+                      >
+                        {{ r.emoji }}@if (reactionOf(a.id).counts[r.id]; as n) { <span class="num">{{ n }}</span> }
+                      </button>
+                    }
+                  </div>
+                }
               </div>
             </li>
           } @empty {
@@ -130,6 +149,115 @@
 
     @case ('trades') {
       <app-trades-inbox />
+    }
+
+    @case ('today') {
+      <p class="muted small tab-note">Ranking del sobre del día ({{ today }}): gana quien saque la mejor carta. Ábrelo desde la portada.</p>
+      @if (daily.isLoading() && !daily.hasValue()) {
+        <p class="muted small" role="status">Cargando…</p>
+      } @else if (daily.error()) {
+        <div class="empty-state"><p>{{ errorText(daily.error()) }}</p><button type="button" class="btn btn--ghost" (click)="daily.reload()">Reintentar</button></div>
+      } @else {
+        <ol class="daily-rank">
+          @for (d of daily.value() ?? []; track d.openingId; let i = $index) {
+            <li class="daily-rank__row" [class.is-me]="isMe(d.user.id)">
+              <span class="daily-rank__pos num">{{ i + 1 }}</span>
+              @if (d.best; as b) {
+                <span class="feed__thumb" [attr.data-tier]="b.tier"><img [src]="b.imageSmall" alt="" loading="lazy" /></span>
+              }
+              <span class="daily-rank__text">
+                <strong>{{ isMe(d.user.id) ? 'Tú' : d.user.username }}</strong>
+                @if (d.best; as b) {
+                  <span class="feed__rarity" [attr.data-tier]="b.tier"><span class="dot"></span>{{ b.name }} · {{ b.rarity | rarityLabel }}</span>
+                }
+              </span>
+            </li>
+          } @empty {
+            <li class="empty-state"><h2>Nadie lo ha abierto aún</h2><p>Sé el primero: el sobre del día está en la portada.</p></li>
+          }
+        </ol>
+      }
+    }
+
+    @case ('market') {
+      <p class="muted small tab-note">Repetidas a la venta por polvo. Para vender una, ábrela en tu colección y toca «Vender». Tienes <strong class="num">{{ collection.wallet().dust.toLocaleString('es-ES') }}</strong> de polvo.</p>
+      @if (marketMsg(); as m) {
+        <p class="propose-msg" [class.propose-msg--error]="!m.ok" role="status">{{ m.text }}</p>
+      }
+      @if (market.isLoading() && !market.hasValue()) {
+        <p class="muted small" role="status">Cargando…</p>
+      } @else if (market.error()) {
+        <div class="empty-state"><p>{{ errorText(market.error()) }}</p><button type="button" class="btn btn--ghost" (click)="market.reload()">Reintentar</button></div>
+      } @else {
+        <ul class="market">
+          @for (l of market.value() ?? []; track l.id) {
+            <li class="market__item" [attr.data-tier]="l.card.tier">
+              <img [src]="l.card.imageSmall" alt="" loading="lazy" />
+              <div class="market__text">
+                <strong>{{ l.card.name }}</strong>
+                <span class="feed__rarity" [attr.data-tier]="l.card.tier"><span class="dot"></span>{{ l.card.rarity | rarityLabel }}@if (l.reverse) { · holo inverso }</span>
+                <span class="muted tiny">{{ l.card.expansionName }} · {{ isMe(l.seller.id) ? 'tuya' : l.seller.username }}</span>
+              </div>
+              @if (isMe(l.seller.id)) {
+                <button type="button" class="btn btn--ghost market__btn" [disabled]="busyListing() === l.id" (click)="cancelListing(l)">Retirar</button>
+              } @else {
+                <button type="button" class="btn btn--primary market__btn" [disabled]="busyListing() === l.id || collection.wallet().dust < l.price" (click)="buy(l)">
+                  <span class="num">{{ l.price.toLocaleString('es-ES') }}</span> polvo
+                </button>
+              }
+            </li>
+          } @empty {
+            <li class="empty-state"><h2>El mercadillo está vacío</h2><p>Pon a la venta una repetida desde su ficha.</p></li>
+          }
+        </ul>
+      }
+    }
+
+    @case ('duels') {
+      <p class="muted small tab-note">Reta a un amigo desde su perfil: cada uno abre un sobre de la misma expansión y gana la mejor carta.</p>
+      @if (duelMsg(); as m) { <p class="propose-msg propose-msg--error" role="alert">{{ m }}</p> }
+      @if (duels.isLoading() && !duels.hasValue()) {
+        <p class="muted small" role="status">Cargando…</p>
+      } @else if (duels.error()) {
+        <div class="empty-state"><p>{{ errorText(duels.error()) }}</p><button type="button" class="btn btn--ghost" (click)="duels.reload()">Reintentar</button></div>
+      } @else {
+        <ul class="duels">
+          @for (d of duels.value() ?? []; track d.id) {
+            <li class="duel" [attr.data-result]="d.status === 'done' ? duelResult(d) : d.status">
+              <div class="duel__text">
+                <strong>Contra {{ rival(d) }}</strong>
+                <span class="muted tiny">{{ d.expansionName }} · {{ d.createdAt | timeAgo }}</span>
+                @if (d.status === 'done') {
+                  <span class="duel__result">
+                    @switch (duelResult(d)) {
+                      @case ('win') { 🏆 Has ganado }
+                      @case ('lose') { Has perdido }
+                      @default { Empate }
+                    }
+                    <span class="muted tiny num">({{ myScore(d) }} – {{ theirScore(d) }})</span>
+                  </span>
+                } @else if (d.status === 'declined') {
+                  <span class="muted small">Rechazado</span>
+                } @else if (myScore(d) === null) {
+                  <span class="small">Te toca abrir tu sobre</span>
+                } @else {
+                  <span class="muted small">Esperando a {{ rival(d) }}…</span>
+                }
+              </div>
+              @if (d.status === 'pending' && myScore(d) === null) {
+                <div class="duel__actions">
+                  <button type="button" class="btn btn--primary market__btn" (click)="openDuel(d)">Abrir mi sobre</button>
+                  @if (!isMe(d.challenger.id)) {
+                    <button type="button" class="btn btn--ghost market__btn" (click)="decline(d)">Rechazar</button>
+                  }
+                </div>
+              }
+            </li>
+          } @empty {
+            <li class="empty-state"><h2>Sin duelos</h2><p>Entra en el perfil de un amigo y toca «Retar a un duelo».</p></li>
+          }
+        </ul>
+      }
     }
 
     @case ('friends') {

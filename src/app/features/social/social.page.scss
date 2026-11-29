@@ -220,3 +220,157 @@ ol {
   height: 14px;
   align-self: center;
 }
+
+// ── Reacciones ──
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 99px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--bg-elev-2);
+  cursor: pointer;
+
+  &.on {
+    background: color-mix(in srgb, var(--tier-special) 30%, var(--bg-elev-2));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-special) 60%, transparent);
+  }
+}
+
+.tab-note {
+  margin: 0 0 12px;
+}
+
+// ── Hoy ──
+.daily-rank {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--bg-elev);
+
+    &.is-me {
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    &:first-child .daily-rank__pos {
+      color: #1a1200;
+      background: linear-gradient(135deg, #ffe27a, #e8b84a);
+    }
+  }
+
+  &__pos {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-weight: 800;
+    background: var(--bg-elev-2);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+}
+
+// ── Mercadillo y duelos ──
+.market,
+.duels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.market__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+
+  img {
+    width: 52px;
+    aspect-ratio: 63 / 88;
+    object-fit: cover;
+    border-radius: 5px;
+    flex: none;
+    box-shadow: 0 0 0 1px var(--tier, transparent);
+  }
+}
+
+.market__text,
+.duel__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.market__btn {
+  flex: none;
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.duel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+
+  &[data-result='win'] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--complete) 60%, transparent);
+  }
+
+  &__result {
+    font-weight: 700;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.propose-msg {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--success);
+
+  &--error {
+    color: #ff9c9c;
+  }
+}

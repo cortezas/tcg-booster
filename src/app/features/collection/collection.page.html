@@ -257,6 +257,7 @@
     [tier]="s.tier"
     [entry]="de() ? undefined : collection.entries().get(s.card.id)"
     [gameId]="gameId()"
+    [expansionName]="data.value()?.expansion?.name"
     (closed)="selected.set(null)"
   />
 }

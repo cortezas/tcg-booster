@@ -31,6 +31,8 @@ export interface PointsBreakdown {
   completed: number;
   half: number;
   games: number;
+  /** Retos semanales reclamados. */
+  challenges: number;
   /** Cuántas expansiones completas / a medias y en cuántos juegos. */
   completedCount: number;
   halfCount: number;
@@ -48,6 +50,8 @@ export function computePoints(
   counts: readonly ExpansionCountLike[],
   totals: ReadonlyMap<string, number>,
   tierCards: Partial<Record<RarityTier, number>>,
+  /** Puntos de retos semanales reclamados. */
+  challenges = 0,
 ): PointsBreakdown {
   let uniqueCards = 0;
   let completedCount = 0;
@@ -70,10 +74,11 @@ export function computePoints(
     completed: completedCount * POINTS.completed,
     half: halfCount * POINTS.half,
     games: games.size * POINTS.game,
+    challenges,
   };
   return {
     ...b,
-    total: b.cards + b.rarity + b.completed + b.half + b.games,
+    total: b.cards + b.rarity + b.completed + b.half + b.games + b.challenges,
     completedCount,
     halfCount,
     gameCount: games.size,

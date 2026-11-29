@@ -37,6 +37,35 @@
         <span class="muted small">· {{ p.completedCount }} expansiones completas · {{ p.gameCount }} juegos</span>
       </p>
     }
+
+    <div class="duel-box">
+      @if (!duelOpen()) {
+        <button type="button" class="btn btn--ghost" (click)="duelOpen.set(true)">⚔️ Retar a un duelo</button>
+      } @else {
+        <label class="duel-box__pick">
+          <span class="muted small">Expansión del duelo (del juego elegido arriba)</span>
+          <select [value]="duelExpansion() || duelOptions()[0]?.id" (change)="duelExpansion.set($any($event.target).value)">
+            @for (e of duelOptions(); track e.id) {
+              <option [value]="e.id">{{ e.name }}</option>
+            }
+          </select>
+        </label>
+        <div class="duel-box__actions">
+          <button type="button" class="btn btn--primary" [disabled]="duelBusy() || !duelOptions().length" (click)="challenge()">Retar y abrir mi sobre</button>
+          <button type="button" class="btn btn--ghost" (click)="duelOpen.set(false)">Cancelar</button>
+        </div>
+      }
+      @if (duelMsg(); as m) { <p class="propose-msg propose-msg--error" role="alert">{{ m }}</p> }
+    </div>
+
+    @if (data.value()?.binderCards?.length) {
+      <h2 class="section-title">Su top 9</h2>
+      <ul class="binder-grid">
+        @for (b of data.value()!.binderCards; track b.card.id) {
+          <li><app-holo-card [card]="b.card" [tier]="b.tier" /></li>
+        }
+      </ul>
+    }
     <div class="kpis">
       <div class="kpi"><span class="kpi__value num">{{ s.unique }}</span><span class="kpi__label">cartas distintas</span></div>
       <div class="kpi"><span class="kpi__value num">{{ s.pct }}%</span><span class="kpi__label">del juego</span></div>

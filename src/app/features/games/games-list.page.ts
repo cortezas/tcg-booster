@@ -3,11 +3,13 @@ import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, 
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { SupabaseClientProvider } from '../../core/auth/supabase-client';
 import { CatalogService } from '../../core/data/catalog.service';
 import { SHOWCASE } from '../../core/data/showcase';
 import { CollectionService } from '../../core/collection/collection.service';
 import { GameId } from '../../core/models';
 import { activeEvent, upcomingHitsHour } from '../../core/economy/events';
+import { dailyExpansion, dailyGame, todayKey } from '../../core/economy/daily';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
 import { TiltService } from '../../shared/services/tilt.service';
 import { GameHeroComponent } from './game-hero.component';
@@ -30,6 +32,19 @@ export class GamesListPage {
   /** Evento de hoy (fin de semana de hits, miércoles flashback). */
   protected readonly event = activeEvent();
   protected readonly hitsSoon = upcomingHitsHour();
+  protected readonly socialEnabled = inject(SupabaseClientProvider).enabled;
+
+  /** Sobre del día: juego y expansión (los mismos para todos hoy) y si ya lo has abierto. */
+  protected readonly daily = resource({
+    params: () => this.collection.packsOpened(),
+    loader: async () => {
+      const gameId = dailyGame(this.catalog.games);
+      const expansion = dailyExpansion(await this.catalog.expansions(gameId));
+      const today = todayKey();
+      const done = (await this.collection.getOpenings(40).catch(() => [])).some((o) => o.dailyDay === today);
+      return expansion ? { gameId, game: this.catalog.game(gameId)!, expansion, done } : null;
+    },
+  });
   /** Juegos activos; los "adminOnly" (en pruebas) solo para el admin. */
   protected readonly active = computed(() =>
     this.catalog.games.filter((g) => g.enabled && !g.auto && (!g.adminOnly || this.auth.isAdmin())),

@@ -37,4 +37,8 @@ export interface PackOpening {
   cards: PulledCardRecord[];
   /** Sobre dios. */
   god?: boolean;
+  /** Tipo: sobre del día, de una caja o de un duelo (sin dato = normal). */
+  kind?: 'daily' | 'box' | 'duel';
+  /** Sobre del día: fecha local "AAAA-MM-DD" (uno por día). */
+  dailyDay?: string;
 }

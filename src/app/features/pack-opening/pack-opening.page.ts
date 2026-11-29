@@ -7,6 +7,9 @@ import { GameId } from '../../core/models';
 import { coverCard, dominantColor, PackHint, packHint } from '../../core/pack/pack-art';
 import { revealOrder } from '../../core/pack/pack-opener';
 import { OpenedPack, PackService } from '../../core/pack/pack.service';
+import { AuthService } from '../../core/auth/auth.service';
+import { dailySeed, todayKey } from '../../core/economy/daily';
+import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
 import { BOX_MIN_HITS, BOX_SIZE, hasHit, packsSinceHit, PITY_LIMIT } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
@@ -36,10 +39,20 @@ export class PackOpeningPage {
   private readonly router = inject(Router);
   private readonly backs = inject(CardBackService);
   private readonly feedback = inject(FeedbackService);
+  private readonly auth = inject(AuthService);
+  private readonly extras = inject(SocialExtrasService);
 
   /** Parámetros de ruta */
   readonly gameId = input.required<GameId>();
   readonly expansionId = input.required<string>();
+  /** `?modo=diario` (sobre del día) o `?modo=duelo&duelo=<id>`. */
+  readonly modo = input<string>();
+  readonly duelo = input<string>();
+  protected readonly isDaily = computed(() => this.modo() === 'diario');
+  protected readonly isDuel = computed(() => this.modo() === 'duelo' && !!this.duelo());
+  /** Ya abriste el sobre del día. */
+  protected readonly dailyDone = signal(false);
+  protected readonly duelMsg = signal<string | null>(null);
 
   protected readonly stage = signal<Stage>('loading');
   protected readonly pack = signal<OpenedPack | null>(null);
@@ -84,7 +97,15 @@ export class PackOpeningPage {
     effect(() => {
       const gameId = this.gameId();
       const expansionId = this.expansionId();
-      untracked(() => void this.prepare(gameId, expansionId));
+      this.modo();
+      this.duelo();
+      untracked(() => {
+        this.batchIndex.set(0);
+        this.batchItems.set([]);
+        this.batchGods.set(0);
+        if (this.modo()) this.batchSize.set(1);
+        void this.prepare(gameId, expansionId);
+      });
     });
   }
 
@@ -114,7 +135,20 @@ export class PackOpeningPage {
       const forceHit = this.pity() >= PITY_LIMIT - 1 || boxNeeds;
       this.forcedHit.set(forceHit);
       this.boosted.set(boost);
-      const pack = await this.packs.open(gameId, expansionId, undefined, { forceHit, boost });
+      let seed: string | undefined;
+      this.dailyDone.set(false);
+      if (this.isDaily()) {
+        const today = todayKey();
+        const recent = await this.collection.getOpenings(40).catch(() => []);
+        if (recent.some((o) => o.dailyDay === today)) {
+          this.dailyDone.set(true);
+          this.stage.set('error');
+          this.error.set('Ya has abierto el sobre del día. ¡Vuelve mañana!');
+          return;
+        }
+        seed = dailySeed(this.auth.user()?.id ?? null);
+      }
+      const pack = await this.packs.open(gameId, expansionId, seed, { forceHit, boost });
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       await this.dress(gameId, expansionId);
       this.hint.set(packHint(pack.cards, pack.god));
@@ -180,8 +214,12 @@ export class PackOpeningPage {
     }
   }
 
-  /** Otra tanda del mismo tamaño. */
+  /** Otra tanda del mismo tamaño (tras el sobre del día o un duelo, sobres normales). */
   protected again(): void {
+    if (this.modo()) {
+      void this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      return;
+    }
     this.boxHits = 0;
     this.boxOpened.set(false);
     this.batchIndex.set(0);
@@ -194,10 +232,29 @@ export class PackOpeningPage {
     void this.router.navigate(['/', this.gameId(), this.expansionId()]);
   }
 
+  private async submitDuel(): Promise<void> {
+    const id = this.collection.lastOpeningId();
+    if (!id) return;
+    try {
+      await this.extras.submitDuel(Number(this.duelo()), id);
+      this.duelMsg.set('Sobre del duelo guardado: el resultado sale en Social → Duelos.');
+    } catch (err) {
+      this.duelMsg.set(extrasErrorMessage(err));
+    }
+  }
+
   private save(): Promise<RevealItem[]> {
     const pack = this.pack();
     if (!pack) return Promise.reject(new Error('No hay sobre'));
-    this.saving ??= this.collection.registerPack(this.gameId(), pack).then((records) => {
+    const extra = this.isDaily()
+      ? { kind: 'daily' as const, dailyDay: todayKey() }
+      : this.isDuel()
+        ? { kind: 'duel' as const }
+        : this.batchSize() === BOX_SIZE
+          ? { kind: 'box' as const }
+          : {};
+    this.saving ??= this.collection.registerPack(this.gameId(), pack, extra).then((records) => {
+      if (this.isDuel()) void this.submitDuel();
       const hit = hasHit(pack.cards);
       this.pity.set(hit ? 0 : Math.min(PITY_LIMIT, this.pity() + 1));
       if (hit) this.boxHits++;

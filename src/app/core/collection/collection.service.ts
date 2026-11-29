@@ -145,7 +145,14 @@ export class CollectionService {
    * Guarda un sobre abierto: suma sus cartas y lo añade al histórico.
    * Devuelve las cartas marcando cuáles eran nuevas (no las tenías antes del sobre).
    */
-  async registerPack(gameId: GameId, pack: OpenedPack): Promise<PulledCardRecord[]> {
+  /** Id del último sobre guardado (para enlazarlo a un duelo). */
+  readonly lastOpeningId = signal<number | null>(null);
+
+  async registerPack(
+    gameId: GameId,
+    pack: OpenedPack,
+    extra: Pick<PackOpening, 'kind' | 'dailyDay'> = {},
+  ): Promise<PulledCardRecord[]> {
     await this.load();
     const before = this._entries();
     const seen = new Set<string>();
@@ -177,8 +184,11 @@ export class CollectionService {
       seed: pack.seed,
       cards: records,
       ...(pack.god ? { god: true } : {}),
+      ...(extra.kind ? { kind: extra.kind } : {}),
+      ...(extra.dailyDay ? { dailyDay: extra.dailyDay } : {}),
     };
-    await this.repo.addOpening(opening);
+    const saved = await this.repo.addOpening(opening);
+    this.lastOpeningId.set(saved.id ?? null);
 
     this._entries.update((map) => {
       const next = new Map(map);

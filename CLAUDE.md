@@ -372,6 +372,26 @@ caché) y marca las que tienes. "Guardar como objetivo" ("Todos los «charizard�
 - **Numeradas /10**: cada carta ultra o mejor tiene 1/25 de salir numerada (`serialsFor`, determinista por semilla);
   se guarda `serial` en el histórico del sobre (`PulledCardRecord.serial`), no en la colección. Rótulo "¡NUMERADA 07/10!".
 
+### Sobre del día, retos, reacciones, top 9, mercadillo y duelos (migración `*_social_plus.sql`)
+
+Servicio `core/social/extras.service.ts` (`SocialExtrasService`). Sin Supabase (local/demo) solo hay retos y top 9,
+guardados en el dispositivo.
+- **Sobre del día** (`core/economy/daily.ts`): juego y expansión rotan por día (iguales para todos; `dailyGame`,
+  `dailyExpansion`), semilla por usuario y día (`dailySeed`: no se puede recargar). Portada → `/:game/:exp/open?modo=diario`.
+  Se guarda con `kind='daily'` y `daily_day` (índice único por usuario y día). Ranking en Social → Hoy (mejor carta).
+- **Retos semanales** (`core/economy/challenges.ts`): 3 por semana (lunes a domingo), deterministas; progreso con los
+  sobres de la semana; al completarlos, "Reclamar" → tabla `challenge_claims` (+100 puntos al ranking: 4.º
+  parámetro de `computePoints`) y medalla "Retador". En Estadísticas.
+- **Reacciones** 🔥😱😭👏 en el muro (tabla `reactions`, una de cada tipo por usuario y sobre).
+- **Top 9** (`profiles.binder`, máx. 9): botón "Top 9" en la ficha de carta; se ve en Estadísticas y en el perfil del amigo.
+- **Mercadillo** (`market_listings` + `list_card` / `buy_listing` / `cancel_listing`, atómicas): "Vender" en la ficha
+  de una repetida (precio en polvo, sugerido CRAFT_COST/2); la copia sale de la colección al ponerla a la venta y
+  vuelve si se retira. Social → Mercadillo.
+- **Duelos** (`duels` + `create_duel` / `submit_duel` / `decline_duel`): desde el perfil del amigo se elige expansión,
+  se crea y se abre el propio sobre (`?modo=duelo&duelo=<id>`, `kind='duel'`); `submit_duel` puntúa en SQL
+  (mejor `pull_score` ×100 + suma). Social → Duelos; medalla "Duelista" por victorias.
+- `CollectionService.registerPack(game, pack, { kind, dailyDay })` y `lastOpeningId` (para enlazar el sobre al duelo).
+
 ### Holo inverso
 
 Versión aparte de una carta: `CollectionEntry.reverseCount` / `collections.reverse_count` (0..count). Los sobres la

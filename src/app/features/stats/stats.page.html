@@ -93,6 +93,48 @@
     </ol>
   </section>
 
+  <section class="challenges" aria-labelledby="ch-title">
+    <div class="section-head">
+      <h2 id="ch-title" class="section-title">Retos de la semana</h2>
+      <span class="muted small">+{{ CHALLENGE_POINTS }} puntos cada uno · se renuevan el lunes</span>
+    </div>
+    <ul>
+      @for (c of challenges(); track c.id) {
+        <li class="challenge" [class.is-done]="c.done">
+          <div class="challenge__text">
+            <strong>{{ c.title }}</strong>
+            <span class="challenge__bar" aria-hidden="true"><span [style.width.%]="(c.value / c.target) * 100"></span></span>
+            <span class="muted tiny num">{{ c.value }}/{{ c.target }}</span>
+          </div>
+          @if (isClaimed(c)) {
+            <span class="badge badge--complete">Hecho</span>
+          } @else if (c.done) {
+            <button type="button" class="btn btn--primary challenge__claim" (click)="claim(c)">Reclamar +{{ CHALLENGE_POINTS }}</button>
+          }
+        </li>
+      }
+    </ul>
+    @if (claimError(); as e) { <p class="muted small" role="alert">{{ e }}</p> }
+  </section>
+
+  <section class="binder" aria-labelledby="binder-title">
+    <div class="section-head">
+      <h2 id="binder-title" class="section-title">Mi top 9</h2>
+      <span class="muted small">{{ extras.binder().length }}/9 · elige cartas desde su ficha</span>
+    </div>
+    @if (binderCards.value()?.length) {
+      <ul class="binder__grid">
+        @for (b of binderCards.value(); track b.card.id) {
+          <li>
+            <a [routerLink]="['/', b.gameId, b.expansionId]"><app-holo-card [card]="b.card" [tier]="b.tier" /></a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted small">Abre la ficha de una carta tuya y toca «Top 9» para enseñarla aquí (y a tus amigos en tu perfil).</p>
+    }
+  </section>
+
   <section class="achievements" aria-labelledby="ach-title">
     <div class="section-head">
       <h2 id="ach-title" class="section-title">Logros</h2>

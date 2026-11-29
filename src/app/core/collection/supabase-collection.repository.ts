@@ -24,6 +24,8 @@ interface PackOpeningRow {
   opened_at: string;
   cards: PulledCardRecord[];
   god?: boolean;
+  kind?: string | null;
+  daily_day?: string | null;
 }
 
 /**
@@ -88,6 +90,8 @@ export class SupabaseCollectionRepository extends CollectionRepository {
         opened_at: new Date(opening.openedAt).toISOString(),
         cards: opening.cards,
         god: !!opening.god,
+        kind: opening.kind ?? null,
+        daily_day: opening.dailyDay ?? null,
       })
       .select()
       .single();
@@ -232,5 +236,7 @@ function toOpening(row: PackOpeningRow): PackOpening {
     openedAt: Date.parse(row.opened_at),
     cards: row.cards,
     ...(row.god ? { god: true } : {}),
+    ...(row.kind ? { kind: row.kind as PackOpening['kind'] } : {}),
+    ...(row.daily_day ? { dailyDay: row.daily_day } : {}),
   };
 }

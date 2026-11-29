@@ -83,6 +83,10 @@ export interface AchievementInput {
   points?: number;
   /** Juegos con su nombre, para "Maestro de <juego>". */
   games?: readonly { id: string; name: string }[];
+  /** Retos semanales completados (reclamados). */
+  challenges?: number;
+  /** Duelos ganados. */
+  duelWins?: number;
 }
 
 interface Stats {
@@ -97,6 +101,8 @@ interface Stats {
   dusted: number;
   gods: number;
   points: number;
+  challenges: number;
+  duelWins: number;
 }
 
 /** Logro por niveles: bronce, plata, oro y platino. */
@@ -131,6 +137,8 @@ const TRACKS: readonly Track[] = [
   { id: 'dust', title: 'Alquimista', description: 'Convierte {n} repetidas en polvo', levels: [50, 250, 1000, 5000], value: (s) => s.dusted },
   { id: 'craft', title: 'A medida', description: 'Compra {n} cartas con polvo', levels: [1, 10, 50, 200], value: (s) => s.crafted },
   { id: 'points', title: 'Puntuación', description: 'Llega a {n} puntos', levels: [1000, 5000, 20000, 100000], value: (s) => s.points },
+  { id: 'challenges', title: 'Retador', description: 'Completa {n} retos semanales', levels: [1, 6, 20, 50], value: (s) => s.challenges },
+  { id: 'duels', title: 'Duelista', description: 'Gana {n} duelos de sobres', levels: [1, 5, 20, 50], value: (s) => s.duelWins },
 ];
 
 const firstOf = (tier: RarityTier, title: string, description: string): Single => ({
@@ -189,6 +197,8 @@ export function computeAchievements(input: AchievementInput): Achievement[] {
     dusted: wallet.dusted,
     gods: openings.filter((o) => o.god).length,
     points: input.points ?? 0,
+    challenges: input.challenges ?? 0,
+    duelWins: input.duelWins ?? 0,
   };
 
   const tracks = TRACKS.map((t): Achievement => {

@@ -12,8 +12,23 @@ import { TradesInboxComponent } from './trades-inbox.component';
 import { computePoints, totalsOf } from '../../core/economy/points';
 import { POINT_GAMES, SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
 import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
+import { Router } from '@angular/router';
+import { CollectionService } from '../../core/collection/collection.service';
+import { todayKey } from '../../core/economy/daily';
+import { PulledCardRecord } from '../../core/models';
+import {
+  Duel,
+  extrasErrorMessage,
+  MarketListing,
+  REACTIONS,
+  ReactionKind,
+  ReactionSummary,
+  SocialExtrasService,
+} from '../../core/social/extras.service';
 
-type Tab = 'activity' | 'ranking' | 'friends' | 'trades';
+type Tab = 'activity' | 'today' | 'ranking' | 'friends' | 'trades' | 'market' | 'duels';
+
+const TAB_PARAM: Record<string, Tab> = { cambios: 'trades', hoy: 'today', mercadillo: 'market', duelos: 'duels' };
 type Metric = 'points' | 'unique' | 'completed' | 'best';
 
 export interface RankedRow extends LeaderboardRow {
@@ -45,7 +60,7 @@ export class SocialPage {
   protected readonly trades = inject(TradeService);
   /** Query param `?tab=cambios` para abrir directamente la bandeja. */
   readonly tabParam = input<string>(undefined, { alias: 'tab' });
-  protected readonly tab = linkedSignal<Tab>(() => (this.tabParam() === 'cambios' ? 'trades' : 'activity'));
+  protected readonly tab = linkedSignal<Tab>(() => TAB_PARAM[this.tabParam() ?? ''] ?? 'activity');
 
   constructor() {
     // Carga los cambios en segundo plano para el contador de pendientes.
@@ -63,17 +78,129 @@ export class SocialPage {
 
   protected readonly activity = resource({ loader: () => this.social.activity() });
 
+  // ── Extras: reacciones, sobre del día, mercadillo y duelos ──
+  protected readonly extras = inject(SocialExtrasService);
+  protected readonly collection = inject(CollectionService);
+  private readonly router = inject(Router);
+  protected readonly REACTIONS = REACTIONS;
+
+  private readonly reactionsRes = resource({
+    params: () => (this.activity.value() ?? []).map((a) => a.id),
+    loader: ({ params }) => this.extras.reactions(params),
+  });
+  /** Reacciones con los cambios locales (al tocar se ve al momento). */
+  protected readonly reactions = linkedSignal<Map<number, ReactionSummary>>(() => this.reactionsRes.value() ?? new Map());
+
+  protected reactionOf(openingId: number): ReactionSummary {
+    return this.reactions().get(openingId) ?? { counts: {}, mine: new Set() };
+  }
+
+  protected async react(openingId: number, emoji: ReactionKind): Promise<void> {
+    const cur = this.reactionOf(openingId);
+    const on = !cur.mine.has(emoji);
+    const mine = new Set(cur.mine);
+    if (on) mine.add(emoji);
+    else mine.delete(emoji);
+    const counts = { ...cur.counts, [emoji]: Math.max(0, (cur.counts[emoji] ?? 0) + (on ? 1 : -1)) };
+    const apply = (s: ReactionSummary) => this.reactions.update((m) => new Map(m).set(openingId, s));
+    apply({ counts, mine });
+    try {
+      await this.extras.react(openingId, emoji, on);
+    } catch {
+      apply(cur);
+    }
+  }
+
+  /** Ranking del sobre del día: la mejor carta de cada uno hoy. */
+  protected readonly today = todayKey();
+  protected readonly daily = resource({
+    params: () => (this.tab() === 'today' ? this.today : undefined),
+    loader: async ({ params }) =>
+      (await this.extras.daily(params!))
+        .map((d) => ({ ...d, best: [...d.cards].sort((a, b) => pullScore(b) - pullScore(a))[0] as PulledCardRecord | undefined }))
+        .sort((a, b) => (b.best ? pullScore(b.best) : -1) - (a.best ? pullScore(a.best) : -1) || a.openedAt - b.openedAt),
+  });
+
+  protected readonly market = resource({
+    params: () => (this.tab() === 'market' ? true : undefined),
+    loader: () => this.extras.listings(),
+  });
+  protected readonly marketMsg = signal<{ ok: boolean; text: string } | null>(null);
+  protected readonly busyListing = signal<number | null>(null);
+
+  protected async buy(l: MarketListing): Promise<void> {
+    this.busyListing.set(l.id);
+    this.marketMsg.set(null);
+    try {
+      await this.extras.buy(l.id);
+      await this.collection.refresh();
+      this.marketMsg.set({ ok: true, text: `¡Comprada! ${l.card.name} ya está en tu colección.` });
+      this.market.reload();
+    } catch (err) {
+      this.marketMsg.set({ ok: false, text: extrasErrorMessage(err) });
+    } finally {
+      this.busyListing.set(null);
+    }
+  }
+
+  protected async cancelListing(l: MarketListing): Promise<void> {
+    this.busyListing.set(l.id);
+    try {
+      await this.extras.cancelListing(l.id);
+      await this.collection.refresh();
+      this.market.reload();
+    } catch (err) {
+      this.marketMsg.set({ ok: false, text: extrasErrorMessage(err) });
+    } finally {
+      this.busyListing.set(null);
+    }
+  }
+
+  protected readonly duels = resource({
+    params: () => (this.tab() === 'duels' ? true : undefined),
+    loader: () => this.extras.duels(),
+  });
+  protected readonly duelMsg = signal<string | null>(null);
+
+  protected myScore(d: Duel): number | null {
+    return d.challenger.id === this.auth.user()?.id ? d.challengerScore : d.opponentScore;
+  }
+  protected theirScore(d: Duel): number | null {
+    return d.challenger.id === this.auth.user()?.id ? d.opponentScore : d.challengerScore;
+  }
+  protected rival(d: Duel): string {
+    return d.challenger.id === this.auth.user()?.id ? d.opponent.username : d.challenger.username;
+  }
+  protected openDuel(d: Duel): void {
+    void this.router.navigate(['/', d.gameId, d.expansionId, 'open'], { queryParams: { modo: 'duelo', duelo: d.id } });
+  }
+  protected async decline(d: Duel): Promise<void> {
+    try {
+      await this.extras.declineDuel(d.id);
+      this.duels.reload();
+    } catch (err) {
+      this.duelMsg.set(extrasErrorMessage(err));
+    }
+  }
+  /** Puntuación de duelo → texto ("Hiper rara", etc. no lo sabemos aquí: se muestra el número). */
+  protected duelResult(d: Duel): 'win' | 'lose' | 'tie' {
+    const a = this.myScore(d) ?? 0;
+    const b = this.theirScore(d) ?? 0;
+    return a > b ? 'win' : a < b ? 'lose' : 'tie';
+  }
+
   /** Ranking y amigos comparten datos: se cargan juntos (todos los juegos). */
   protected readonly board = resource({
     loader: async () => {
-      const [rows, best, counts, tiers, allExpansions] = await Promise.all([
+      const [rows, best, counts, tiers, allExpansions, challengePoints] = await Promise.all([
         this.social.leaderboard(),
         this.social.bestPulls(),
         this.social.expansionCounts(),
         this.social.tierCounts(),
         Promise.all(POINT_GAMES.map((g) => this.catalog.expansions(g.id).catch(() => []))),
+        this.extras.challengePoints().catch(() => new Map<string, number>()),
       ]);
-      return { rows, best, counts, tiers, totals: totalsOf(allExpansions.flat()) };
+      return { rows, best, counts, tiers, totals: totalsOf(allExpansions.flat()), challengePoints };
     },
   });
 
@@ -85,7 +212,7 @@ export class SocialPage {
 
   protected readonly ranked = computed<RankedRow[]>(() => {
     if (!this.board.hasValue()) return [];
-    const { rows, best, counts, tiers, totals: allTotals } = this.board.value();
+    const { rows, best, counts, tiers, totals: allTotals, challengePoints } = this.board.value();
     const socialGames = new Set<string>(POINT_GAMES.map((g) => g.id));
     const game = this.game();
     const expansions = this.expansions.value() ?? [];
@@ -102,6 +229,7 @@ export class SocialPage {
           counts.filter((c) => c.userId === r.id && socialGames.has(c.gameId)),
           allTotals,
           tiers.get(r.id) ?? {},
+          challengePoints.get(r.id) ?? 0,
         ).total;
         const value =
           metric === 'points'

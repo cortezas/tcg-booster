@@ -20,7 +20,12 @@
           @if (boosted() && event; as ev) {
             <p class="event-banner" role="status"><strong>{{ ev.title }}</strong> · doble de probabilidad de hits</p>
           }
-          @if (batchIndex() === 0) {
+          @if (isDaily()) {
+            <p class="mode-banner" role="status"><strong>Sobre del día</strong> · uno al día, compite en el ranking de hoy</p>
+          } @else if (isDuel()) {
+            <p class="mode-banner mode-banner--duel" role="status"><strong>Duelo</strong> · gana quien saque la mejor carta</p>
+          }
+          @if (batchIndex() === 0 && !modo()) {
             <div class="chip-row batch" role="radiogroup" aria-label="Sobres seguidos">
               @for (n of batchOptions; track n) {
                 <button type="button" role="radio" class="chip" [class.active]="batchSize() === n" [attr.aria-checked]="batchSize() === n" (click)="batchSize.set(n)">
@@ -34,7 +39,7 @@
           } @else {
             <p class="batch-progress num" role="status">Sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</p>
           }
-          @if (batchSize() === BOX_SIZE && batchIndex() === 0 && !boxOpened()) {
+          @if (batchSize() === BOX_SIZE && batchIndex() === 0 && !boxOpened() && !modo()) {
             <!-- Caja: se abre la caja y luego sale el primer sobre. -->
             <app-booster-box
               [name]="p.expansion.name"
@@ -79,11 +84,22 @@
         }
       }
       @case ('summary') {
+        @if (duelMsg(); as m) {
+          <p class="mode-banner mode-banner--duel" role="status">{{ m }} <a routerLink="/social" [queryParams]="{ tab: 'duelos' }">Ver duelos</a></p>
+        }
+        @if (isDaily()) {
+          <p class="mode-banner" role="status">¡Sobre del día abierto! <a routerLink="/social" [queryParams]="{ tab: 'hoy' }">Ver el ranking de hoy</a></p>
+        }
         <app-pack-summary [items]="batchItems()" [gameId]="gameId()" [packs]="batchSize()" [god]="batchGods() > 0" (again)="again()" (collection)="goToCollection()" />
       }
       @case ('error') {
         <p>{{ error() }}</p>
-        <button type="button" class="btn" (click)="prepare()">Reintentar</button>
+        @if (dailyDone()) {
+          <a class="btn" routerLink="/social" [queryParams]="{ tab: 'hoy' }">Ver el ranking de hoy</a>
+          <a class="btn btn--ghost" [routerLink]="[]" [queryParams]="{}">Abrir un sobre normal</a>
+        } @else {
+          <button type="button" class="btn" (click)="prepare()">Reintentar</button>
+        }
       }
     }
   </div>

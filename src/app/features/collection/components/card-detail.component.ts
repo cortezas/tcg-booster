@@ -1,4 +1,6 @@
 import { DatePipe } from '@angular/common';
+import { extrasErrorMessage, SocialExtrasService } from '../../../core/social/extras.service';
+import { CRAFT_COST } from '../../../core/economy/dust';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, resource, signal } from '@angular/core';
 
 import { AuthService } from '../../../core/auth/auth.service';
@@ -86,6 +88,18 @@ const TYPE_EN: Record<string, string> = {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5M11 8v6M8 11h6" /></svg>
           Ampliar
         </button>
+        @if (owned()) {
+          <button type="button" class="tool" [class.on]="inBinder()" [attr.aria-pressed]="inBinder()" [disabled]="!inBinder() && extras.binder().length >= 9" (click)="toggleBinder()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+            Top 9
+          </button>
+        }
+        @if (extras.enabled && (entry()?.count ?? 0) > 1) {
+          <button type="button" class="tool" [class.on]="selling()" (click)="selling.set(!selling()); sellMsg.set(null); sellPrice() || sellPrice.set(defaultPrice())">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9h18v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 14v6h14v-6" /></svg>
+            Vender
+          </button>
+        }
         @if (canUpload()) {
           <label class="tool" [class.busy]="uploading()">
             <input type="file" accept="image/*" class="visually-hidden" [disabled]="uploading()" (change)="upload($event)" />
@@ -94,6 +108,16 @@ const TYPE_EN: Record<string, string> = {
           </label>
         }
       </div>
+      @if (selling()) {
+        <form class="sell" (submit)="$event.preventDefault(); sell()">
+          <label>
+            <span class="muted small">Precio en polvo (te quedas con 1 copia)</span>
+            <input type="number" min="1" max="100000" [value]="sellPrice()" (input)="sellPrice.set(+$any($event.target).value)" />
+          </label>
+          <button type="submit" class="btn btn--primary" [disabled]="sellBusy() || sellPrice() < 1">{{ sellBusy() ? 'Poniendo…' : 'Poner en el mercadillo' }}</button>
+        </form>
+      }
+      @if (sellMsg(); as m) { <p class="muted small" role="status">{{ m }}</p> }
       <p class="error" role="alert">{{ markError() }}</p>
       @if (uploadMsg()) {
         <p class="muted small upload-msg" role="status">{{ uploadMsg() }}</p>
@@ -572,7 +596,54 @@ export class CardDetailComponent {
   private readonly collection = inject(CollectionService);
   private readonly lang = inject(CardLanguageService);
 
+  protected readonly extras = inject(SocialExtrasService);
+  protected readonly selling = signal(false);
+  protected readonly sellBusy = signal(false);
+  protected readonly sellMsg = signal<string | null>(null);
+  protected readonly sellPrice = signal(0);
+  /** Precio sugerido: la mitad de lo que cuesta comprarla con polvo. */
+  protected readonly defaultPrice = computed(() => Math.max(1, Math.round(CRAFT_COST[this.tier()] / 2)));
+
+  protected readonly inBinder = computed(() => this.extras.binder().some((b) => b.cardId === this.card().id));
+
+  protected async toggleBinder(): Promise<void> {
+    const card = this.card();
+    const list = this.extras.binder();
+    const next = this.inBinder()
+      ? list.filter((b) => b.cardId !== card.id)
+      : [...list, { gameId: this.gameId() as GameId, expansionId: card.expansionId, cardId: card.id }];
+    try {
+      await this.extras.setBinder(next);
+    } catch {
+      this.sellMsg.set('No se pudo guardar tu top 9.');
+    }
+  }
+
+  protected async sell(): Promise<void> {
+    const card = this.card();
+    this.sellBusy.set(true);
+    this.sellMsg.set(null);
+    try {
+      await this.extras.listCard(card.id, this.sellPrice(), {
+        name: card.name,
+        rarity: card.rarity,
+        tier: this.tier(),
+        imageSmall: card.imageSmall,
+        expansionName: this.expansionName() ?? '',
+      });
+      await this.collection.refresh();
+      this.selling.set(false);
+      this.sellMsg.set('¡En el mercadillo! Lo verás en Social → Mercadillo.');
+    } catch (err) {
+      this.sellMsg.set(extrasErrorMessage(err));
+    } finally {
+      this.sellBusy.set(false);
+    }
+  }
+
   readonly card = input.required<Card>();
+  /** Nombre de la expansión (para el mercadillo). */
+  readonly expansionName = input<string>();
   readonly tier = input.required<RarityTier>();
   readonly entry = input<CollectionEntry | undefined>();
   /** Juego de la carta: elige el dorso al darle la vuelta. */
