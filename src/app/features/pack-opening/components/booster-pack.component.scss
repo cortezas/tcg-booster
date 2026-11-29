@@ -394,9 +394,7 @@ $teeth: 8px;
   }
 }
 
-// Al rasgarlo se apagan los adornos y el halo estalla.
-:host(.is-torn) .pack__rays,
-:host(.is-torn) .pack__ring,
+// Al rasgarlo se apagan las chispas; rayos y anillo pasan a la explosión (ver "Explosión al abrir").
 :host(.is-torn) .pack__spark {
   display: none;
 }
@@ -488,9 +486,80 @@ $teeth: 8px;
   }
 }
 
-// El aura estalla al abrirlo.
+// ── Explosión al abrir ──
+// Antes quedaba un óvalo dorado fijo detrás de las cartas. Ahora: destello blanco con el color del sobre,
+// rayos que salen disparados girando y una onda expansiva; todo se apaga en menos de un segundo.
 :host(.is-torn:not([data-hint='none'])) .pack__aura {
-  animation: aura-burst 0.9s ease-out forwards;
+  opacity: 1;
+  --burst: color-mix(in srgb, var(--pack-color, #8fb3ff) 70%, #fff);
+
+  &::before {
+    background: radial-gradient(
+      closest-side,
+      rgb(255 255 255 / 0.95),
+      color-mix(in srgb, var(--burst) 55%, transparent) 32%,
+      transparent 70%
+    );
+    animation: burst-flash 0.8s ease-out forwards;
+  }
+
+  .pack__rays {
+    background: repeating-conic-gradient(
+      from 0deg,
+      color-mix(in srgb, var(--burst) 85%, transparent) 0deg 4deg,
+      transparent 4deg 18deg
+    );
+    animation: burst-rays 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  }
+
+  .pack__ring {
+    border-radius: 50%;
+    inset: 10%;
+    box-shadow:
+      0 0 0 3px rgb(255 255 255 / 0.9),
+      0 0 30px 10px color-mix(in srgb, var(--burst) 70%, transparent);
+    animation: burst-ring 0.75s ease-out forwards;
+  }
+}
+
+@keyframes burst-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes burst-rays {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6) rotate(50deg);
+  }
+}
+
+@keyframes burst-ring {
+  0% {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
 }
 
 // Y el sobre se va hacia abajo para dar paso al revelado.
@@ -654,12 +723,6 @@ $teeth: 8px;
   }
 }
 
-@keyframes aura-burst {
-  to {
-    opacity: 1;
-    scale: 1.6;
-  }
-}
 
 @keyframes sheen {
   from {

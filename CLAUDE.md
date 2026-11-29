@@ -381,7 +381,9 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    optcgapi van por el proxy `/op-img/`), su ilustración recortada, logo y bordes dentados (máscaras CSS). La chispa sigue
    al dedo, la tira vuela y asoman las cartas (dorsos reales del juego con `<app-card-back>`, no siluetas). `packHint` pone el aviso
    detrás del sobre sin decir qué hay: halo, rayos que giran (de colores en "high"), anillo que late, chispas y temblor
-   si es muy buena (`.pack__aura`, `.pack__rays`, `.pack__ring`, `.pack__spark`).
+   si es muy buena (`.pack__aura`, `.pack__rays`, `.pack__ring`, `.pack__spark`). Al rasgar, si había aviso, explosión corta
+   (destello con el color del sobre, rayos disparados y onda; "Explosión al abrir" en el SCSS) que se apaga sola: no
+   dejar un halo fijo detrás de las cartas.
    Aspecto "con cuerpo" (bloque final de `booster-pack.component.scss`): la ventana de arte de la carta de portada,
    ampliada (232 %) hasta cubrir todo el cuerpo sin desenfoque y con un degradado oscuro abajo; encuadre por juego
    con `[data-game]` (Yu-Gi-Oh! y Magic tienen el arte más abajo). Abombado del plástico (`.pack__pillow`), canto
