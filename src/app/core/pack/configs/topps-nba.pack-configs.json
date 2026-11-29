@@ -1,0 +1,73 @@
+{
+  "gameId": "topps-nba",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Variation": 50,
+      "Case Hit": 40,
+      "Autograph": 10
+    },
+    "fallback": [
+      "Insert"
+    ]
+  },
+  "default": {
+    "id": "topps-nba-chrome",
+    "name": "Sobre Chrome (8 cartas)",
+    "slots": [
+      {
+        "label": "Base",
+        "count": 5,
+        "weights": {
+          "Base": 80,
+          "Rookie": 20
+        },
+        "fallback": [
+          "Base"
+        ]
+      },
+      {
+        "label": "Refractor (holo inverso)",
+        "count": 1,
+        "weights": {
+          "Base": 75,
+          "Rookie": 25
+        },
+        "reverseFor": [
+          "Base",
+          "Rookie"
+        ],
+        "fallback": [
+          "Base"
+        ]
+      },
+      {
+        "label": "Insert",
+        "count": 1,
+        "weights": {
+          "Rookie": 30,
+          "Insert": 70
+        },
+        "fallback": [
+          "Base"
+        ]
+      },
+      {
+        "label": "Hit (% por sobre; ajustado, en la caja real son mucho más raros)",
+        "count": 1,
+        "weights": {
+          "Rookie": 40,
+          "Insert": 36,
+          "Variation": 14,
+          "Case Hit": 8,
+          "Autograph": 2
+        },
+        "fallback": [
+          "Insert",
+          "Base"
+        ]
+      }
+    ]
+  },
+  "eras": {}
+}

@@ -369,3 +369,99 @@
     place-items: center;
   }
 }
+
+// ───────────── Escritorio ─────────────
+// "Seguir donde lo dejaste" junto al título; los juegos en rejilla (abanico arriba, texto abajo) y cada tarjeta
+// con un resplandor del color de su juego.
+.intro-row {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
+
+  .intro {
+    margin-bottom: 0;
+  }
+}
+
+.hero {
+  background:
+    radial-gradient(90% 65% at 50% 22%, color-mix(in srgb, var(--game-accent, #a77bff) 16%, transparent), transparent 70%),
+    var(--bg-elev);
+}
+
+@media (min-width: 1024px) {
+  :host {
+    display: block;
+  }
+
+  .page {
+    max-width: 1480px;
+  }
+
+  .intro-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+
+    .resume {
+      width: min(420px, 40%);
+    }
+  }
+
+  .layout {
+    display: block;
+  }
+
+  .side:empty {
+    display: none;
+  }
+
+  .heroes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  .more {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+
+    ul {
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+    }
+  }
+
+  .hero {
+    min-height: 390px;
+    padding: 24px;
+    transition:
+      transform var(--dur-2) var(--ease-out),
+      box-shadow var(--dur-2) var(--ease-out);
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        var(--shadow-2),
+        0 0 0 1px color-mix(in srgb, var(--game-accent, #fff) 45%, transparent),
+        0 18px 50px -18px color-mix(in srgb, var(--game-accent, #fff) 55%, transparent);
+    }
+
+    // Abanico centrado arriba (como en el móvil): el título ya no queda debajo de las cartas.
+    &__fan {
+      top: 26px;
+      left: 50%;
+      right: auto;
+      margin-left: -125px;
+      transform: scale(1.12);
+      transform-origin: top center;
+    }
+
+    &__text h2 {
+      font-size: 1.35rem;
+    }
+  }
+}

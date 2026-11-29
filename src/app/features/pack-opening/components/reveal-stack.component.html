@@ -41,14 +41,6 @@
             }
           </div>
         </div>
-        @if (isNextHit(i)) {
-          <!-- Chispas que suben: algo bueno viene debajo. -->
-          <div class="sparks" aria-hidden="true">
-            @for (sp of sparks; track sp.i) {
-              <i [style.--x]="sp.x + '%'" [style.--s]="sp.s + 'px'" [style.--t]="sp.t + 'ms'" [style.--d]="sp.d + 'ms'" [style.--dx]="sp.dx + 'px'"></i>
-            }
-          </div>
-        }
         <div class="burst" aria-hidden="true">
           @for (r of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; track r) {
             <span class="ray" [style.--a]="r * 30 + 'deg'"></span>

@@ -1,0 +1,6470 @@
+[
+{
+"section": "Base Cards",
+"code": "1",
+"name": "Pascal Siakam",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Cards",
+"code": "2",
+"name": "Zaccharie Risacher",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Cards",
+"code": "3",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Cards",
+"code": "4",
+"name": "Ty Jerome",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Cards",
+"code": "5",
+"name": "Trae Young",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Cards",
+"code": "6",
+"name": "Tobias Harris",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "7",
+"name": "Tim Hardaway Jr.",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "8",
+"name": "Tidjane Salaün",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "9",
+"name": "Terance Mann",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Cards",
+"code": "10",
+"name": "Talen Horton-Tucker",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "11",
+"name": "T.J. McConnell",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Cards",
+"code": "12",
+"name": "Steven Adams",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "13",
+"name": "Spencer Dinwiddie",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "14",
+"name": "Sam Hauser",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "15",
+"name": "Russell Westbrook",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Base Cards",
+"code": "16",
+"name": "Ron Holland II",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "17",
+"name": "Amen Thompson",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "18",
+"name": "Payton Pritchard",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "19",
+"name": "P.J. Washington",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "20",
+"name": "Oshae Brissett",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "21",
+"name": "Onyeka Okongwu",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Cards",
+"code": "22",
+"name": "Norman Powell",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Base Cards",
+"code": "23",
+"name": "Noah Clowney",
+"rc": false,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "24",
+"name": "Nikola Vučević",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "25",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Base Cards",
+"code": "26",
+"name": "Nick Smith Jr.",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "27",
+"name": "Nic Claxton",
+"rc": false,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "28",
+"name": "Naji Marshall",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "29",
+"name": "Myles Turner",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Cards",
+"code": "30",
+"name": "Miles Bridges",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "31",
+"name": "Michael Porter Jr.",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Base Cards",
+"code": "32",
+"name": "Max Strus",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Cards",
+"code": "33",
+"name": "Max Christie",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "34",
+"name": "Mark Williams",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "35",
+"name": "Marcus Sasser",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "36",
+"name": "Malik Beasley",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "37",
+"name": "Luke Kornet",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "38",
+"name": "Lonzo Ball",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "39",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "40",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "41",
+"name": "Kristaps Porzingis",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "42",
+"name": "Klay Thompson",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "43",
+"name": "Kevin Huerter",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "44",
+"name": "Kawhi Leonard",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Base Cards",
+"code": "45",
+"name": "K.J. Simpson Jr.",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "46",
+"name": "Jrue Holiday",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "47",
+"name": "Josh Green",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "48",
+"name": "Josh Giddey",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "49",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "50",
+"name": "Jaylon Tyson",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Cards",
+"code": "51",
+"name": "Jaylen Brown",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "52",
+"name": "Jarrett Allen",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Cards",
+"code": "53",
+"name": "Jarace Walker",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Cards",
+"code": "54",
+"name": "James Harden",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Base Cards",
+"code": "55",
+"name": "Jamal Murray",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Base Cards",
+"code": "56",
+"name": "Jalen Johnson",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Cards",
+"code": "57",
+"name": "Jalen Duren",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "58",
+"name": "Jalen Green",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "59",
+"name": "Jae'Sean Tate",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "60",
+"name": "Jaden Hardy",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "61",
+"name": "Jaden Ivey",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "62",
+"name": "Jabari Smith Jr.",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "63",
+"name": "Ivica Zubac",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Base Cards",
+"code": "64",
+"name": "Ausar Thompson",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "65",
+"name": "Grant Williams",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "66",
+"name": "Fred VanVleet",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "67",
+"name": "Evan Mobley",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Cards",
+"code": "68",
+"name": "Dyson Daniels",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Cards",
+"code": "69",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Cards",
+"code": "70",
+"name": "Dillon Brooks",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "71",
+"name": "Derrick White",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "72",
+"name": "Dereck Lively II",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "73",
+"name": "De'Andre Hunter",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Cards",
+"code": "74",
+"name": "Day'Ron Sharpe",
+"rc": false,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "75",
+"name": "DaRon Holmes II",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Base Cards",
+"code": "76",
+"name": "Darius Garland",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Cards",
+"code": "77",
+"name": "Dario Šarić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Base Cards",
+"code": "78",
+"name": "Daniel Gafford",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "79",
+"name": "D'Angelo Russell",
+"rc": false,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "80",
+"name": "Coby White",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "81",
+"name": "Clint Capela",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Cards",
+"code": "82",
+"name": "Christian Braun",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Base Cards",
+"code": "83",
+"name": "Chris Duarte",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "84",
+"name": "Cameron Johnson",
+"rc": false,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "85",
+"name": "Cam Thomas",
+"rc": false,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "86",
+"name": "Cam Whitmore",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "87",
+"name": "Caleb Martin",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "88",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "89",
+"name": "Brandon Miller",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "90",
+"name": "Bones Hyland",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "91",
+"name": "Dariq Whitehead",
+"rc": false,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "92",
+"name": "Bogdan Bogdanović",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Base Cards",
+"code": "93",
+"name": "Bennedict Mathurin",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Cards",
+"code": "94",
+"name": "Ben Sheppard",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Cards",
+"code": "95",
+"name": "Ayo Dosunmu",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "96",
+"name": "Anthony Davis",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "97",
+"name": "Andrew Nembhard",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Cards",
+"code": "98",
+"name": "Alperen Sengun",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "99",
+"name": "Al Horford",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "100",
+"name": "Aaron Gordon",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Base Cards",
+"code": "101",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Base Cards",
+"code": "102",
+"name": "Yves Missi",
+"rc": false,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "103",
+"name": "Anthony Black",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "104",
+"name": "Trey Murphy III",
+"rc": false,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "105",
+"name": "Jaylin Williams",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "106",
+"name": "Mason Plumlee",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "107",
+"name": "Grayson Allen",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "108",
+"name": "Antonio Reeves",
+"rc": false,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "109",
+"name": "Oso Ighodaro",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "110",
+"name": "Gary Trent Jr.",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Base Cards",
+"code": "111",
+"name": "Pacôme Dadiet",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Base Cards",
+"code": "112",
+"name": "Terry Rozier III",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "113",
+"name": "Wendell Carter Jr.",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "114",
+"name": "Kelly Oubre Jr.",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "115",
+"name": "Jalen Suggs",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "116",
+"name": "Franz Wagner",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "117",
+"name": "Luke Kennard",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "118",
+"name": "Kyle Kuzma",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Base Cards",
+"code": "119",
+"name": "Gabe Vincent",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "120",
+"name": "Herbert Jones",
+"rc": false,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "121",
+"name": "Isaiah Joe",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "122",
+"name": "Anfernee Simons",
+"rc": false,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Base Cards",
+"code": "123",
+"name": "Julius Randle",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "124",
+"name": "Bobby Portis",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Base Cards",
+"code": "125",
+"name": "Jaxson Hayes",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "126",
+"name": "Austin Reaves",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "127",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "128",
+"name": "Zach Edey",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "129",
+"name": "Kel'el Ware",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "130",
+"name": "Dalton Knecht",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "131",
+"name": "OG Anunoby",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Base Cards",
+"code": "132",
+"name": "Mike Conley",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "133",
+"name": "Brandon Clarke",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "134",
+"name": "Chet Holmgren",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "135",
+"name": "Thaddeus Young",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "136",
+"name": "CJ McCollum",
+"rc": false,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "137",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Base Cards",
+"code": "138",
+"name": "Bam Adebayo",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "139",
+"name": "Tyler Kolek",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Base Cards",
+"code": "140",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "141",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "142",
+"name": "Joe Ingles",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "143",
+"name": "Kentavious Caldwell-Pope",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "144",
+"name": "Jose Alvarado",
+"rc": false,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "145",
+"name": "Donte DiVincenzo",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "146",
+"name": "Tyus Jones",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "147",
+"name": "Taurean Prince",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Base Cards",
+"code": "148",
+"name": "Rui Hachimura",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "149",
+"name": "Joel Embiid",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "150",
+"name": "Shaedon Sharpe",
+"rc": false,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Base Cards",
+"code": "151",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "152",
+"name": "Kyle Lowry",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "153",
+"name": "Damian Lillard",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Base Cards",
+"code": "154",
+"name": "Jarred Vanderbilt",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "155",
+"name": "Kevin Durant",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Cards",
+"code": "156",
+"name": "Naz Reid",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "157",
+"name": "Maxi Kleber",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "158",
+"name": "Ja Morant",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "159",
+"name": "Brook Lopez",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Base Cards",
+"code": "160",
+"name": "Josh Hart",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Base Cards",
+"code": "161",
+"name": "Jaime Jaquez Jr.",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "162",
+"name": "Rob Dillingham",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "163",
+"name": "Jaren Jackson Jr.",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "164",
+"name": "Bol Bol",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "165",
+"name": "Rudy Gobert",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "166",
+"name": "Scoot Henderson",
+"rc": false,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Base Cards",
+"code": "167",
+"name": "Jonathan Isaac",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "168",
+"name": "Deandre Ayton",
+"rc": false,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Base Cards",
+"code": "169",
+"name": "Matisse Thybulle",
+"rc": false,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Base Cards",
+"code": "170",
+"name": "Alex Caruso",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "171",
+"name": "Paul George",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "172",
+"name": "Nikola Jović",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "173",
+"name": "Tristan da Silva",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "174",
+"name": "Desmond Bane",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "175",
+"name": "Cole Anthony",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "176",
+"name": "Jaden McDaniels",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "177",
+"name": "Luguentz Dort",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "178",
+"name": "Ryan Dunn",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "179",
+"name": "Karl-Anthony Towns",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Base Cards",
+"code": "180",
+"name": "Andrew Wiggins",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "181",
+"name": "Isaiah Hartenstein",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "182",
+"name": "Bronny James Jr.",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "183",
+"name": "Adem Bona",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "184",
+"name": "Eric Gordon",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "185",
+"name": "Tyrese Maxey",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "186",
+"name": "Dejounte Murray",
+"rc": false,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "187",
+"name": "Jalen Williams",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "188",
+"name": "Tyler Herro",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "189",
+"name": "Pelle Larsson",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "190",
+"name": "Pat Connaughton",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Base Cards",
+"code": "191",
+"name": "Cason Wallace",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "192",
+"name": "Dorian Finney-Smith",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "193",
+"name": "Nickeil Alexander-Walker",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "194",
+"name": "Bradley Beal",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "195",
+"name": "Devin Booker",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "196",
+"name": "Aaron Wiggins",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "197",
+"name": "Quentin Grimes",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "198",
+"name": "Terrence Shannon Jr.",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "199",
+"name": "GG Jackson II",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "200",
+"name": "Jaylen Wells",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "201",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Base Cards",
+"code": "202",
+"name": "Devin Vassell",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "203",
+"name": "Scottie Barnes",
+"rc": false,
+"team": "Toronto Raptors"
+},
+{
+"section": "Base Cards",
+"code": "204",
+"name": "Khris Middleton",
+"rc": false,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "205",
+"name": "Walker Kessler",
+"rc": false,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Cards",
+"code": "206",
+"name": "Jonas Valančiūnas",
+"rc": false,
+"team": "Sacramento Kings"
+},
+{
+"section": "Base Cards",
+"code": "207",
+"name": "Jordan Poole",
+"rc": false,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "208",
+"name": "Bilal Coulibaly",
+"rc": false,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "209",
+"name": "Jimmy Butler III",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Base Cards",
+"code": "210",
+"name": "Collin Sexton",
+"rc": false,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Cards",
+"code": "211",
+"name": "Jonathan Kuminga",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Base Cards",
+"code": "212",
+"name": "Immanuel Quickley",
+"rc": false,
+"team": "Toronto Raptors"
+},
+{
+"section": "Base Cards",
+"code": "213",
+"name": "Kyle Filipowski",
+"rc": false,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Cards",
+"code": "214",
+"name": "Gradey Dick",
+"rc": false,
+"team": "Toronto Raptors"
+},
+{
+"section": "Base Cards",
+"code": "215",
+"name": "Buddy Hield",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Base Cards",
+"code": "216",
+"name": "Harrison Barnes",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "217",
+"name": "Kris Murray",
+"rc": false,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Base Cards",
+"code": "218",
+"name": "Alex Sarr",
+"rc": false,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "219",
+"name": "Chris Paul",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "220",
+"name": "Keldon Johnson",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "221",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "222",
+"name": "Harrison Ingram",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "223",
+"name": "Dwight Powell",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "224",
+"name": "Marcus Smart",
+"rc": false,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "225",
+"name": "RJ Barrett",
+"rc": false,
+"team": "Toronto Raptors"
+},
+{
+"section": "Base Cards",
+"code": "227",
+"name": "Keegan Murray",
+"rc": false,
+"team": "Sacramento Kings"
+},
+{
+"section": "Base Cards",
+"code": "228",
+"name": "Stephon Castle",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "229",
+"name": "Domantas Sabonis",
+"rc": false,
+"team": "Sacramento Kings"
+},
+{
+"section": "Base Cards",
+"code": "230",
+"name": "Jake LaRavia",
+"rc": false,
+"team": "Sacramento Kings"
+},
+{
+"section": "Base Cards",
+"code": "231",
+"name": "Matas Buzelis",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "232",
+"name": "Zach LaVine",
+"rc": false,
+"team": "Sacramento Kings"
+},
+{
+"section": "Base Cards",
+"code": "233",
+"name": "De'Aaron Fox",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "234",
+"name": "Draymond Green",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Base Cards",
+"code": "235",
+"name": "Keyonte George",
+"rc": false,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Cards",
+"code": "236",
+"name": "Richaun Holmes",
+"rc": false,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "237",
+"name": "Kyshawn George",
+"rc": false,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "238",
+"name": "Lauri Markkanen",
+"rc": false,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Cards",
+"code": "239",
+"name": "Jeremy Sochan",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "240",
+"name": "DeMar DeRozan",
+"rc": false,
+"team": "Sacramento Kings"
+},
+{
+"section": "Base Cards",
+"code": "241",
+"name": "Dwyane Wade",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "242",
+"name": "Shaquille O'Neal",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "243",
+"name": "Larry Bird",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "244",
+"name": "Magic Johnson",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "245",
+"name": "Tracy McGrady",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "246",
+"name": "Dirk Nowitzki",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "247",
+"name": "Kevin Garnett",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "248",
+"name": "Carmelo Anthony",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Base Cards",
+"code": "249",
+"name": "Rick Barry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Base Cards",
+"code": "250",
+"name": "John Stockton",
+"rc": false,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Cards",
+"code": "251",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Cards",
+"code": "252",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "253",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "254",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "255",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Cards",
+"code": "256",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "257",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "258",
+"name": "Egor Dëmin",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "259",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Base Cards",
+"code": "260",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "261",
+"name": "Cedric Coward",
+"rc": true,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "262",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Cards",
+"code": "263",
+"name": "Derik Queen",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "264",
+"name": "Carter Bryant",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Cards",
+"code": "265",
+"name": "Thomas Sorber",
+"rc": true,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "266",
+"name": "Yang Hansen",
+"rc": true,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Base Cards",
+"code": "267",
+"name": "Joan Beringer",
+"rc": true,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "268",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Cards",
+"code": "269",
+"name": "Nolan Traore",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "270",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Base Cards",
+"code": "271",
+"name": "Will Riley",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "272",
+"name": "Drake Powell",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "273",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Cards",
+"code": "274",
+"name": "Nique Clifford",
+"rc": true,
+"team": "Sacramento Kings"
+},
+{
+"section": "Base Cards",
+"code": "275",
+"name": "Jase Richardson",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "276",
+"name": "Ben Saraf",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "277",
+"name": "Danny Wolf",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Cards",
+"code": "278",
+"name": "Hugo González",
+"rc": true,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "279",
+"name": "Liam McNeeley",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "280",
+"name": "Yanic Konan-Niederhäuser",
+"rc": true,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Base Cards",
+"code": "281",
+"name": "Rasheer Fleming",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "282",
+"name": "Noah Penda",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Cards",
+"code": "283",
+"name": "Sion James",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "284",
+"name": "Ryan Kalkbrenner",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Cards",
+"code": "285",
+"name": "Johni Broome",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Cards",
+"code": "286",
+"name": "Adou Thiero",
+"rc": true,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Cards",
+"code": "287",
+"name": "Will Richard",
+"rc": true,
+"team": "Golden State Warriors"
+},
+{
+"section": "Base Cards",
+"code": "288",
+"name": "Chaz Lanier",
+"rc": true,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Cards",
+"code": "289",
+"name": "Kam Jones",
+"rc": true,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Cards",
+"code": "290",
+"name": "Alijah Martin",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Base Cards",
+"code": "291",
+"name": "Micah Peavy",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Cards",
+"code": "292",
+"name": "Koby Brea",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Cards",
+"code": "293",
+"name": "Maxime Raynaud",
+"rc": true,
+"team": "Sacramento Kings"
+},
+{
+"section": "Base Cards",
+"code": "294",
+"name": "Jamir Watkins",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Cards",
+"code": "295",
+"name": "Brooks Barnhizer",
+"rc": true,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Cards",
+"code": "296",
+"name": "Rocco Zikarsky",
+"rc": true,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Cards",
+"code": "297",
+"name": "Amari Williams",
+"rc": true,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Cards",
+"code": "298",
+"name": "Alex Toohey",
+"rc": true,
+"team": "Golden State Warriors"
+},
+{
+"section": "Base Cards",
+"code": "299",
+"name": "Javon Small",
+"rc": true,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Cards",
+"code": "300",
+"name": "Tyrese Proctor",
+"rc": true,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Activators",
+"code": "AC-1",
+"name": "Kawhi Leonard",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Activators",
+"code": "AC-2",
+"name": "Jimmy Butler III",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Activators",
+"code": "AC-3",
+"name": "Jaylen Brown",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Activators",
+"code": "AC-4",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Activators",
+"code": "AC-5",
+"name": "Trae Young",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Activators",
+"code": "AC-6",
+"name": "Tyrese Maxey",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Activators",
+"code": "AC-7",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Activators",
+"code": "AC-8",
+"name": "James Harden",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Activators",
+"code": "AC-9",
+"name": "Damian Lillard",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Activators",
+"code": "AC-10",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Activators",
+"code": "AC-11",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Activators",
+"code": "AC-12",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Activators",
+"code": "AC-13",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Activators",
+"code": "AC-14",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Activators",
+"code": "AC-15",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Advisory",
+"code": "AD-1",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Advisory",
+"code": "AD-2",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Advisory",
+"code": "AD-3",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Advisory",
+"code": "AD-4",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Advisory",
+"code": "AD-5",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Advisory",
+"code": "AD-6",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Advisory",
+"code": "AD-7",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Advisory",
+"code": "AD-8",
+"name": "Egor Dëmin",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Advisory",
+"code": "AD-9",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Advisory",
+"code": "AD-10",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Advisory",
+"code": "AD-11",
+"name": "Carter Bryant",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Advisory",
+"code": "AD-12",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Advisory",
+"code": "AD-13",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Advisory",
+"code": "AD-14",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Advisory",
+"code": "AD-15",
+"name": "Jase Richardson",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Advisory",
+"code": "AD-16",
+"name": "Hugo González",
+"rc": true,
+"team": "Boston Celtics"
+},
+{
+"section": "Advisory",
+"code": "AD-17",
+"name": "Liam McNeeley",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Advisory",
+"code": "AD-18",
+"name": "Danny Wolf",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Advisory",
+"code": "AD-19",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Advisory",
+"code": "AD-20",
+"name": "Yang Hansen",
+"rc": true,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-1",
+"name": "Austin Reaves",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-2",
+"name": "Anthony Davis",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-3",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-4",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-5",
+"name": "Jaylen Brown",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-6",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-7",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-8",
+"name": "Jalen Green",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-9",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-10",
+"name": "Tyrese Maxey",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-11",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-12",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-13",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-14",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-15",
+"name": "Bam Adebayo",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-16",
+"name": "Dwyane Wade",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-17",
+"name": "Dirk Nowitzki",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-18",
+"name": "Shaquille O'Neal",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-19",
+"name": "Paul Pierce",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-20",
+"name": "Vince Carter",
+"rc": false,
+"team": "Toronto Raptors"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-21",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-22",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-23",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-24",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Ball of Duty",
+"code": "BD-25",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Destiny",
+"code": "D-1",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Destiny",
+"code": "D-2",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Destiny",
+"code": "D-3",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Destiny",
+"code": "D-4",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Destiny",
+"code": "D-5",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Destiny",
+"code": "D-6",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Destiny",
+"code": "D-7",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Destiny",
+"code": "D-8",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Destiny",
+"code": "D-9",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Destiny",
+"code": "D-10",
+"name": "Cedric Coward",
+"rc": true,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Destiny",
+"code": "D-11",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Destiny",
+"code": "D-12",
+"name": "Carter Bryant",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Destiny",
+"code": "D-13",
+"name": "Thomas Sorber",
+"rc": true,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Destiny",
+"code": "D-14",
+"name": "Joan Beringer",
+"rc": true,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Destiny",
+"code": "D-15",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Destiny",
+"code": "D-16",
+"name": "Nolan Traore",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Destiny",
+"code": "D-17",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Destiny",
+"code": "D-18",
+"name": "Drake Powell",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Destiny",
+"code": "D-19",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Destiny",
+"code": "D-20",
+"name": "Nique Clifford",
+"rc": true,
+"team": "Sacramento Kings"
+},
+{
+"section": "Destiny",
+"code": "D-21",
+"name": "Jase Richardson",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Destiny",
+"code": "D-22",
+"name": "Liam McNeeley",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Destiny",
+"code": "D-23",
+"name": "Hugo González",
+"rc": true,
+"team": "Boston Celtics"
+},
+{
+"section": "Destiny",
+"code": "D-24",
+"name": "Ben Saraf",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Destiny",
+"code": "D-25",
+"name": "Derik Queen",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Fanatical",
+"code": "FAN-1",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Fanatical",
+"code": "FAN-2",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Fanatical",
+"code": "FAN-3",
+"name": "Brandon Miller",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Fanatical",
+"code": "FAN-4",
+"name": "Ja Morant",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Fanatical",
+"code": "FAN-5",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Fanatical",
+"code": "FAN-6",
+"name": "Jaylen Brown",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Fanatical",
+"code": "FAN-7",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Fanatical",
+"code": "FAN-8",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Fanatical",
+"code": "FAN-9",
+"name": "Scoot Henderson",
+"rc": false,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Fanatical",
+"code": "FAN-10",
+"name": "Tyler Herro",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Fanatical",
+"code": "FAN-11",
+"name": "Jamal Murray",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Fanatical",
+"code": "FAN-12",
+"name": "Trae Young",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Fanatical",
+"code": "FAN-13",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Fanatical",
+"code": "FAN-14",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Fanatical",
+"code": "FAN-15",
+"name": "Jimmy Butler III",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Fanatical",
+"code": "FAN-16",
+"name": "Shaquille O'Neal",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Fanatical",
+"code": "FAN-17",
+"name": "Larry Bird",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Fanatical",
+"code": "FAN-18",
+"name": "Ray Allen",
+"rc": false,
+"team": "Seattle SuperSonics"
+},
+{
+"section": "Fanatical",
+"code": "FAN-19",
+"name": "David Robinson",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Fanatical",
+"code": "FAN-20",
+"name": "Allen Iverson",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Fanatical",
+"code": "FAN-21",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Fanatical",
+"code": "FAN-22",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Fanatical",
+"code": "FAN-23",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Fanatical",
+"code": "FAN-24",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Fanatical",
+"code": "FAN-25",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Generation Rising",
+"code": "GR-1",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Generation Rising",
+"code": "GR-2",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Generation Rising",
+"code": "GR-3",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Generation Rising",
+"code": "GR-4",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Generation Rising",
+"code": "GR-5",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Generation Rising",
+"code": "GR-6",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Generation Rising",
+"code": "GR-7",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Generation Rising",
+"code": "GR-8",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Generation Rising",
+"code": "GR-9",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Generation Rising",
+"code": "GR-10",
+"name": "Yang Hansen",
+"rc": true,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Generation Rising",
+"code": "GR-11",
+"name": "Will Riley",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Generation Rising",
+"code": "GR-12",
+"name": "Jase Richardson",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Generation Rising",
+"code": "GR-13",
+"name": "Danny Wolf",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Generation Rising",
+"code": "GR-14",
+"name": "Liam McNeeley",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Generation Rising",
+"code": "GR-15",
+"name": "Egor Dëmin",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Generation Rising",
+"code": "GR-16",
+"name": "Nique Clifford",
+"rc": true,
+"team": "Sacramento Kings"
+},
+{
+"section": "Generation Rising",
+"code": "GR-17",
+"name": "Drake Powell",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Generation Rising",
+"code": "GR-18",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Generation Rising",
+"code": "GR-19",
+"name": "Cedric Coward",
+"rc": true,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Generation Rising",
+"code": "GR-20",
+"name": "Yanic Konan-Niederhäuser",
+"rc": true,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Go Time",
+"code": "GT-1",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Go Time",
+"code": "GT-2",
+"name": "Jimmy Butler III",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Go Time",
+"code": "GT-3",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Go Time",
+"code": "GT-4",
+"name": "Devin Booker",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Go Time",
+"code": "GT-5",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Go Time",
+"code": "GT-6",
+"name": "Tyler Herro",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Go Time",
+"code": "GT-7",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Go Time",
+"code": "GT-8",
+"name": "Jalen Green",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Go Time",
+"code": "GT-9",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Go Time",
+"code": "GT-10",
+"name": "Damian Lillard",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Go Time",
+"code": "GT-11",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Go Time",
+"code": "GT-12",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Go Time",
+"code": "GT-13",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Go Time",
+"code": "GT-14",
+"name": "Ja Morant",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Go Time",
+"code": "GT-15",
+"name": "Paul George",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Go Time",
+"code": "GT-16",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Go Time",
+"code": "GT-17",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Go Time",
+"code": "GT-18",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Go Time",
+"code": "GT-19",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Go Time",
+"code": "GT-20",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Go Time",
+"code": "GT-21",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Go Time",
+"code": "GT-22",
+"name": "Egor Dëmin",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Go Time",
+"code": "GT-23",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Go Time",
+"code": "GT-24",
+"name": "Cedric Coward",
+"rc": true,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Go Time",
+"code": "GT-25",
+"name": "Derik Queen",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Helix",
+"code": "H-1",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Helix",
+"code": "H-2",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Helix",
+"code": "H-3",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Helix",
+"code": "H-4",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Helix",
+"code": "H-5",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Helix",
+"code": "H-6",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Helix",
+"code": "H-7",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Helix",
+"code": "H-8",
+"name": "Magic Johnson",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Helix",
+"code": "H-9",
+"name": "Larry Bird",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Helix",
+"code": "H-10",
+"name": "Shaquille O'Neal",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Helix",
+"code": "H-11",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Helix",
+"code": "H-12",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Helix",
+"code": "H-13",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Helix",
+"code": "H-14",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Helix",
+"code": "H-15",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Helix",
+"code": "H-16",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Helix",
+"code": "H-17",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Helix",
+"code": "H-18",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Helix",
+"code": "H-19",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Helix",
+"code": "H-20",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-1",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-2",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-3",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-4",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-5",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-6",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-7",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-8",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-9",
+"name": "Kevin Durant",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-10",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-11",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-12",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-13",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-14",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-15",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-16",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-17",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-18",
+"name": "Carter Bryant",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-19",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Infinite Sapphire",
+"code": "IS-20",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Instinct",
+"code": "INS-1",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Instinct",
+"code": "INS-2",
+"name": "Kawhi Leonard",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Instinct",
+"code": "INS-3",
+"name": "Jimmy Butler III",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Instinct",
+"code": "INS-4",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Instinct",
+"code": "INS-5",
+"name": "James Harden",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Instinct",
+"code": "INS-6",
+"name": "Tyrese Maxey",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Instinct",
+"code": "INS-7",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Instinct",
+"code": "INS-8",
+"name": "DeMar DeRozan",
+"rc": false,
+"team": "Sacramento Kings"
+},
+{
+"section": "Instinct",
+"code": "INS-9",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Instinct",
+"code": "INS-10",
+"name": "Joel Embiid",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Instinct",
+"code": "INS-11",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Instinct",
+"code": "INS-12",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Instinct",
+"code": "INS-13",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Instinct",
+"code": "INS-14",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Instinct",
+"code": "INS-15",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Instinct",
+"code": "INS-16",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Instinct",
+"code": "INS-17",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Instinct",
+"code": "INS-18",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Instinct",
+"code": "INS-19",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Instinct",
+"code": "INS-20",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Lets Go",
+"code": "LG-1",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Lets Go",
+"code": "LG-2",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Lets Go",
+"code": "LG-3",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Lets Go",
+"code": "LG-4",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Lets Go",
+"code": "LG-5",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Lets Go",
+"code": "LG-6",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Lets Go",
+"code": "LG-7",
+"name": "James Harden",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Lets Go",
+"code": "LG-8",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Lets Go",
+"code": "LG-9",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Lets Go",
+"code": "LG-10",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Lets Go",
+"code": "LG-11",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Lets Go",
+"code": "LG-12",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Lets Go",
+"code": "LG-13",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Lets Go",
+"code": "LG-14",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Lets Go",
+"code": "LG-15",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Loading",
+"code": "LD-1",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Loading",
+"code": "LD-2",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Loading",
+"code": "LD-3",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Loading",
+"code": "LD-4",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Loading",
+"code": "LD-5",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Loading",
+"code": "LD-6",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Loading",
+"code": "LD-7",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Loading",
+"code": "LD-8",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Loading",
+"code": "LD-9",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Loading",
+"code": "LD-10",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Loading",
+"code": "LD-11",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Loading",
+"code": "LD-12",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Loading",
+"code": "LD-13",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Loading",
+"code": "LD-14",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Loading",
+"code": "LD-15",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Paradox",
+"code": "PX-1",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Paradox",
+"code": "PX-2",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Paradox",
+"code": "PX-3",
+"name": "Austin Reaves",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Paradox",
+"code": "PX-4",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Paradox",
+"code": "PX-5",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Paradox",
+"code": "PX-6",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Paradox",
+"code": "PX-7",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Paradox",
+"code": "PX-8",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Paradox",
+"code": "PX-9",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Paradox",
+"code": "PX-10",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Paradox",
+"code": "PX-11",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Paradox",
+"code": "PX-12",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Paradox",
+"code": "PX-13",
+"name": "Chet Holmgren",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Paradox",
+"code": "PX-14",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Paradox",
+"code": "PX-15",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Paradox",
+"code": "PX-16",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Paradox",
+"code": "PX-17",
+"name": "Kevin Durant",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Paradox",
+"code": "PX-18",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Paradox",
+"code": "PX-19",
+"name": "Scoot Henderson",
+"rc": false,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Paradox",
+"code": "PX-20",
+"name": "Ja Morant",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Paradox",
+"code": "PX-21",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Paradox",
+"code": "PX-22",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Paradox",
+"code": "PX-23",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Paradox",
+"code": "PX-24",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Paradox",
+"code": "PX-25",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Paradox",
+"code": "PX-26",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Paradox",
+"code": "PX-27",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Paradox",
+"code": "PX-28",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Paradox",
+"code": "PX-29",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Paradox",
+"code": "PX-30",
+"name": "Jase Richardson",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Patented",
+"code": "PD-1",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Patented",
+"code": "PD-2",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Patented",
+"code": "PD-3",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Patented",
+"code": "PD-4",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Patented",
+"code": "PD-5",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Patented",
+"code": "PD-6",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Patented",
+"code": "PD-7",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Patented",
+"code": "PD-8",
+"name": "Kevin Durant",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Patented",
+"code": "PD-9",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Patented",
+"code": "PD-10",
+"name": "Anthony Davis",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Patented",
+"code": "PD-11",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Patented",
+"code": "PD-12",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Patented",
+"code": "PD-13",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Patented",
+"code": "PD-14",
+"name": "Trae Young",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Patented",
+"code": "PD-15",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Patented",
+"code": "PD-16",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Patented",
+"code": "PD-17",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Patented",
+"code": "PD-18",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Patented",
+"code": "PD-19",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Patented",
+"code": "PD-20",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Patented",
+"code": "PD-21",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Patented",
+"code": "PD-22",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Patented",
+"code": "PD-23",
+"name": "Egor Dëmin",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Patented",
+"code": "PD-24",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Patented",
+"code": "PD-25",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Patented",
+"code": "PD-26",
+"name": "Yang Hansen",
+"rc": true,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Patented",
+"code": "PD-27",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Patented",
+"code": "PD-28",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Patented",
+"code": "PD-29",
+"name": "Jase Richardson",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Patented",
+"code": "PD-30",
+"name": "Liam McNeeley",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-1",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-2",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-3",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-4",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-5",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-6",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-7",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-8",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-9",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Radiating Rookies",
+"code": "RR-10",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Rock Stars",
+"code": "RS-1",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Rock Stars",
+"code": "RS-2",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Rock Stars",
+"code": "RS-3",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Rock Stars",
+"code": "RS-4",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Rock Stars",
+"code": "RS-5",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Rock Stars",
+"code": "RS-6",
+"name": "Anthony Davis",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Rock Stars",
+"code": "RS-7",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Rock Stars",
+"code": "RS-8",
+"name": "Jaylen Brown",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Rock Stars",
+"code": "RS-9",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Rock Stars",
+"code": "RS-10",
+"name": "Ja Morant",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Rock Stars",
+"code": "RS-11",
+"name": "Magic Johnson",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Rock Stars",
+"code": "RS-12",
+"name": "Dennis Rodman",
+"rc": false,
+"team": "Chicago Bulls"
+},
+{
+"section": "Rock Stars",
+"code": "RS-13",
+"name": "Tracy McGrady",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Rock Stars",
+"code": "RS-14",
+"name": "Ben Wallace",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Rock Stars",
+"code": "RS-15",
+"name": "Paul Pierce",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Rock Stars",
+"code": "RS-16",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Rock Stars",
+"code": "RS-17",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Rock Stars",
+"code": "RS-18",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Rock Stars",
+"code": "RS-19",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Rock Stars",
+"code": "RS-20",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-1",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-2",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-3",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-4",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-5",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-6",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-7",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-8",
+"name": "Egor Dëmin",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-9",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-10",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-11",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-12",
+"name": "Carter Bryant",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-13",
+"name": "Yang Hansen",
+"rc": true,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-14",
+"name": "Joan Beringer",
+"rc": true,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-15",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-16",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-17",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-18",
+"name": "Jase Richardson",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-19",
+"name": "Danny Wolf",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Sapphire Selections",
+"code": "SS-20",
+"name": "Liam McNeeley",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-1",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-2",
+"name": "Ja Morant",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-3",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-4",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-5",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-6",
+"name": "Jalen Green",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-7",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-8",
+"name": "Austin Reaves",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-9",
+"name": "Damian Lillard",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-10",
+"name": "Vince Carter",
+"rc": false,
+"team": "Toronto Raptors"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-11",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-12",
+"name": "Dwyane Wade",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-13",
+"name": "Allen Iverson",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-14",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-15",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-16",
+"name": "Paul George",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-17",
+"name": "De'Aaron Fox",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-18",
+"name": "Jamal Murray",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-19",
+"name": "Devin Booker",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-20",
+"name": "Trae Young",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-21",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-22",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-23",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-24",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-25",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-26",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-27",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-28",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-29",
+"name": "Egor Dëmin",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Sleek Finishers",
+"code": "SF-30",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-1",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-2",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-3",
+"name": "Kevin Durant",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-4",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-5",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-6",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-7",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-8",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-9",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-10",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-11",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-12",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-13",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-14",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Ultra Violet",
+"code": "UV-15",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Voices",
+"code": "VS-1",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Voices",
+"code": "VS-2",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Voices",
+"code": "VS-3",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Voices",
+"code": "VS-4",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Voices",
+"code": "VS-5",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Voices",
+"code": "VS-6",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Voices",
+"code": "VS-7",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Voices",
+"code": "VS-8",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Voices",
+"code": "VS-9",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Voices",
+"code": "VS-10",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-1",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-2",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-3",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-4",
+"name": "Ja Morant",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-5",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-6",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-7",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-8",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-9",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "X's and Whoa's!",
+"code": "XW-10",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Youthquake",
+"code": "YQ-1",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Youthquake",
+"code": "YQ-2",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Youthquake",
+"code": "YQ-3",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Youthquake",
+"code": "YQ-4",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Youthquake",
+"code": "YQ-5",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Youthquake",
+"code": "YQ-6",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Youthquake",
+"code": "YQ-7",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Youthquake",
+"code": "YQ-8",
+"name": "Danny Wolf",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Youthquake",
+"code": "YQ-9",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Youthquake",
+"code": "YQ-10",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Youthquake",
+"code": "YQ-11",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Youthquake",
+"code": "YQ-12",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Youthquake",
+"code": "YQ-13",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Youthquake",
+"code": "YQ-14",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Youthquake",
+"code": "YQ-15",
+"name": "Carter Bryant",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Inspirational",
+"code": "IP-1",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Inspirational",
+"code": "IP-2",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Inspirational",
+"code": "IP-3",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Inspirational",
+"code": "IP-4",
+"name": "Kevin Durant",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Inspirational",
+"code": "IP-5",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Inspirational",
+"code": "IP-6",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Inspirational",
+"code": "IP-7",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Inspirational",
+"code": "IP-8",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Inspirational",
+"code": "IP-9",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Inspirational",
+"code": "IP-10",
+"name": "Joel Embiid",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Inspirational",
+"code": "IP-11",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Inspirational",
+"code": "IP-12",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Inspirational",
+"code": "IP-13",
+"name": "Anthony Davis",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Inspirational",
+"code": "IP-14",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Inspirational",
+"code": "IP-15",
+"name": "Ja Morant",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Inspirational",
+"code": "IP-16",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Inspirational",
+"code": "IP-17",
+"name": "James Harden",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Inspirational",
+"code": "IP-18",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Inspirational",
+"code": "IP-19",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Inspirational",
+"code": "IP-20",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Serenity",
+"code": "SY-1",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Serenity",
+"code": "SY-2",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Serenity",
+"code": "SY-3",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Serenity",
+"code": "SY-4",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Serenity",
+"code": "SY-5",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Serenity",
+"code": "SY-6",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Serenity",
+"code": "SY-7",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Serenity",
+"code": "SY-8",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Serenity",
+"code": "SY-9",
+"name": "Magic Johnson",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Serenity",
+"code": "SY-10",
+"name": "Dirk Nowitzki",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Serenity",
+"code": "SY-11",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Serenity",
+"code": "SY-12",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Serenity",
+"code": "SY-13",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Serenity",
+"code": "SY-14",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Serenity",
+"code": "SY-15",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Tall Tales",
+"code": "TT-1",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Tall Tales",
+"code": "TT-2",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Tall Tales",
+"code": "TT-3",
+"name": "Joel Embiid",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Tall Tales",
+"code": "TT-4",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Tall Tales",
+"code": "TT-5",
+"name": "Anthony Davis",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Tall Tales",
+"code": "TT-6",
+"name": "Kevin Durant",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Tall Tales",
+"code": "TT-7",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Tall Tales",
+"code": "TT-8",
+"name": "Kawhi Leonard",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Tall Tales",
+"code": "TT-9",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Tall Tales",
+"code": "TT-10",
+"name": "Karl-Anthony Towns",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Tall Tales",
+"code": "TT-11",
+"name": "Shaquille O'Neal",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Tall Tales",
+"code": "TT-12",
+"name": "Hakeem Olajuwon",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Tall Tales",
+"code": "TT-13",
+"name": "Dirk Nowitzki",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Tall Tales",
+"code": "TT-14",
+"name": "Kevin Garnett",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Tall Tales",
+"code": "TT-15",
+"name": "Larry Bird",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Tall Tales",
+"code": "TT-16",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Tall Tales",
+"code": "TT-17",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Tall Tales",
+"code": "TT-18",
+"name": "Derik Queen",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Tall Tales",
+"code": "TT-19",
+"name": "Carter Bryant",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Tall Tales",
+"code": "TT-20",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Tall Tales",
+"code": "TT-21",
+"name": "Yang Hansen",
+"rc": true,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Tall Tales",
+"code": "TT-22",
+"name": "Yanic Konan-Niederhäuser",
+"rc": true,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Tall Tales",
+"code": "TT-23",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Tall Tales",
+"code": "TT-24",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Tall Tales",
+"code": "TT-25",
+"name": "Joan Beringer",
+"rc": true,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-1",
+"name": "Kawhi Leonard",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-2",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-3",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-4",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-5",
+"name": "Damian Lillard",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-6",
+"name": "Kyrie Irving",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-7",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-8",
+"name": "Anthony Davis",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-9",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-10",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-11",
+"name": "Devin Booker",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-12",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-13",
+"name": "Klay Thompson",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-14",
+"name": "Trae Young",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-15",
+"name": "James Harden",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-16",
+"name": "Ja Morant",
+"rc": false,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-17",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-18",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-19",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-20",
+"name": "Jalen Green",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-21",
+"name": "Dwyane Wade",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-22",
+"name": "Dirk Nowitzki",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-23",
+"name": "Ray Allen",
+"rc": false,
+"team": "Miami Heat"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-24",
+"name": "Tracy McGrady",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-25",
+"name": "Robert Horry",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-26",
+"name": "John Stockton",
+"rc": false,
+"team": "Utah Jazz"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-27",
+"name": "Shaquille O'Neal",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-28",
+"name": "Magic Johnson",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-29",
+"name": "Allen Iverson",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Clutch Gene",
+"code": "CG-30",
+"name": "Larry Bird",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Finals",
+"code": "FIN-1",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Finals",
+"code": "FIN-2",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Finals",
+"code": "FIN-3",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Finals",
+"code": "FIN-4",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Finals",
+"code": "FIN-5",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Finals",
+"code": "FIN-6",
+"name": "Bill Russell",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Finals",
+"code": "FIN-7",
+"name": "Larry Bird",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Finals",
+"code": "FIN-8",
+"name": "Magic Johnson",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Finals",
+"code": "FIN-9",
+"name": "Hakeem Olajuwon",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Finals",
+"code": "FIN-10",
+"name": "Shaquille O'Neal",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-1",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-2",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-3",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-4",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-5",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-6",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-7",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-8",
+"name": "Kevin Durant",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-9",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-10",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-11",
+"name": "Shaquille O'Neal",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-12",
+"name": "Allen Iverson",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-13",
+"name": "Dirk Nowitzki",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-14",
+"name": "Magic Johnson",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-15",
+"name": "Larry Bird",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-16",
+"name": "Pascal Siakam",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-17",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-18",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-19",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Glass Canvas",
+"code": "GC-20",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Card Variations",
+"code": "2",
+"name": "Zaccharie Risacher",
+"rc": false,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Card Variations",
+"code": "3",
+"name": "Tyrese Haliburton",
+"rc": false,
+"team": "Indiana Pacers"
+},
+{
+"section": "Base Card Variations",
+"code": "25",
+"name": "Nikola Jokić",
+"rc": false,
+"team": "Denver Nuggets"
+},
+{
+"section": "Base Card Variations",
+"code": "39",
+"name": "LaMelo Ball",
+"rc": false,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Card Variations",
+"code": "44",
+"name": "Kawhi Leonard",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Base Card Variations",
+"code": "49",
+"name": "Jayson Tatum",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Card Variations",
+"code": "51",
+"name": "Jaylen Brown",
+"rc": false,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Card Variations",
+"code": "54",
+"name": "James Harden",
+"rc": false,
+"team": "Los Angeles Clippers"
+},
+{
+"section": "Base Card Variations",
+"code": "58",
+"name": "Jalen Green",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Card Variations",
+"code": "69",
+"name": "Donovan Mitchell",
+"rc": false,
+"team": "Cleveland Cavaliers"
+},
+{
+"section": "Base Card Variations",
+"code": "88",
+"name": "Cade Cunningham",
+"rc": false,
+"team": "Detroit Pistons"
+},
+{
+"section": "Base Card Variations",
+"code": "96",
+"name": "Anthony Davis",
+"rc": false,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Card Variations",
+"code": "101",
+"name": "Jalen Brunson",
+"rc": false,
+"team": "New York Knicks"
+},
+{
+"section": "Base Card Variations",
+"code": "127",
+"name": "LeBron James",
+"rc": false,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Base Card Variations",
+"code": "137",
+"name": "Giannis Antetokounmpo",
+"rc": false,
+"team": "Milwaukee Bucks"
+},
+{
+"section": "Base Card Variations",
+"code": "140",
+"name": "Paolo Banchero",
+"rc": false,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Card Variations",
+"code": "141",
+"name": "Shai Gilgeous-Alexander",
+"rc": false,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Base Card Variations",
+"code": "151",
+"name": "Anthony Edwards",
+"rc": false,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Base Card Variations",
+"code": "155",
+"name": "Kevin Durant",
+"rc": false,
+"team": "Houston Rockets"
+},
+{
+"section": "Base Card Variations",
+"code": "185",
+"name": "Tyrese Maxey",
+"rc": false,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Card Variations",
+"code": "195",
+"name": "Devin Booker",
+"rc": false,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Card Variations",
+"code": "201",
+"name": "Stephen Curry",
+"rc": false,
+"team": "Golden State Warriors"
+},
+{
+"section": "Base Card Variations",
+"code": "218",
+"name": "Alex Sarr",
+"rc": false,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Card Variations",
+"code": "221",
+"name": "Victor Wembanyama",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Card Variations",
+"code": "228",
+"name": "Stephon Castle",
+"rc": false,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Card Variations",
+"code": "251",
+"name": "Cooper Flagg",
+"rc": true,
+"team": "Dallas Mavericks"
+},
+{
+"section": "Base Card Variations",
+"code": "252",
+"name": "Dylan Harper",
+"rc": true,
+"team": "San Antonio Spurs"
+},
+{
+"section": "Base Card Variations",
+"code": "253",
+"name": "VJ Edgecombe",
+"rc": true,
+"team": "Philadelphia 76ers"
+},
+{
+"section": "Base Card Variations",
+"code": "254",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Base Card Variations",
+"code": "255",
+"name": "Ace Bailey",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Card Variations",
+"code": "256",
+"name": "Tre Johnson III",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Card Variations",
+"code": "257",
+"name": "Jeremiah Fears",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Card Variations",
+"code": "258",
+"name": "Egor Dëmin",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Card Variations",
+"code": "259",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Base Card Variations",
+"code": "260",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Base Card Variations",
+"code": "261",
+"name": "Cedric Coward",
+"rc": true,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Base Card Variations",
+"code": "262",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Base Card Variations",
+"code": "263",
+"name": "Derik Queen",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Base Card Variations",
+"code": "266",
+"name": "Yang Hansen",
+"rc": true,
+"team": "Portland Trail Blazers"
+},
+{
+"section": "Base Card Variations",
+"code": "268",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Base Card Variations",
+"code": "269",
+"name": "Nolan Traore",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Card Variations",
+"code": "270",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Base Card Variations",
+"code": "271",
+"name": "Will Riley",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Base Card Variations",
+"code": "272",
+"name": "Drake Powell",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Card Variations",
+"code": "273",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Base Card Variations",
+"code": "274",
+"name": "Nique Clifford",
+"rc": true,
+"team": "Sacramento Kings"
+},
+{
+"section": "Base Card Variations",
+"code": "275",
+"name": "Jase Richardson",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Base Card Variations",
+"code": "277",
+"name": "Danny Wolf",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Base Card Variations",
+"code": "278",
+"name": "Hugo González",
+"rc": true,
+"team": "Boston Celtics"
+},
+{
+"section": "Base Card Variations",
+"code": "279",
+"name": "Liam McNeeley",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-ASA",
+"name": "Asa Newell",
+"rc": true,
+"team": "Atlanta Hawks"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-AT",
+"name": "Adou Thiero",
+"rc": true,
+"team": "Los Angeles Lakers"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-BSA",
+"name": "Ben Saraf",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-CC",
+"name": "Cedric Coward",
+"rc": true,
+"team": "Memphis Grizzlies"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-CMB",
+"name": "Collin Murray-Boyles",
+"rc": true,
+"team": "Toronto Raptors"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-DP",
+"name": "Drake Powell",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-DQ",
+"name": "Derik Queen",
+"rc": true,
+"team": "New Orleans Pelicans"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-ED",
+"name": "Egor Dëmin",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-JB",
+"name": "Joan Beringer",
+"rc": true,
+"team": "Minnesota Timberwolves"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-JR",
+"name": "Jase Richardson",
+"rc": true,
+"team": "Orlando Magic"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-KAJ",
+"name": "Kasparas Jakučionis",
+"rc": true,
+"team": "Miami Heat"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-KK",
+"name": "Kon Knueppel",
+"rc": true,
+"team": "Charlotte Hornets"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-KM",
+"name": "Khaman Maluach",
+"rc": true,
+"team": "Phoenix Suns"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-NC",
+"name": "Nique Clifford",
+"rc": true,
+"team": "Sacramento Kings"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-NE",
+"name": "Noa Essengue",
+"rc": true,
+"team": "Chicago Bulls"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-NT",
+"name": "Nolan Traore",
+"rc": true,
+"team": "Brooklyn Nets"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-TB",
+"name": "Thomas Sorber",
+"rc": true,
+"team": "Oklahoma City Thunder"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-WCJ",
+"name": "Walter Clayton Jr.",
+"rc": true,
+"team": "Utah Jazz"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-WR",
+"name": "Will Riley",
+"rc": true,
+"team": "Washington Wizards"
+},
+{
+"section": "Chromographs Rookie",
+"code": "CHR-YH",
+"name": "Yang Hansen",
+"rc": true,
+"team": "Portland Trail Blazers"
+}
+]

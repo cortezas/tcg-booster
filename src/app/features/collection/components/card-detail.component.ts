@@ -583,7 +583,7 @@ export class CardDetailComponent {
   private readonly auth = inject(AuthService);
   private readonly cardImages = inject(CardImagesService);
   private readonly catalog = inject(CatalogService);
-  protected readonly canUpload = computed(() => this.gameId() === 'wwe' && this.auth.isAdmin());
+  protected readonly canUpload = computed(() => (this.gameId() === 'wwe' || this.gameId() === 'topps-nba') && this.auth.isAdmin());
   protected readonly uploading = signal(false);
   protected readonly uploadMsg = signal('');
   private readonly preview = signal<string | null>(null);
@@ -601,8 +601,8 @@ export class CardDetailComponent {
     this.uploadMsg.set('');
     try {
       const card = this.card();
-      this.preview.set(await this.cardImages.upload('wwe', card.expansionId, card.id, file));
-      this.catalog.forget('wwe', card.expansionId);
+      this.preview.set(await this.cardImages.upload(this.gameId() as 'wwe' | 'topps-nba', card.expansionId, card.id, file));
+      this.catalog.forget(this.gameId() as 'wwe' | 'topps-nba', card.expansionId);
       this.uploadMsg.set('Imagen guardada. La verán todos los que tengan cuenta.');
     } catch {
       this.uploadMsg.set('No se pudo subir la imagen. Inténtalo otra vez.');

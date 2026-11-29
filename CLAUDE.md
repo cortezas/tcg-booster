@@ -38,7 +38,8 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
   `.chip-row`, `.badge(--new|--complete|--active)`, `.eyebrow`, `.display`, `.num`, `.skeleton`, `.empty-state`.
 - Fuentes autoalojadas con `@fontsource` (Unbounded títulos, Inter texto, JetBrains Mono números), declaradas en
   `angular.json > styles`. Sin peticiones a Google Fonts (la PWA funciona offline).
-- Escritorio (≥1024 px): la barra inferior pasa a carril lateral (`--rail-w`). Se oculta en `/…/open`.
+- Escritorio (≥1024 px): la barra inferior pasa a carril lateral (`--rail-w`). Se oculta en `/…/open`. En la portada,
+  "Seguir donde lo dejaste" va junto al título y los juegos en rejilla (abanico arriba, brillo del color del juego).
 - Login (solo con Supabase configurado): usuario + contraseña creados por el admin; `AuthService` convierte
   `raul` en `raul@<auth.usernameDomain>`. `authGuard` protege todas las rutas salvo `/login`. Sin Supabase la app
   funciona en local sin login. Guía: `docs/supabase.md`.
@@ -278,6 +279,15 @@ del dorso.
   cuenta, escribir admin), URL firmadas de 30 días reutilizadas desde localStorage para que el SW las cachee.
   Nunca subir esas imágenes al repo (es público).
 
+### Topps NBA (`adapters/topps-nba`)
+
+- **En pruebas: solo el admin** (`adminOnly` + `gameGuard`), igual que la WWE. Listado público de Topps Chrome
+  Basketball 2025-26 (`scripts/data/topps-chrome-nba-2025-26.json`: número, jugador, rookie, equipo, serie) →
+  `npx tsx scripts/build-topps-nba.ts` → `assets/data/topps-nba/` (924 cartas: base, rookies, inserts, variaciones,
+  case hits y autógrafos de rookies; sin reliquias ni el resto de autógrafos). Sin imágenes: foto subida por el
+  admin (Admin → Imágenes tiene selector WWE / NBA · Topps, `PHOTO_GAMES`) o diseño propio `toppsNbaCardArt`
+  (colores del equipo). Refractor = holo inverso. Sobre de 8 con hits ajustados (`topps-nba.pack-configs.json`).
+
 ### PackConfig
 
 `slots[]`, cada uno con `count`, `weights` (rareza → peso, no hace falta que sumen 100),
@@ -350,8 +360,8 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
 
 ### Portada (`features/games`)
 
-Abanico con las 3 mejores cartas del usuario ("Tu bóveda", sacadas del histórico de sobres, sin cargar
-expansiones) o, si no tiene, las de `core/data/showcase.ts`. Rota cada 7 s (precarga el siguiente trío en baja
+Cada juego muestra siempre su escaparate (`core/data/showcase.ts`: sus cartas más tochas), no las del usuario
+(decisión: no saturar). Rota cada 7 s (precarga el siguiente trío en baja
 resolución); con `prefers-reduced-motion` no rota ni se inclina. Giroscopio: Android al cargar, iOS al primer toque.
 El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 
@@ -369,7 +379,9 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    `coverCard` elige una SIR/IR de un Pokémon de la expansión, `dominantColor` saca el color con canvas (lee la imagen
    con fetch + createImageBitmap: con <img> Safari reutilizaba la copia sin CORS y salía el color por defecto); las de
    optcgapi van por el proxy `/op-img/`), su ilustración recortada, logo y bordes dentados (máscaras CSS). La chispa sigue
-   al dedo, la tira vuela y asoman las cartas (dorsos reales del juego con `<app-card-back>`, no siluetas). `packHint` pone un aura (y temblor si es muy buena) sin decir qué hay.
+   al dedo, la tira vuela y asoman las cartas (dorsos reales del juego con `<app-card-back>`, no siluetas). `packHint` pone el aviso
+   detrás del sobre sin decir qué hay: halo, rayos que giran (de colores en "high"), anillo que late, chispas y temblor
+   si es muy buena (`.pack__aura`, `.pack__rays`, `.pack__ring`, `.pack__spark`).
    Aspecto "con cuerpo" (bloque final de `booster-pack.component.scss`): la ventana de arte de la carta de portada,
    ampliada (232 %) hasta cubrir todo el cuerpo sin desenfoque y con un degradado oscuro abajo; encuadre por juego
    con `[data-game]` (Yu-Gi-Oh! y Magic tienen el arte más abajo). Abombado del plástico (`.pack__pillow`), canto
@@ -384,9 +396,7 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado; cada sobre se rasga y revela, el siguiente sale
    directo ("Sobre 2 de 5") y al final un resumen conjunto (15 mejores). "Saltar" va al resumen del sobre.
 6. Revelado (`reveal-stack`): la carta sigue al dedo con inclinación 3D y se lanza con la velocidad del gesto
-   (`fling`); si la de debajo es ultra o mejor, sale "Algo brilla debajo…" (anticipación: un cometa con estela
-   recorre su borde —`::before` con `conic-gradient` y `@property --spin`—, detrás giran rayos del color de la
-   rareza —arcoíris en hiper— y suben chispas `.sparks`); al
+   (`fling`); si la de debajo es ultra o mejor, su borde brilla y sale "Algo brilla debajo…" (anticipación); al
    revelar ultra o mejor aparece un rótulo grande con la rareza (`hit-banner`) y en especial/hiper tiembla la pila.
    Todo con alternativa sin movimiento (prefers-reduced-motion). Tests en `reveal-stack.component.spec.ts`.
 7. Reverse holo: foil fuera de la ilustración, con barrido lento en reposo y etiqueta "Holo inverso" en el resumen.

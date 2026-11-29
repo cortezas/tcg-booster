@@ -9,9 +9,23 @@
     }
   </header>
 
-  <div class="intro">
-    <span class="eyebrow">Tu bóveda</span>
-    <h1 class="display">Elige un juego</h1>
+  <div class="intro-row">
+    <div class="intro">
+      <span class="eyebrow">Tu bóveda</span>
+      <h1 class="display">Elige un juego</h1>
+    </div>
+      @if (last(); as o) {
+      <a class="resume" [routerLink]="['/', o.gameId, o.expansionId]">
+        <span class="resume__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z" /></svg>
+        </span>
+        <span class="resume__text">
+          <span class="muted small">Seguir donde lo dejaste</span>
+          <strong>{{ o.expansionName }}@if (lastPct() !== null) { · {{ lastPct() }}% }</strong>
+        </span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </a>
+    }
   </div>
 
   <div class="layout">
@@ -40,19 +54,6 @@
     </div>
 
     <div class="side">
-      @if (last(); as o) {
-        <a class="resume" [routerLink]="['/', o.gameId, o.expansionId]">
-          <span class="resume__icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z" /></svg>
-          </span>
-          <span class="resume__text">
-            <span class="muted small">Seguir donde lo dejaste</span>
-            <strong>{{ o.expansionName }}@if (lastPct() !== null) { · {{ lastPct() }}% }</strong>
-          </span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-        </a>
-      }
-
       @if (upcoming.length) {
         <section class="soon" aria-labelledby="soon-title">
           <h2 id="soon-title" class="eyebrow">Próximamente</h2>

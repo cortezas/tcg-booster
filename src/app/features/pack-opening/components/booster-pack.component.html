@@ -12,7 +12,16 @@
   (keydown.space)="onActivate(); $event.preventDefault()"
 >
   <!-- Aura de "aquí hay algo bueno": no dice qué es. -->
-  <div class="pack__aura" aria-hidden="true"></div>
+  <div class="pack__aura" aria-hidden="true">
+    @if (hint() !== 'none') {
+      <!-- Rayos que giran, anillo que late y chispas que suben por los lados del sobre. -->
+      <span class="pack__rays"></span>
+      <span class="pack__ring"></span>
+      @for (sp of sparks; track sp.i) {
+        <i class="pack__spark" [style.--x]="sp.x + '%'" [style.--s]="sp.s + 'px'" [style.--t]="sp.t + 'ms'" [style.--d]="sp.d + 'ms'" [style.--dx]="sp.dx + 'px'"></i>
+      }
+    }
+  </div>
   <!-- Sombra en el "suelo": el sobre flota. -->
   <div class="pack__shadow" aria-hidden="true"></div>
 

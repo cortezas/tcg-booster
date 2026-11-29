@@ -16,6 +16,7 @@ export const GAMES: readonly Game[] = [
   { id: 'dragon-ball-fw', name: 'Dragon Ball Fusion World', enabled: true, accentColor: '#ff8a1f', emoji: '🐉' },
   // En pruebas: solo el admin (adminOnly + gameGuard).
   { id: 'wwe', name: 'WWE', enabled: true, adminOnly: true, accentColor: '#d4202a', emoji: '🤼' },
+  { id: 'topps-nba', name: 'NBA · Topps Chrome', enabled: true, adminOnly: true, accentColor: '#1d428a', emoji: '🏀' },
   // Juegos de la ingesta automática (scripts/ingest-auto.ts): van en "Más juegos".
   ...AUTO_GAMES.map((g): Game => ({ id: g.id, name: g.name, enabled: true, auto: true, accentColor: g.accent, emoji: '' })),
 ];

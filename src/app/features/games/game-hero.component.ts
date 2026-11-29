@@ -19,7 +19,7 @@ import { SHOWCASE } from '../../core/data/showcase';
 import { Game, GameId, PackOpening } from '../../core/models';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
-import { bestPulls, fanTrios, showcaseFan } from './showcase';
+import { showcaseFan } from './showcase';
 
 /** Cada cuánto rota el abanico. */
 const ROTATE_MS = 7000;
@@ -76,15 +76,13 @@ export class GameHeroComponent {
   );
 
   // ── Abanico ──
-  private readonly mine = computed<FanCard[]>(() => bestPulls(this.openings(), this.game().id));
-  protected readonly isVault = computed(() => this.mine().length > 0);
-  private readonly trios = computed(() => fanTrios(this.mine(), this.showcase(this.game().id)));
+  // Siempre el escaparate del juego (sus cartas más tochas), no las del usuario: así no satura.
+  private readonly trios = computed(() => this.showcase(this.game().id));
   private readonly turn = signal(0);
   private readonly offset = Math.floor(Math.random() * 3);
   protected readonly fan = computed(() => {
     const t = this.trios();
-    // Con cartas propias se empieza siempre por las 3 mejores.
-    const start = this.isVault() ? 0 : this.offset;
+    const start = this.offset;
     return t.length ? t[(start + this.turn()) % t.length] : [];
   });
 
@@ -96,7 +94,7 @@ export class GameHeroComponent {
       const timer = win.setInterval(() => {
         if (this.doc.visibilityState !== 'visible' || this.trios().length < 2) return;
         this.turn.update((n) => n + 1);
-        const start = this.isVault() ? 0 : this.offset;
+        const start = this.offset;
         this.preload(this.trios()[(start + this.turn() + 1) % this.trios().length]);
       }, ROTATE_MS);
       destroyRef.onDestroy(() => win.clearInterval(timer));

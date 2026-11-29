@@ -5,12 +5,17 @@ import { CardImagesService } from '../../core/data/card-images.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { Card } from '../../core/models';
 
-const GAME = 'wwe' as const;
+/** Juegos con fotos subidas por el admin (sin imágenes con permiso para todos). */
+export const PHOTO_GAMES = [
+  { id: 'wwe', name: 'WWE' },
+  { id: 'topps-nba', name: 'NBA · Topps' },
+] as const;
+type PhotoGame = (typeof PHOTO_GAMES)[number]['id'];
 
 type Filter = 'missing' | 'all';
 
 /**
- * Admin → Imágenes WWE: subir la foto de cada carta. Toca una carta para subir la suya, o elige varias
+ * Admin → Imágenes (WWE, Topps NBA): subir la foto de cada carta. Toca una carta para subir la suya, o elige varias
  * fotos a la vez nombradas con el número de la carta ("12.jpg", "226.webp") y se asignan solas.
  */
 @Component({
@@ -23,9 +28,15 @@ type Filter = 'missing' | 'all';
         <a class="back-link" routerLink="/stats" aria-label="Volver a estadísticas"></a>
         <div class="titles">
           <span class="eyebrow">Administración</span>
-          <h1>Imágenes WWE</h1>
+          <h1>Imágenes</h1>
         </div>
       </header>
+
+      <div class="chip-row" role="group" aria-label="Juego">
+        @for (g of games; track g.id) {
+          <button type="button" class="chip" [class.active]="game() === g.id" [attr.aria-pressed]="game() === g.id" [disabled]="busy()" (click)="pick(g.id)">{{ g.name }}</button>
+        }
+      </div>
 
       <p class="muted small intro">
         Se guardan en un almacenamiento privado: solo las ven los usuarios con cuenta. Para subir muchas de golpe,
@@ -164,6 +175,8 @@ export class AdminImagesPage {
   private readonly catalog = inject(CatalogService);
   private readonly images = inject(CardImagesService);
 
+  protected readonly games = PHOTO_GAMES;
+  protected readonly game = signal<PhotoGame>('wwe');
   protected readonly filter = signal<Filter>('missing');
   protected readonly busy = signal(false);
   private readonly done = signal(0);
@@ -173,12 +186,19 @@ export class AdminImagesPage {
   private readonly uploaded = signal<ReadonlySet<string>>(new Set());
 
   protected readonly data = resource({
-    loader: async () => {
-      const expansions = await this.catalog.expansions(GAME);
-      const lists = await Promise.all(expansions.map((e) => this.catalog.cards(GAME, e.id)));
+    params: () => this.game(),
+    loader: async ({ params: game }) => {
+      const expansions = await this.catalog.expansions(game);
+      const lists = await Promise.all(expansions.map((e) => this.catalog.cards(game, e.id)));
       return lists.flat();
     },
   });
+
+  protected pick(game: PhotoGame): void {
+    this.game.set(game);
+    this.uploaded.set(new Set());
+    this.message.set(null);
+  }
 
   protected readonly cards = computed<Card[]>(() => this.data.value() ?? []);
   protected hasPhoto(id: string): boolean {
@@ -202,13 +222,13 @@ export class AdminImagesPage {
   protected async removePhoto(card: Card): Promise<void> {
     this.busy.set(true);
     try {
-      await this.images.remove(GAME, card.expansionId, card.id);
+      await this.images.remove(this.game(), card.expansionId, card.id);
       this.uploaded.update((s) => {
         const next = new Set(s);
         next.delete(card.id);
         return next;
       });
-      this.catalog.forget(GAME, card.expansionId);
+      this.catalog.forget(this.game(), card.expansionId);
       this.message.set({ text: `Foto de ${card.name} quitada.`, error: false });
       this.data.reload();
     } catch {
@@ -247,7 +267,7 @@ export class AdminImagesPage {
     const expansions = new Set<string>();
     for (const { card, file } of jobs) {
       try {
-        await this.images.upload(GAME, card.expansionId, card.id, file);
+        await this.images.upload(this.game(), card.expansionId, card.id, file);
         expansions.add(card.expansionId);
         this.uploaded.update((s) => new Set(s).add(card.id));
       } catch {
@@ -255,7 +275,7 @@ export class AdminImagesPage {
       }
       this.done.update((n) => n + 1);
     }
-    for (const e of expansions) this.catalog.forget(GAME, e);
+    for (const e of expansions) this.catalog.forget(this.game(), e);
     this.busy.set(false);
     const ok = jobs.length - failed.length;
     const parts = [`${ok} ${ok === 1 ? 'foto subida' : 'fotos subidas'}`];

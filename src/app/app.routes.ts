@@ -45,7 +45,7 @@ export const routes: Routes = [
       },
       {
         path: 'admin/imagenes',
-        title: 'Imágenes WWE · TCG Booster',
+        title: 'Imágenes · TCG Booster',
         canActivate: [adminGuard],
         loadComponent: () =>
           import('./features/admin/admin-images.page').then((m) => m.AdminImagesPage),
