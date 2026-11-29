@@ -110,10 +110,17 @@ export class RevealStackComponent {
     return !!item && (!startsFaceDown(item) || this.faceUp().has(i));
   }
 
-  /** Cartas visibles: la que sale volando, la actual y dos por debajo. */
+  /**
+   * Tras "Saltar" no hay carta saliendo: la de justo antes no se pinta. Si se pintaba, quedaba ENCIMA de la actual
+   * (más z-index) y tapaba la buena: se revelaba debajo y solo se veía un dorso.
+   */
+  private readonly skipped = signal(false);
+
+  /** Cartas visibles: la que sale volando (si la hay), la actual y dos por debajo. */
   protected visible(i: number): boolean {
     const idx = this.index();
-    return i >= idx - 1 && i <= idx + 2;
+    if (i === idx - 1) return !this.skipped();
+    return i >= idx && i <= idx + 2;
   }
 
   // ── Mantener pulsado: las cartas van pasando solas hasta soltar ──
@@ -231,6 +238,7 @@ export class RevealStackComponent {
     this.feedback.tick();
     // No se restauran los estilos: esa carta ya no vuelve a ser la actual y sale del DOM en el siguiente paso.
     if (i + 1 >= this.items().length) this.later(() => this.finished.emit(), Math.min(ms, 300));
+    this.skipped.set(false);
     this.index.set(i + 1);
   }
 
@@ -315,7 +323,7 @@ export class RevealStackComponent {
   protected readonly skipLabel = computed(() => {
     const j = this.nextStop();
     if (j < 0) return 'Ir al resumen';
-    return this.items()[j].isNew ? 'Saltar a la siguiente nueva' : 'Saltar a la buena';
+    return this.items()[j].isNew ? 'Siguiente nueva' : 'Ir a la buena';
   });
 
   /** Salta hasta la siguiente carta nueva o buena; si no queda ninguna, al resumen (las cartas ya están guardadas). */
@@ -328,6 +336,7 @@ export class RevealStackComponent {
       this.banner.set(null);
       this.leaving.set(null);
       this.feedback.tick();
+      this.skipped.set(true);
       this.index.set(j);
       return;
     }
@@ -344,6 +353,7 @@ export class RevealStackComponent {
     if (i + 1 >= this.items().length) {
       this.later(() => this.finished.emit(), 280);
     }
+    this.skipped.set(false);
     this.index.set(i + 1);
   }
 

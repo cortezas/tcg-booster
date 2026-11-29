@@ -58,4 +58,20 @@ describe('RevealStackComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('.hit-banner')).toBeNull();
   }));
+
+  it('al saltar a la buena no deja la carta anterior pintada encima de ella', () => {
+    const { fixture, el } = render([
+      item(1, 'common'),
+      item(2, 'common'),
+      item(3, 'common'),
+      item(4, 'common'),
+      item(5, 'special', 'Special Illustration Rare'),
+    ]);
+    (fixture.componentInstance as unknown as { skip(): void }).skip();
+    fixture.detectChanges();
+    const slots = [...el.querySelectorAll<HTMLElement>('.slot')];
+    expect(slots.length).toBe(1);
+    expect(slots[0].classList).toContain('is-current');
+    expect(slots[0].dataset['tier']).toBe('special');
+  });
 });
