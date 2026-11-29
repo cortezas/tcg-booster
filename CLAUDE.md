@@ -477,7 +477,7 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del 
    "Saltar" (`skip`) no va directo al resumen: se para en la siguiente carta NUEVA o buena (ultra o mejor,
    `nextStop`); el botón dice "Saltar a la siguiente nueva" / "Saltar a la buena" / "Ir al resumen".
    Jackpot de especial/hiper (rayos, ondas, confeti y sonido de campanas, `showJackpot` + `FeedbackService.jackpot`):
-   hecho pero APAGADO (`JACKPOT_FX` y `jackpotSound`) hasta que el usuario lo apruebe.
+   activado (`JACKPOT_FX` y `jackpotSound`; aprobado por el usuario con la página de prueba).
 7. Reverse holo: foil fuera de la ilustración, con barrido lento en reposo y etiqueta "Holo inverso" en el resumen.
 8. Estilo por rareza alta (holo-card y miniaturas de la colección): marco animado propio de cada nivel — ultra plata
    pulida, ilustración nácar que gira, especial arcoíris, hiper oro — (`.holo__frame` / `.cell::after`, máscara de

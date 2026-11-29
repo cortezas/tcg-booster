@@ -287,7 +287,7 @@ export class FeedbackService {
    * Vibración larga y en ráfagas.
    */
   /** Sonido de jackpot activado (va con `JACKPOT_FX` de reveal-item.ts). */
-  jackpotSound = false;
+  jackpotSound = true;
 
   private jackpot(ctx: AudioContext, t: number, tier: RarityTier): void {
     this.vibrate(tier === 'hyper' ? [60, 40, 60, 40, 140, 60, 220] : [50, 40, 50, 40, 160]);
