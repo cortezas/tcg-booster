@@ -67,6 +67,8 @@ export class HoloCardComponent {
   protected readonly src = computed(() =>
     this.highRes() ? (this.card().imageLarge ?? this.card().imageSmall) : this.card().imageSmall,
   );
+  /** Marco animado: ultra, ilustración, especial e hiper. */
+  protected readonly hasFrame = computed(() => ['ultra', 'illustration', 'special', 'hyper'].includes(this.tier()));
   protected readonly hasFoil = computed(
     () => this.reverse() || !['common', 'uncommon', 'rare'].includes(this.tier()),
   );

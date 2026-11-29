@@ -518,3 +518,99 @@
     font-size: 0.82rem;
   }
 }
+
+// ═════════════ Miniaturas: estilo propio de las rarezas altas ═════════════
+// Mismo lenguaje que en la carta grande (holo-card): marco animado por nivel y brillo que respira en las mejores.
+@property --cell-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.cell:is([data-tier='ultra'], [data-tier='illustration'], [data-tier='special'], [data-tier='hyper']):not(.missing)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: var(--cell-frame-w, 2px);
+  background: var(--cell-frame-bg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.cell[data-tier='ultra']:not(.missing)::after {
+  --cell-frame-bg: linear-gradient(135deg, #ffffff, #8e97ab 25%, #ffffff 45%, #5d6578 65%, #ffffff 85%, #9aa3b5);
+  background-size: 300% 300%;
+  animation: cell-slide 5s linear infinite;
+}
+
+.cell[data-tier='illustration']:not(.missing)::after {
+  --cell-frame-w: 2.5px;
+  --cell-frame-bg: conic-gradient(from var(--cell-angle), #ffd6e8, #d6f0ff, #fff3c4, #e3d6ff, #d6ffe9, #ffd6e8);
+  animation: cell-spin 7s linear infinite;
+}
+
+.cell[data-tier='special']:not(.missing)::after {
+  --cell-frame-w: 3px;
+  --cell-frame-bg: conic-gradient(
+    from var(--cell-angle),
+    hsl(2 100% 73%),
+    hsl(53 100% 69%),
+    hsl(93 100% 69%),
+    hsl(176 100% 76%),
+    hsl(228 100% 74%),
+    hsl(283 100% 73%),
+    hsl(2 100% 73%)
+  );
+  animation: cell-spin 3.2s linear infinite;
+}
+
+.cell[data-tier='hyper']:not(.missing)::after {
+  --cell-frame-w: 3px;
+  --cell-frame-bg: conic-gradient(from var(--cell-angle), #7a4d00, #ffe9a8, #c9971c, #fff8dc, #8a5a00, #ffd86b, #7a4d00);
+  animation: cell-spin 2.6s linear infinite;
+}
+
+.cell:is([data-tier='special'], [data-tier='hyper']):not(.missing) {
+  animation: cell-breathe 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes cell-spin {
+  to {
+    --cell-angle: 360deg;
+  }
+}
+
+@keyframes cell-slide {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 300% 50%;
+  }
+}
+
+@keyframes cell-breathe {
+  from {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--tier) 55%, transparent),
+      0 0 8px color-mix(in srgb, var(--tier) 30%, transparent);
+  }
+  to {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--tier) 80%, transparent),
+      0 0 20px color-mix(in srgb, var(--tier) 60%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell::after,
+  .cell:is([data-tier='special'], [data-tier='hyper']) {
+    animation: none !important;
+  }
+}

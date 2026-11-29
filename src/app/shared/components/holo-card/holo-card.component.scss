@@ -355,3 +355,204 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
     inset 0 0 0 3px color-mix(in srgb, var(--tier, #888) 80%, transparent),
     0 10px 24px -8px rgb(0 0 0 / 0.7);
 }
+
+// ═════════════ Rarezas altas: estilo propio de cada nivel ═════════════
+// Antes solo cambiaba el brillo. Ahora cada nivel tiene su marco animado (visible también en reposo, en la
+// colección y el resumen), y las mejores añaden purpurina que parpadea y un destello que cruza la carta.
+@property --holo-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.holo__frame,
+.holo__sparkles,
+.holo__streak {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  pointer-events: none;
+  z-index: 3;
+}
+
+// Marco: solo el borde (máscara), con el relleno de cada nivel.
+.holo__frame {
+  padding: var(--frame-w, 3px);
+  background: var(--frame-bg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+// Ultra (ex, V, full art…): marco de plata pulida con un reflejo que lo recorre.
+:host([data-tier='ultra']) .holo__frame {
+  --frame-w: 2.5px;
+  --frame-bg: linear-gradient(135deg, #ffffff, #8e97ab 25%, #ffffff 45%, #5d6578 65%, #ffffff 85%, #9aa3b5);
+  background-size: 300% 300%;
+  animation: frame-slide 5s linear infinite;
+}
+
+// Ilustración: marco de nácar (pastel) que gira despacio.
+:host([data-tier='illustration']) .holo__frame {
+  --frame-w: 3px;
+  --frame-bg: conic-gradient(
+    from var(--holo-angle),
+    #ffd6e8,
+    #d6f0ff,
+    #fff3c4,
+    #e3d6ff,
+    #d6ffe9,
+    #ffd6e8
+  );
+  animation: frame-spin 7s linear infinite;
+}
+
+// Especial (SIR, secretas…): marco arcoíris vivo que gira y purpurina de colores.
+:host([data-tier='special']) .holo__frame {
+  --frame-w: 3.5px;
+  --frame-bg: conic-gradient(from var(--holo-angle), #{$rainbow});
+  animation: frame-spin 3.2s linear infinite;
+  filter: saturate(1.3) brightness(1.1);
+}
+
+// Hiper (doradas): marco de oro que gira, purpurina dorada y un destello que cruza la carta.
+:host([data-tier='hyper']) .holo__frame {
+  --frame-w: 4px;
+  --frame-bg: conic-gradient(
+    from var(--holo-angle),
+    #7a4d00,
+    #ffe9a8,
+    #c9971c,
+    #fff8dc,
+    #8a5a00,
+    #ffd86b,
+    #7a4d00
+  );
+  animation: frame-spin 2.6s linear infinite;
+}
+
+.holo__sparkles {
+  --spark: rgb(255 255 255 / 0.95);
+  background-image:
+    radial-gradient(circle at 12% 18%, var(--spark) 0 1.2px, transparent 2.4px),
+    radial-gradient(circle at 78% 26%, var(--spark) 0 1.4px, transparent 2.8px),
+    radial-gradient(circle at 34% 62%, var(--spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 86% 72%, var(--spark) 0 1.3px, transparent 2.6px),
+    radial-gradient(circle at 52% 88%, var(--spark) 0 1px, transparent 2px),
+    radial-gradient(circle at 22% 44%, var(--spark) 0 0.9px, transparent 1.8px),
+    radial-gradient(circle at 64% 48%, var(--spark) 0 1.1px, transparent 2.2px);
+  mix-blend-mode: screen;
+  animation: sparkle-twinkle 1.8s ease-in-out infinite alternate;
+}
+
+:host([data-tier='special']) .holo__sparkles {
+  --spark: rgb(220 240 255 / 0.95);
+  filter: drop-shadow(0 0 2px #ff9ad5) drop-shadow(0 0 3px #8fd3ff);
+}
+
+:host([data-tier='hyper']) .holo__sparkles {
+  --spark: rgb(255 240 180 / 1);
+  filter: drop-shadow(0 0 3px #ffd56b);
+  animation-duration: 1.3s;
+}
+
+.holo__streak {
+  background: linear-gradient(105deg, transparent 38%, rgb(255 248 220 / 0.55) 48%, rgb(255 255 255 / 0.8) 50%, transparent 62%);
+  background-size: 260% 100%;
+  mix-blend-mode: overlay;
+  animation: streak 4.2s ease-in-out infinite;
+}
+
+// En reposo (sin puntero ni giroscopio) el foil de las rarezas altas se mueve solo, despacio.
+:host([data-tier='ultra']:not(.is-active)) .holo__shine,
+:host([data-tier='illustration']:not(.is-active)) .holo__shine,
+:host([data-tier='special']:not(.is-active)) .holo__shine,
+:host([data-tier='hyper']:not(.is-active)) .holo__shine {
+  --foil-opacity: 1.3;
+  animation: foil-drift 6s ease-in-out infinite alternate;
+}
+
+// Brillo exterior que respira en las dos mejores.
+:host([data-tier='special']) .holo__face,
+:host([data-tier='hyper']) .holo__face {
+  animation: glow-breathe 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes frame-spin {
+  to {
+    --holo-angle: 360deg;
+  }
+}
+
+@keyframes frame-slide {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 300% 50%;
+  }
+}
+
+@keyframes sparkle-twinkle {
+  0% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.45;
+    transform: scale(1.02) translate(1px, -1px);
+  }
+}
+
+@keyframes streak {
+  0%,
+  55% {
+    background-position: 150% 0;
+  }
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+@keyframes foil-drift {
+  from {
+    background-position: 10% 10%;
+  }
+  to {
+    background-position: 90% 90%;
+  }
+}
+
+@keyframes glow-breathe {
+  from {
+    box-shadow:
+      0 10px 24px -8px rgb(0 0 0 / 0.7),
+      0 0 0 1px color-mix(in srgb, var(--glow-color) 55%, transparent),
+      0 0 10px -2px var(--glow-color);
+  }
+  to {
+    box-shadow:
+      0 10px 24px -8px rgb(0 0 0 / 0.7),
+      0 0 0 1px color-mix(in srgb, var(--glow-color) 80%, transparent),
+      0 0 22px 0 var(--glow-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo__frame,
+  .holo__sparkles,
+  .holo__streak,
+  :host(:not(.is-active)) .holo__shine,
+  :host([data-tier='special']) .holo__face,
+  :host([data-tier='hyper']) .holo__face {
+    animation: none;
+  }
+  .holo__streak {
+    display: none;
+  }
+}

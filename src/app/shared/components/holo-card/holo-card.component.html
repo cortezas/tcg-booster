@@ -23,5 +23,15 @@
       <div class="holo__shine" aria-hidden="true"></div>
     }
     <div class="holo__glare" aria-hidden="true"></div>
+    @if (hasFrame()) {
+      <!-- Rarezas altas: marco animado propio de cada nivel (y purpurina / destello en las mejores). -->
+      <div class="holo__frame" aria-hidden="true"></div>
+    }
+    @if (tier() === 'special' || tier() === 'hyper') {
+      <div class="holo__sparkles" aria-hidden="true"></div>
+    }
+    @if (tier() === 'hyper') {
+      <div class="holo__streak" aria-hidden="true"></div>
+    }
   </div>
 </div>

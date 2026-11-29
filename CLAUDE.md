@@ -475,6 +475,11 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del 
    Mantener pulsado (380 ms quieto) hace que las cartas pasen solas cada 430 ms hasta soltar (`holding`); en el
    ordenador, Espacio / Intro / → pasan la carta (mantener la tecla = seguidas) y Esc salta al resumen.
 7. Reverse holo: foil fuera de la ilustración, con barrido lento en reposo y etiqueta "Holo inverso" en el resumen.
+8. Estilo por rareza alta (holo-card y miniaturas de la colección): marco animado propio de cada nivel — ultra plata
+   pulida, ilustración nácar que gira, especial arcoíris, hiper oro — (`.holo__frame` / `.cell::after`, máscara de
+   borde + `@property` para girar el `conic-gradient`); especial e hiper además purpurina que parpadea
+   (`.holo__sparkles`) y brillo que respira; hiper un destello que cruza (`.holo__streak`). En reposo el foil de esas
+   rarezas se mueve solo. Todo se apaga con prefers-reduced-motion.
 
 ## Tests
 
