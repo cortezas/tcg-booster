@@ -54,12 +54,18 @@ export class SupabaseCollectionRepository extends CollectionRepository {
 
   async getAll(): Promise<CollectionEntry[]> {
     const db = await this.client();
-    const { data, error } = await db
-      .from('collections')
-      .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
-      .eq('user_id', await this.userId());
-    if (error) throw error;
-    return (data as CollectionRow[]).map(toEntry);
+    const uid = await this.userId();
+    // PostgREST devuelve como mucho 1000 filas por petición: con más cartas distintas hay que paginar
+    // (si no, a partir de la 1000 "desaparecían" de la colección aunque estuvieran guardadas).
+    const rows = await fetchAllPages<CollectionRow>((from, to) =>
+      db
+        .from('collections')
+        .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
+        .eq('user_id', uid)
+        .order('card_id')
+        .range(from, to),
+    );
+    return rows.map(toEntry);
   }
 
   async addCards(cards: readonly CardToAdd[], obtainedAt: number): Promise<CollectionEntry[]> {
@@ -101,15 +107,16 @@ export class SupabaseCollectionRepository extends CollectionRepository {
 
   async getOpenings(limit?: number): Promise<PackOpening[]> {
     const db = await this.client();
-    let query = db
-      .from('pack_openings')
-      .select('*')
-      .eq('user_id', await this.userId())
-      .order('opened_at', { ascending: false });
-    if (limit) query = query.limit(limit);
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data as PackOpeningRow[]).map(toOpening);
+    const uid = await this.userId();
+    const page = (from: number, to: number) =>
+      db.from('pack_openings').select('*').eq('user_id', uid).order('opened_at', { ascending: false }).order('id').range(from, to);
+    if (limit && limit <= PAGE) {
+      const { data, error } = await page(0, limit - 1);
+      if (error) throw error;
+      return (data as PackOpeningRow[]).map(toOpening);
+    }
+    const rows = await fetchAllPages<PackOpeningRow>(page, limit);
+    return rows.map(toOpening);
   }
 
   async countOpenings(): Promise<number> {
@@ -124,12 +131,11 @@ export class SupabaseCollectionRepository extends CollectionRepository {
 
   async getMarks(): Promise<CardMark[]> {
     const db = await this.client();
-    const { data, error } = await db
-      .from('card_marks')
-      .select('card_id, kind, game_id, expansion_id')
-      .eq('user_id', await this.userId());
-    if (error) throw error;
-    return (data as { card_id: string; kind: MarkKind; game_id: string; expansion_id: string }[]).map((r) => ({
+    const uid = await this.userId();
+    const data = await fetchAllPages<{ card_id: string; kind: MarkKind; game_id: string; expansion_id: string }>((from, to) =>
+      db.from('card_marks').select('card_id, kind, game_id, expansion_id').eq('user_id', uid).order('card_id').order('kind').range(from, to),
+    );
+    return data.map((r) => ({
       cardId: r.card_id,
       kind: r.kind,
       gameId: r.game_id,
@@ -162,13 +168,19 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     });
     if (error) throw error;
     const ids = items.map((i) => i.cardId);
-    const { data: rows, error: readError } = await db
-      .from('collections')
-      .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
-      .eq('user_id', await this.userId())
-      .in('card_id', ids);
-    if (readError) throw readError;
-    return { wallet: toWallet(data as WalletRow), entries: (rows as CollectionRow[]).map(toEntry) };
+    const uid = await this.userId();
+    // De 300 en 300: la URL no puede ser enorme y PostgREST no devuelve más de 1000 filas.
+    const rows: CollectionRow[] = [];
+    for (let i = 0; i < ids.length; i += 300) {
+      const { data: chunk, error: readError } = await db
+        .from('collections')
+        .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
+        .eq('user_id', uid)
+        .in('card_id', ids.slice(i, i + 300));
+      if (readError) throw readError;
+      rows.push(...(chunk as CollectionRow[]));
+    }
+    return { wallet: toWallet(data as WalletRow), entries: rows.map(toEntry) };
   }
 
   async craft(card: CardToAdd, tier: RarityTier): Promise<{ wallet: Wallet; entry: CollectionEntry }> {
@@ -239,4 +251,24 @@ function toOpening(row: PackOpeningRow): PackOpening {
     ...(row.kind ? { kind: row.kind as PackOpening['kind'] } : {}),
     ...(row.daily_day ? { dailyDay: row.daily_day } : {}),
   };
+}
+
+/** Filas por petición de PostgREST (máximo del servidor). */
+const PAGE = 1000;
+
+/** Pide página a página hasta que no quedan filas (o hasta `max`). */
+async function fetchAllPages<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>,
+  max = Infinity,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; from < max; from += PAGE) {
+    const to = Math.min(from + PAGE, max) - 1;
+    const { data, error } = await page(from, to);
+    if (error) throw error;
+    const rows = (data as T[]) ?? [];
+    out.push(...rows);
+    if (rows.length < to - from + 1) break;
+  }
+  return out;
 }

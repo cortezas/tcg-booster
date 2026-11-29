@@ -33,6 +33,8 @@ type Phase = 'idle' | 'charging' | 'burst';
   styleUrl: './reveal-stack.component.scss',
   host: {
     '[class.flash]': 'flash()',
+    '[class.is-holding]': 'holding()',
+    '(document:keydown)': 'onKey($event)',
   },
 })
 export class RevealStackComponent {
@@ -93,7 +95,10 @@ export class RevealStackComponent {
   private timers: ReturnType<typeof setTimeout>[] = [];
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.timers.forEach(clearTimeout));
+    inject(DestroyRef).onDestroy(() => {
+      this.timers.forEach(clearTimeout);
+      this.stopHold();
+    });
   }
 
   protected backVariant(card: { supertype: string }): string | null {
@@ -111,15 +116,63 @@ export class RevealStackComponent {
     return i >= idx - 1 && i <= idx + 2;
   }
 
+  // ── Mantener pulsado: las cartas van pasando solas hasta soltar ──
+  protected readonly holding = signal(false);
+  private holdTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Espera antes de empezar a pasar solas y ritmo entre cartas. */
+  private static readonly HOLD_DELAY = 380;
+  private static readonly HOLD_STEP = 430;
+
+  private startHoldTimer(): void {
+    this.stopHold();
+    this.holdTimer = setTimeout(() => {
+      this.holding.set(true);
+      this.holdStep();
+    }, RevealStackComponent.HOLD_DELAY);
+  }
+
+  private holdStep(): void {
+    if (!this.holding()) return;
+    // Espera a que termine la carga/estallido de una carta buena antes de pasar a la siguiente.
+    if (this.phase() === 'idle' && this.index() < this.items().length) this.tap();
+    this.holdTimer = setTimeout(() => this.holdStep(), RevealStackComponent.HOLD_STEP);
+  }
+
+  private stopHold(): void {
+    if (this.holdTimer) clearTimeout(this.holdTimer);
+    this.holdTimer = null;
+    this.holding.set(false);
+  }
+
+  /** Teclado (ordenador): Espacio, Intro o → pasan la carta (manteniendo la tecla, van seguidas); Esc salta. */
+  protected onKey(e: KeyboardEvent): void {
+    const target = e.target as HTMLElement | null;
+    if (target && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName)) return;
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (this.index() < this.items().length) this.tap();
+    } else if (e.key === 'Escape') {
+      this.skip();
+    }
+  }
+
   protected onPointerDown(e: PointerEvent, i: number): void {
     if (i !== this.index() || this.phase() !== 'idle') return;
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
     this.drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, el, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
+    this.startHoldTimer();
   }
 
   protected onPointerMove(e: PointerEvent): void {
-    if (!this.drag || !this.currentFaceUp()) return;
+    if (!this.drag) return;
+    // Manteniendo pulsado no se arrastra; si el dedo se mueve antes, es un arrastre normal.
+    if (this.holding()) return;
+    if (Math.hypot(e.clientX - this.drag.x, e.clientY - this.drag.y) > 10) {
+      if (this.holdTimer) clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    }
+    if (!this.currentFaceUp()) return;
     const dx = e.clientX - this.drag.x;
     const dy = e.clientY - this.drag.y;
     this.drag.dx = dx;
@@ -135,8 +188,15 @@ export class RevealStackComponent {
 
   protected onPointerUp(): void {
     const drag = this.drag;
+    const wasHolding = this.holding();
+    this.stopHold();
     if (!drag) return;
     this.drag = null;
+    if (wasHolding) {
+      drag.el.style.transition = '';
+      drag.el.style.transform = '';
+      return;
+    }
     const first = drag.trail[0];
     const last = drag.trail[drag.trail.length - 1];
     const dt = Math.max(1, last.t - first.t);
@@ -218,6 +278,7 @@ export class RevealStackComponent {
 
   /** Salta al resumen (las cartas ya están guardadas). */
   protected skip(): void {
+    this.stopHold();
     this.timers.forEach(clearTimeout);
     this.finished.emit();
   }

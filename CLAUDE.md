@@ -131,7 +131,8 @@ SQL para los agregados (`social_leaderboard`, `social_best_pulls`, `social_expan
 `/social`: muro (mejor carta de cada sobre con holo o mejor), ranking (cartas distintas, expansiones completas,
 mejor carta) y amigos. `/social/:username`: comparar repetidas ("te puede dar" / "le puedes dar") y sus
 expansiones; la colección de un amigo es la página normal con `?de=usuario` (solo lectura, marca "Te falta").
-PostgREST devuelve máx. 1000 filas: `collectionOf` pagina.
+PostgREST devuelve máx. 1000 filas: `collectionOf` pagina, y TAMBIÉN el repositorio (`getAll`, `getOpenings`,
+`getMarks` con `fetchAllPages`): sin paginar, a partir de 1000 cartas distintas "desaparecían" de la colección.
 
 **Intercambios** (`core/social/trade.service.ts`, migración `*_trades.sql`): en el perfil de un amigo se tocan
 repetidas suyas y tuyas → "Proponer cambio"; en Social → Cambios (`/social?tab=cambios`) se aceptan, rechazan o
@@ -464,6 +465,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del 
    (`fling`); si la de debajo es ultra o mejor, su borde brilla y sale "Algo brilla debajo…" (anticipación); al
    revelar ultra o mejor aparece un rótulo grande con la rareza (`hit-banner`) y en especial/hiper tiembla la pila.
    Todo con alternativa sin movimiento (prefers-reduced-motion). Tests en `reveal-stack.component.spec.ts`.
+   Mantener pulsado (380 ms quieto) hace que las cartas pasen solas cada 430 ms hasta soltar (`holding`); en el
+   ordenador, Espacio / Intro / → pasan la carta (mantener la tecla = seguidas) y Esc salta al resumen.
 7. Reverse holo: foil fuera de la ilustración, con barrido lento en reposo y etiqueta "Holo inverso" en el resumen.
 
 ## Tests
