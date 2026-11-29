@@ -3,7 +3,8 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  // clip (no hidden): hidden crea un contenedor de scroll y rompe los botones pegados abajo del resumen.
+  overflow-x: clip;
 
   // Luz ambiente: cálida con el sobre, neutra al revelar.
   &::before {

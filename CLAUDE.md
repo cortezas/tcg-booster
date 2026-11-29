@@ -398,6 +398,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    con prefers-reduced-motion la vibración empieza apagada.
 5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado; cada sobre se rasga y revela, el siguiente sale
    directo ("Sobre 2 de 5") y al final un resumen conjunto (15 mejores). "Saltar" va al resumen del sobre.
+   Los botones del resumen van pegados abajo (`position: sticky`): por eso `.opening` usa `overflow-x: clip` y no
+   `hidden` (hidden crea un contenedor de scroll y el sticky deja de funcionar).
 6. Revelado (`reveal-stack`): la carta sigue al dedo con inclinación 3D y se lanza con la velocidad del gesto
    (`fling`); si la de debajo es ultra o mejor, su borde brilla y sale "Algo brilla debajo…" (anticipación); al
    revelar ultra o mejor aparece un rótulo grande con la rareza (`hit-banner`) y en especial/hiper tiembla la pila.
