@@ -37,6 +37,7 @@ import { FeedbackService } from '../../../shared/services/feedback.service';
     '[attr.data-game]': 'gameId() || null',
     '[style.--tear]': 'progress()',
     '[style.--pack-color]': 'color()',
+    '(document:keydown)': 'onDocKey($event)',
   },
 })
 export class BoosterPackComponent {
@@ -136,6 +137,19 @@ export class BoosterPackComponent {
     this.direction.set('right');
     this.notify();
     this.autoTear();
+  }
+
+  /**
+   * Ordenador: Espacio o Intro rasgan el sobre aunque no tenga el foco. No con la tecla mantenida (venía de pasar
+   * cartas y abriría el siguiente sin querer) ni escribiendo o pulsando un botón.
+   */
+  protected onDocKey(e: KeyboardEvent): void {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (e.repeat || e.defaultPrevented || this.torn()) return;
+    const target = e.target as HTMLElement | null;
+    if (target && (target === this.packEl().nativeElement || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName))) return;
+    e.preventDefault();
+    this.onActivate();
   }
 
   private notify(): void {

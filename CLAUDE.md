@@ -493,6 +493,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del 
    nombre de la expansión si no hay logo y el pie (tipo de sobre · nº de cartas). Comprobado con capturas de Chrome headless. Reverso del sobre: la misma ilustración en espejo y oscurecida
    (`.pack__art--mirror`, como vista a través del plástico) con la info encima.
    Ojo: el sobre se GUARDA al primer gesto de rasgar (aunque no se termine), para no perder cartas.
+   Ordenador: Espacio / Intro rasgan el sobre sin tener el foco (`onDocKey`, `document:keydown`; no con la tecla mantenida
+   ni sobre botones/campos) y debajo del aviso sale "o pulsa Espacio" (`.key-hint`, solo con ratón).
    En el revelado, ultra o mejor tiñen el fondo (`.tint`) e ilustración/especial/hiper lanzan partículas.
 4. Sonido y vibración: `shared/services/feedback.service.ts` (Web Audio sintetizado, sin archivos; en ultra o mejor
    un "golpe" de hit: bombo, barrido de brillo con eco y acorde en especial/hiper — `impact()`; patrones de

@@ -1094,3 +1094,24 @@ $teeth: 8px;
   position: relative;
   z-index: 1;
 }
+
+// "o pulsa Espacio": solo en el ordenador (ratón).
+.key-hint {
+  display: none;
+  margin: -4px 0 0;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+
+  kbd {
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.18));
+    border-bottom-width: 2px;
+    font: 600 0.75rem var(--font-mono);
+    color: var(--text-dim);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    display: block;
+  }
+}
