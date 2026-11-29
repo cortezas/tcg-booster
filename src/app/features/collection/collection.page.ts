@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { OfflineService } from '../../core/data/offline.service';
 import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
@@ -47,6 +48,19 @@ interface CardView {
 })
 export class CollectionPage {
   private readonly catalog = inject(CatalogService);
+  protected readonly offline = inject(OfflineService);
+  protected readonly offlineMsg = signal<string | null>(null);
+
+  protected async downloadOffline(): Promise<void> {
+    if (this.offline.progress()) return;
+    this.offlineMsg.set(null);
+    try {
+      const r = await this.offline.download(this.gameId(), this.expansionId());
+      this.offlineMsg.set(r.failed ? `Descargada (${r.failed} imágenes no se pudieron bajar).` : 'Lista para abrir sobres sin conexión.');
+    } catch {
+      this.offlineMsg.set('No se pudo descargar. Comprueba la conexión.');
+    }
+  }
   protected readonly collection = inject(CollectionService);
   private readonly social = inject(SocialService);
   private readonly info = inject(CardInfoService);

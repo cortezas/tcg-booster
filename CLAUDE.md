@@ -303,6 +303,10 @@ entrada en `expansions` del JSON.
 
 ### Imágenes sin conexión (`public/sw.js`)
 
+**Descargar para jugar sin conexión** (`core/data/offline.service.ts`, botón en la colección de cada expansión): pide
+todas las imágenes de la expansión (6 a la vez) para que las guarde el SW; las expansiones descargadas se recuerdan en
+localStorage `tb-offline`. Caché de imágenes ampliada a 9000.
+
 El SW registrado es `sw.js`: un listener de fetch propio para las imágenes de cartas y luego
 `importScripts('ngsw-worker.js')`. Pide las cartas en modo CORS y las guarda en la caché `tb-card-images-v1`
 ("primero caché", máx. 4000, se recorta por antigüedad). optcgapi.com no da CORS ni caché: se sirve por
@@ -406,7 +410,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    (`.pack__art--mirror`, como vista a través del plástico) con la info encima.
    Ojo: el sobre se GUARDA al primer gesto de rasgar (aunque no se termine), para no perder cartas.
    En el revelado, ultra o mejor tiñen el fondo (`.tint`) e ilustración/especial/hiper lanzan partículas.
-4. Sonido y vibración: `shared/services/feedback.service.ts` (Web Audio sintetizado, sin archivos; patrones de
+4. Sonido y vibración: `shared/services/feedback.service.ts` (Web Audio sintetizado, sin archivos; en ultra o mejor
+   un "golpe" de hit: bombo, barrido de brillo con eco y acorde en especial/hiper — `impact()`; patrones de
    vibración por tier). Preferencias por dispositivo en localStorage (`tb-feedback`), en Estadísticas → Ajustes;
    con prefers-reduced-motion la vibración empieza apagada.
 5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado; cada sobre se rasga y revela, el siguiente sale
@@ -444,4 +449,4 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 6. Despliegue en Vercel: `vercel.json` (build `npm run build` → `dist/tcg-booster/browser`, rewrite SPA a
    `index.html`, sin caché para index/ngsw, caché inmutable para los JS/CSS con hash). Los avisos push solo
    funcionan en el despliegue (HTTPS + service worker).
-7. Iconos propios de la PWA (ahora son los de Angular, conviene rehacerlos con el monograma "TB") y sonidos opcionales al revelar.
+7. Iconos propios: hechos (monograma "TB" sobre dos cartas holo, `public/icons/*`, generados con Chrome headless).

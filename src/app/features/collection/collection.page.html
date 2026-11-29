@@ -116,6 +116,17 @@
       @if (dustMessage(); as msg) {
         <p class="dust-msg" role="status">{{ msg }}</p>
       }
+      <div class="offline">
+        @if (offline.progress(); as p) {
+          <span class="muted small" role="status">Descargando imágenes… {{ p.done }}/{{ p.total }}</span>
+        } @else if (offline.isSaved(gameId(), expansionId())) {
+          <span class="muted small">✓ Disponible sin conexión</span>
+          <button type="button" class="btn btn--ghost offline__btn" (click)="downloadOffline()">Actualizar</button>
+        } @else {
+          <button type="button" class="btn btn--ghost offline__btn" (click)="downloadOffline()">Descargar para jugar sin conexión</button>
+        }
+        @if (offlineMsg(); as m) { <span class="muted small" role="status">{{ m }}</span> }
+      </div>
     }
 
     @if (owned() === 0 && !de()) {

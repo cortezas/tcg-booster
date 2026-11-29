@@ -10,7 +10,7 @@
  * Este listener se registra ANTES de importar ngsw: el primero que llama a respondWith gana.
  */
 const IMG_CACHE = 'tb-card-images-v1';
-const MAX_IMAGES = 4000;
+const MAX_IMAGES = 9000;
 let putsSinceTrim = 0;
 
 self.addEventListener('fetch', (event) => {

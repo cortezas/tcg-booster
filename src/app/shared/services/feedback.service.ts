@@ -190,13 +190,14 @@ export class FeedbackService {
     osc.stop(t + ms / 1000 + 0.06);
   }
 
-  /** Revelar una carta: arpegio y vibración según la rareza. */
+  /** Revelar una carta: arpegio y vibración según la rareza; en ultra o mejor, además, un "golpe" de hit. */
   reveal(tier: RarityTier): void {
     this.vibrate(VIBRATION[tier]);
     const notes = ARPEGGIO[tier];
     const ctx = this.audio();
     if (!ctx || !notes.length) return;
     const t = ctx.currentTime;
+    if (tier === 'ultra' || tier === 'illustration' || tier === 'special' || tier === 'hyper') this.impact(ctx, t, tier);
     const step = tier === 'hyper' ? 0.07 : 0.06;
     notes.forEach((freq, i) => {
       const start = t + i * step;
@@ -213,6 +214,69 @@ export class FeedbackService {
         osc.stop(start + 1);
       }
     });
+  }
+
+  /**
+   * Golpe de hit: bombo grave, barrido de brillo que sube y, en especial/hiper, un acorde que se queda sonando con eco.
+   */
+  private impact(ctx: AudioContext, t: number, tier: RarityTier): void {
+    const big = tier === 'special' || tier === 'hyper';
+    // Eco suave (retardo con realimentación) para que suene "grande".
+    const echo = ctx.createDelay();
+    echo.delayTime.value = 0.18;
+    const feedback = ctx.createGain();
+    feedback.gain.value = big ? 0.38 : 0.25;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.35;
+    echo.connect(feedback).connect(echo);
+    echo.connect(wet).connect(ctx.destination);
+
+    // Bombo.
+    const boom = ctx.createOscillator();
+    boom.type = 'sine';
+    boom.frequency.setValueAtTime(big ? 120 : 100, t);
+    boom.frequency.exponentialRampToValueAtTime(38, t + 0.4);
+    boom.connect(this.envelope(ctx, t, big ? 0.5 : 0.35, 0.004, 0.45)).connect(ctx.destination);
+    boom.start(t);
+    boom.stop(t + 0.5);
+
+    // Barrido de brillo (ruido filtrado que sube).
+    const shimmer = ctx.createBufferSource();
+    shimmer.buffer = this.noise(ctx, 0.9);
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 6;
+    band.frequency.setValueAtTime(1800, t);
+    band.frequency.exponentialRampToValueAtTime(9500, t + 0.8);
+    const sg = this.envelope(ctx, t + 0.02, big ? 0.12 : 0.08, 0.15, 0.7);
+    shimmer.connect(band).connect(sg);
+    sg.connect(ctx.destination);
+    sg.connect(echo);
+    shimmer.start(t);
+    shimmer.stop(t + 0.95);
+
+    if (!big) return;
+    // Acorde mayor (raíz, quinta, octava, décima) que entra suave y se queda.
+    const root = tier === 'hyper' ? 523.25 : 440;
+    for (const ratio of [1, 1.5, 2, 2.5]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = root * ratio;
+      osc.detune.value = (Math.random() - 0.5) * 12;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(600, t);
+      lp.frequency.exponentialRampToValueAtTime(3200, t + 0.6);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.03, t + 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      osc.connect(lp).connect(g);
+      g.connect(ctx.destination);
+      g.connect(echo);
+      osc.start(t);
+      osc.stop(t + 1.9);
+    }
   }
 
   private vibrate(pattern: number | number[]): void {
