@@ -79,6 +79,14 @@ import { ImportNotice } from './core/collection/collection.service';
           <span>Social</span>
         </a>
       }
+      <a routerLink="/buscar" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span class="tabbar__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" />
+          </svg>
+        </span>
+        <span>Buscar</span>
+      </a>
       <a routerLink="/stats" routerLinkActive="active" ariaCurrentWhenActive="page">
         <span class="tabbar__icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

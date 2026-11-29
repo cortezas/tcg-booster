@@ -137,7 +137,7 @@ de la fila del que da (los datos de carta del JSON son solo para mostrar). La ta
 Cambio justo (`core/social/trade-balance.ts`, solo en el cliente): lo que pides no puede valer más del doble de lo
 que das (valor = `CRAFT_COST` por nivel); regalar sí se puede. La barra de proponer avisa y desactiva el botón.
 
-Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
+Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
 
 ### Datos
 
@@ -338,6 +338,12 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
   sacada de sobres (rara 2 … hiper 50) + 250 por expansión completa + 25 por expansión a ≥50 % + 50 por juego.
   Mismo cálculo para todos: amigos con `social_expansion_counts` + `social_tier_counts` (SQL, desde
   `pack_openings`) y los totales de las expansiones. Si cambias los valores de `POINTS`, cambian para todos a la vez.
+
+### Búsqueda global y objetivos (`features/search`)
+
+Busca por nombre (sin tildes ni mayúsculas) en TODAS las expansiones de un juego (6 descargas a la vez; luego en
+caché) y marca las que tienes. "Guardar como objetivo" ("Todos los «charizard»") → localStorage `tb-goals` con el
+último progreso; tocar un objetivo repite la búsqueda. Pestaña "Buscar" en la barra.
 
 ### Colección (`features/collection`)
 

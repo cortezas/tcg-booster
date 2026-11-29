@@ -25,6 +25,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/stats/stats.page').then((m) => m.StatsPage),
       },
       {
+        path: 'buscar',
+        title: 'Buscar · TCG Booster',
+        loadComponent: () => import('./features/search/search.page').then((m) => m.SearchPage),
+      },
+      {
         path: 'social',
         title: 'Social · TCG Booster',
         canActivate: [socialGuard],
