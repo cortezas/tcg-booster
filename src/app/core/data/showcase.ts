@@ -157,6 +157,19 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       tcgp("fb-Q66606355", "Pedri González", "Estrella", "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Pedri_France_v_Spain_7.24.26-245.jpg/500px-Pedri_France_v_Spain_7.24.26-245.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"),
     ],
   ],
+  // NBA: las estrellas de la temporada actual (fotos libres de Commons).
+  nba: [
+    [
+      tcgp("nba-Q17281073", "Nikola Jokić", "Icono", "https://upload.wikimedia.org/wikipedia/commons/7/7e/Nikola_Jokic_free_throw_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"),
+      tcgp("nba-Q19844712", "Luka Dončić", "Icono", "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Luka_Doncic_%2851914951721%29_%28cropped1%29.jpg/500px-Luka_Doncic_%2851914951721%29_%28cropped1%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"),
+      tcgp("nba-Q72941595", "Victor Wembanyama", "Estrella", "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Victor_Wembanyama_San_Antonio_Spurs_2024.jpg/500px-Victor_Wembanyama_San_Antonio_Spurs_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"),
+    ],
+    [
+      tcgp("nba-Q15920046", "Joel Embiid", "Crack", "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Joel_Embiid_2019.jpg/500px-Joel_Embiid_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"),
+      tcgp("nba-Q20031362", "Devin Booker", "Estrella", "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Devin_Booker_%2830362063153%29_%28cropped%29.jpg/500px-Devin_Booker_%2830362063153%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"),
+      tcgp("nba-Q348618", "Kyrie Irving", "Icono", "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Kyrie_Irving_-_51831823383.jpg/500px-Kyrie_Irving_-_51831823383.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"),
+    ],
+  ],
   // Digimon: secretas de arte alternativo (TCGCSV / TCGplayer).
   digimon: [
     [

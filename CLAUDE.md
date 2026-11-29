@@ -14,7 +14,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
-| `npx tsx scripts/ingest-football.ts` | Fútbol (LaLiga) desde Wikidata + fotos libres de Commons |
+| `npx tsx scripts/ingest-sports.ts --sport=football\|nba` | Fútbol (6 ligas) y NBA por temporada desde Wikidata + fotos libres de Commons |
 | `npx tsx scripts/ingest-auto.ts` | Los 18 juegos automáticos de "Más juegos" (TCGCSV) + `auto-games.generated.ts` |
 | `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
 | `npx tsx scripts/ingest-riftbound.ts` | Riftbound (LoL) desde TCGCSV → `assets/data/riftbound/` |
@@ -165,16 +165,22 @@ Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colecció
   amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
   `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
 
-### Fútbol · LaLiga (`adapters/football`)
+### Fútbol y NBA (`adapters/football`, `adapters/nba`)
 
-- Sin cromos con copyright (Panini/Topps no tienen fuente abierta y TCDB prohíbe reutilizar): `npx tsx
-  scripts/ingest-football.ts [--only=premier]` saca, por liga (`LEAGUES`: LaLiga, Premier, Serie A, Bundesliga,
-  Ligue 1, Primeira; cada una es una expansión), los equipos de la temporada 2026-27 de Wikidata (P1923 o, si aún
-  no están, clubes actuales P118), solo jugadores (P21 masculino) con foto, y la foto LIBRE de Wikimedia Commons
-  con autor y licencia (`Card.artist`, se muestra en el detalle: atribución obligatoria).
-- La carta es la foto con una placa propia (`Card.plate` → `.holo__plate` en holo-card: nombre, club · posición y
-  franja con los colores del club). Rareza por fama (nº de Wikipedias): Icono, Estrella, Crack, Destacado, Titular,
-  Base. Sobre de 8 (`football.pack-configs.json`). Imágenes de thumb/upload.wikimedia.org (CORS sí; en `sw.js`).
+- Sin cromos con copyright (Panini/Topps no tienen fuente abierta y TCDB prohíbe reutilizar):
+  `npx tsx scripts/ingest-sports.ts --sport=football|nba [--only=premier] [--from=2010] [--to=2026]`. Cada
+  temporada de cada liga es una expansión (`laliga-2015-16`, `nba-2023-24`), desde 2010-11. Fútbol: LaLiga, Premier,
+  Serie A, Bundesliga, Ligue 1 y Primeira (agrupadas por liga en `series`); NBA agrupada por década.
+- Equipos: participantes de la temporada en Wikidata (P1923); si faltan, en la actual los clubes P118, en la NBA las
+  30 franquicias (`NBA_TEAMS`, con sus colores) y si no la temporada se salta (Premier 2025-26, Serie A 2023-26 y casi
+  toda la Primeira no tienen equipos en Wikidata; Serie A 2011-12 falla por un dato roto). Jugadores: club (P54) con alta ≤ año y baja ≥ año+1 (temporada
+  actual: sin baja), masculinos, 16-40 años, con foto; máx. 26 por club (NBA 15), los más conocidos.
+- Ids de carta: temporada actual `fb-<Qid>` / `nba-<Qid>`; pasadas `fb-<año>-<Qid>` (cada temporada colecciona aparte).
+  La foto es la de Wikidata (la más reciente), no la de esa temporada. Caché de Commons en `node_modules/.cache/`.
+- La carta es la foto LIBRE de Wikimedia Commons con una placa propia (`Card.plate` → `.holo__plate` en holo-card:
+  nombre, club · posición y franja con sus colores); autor y licencia en `Card.artist` (se muestran en el detalle:
+  atribución obligatoria). Rareza por fama (nº de Wikipedias) dentro de cada temporada: Icono, Estrella, Crack,
+  Destacado, Titular, Base. Sobre de 8 (fútbol) y 6 (NBA). Imágenes de thumb/upload.wikimedia.org (CORS sí; en `sw.js`).
 
 ### Juegos automáticos (`scripts/ingest-auto.ts`, sección "Más juegos")
 

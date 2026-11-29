@@ -6,7 +6,7 @@ import packConfigs from '../../../pack/configs/football.pack-configs.json';
 import { FOOTBALL_RARITY_TIERS } from './football-rarities';
 
 /**
- * Fútbol (LaLiga): plantillas de Wikidata y fotos libres de Wikimedia Commons (`scripts/ingest-football.ts`).
+ * Fútbol (ligas de Europa por temporada): plantillas de Wikidata y fotos libres de Wikimedia Commons (`scripts/ingest-sports.ts`).
  * Misma estructura de datos que los juegos de TCGCSV, por eso reutiliza su adaptador base.
  */
 @Injectable({ providedIn: 'root' })

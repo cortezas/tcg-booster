@@ -118,9 +118,9 @@ const TYPE_EN: Record<string, string> = {
       </div>
 
       <section class="facts" aria-label="Ficha de la carta">
-        @if (gameId() === 'football') {
+        @if (gameId() === 'football' || gameId() === 'nba') {
           @if (card().typeLine) {
-            <dl class="mtg-facts"><div><dt>Club</dt><dd>{{ card().typeLine }}</dd></div></dl>
+            <dl class="mtg-facts"><div><dt>{{ gameId() === 'nba' ? 'Equipo' : 'Club' }}</dt><dd>{{ card().typeLine }}</dd></div></dl>
           }
           <!-- Fotos con licencia libre: autor y licencia obligatorios. -->
           <p class="muted small">

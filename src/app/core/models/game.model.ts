@@ -3,7 +3,7 @@ import type { AutoGameId } from '../data/adapters/auto/auto-games.generated';
 /** Identificadores de juego soportados. Añade aquí nuevos juegos (los automáticos salen de ingest-auto.ts). */
 export type GameId =
   | AutoGameId
-  | 'pokemon' | 'one-piece' | 'magic' | 'yugioh' | 'riftbound' | 'star-wars-unlimited' | 'lorcana' | 'gundam' | 'digimon' | 'wwe' | 'football' | 'dragon-ball-fw';
+  | 'pokemon' | 'one-piece' | 'magic' | 'yugioh' | 'riftbound' | 'star-wars-unlimited' | 'lorcana' | 'gundam' | 'digimon' | 'wwe' | 'football' | 'nba' | 'dragon-ball-fw';
 
 export interface Game {
   id: GameId;
