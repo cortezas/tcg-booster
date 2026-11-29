@@ -380,6 +380,11 @@ caché) y marca las que tienes. "Guardar como objetivo" ("Todos los «charizard�
 
 ### Sobre del día, retos, reacciones, top 9, mercadillo y duelos (migración `*_social_plus.sql`)
 
+Rankings "Mejor carta" y "Hoy" por **valor**: `core/social/card-value.ts` (`bestByValue`, `valueKey`): primero las cartas
+con precio de mercado (por precio, el del holo inverso si salió así), después por rareza; se enseña el precio. Para el
+ranking se usan las 12 mejores por rareza de cada uno (`social_top_pulls`, migración `*_top_pulls.sql`); si la función
+falla, se cae a `social_best_pulls` (por rareza).
+
 Ojo PostgREST: `reactions` y `duels` enlazan `pack_openings` con `profiles`, así que unir un sobre con su dueño es ambiguo:
 usa siempre `profiles!pack_openings_user_id_fkey(...)` (si no, el muro falla).
 

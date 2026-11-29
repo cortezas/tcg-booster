@@ -56,6 +56,8 @@ export interface Duel {
 
 export interface DailyEntry {
   openingId: number;
+  gameId: GameId;
+  expansionId: string;
   user: { id: string; username: string };
   cards: PulledCardRecord[];
   openedAt: number;
@@ -255,7 +257,7 @@ export class SocialExtrasService {
   async daily(day: string): Promise<DailyEntry[]> {
     const { data, error } = await (await this.db())
       .from('pack_openings')
-      .select('id, opened_at, cards, profiles!pack_openings_user_id_fkey(id, username)')
+      .select('id, game_id, expansion_id, opened_at, cards, profiles!pack_openings_user_id_fkey(id, username)')
       .eq('daily_day', day)
       .limit(500);
     if (error) throw error;
@@ -263,6 +265,8 @@ export class SocialExtrasService {
       const p = r['profiles'] as { id: string; username: string } | { id: string; username: string }[];
       return {
         openingId: r['id'] as number,
+        gameId: r['game_id'] as GameId,
+        expansionId: r['expansion_id'] as string,
         user: Array.isArray(p) ? p[0] : p,
         cards: r['cards'] as PulledCardRecord[],
         openedAt: Date.parse(r['opened_at'] as string),

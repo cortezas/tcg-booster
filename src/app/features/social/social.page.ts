@@ -16,6 +16,8 @@ import { Router } from '@angular/router';
 import { CollectionService } from '../../core/collection/collection.service';
 import { todayKey } from '../../core/economy/daily';
 import { PulledCardRecord } from '../../core/models';
+import { CardInfoService, euros, PriceFile } from '../../core/data/card-info.service';
+import { bestByValue, valueKey, ValuedPull } from '../../core/social/card-value';
 import {
   Duel,
   extrasErrorMessage,
@@ -111,15 +113,56 @@ export class SocialPage {
     }
   }
 
-  /** Ranking del sobre del día: la mejor carta de cada uno hoy. */
+  private readonly cardInfo = inject(CardInfoService);
+  protected eur(n: number): string {
+    return euros(n);
+  }
+
+  /** Precios de las expansiones implicadas (null si el juego no tiene). */
+  private async priceFiles(gameId: GameId, expansionIds: Iterable<string>): Promise<Map<string, PriceFile | null>> {
+    const ids = [...new Set(expansionIds)];
+    const files = await Promise.all(ids.map((id) => this.cardInfo.prices(gameId, id).catch(() => null)));
+    return new Map(ids.map((id, i) => [id, files[i]]));
+  }
+
+  /** Ranking del sobre del día: la carta que más vale de cada uno (por precio de mercado; si no, por rareza). */
   protected readonly today = todayKey();
   protected readonly daily = resource({
     params: () => (this.tab() === 'today' ? this.today : undefined),
-    loader: async ({ params }) =>
-      (await this.extras.daily(params!))
-        .map((d) => ({ ...d, best: [...d.cards].sort((a, b) => pullScore(b) - pullScore(a))[0] as PulledCardRecord | undefined }))
-        .sort((a, b) => (b.best ? pullScore(b.best) : -1) - (a.best ? pullScore(a.best) : -1) || a.openedAt - b.openedAt),
+    loader: async ({ params }) => {
+      const entries = await this.extras.daily(params!);
+      const rows = await Promise.all(
+        entries.map(async (d) => {
+          const files = await this.priceFiles(d.gameId, [d.expansionId]);
+          const best = bestByValue(d.cards.map((card) => ({ card, expansionId: d.expansionId })), files);
+          return { ...d, best: best?.card as PulledCardRecord | undefined, price: best?.price ?? null, key: best ? valueKey(best) : -1 };
+        }),
+      );
+      return rows.sort((a, b) => b.key - a.key || a.openedAt - b.openedAt);
+    },
   });
+
+  /** "Mejor carta" por valor: la que más vale de cada usuario en el juego elegido (si no hay precios, la más rara). */
+  private readonly valueBest = resource({
+    params: () => (this.tab() === 'ranking' && this.metric() === 'best' ? this.game() : undefined),
+    loader: async ({ params: game }) => {
+      const top = await this.social.topPulls(game!);
+      const files = await this.priceFiles(game!, top.map((t) => t.expansionId));
+      const byUser = new Map<string, { card: PulledCardRecord; expansionId: string }[]>();
+      for (const t of top) byUser.set(t.userId, [...(byUser.get(t.userId) ?? []), t]);
+      const out = new Map<string, ValuedPull>();
+      for (const [user, pulls] of byUser) {
+        const best = bestByValue(pulls, files);
+        if (best) out.set(user, best);
+      }
+      return out;
+    },
+  });
+
+  /** Precio de la mejor carta de un usuario (ranking por valor). */
+  protected bestPrice(userId: string): number | null {
+    return this.valueBest.value()?.get(userId)?.price ?? null;
+  }
 
   protected readonly market = resource({
     params: () => (this.tab() === 'market' ? true : undefined),
@@ -224,7 +267,10 @@ export class SocialPage {
         const mine = counts.filter((c: ExpansionCount) => c.userId === r.id && c.gameId === game);
         const completed = mine.filter((c) => c.uniqueCards >= (totals.get(c.expansionId) ?? Infinity)).length;
         const unique = mine.reduce((n, c) => n + c.uniqueCards, 0);
-        const b = best.find((x) => x.userId === r.id && x.gameId === game) ?? null;
+        const byValue = metric === 'best' ? this.valueBest.value()?.get(r.id) : undefined;
+        const fallback = best.find((x) => x.userId === r.id && x.gameId === game) ?? null;
+        // Con precios cargados, la mejor carta es la que más vale; si no (o falla la función), la más rara.
+        const b = byValue && fallback ? { ...fallback, card: byValue.card } : byValue ? { userId: r.id, gameId: game, card: byValue.card, expansionName: '', openedAt: 0 } : fallback;
         const points = computePoints(
           counts.filter((c) => c.userId === r.id && socialGames.has(c.gameId)),
           allTotals,
@@ -238,9 +284,11 @@ export class SocialPage {
               ? unique
               : metric === 'completed'
                 ? completed
-                : b
-                  ? pullScore(b.card)
-                  : -1;
+                : byValue
+                  ? valueKey(byValue)
+                  : b
+                    ? pullScore(b.card)
+                    : -1;
         return { ...r, best: b, completed, gameUnique: unique, points, pct: gameTotal ? (unique / gameTotal) * 100 : 0, value };
       })
       .sort((a, b) => b.value - a.value || b.gameUnique - a.gameUnique || a.username.localeCompare(b.username));

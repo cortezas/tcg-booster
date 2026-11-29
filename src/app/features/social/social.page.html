@@ -135,6 +135,9 @@
                 </span>
               </div>
               @if (metric() === 'best') {
+                @if (bestPrice(r.id); as price) {
+                  <span class="rank__price num">{{ eur(price) }}</span>
+                }
                 @if (r.best) {
                   <span class="rank__thumb" [attr.data-tier]="r.best.card.tier"><img [src]="r.best.card.imageSmall" alt="" loading="lazy" /></span>
                 }
@@ -152,7 +155,7 @@
     }
 
     @case ('today') {
-      <p class="muted small tab-note">Ranking del sobre del día ({{ today }}): gana quien saque la mejor carta. Ábrelo desde la portada.</p>
+      <p class="muted small tab-note">Ranking del sobre del día ({{ today }}): gana la carta que más vale (precio de mercado; si no hay, la más rara). Ábrelo desde la portada.</p>
       @if (daily.isLoading() && !daily.hasValue()) {
         <p class="muted small" role="status">Cargando…</p>
       } @else if (daily.error()) {
@@ -171,6 +174,9 @@
                   <span class="feed__rarity" [attr.data-tier]="b.tier"><span class="dot"></span>{{ b.name }} · {{ b.rarity | rarityLabel }}</span>
                 }
               </span>
+              @if (d.price; as price) {
+                <span class="rank__price num">{{ eur(price) }}</span>
+              }
             </li>
           } @empty {
             <li class="empty-state"><h2>Nadie lo ha abierto aún</h2><p>Sé el primero: el sobre del día está en la portada.</p></li>

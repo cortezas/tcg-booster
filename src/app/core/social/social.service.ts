@@ -88,6 +88,17 @@ export class SocialService {
     }));
   }
 
+  /** Hasta 12 mejores cartas (por rareza) de cada usuario en un juego, con su expansión (para el precio). */
+  async topPulls(gameId: GameId): Promise<{ userId: string; expansionId: string; card: PulledCardRecord }[]> {
+    const { data, error } = await (await this.db()).rpc('social_top_pulls', { p_game: gameId, p_limit: 12 });
+    if (error) throw error;
+    return (data as Record<string, unknown>[]).map((r) => ({
+      userId: r['user_id'] as string,
+      expansionId: r['expansion_id'] as string,
+      card: r['card'] as PulledCardRecord,
+    }));
+  }
+
   async expansionCounts(): Promise<ExpansionCount[]> {
     const { data, error } = await (await this.db()).rpc('social_expansion_counts');
     if (error) throw error;

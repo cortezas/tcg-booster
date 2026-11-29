@@ -374,3 +374,19 @@ ol {
     color: #ff9c9c;
   }
 }
+
+.rank__price {
+  flex: none;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #1a1200;
+  background: linear-gradient(90deg, #fff3b0, #ffd56b);
+}
+
+.daily-rank__row .rank__price + .feed__thumb,
+.daily-rank__row .rank__price {
+  margin-left: auto;
+}
