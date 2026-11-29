@@ -5,7 +5,7 @@
  *   npx tsx scripts/ingest-magic.ts [--only=blb,dsk] [--since=2023-01-01]
  * Escribe src/assets/data/magic/sets.json y cards/<set>.json. Solo expansiones y básicos ("expansion", "core").
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Card, Expansion } from '../src/app/core/models';
@@ -122,15 +122,32 @@ async function main(): Promise<void> {
     .filter((s) => !only || only.has(s.code));
   mkdirSync(join(outDir, 'cards'), { recursive: true });
   const expansions: Expansion[] = [];
+  const resume = !!args['resume'];
+  /** Código de Scryfall → id en la app (nombres de archivo reservados en Windows: con.json no se puede crear). */
+  const safeId = (code: string) => (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(code) ? `${code}-set` : code);
   for (const [i, set] of sets.entries()) {
-    const raw = await allCards(set.code);
+    const cardsFile = join(outDir, 'cards', `${safeId(set.code)}.json`);
+    // --resume: las expansiones ya descargadas no se vuelven a pedir (solo se añaden a sets.json).
+    if (resume && existsSync(cardsFile)) {
+      const unique = JSON.parse(readFileSync(cardsFile, 'utf8')) as Card[];
+      expansions.push(expansionOf(set, unique, safeId(set.code)));
+      continue;
+    }
+    let raw: ScryCard[];
+    try {
+      raw = await allCards(set.code);
+    } catch (err) {
+      // Algunas expansiones no tienen cartas en inglés (p. ej. 4bb, ediciones en otros idiomas): se saltan.
+      console.warn(`[${i + 1}/${sets.length}] ${set.code} ${set.name}: se salta (${(err as Error).message})`);
+      continue;
+    }
     const cards: Card[] = raw
       .filter((c) => c.image_uris || c.card_faces?.[0]?.image_uris)
       .map((c) => {
         const img = c.image_uris ?? c.card_faces![0].image_uris!;
         return {
-          id: `mtg-${set.code}-${c.collector_number}`,
-          expansionId: set.code,
+          id: `mtg-${safeId(set.code)}-${c.collector_number}`,
+          expansionId: safeId(set.code),
           number: c.collector_number,
           name: c.name,
           rarity: magicRarity(c),
@@ -144,12 +161,12 @@ async function main(): Promise<void> {
       });
     const ids = new Set<string>();
     const unique = cards.filter((c) => !ids.has(c.id) && !!ids.add(c.id));
-    writeFileSync(join(outDir, 'cards', `${set.code}.json`), JSON.stringify(unique));
+    writeFileSync(join(outDir, 'cards', `${safeId(set.code)}.json`), JSON.stringify(unique));
 
     // Precios de Cardmarket (EUR) que da Scryfall: t = normal, r = foil (se guarda como "holo inverso").
     const prices: Record<string, { t: number; r?: number }> = {};
     for (const c of raw) {
-      const id = `mtg-${set.code}-${c.collector_number}`;
+      const id = `mtg-${safeId(set.code)}-${c.collector_number}`;
       const t = Number(c.prices?.eur ?? NaN);
       const f = Number(c.prices?.eur_foil ?? NaN);
       if (t > 0) prices[id] = { t, ...(f > 0 ? { r: f } : {}) };
@@ -157,14 +174,14 @@ async function main(): Promise<void> {
     }
     mkdirSync(join(outDir, 'prices'), { recursive: true });
     writeFileSync(
-      join(outDir, 'prices', `${set.code}.json`),
+      join(outDir, 'prices', `${safeId(set.code)}.json`),
       JSON.stringify({ updated: new Date().toISOString(), v: 3, prices }),
     );
 
     // Español: nombre, tipo e imagen de la impresión en español (mismo número de coleccionista).
     const es: Record<string, { n: string; t?: string; u?: string; ul?: string; ub?: string }> = {};
     for (const c of await allCards(set.code, 'es')) {
-      const id = `mtg-${set.code}-${c.collector_number}`;
+      const id = `mtg-${safeId(set.code)}-${c.collector_number}`;
       if (!ids.has(id)) continue;
       const name = c.printed_name ?? c.card_faces?.map((f) => f.printed_name).filter(Boolean).join(' // ');
       const img = c.image_uris ?? c.card_faces?.[0]?.image_uris;
@@ -174,20 +191,8 @@ async function main(): Promise<void> {
       es[id] = { n: name, ...(type ? { t: type } : {}), ...(img ? { u: img.normal, ul: img.large } : {}), ...(back ? { ub: back } : {}) };
     }
     mkdirSync(join(outDir, 'es', 'cards'), { recursive: true });
-    writeFileSync(join(outDir, 'es', 'cards', `${set.code}.json`), JSON.stringify(es));
-    const cover = unique.find((c) => c.rarity === 'Mythic Variant') ?? unique.find((c) => c.rarity === 'Mythic');
-    expansions.push({
-      id: set.code,
-      gameId: 'magic',
-      name: set.name,
-      series: set.released_at.slice(0, 4),
-      era: 'PLAY',
-      releaseDate: set.released_at,
-      logoUrl: '',
-      symbolUrl: set.icon_svg_uri,
-      ...(cover ? { coverUrl: cover.imageSmall } : {}),
-      totalCards: unique.length,
-    });
+    writeFileSync(join(outDir, 'es', 'cards', `${safeId(set.code)}.json`), JSON.stringify(es));
+    expansions.push(expansionOf(set, unique, safeId(set.code)));
     const count = (r: string) => unique.filter((c) => c.rarity.startsWith(r)).length;
     console.log(
       `[${i + 1}/${sets.length}] ${set.code} ${set.name}: ${unique.length} cartas ` +
@@ -198,6 +203,24 @@ async function main(): Promise<void> {
   }
   expansions.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
   writeFileSync(join(outDir, 'sets.json'), JSON.stringify(expansions));
+}
+
+function expansionOf(set: ScrySet, unique: Card[], id = set.code): Expansion {
+  // Portada: una mítica (variante si hay); en las antiguas, sin míticas, una rara.
+  const cover =
+    unique.find((c) => c.rarity === 'Mythic Variant') ?? unique.find((c) => c.rarity === 'Mythic') ?? unique.find((c) => c.rarity === 'Rare');
+  return {
+    id,
+    gameId: 'magic',
+    name: set.name,
+    series: set.released_at.slice(0, 4),
+    era: 'PLAY',
+    releaseDate: set.released_at,
+    logoUrl: '',
+    symbolUrl: set.icon_svg_uri,
+    ...(cover ? { coverUrl: cover.imageSmall } : {}),
+    totalCards: unique.length,
+  };
 }
 
 main().catch((err) => {
