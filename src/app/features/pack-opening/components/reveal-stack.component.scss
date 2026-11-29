@@ -107,6 +107,20 @@
   }
 }
 
+// Safari (iPhone) a veces deja "pintado" el dorso encima de la cara tras el giro (pasaba con las especiales: temblor de
+// la pila + jackpot mientras gira) aunque la carta ya esté boca arriba. Ocultar del todo la cara que no toca a mitad
+// del giro obliga a repintar y no depende de backface-visibility.
+.flipper .face--back {
+  transition: visibility 0s 0.15s;
+}
+.flipper.is-face-up .face--back {
+  visibility: hidden;
+}
+.flipper:not(.is-face-up) .face--front {
+  visibility: hidden;
+  transition: visibility 0s 0.15s;
+}
+
 // Brillo de la carta boca abajo según rareza: pista de que algo bueno viene.
 .slot.is-current.is-down {
   filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tier-color) 60%, transparent));

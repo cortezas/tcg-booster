@@ -471,6 +471,8 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del 
 3. `revealOrder` ordena de peor a mejor; las cartas desde `rare` salen boca abajo con carga
    (`CHARGE_MS` en `reveal-item.ts`).
    Ojo: no poner `filter` en elementos con `transform-style: preserve-3d` (rompe el flip).
+   Safari (iPhone) podía dejar el dorso "pintado" encima de la cara tras el giro (especiales: temblor + jackpot): por eso
+   la cara que no toca se oculta con `visibility` a mitad del giro (`.flipper .face--back` / `.face--front`). No quitarlo.
    El sobre (`booster-pack`) imita un envoltorio real: foil del color de la carta de portada (`core/pack/pack-art.ts`:
    `coverCard` elige una SIR/IR de un Pokémon de la expansión, `dominantColor` saca el color con canvas (lee la imagen
    con fetch + createImageBitmap: con <img> Safari reutilizaba la copia sin CORS y salía el color por defecto); las de
