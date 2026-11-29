@@ -29,11 +29,11 @@ describe('App', () => {
     return [...el.querySelectorAll('.tabbar a')].map((a) => a.textContent!.trim());
   }
 
-  it('en local: Juegos y Estadísticas', () => {
-    expect(tabs(false)).toEqual(['Juegos', 'Estadísticas']);
+  it('en local: Juegos, Buscar y Estadísticas', () => {
+    expect(tabs(false)).toEqual(['Juegos', 'Buscar', 'Estadísticas']);
   });
 
   it('con Supabase añade la pestaña Social', () => {
-    expect(tabs(true)).toEqual(['Juegos', 'Social', 'Estadísticas']);
+    expect(tabs(true)).toEqual(['Juegos', 'Social', 'Buscar', 'Estadísticas']);
   });
 });
