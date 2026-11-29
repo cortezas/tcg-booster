@@ -69,6 +69,18 @@ export class RevealStackComponent {
     const r = (n: number) => ((Math.sin((i + 1) * n) * 10000) % 1 + 1) % 1;
     return { i, a: Math.round(r(12.9898) * 360), d: Math.round(55 + r(78.233) * 75), s: Math.round(3 + r(39.346) * 6), t: Math.round(r(11.135) * 180) };
   });
+  /** Chispas de la anticipación (suben desde la carta buena de debajo): también deterministas. */
+  protected readonly sparks = Array.from({ length: 14 }, (_, i) => {
+    const r = (n: number) => ((Math.sin((i + 3) * n) * 10000) % 1 + 1) % 1;
+    return {
+      i,
+      x: Math.round(4 + r(12.9898) * 92),
+      s: Math.round(2 + r(78.233) * 4),
+      t: Math.round(1300 + r(39.346) * 1200),
+      d: Math.round(r(11.135) * 1800),
+      dx: Math.round((r(5.71) - 0.5) * 50),
+    };
+  });
   protected readonly currentFaceUp = computed(() => this.isFaceUp(this.index()));
 
   /** ¿La carta de debajo es buena y aún está boca abajo? Su borde asoma brillando (anticipación). */

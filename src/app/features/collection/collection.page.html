@@ -78,21 +78,36 @@
           <span class="muted small">Polvo</span>
           <strong class="num">{{ collection.wallet().dust.toLocaleString('es-ES') }}</strong>
         </span>
-        @if (duplicates().cards > 0 && !confirmDust()) {
+        @if (anyDuplicates() && !confirmDust()) {
           <button type="button" class="btn btn--ghost dust__btn" (click)="confirmDust.set(true); dustMessage.set(null)">
-            Convertir {{ duplicates().cards }} {{ duplicates().cards === 1 ? 'repetida' : 'repetidas' }}
+            Convertir repetidas
           </button>
         }
       </div>
       @if (confirmDust()) {
         <div class="dust-confirm" role="group" aria-label="Convertir repetidas en polvo">
-          <p>
-            Convertir <strong>{{ duplicates().cards }}</strong> {{ duplicates().cards === 1 ? 'repetida' : 'repetidas' }} en
-            <strong class="num">{{ duplicates().dust.toLocaleString('es-ES') }}</strong> de polvo. Te quedas con 1 copia de cada.
-          </p>
+          <div class="dust-confirm__opt">
+            <span class="muted small" id="dust-keep">Te quedas con</span>
+            <div class="chip-row" role="group" aria-labelledby="dust-keep">
+              <button type="button" class="chip" [class.active]="dustKeep() === 1" [attr.aria-pressed]="dustKeep() === 1" (click)="dustKeep.set(1)">1 copia</button>
+              <button type="button" class="chip" [class.active]="dustKeep() === 2" [attr.aria-pressed]="dustKeep() === 2" (click)="dustKeep.set(2)">2 copias</button>
+            </div>
+          </div>
+          <label class="dust-confirm__safe">
+            <input type="checkbox" [checked]="dustSafe()" (change)="dustSafe.set($any($event.target).checked)" />
+            <span>Guardar las buenas (ultra o mejor) para cambiarlas</span>
+          </label>
+          @if (duplicates().cards > 0) {
+            <p>
+              Convertir <strong>{{ duplicates().cards }}</strong> {{ duplicates().cards === 1 ? 'repetida' : 'repetidas' }} en
+              <strong class="num">{{ duplicates().dust.toLocaleString('es-ES') }}</strong> de polvo.
+            </p>
+          } @else {
+            <p class="muted">Con estas opciones no hay nada que convertir.</p>
+          }
           <div class="dust-confirm__actions">
             <button type="button" class="btn btn--ghost" (click)="confirmDust.set(false)">Cancelar</button>
-            <button type="button" class="btn btn--primary" [disabled]="dusting()" (click)="dustAll()">
+            <button type="button" class="btn btn--primary" [disabled]="dusting() || duplicates().cards === 0" (click)="dustAll()">
               {{ dusting() ? 'Convirtiendo…' : 'Convertir' }}
             </button>
           </div>

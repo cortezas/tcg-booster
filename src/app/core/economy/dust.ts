@@ -1,4 +1,4 @@
-import { CollectionEntry, RarityTier } from '../models';
+import { CollectionEntry, RarityTier, tierScore } from '../models';
 
 /**
  * Polvo que da cada repetida al convertirla (por nivel de rareza).
@@ -68,18 +68,32 @@ export function dustFor(tier: RarityTier, plan: { normal: number; reverse: numbe
   return plan.normal * DUST_VALUE[tier] + plan.reverse * Math.ceil(DUST_VALUE[tier] * REVERSE_DUST_FACTOR);
 }
 
-/** Repetidas de una lista de entradas (todas las copias menos 1) con su polvo. */
+/** Qué repetidas convertir: cuántas copias te quedas y si se respetan las buenas. */
+export interface DustOptions {
+  /** Copias que se conservan de cada carta (1 o 2: la segunda sirve para cambiarla con un amigo). */
+  keep?: number;
+  /** Solo se convierten las de este nivel o peor (p. ej. 'holo' guarda ultra o mejor). Sin él, todas. */
+  maxTier?: RarityTier;
+}
+
+/** Repetidas de una lista de entradas (las copias de más) con su polvo. */
 export function duplicatesOf(
   entries: readonly CollectionEntry[],
   tierOf: (cardId: string) => RarityTier | undefined,
+  options: DustOptions = {},
 ): { items: DustItem[]; dust: number; cards: number } {
+  const keep = Math.max(1, options.keep ?? 1);
+  const max = options.maxTier ? tierScore(options.maxTier) : Infinity;
   const items: DustItem[] = [];
   let dust = 0;
   for (const e of entries) {
     const tier = tierOf(e.cardId);
-    if (e.count > 1 && tier) {
-      items.push({ cardId: e.cardId, qty: e.count - 1, tier });
-      dust += dustFor(tier, dustPlan(e.count, e.reverseCount ?? 0, e.count - 1));
+    if (e.count > keep && tier && tierScore(tier) <= max) {
+      const plan = dustPlan(e.count, e.reverseCount ?? 0, e.count - keep);
+      const qty = plan.normal + plan.reverse;
+      if (!qty) continue;
+      items.push({ cardId: e.cardId, qty, tier });
+      dust += dustFor(tier, plan);
     }
   }
   return { items, dust, cards: items.reduce((n, i) => n + i.qty, 0) };

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 
 import { PackHint } from '../../../core/pack/pack-art';
+import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { FeedbackService } from '../../../shared/services/feedback.service';
 
 /**
@@ -23,6 +24,7 @@ import { FeedbackService } from '../../../shared/services/feedback.service';
  */
 @Component({
   selector: 'app-booster-pack',
+  imports: [CardBackComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booster-pack.component.html',
   styleUrl: './booster-pack.component.scss',

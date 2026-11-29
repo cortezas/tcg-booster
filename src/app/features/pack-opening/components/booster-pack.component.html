@@ -21,7 +21,10 @@
     <div class="pack__face pack__face--front">
       <!-- Cartas que asoman al abrir -->
       <div class="pack__cards" aria-hidden="true">
-        <span></span><span></span><span></span>
+        <!-- Dorsos reales del juego (o el propio si no hay imagen), no siluetas. -->
+        @for (k of [0, 1, 2]; track k) {
+          <span><app-card-back [gameId]="gameId()" /></span>
+        }
       </div>
 
       <div class="pack__top">

@@ -239,12 +239,20 @@ export class CollectionPage {
   protected readonly dusting = signal(false);
   protected readonly dustMessage = signal<string | null>(null);
 
-  /** Repetidas de esta expansión (todas las copias menos 1) y el polvo que darían. */
+  /** Copias que te quedas al convertir (2 = una para cambiar con un amigo). */
+  protected readonly dustKeep = signal<1 | 2>(1);
+  /** No convertir las buenas (ultra o mejor): por defecto se guardan. */
+  protected readonly dustSafe = signal(true);
+
+  /** Repetidas de esta expansión (según las opciones) y el polvo que darían. */
   protected readonly duplicates = computed(() => {
     const tiers = new Map(this.views().map((v) => [v.card.id, v.tier]));
     const entries = this.views().filter((v) => v.count > 1).map((v) => this.collection.entries().get(v.card.id)!).filter(Boolean);
-    return duplicatesOf(entries, (id) => tiers.get(id));
+    return duplicatesOf(entries, (id) => tiers.get(id), { keep: this.dustKeep(), maxTier: this.dustSafe() ? 'holo' : undefined });
   });
+
+  /** ¿Hay alguna repetida? (el botón sale aunque las opciones dejen 0 para convertir). */
+  protected readonly anyDuplicates = computed(() => this.views().some((v) => v.count > 1));
 
   protected async dustAll(): Promise<void> {
     if (this.dusting()) return;

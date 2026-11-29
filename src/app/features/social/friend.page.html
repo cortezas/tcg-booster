@@ -99,8 +99,13 @@
       <div class="propose-bar">
         <span class="propose-bar__text">
           Das <strong class="num">{{ offerIds().size }}</strong> · Recibes <strong class="num">{{ requestIds().size }}</strong>
+          @if (balance(); as b) {
+            @if (!b.ok) {
+              <span class="propose-bar__warn">Desequilibrado: lo que pides vale mucho más</span>
+            }
+          }
         </span>
-        <button type="button" class="btn btn--primary" [disabled]="proposing()" (click)="propose()">
+        <button type="button" class="btn btn--primary" [disabled]="proposing() || balance()?.ok === false" (click)="propose()">
           {{ proposing() ? 'Enviando…' : 'Proponer cambio' }}
         </button>
       </div>

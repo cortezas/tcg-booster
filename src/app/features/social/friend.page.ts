@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../core/models';
+import { tradeBalance } from '../../core/social/trade-balance';
 import { compareCollections, SocialService } from '../../core/social/social.service';
 import { lineFrom, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
@@ -148,10 +149,22 @@ export class FriendPage {
 
   protected readonly selectionCount = computed(() => this.requestIds().size + this.offerIds().size);
 
+  /** Equilibrio del cambio: lo que pides no puede valer más del doble de lo que das (ver trade-balance.ts). */
+  protected readonly balance = computed(() => {
+    const t = this.trades.value();
+    if (!t) return null;
+    const tiersOf = (list: TradeCard[], ids: ReadonlySet<string>) => list.filter((c) => ids.has(c.card.id)).map((c) => c.tier);
+    return tradeBalance(tiersOf(t.give, this.offerIds()), tiersOf(t.get, this.requestIds()));
+  });
+
   protected async propose(): Promise<void> {
     const d = this.data.value();
     const t = this.trades.value();
     if (!d || !t || this.proposing()) return;
+    if (this.balance()?.ok === false) {
+      this.proposeMsg.set({ ok: false, text: 'Cambio desequilibrado: pides cartas mucho mejores de las que das. Añade alguna de nivel parecido.' });
+      return;
+    }
     const pick = (list: TradeCard[], ids: ReadonlySet<string>) =>
       list.filter((c) => ids.has(c.card.id)).map((c) => lineFrom(c.card, c.tier));
     this.proposing.set(true);

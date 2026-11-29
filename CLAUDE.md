@@ -92,7 +92,8 @@ src/app/
     components/card-back     Dorso por juego: public/backs/<gameId>.jpg, y por tipo <gameId>-<variante>.jpg
                              (`backVariant`: líderes de One Piece → one-piece-leader.jpg, dorso rojo);
                              si no existe, dorso propio generado con el color y nombre del juego. Dorsos
-                             oficiales: pokemon, one-piece(-leader), magic, yugioh, dragon-ball-fw, star-wars-unlimited, gundam. Pasa `gameId` a <app-card-back>. Tras añadir un PNG
+                             oficiales: pokemon, one-piece(-leader), magic, yugioh, dragon-ball-fw, star-wars-unlimited, gundam;
+                             diseño propio: football y nba (campo y pista, sin logos). Pasa `gameId` a <app-card-back>. Tras añadir un PNG
                              nuevo hay que reiniciar `ng serve` (no detecta archivos nuevos en public/).
     components/card-fan      Abanico de 3 cartas reales (holo + halo por tier); `size="sm"` para "Próximamente"
     components/progress-bar
@@ -132,6 +133,8 @@ repetidas suyas y tuyas → "Proponer cambio"; en Social → Cambios (`/social?t
 cancelan. Solo repetidas (quien da conserva ≥1 copia). `propose_trade`, `respond_trade`, `cancel_trade` son
 security definer y atómicas; al aceptar se revalida todo con bloqueo de filas y `game_id`/`expansion_id` se copian
 de la fila del que da (los datos de carta del JSON son solo para mostrar). La tabla `trades` no admite escrituras.
+Cambio justo (`core/social/trade-balance.ts`, solo en el cliente): lo que pides no puede valer más del doble de lo
+que das (valor = `CRAFT_COST` por nivel); regalar sí se puede. La barra de proponer avisa y desactiva el botón.
 
 Rutas: `/` juegos · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
 
@@ -308,8 +311,9 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
 - **Sobre dios** (`godPack` en el JSON de configs, 1/2000): todas las cartas holo o mejor. Se decide con
   `isGodPack(seed)` (RNG derivado de la semilla: reproducible y sin alterar los sobres normales). Se guarda
   `PackOpening.god` / `pack_openings.god`.
-- **Polvo**: "Convertir repetidas" en cada expansión (deja siempre 1 copia) y comprar con polvo una carta que
-  falta (tocando su hueco en la colección). Precios en `dust.ts` (`DUST_VALUE`, `CRAFT_COST`) **duplicados en SQL**
+- **Polvo**: "Convertir repetidas" en cada expansión y comprar con polvo una carta que falta (tocando su hueco en
+  la colección). Al convertir se elige quedarse con 1 o 2 copias y "Guardar las buenas" (por defecto: no convierte
+  ultra o mejor) → `duplicatesOf(entries, tierOf, { keep, maxTier })`. El SQL solo exige dejar ≥1 copia. Precios en `dust.ts` (`DUST_VALUE`, `CRAFT_COST`) **duplicados en SQL**
   (`dust_value`, `craft_cost`): cambia los dos. En Supabase solo se escribe vía `dust_duplicates` / `craft_card`
   (security definer, atómicas); la tabla `wallets` no tiene permisos de escritura. En local, `meta.wallet` en Dexie.
   Límite conocido: el nivel de rareza lo manda el cliente (los datos de cartas no están en la BD).
@@ -365,7 +369,7 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
    `coverCard` elige una SIR/IR de un Pokémon de la expansión, `dominantColor` saca el color con canvas (lee la imagen
    con fetch + createImageBitmap: con <img> Safari reutilizaba la copia sin CORS y salía el color por defecto); las de
    optcgapi van por el proxy `/op-img/`), su ilustración recortada, logo y bordes dentados (máscaras CSS). La chispa sigue
-   al dedo, la tira vuela y asoman las cartas. `packHint` pone un aura (y temblor si es muy buena) sin decir qué hay.
+   al dedo, la tira vuela y asoman las cartas (dorsos reales del juego con `<app-card-back>`, no siluetas). `packHint` pone un aura (y temblor si es muy buena) sin decir qué hay.
    Aspecto "con cuerpo" (bloque final de `booster-pack.component.scss`): la ventana de arte de la carta de portada,
    ampliada (232 %) hasta cubrir todo el cuerpo sin desenfoque y con un degradado oscuro abajo; encuadre por juego
    con `[data-game]` (Yu-Gi-Oh! y Magic tienen el arte más abajo). Abombado del plástico (`.pack__pillow`), canto
@@ -380,7 +384,9 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series.
 5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado; cada sobre se rasga y revela, el siguiente sale
    directo ("Sobre 2 de 5") y al final un resumen conjunto (15 mejores). "Saltar" va al resumen del sobre.
 6. Revelado (`reveal-stack`): la carta sigue al dedo con inclinación 3D y se lanza con la velocidad del gesto
-   (`fling`); si la de debajo es ultra o mejor, su borde brilla y sale "Algo brilla debajo…" (anticipación); al
+   (`fling`); si la de debajo es ultra o mejor, sale "Algo brilla debajo…" (anticipación: un cometa con estela
+   recorre su borde —`::before` con `conic-gradient` y `@property --spin`—, detrás giran rayos del color de la
+   rareza —arcoíris en hiper— y suben chispas `.sparks`); al
    revelar ultra o mejor aparece un rótulo grande con la rareza (`hit-banner`) y en especial/hiper tiembla la pila.
    Todo con alternativa sin movimiento (prefers-reduced-motion). Tests en `reveal-stack.component.spec.ts`.
 7. Reverse holo: foil fuera de la ilustración, con barrido lento en reposo y etiqueta "Holo inverso" en el resumen.

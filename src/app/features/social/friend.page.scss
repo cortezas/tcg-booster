@@ -254,3 +254,11 @@ button.cell {
     color: var(--complete);
   }
 }
+
+.propose-bar__warn {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--danger, #ff6b6b);
+}

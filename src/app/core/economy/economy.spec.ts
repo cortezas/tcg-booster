@@ -45,6 +45,19 @@ describe('polvo', () => {
     expect(d.dust).toBe(2 * DUST_VALUE.common + DUST_VALUE.special);
   });
 
+  it('repetidas: se pueden guardar 2 copias y no tocar las buenas', () => {
+    const tiers: Record<string, RarityTier> = { a: 'common', b: 'special', c: 'rare' };
+    const entries = [
+      { cardId: 'a', count: 3 },
+      { cardId: 'b', count: 3 },
+      { cardId: 'c', count: 2 },
+    ] as CollectionEntry[];
+    const keep2 = duplicatesOf(entries, (id) => tiers[id], { keep: 2 });
+    expect(keep2.items.map((i) => [i.cardId, i.qty])).toEqual([['a', 1], ['b', 1]]);
+    const safe = duplicatesOf(entries, (id) => tiers[id], { maxTier: 'holo' });
+    expect(safe.items.map((i) => i.cardId)).toEqual(['a', 'c']);
+  });
+
   it('IndexedDB: convertir y comprar son atómicos y nunca dejan 0 copias', async () => {
     const db = new TcgDb(`tcg-econ-${Math.random().toString(36).slice(2)}`);
     const repo = new IndexedDbCollectionRepository(db);
