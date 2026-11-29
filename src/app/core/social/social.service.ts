@@ -154,7 +154,7 @@ export class SocialService {
   async activity(limit = 40): Promise<ActivityItem[]> {
     const { data, error } = await (await this.db())
       .from('pack_openings')
-      .select('id, game_id, expansion_id, expansion_name, opened_at, cards, profiles(id, username)')
+      .select('id, game_id, expansion_id, expansion_name, opened_at, cards, profiles!pack_openings_user_id_fkey(id, username)')
       .order('opened_at', { ascending: false })
       .limit(limit * 3);
     if (error) throw error;

@@ -255,7 +255,7 @@ export class SocialExtrasService {
   async daily(day: string): Promise<DailyEntry[]> {
     const { data, error } = await (await this.db())
       .from('pack_openings')
-      .select('id, opened_at, cards, profiles(id, username)')
+      .select('id, opened_at, cards, profiles!pack_openings_user_id_fkey(id, username)')
       .eq('daily_day', day)
       .limit(500);
     if (error) throw error;

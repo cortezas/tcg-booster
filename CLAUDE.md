@@ -96,7 +96,9 @@ src/app/
                              si no existe, dorso propio generado con el color y nombre del juego. Dorsos
                              oficiales: pokemon, one-piece(-leader), magic, yugioh, dragon-ball-fw, star-wars-unlimited, gundam;
                              diseño propio: football y nba (campo y pista, sin logos) y riftbound (azul marino y oro, al estilo del
-                             oficial, sin el logo de LoL). Pasa `gameId` a <app-card-back>. Tras añadir un PNG
+                             oficial, sin el logo de LoL).
+                             Resto (lorcana, digimon, wwe, topps-nba y los 18 automáticos): dorsos propios generados (colores del
+                             juego, marco metálico y un motivo por juego), sin logos. Pasa `gameId` a <app-card-back>. Tras añadir un PNG
                              nuevo hay que reiniciar `ng serve` (no detecta archivos nuevos en public/).
     components/card-fan      Abanico de 3 cartas reales (holo + halo por tier); `size="sm"` para "Próximamente"
     components/progress-bar
@@ -377,6 +379,9 @@ caché) y marca las que tienes. "Guardar como objetivo" ("Todos los «charizard�
   se guarda `serial` en el histórico del sobre (`PulledCardRecord.serial`), no en la colección. Rótulo "¡NUMERADA 07/10!".
 
 ### Sobre del día, retos, reacciones, top 9, mercadillo y duelos (migración `*_social_plus.sql`)
+
+Ojo PostgREST: `reactions` y `duels` enlazan `pack_openings` con `profiles`, así que unir un sobre con su dueño es ambiguo:
+usa siempre `profiles!pack_openings_user_id_fkey(...)` (si no, el muro falla).
 
 Servicio `core/social/extras.service.ts` (`SocialExtrasService`). Sin Supabase (local/demo) solo hay retos y top 9,
 guardados en el dispositivo.
