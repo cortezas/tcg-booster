@@ -14,6 +14,11 @@ type PhotoGame = (typeof PHOTO_GAMES)[number]['id'];
 
 type Filter = 'missing' | 'all';
 
+/** Clave para casar el nombre del archivo con el número de carta: sin mayúsculas, guiones ni ceros a la izquierda. */
+export function numberKey(n: string): string {
+  return n.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(^|[A-Z])0+(?=\d)/g, '$1');
+}
+
 /**
  * Admin → Imágenes (WWE, Topps NBA): subir la foto de cada carta. Toca una carta para subir la suya, o elige varias
  * fotos a la vez nombradas con el número de la carta ("12.jpg", "226.webp") y se asignan solas.
@@ -40,8 +45,8 @@ type Filter = 'missing' | 'all';
 
       <p class="muted small intro">
         Se guardan en un almacenamiento privado: solo las ven los usuarios con cuenta. Para subir muchas de golpe,
-        nombra cada foto con el número de la carta (por ejemplo <span class="num">12.jpg</span> o
-        <span class="num">226.webp</span>).
+        nombra cada foto con el número de la carta tal cual sale en la app (por ejemplo <span class="num">12.jpg</span>,
+        <span class="num">AD-1.jpg</span> o <span class="num">V-25.webp</span>).
       </p>
 
       <label class="btn btn--primary bulk" [class.busy]="busy()">
@@ -242,12 +247,13 @@ export class AdminImagesPage {
     const input = event.target as HTMLInputElement;
     const files = [...(input.files ?? [])];
     input.value = '';
-    const byNumber = new Map(this.cards().map((c) => [c.number, c]));
+    const byNumber = new Map(this.cards().map((c) => [numberKey(c.number), c]));
     const jobs: { card: Card; file: File }[] = [];
     const unknown: string[] = [];
     for (const file of files) {
-      const num = file.name.match(/^0*(\d+)/)?.[1];
-      const card = num ? byNumber.get(num) : undefined;
+      // El número es lo primero del nombre: "251.jpg", "AD-1 Cooper Flagg.png", "v-25.webp", "012.jpg".
+      const stem = file.name.replace(/\.[^.]+$/, '').trim().split(/[\s_]+/)[0] ?? '';
+      const card = byNumber.get(numberKey(stem));
       if (card) jobs.push({ card, file });
       else unknown.push(file.name);
     }
