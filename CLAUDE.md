@@ -15,6 +15,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
 | `npx tsx scripts/ingest-sports.ts --sport=football\|nba` | Fútbol (6 ligas) y NBA por temporada desde Wikidata + fotos libres de Commons |
+| `npx tsx scripts/prices-tcgcsv.ts` | Precios de mercado (TCGplayer, en € aprox. ×0,9) de todos los juegos de TCGCSV → `assets/data/<juego>/prices/` (`--game=`) |
 | `npx tsx scripts/ingest-auto.ts` | Los 18 juegos automáticos de "Más juegos" (TCGCSV) + `auto-games.generated.ts` |
 | `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
 | `npx tsx scripts/ingest-riftbound.ts` | Riftbound (LoL) desde TCGCSV → `assets/data/riftbound/` |
@@ -315,7 +316,8 @@ también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio 
 
 ### Avisos push (`core/social/push.service.ts`)
 
-SwPush + `push_subscriptions` + Edge Function `notify` (`test`, `trade` tras proponer/responder, `streak` diaria
+SwPush + `push_subscriptions` + Edge Function `notify` (`test`, `trade` tras proponer/responder, `market` al vender
+en el mercadillo, `duel` al retar y al terminar un duelo, `streak` diaria
 por pg_cron con cabecera `x-cron-secret`). Claves VAPID: pública en `environment.push.vapidPublicKey`, privada solo
 en secretos de Supabase. Sin clave pública el interruptor no aparece. Activación: `docs/supabase.md → Avisos push`.
 

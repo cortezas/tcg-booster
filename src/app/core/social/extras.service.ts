@@ -1,7 +1,8 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, Injector, inject, signal } from '@angular/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { SupabaseClientProvider } from '../auth/supabase-client';
+import { PushService } from './push.service';
 import { Wallet } from '../economy/dust';
 import { GameId, PulledCardRecord, RarityTier } from '../models';
 
@@ -70,6 +71,7 @@ const LOCAL_BINDER = 'tb-binder';
 @Injectable({ providedIn: 'root' })
 export class SocialExtrasService {
   private readonly supabase = inject(SupabaseClientProvider);
+  private readonly injector = inject(Injector);
   readonly enabled = this.supabase.enabled;
 
   // ── Retos ──
@@ -204,6 +206,7 @@ export class SocialExtrasService {
   async buy(id: number): Promise<Wallet> {
     const { data, error } = await (await this.db()).rpc('buy_listing', { p_id: id });
     if (error) throw error;
+    this.notify({ kind: 'market', listingId: id });
     const w = data as { dust: number; crafted: number; dusted: number };
     return { dust: w.dust, crafted: w.crafted, dusted: w.dusted };
   }
@@ -232,12 +235,15 @@ export class SocialExtrasService {
       p_expansion_name: expansionName,
     });
     if (error) throw error;
-    return toDuel(data as Record<string, unknown>);
+    const duel = toDuel(data as Record<string, unknown>);
+    this.notify({ kind: 'duel', duelId: duel.id });
+    return duel;
   }
 
   async submitDuel(duelId: number, openingId: number): Promise<void> {
     const { error } = await (await this.db()).rpc('submit_duel', { p_duel: duelId, p_opening: openingId });
     if (error) throw error;
+    this.notify({ kind: 'duel', duelId });
   }
 
   async declineDuel(duelId: number): Promise<void> {
@@ -262,6 +268,15 @@ export class SocialExtrasService {
         openedAt: Date.parse(r['opened_at'] as string),
       };
     });
+  }
+
+  /** Avisos push (se carga al usarlo: necesita el service worker). */
+  private notify(body: Parameters<PushService['notify']>[0]): void {
+    try {
+      this.injector.get(PushService).notify(body);
+    } catch {
+      /* sin service worker (tests, navegador sin soporte): sin aviso */
+    }
   }
 
   async uid(): Promise<string> {

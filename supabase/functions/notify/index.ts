@@ -2,6 +2,8 @@
 //
 // POST { kind: 'test' }                   → aviso de prueba a tus propios dispositivos (JWT)
 // POST { kind: 'trade', tradeId }         → avisa a la otra parte de un cambio (JWT de una de las partes)
+// POST { kind: 'market', listingId }       → avisa al vendedor de que se ha vendido (JWT del comprador)
+// POST { kind: 'duel', duelId }            → reto recibido o resultado del duelo (JWT de una de las partes)
 // POST { kind: 'streak' }                 → recordatorio de racha a quien lo necesite
 //                                           (cabecera x-cron-secret = secreto CRON_SECRET; lo llama pg_cron)
 //
@@ -120,6 +122,51 @@ Deno.serve(async (req) => {
       sent = await send(t.from_user, payload('Cambio aceptado', `${toName} ha aceptado tu cambio. Las cartas ya están en tu colección.`, url));
     } else if (t.status === 'rejected' && me === t.to_user) {
       sent = await send(t.from_user, payload('Cambio rechazado', `${toName} ha rechazado tu propuesta.`, url));
+    }
+    return json({ sent });
+  }
+
+  // ── Mercadillo: avisa al vendedor de que su carta se ha vendido (lo llama quien compra) ──
+  if (body.kind === 'market') {
+    const id = Number(body.listingId);
+    if (!Number.isInteger(id)) return json({ error: 'Venta no válida.' }, 400);
+    const { data: l } = await admin
+      .from('market_listings')
+      .select('id, status, seller, buyer, price, card, buyer_profile:profiles!market_listings_buyer_fkey(username)')
+      .eq('id', id)
+      .maybeSingle();
+    if (!l || l.status !== 'sold' || l.buyer !== me) return json({ error: 'Venta no encontrada.' }, 404);
+    const buyer = (l.buyer_profile as { username?: string } | null)?.username ?? 'Alguien';
+    const name = (l.card as { name?: string } | null)?.name ?? 'tu carta';
+    const sent = await send(l.seller, payload('¡Carta vendida!', `${buyer} ha comprado ${name} por ${l.price} de polvo.`, '/social?tab=mercadillo'));
+    return json({ sent });
+  }
+
+  // ── Duelos: reto recibido (lo llama quien reta) o resultado (lo llama quien abre el segundo sobre) ──
+  if (body.kind === 'duel') {
+    const id = Number(body.duelId);
+    if (!Number.isInteger(id)) return json({ error: 'Duelo no válido.' }, 400);
+    const { data: d } = await admin
+      .from('duels')
+      .select('id, status, challenger, opponent, challenger_score, opponent_score, expansion_name, c:profiles!duels_challenger_fkey(username), o:profiles!duels_opponent_fkey(username)')
+      .eq('id', id)
+      .maybeSingle();
+    if (!d || (d.challenger !== me && d.opponent !== me)) return json({ error: 'Duelo no encontrado.' }, 404);
+    const cName = (d.c as { username?: string } | null)?.username ?? 'Alguien';
+    const oName = (d.o as { username?: string } | null)?.username ?? 'Alguien';
+    const url = '/social?tab=duelos';
+    let sent = 0;
+    if (d.status === 'pending' && me === d.challenger) {
+      sent = await send(d.opponent, payload('¡Te han retado!', `${cName} te reta a un duelo de sobres de ${d.expansion_name}.`, url));
+    } else if (d.status === 'done') {
+      const other = me === d.challenger ? d.opponent : d.challenger;
+      const otherWon = other === d.challenger ? d.challenger_score > d.opponent_score : d.opponent_score > d.challenger_score;
+      const meName = me === d.challenger ? cName : oName;
+      const tie = d.challenger_score === d.opponent_score;
+      sent = await send(
+        other,
+        payload('Duelo terminado', tie ? `Empate con ${meName}.` : otherWon ? `¡Has ganado el duelo contra ${meName}!` : `${meName} te ha ganado el duelo.`, url),
+      );
     }
     return json({ sent });
   }

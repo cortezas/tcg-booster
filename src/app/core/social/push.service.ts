@@ -63,6 +63,15 @@ export class PushService {
     }
   }
 
+  /** Avisos del mercadillo y de duelos (sin bloquear). */
+  notify(body: { kind: 'market'; listingId: number } | { kind: 'duel'; duelId: number }): void {
+    if (!this.supabase.enabled) return;
+    void this.supabase
+      .client()
+      .then((db) => db.functions.invoke('notify', { body }))
+      .catch(() => undefined);
+  }
+
   /** Avisa a la otra parte de un intercambio (sin bloquear: si falla, no pasa nada). */
   notifyTrade(tradeId: number): void {
     if (!this.supabase.enabled) return;

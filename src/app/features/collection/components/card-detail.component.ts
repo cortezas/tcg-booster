@@ -170,6 +170,17 @@ const TYPE_EN: Record<string, string> = {
             Imagen y datos: <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.
             Magic: The Gathering © Wizards of the Coast. App de fans, gratuita y no oficial.
           </p>
+        } @else if (gameId() !== 'pokemon') {
+          @if (magicPrice(); as mp) {
+            <div class="price">
+              <span class="muted small">Precio de mercado (TCGplayer, aprox.){{ showReverse() && mp.foil ? ' · foil' : '' }}</span>
+              <strong class="num">{{ eur(showReverse() && mp.foil ? mp.foil : mp.normal) }}</strong>
+              @if (mp.foil && !showReverse()) { <span class="muted tiny">Foil {{ eur(mp.foil) }}</span> }
+            </div>
+          }
+          @if (card().typeLine) {
+            <dl class="mtg-facts"><div><dt>Tipo</dt><dd>{{ card().typeLine }}</dd></div></dl>
+          }
         } @else if (details.isLoading()) {
           <span class="skeleton sk"></span>
           <span class="skeleton sk sk--short"></span>
@@ -710,9 +721,11 @@ export class CardDetailComponent {
   protected readonly revLabel = computed(() => this.revName()[0].toUpperCase() + this.revName().slice(1));
 
   /** Magic: precio de Cardmarket que trae Scryfall (normal y foil), del archivo de precios de la expansión. */
+  /** Precios pre-descargados (Magic: Cardmarket; juegos de TCGCSV: TCGplayer en € aprox.). Pokémon va por la ficha. */
   private readonly magicPrices = resource({
-    params: () => (this.gameId() === 'magic' ? this.card().expansionId : undefined),
-    loader: ({ params }) => this.info.prices('magic', params),
+    params: () =>
+      this.gameId() && this.gameId() !== 'pokemon' ? { game: this.gameId() as GameId, exp: this.card().expansionId } : undefined,
+    loader: ({ params }) => this.info.prices(params.game, params.exp),
   });
   protected readonly magicPrice = computed(() => {
     const p = this.magicPrices.value()?.prices[this.card().id];
