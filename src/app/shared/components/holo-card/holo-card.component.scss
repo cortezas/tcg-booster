@@ -556,3 +556,16 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
     display: none;
   }
 }
+
+// Imagen entera (no tiene forma de carta): centrada sobre la misma imagen difuminada y oscurecida.
+.holo__backdrop {
+  position: absolute;
+  inset: -10%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(14px) brightness(0.55) saturate(1.2);
+}
+
+.holo__img--contain {
+  object-fit: contain;
+}

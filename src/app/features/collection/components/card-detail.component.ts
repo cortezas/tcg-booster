@@ -151,6 +151,16 @@ const TYPE_EN: Record<string, string> = {
             Foto: {{ card().artist }}, vía <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>.
             Datos: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. App de fans, no oficial.
           </p>
+        } @else if (gameId() === 'lol') {
+          @if (card().typeLine) {
+            <dl class="mtg-facts"><div><dt>Skin</dt><dd>{{ card().typeLine }}</dd></div></dl>
+          }
+          <!-- Aviso que pide Riot para proyectos de fans ("Legal Jibber Jabber"). -->
+          <p class="muted small">
+            Imagen: Data Dragon de Riot Games. TCG Booster no está respaldado por Riot Games y no refleja las opiniones de
+            Riot Games ni de nadie implicado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas
+            las propiedades asociadas son marcas comerciales o registradas de Riot Games, Inc.
+          </p>
         } @else if (gameId() === 'magic') {
           @if (magicPrice(); as mp) {
             <div class="price">

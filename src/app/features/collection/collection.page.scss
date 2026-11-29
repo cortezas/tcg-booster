@@ -614,3 +614,12 @@
     animation: none !important;
   }
 }
+
+// Imágenes que no tienen forma de carta (LoL): enteras, sin recortar.
+.cell.contain {
+  background: radial-gradient(120% 80% at 50% 40%, #1d2238, #07080d);
+
+  img {
+    object-fit: contain;
+  }
+}

@@ -22,6 +22,8 @@ export interface HoloCardData {
   imageLarge?: string;
   /** Placa con nombre y subtítulo encima de la imagen (cartas hechas a partir de una foto). */
   plate?: { title: string; sub: string; color: string; color2?: string };
+  /** Imagen entera sobre fondo difuminado en vez de recortada. */
+  fit?: 'contain';
 }
 
 /**

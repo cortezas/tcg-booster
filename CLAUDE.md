@@ -16,6 +16,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
 | `npx tsx scripts/ingest-sports.ts --sport=football\|nba` | Fútbol (6 ligas) y NBA por temporada desde Wikidata + fotos libres de Commons |
 | `npx tsx scripts/prices-tcgcsv.ts` | Precios de mercado (TCGplayer, en € aprox. ×0,9) de todos los juegos de TCGCSV → `assets/data/<juego>/prices/` (`--game=`) |
+| `npx tsx scripts/ingest-lol.ts` | League of Legends · Skins desde Data Dragon (Riot) + CommunityDragon (rareza y línea) → `assets/data/lol/` |
 | `npx tsx scripts/ingest-auto.ts` | Los 18 juegos automáticos de "Más juegos" (TCGCSV) + `auto-games.generated.ts` |
 | `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
 | `npx tsx scripts/ingest-riftbound.ts` | Riftbound (LoL) desde TCGCSV → `assets/data/riftbound/` |
@@ -190,6 +191,17 @@ Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/
   nombre, club · posición y franja con sus colores); autor y licencia en `Card.artist` (se muestran en el detalle:
   atribución obligatoria). Rareza por fama (nº de Wikipedias) dentro de cada temporada: Icono, Estrella, Crack,
   Destacado, Titular, Base. Sobre de 8 (fútbol) y 6 (NBA). Imágenes de thumb/upload.wikimedia.org (CORS sí; en `sw.js`).
+
+### League of Legends · Skins (`adapters/lol`)
+
+- `npx tsx scripts/ingest-lol.ts`: una carta por skin (~2.100) con el arte de pantalla de carga de **Data Dragon** (Riot;
+  CORS sí, en `sw.js`). Rareza y línea de **CommunityDragon** (datos del cliente de Riot en español): Clásica (skin
+  base), Normal, Épica, Legendaria, Mítica (incluye prestigio) y Definitiva / Trascendente / Exaltada (hiper).
+- Expansiones: líneas con ≥12 skins (PROYECTO, K/DA, Guardianas…), "Campeones clásicos" y "Colección variada" en
+  grupos iguales por orden alfabético. Cofre de 6 (`lol.pack-configs.json`). Dorso: el de Riftbound (`lol.jpg`).
+- **Permitido por Riot** para proyectos de fans gratuitos ("Legal Jibber Jabber"): el aviso legal sale en la ficha.
+- El arte de carga es más alargado que una carta: `Card.fit = 'contain'` lo enseña entero sobre la misma imagen
+  difuminada (holo-card `.holo__backdrop`, celda `.cell.contain`) con `Card.plate` (nombre de la skin y línea).
 
 ### Juegos automáticos (`scripts/ingest-auto.ts`, sección "Más juegos")
 

@@ -21,4 +21,9 @@ export interface Card {
   artist?: string;
   /** Placa propia sobre la imagen (cartas hechas a partir de una foto, p. ej. fútbol). */
   plate?: { title: string; sub: string; color: string; color2?: string };
+  /**
+   * 'contain': la imagen no tiene forma de carta (p. ej. el arte de carga de LoL, más alargado) y se enseña entera,
+   * centrada sobre la misma imagen difuminada, en vez de recortarla.
+   */
+  fit?: 'contain';
 }

@@ -1,0 +1,59 @@
+{
+  "gameId": "lol",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Legendaria": 50,
+      "Mítica": 35,
+      "Definitiva": 15
+    },
+    "fallback": [
+      "Legendaria",
+      "Épica"
+    ]
+  },
+  "default": {
+    "id": "lol-sobre",
+    "name": "Cofre (6 skins)",
+    "slots": [
+      {
+        "label": "Clásicas y normales",
+        "count": 3,
+        "weights": {
+          "Normal": 55,
+          "Clásica": 45
+        },
+        "fallback": [
+          "Épica"
+        ]
+      },
+      {
+        "label": "Épicas",
+        "count": 2,
+        "weights": {
+          "Épica": 1
+        },
+        "fallback": [
+          "Normal"
+        ]
+      },
+      {
+        "label": "Hit (% por cofre)",
+        "count": 1,
+        "weights": {
+          "Épica": 55,
+          "Legendaria": 30,
+          "Mítica": 10,
+          "Definitiva": 2.5,
+          "Trascendente": 1.2,
+          "Exaltada": 1.3
+        },
+        "fallback": [
+          "Épica",
+          "Normal"
+        ]
+      }
+    ]
+  },
+  "eras": {}
+}

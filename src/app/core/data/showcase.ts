@@ -170,6 +170,19 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       tcgp("nba-Q348618", "Kyrie Irving", "Icono", "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Kyrie_Irving_-_51831823383.jpg/500px-Kyrie_Irving_-_51831823383.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"),
     ],
   ],
+  // LoL: skins definitivas y míticas (Data Dragon de Riot).
+  lol: [
+    [
+      tcgp("lol-81005", "Ezreal pulso de fuego", "Definitiva", "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ezreal_5.jpg"),
+      tcgp("lol-360030", "Samira luchadora de almas", "Definitiva", "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Samira_30.jpg"),
+      tcgp("lol-147001", "Seraphine K/DA - ALL OUT (indie)", "Definitiva", "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Seraphine_1.jpg"),
+    ],
+    [
+      tcgp("lol-21016", "Miss Fortune diosa de las pistolas", "Definitiva", "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/MissFortune_16.jpg"),
+      tcgp("lol-99007", "Lux elementalista", "Definitiva", "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Lux_7.jpg"),
+      tcgp("lol-37006", "DJ Sona", "Definitiva", "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Sona_6.jpg"),
+    ],
+  ],
   // Digimon: secretas de arte alternativo (TCGCSV / TCGplayer).
   digimon: [
     [

@@ -24,6 +24,7 @@ self.addEventListener('fetch', (event) => {
     url.hostname === 'cards.scryfall.io' ||
     url.hostname === 'svgs.scryfall.io' ||
     url.hostname === 'upload.wikimedia.org' ||
+    url.hostname === 'ddragon.leagueoflegends.com' ||
     url.hostname === 'thumb.wikimedia.org'
   ) {
     target = req.url;
