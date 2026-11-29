@@ -7,6 +7,8 @@ import { GameId } from '../../core/models';
 import { coverCard, dominantColor, PackHint, packHint } from '../../core/pack/pack-art';
 import { revealOrder } from '../../core/pack/pack-opener';
 import { OpenedPack, PackService } from '../../core/pack/pack.service';
+import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
+import { BOX_MIN_HITS, BOX_SIZE, hasHit, packsSinceHit, PITY_LIMIT } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
 import { TiltService } from '../../shared/services/tilt.service';
@@ -51,7 +53,21 @@ export class PackOpeningPage {
   private saving: Promise<RevealItem[]> | null = null;
 
   // ── Varios sobres seguidos ──
-  protected readonly batchOptions = [1, 5, 10] as const;
+  protected readonly batchOptions = [1, 5, 10, BOX_SIZE] as const;
+  protected readonly BOX_SIZE = BOX_SIZE;
+
+  // ── Hit garantizado (pity), cajas y eventos ──
+  protected readonly PITY_LIMIT = PITY_LIMIT;
+  /** Sobres seguidos sin ultra o mejor (todos los juegos). */
+  protected readonly pity = signal(0);
+  private pityLoaded = false;
+  /** Hits en la caja actual. */
+  private boxHits = 0;
+  /** Este sobre trae hit seguro (pity o caja). */
+  protected readonly forcedHit = signal(false);
+  protected readonly event = activeEvent();
+  /** Doble de hits en este sobre por el evento de hoy. */
+  protected readonly boosted = signal(false);
   /** Cuántos sobres seguidos (se elige antes de abrir el primero). */
   protected readonly batchSize = signal<number>(1);
   /** Sobre actual dentro de la tanda (0 = el primero). */
@@ -84,7 +100,18 @@ export class PackOpeningPage {
       // con poca cobertura, esperarlos dejaba la pantalla en "Preparando sobre".
       void this.backs.preload(gameId);
       void this.backs.preload(`${gameId}-leader`);
-      const pack = await this.packs.open(gameId, expansionId);
+      if (!this.pityLoaded) {
+        this.pityLoaded = true;
+        this.pity.set(packsSinceHit(await this.collection.getOpenings(PITY_LIMIT + 2).catch(() => [])));
+      }
+      const flashback = this.event?.id === 'flashback' ? flashbackExpansionId(gameId, await this.catalog.expansions(gameId)) : null;
+      const boost = eventBoosts(this.event, expansionId, flashback);
+      const remaining = this.batchSize() - this.batchIndex();
+      const boxNeeds = this.batchSize() === BOX_SIZE && remaining <= BOX_MIN_HITS - this.boxHits;
+      const forceHit = this.pity() >= PITY_LIMIT - 1 || boxNeeds;
+      this.forcedHit.set(forceHit);
+      this.boosted.set(boost);
+      const pack = await this.packs.open(gameId, expansionId, undefined, { forceHit, boost });
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       await this.dress(gameId, expansionId);
       this.hint.set(packHint(pack.cards, pack.god));
@@ -152,6 +179,7 @@ export class PackOpeningPage {
 
   /** Otra tanda del mismo tamaño. */
   protected again(): void {
+    this.boxHits = 0;
     this.batchIndex.set(0);
     this.batchItems.set([]);
     this.batchGods.set(0);
@@ -165,12 +193,15 @@ export class PackOpeningPage {
   private save(): Promise<RevealItem[]> {
     const pack = this.pack();
     if (!pack) return Promise.reject(new Error('No hay sobre'));
-    this.saving ??= this.collection.registerPack(this.gameId(), pack).then((records) =>
-      revealOrder(
+    this.saving ??= this.collection.registerPack(this.gameId(), pack).then((records) => {
+      const hit = hasHit(pack.cards);
+      this.pity.set(hit ? 0 : Math.min(PITY_LIMIT, this.pity() + 1));
+      if (hit) this.boxHits++;
+      return revealOrder(
         pack.cards.map((pulled, i): RevealItem => ({ pulled, isNew: records[i].isNew })),
         (item) => item.pulled,
-      ),
-    );
+      );
+    });
     return this.saving;
   }
 }

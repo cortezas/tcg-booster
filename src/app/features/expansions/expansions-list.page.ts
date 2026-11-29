@@ -6,6 +6,7 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { Expansion, GameId } from '../../core/models';
+import { activeEvent, flashbackExpansionId } from '../../core/economy/events';
 
 interface SeriesGroup {
   series: string;
@@ -32,6 +33,13 @@ export class ExpansionsListPage {
     params: () => this.gameId(),
     loader: ({ params }) => this.catalog.expansions(params),
   });
+
+  /** Miércoles flashback: expansión antigua con doble de hits hoy. */
+  protected readonly flashbackId = computed(() =>
+    activeEvent()?.id === 'flashback' && this.expansions.hasValue()
+      ? flashbackExpansionId(this.gameId(), this.expansions.value())
+      : null,
+  );
 
   protected readonly query = signal('');
   /** Logos que no han cargado: se muestran las iniciales. */

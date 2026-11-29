@@ -55,6 +55,9 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
           @if (item.pulled.reverse) {
             <span class="reverse-tag">Holo inverso</span>
           }
+          @if (item.pulled.serial; as n) {
+            <span class="serial-tag num">{{ n < 10 ? '0' + n : n }}/10</span>
+          }
           <span class="cell__name">{{ item.pulled.card.name }}</span>
         </li>
       }
@@ -150,6 +153,18 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .serial-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 3;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #1a1200;
+      background: linear-gradient(90deg, #fff3b0, #ffd56b);
     }
     .reverse-tag {
       position: absolute;

@@ -219,3 +219,9 @@
 .expansion__symbol[src*='svgs.scryfall.io'] {
   filter: invert(1) brightness(0.9);
 }
+
+.badge--flashback {
+  margin-left: 6px;
+  color: #1a1200;
+  background: linear-gradient(90deg, #ffd56b, #ff9ad5);
+}

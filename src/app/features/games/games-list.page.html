@@ -28,6 +28,10 @@
     }
   </div>
 
+  @if (event; as ev) {
+    <p class="event" role="status"><strong>{{ ev.title }}</strong> · {{ ev.text }}</p>
+  }
+
   <div class="layout">
     <div class="heroes">
       @for (game of active(); track game.id) {

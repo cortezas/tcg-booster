@@ -22,6 +22,8 @@ export interface PulledCardRecord {
   reverse: boolean;
   isNew: boolean;
   imageSmall: string;
+  /** Numerada (n/10). */
+  serial?: number;
 }
 
 export interface PackOpening {

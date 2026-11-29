@@ -160,6 +160,7 @@ export class CollectionService {
         reverse: p.reverse,
         isNew,
         imageSmall: p.card.imageSmall,
+        ...(p.serial ? { serial: p.serial } : {}),
       };
     });
 

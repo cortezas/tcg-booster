@@ -73,6 +73,9 @@
       <span class="caption__rarity" [attr.data-tier]="item.pulled.tier">
         {{ item.pulled.card.rarity | rarityLabel }}@if (item.pulled.reverse) { · Holo inverso }
       </span>
+      @if (item.pulled.serial; as n) {
+        <span class="caption__serial num">Numerada {{ n < 10 ? '0' + n : n }}/10</span>
+      }
     } @else {
       <span class="muted">Toca para revelar…</span>
     }

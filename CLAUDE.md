@@ -347,6 +347,19 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
 - **Favoritas / Deseos**: tabla `card_marks` (los amigos pueden ver tus deseos) o `marks` en Dexie (v3).
   Deseos se marcan en la hoja de comprar con polvo de una carta que falta.
 
+### Hit garantizado, cajas, eventos y numeradas (`core/pack/pack-boost.ts`, `core/economy/events.ts`)
+
+- **Hit garantizado (pity)**: tras `PITY_LIMIT` (30) sobres seguidos sin ultra o mejor (todos los juegos, del
+  histórico), el siguiente trae uno seguro. Barra bajo el sobre ("Hit garantizado en N sobres").
+- **Caja**: opción de 36 sobres seguidos con al menos `BOX_MIN_HITS` (4) hits: los últimos sobres fuerzan hit si hace falta.
+- **Eventos** por fecha (iguales para todos, sin servidor): sábado y domingo "Fin de semana de hits" (doble de
+  probabilidad en todo); miércoles "Miércoles flashback" (una expansión antigua por juego con doble de hits,
+  `flashbackExpansionId`, marcada en la lista). Aviso en la portada y en el sobre.
+- Cómo: `PackService.open(..., { forceHit, boost })` → `boostedPack` prueba semillas derivadas (`<seed>~n`) y guarda la
+  usada: el sobre sigue siendo reproducible. `boost` = segunda oportunidad si el primero no trae hit (≈ ×2).
+- **Numeradas /10**: cada carta ultra o mejor tiene 1/25 de salir numerada (`serialsFor`, determinista por semilla);
+  se guarda `serial` en el histórico del sobre (`PulledCardRecord.serial`), no en la colección. Rótulo "¡NUMERADA 07/10!".
+
 ### Holo inverso
 
 Versión aparte de una carta: `CollectionEntry.reverseCount` / `collections.reverse_count` (0..count). Los sobres la

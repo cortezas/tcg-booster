@@ -17,14 +17,20 @@
       }
       @case ('sealed') {
         @if (pack(); as p) {
+          @if (boosted() && event; as ev) {
+            <p class="event-banner" role="status"><strong>{{ ev.title }}</strong> · doble de probabilidad de hits</p>
+          }
           @if (batchIndex() === 0) {
             <div class="chip-row batch" role="radiogroup" aria-label="Sobres seguidos">
               @for (n of batchOptions; track n) {
                 <button type="button" role="radio" class="chip" [class.active]="batchSize() === n" [attr.aria-checked]="batchSize() === n" (click)="batchSize.set(n)">
-                  {{ n }} {{ n === 1 ? 'sobre' : 'sobres' }}
+                  @if (n === BOX_SIZE) { Caja ({{ n }}) } @else { {{ n }} {{ n === 1 ? 'sobre' : 'sobres' }} }
                 </button>
               }
             </div>
+            @if (batchSize() === BOX_SIZE) {
+              <p class="batch-note muted small">Una caja: 36 sobres seguidos con al menos 4 cartas ultra o mejor.</p>
+            }
           } @else {
             <p class="batch-progress num" role="status">Sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</p>
           }
@@ -43,6 +49,14 @@
               (opened)="onOpened()"
             />
           }
+          <div class="pity" [class.is-ready]="forcedHit()" role="status">
+            @if (forcedHit()) {
+              <span><strong>Hit garantizado</strong> en este sobre</span>
+            } @else {
+              <span>Hit garantizado en <strong class="num">{{ PITY_LIMIT - pity() }}</strong> {{ PITY_LIMIT - pity() === 1 ? 'sobre' : 'sobres' }}</span>
+            }
+            <span class="pity__bar" aria-hidden="true"><span [style.width.%]="forcedHit() ? 100 : (pity() / PITY_LIMIT) * 100"></span></span>
+          </div>
         }
       }
       @case ('revealing') {

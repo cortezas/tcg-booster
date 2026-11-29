@@ -7,6 +7,8 @@ export interface PulledCard {
   reverse: boolean;
   /** Índice del slot del PackConfig del que salió. */
   slotIndex: number;
+  /** Carta numerada: su número de serie (1..10, "07/10"). Muy rara, solo en hits. */
+  serial?: number;
 }
 
 export interface OpenPackInput {

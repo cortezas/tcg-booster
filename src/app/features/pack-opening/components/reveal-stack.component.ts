@@ -189,7 +189,7 @@ export class RevealStackComponent {
     this.later(() => {
       this.faceUp.update((s) => new Set(s).add(i));
       this.feedback.reveal(tier);
-      if (isBigHit(tier)) this.showBanner(tier, item.pulled.card.rarity);
+      if (isBigHit(tier)) this.showBanner(tier, item.pulled.card.rarity, item.pulled.serial);
       if (isBigHit(tier) || tier === 'holo') {
         this.phase.set('burst');
         if (tier === 'special' || tier === 'hyper') {
@@ -203,8 +203,10 @@ export class RevealStackComponent {
     }, CHARGE_MS[tier]);
   }
 
-  private showBanner(tier: RarityTier, rarity: string): void {
-    const text = `¡${this.rarityLabel.transform(rarity).toUpperCase()}!`;
+  private showBanner(tier: RarityTier, rarity: string, serial?: number): void {
+    const text = serial
+      ? `¡NUMERADA ${String(serial).padStart(2, '0')}/10!`
+      : `¡${this.rarityLabel.transform(rarity).toUpperCase()}!`;
     const key = Date.now();
     this.banner.set({ tier, text, key });
     if (tier === 'special' || tier === 'hyper') {

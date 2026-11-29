@@ -5,6 +5,7 @@ import { CatalogService } from '../data/catalog.service';
 import { Expansion, GameId, PackConfig } from '../models';
 import { godPackConfig, isGodPack } from './god-pack';
 import { resolvePackConfig } from './pack-config.resolver';
+import { boostedPack, serialsFor } from './pack-boost';
 import { openPack, PulledCard } from './pack-opener';
 import { createRng, randomSeed } from './rng';
 
@@ -28,20 +29,31 @@ export class PackService {
     return resolvePackConfig(this.catalog.adapter(gameId).packConfigs, expansion);
   }
 
-  async open(gameId: GameId, expansionId: string, seed = randomSeed()): Promise<OpenedPack> {
+  /**
+   * `forceHit`: el sobre trae ultra o mejor seguro (hit garantizado o caja). `boost`: doble de probabilidad (eventos).
+   */
+  async open(
+    gameId: GameId,
+    expansionId: string,
+    seed = randomSeed(),
+    options: { forceHit?: boolean; boost?: boolean } = {},
+  ): Promise<OpenedPack> {
     const expansion = await this.catalog.expansion(gameId, expansionId);
     if (!expansion) throw new Error(`Expansión desconocida: ${expansionId}`);
     const adapter = this.catalog.adapter(gameId);
     const cards = await this.catalog.cards(gameId, expansionId);
     const base = this.configFor(gameId, expansion);
+    const generate = (s: string) => {
+      const god = isGodPack(s, adapter.packConfigs.godPack);
+      const config = god ? godPackConfig(base, adapter.packConfigs.godPack!) : base;
+      return openPack({ cards, config, rng: createRng(s), rarityTier: (r) => adapter.rarityTier(r) });
+    };
+    const boosted = boostedPack(seed, generate, options);
+    seed = boosted.seed;
     const god = isGodPack(seed, adapter.packConfigs.godPack);
     const config = god ? godPackConfig(base, adapter.packConfigs.godPack!) : base;
-    const pulled = openPack({
-      cards,
-      config,
-      rng: createRng(seed),
-      rarityTier: (r) => adapter.rarityTier(r),
-    });
+    const serials = serialsFor(seed, boosted.cards);
+    const pulled = boosted.cards.map((p, i) => (serials[i] ? { ...p, serial: serials[i] } : p));
     // Sin versión holo inversa real (dato de TCGdex en los precios), sale normal.
     const noReverse = await this.cardsWithoutReverse(gameId, expansionId);
     const fixed = noReverse ? pulled.map((p) => (p.reverse && noReverse(p.card.id) ? { ...p, reverse: false } : p)) : pulled;
