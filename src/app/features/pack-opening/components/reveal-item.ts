@@ -23,6 +23,9 @@ export function startsFaceDown(item: RevealItem): boolean {
   return CHARGE_MS[item.pulled.tier] > 0;
 }
 
+/** Efecto y sonido propios (jackpot) para especial e hiper. Pendiente de aprobar: se enciende cambiándolo a true. */
+export const JACKPOT_FX = false;
+
 export function isBigHit(tier: RarityTier): boolean {
   return tier === 'ultra' || tier === 'illustration' || tier === 'special' || tier === 'hyper';
 }

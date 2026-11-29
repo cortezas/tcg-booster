@@ -13,7 +13,7 @@ import {
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { RarityTier } from '../../../core/models';
-import { CHARGE_MS, isBigHit, RevealItem, startsFaceDown } from './reveal-item';
+import { CHARGE_MS, isBigHit, JACKPOT_FX, RevealItem, startsFaceDown } from './reveal-item';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 import { FeedbackService } from '../../../shared/services/feedback.service';
 
@@ -250,6 +250,7 @@ export class RevealStackComponent {
       this.faceUp.update((s) => new Set(s).add(i));
       this.feedback.reveal(tier);
       if (isBigHit(tier)) this.showBanner(tier, item.pulled.card.rarity, item.pulled.serial);
+      if (JACKPOT_FX && (tier === 'special' || tier === 'hyper')) this.showJackpot(tier);
       if (isBigHit(tier) || tier === 'holo') {
         this.phase.set('burst');
         if (tier === 'special' || tier === 'hyper') {
@@ -261,6 +262,29 @@ export class RevealStackComponent {
         this.phase.set('idle');
       }
     }, CHARGE_MS[tier]);
+  }
+
+  // ── Jackpot: secretas y especiales tienen su propio momento (rayos, confeti y sonido distinto) ──
+  protected readonly jackpot = signal<{ tier: RarityTier; key: number } | null>(null);
+  /** Confeti: posiciones y tiempos pseudoaleatorios fijos. */
+  protected readonly confetti = Array.from({ length: 46 }, (_, i) => {
+    const r = (n: number) => ((Math.sin((i + 11) * n) * 10000) % 1 + 1) % 1;
+    return {
+      i,
+      x: Math.round(r(12.9898) * 100),
+      d: Math.round(r(78.233) * 700),
+      t: Math.round(1800 + r(39.346) * 1400),
+      rot: Math.round(r(11.135) * 720 - 360),
+      drift: Math.round((r(5.71) - 0.5) * 120),
+      w: Math.round(6 + r(3.3) * 7),
+      hue: Math.round(r(7.7) * 360),
+    };
+  });
+
+  private showJackpot(tier: RarityTier): void {
+    const key = Date.now();
+    this.jackpot.set({ tier, key });
+    this.later(() => this.jackpot()?.key === key && this.jackpot.set(null), 3200);
   }
 
   private showBanner(tier: RarityTier, rarity: string, serial?: number): void {
@@ -276,9 +300,38 @@ export class RevealStackComponent {
     this.later(() => this.banner()?.key === key && this.banner.set(null), tier === 'hyper' ? 2200 : 1700);
   }
 
-  /** Salta al resumen (las cartas ya están guardadas). */
+  /**
+   * Siguiente carta en la que "Saltar" se para: una NUEVA o una buena (ultra o mejor). -1 = ninguna (al resumen).
+   * Así quien salta porque el sobre no brilla no se pierde las cartas nuevas.
+   */
+  protected readonly nextStop = computed(() => {
+    const items = this.items();
+    for (let j = this.index() + 1; j < items.length; j++) {
+      if (items[j].isNew || isBigHit(items[j].pulled.tier)) return j;
+    }
+    return -1;
+  });
+
+  protected readonly skipLabel = computed(() => {
+    const j = this.nextStop();
+    if (j < 0) return 'Ir al resumen';
+    return this.items()[j].isNew ? 'Saltar a la siguiente nueva' : 'Saltar a la buena';
+  });
+
+  /** Salta hasta la siguiente carta nueva o buena; si no queda ninguna, al resumen (las cartas ya están guardadas). */
   protected skip(): void {
     this.stopHold();
+    const j = this.nextStop();
+    if (j >= 0 && this.phase() === 'idle') {
+      this.timers.forEach(clearTimeout);
+      this.timers = [];
+      this.banner.set(null);
+      this.leaving.set(null);
+      this.feedback.tick();
+      this.index.set(j);
+      return;
+    }
+    if (j >= 0) return; // mientras carga una carta buena no se salta: que se vea.
     this.timers.forEach(clearTimeout);
     this.finished.emit();
   }

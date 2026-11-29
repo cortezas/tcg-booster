@@ -3,7 +3,7 @@
 
 <div class="counter">
   <span>{{ index() < items().length ? index() + 1 : items().length }} / {{ items().length }}</span>
-  <button type="button" class="skip" (click)="skip()">Saltar</button>
+  <button type="button" class="skip" (click)="skip()">{{ skipLabel() }}</button>
 </div>
 
 <div class="stack" role="list" [class.is-shaking]="shake()">
@@ -56,6 +56,29 @@
     }
   }
 </div>
+
+@if (jackpot(); as j) {
+  <!-- Secreta / especial: rayos de luz, onda y confeti por toda la pantalla. -->
+  @for (k of [j.key]; track k) {
+    <div class="jackpot" [attr.data-tier]="j.tier" aria-hidden="true">
+      <span class="jackpot__rays"></span>
+      <span class="jackpot__ring"></span>
+      <span class="jackpot__ring jackpot__ring--late"></span>
+      @for (c of confetti; track c.i) {
+        <i
+          class="jackpot__confetti"
+          [style.--x]="c.x + '%'"
+          [style.--d]="c.d + 'ms'"
+          [style.--t]="c.t + 'ms'"
+          [style.--rot]="c.rot + 'deg'"
+          [style.--drift]="c.drift + 'px'"
+          [style.--w]="c.w + 'px'"
+          [style.--hue]="c.hue"
+        ></i>
+      }
+    </div>
+  }
+}
 
 @if (banner(); as b) {
   <!-- Rótulo de las cartas buenas: entra "de golpe" encima de la carta. -->

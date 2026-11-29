@@ -197,7 +197,9 @@ export class FeedbackService {
     const ctx = this.audio();
     if (!ctx || !notes.length) return;
     const t = ctx.currentTime;
-    if (tier === 'ultra' || tier === 'illustration' || tier === 'special' || tier === 'hyper') this.impact(ctx, t, tier);
+    // Especial e hiper suenan distinto a todo lo demás (jackpot); ultra e ilustración, el golpe de hit.
+    if (this.jackpotSound && (tier === 'special' || tier === 'hyper')) this.jackpot(ctx, t, tier);
+    else if (tier === 'ultra' || tier === 'illustration' || tier === 'special' || tier === 'hyper') this.impact(ctx, t, tier);
     const step = tier === 'hyper' ? 0.07 : 0.06;
     notes.forEach((freq, i) => {
       const start = t + i * step;
@@ -276,6 +278,88 @@ export class FeedbackService {
       g.connect(echo);
       osc.start(t);
       osc.stop(t + 1.9);
+    }
+  }
+
+  /**
+   * Jackpot (secretas, especiales y doradas): sonido propio, distinto del resto. Subida de "aire" que tensa, golpe
+   * grave, campanas (parciales inarmónicos, como una campana de verdad) en arpegio y lluvia de chispitas agudas.
+   * Vibración larga y en ráfagas.
+   */
+  /** Sonido de jackpot activado (va con `JACKPOT_FX` de reveal-item.ts). */
+  jackpotSound = false;
+
+  private jackpot(ctx: AudioContext, t: number, tier: RarityTier): void {
+    this.vibrate(tier === 'hyper' ? [60, 40, 60, 40, 140, 60, 220] : [50, 40, 50, 40, 160]);
+    const echo = ctx.createDelay();
+    echo.delayTime.value = 0.21;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.42;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.4;
+    echo.connect(fb).connect(echo);
+    echo.connect(wet).connect(ctx.destination);
+
+    // 1) Subida de aire (ruido que barre hacia arriba) justo antes del golpe.
+    const riser = ctx.createBufferSource();
+    riser.buffer = this.noise(ctx, 0.5);
+    const rf = ctx.createBiquadFilter();
+    rf.type = 'bandpass';
+    rf.Q.value = 3;
+    rf.frequency.setValueAtTime(400, t);
+    rf.frequency.exponentialRampToValueAtTime(7000, t + 0.45);
+    const rg = ctx.createGain();
+    rg.gain.setValueAtTime(0.0001, t);
+    rg.gain.exponentialRampToValueAtTime(0.18, t + 0.42);
+    rg.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    riser.connect(rf).connect(rg).connect(ctx.destination);
+    riser.start(t);
+    riser.stop(t + 0.52);
+
+    // 2) Golpe grave.
+    const hit = t + 0.45;
+    const boom = ctx.createOscillator();
+    boom.type = 'sine';
+    boom.frequency.setValueAtTime(90, hit);
+    boom.frequency.exponentialRampToValueAtTime(32, hit + 0.6);
+    boom.connect(this.envelope(ctx, hit, 0.6, 0.005, 0.7)).connect(ctx.destination);
+    boom.start(hit);
+    boom.stop(hit + 0.8);
+
+    // 3) Campanas en arpegio (mayor; más agudas y largas en las doradas).
+    const roots = tier === 'hyper' ? [783.99, 987.77, 1174.66, 1567.98] : [659.25, 830.61, 987.77, 1318.51];
+    roots.forEach((f, i) => {
+      const start = hit + 0.05 + i * 0.11;
+      for (const [ratio, vol, decay] of [
+        [1, 0.16, 2.2],
+        [2.0, 0.06, 1.4],
+        [2.76, 0.05, 1.0],
+        [5.4, 0.025, 0.5],
+      ] as const) {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = f * ratio;
+        const g = this.envelope(ctx, start, vol, 0.004, decay);
+        o.connect(g);
+        g.connect(ctx.destination);
+        g.connect(echo);
+        o.start(start);
+        o.stop(start + decay + 0.1);
+      }
+    });
+
+    // 4) Lluvia de chispitas agudas.
+    for (let i = 0; i < 16; i++) {
+      const ts = hit + 0.3 + i * 0.07 + Math.random() * 0.05;
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.value = 2600 + Math.random() * 3400;
+      const g = this.envelope(ctx, ts, 0.035 + Math.random() * 0.03, 0.002, 0.12);
+      o.connect(g);
+      g.connect(ctx.destination);
+      g.connect(echo);
+      o.start(ts);
+      o.stop(ts + 0.16);
     }
   }
 

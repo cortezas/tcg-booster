@@ -473,7 +473,11 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del 
    revelar ultra o mejor aparece un rótulo grande con la rareza (`hit-banner`) y en especial/hiper tiembla la pila.
    Todo con alternativa sin movimiento (prefers-reduced-motion). Tests en `reveal-stack.component.spec.ts`.
    Mantener pulsado (380 ms quieto) hace que las cartas pasen solas cada 430 ms hasta soltar (`holding`); en el
-   ordenador, Espacio / Intro / → pasan la carta (mantener la tecla = seguidas) y Esc salta al resumen.
+   ordenador, Espacio / Intro / → pasan la carta (mantener la tecla = seguidas) y Esc salta.
+   "Saltar" (`skip`) no va directo al resumen: se para en la siguiente carta NUEVA o buena (ultra o mejor,
+   `nextStop`); el botón dice "Saltar a la siguiente nueva" / "Saltar a la buena" / "Ir al resumen".
+   Jackpot de especial/hiper (rayos, ondas, confeti y sonido de campanas, `showJackpot` + `FeedbackService.jackpot`):
+   hecho pero APAGADO (`JACKPOT_FX` y `jackpotSound`) hasta que el usuario lo apruebe.
 7. Reverse holo: foil fuera de la ilustración, con barrido lento en reposo y etiqueta "Holo inverso" en el resumen.
 8. Estilo por rareza alta (holo-card y miniaturas de la colección): marco animado propio de cada nivel — ultra plata
    pulida, ilustración nácar que gira, especial arcoíris, hiper oro — (`.holo__frame` / `.cell::after`, máscara de
