@@ -441,12 +441,13 @@ $teeth: 8px;
   }
 }
 
-// Muy buena: además, un temblor de vez en cuando.
-:host([data-hint='high']:not(.is-torn):not(.is-flipped)) .pack {
-  animation:
-    float 3.2s ease-in-out infinite,
-    shake 2.6s ease-in-out infinite;
+// Sin spoiler: con el sobre cerrado no se ve ningún aviso; solo estalla al rasgarlo (ver "Explosión al abrir").
+:host(:not(.is-torn)) .pack__aura {
+  display: none;
 }
+
+// (Desactivado: daba demasiadas pistas.) Muy buena: además, un temblor de vez en cuando.
+
 
 // ───────────── Rasgado ─────────────
 :host(.is-torn) .pack {
