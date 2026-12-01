@@ -60,6 +60,22 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
         (la caja se queda como está) · [ ] 9 · Tienda · [ ] 10 · Pase · [ ] 11 · Perfil.
   - [ ] Al subir (el finde): quitar el límite de 1.000 sobres al día (migración nueva) y subir tienda + doradas.
 
+## Para después de las fases del rediseño (repaso final)
+
+Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de la subida del finde.
+
+- [ ] **Expansión: el sobre del panel tiene que ser el sobre real** (`booster-pack`, con la ilustración de la carta de
+      portada, logo y bordes dentados, como al entrar en la apertura), no el `SobreArt` genérico. Pedido por el usuario
+      (01-12-2026). `SobreArt` queda para listas pequeñas (tienda, juegos) si encaja.
+- [ ] Expansión: al quitar el límite de 1.000/día, el aviso pasa a "Los sobres de las expansiones son gratis. Ábrelos sin
+      límite." y se quita "Te quedan N hoy" y los 5/10 desactivados.
+- [ ] Social: comentarios en el muro (tabla nueva, pedir permiso); filtro "Colecciones" (no hay fecha de expansión
+      completada); fundidas con estrellas en el muro (con la migración de estrellas).
+- [ ] Social: reescribir o indexar `social_best_pulls` (>8 s, la corta el servidor). Migración con permiso.
+- [ ] Social: comprobar con cuentas reales aceptar/rechazar cambios y duelos desde el muro y la columna derecha.
+- [ ] Inventario: probar "Ofrecer en un cambio" con una cuenta real.
+- [ ] Probar todo en un móvil de verdad (las pruebas de móvil han sido con marcos de 390 px en Chrome).
+
 ## Otros pendientes conocidos
 
 - [ ] Probar avisos push y lo online con cuentas reales.
