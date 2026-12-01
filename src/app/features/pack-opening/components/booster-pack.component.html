@@ -1,3 +1,7 @@
+<!-- Sobre dios: oscurece el resto de la pantalla al rasgar (fuera del sobre, que se mueve: así "fixed" es la pantalla). -->
+@if (showFx() && hint() === 'god') {
+  <div class="pack__god-dim" aria-hidden="true"></div>
+}
 <div
   #pack
   class="pack"
@@ -24,6 +28,12 @@
       }
     }
   </div>
+  <!-- Firma de la rareza al rasgar (fase 7): detrás del sobre. -->
+  @if (showFx()) {
+    <div class="pack__fx" [class.is-god]="hint() === 'god'" aria-hidden="true">
+      <app-rarity-fx layer="back" [tier]="fxTier()!" phase="pack" />
+    </div>
+  }
   <!-- Sombra en el "suelo": el sobre flota. -->
   <div class="pack__shadow" aria-hidden="true"></div>
 
@@ -107,6 +117,14 @@
       <div class="pack__crimp pack__crimp--bottom"></div>
     </div>
   </div>
+  @if (showFx()) {
+    <div class="pack__fx pack__fx--front" [class.is-god]="hint() === 'god'" aria-hidden="true">
+      <app-rarity-fx layer="front" [tier]="fxTier()!" phase="pack" />
+      @if (hint() === 'serial') {
+        <span class="pack__serial">Nº ··/10</span>
+      }
+    </div>
+  }
 </div>
 @if (!torn()) {
   <div class="hints">

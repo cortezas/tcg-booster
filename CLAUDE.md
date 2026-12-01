@@ -581,7 +581,13 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
    hiper). Entrada de la cara en `.entry[data-entry]` (pop/golpe/se pinta/sube/corona; el giro lo hace el flipper).
    Aviso de debajo escalonado ("Algo brilla debajo…" / "…mucho debajo…", `omenHint`). Sin confeti de colores: el
    jackpot llueve oro y perla (hiper) o nácar, azul y rosa (especial). Con reducir movimiento: sin carga ni partículas.
-   Probador: `/efectos` (la pila real con una carta de cada rareza; no guarda nada).
+   Probador: `/efectos` (la pila real con una carta de cada rareza, y el sobre con cada aviso; no guarda nada).
+   **Sobre** (`booster-pack`): al EMPEZAR a rasgar (nunca cerrado: sin spoiler) sale la firma "pack" de la mejor rareza
+   (`hintTier`; numerada = su rareza + sello "Nº ··/10" que parpadea; sobre dios = la de hiper más grande y oscureciendo
+   la pantalla con `.pack__god-dim`, que va FUERA del sobre porque este se mueve y `fixed` dejaría de ser la pantalla),
+   la línea de rasgado se enciende del color y la firma se apaga a los 900 ms de abrirlo. **Sonido** (`feedback.service`):
+   rara = nota con eco; ultra = latidos que se aceleran en la carga (con vibración) y golpe al revelar; ilustración =
+   pinceladas en la carga y antes del acorde; especial = coro brillante (`choir`); hiper = la fanfarria del jackpot.
    Ojo: no poner `filter` en elementos con `transform-style: preserve-3d` (rompe el flip).
    Safari (iPhone) podía dejar el dorso "pintado" encima de la cara tras el giro (especiales: temblor + jackpot): por eso
    la cara que no toca se oculta con `visibility` a mitad del giro (`.flipper .face--back` / `.face--front`). No quitarlo.

@@ -58,7 +58,9 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
         1.000/día, el aviso pasa a "Ábrelos sin límite." (ahora dice "gratis" y "Te quedan N hoy" con ≤100).
   - [x] 6 · Apertura (cola de 5/10 con resumen por sobre y "Abrir el siguiente"; "· sobre N de M"; ordenador a pantalla
         completa con cola, qué puede salir, anterior, ficha, tira y panel del resumen). La caja de 36 sigue igual.
-  - [ ] 7 · Efectos por rareza · [ ] 8 · Aperturas
+  - [x] 7 · Efectos por rareza (firmas en la pila y en el sobre al rasgar, sonido por firma; probador `/efectos`). Medido
+        en el ordenador sin tirones; falta medir en un móvil de verdad (CPU ×4) y que el usuario lo vea en `/efectos`.
+  - [ ] 8 · Aperturas
         (la caja se queda como está) · [ ] 9 · Tienda · [ ] 10 · Pase · [ ] 11 · Perfil.
   - [ ] Al subir (el finde): quitar el límite de 1.000 sobres al día (migración nueva) y subir tienda + doradas.
 

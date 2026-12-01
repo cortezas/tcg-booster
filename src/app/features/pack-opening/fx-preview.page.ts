@@ -4,6 +4,8 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { RARITY_TIER_ORDER, RarityTier, TIER_LABELS, tierScore } from '../../core/models';
 import { RevealItem } from './components/reveal-item';
 import { RevealStackComponent } from './components/reveal-stack.component';
+import { BoosterPackComponent } from './components/booster-pack.component';
+import { PackHint } from '../../core/pack/pack-art';
 
 /** De dónde sacar una carta real de cada rareza (151 no tiene holo: la saca de Base). */
 const SOURCES = [
@@ -17,7 +19,7 @@ const SOURCES = [
  */
 @Component({
   selector: 'app-fx-preview-page',
-  imports: [RevealStackComponent],
+  imports: [RevealStackComponent, BoosterPackComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page fxp">
@@ -34,7 +36,20 @@ const SOURCES = [
           </button>
         }
       </div>
-      @if (items().length) {
+      <div class="chip-row" role="group" aria-label="Pila o sobre">
+        <button type="button" class="chip" [class.active]="mode() === 'stack'" [attr.aria-pressed]="mode() === 'stack'" (click)="mode.set('stack')">Pila</button>
+        <button type="button" class="chip" [class.active]="mode() === 'pack'" [attr.aria-pressed]="mode() === 'pack'" (click)="mode.set('pack')">Sobre (aviso al rasgar)</button>
+      </div>
+      @if (mode() === 'pack') {
+        <div class="chip-row" role="group" aria-label="Aviso del sobre">
+          @for (h of hints; track h.id) {
+            <button type="button" class="chip" [class.active]="hint() === h.id" [attr.aria-pressed]="hint() === h.id" (click)="pickHint(h.id)">{{ h.label }}</button>
+          }
+        </div>
+        @for (r of [round()]; track r) {
+          <app-booster-pack name="151" gameName="Pokémon TCG" gameId="pokemon" series="Escarlata y Púrpura" [hint]="hint()" [hintTier]="hint() === 'serial' ? 'ultra' : null" (opened)="later()" />
+        }
+      } @else if (items().length) {
         @for (r of [round()]; track r) {
           <app-reveal-stack [items]="items()" gameId="pokemon" (finished)="round.set(round() + 1)" />
         }
@@ -96,6 +111,27 @@ export class FxPreviewPage {
     const picked = only === 'common' ? [map.get('common')] : [map.get('common'), map.get(only)];
     return picked.filter((x): x is RevealItem => !!x);
   });
+
+  // ── Sobre: aviso al rasgar ──
+  protected readonly mode = signal<'stack' | 'pack'>('stack');
+  protected readonly hints: { id: PackHint; label: string }[] = [
+    { id: 'none', label: 'Nada' },
+    { id: 'ultra', label: 'Ultra' },
+    { id: 'illustration', label: 'Ilustración' },
+    { id: 'special', label: 'Especial' },
+    { id: 'hyper', label: 'Hiper' },
+    { id: 'serial', label: 'Numerada' },
+    { id: 'god', label: 'Sobre dios' },
+  ];
+  protected readonly hint = signal<PackHint>('hyper');
+  protected pickHint(h: PackHint): void {
+    this.hint.set(h);
+    this.round.update((r) => r + 1);
+  }
+  /** Tras abrirlo, otro sobre cerrado al rato. */
+  protected later(): void {
+    setTimeout(() => this.round.update((r) => r + 1), 1500);
+  }
 
   protected pick(t: RarityTier | null): void {
     this.only.set(t);

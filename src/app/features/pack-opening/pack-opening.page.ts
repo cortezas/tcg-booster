@@ -28,7 +28,7 @@ import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
 import { expansionAbbr, oddsText, packOdds } from '../../core/pack/pack-odds';
-import { TIER_LABELS, tierScore } from '../../core/models';
+import { RarityTier, TIER_LABELS, tierScore } from '../../core/models';
 import { SobreArtComponent } from '../../shared/components/sobre-art/sobre-art.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 
@@ -221,6 +221,11 @@ export class PackOpeningPage {
   protected readonly coverArt = signal<string | null>(null);
   protected readonly packColor = signal<string | null>(null);
   protected readonly hint = signal<PackHint>('none');
+  /** La mejor rareza del sobre (firma al rasgar; la numerada usa la de su rareza). */
+  protected readonly bestTier = computed(() => {
+    const cards = this.pack()?.cards ?? [];
+    return cards.reduce<RarityTier | null>((best, c) => (!best || tierScore(c.tier) > tierScore(best) ? c.tier : best), null);
+  });
   private dressedFor: string | null = null;
 
   /** Portada (carta destacada) y color del envoltorio; una vez por expansión. */

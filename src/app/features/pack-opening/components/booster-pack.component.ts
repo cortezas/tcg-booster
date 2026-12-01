@@ -1,4 +1,5 @@
 import {
+  computed,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -10,6 +11,8 @@ import {
 } from '@angular/core';
 
 import { PackHint } from '../../../core/pack/pack-art';
+import { RarityTier } from '../../../core/models';
+import { RarityFxComponent } from './rarity-fx.component';
 import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { FeedbackService } from '../../../shared/services/feedback.service';
 
@@ -24,7 +27,7 @@ import { FeedbackService } from '../../../shared/services/feedback.service';
  */
 @Component({
   selector: 'app-booster-pack',
-  imports: [CardBackComponent],
+  imports: [CardBackComponent, RarityFxComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booster-pack.component.html',
   styleUrl: './booster-pack.component.scss',
@@ -34,6 +37,8 @@ import { FeedbackService } from '../../../shared/services/feedback.service';
     '[class.is-tearing]': 'progress() > 0 && !torn()',
     '[class.from-right]': "direction() === 'left'",
     '[attr.data-hint]': 'hint()',
+    '[style.--hint-c]': "fxTier() ? 'var(--tier-' + fxTier() + ')' : null",
+    '[class.is-fx]': 'showFx()',
     '[attr.data-game]': 'gameId() || null',
     '[style.--tear]': 'progress()',
     '[style.--pack-color]': 'color()',
@@ -56,6 +61,20 @@ export class BoosterPackComponent {
   /** Imagen de la carta de portada (se recorta su ventana de ilustración). */
   readonly artUrl = input<string | null>(null);
   readonly hint = input<PackHint>('none');
+  /** La mejor rareza del sobre: decide la firma al rasgar (numerada = la de su rareza + sello). */
+  readonly hintTier = input<RarityTier | null>(null);
+
+  /** Firma del sobre (fase 7): la rareza que manda el aviso. Sobre dios = hiper amplificada. */
+  protected readonly fxTier = computed<RarityTier | null>(() => {
+    const hint = this.hint();
+    if (hint === 'none') return null;
+    if (hint === 'god') return 'hyper';
+    if (hint === 'serial') return this.hintTier() ?? 'ultra';
+    return hint;
+  });
+  /** Sin spoiler: la firma sale al empezar a rasgar (con el sobre cerrado no se ve nada) y se apaga al poco de abrirlo. */
+  protected readonly fxDone = signal(false);
+  protected readonly showFx = computed(() => !!this.fxTier() && (this.progress() > 0 || this.torn()) && !this.fxDone());
 
   /** Chispas del aviso: posiciones pseudoaleatorias fijas (salen por los lados del sobre). */
   protected readonly sparks = Array.from({ length: 16 }, (_, i) => {
@@ -180,6 +199,8 @@ export class BoosterPackComponent {
     this.notify();
     this.torn.set(true);
     this.feedback.tear();
+    // La firma no se queda detrás de las cartas: se apaga cuando sale la tira.
+    setTimeout(() => this.fxDone.set(true), 900);
     // Tira volando → asoman las cartas → el sobre cae y empieza el revelado.
     setTimeout(() => this.opened.emit(), 1050);
   }

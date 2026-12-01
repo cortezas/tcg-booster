@@ -39,6 +39,9 @@ interface Prefs {
  * sobres. Preferencias por dispositivo en localStorage. El AudioContext se crea en el
  * primer gesto (los navegadores no dejan sonar antes).
  */
+/** Latidos de la carga de la ultra (fracción de la carga): se aceleran; el último cae con el revelado. */
+const HEARTBEAT = [0, 0.3, 0.5, 0.66, 0.78, 0.88] as const;
+
 @Injectable({ providedIn: 'root' })
 export class FeedbackService {
   private readonly win = inject(DOCUMENT).defaultView;
@@ -172,11 +175,17 @@ export class FeedbackService {
     src.start(t);
   }
 
-  /** Carga de una carta boca abajo: tono que sube durante `ms`. */
+  /**
+   * Carga de una carta boca abajo: tono que sube durante `ms`. Firmas (fase 7): la ultra late cada vez más rápido
+   * (golpes graves con vibración, el último cae con el revelado) y la ilustración suena a tres pinceladas.
+   */
   charge(tier: RarityTier, ms: number): void {
+    if (ms > 0 && tier === 'ultra') this.vibrate(HEARTBEAT.flatMap((f, i) => (i ? [Math.round((f - HEARTBEAT[i - 1]) * ms) - 30, 30] : [30])));
     const ctx = this.audio();
     if (!ctx || ms <= 0) return;
     const t = ctx.currentTime;
+    if (tier === 'ultra') HEARTBEAT.forEach((f) => this.thump(ctx, t + f * (ms / 1000), 0.16));
+    if (tier === 'illustration') [0, 0.26, 0.52].forEach((d) => this.brush(ctx, t + d, 0.05));
     const osc = ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(180, t);
@@ -197,12 +206,20 @@ export class FeedbackService {
     const ctx = this.audio();
     if (!ctx || !notes.length) return;
     const t = ctx.currentTime;
-    // Especial e hiper suenan distinto a todo lo demás (jackpot); ultra e ilustración, el golpe de hit.
-    if (this.jackpotSound && (tier === 'special' || tier === 'hyper')) this.jackpot(ctx, t, tier);
-    else if (tier === 'ultra' || tier === 'illustration' || tier === 'special' || tier === 'hyper') this.impact(ctx, t, tier);
+    // Firmas (fase 7): rara = nota con eco; ilustración = pincelada y luego el acorde; especial = coro brillante;
+    // hiper = la fanfarria del jackpot. Ultra (e ilustración) llevan además el golpe grave de hit.
+    if (this.jackpotSound && tier === 'hyper') this.jackpot(ctx, t, tier);
+    else if (tier === 'special') this.choir(ctx, t);
+    else if (tier === 'ultra' || tier === 'illustration') this.impact(ctx, t, tier);
+    if (tier === 'rare') this.echoNote(ctx, t, 880);
+    let at = t;
+    if (tier === 'illustration') {
+      this.brush(ctx, t, 0.12);
+      at = t + 0.22;
+    }
     const step = tier === 'hyper' ? 0.07 : 0.06;
     notes.forEach((freq, i) => {
-      const start = t + i * step;
+      const start = at + i * step;
       for (const [type, detune, vol] of [
         ['triangle', 0, 0.16],
         ['sine', 1200, 0.05], // octava: brillo de campanita
@@ -360,6 +377,99 @@ export class FeedbackService {
       g.connect(echo);
       o.start(ts);
       o.stop(ts + 0.16);
+    }
+  }
+
+  /** Golpe grave corto (latido). */
+  private thump(ctx: AudioContext, t: number, vol: number): void {
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(95, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+    o.connect(this.envelope(ctx, t, vol, 0.004, 0.2)).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.25);
+  }
+
+  /** Pincelada: ruido filtrado que barre de grave a agudo y de izquierda a derecha. */
+  private brush(ctx: AudioContext, t: number, vol: number): void {
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise(ctx, 0.35);
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 1.4;
+    band.frequency.setValueAtTime(700, t);
+    band.frequency.exponentialRampToValueAtTime(4200, t + 0.3);
+    let out: AudioNode = this.envelope(ctx, t, vol, 0.04, 0.28);
+    src.connect(band).connect(out as GainNode);
+    if (typeof ctx.createStereoPanner === 'function') {
+      const pan = ctx.createStereoPanner();
+      pan.pan.setValueAtTime(-0.7, t);
+      pan.pan.linearRampToValueAtTime(0.7, t + 0.3);
+      out = out.connect(pan);
+    }
+    out.connect(ctx.destination);
+    src.start(t);
+    src.stop(t + 0.36);
+  }
+
+  /** Nota con eco (rara). */
+  private echoNote(ctx: AudioContext, t: number, freq: number): void {
+    const echo = ctx.createDelay();
+    echo.delayTime.value = 0.16;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.35;
+    echo.connect(fb).connect(echo);
+    echo.connect(ctx.destination);
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    const g = this.envelope(ctx, t + 0.12, 0.08, 0.005, 0.5);
+    o.connect(g);
+    g.connect(ctx.destination);
+    g.connect(echo);
+    o.start(t + 0.12);
+    o.stop(t + 0.7);
+  }
+
+  /** Acorde brillante tipo coro (especial): voces "aah" (sierras desafinadas con formante) que abren y se quedan. */
+  private choir(ctx: AudioContext, t: number): void {
+    this.vibrate([50, 40, 50, 40, 160]);
+    const echo = ctx.createDelay();
+    echo.delayTime.value = 0.22;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.4;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.35;
+    echo.connect(fb).connect(echo);
+    echo.connect(wet).connect(ctx.destination);
+    this.thump(ctx, t, 0.35);
+    // La mayor con novena: raíz, tercera, quinta, octava y novena alta.
+    for (const freq of [440, 554.37, 659.25, 880, 987.77]) {
+      for (const detune of [-9, 0, 9]) {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = freq;
+        o.detune.value = detune;
+        // Formante de "a" (≈ 800 Hz) + brillo.
+        const formant = ctx.createBiquadFilter();
+        formant.type = 'bandpass';
+        formant.Q.value = 2.5;
+        formant.frequency.value = 820;
+        const air = ctx.createBiquadFilter();
+        air.type = 'lowpass';
+        air.frequency.setValueAtTime(1200, t);
+        air.frequency.exponentialRampToValueAtTime(5200, t + 0.5);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.022, t + 0.3);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+        o.connect(formant).connect(air).connect(g);
+        g.connect(ctx.destination);
+        g.connect(echo);
+        o.start(t);
+        o.stop(t + 2.3);
+      }
     }
   }
 
