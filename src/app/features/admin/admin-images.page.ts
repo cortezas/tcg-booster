@@ -30,7 +30,7 @@ export function numberKey(n: string): string {
   template: `
     <section class="page admin-images">
       <header class="page-header">
-        <a class="back-link" routerLink="/stats" aria-label="Volver a estadísticas"></a>
+        <a class="back-link" routerLink="/perfil" aria-label="Volver al perfil"></a>
         <div class="titles">
           <span class="eyebrow">Administración</span>
           <h1>Imágenes</h1>

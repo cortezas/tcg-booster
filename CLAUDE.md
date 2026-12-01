@@ -40,11 +40,20 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
   `.chip-row`, `.badge(--new|--complete|--active)`, `.eyebrow`, `.display`, `.num`, `.skeleton`, `.empty-state`.
 - Fuentes autoalojadas con `@fontsource` (Unbounded títulos, Inter texto, JetBrains Mono números), declaradas en
   `angular.json > styles`. Sin peticiones a Google Fonts (la PWA funciona offline).
-- Navegación (`app.ts`, `navItems`): una lista de secciones. En el móvil la barra de abajo lleva "Menú" a la izquierda +
-  las principales (`primary`: Juegos, Social —o Buscar sin cuenta—, Pase, Tienda); "Menú" abre un menú lateral que se
-  superpone (`.drawer`, desde la izquierda, con todas las secciones y una línea de qué es cada una; Esc o tocar fuera lo
-  cierra). Para añadir una sección nueva basta con añadirla a `navItems`.
-- Escritorio (≥1024 px): la barra inferior pasa a carril lateral (`--rail-w`) con todas las secciones (sin menú). Se oculta en `/…/open`. En la portada,
+- Navegación (rediseño v2, `app.ts`, `navItems`): una lista de secciones, cada una con `group` (Jugar / Comunidad /
+  Progreso / Más), `tab` (pestaña del móvil y su orden), `badge`/`tag` (contadores: cambios por responder, "Nivel" si
+  hay premios del pase) y `action` (Cerrar sesión / Salir de la demo). Para añadir una sección basta con añadirla ahí.
+  - Móvil: 4 pestañas abajo (Juegos · Inventario · Social · Perfil; sin cuenta, Pase en lugar de Social). En las
+    pantallas principales (rutas con `data.main`, que es el título) sale una barra arriba (`.topbar`: botón de menú,
+    sección y polvo). El menú (`.drawer`, 304 px, desde la izquierda; Esc o tocar fuera lo cierra) lleva cabecera con
+    avatar y anillo del progreso del pase, título · nivel, polvo y racha (días seguidos de la temporada,
+    `SeasonService.activeDays`) y los grupos.
+  - Escritorio (≥1024 px): carril FIJO de 240 px (`--rail-w`) con los grupos y el usuario abajo; sin barra ni menú.
+  - El carril y las barras se ocultan en `/…/open` y en el login (`immersive`).
+  - Rutas nuevas: `/perfil` (antes `/stats`, que redirige), `/inventario` y `/ajustes` (de momento
+    `PlaceholderPage` con `.empty-state`, datos en la ruta). Cambios y Duelos son `/social?tab=cambios|duelos`.
+  - Tokens nuevos: `--dust` (#F7D774, polvo y progreso del pase) y `--elite` (#F2C14E).
+- Escritorio, portada:
   "Seguir donde lo dejaste" va junto al título y los juegos en rejilla (abanico arriba, brillo del color del juego).
 - Login (solo con Supabase configurado): usuario + contraseña creados por el admin; `AuthService` convierte
   `raul` en `raul@<auth.usernameDomain>`. `authGuard` protege todas las rutas salvo `/login`. Sin Supabase la app

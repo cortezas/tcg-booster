@@ -1,7 +1,15 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  IsActiveMatchOptions,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map } from 'rxjs';
 
 import { SupabaseClientProvider } from './core/auth/supabase-client';
@@ -11,32 +19,58 @@ import { exitDemoMode, isDemoMode } from './core/config/demo-mode';
 import { ImportNotice } from './core/collection/collection.service';
 import { AuthService } from './core/auth/auth.service';
 import { SeasonService } from './core/economy/season.service';
+import { localDay } from './core/economy/season';
+import { CollectionService } from './core/collection/collection.service';
+import { TradeService } from './core/social/trade.service';
+
+type NavGroupId = 'play' | 'community' | 'progress' | 'more';
+type NavAction = 'logout' | 'exit-demo';
 
 interface NavItem {
-  path: string;
   label: string;
-  /** Una línea en el menú lateral. */
-  desc: string;
+  /** Trazo del icono (SVG 24×24, sin relleno). */
+  icon: string;
+  group: NavGroupId;
+  path?: string;
+  query?: Record<string, string>;
   exact?: boolean;
-  /** Va en la barra de abajo del móvil (las demás, solo en el menú). */
-  primary: boolean;
-  /** Trazos del icono (SVG 24×24, sin relleno). */
-  icon: string[];
+  /** Botón en vez de enlace (cerrar sesión, salir de la demo). */
+  action?: NavAction;
+  /** Va en la barra de abajo del móvil (orden de la pestaña). */
+  tab?: number;
+  /** Contador en la pestaña del móvil. */
+  badge?: number;
+  /** Etiqueta en el menú (contador o aviso). */
+  tag?: { text: string; sr: string; kind: 'alert' | 'new' };
 }
 
+interface NavGroup {
+  id: NavGroupId;
+  label: string;
+  items: NavItem[];
+}
+
+const GROUP_LABEL: Record<NavGroupId, string> = { play: 'Jugar', community: 'Comunidad', progress: 'Progreso', more: 'Más' };
+
+/** Iconos del rediseño v2 (un trazo por icono). */
 const ICONS = {
-  games: ['M6 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', 'M18 6.5l2 .6-3.6 12.6-7.5-2.1'],
-  social: ['M12.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z', 'M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5'],
-  pass: ['M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z'],
-  shop: ['M4 9h16l-1.5 11h-13z', 'M8.5 9V7a3.5 3.5 0 0 1 7 0v2'],
-  search: ['M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z', 'M16 16l4.5 4.5'],
-  stats: ['M5 20V11M12 20V4M19 20v-6'],
-  admin: ['M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z', 'M9 12l2 2 4-4'],
+  games: 'M4 3h11v15H4zM18 6.5l2 .6-3.6 12.6-7.5-2.1',
+  inv: 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
+  social: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M19 8a3 3 0 0 1 0 6',
+  pass: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z',
+  shop: 'M6 3h12l-1 4H7zM7 7v14h10V7M9 12h6',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  cog: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+  trade: 'M7 7h13l-3-3M17 17H4l3 3',
+  duel: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2',
+  admin: 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',
+  out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
 };
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.immersive]': 'immersive()', '(document:keydown.escape)': 'closeMenu()' },
   template: `
@@ -96,37 +130,87 @@ const ICONS = {
         </button>
       </div>
     }
-    <nav class="tabbar" aria-label="Navegación principal">
-      <div class="tabbar__brand" aria-hidden="true">
-        <span class="tabbar__logo">TB</span><span class="tabbar__brand-name">TCG Booster</span>
-      </div>
-      <!-- Móvil: el menú (todas las secciones) a la izquierda y solo las principales en la barra. -->
-      <button type="button" class="tabbar__menu" aria-label="Abrir el menú" aria-controls="app-drawer" [attr.aria-expanded]="menuOpen()" (click)="openMenu()">
-        <span class="tabbar__icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    <!-- Grupos de secciones (menú lateral del móvil y carril del ordenador). -->
+    <ng-template #groupsTpl let-inDrawer="inDrawer">
+      @for (g of groups(); track g.id) {
+        <nav class="nav-group" [attr.aria-label]="g.label">
+          <span class="nav-group__title" aria-hidden="true">{{ g.label }}</span>
+          @for (item of g.items; track item.label) {
+            @if (item.action) {
+              <button type="button" class="nav-link" (click)="run(item.action)">
+                <svg class="nav-link__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+                <span class="nav-link__label">{{ item.label }}</span>
+              </button>
+            } @else {
+              <a
+                class="nav-link"
+                [routerLink]="item.path"
+                [queryParams]="item.query ?? null"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="item.query ? exactWithQuery : item.exact ? exactPath : subsetPath"
+                ariaCurrentWhenActive="page"
+                (click)="inDrawer && closeMenu()"
+              >
+                <svg class="nav-link__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+                <span class="nav-link__label">{{ item.label }}</span>
+                @if (item.tag; as t) {
+                  <span class="nav-tag" [class.nav-tag--new]="t.kind === 'new'">{{ t.text }}<span class="sr-only">{{ t.sr }}</span></span>
+                }
+              </a>
+            }
+          }
+        </nav>
+      }
+    </ng-template>
+
+    <!-- Móvil: barra de arriba en las pantallas principales (menú, sección y polvo). -->
+    @if (mainTitle(); as title) {
+      <header class="topbar">
+        <button type="button" class="topbar__menu" aria-label="Abrir menú" aria-controls="app-drawer" [attr.aria-expanded]="menuOpen()" (click)="openMenu()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+        </button>
+        <span class="topbar__title">{{ title }}</span>
+        <span class="dust-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
+          <span class="num">{{ dust() }}</span><span class="sr-only"> de polvo</span>
         </span>
-        <span>Menú</span>
-      </button>
-      @for (item of navItems(); track item.path) {
+      </header>
+    }
+
+    <!-- Móvil: 4 pestañas abajo. -->
+    <nav class="tabbar" aria-label="Principal">
+      @for (item of tabs(); track item.label) {
         <a
           [routerLink]="item.path"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          [routerLinkActiveOptions]="item.exact ? exactPath : subsetPath"
           ariaCurrentWhenActive="page"
-          [class.tabbar__extra]="!item.primary"
         >
           <span class="tabbar__icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              @for (d of item.icon; track $index) { <path [attr.d]="d" /> }
-            </svg>
-            @if (item.path === '/temporada' && season.claimable().length) { <span class="tabbar__dot" aria-hidden="true"></span> }
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+            @if (item.badge) { <span class="tabbar__badge num">{{ item.badge }}<span class="sr-only"> pendientes</span></span> }
           </span>
           <span>{{ item.label }}</span>
         </a>
       }
     </nav>
 
-    <!-- Menú lateral (móvil): se despliega desde la izquierda por encima de la pantalla. -->
+    <!-- Ordenador: carril lateral con todos los grupos y tu usuario abajo. -->
+    <aside class="rail" aria-label="Navegación">
+      <a class="rail__brand" routerLink="/" aria-label="TCG Booster, inicio">
+        <span class="brand-logo" aria-hidden="true">TB</span><span class="brand-name" aria-hidden="true">TCG Booster</span>
+      </a>
+      <ng-container *ngTemplateOutlet="groupsTpl; context: { inDrawer: false }" />
+      <a class="rail__user" routerLink="/perfil">
+        <span class="avatar avatar--s" [style.--p.%]="seasonPct()" aria-hidden="true"><span>{{ initial() }}</span></span>
+        <span class="rail__user-text">
+          <strong>{{ userName() }}</strong>
+          <span class="num">{{ dust() }} polvo</span>
+        </span>
+      </a>
+    </aside>
+
+    <!-- Menú lateral (móvil): sale de la izquierda por encima de la pantalla. -->
     <div class="drawer-backdrop" [class.open]="menuOpen()" aria-hidden="true" (click)="closeMenu()"></div>
     <aside
       id="app-drawer"
@@ -138,37 +222,20 @@ const ICONS = {
       [attr.inert]="menuOpen() ? null : ''"
     >
       <div class="drawer__head">
-        <span class="tabbar__logo" aria-hidden="true">TB</span>
-        <span class="tabbar__brand-name">TCG Booster</span>
-        <button type="button" class="drawer__close" aria-label="Cerrar el menú" (click)="closeMenu()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        <span class="avatar" [style.--p.%]="seasonPct()" aria-hidden="true"><span>{{ initial() }}</span></span>
+        <div class="drawer__who">
+          <strong>{{ userName() }}</strong>
+          <span class="drawer__title">{{ seasonTitle() }} · nv {{ season.info().level }}</span>
+        </div>
+        <button type="button" class="drawer__close" aria-label="Cerrar menú" (click)="closeMenu()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
-      <ul class="drawer__list">
-        @for (item of navItems(); track item.path) {
-          <li>
-            <a
-              class="drawer__link"
-              [routerLink]="item.path"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: !!item.exact }"
-              ariaCurrentWhenActive="page"
-              (click)="closeMenu()"
-            >
-              <span class="drawer__icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  @for (d of item.icon; track $index) { <path [attr.d]="d" /> }
-                </svg>
-              </span>
-              <span class="drawer__text">
-                <span class="drawer__label">{{ item.label }}</span>
-                <span class="drawer__desc">{{ item.desc }}</span>
-              </span>
-              @if (item.path === '/temporada' && season.claimable().length) { <span class="tabbar__dot drawer__dot" aria-hidden="true"></span> }
-            </a>
-          </li>
-        }
-      </ul>
+      <div class="drawer__stats">
+        <div><span class="num">{{ dust() }}</span><span>polvo</span></div>
+        <div><span class="num">{{ streak() }} {{ streak() === 1 ? 'día' : 'días' }}</span><span>racha</span></div>
+      </div>
+      <ng-container *ngTemplateOutlet="groupsTpl; context: { inDrawer: true }" />
     </aside>
     <main class="app-main">
       <router-outlet />
@@ -279,31 +346,100 @@ const ICONS = {
       place-items: center;
       cursor: pointer;
     }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .topbar button:focus-visible,
+    .tabbar a:focus-visible,
+    .nav-link:focus-visible,
+    .drawer__close:focus-visible,
+    .rail a:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
+    /* ── Barra de arriba (móvil, pantallas principales) ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: calc(8px + env(safe-area-inset-top)) var(--page-pad) 8px;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 var(--bg-elev-2);
+    }
+    .topbar__menu {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .topbar__title {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dust-pill {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      box-shadow: inset 0 0 0 1px var(--border);
+      font-size: 0.82rem;
+    }
+    .dust-pill svg {
+      color: var(--accent-2);
+    }
+
+    /* ── Barra de abajo (móvil): 4 pestañas ── */
     .tabbar {
       position: fixed;
       inset: auto 0 0 0;
       z-index: 50;
-      display: flex;
-      justify-content: space-around;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-      padding: 8px 24px env(safe-area-inset-bottom);
-      background: color-mix(in srgb, #0e1118 94%, transparent);
+      padding: 8px 12px env(safe-area-inset-bottom);
+      background: color-mix(in srgb, #0e1118 96%, transparent);
       backdrop-filter: blur(12px);
       box-shadow: inset 0 1px 0 var(--border-soft);
       transition: transform var(--dur-3) var(--ease-out);
     }
     .tabbar a {
-      flex: 0 1 120px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 0.75rem;
+      font-size: 0.6875rem;
       font-weight: 500;
       color: var(--text-dim);
       text-decoration: none;
     }
     .tabbar__icon {
+      position: relative;
       width: 56px;
       height: 30px;
       border-radius: 999px;
@@ -313,15 +449,114 @@ const ICONS = {
     }
     .tabbar a.active {
       color: var(--text);
-      font-weight: 600;
+      font-weight: 700;
     }
     .tabbar a.active .tabbar__icon {
       background: var(--bg-elev-3);
     }
-    .tabbar .tabbar__brand {
-      display: none;
+    .tabbar__badge {
+      position: absolute;
+      top: 0;
+      right: 8px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #1a0707;
+      font-size: 0.625rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
     }
-    .tabbar__logo {
+
+    /* ── Grupos de secciones (menú y carril) ── */
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-group__title {
+      padding: 6px 12px;
+      font-size: 0.656rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      font-weight: 700;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 46px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: #c9cedb;
+      font: 500 0.906rem var(--font-body);
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-link:hover {
+      background: var(--bg-elev);
+    }
+    .nav-link.active {
+      background: var(--bg-elev-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .nav-link__icon {
+      flex: none;
+    }
+    .nav-link__label {
+      flex: 1;
+    }
+    .nav-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      background: rgb(255 122 122 / 0.15);
+      color: #ff9c9c;
+    }
+    .nav-tag--new {
+      background: color-mix(in srgb, var(--dust) 15%, transparent);
+      color: var(--dust);
+    }
+
+    /* Avatar con el anillo del progreso del pase. */
+    .avatar {
+      --p: 0%;
+      position: relative;
+      flex: none;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: conic-gradient(var(--dust) 0 var(--p), var(--bg-elev-3) var(--p) 100%);
+    }
+    .avatar > span {
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(150deg, #4a2e6e, #1a1230);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .avatar--s {
+      width: 36px;
+      height: 36px;
+    }
+    .avatar--s > span {
+      inset: 2px;
+      font-size: 0.85rem;
+    }
+    .brand-logo {
       width: 34px;
       height: 34px;
       border-radius: 10px;
@@ -333,89 +568,81 @@ const ICONS = {
       font-weight: 700;
       font-size: 0.75rem;
     }
-    .tabbar__brand-name {
+    .brand-name {
       font-family: var(--font-display);
       font-weight: 600;
       font-size: 1rem;
       color: var(--text);
     }
 
-
     /* ── Menú lateral (móvil) ── */
-    .tabbar__menu {
-      flex: 0 1 120px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 0;
-      border: 0;
-      background: none;
-      font: 500 0.75rem var(--font-body);
-      color: var(--text-dim);
-      cursor: pointer;
-    }
-    .tabbar__menu:focus-visible,
-    .drawer__link:focus-visible,
-    .drawer__close:focus-visible {
-      outline: 2px solid var(--accent-2);
-      outline-offset: 2px;
-    }
-    .tabbar__extra {
-      display: none !important;
-    }
     .drawer-backdrop {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgb(4 6 10 / 0.6);
-      backdrop-filter: blur(2px);
+      background: rgb(4 5 8 / 0.62);
       opacity: 0;
       visibility: hidden;
       transition:
-        opacity var(--dur-3) var(--ease-out),
-        visibility 0s var(--dur-3);
+        opacity 0.25s var(--ease-out),
+        visibility 0s 0.25s;
     }
     .drawer-backdrop.open {
       opacity: 1;
       visibility: visible;
-      transition: opacity var(--dur-3) var(--ease-out);
+      transition: opacity 0.25s var(--ease-out);
     }
     .drawer {
       position: fixed;
       inset: 0 auto 0 0;
       z-index: 91;
-      width: min(84vw, 320px);
+      width: min(86vw, 304px);
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
-      background: #0d1017;
+      gap: 14px;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+      background: #0f121a;
       box-shadow:
-        inset -1px 0 0 var(--border-soft),
-        24px 0 60px -20px rgb(0 0 0 / 0.8);
-      transform: translateX(-102%);
+        1px 0 0 var(--border-soft),
+        24px 0 60px rgb(0 0 0 / 0.6);
+      transform: translateX(-105%);
       visibility: hidden;
       transition:
-        transform var(--dur-3) var(--ease-out),
-        visibility 0s var(--dur-3);
+        transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 0s 0.32s;
       overflow-y: auto;
     }
     .drawer.open {
       transform: none;
       visibility: visible;
-      transition: transform var(--dur-3) var(--ease-out);
+      transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     .drawer__head {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 4px 4px 4px 8px;
-      margin-bottom: 18px;
+      gap: 12px;
+      padding: 6px 4px;
     }
-    .drawer__head .tabbar__brand-name {
+    .drawer__who {
       flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .drawer__who strong {
+      font-size: 1rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drawer__title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--dust);
     }
     .drawer__close {
+      flex: none;
       width: 44px;
       height: 44px;
       display: grid;
@@ -423,74 +650,39 @@ const ICONS = {
       border: 0;
       border-radius: 12px;
       background: var(--bg-elev-2);
-      color: var(--text-dim);
+      color: var(--text);
       cursor: pointer;
     }
-    .drawer__list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
+    .drawer__stats {
       display: grid;
-      gap: 4px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
-    .drawer__link {
-      position: relative;
+    .drawer__stats > div {
       display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 56px;
-      padding: 8px 12px;
-      border-radius: 14px;
-      color: var(--text-dim);
-      text-decoration: none;
-    }
-    .drawer__link.active {
-      background: var(--bg-elev-2);
-      color: var(--text);
-    }
-    .drawer__icon {
-      flex: none;
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
+      flex-direction: column;
+      padding: 10px 12px;
       border-radius: 12px;
       background: var(--bg-elev);
     }
-    .drawer__link.active .drawer__icon {
-      background: var(--bg-elev-3);
+    .drawer__stats .num {
+      font-size: 0.875rem;
     }
-    .drawer__text {
-      display: grid;
-      min-width: 0;
+    .drawer__stats span:last-child {
+      font-size: 0.6875rem;
+      color: var(--text-dim);
     }
-    .drawer__label {
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.95rem;
+
+    /* ── Carril (ordenador) ── */
+    .rail {
+      display: none;
     }
-    .drawer__desc {
-      font-size: 0.78rem;
-      color: var(--text-faint);
-    }
-    .drawer__dot {
-      position: static;
-      margin-left: auto;
-    }
+
     @media (prefers-reduced-motion: reduce) {
       .drawer,
-      .drawer-backdrop {
+      .drawer-backdrop,
+      .tabbar {
         transition: none;
-      }
-    }
-    @media (min-width: 1024px) {
-      .tabbar__menu,
-      .drawer,
-      .drawer-backdrop {
-        display: none;
-      }
-      .tabbar__extra {
-        display: flex !important;
       }
     }
 
@@ -506,62 +698,86 @@ const ICONS = {
       padding-bottom: 0;
     }
 
-    /* Escritorio: carril lateral. */
+    /* Escritorio: carril fijo de 240 px a la izquierda con los grupos y el usuario abajo. */
     @media (min-width: 1024px) {
-      :host {
-        flex-direction: row;
-        flex-wrap: wrap;
-      }
       .offline,
-      .notice {
-        flex-basis: 100%;
-        padding-left: calc(var(--rail-w) + 48px);
+      .notice,
+      .app-main {
+        margin-left: var(--rail-w);
       }
-      .tabbar {
-        position: sticky;
-        top: 0;
-        inset: auto;
-        flex-direction: column;
-        justify-content: flex-start;
-        gap: 4px;
+      .topbar,
+      .tabbar,
+      .drawer,
+      .drawer-backdrop {
+        display: none;
+      }
+      .rail {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
         width: var(--rail-w);
-        height: 100dvh;
-        padding: 28px 16px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 28px 14px;
         background: #0d1017;
         box-shadow: inset -1px 0 0 var(--border-soft);
-        backdrop-filter: none;
+        overflow-y: auto;
       }
-      .tabbar a {
-        flex: none;
-        flex-direction: row;
-        gap: 12px;
-        height: 44px;
-        padding: 0 12px 0 4px;
-        border-radius: 12px;
-        font-size: 0.9rem;
+      .rail .nav-link {
+        min-height: 40px;
+        font-size: 0.875rem;
+        color: var(--text-dim);
       }
-      .tabbar a.active {
-        background: var(--bg-elev-2);
+      .rail .nav-link.active {
+        color: var(--text);
       }
-      .tabbar a.active .tabbar__icon {
-        background: none;
+      .rail .nav-group__title {
+        padding: 4px 12px;
       }
-      .tabbar__icon {
-        width: 32px;
-      }
-      .tabbar .tabbar__brand {
+      .rail__brand {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 0 8px;
-        margin-bottom: 24px;
+        padding: 0 10px;
+        margin-bottom: 14px;
+        text-decoration: none;
+      }
+      .rail__user {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 14px;
+        background: var(--bg-elev);
+        color: var(--text);
+        text-decoration: none;
+      }
+      .rail__user-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .rail__user-text strong {
+        font-size: 0.8125rem;
+      }
+      .rail__user-text .num {
+        font-size: 0.6875rem;
+        color: var(--text-dim);
       }
       .app-main {
         padding-bottom: 0;
       }
-      :host(.immersive) .tabbar {
-        transform: none;
-        visibility: visible;
+      /* Apertura y login: sin carril, a pantalla completa. */
+      :host(.immersive) .rail {
+        display: none;
+      }
+      :host(.immersive) .app-main,
+      :host(.immersive) .notice,
+      :host(.immersive) .offline {
+        margin-left: 0;
       }
     }
   `,
@@ -591,23 +807,121 @@ export class App {
   protected readonly season = inject(SeasonService);
   private readonly auth = inject(AuthService);
 
+  private readonly collection = inject(CollectionService);
+  private readonly trades = inject(TradeService);
+
   /**
-   * Secciones de la app. En el móvil la barra de abajo solo lleva las principales (`primary`) y el resto va en el menú
-   * lateral (que las tiene todas); en el ordenador el carril las enseña todas. Para añadir una sección, añádela aquí.
+   * Secciones de la app (rediseño v2). Cada una dice en qué grupo del menú va y si es pestaña del móvil (`tab`).
+   * Para añadir una sección, añádela aquí: sale en el menú, en el carril y (si tiene `tab`) en la barra.
    */
   protected readonly navItems = computed((): NavItem[] => {
     const social = this.socialEnabled;
+    const pending = social ? this.trades.incomingPending() : 0;
+    const claimable = this.season.claimable().length;
     const items: NavItem[] = [
-      { path: '/', label: 'Juegos', desc: 'Abre sobres y mira tus colecciones', exact: true, primary: true, icon: ICONS.games },
-      ...(social ? [{ path: '/social', label: 'Social', desc: 'Muro, ranking, cambios y duelos', primary: true, icon: ICONS.social }] : []),
-      { path: '/temporada', label: 'Pase', desc: 'Niveles y premios de la temporada', primary: true, icon: ICONS.pass },
-      { path: '/tienda', label: 'Tienda', desc: 'Sobres especiales con polvo', primary: true, icon: ICONS.shop },
-      { path: '/buscar', label: 'Buscar', desc: 'Busca cartas en todas las expansiones', primary: !social, icon: ICONS.search },
-      { path: '/stats', label: 'Estadísticas', desc: 'Logros, puntos, retos y ajustes', primary: false, icon: ICONS.stats },
+      { label: 'Juegos', icon: ICONS.games, group: 'play', path: '/', exact: true, tab: 1 },
+      { label: 'Inventario', icon: ICONS.inv, group: 'play', path: '/inventario', tab: 2 },
+      { label: 'Buscar cartas', icon: ICONS.search, group: 'play', path: '/buscar' },
     ];
-    if (this.auth.isAdmin()) items.push({ path: '/admin', label: 'Admin', desc: 'Usuarios e imágenes', primary: false, icon: ICONS.admin });
+    if (social) {
+      items.push(
+        { label: 'Social', icon: ICONS.social, group: 'community', path: '/social', tab: 3, badge: pending },
+        {
+          label: 'Cambios',
+          icon: ICONS.trade,
+          group: 'community',
+          path: '/social',
+          query: { tab: 'cambios' },
+          ...(pending ? { tag: { text: String(pending), sr: ' por responder', kind: 'alert' as const } } : {}),
+        },
+        { label: 'Duelos', icon: ICONS.duel, group: 'community', path: '/social', query: { tab: 'duelos' } },
+      );
+    }
+    items.push(
+      {
+        label: 'Pase de temporada',
+        icon: ICONS.pass,
+        group: 'progress',
+        path: '/temporada',
+        // Sin Social (demo), el pase ocupa su pestaña.
+        ...(social ? {} : { tab: 3 }),
+        ...(claimable ? { tag: { text: 'Nivel', sr: `: ${claimable} premios por reclamar`, kind: 'new' as const } } : {}),
+      },
+      { label: 'Tienda', icon: ICONS.shop, group: 'progress', path: '/tienda' },
+      { label: 'Perfil', icon: ICONS.user, group: 'progress', path: '/perfil', tab: 4 },
+      { label: 'Ajustes', icon: ICONS.cog, group: 'more', path: '/ajustes' },
+    );
+    if (this.auth.isAdmin()) items.push({ label: 'Admin', icon: ICONS.admin, group: 'more', path: '/admin' });
+    if (this.demo) items.push({ label: 'Salir de la demo', icon: ICONS.out, group: 'more', action: 'exit-demo' });
+    else if (this.auth.enabled) items.push({ label: 'Cerrar sesión', icon: ICONS.out, group: 'more', action: 'logout' });
     return items;
   });
+
+  protected readonly groups = computed((): NavGroup[] =>
+    (['play', 'community', 'progress', 'more'] as const)
+      .map((id) => ({ id, label: GROUP_LABEL[id], items: this.navItems().filter((i) => i.group === id) }))
+      .filter((g) => g.items.length > 0),
+  );
+
+  /** Pestañas del móvil (Juegos · Inventario · Social, o Pase sin cuenta · Perfil). */
+  protected readonly tabs = computed(() =>
+    this.navItems()
+      .filter((i) => i.tab)
+      .sort((a, b) => a.tab! - b.tab!)
+      .map((i) => (i.path === '/temporada' ? { ...i, label: 'Pase' } : i)),
+  );
+
+  /** Enlaces con query (Cambios, Duelos): activos solo con esa misma query. */
+  protected readonly exactWithQuery: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'exact',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
+
+  /** Inicio: activo solo en "/", sin mirar la query (p. ej. `?demo=1`). */
+  protected readonly exactPath: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' };
+  protected readonly subsetPath: IsActiveMatchOptions = { paths: 'subset', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' };
+
+  // ── Datos del jugador (cabecera del menú y carril) ──
+  protected readonly dust = computed(() => this.collection.wallet().dust.toLocaleString('es-ES'));
+  protected readonly userName = computed(() => this.auth.username() ?? (this.demo ? 'Invitado' : 'Tú'));
+  protected readonly initial = computed(() => this.userName().charAt(0).toUpperCase());
+  protected readonly seasonTitle = computed(() => this.season.title() ?? 'Coleccionista');
+  /** Progreso del nivel del pase (anillo del avatar). */
+  protected readonly seasonPct = computed(() => {
+    const i = this.season.info();
+    return i.need ? Math.min(100, Math.round((i.into / i.need) * 100)) : 0;
+  });
+  /** Días seguidos abriendo sobres (dentro de la temporada; cuenta hoy o, si aún no has abierto, desde ayer). */
+  protected readonly streak = computed(() => {
+    const days = this.season.activeDays();
+    const d = new Date();
+    if (!days.has(localDay(d.getTime()))) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (days.has(localDay(d.getTime()))) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  });
+
+  /** Nombre de la sección si es una pantalla principal (`data.main` de la ruta): ahí sale la barra de arriba. */
+  protected readonly mainTitle = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => {
+        let r: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+        let title: string | null = null;
+        while (r) {
+          title = (r.data['main'] as string | undefined) ?? title;
+          r = r.firstChild;
+        }
+        return title;
+      }),
+    ),
+    { initialValue: null },
+  );
 
   // ── Menú lateral ──
   protected readonly menuOpen = signal(false);
@@ -615,18 +929,31 @@ export class App {
   protected openMenu(): void {
     this.menuOpen.set(true);
     // El foco entra en el menú (teclado y lectores de pantalla).
-    setTimeout(() => this.doc.querySelector<HTMLElement>('#app-drawer .drawer__link')?.focus(), 50);
+    setTimeout(() => this.doc.querySelector<HTMLElement>('#app-drawer .drawer__close')?.focus(), 50);
   }
 
   protected closeMenu(): void {
     this.menuOpen.set(false);
   }
 
+  protected async run(action: NavAction): Promise<void> {
+    this.closeMenu();
+    if (action === 'exit-demo') return this.exitDemo();
+    await this.auth.signOut();
+    // Recarga completa para vaciar la colección en memoria.
+    this.doc.defaultView?.location.assign('/login');
+  }
+
   constructor() {
     // El pase se carga en cuanto hay sesión (o en local): así el aviso de nivel sale estés donde estés.
     void this.auth
       .whenReady()
-      .then(() => (!this.auth.enabled || this.auth.user() ? this.season.load() : undefined))
+      .then(() => {
+        if (this.auth.enabled && !this.auth.user()) return;
+        void this.season.load();
+        // Contador de cambios por responder (pestaña Social y "Cambios" del menú).
+        if (this.socialEnabled) void this.trades.load().catch(() => undefined);
+      })
       .catch(() => undefined);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.menuOpen.set(false));
     this.updates.start();

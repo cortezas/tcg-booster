@@ -16,13 +16,40 @@ export const routes: Routes = [
       {
         path: '',
         title: 'TCG Booster',
+        data: { main: 'Juegos' },
         loadComponent: () =>
           import('./features/games/games-list.page').then((m) => m.GamesListPage),
       },
       {
-        path: 'stats',
-        title: 'Estadísticas · TCG Booster',
+        path: 'perfil',
+        title: 'Perfil · TCG Booster',
+        data: { main: 'Perfil' },
         loadComponent: () => import('./features/stats/stats.page').then((m) => m.StatsPage),
+      },
+      { path: 'stats', redirectTo: 'perfil' },
+      {
+        path: 'inventario',
+        title: 'Inventario · TCG Booster',
+        data: {
+          main: 'Inventario',
+          heading: 'Inventario',
+          text: 'Pronto: todas tus cartas de todos los juegos en un sitio, sin entrar en cada expansión.',
+          link: '/',
+          linkText: 'Ir a los juegos',
+        },
+        loadComponent: () => import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
+      },
+      {
+        path: 'ajustes',
+        title: 'Ajustes · TCG Booster',
+        data: {
+          main: 'Ajustes',
+          heading: 'Ajustes',
+          text: 'De momento los ajustes (idioma, sonido, vibración…) están al final de tu perfil.',
+          link: '/perfil',
+          linkText: 'Ir al perfil',
+        },
+        loadComponent: () => import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
       },
       {
         path: 'doradas',
@@ -31,21 +58,25 @@ export const routes: Routes = [
       },
       {
         path: 'tienda',
+        data: { main: 'Tienda' },
         title: 'Tienda · TCG Booster',
         loadComponent: () => import('./features/shop/shop.page').then((m) => m.ShopPage),
       },
       {
         path: 'temporada',
+        data: { main: 'Pase' },
         title: 'Pase de temporada · TCG Booster',
         loadComponent: () => import('./features/season/season.page').then((m) => m.SeasonPage),
       },
       {
         path: 'buscar',
+        data: { main: 'Buscar' },
         title: 'Buscar · TCG Booster',
         loadComponent: () => import('./features/search/search.page').then((m) => m.SearchPage),
       },
       {
         path: 'social',
+        data: { main: 'Social' },
         title: 'Social · TCG Booster',
         canActivate: [socialGuard],
         loadComponent: () => import('./features/social/social.page').then((m) => m.SocialPage),
@@ -58,6 +89,7 @@ export const routes: Routes = [
       },
       {
         path: 'admin',
+        data: { main: 'Admin' },
         title: 'Usuarios · TCG Booster',
         canActivate: [adminGuard],
         loadComponent: () =>

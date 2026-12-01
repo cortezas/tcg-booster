@@ -89,6 +89,8 @@ export class SeasonService {
   });
   readonly info = computed(() => levelFromXp(this.totalXp()));
   /** XP de sobres hoy (para enseñar el tope diario). */
+  /** Días (locales) de la temporada en los que has abierto algún sobre. */
+  readonly activeDays = computed(() => new Set([...this.dayRaw()].filter(([, raw]) => raw > 0).map(([day]) => day)));
   readonly todayRaw = computed(() => this.dayRaw().get(localDay(Date.now())) ?? 0);
 
   readonly claimed = computed(() => new Set(this.claims().map((c) => c.rewardId)));

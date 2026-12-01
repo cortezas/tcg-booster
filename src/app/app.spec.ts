@@ -1,11 +1,14 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { App } from './app';
 import { APP_CONFIG, AppConfig } from './core/config/app-config';
-import { signal } from '@angular/core';
 import { SeasonService } from './core/economy/season.service';
+import { CollectionService } from './core/collection/collection.service';
+import { TradeService } from './core/social/trade.service';
+import { EMPTY_WALLET } from './core/economy/dust';
 
 function config(supabase: boolean): AppConfig {
   return {
@@ -15,44 +18,66 @@ function config(supabase: boolean): AppConfig {
   };
 }
 
-describe('App', () => {
-  let lastEl: HTMLElement | null = null;
-  let lastFixture: { detectChanges(): void } | null = null;
-  function tabs(supabase: boolean): string[] {
+@Component({ template: '' })
+class Blank {}
+
+describe('App (navegación v2)', () => {
+  async function render(supabase: boolean) {
     TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: '', component: Blank, data: { main: 'Juegos' } }]),
         provideServiceWorker('ngsw-worker.js', { enabled: false }),
         { provide: APP_CONFIG, useValue: config(supabase) },
+        { provide: CollectionService, useValue: { wallet: signal({ ...EMPTY_WALLET, dust: 12450 }) } },
+        { provide: TradeService, useValue: { incomingPending: signal(0), load: () => Promise.resolve([]) } },
         // El pase depende de la colección: en este test basta con su cara pública.
-        { provide: SeasonService, useValue: { notice: signal(null), claimable: signal([]), load: () => Promise.resolve(), dismissNotice: () => undefined } },
+        {
+          provide: SeasonService,
+          useValue: {
+            notice: signal(null),
+            claimable: signal([]),
+            info: signal({ level: 3, into: 50, need: 100, total: 1300 }),
+            title: signal(null),
+            activeDays: signal(new Set<string>()),
+            load: () => Promise.resolve(),
+            dismissNotice: () => undefined,
+          },
+        },
       ],
     });
     const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    lastEl = el;
-    lastFixture = fixture;
-    return [...el.querySelectorAll('.tabbar a')].map((a) => a.textContent!.trim());
+    const text = (sel: string) => [...el.querySelectorAll(sel)].map((n) => n.textContent!.trim());
+    return { fixture, el, text };
   }
 
-  it('en local: Juegos, Pase, Tienda, Buscar y Estadísticas', () => {
-    expect(tabs(false)).toEqual(['Juegos', 'Pase', 'Tienda', 'Buscar', 'Estadísticas']);
+  it('móvil sin cuenta: 4 pestañas, con el pase en lugar de Social', async () => {
+    const { text } = await render(false);
+    expect(text('.tabbar a')).toEqual(['Juegos', 'Inventario', 'Pase', 'Perfil']);
   });
 
-  it('el menú lateral se abre con el botón y tiene todas las secciones', () => {
-    const names = tabs(false);
-    const el = lastEl!;
+  it('con cuenta: Juegos · Inventario · Social · Perfil', async () => {
+    const { text } = await render(true);
+    expect(text('.tabbar a')).toEqual(['Juegos', 'Inventario', 'Social', 'Perfil']);
+  });
+
+  it('el menú se abre desde la barra de arriba y agrupa las secciones', async () => {
+    const { el, fixture, text } = await render(true);
+    expect(text('.topbar__title')).toEqual(['Juegos']);
     const drawer = el.querySelector('.drawer')!;
     expect(drawer.classList).not.toContain('open');
-    (el.querySelector('.tabbar__menu') as HTMLButtonElement).click();
-    lastFixture!.detectChanges();
+    (el.querySelector('.topbar__menu') as HTMLButtonElement).click();
+    fixture.detectChanges();
     expect(drawer.classList).toContain('open');
-    expect([...el.querySelectorAll('.drawer__label')].map((n) => n.textContent!.trim())).toEqual(names);
-  });
-
-  it('con Supabase añade la pestaña Social', () => {
-    expect(tabs(true)).toEqual(['Juegos', 'Social', 'Pase', 'Tienda', 'Buscar', 'Estadísticas']);
+    expect(text('.drawer .nav-group__title')).toEqual(['Jugar', 'Comunidad', 'Progreso', 'Más']);
+    expect(text('.drawer .nav-link__label')).toEqual([
+      'Juegos', 'Inventario', 'Buscar cartas',
+      'Social', 'Cambios', 'Duelos',
+      'Pase de temporada', 'Tienda', 'Perfil',
+      'Ajustes', 'Cerrar sesión',
+    ]);
   });
 });
