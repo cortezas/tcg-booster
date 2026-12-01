@@ -40,7 +40,14 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
       1/4000, numeradas 1/40. Migración aplicada.
 - [ ] **Rediseño completo v2** (`docs/prompt-claude-code-rediseno-v2.md` + prototipos en `docs/diseno-v2/`): estilos
       visuales y todas las pantallas. **Excepción**: la caja de 36 se abre como ahora (sin «todos de golpe»).
-      Desarrollo grande: va después de subir la tienda y las doradas.
+      En local, un commit por fase (nada subido):
+  - [x] Fase 1 · Navegación (4 pestañas, barra de arriba, menú lateral por grupos, carril de 240 px).
+  - [x] Fase 2 · Portada de Juegos (recompensa diaria, Seguir, Mis juegos, Todos los juegos con fotos y filtros).
+  - [x] Fase 3 · Inventario (filtros, orden, vista por expansión, selección para polvo y cambios). Falta probar
+        "Ofrecer en un cambio" con una cuenta real.
+  - [ ] Fase 4 · Social · [ ] 5 · Expansión · [ ] 6 · Apertura · [ ] 7 · Efectos por rareza · [ ] 8 · Aperturas
+        (la caja se queda como está) · [ ] 9 · Tienda · [ ] 10 · Pase · [ ] 11 · Perfil.
+  - [ ] Al subir (el finde): quitar el límite de 1.000 sobres al día (migración nueva) y subir tienda + doradas.
 
 ## Otros pendientes conocidos
 
