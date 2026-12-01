@@ -509,10 +509,11 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
   escribir, Intro busca cartas en `/buscar?q=`, atajo "/" para enfocarlo).
 - **Recompensa diaria**: de momento es el sobre del día (racha = `SeasonService.streak`); si ya está abierto se queda con
   "el siguiente, mañana" y enlaza al ranking de hoy. Pasará a sobre premium cuando existan.
-- **Seguir**: las 4 últimas expansiones abiertas (de `getOpenings(120)`), con %; carrusel en el móvil, 4 columnas en el
-  ordenador.
+- **Seguir**: las 4 últimas expansiones abiertas (de `getOpenings(120)`), con % y de foto la mejor carta que te salió en
+  esos sobres (`pullScore`); carrusel en el móvil, 4 columnas en el ordenador.
 - **Mis juegos**: los juegos con cartas tuyas (máx. 4, más cartas primero) con el primer trío del escaparate
-  (`core/data/showcase.ts`) en pequeño, nº de expansiones, cartas y %.
+  (`core/data/showcase.ts`), nº de expansiones, cartas y %. En el móvil una columna con el abanico grande arriba (como la
+  portada de antes); en tableta 2 columnas y en el ordenador 4, con el abanico pequeño arriba a la derecha.
 - **Todos los juegos**: chips de categoría (`core/data/game-meta.ts`: `gameCategory` TCG/Deportes/Videojuegos/Lucha y
   `gameAbbr` PK, OP, MTG…) y rejilla de fichas con la ilustración de su carta destacada (centro del primer trío del
   escaparate) y la abreviatura encima (3 columnas móvil, 5 tableta; en el ordenador, las que quepan de ≥140 px).

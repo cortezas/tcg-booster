@@ -14,6 +14,7 @@ import { dailyExpansion, dailyGame, todayKey } from '../../core/economy/daily';
 import { SeasonService } from '../../core/economy/season.service';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
 import { showcaseFan } from './showcase';
+import { pullScore } from '../../core/pack/pack-opener';
 
 /** Expansión de "Seguir": las últimas que abriste. */
 interface RecentExpansion {
@@ -23,6 +24,9 @@ interface RecentExpansion {
   game: Game;
   abbr: string;
   pct: number | null;
+  /** La mejor carta que te ha salido en esa expansión (de los últimos sobres). */
+  art: string | null;
+  artScore: number;
 }
 
 /** Ficha de un juego en "Mis juegos" y "Todos los juegos". */
@@ -154,13 +158,26 @@ export class GamesListPage {
   protected readonly recent = computed((): RecentExpansion[] => {
     const seen = new Set<string>();
     const out: RecentExpansion[] = [];
+    const byKey = new Map<string, RecentExpansion>();
     for (const o of this.recentOpenings.value() ?? []) {
       const key = `${o.gameId}/${o.expansionId}`;
       const game = this.catalog.game(o.gameId);
-      if (seen.has(key) || !game) continue;
-      seen.add(key);
-      out.push({ gameId: o.gameId, expansionId: o.expansionId, name: o.expansionName, game, abbr: gameAbbr(game), pct: null });
-      if (out.length === 4) break;
+      if (!game) continue;
+      let r = byKey.get(key);
+      if (!r) {
+        if (out.length === 4) continue;
+        r = { gameId: o.gameId, expansionId: o.expansionId, name: o.expansionName, game, abbr: gameAbbr(game), pct: null, art: null, artScore: -1 };
+        byKey.set(key, r);
+        out.push(r);
+      }
+      // Foto: la mejor carta de los sobres recientes de esa expansión.
+      for (const c of o.cards) {
+        const score = pullScore(c);
+        if (c.imageSmall && score > r.artScore) {
+          r.art = c.imageSmall;
+          r.artScore = score;
+        }
+      }
     }
     return out;
   });

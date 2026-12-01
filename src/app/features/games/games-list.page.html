@@ -62,9 +62,10 @@
         <div class="follow__list">
           @for (r of recent(); track r.expansionId) {
             <a class="follow__card" [routerLink]="['/', r.gameId, r.expansionId]" [style.--game]="r.game.accentColor">
-              <span class="follow__top">
+              <span class="follow__top" [class.has-art]="r.art">
+                @if (r.art) { <img class="follow__art" [src]="r.art" alt="" loading="lazy" decoding="async" /> }
                 <span class="abbr" aria-hidden="true">{{ r.abbr }}</span>
-                @if (recentPct(r); as p) { <span class="num small">{{ p }}%</span> } @else { <span class="num small">0%</span> }
+                <span class="num small follow__pct">{{ recentPct(r) ?? 0 }}%</span>
               </span>
               <strong class="follow__name">{{ r.name }}</strong>
               <span class="follow__game">{{ r.game.name }}</span>
@@ -84,7 +85,7 @@
         @for (t of mine(); track t.game.id) {
           <a class="mine__card" [routerLink]="['/', t.game.id]" [style.--game]="t.game.accentColor">
             @if (t.fan) {
-              <span class="mine__fan"><app-card-fan size="sm" still [cards]="t.fan" /></span>
+              <span class="mine__fan"><app-card-fan still [cards]="t.fan" /></span>
             }
             <strong class="mine__name">{{ t.game.name }}</strong>
             <span class="mine__meta">

@@ -258,9 +258,52 @@
   text-decoration: none;
 }
 .follow__top {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
+
+  // Con foto: la mejor carta que te salió en esa expansión, recortada a su ilustración.
+  &.has-art {
+    height: 78px;
+    margin: -12px -12px 0;
+    padding: 0 10px;
+    align-items: flex-end;
+    padding-bottom: 8px;
+    border-radius: 16px 16px 0 0;
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 30%, rgb(10 12 18 / 0.85));
+    }
+    .abbr {
+      width: 30px;
+      height: 30px;
+      font-size: 0.6rem;
+      background: rgb(10 12 18 / 0.75);
+      backdrop-filter: blur(4px);
+    }
+  }
+  > .abbr,
+  > .follow__pct {
+    position: relative;
+    z-index: 1;
+  }
+  &.has-art .follow__pct {
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.9);
+  }
+}
+.follow__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 26%;
+  transform: scale(1.4);
 }
 .follow__name {
   font-size: 0.84rem;
@@ -285,8 +328,8 @@
 }
 .mine__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 .mine__card {
   position: relative;
@@ -294,8 +337,8 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 6px;
-  height: 128px;
-  padding: 12px;
+  min-height: 128px;
+  padding: 14px 16px 16px;
   border-radius: 18px;
   overflow: hidden;
   color: var(--text);
@@ -303,13 +346,11 @@
   background: linear-gradient(160deg, color-mix(in srgb, var(--game) 22%, #12151e), #12151e);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--game) 35%, transparent);
 }
+// Móvil: el abanico grande arriba, centrado (el tamaño de antes: 3 cartas de 104 px).
 .mine__fan {
-  position: absolute;
-  top: 10px;
-  right: -6px;
-  transform: scale(0.5);
-  transform-origin: top right;
-  opacity: 0.9;
+  position: relative;
+  align-self: center;
+  margin: 4px 0 10px;
 }
 .mine__name {
   position: relative;
@@ -324,7 +365,6 @@
   text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
 }
 .mine__meta {
-  display: none;
   position: relative;
   font-size: 0.75rem;
   color: var(--text-dim);
@@ -490,7 +530,7 @@ button:focus-visible {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .mine__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -545,6 +585,7 @@ button:focus-visible {
     padding: 14px;
   }
   .mine__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
   }
   .mine__card {
@@ -554,9 +595,12 @@ button:focus-visible {
     border-radius: 20px;
   }
   .mine__fan {
+    position: absolute;
     top: 12px;
     right: 10px;
-    transform: scale(1);
+    margin: 0;
+    transform: scale(0.55);
+    transform-origin: top right;
   }
   .mine__name {
     font-family: var(--font-display);
