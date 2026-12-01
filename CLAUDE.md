@@ -515,7 +515,10 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
   texto (carta o expansión) y precio por carta. Ordenar: más valiosas (sin precio al final), rareza, recientes, copias,
   nombre. Ordenador: panel lateral fijo de 268 px + chips de filtros activos. Móvil: chips rápidos (juego y estados) y
   "Filtros" abre una hoja desde abajo (Esc o tocar fuera la cierra; "Ver N cartas"). Rejilla de 60 en 60 ("Ver más").
-- Tocar una carta abre `card-detail` (la ficha de la colección).
+- Tocar una carta abre `card-detail` (la ficha de la colección). Imágenes que no cargan: carta de reserva
+  (`useCardPlaceholder`) en la rejilla y la abreviatura del juego en lugar del logo de la expansión (`brokenLogos`).
+- Casillas y desplegables con estilo propio GLOBAL (`styles.scss`: `input[type='checkbox']` oscura con borde y, marcada,
+  azul de foco con el visto; `select option` en oscuro). Los `fieldset` con texto largo llevan `min-width: 0`.
 - **Modo selección**: solo repetidas y nunca fundidas (las demás salen atenuadas). "Todas las repetidas" coge las de
   lo filtrado SIN ultra o mejor (las buenas se marcan a mano). "Convertir en polvo" (dos toques) deja siempre 1 copia
   (`dustPlan`, misma regla que el SQL). "Ofrecer en un cambio" (solo con cuenta): guarda lo elegido del juego con más

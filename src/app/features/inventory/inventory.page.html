@@ -163,7 +163,7 @@
                   (click)="tap(i)"
                 >
                   <span class="item__card">
-                    <img [src]="i.card.imageSmall" alt="" loading="lazy" decoding="async" [class.contain]="i.card.fit === 'contain'" />
+                    <img [src]="i.card.imageSmall" alt="" loading="lazy" decoding="async" [class.contain]="i.card.fit === 'contain'" (error)="cardImageFailed($event, i)" />
                     @if (i.golden) { <span class="item__gold" aria-hidden="true">★</span> }
                     @if (i.entry.count > 1) { <span class="item__qty num" aria-hidden="true">×{{ i.entry.count }}</span> }
                     @if (i.isNew && !selecting()) { <span class="item__new" aria-hidden="true"></span> }
@@ -250,7 +250,11 @@
             <li>
               <a class="set" [routerLink]="['/', s.gameId, s.expansionId]">
                 <span class="set__logo" aria-hidden="true">
-                  @if (s.logo) { <img [src]="s.logo" alt="" loading="lazy" decoding="async" (error)="$any($event.target).hidden = true" /> } @else { {{ g.abbr }} }
+                  @if (s.logo && !brokenLogos().has(s.expansionId)) {
+                    <img [src]="s.logo" alt="" loading="lazy" decoding="async" (error)="logoFailed(s.expansionId)" />
+                  } @else {
+                    <span class="set__abbr">{{ g.abbr }}</span>
+                  }
                 </span>
                 <span class="set__body">
                   <span class="set__top">

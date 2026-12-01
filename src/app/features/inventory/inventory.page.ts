@@ -9,6 +9,7 @@ import { CollectionService } from '../../core/collection/collection.service';
 import { Card, Expansion, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
 import { TradeDraftService } from '../../core/social/trade-draft.service';
 import { CardDetailComponent } from '../collection/components/card-detail.component';
+import { useCardPlaceholder } from '../../shared/card-placeholder';
 import {
   EMPTY_FILTER,
   ExpansionSummary,
@@ -373,6 +374,17 @@ export class InventoryPage {
       })
       .sort((a, b) => b.copies - a.copies);
   });
+
+  /** Logos de expansión que no cargan: en su lugar sale la abreviatura del juego. */
+  protected readonly brokenLogos = signal<ReadonlySet<string>>(new Set());
+  protected logoFailed(id: string): void {
+    this.brokenLogos.update((s) => new Set(s).add(id));
+  }
+
+  /** Imagen de carta que no existe: carta de reserva con su nombre y rareza. */
+  protected cardImageFailed(event: Event, i: InvItem): void {
+    useCardPlaceholder(event, i.card.name, TIER_LABELS[i.tier]);
+  }
 
   protected ariaFor(i: InvItem): string {
     const parts = [i.card.name, TIER_LABELS[i.tier], i.expansionName, `${i.entry.count} ${i.entry.count === 1 ? 'copia' : 'copias'}`];
