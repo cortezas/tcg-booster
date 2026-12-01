@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, resource, signal, untracked, DestroyRef } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
@@ -25,12 +25,18 @@ import { PackSummaryComponent } from './components/pack-summary.component';
 import { RevealItem } from './components/reveal-item';
 import { RevealStackComponent } from './components/reveal-stack.component';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
+import { CardInfoService, euros } from '../../core/data/card-info.service';
+import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
+import { expansionAbbr, oddsText, packOdds } from '../../core/pack/pack-odds';
+import { TIER_LABELS, tierScore } from '../../core/models';
+import { SobreArtComponent } from '../../shared/components/sobre-art/sobre-art.component';
+import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 
 type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, PackSummaryComponent, SeriesLabelPipe],
+  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, PackSummaryComponent, SeriesLabelPipe, SobreArtComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
@@ -256,13 +262,101 @@ export class PackOpeningPage {
   protected onRevealFinished(): void {
     this.batchItems.update((all) => [...all, ...this.items()]);
     if (this.pack()?.god) this.batchGods.update((n) => n + 1);
-    if (this.batchIndex() + 1 < this.batchSize()) {
-      // Siguiente sobre de la tanda, directamente.
+    const more = this.batchIndex() + 1 < this.batchSize();
+    if (more && !this.queue()) {
+      // Caja: siguiente sobre directamente (se queda como estaba).
       this.batchIndex.update((i) => i + 1);
       void this.prepare();
-    } else {
-      this.stage.set('summary');
+      return;
     }
+    if (more) {
+      // Cola de 5 o 10: resumen de este sobre y "Abrir el siguiente (3 de 5)".
+      this.summaryItems.set(this.items());
+      this.summaryPackNo.set(this.batchIndex() + 1);
+    } else {
+      this.summaryItems.set(this.batchItems());
+      this.summaryPackNo.set(0);
+    }
+    this.stage.set('summary');
+  }
+
+  /** Siguiente sobre de la cola. */
+  protected nextPack(): void {
+    this.batchIndex.update((i) => i + 1);
+    void this.prepare();
+  }
+
+  // ── Rediseño v2: cola, resumen por sobre y apertura de escritorio ──
+  /** Cola de 5 o 10 sobres con resumen entre sobre y sobre (la caja de 36 sigue de un tirón). */
+  protected readonly queue = computed(() => this.batchSize() > 1 && this.batchSize() !== BOX_SIZE && !this.modo());
+  protected readonly summaryItems = signal<RevealItem[]>([]);
+  protected readonly summaryPackNo = signal(0);
+  protected readonly nextLabel = computed(() =>
+    this.summaryPackNo() > 0 ? `Abrir el siguiente (${this.summaryPackNo() + 1} de ${this.batchSize()})` : null,
+  );
+  /** Puntos de progreso de la tanda (hasta 10). */
+  protected readonly dots = computed(() => {
+    const n = this.batchSize();
+    if (n <= 1 || n > 10) return [];
+    const at = this.batchIndex();
+    const finished = this.stage() === 'summary';
+    return Array.from({ length: n }, (_, i) => (i < at || (i === at && finished) ? 'done' : i === at ? 'now' : 'todo'));
+  });
+  /** Sobres que quedan en la cola después del actual (columna izquierda del ordenador). */
+  protected readonly queueLeft = computed(() => Math.max(0, this.batchSize() - this.batchIndex() - 1));
+  protected readonly queueThumbs = computed(() => Array.from({ length: Math.min(4, this.queueLeft()) }, (_, i) => i));
+  protected readonly abbr = computed(() => expansionAbbr(this.pack()?.expansion.name ?? ''));
+
+  private readonly info = inject(CardInfoService);
+  /** Precios de la expansión: valor del sobre (resumen) y precio de la carta (revelado de escritorio). */
+  protected readonly prices = resource({
+    params: () => ({ gameId: this.gameId(), expansionId: this.expansionId() }),
+    loader: ({ params }) => this.info.prices(params.gameId, params.expansionId).catch(() => null),
+  });
+
+  /** "Qué puede salir" (ordenador): las 4 mejores probabilidades por sobre. */
+  protected readonly odds = resource({
+    params: () => {
+      const exp = this.pack()?.expansion;
+      return exp ? { gameId: this.gameId(), exp } : undefined;
+    },
+    loader: async ({ params }) => {
+      const adapter = this.catalog.adapter(params.gameId);
+      const cards = await this.catalog.cards(params.gameId, params.exp.id);
+      const odds = packOdds(resolvePackConfig(adapter.packConfigs, params.exp), cards, (r) => adapter.rarityTier(r));
+      const top = odds.atLeast.filter((o) => tierScore(o.tier) >= tierScore('holo')).slice(-4);
+      return top.map((o) => ({
+        tier: o.tier,
+        label: o.tier === 'hyper' ? TIER_LABELS.hyper : `${o.tier === 'ultra' ? 'Ultra' : TIER_LABELS[o.tier]} o más`,
+        text: oddsText(o.p),
+      }));
+    },
+  });
+
+  /** Colección de esta expansión (cartas distintas) y su total. */
+  protected readonly owned = computed(() => this.collection.uniqueByExpansion().get(this.expansionId()) ?? 0);
+  protected readonly expansionTotal = computed(() => this.pack()?.expansion.totalCards ?? 0);
+  protected readonly socialOn = this.extras.enabled;
+
+  /** Carta por la que va el revelado (ordenador: anterior, ficha y tira). */
+  protected readonly revealPos = signal({ index: 0, faceUp: false });
+  protected readonly revealCurrent = computed(() => this.items()[this.revealPos().index] ?? null);
+  protected readonly revealPrev = computed(() => this.items()[this.revealPos().index - 1] ?? null);
+  protected copiesOf(cardId: string): number {
+    return this.collection.entries().get(cardId)?.count ?? 0;
+  }
+  protected priceOf(item: RevealItem): number | null {
+    const p = this.prices.value()?.prices[item.pulled.card.id];
+    if (!p) return null;
+    return (item.pulled.reverse && p.r ? p.r : p.t) || null;
+  }
+  protected eur(n: number): string {
+    return euros(n);
+  }
+  /** La tira de abajo: cada hueco lleno cuando su carta ya se ha visto. */
+  protected stripShown(i: number): boolean {
+    const pos = this.revealPos();
+    return i < pos.index || (i === pos.index && pos.faceUp);
   }
 
   private showLimit(): void {

@@ -602,8 +602,14 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
    un "golpe" de hit: bombo, barrido de brillo con eco y acorde en especial/hiper — `impact()`; patrones de
    vibración por tier). Preferencias por dispositivo en localStorage (`tb-feedback`), en Estadísticas → Ajustes;
    con prefers-reduced-motion la vibración empieza apagada.
-5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado; cada sobre se rasga y revela, el siguiente sale
-   directo ("Sobre 2 de 5") y al final un resumen conjunto (15 mejores). "Saltar" va al resumen del sobre.
+5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado (o `?sobres=5` desde la expansión). **Cola** (5 y 10,
+   rediseño v2): tras cada sobre, su resumen ("Resumen del sobre 2 de 5") con "Abrir el siguiente (3 de 5)"; al acabar,
+   resumen conjunto (15 mejores). La **caja de 36 no cambia**: los sobres van seguidos sin resumen intermedio. El título
+   lleva "· sobre N de M". **Ordenador** (≥1024): sobre con la cola a la izquierda (`SobreArt` en pila) y "Qué puede
+   salir" a la derecha (`packOdds`); revelando, la anterior a la izquierda, ficha (rareza, NUEVA, número, precio,
+   "Primera copia / Ya la tenías") a la derecha y tira de huecos abajo (`reveal-stack` emite `position`); resumen con
+   rejilla de 5 y panel (mejor carta, colección antes → después, valor, repetidas, polvo si las conviertes y XP:
+   `summary-stats.ts`). "Ver en el muro" (Social) si salió holo o mejor: las tiradas buenas salen solas en el muro. "Saltar" va al resumen del sobre.
    Los botones del resumen van pegados abajo (`position: sticky`): por eso `.opening` usa `overflow-x: clip` y no
    `hidden` (hidden crea un contenedor de scroll y el sticky deja de funcionar).
 6. Revelado (`reveal-stack`): la carta sigue al dedo con inclinación 3D y se lanza con la velocidad del gesto

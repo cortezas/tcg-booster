@@ -1,7 +1,20 @@
 <section class="page opening" [attr.data-stage]="stage()">
-  <header class="page-header">
-    <a class="back-link" [routerLink]="['/', gameId(), expansionId()]" aria-label="Cerrar y volver a la colección"></a>
-    <h1>{{ pack()?.expansion?.name ?? 'Abrir sobre' }}</h1>
+  <header class="page-header op-head">
+    <a class="back-link" [routerLink]="['/', gameId(), expansionId()]" aria-label="Cerrar y volver a la expansión"></a>
+    <a class="op-close" [routerLink]="['/', gameId(), expansionId()]" aria-label="Cerrar y volver a la expansión">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      <span>Cerrar</span>
+    </a>
+    <div class="op-title">
+      <h1>
+        {{ pack()?.expansion?.name ?? 'Abrir sobre' }}@if (batchSize() > 1) {<span class="op-title__queue num"> · sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</span>}
+      </h1>
+      @if (dots().length) {
+        <div class="dots" aria-hidden="true">
+          @for (d of dots(); track $index) { <span [attr.data-state]="d"></span> }
+        </div>
+      }
+    </div>
   </header>
 
   <div class="stage">
@@ -17,6 +30,20 @@
       }
       @case ('sealed') {
         @if (pack(); as p) {
+          <div class="desk desk--sealed">
+          <!-- Ordenador: cola de sobres a la izquierda. -->
+          <aside class="desk__queue" [class.is-empty]="batchSize() <= 1" aria-label="Sobres en cola">
+            @if (batchSize() > 1) {
+              <span class="desk__kicker">En cola</span>
+              <div class="queue">
+                @for (q of queueThumbs(); track q) {
+                  <app-sobre-art [width]="76" [color]="packColor() ?? accent()" [name]="p.expansion.name" [abbr]="abbr()" [count]="p.cards.length" [flat]="true" />
+                }
+              </div>
+              <span class="muted small">{{ queueLeft() === 0 ? 'Último sobre' : 'Quedan ' + queueLeft() }}</span>
+            }
+          </aside>
+          <div class="desk__center">
           @if (boosted() && event; as ev) {
             <p class="event-banner" role="status"><strong>{{ ev.title }}</strong> · doble de probabilidad de hits</p>
           }
@@ -95,15 +122,61 @@
             }
             <span class="pity__bar" aria-hidden="true"><span [style.width.%]="forcedHit() ? 100 : (pity() / PITY_LIMIT) * 100"></span></span>
           </div>
+          </div>
+          <!-- Ordenador: qué puede salir. -->
+          <aside class="desk__odds" aria-label="Qué puede salir">
+            <span class="desk__kicker">Qué puede salir</span>
+            @for (o of odds.value() ?? []; track o.tier) {
+              <div class="odd" [attr.data-tier]="o.tier"><span class="odd__dot" aria-hidden="true"></span><span class="odd__label">{{ o.label }}</span><span class="num">{{ o.text }}</span></div>
+            }
+            @if (expansionTotal() > 0) {
+              <span class="desk__sep" aria-hidden="true"></span>
+              <div class="odd"><span class="odd__label">Te faltan</span><span class="num">{{ expansionTotal() - owned() }} / {{ expansionTotal() }}</span></div>
+            }
+          </aside>
+          </div>
         }
       }
       @case ('revealing') {
         @if (pack()?.god) {
           <p class="god-banner" role="status">Sobre dios</p>
         }
-        @for (r of [round()]; track r) {
-          <app-reveal-stack [items]="items()" [gameId]="gameId()" (finished)="onRevealFinished()" />
-        }
+        <div class="desk desk--reveal">
+          <!-- Ordenador: la carta anterior, pequeña. -->
+          <aside class="desk__prev" aria-hidden="true">
+            @if (revealPrev(); as prev) {
+              <span class="desk__kicker">Anterior</span>
+              <span class="mini" [attr.data-tier]="prev.pulled.tier"><img [src]="prev.pulled.card.imageSmall" alt="" /></span>
+            }
+          </aside>
+          <div class="desk__stack">
+            @for (r of [round()]; track r) {
+              <app-reveal-stack [items]="items()" [gameId]="gameId()" (finished)="onRevealFinished()" (position)="revealPos.set($event)" />
+            }
+          </div>
+          <!-- Ordenador: ficha de la carta actual (boca abajo no se dice nada). -->
+          <aside class="desk__info" aria-live="polite">
+            @if (revealCurrent(); as cur) {
+              @if (revealPos().faceUp) {
+                <span class="tier-tag" [attr.data-tier]="cur.pulled.tier"><span class="tier-tag__dot" aria-hidden="true"></span>{{ cur.pulled.card.rarity | rarityLabel }}@if (cur.isNew) { <span class="tier-tag__new">NUEVA</span> }</span>
+                <strong class="desk__name">{{ cur.pulled.card.name }}</strong>
+                <span class="num muted">#{{ cur.pulled.card.number }}</span>
+                @if (priceOf(cur); as price) { <span class="num price">{{ eur(price) }}</span> }
+                <span class="muted small">{{ cur.isNew ? 'Primera copia' : 'Ya la tenías · ahora ' + copiesOf(cur.pulled.card.id) }}</span>
+              } @else {
+                <span class="muted">Algo bueno viene: pulsa para revelar</span>
+              }
+            }
+          </aside>
+          <!-- Ordenador: tira con los huecos del sobre que se van llenando. -->
+          <div class="strip" aria-hidden="true">
+            @for (it of items(); track $index; let i = $index) {
+              <span class="strip__slot" [attr.data-tier]="stripShown(i) ? it.pulled.tier : null" [class.is-on]="stripShown(i)">
+                @if (stripShown(i)) { <img [src]="it.pulled.card.imageSmall" alt="" /> }
+              </span>
+            }
+          </div>
+        </div>
       }
       @case ('summary') {
         @if (duelMsg(); as m) {
@@ -115,7 +188,21 @@
         @if (isDaily()) {
           <p class="mode-banner" role="status">¡Sobre del día abierto! <a routerLink="/social" [queryParams]="{ tab: 'hoy' }">Ver el ranking de hoy</a></p>
         }
-        <app-pack-summary [items]="batchItems()" [gameId]="gameId()" [packs]="batchSize()" [god]="batchGods() > 0" (again)="again()" (collection)="goToCollection()" />
+        <app-pack-summary
+          [items]="summaryItems()"
+          [gameId]="gameId()"
+          [packs]="batchSize()"
+          [packNo]="summaryPackNo()"
+          [nextLabel]="nextLabel()"
+          [god]="summaryPackNo() > 0 ? !!pack()?.god : batchGods() > 0"
+          [collectionAfter]="owned()"
+          [collectionTotal]="expansionTotal()"
+          [prices]="prices.value() ?? null"
+          [social]="socialOn"
+          (next)="nextPack()"
+          (again)="again()"
+          (collection)="goToCollection()"
+        />
       }
       @case ('error') {
         <p>{{ error() }}</p>

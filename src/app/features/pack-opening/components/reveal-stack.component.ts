@@ -4,10 +4,12 @@ import {
   DestroyRef,
   ElementRef,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
@@ -45,6 +47,8 @@ export class RevealStackComponent {
   /** Juego del sobre: elige el dorso de las cartas boca abajo. */
   readonly gameId = input<string>();
   readonly finished = output<void>();
+  /** Carta por la que va y si ya está boca arriba (la usa la apertura de escritorio: anterior, ficha y tira). */
+  readonly position = output<{ index: number; faceUp: boolean }>();
 
   protected readonly index = signal(0);
   protected readonly faceUp = signal<ReadonlySet<number>>(new Set());
@@ -95,6 +99,10 @@ export class RevealStackComponent {
   private timers: ReturnType<typeof setTimeout>[] = [];
 
   constructor() {
+    effect(() => {
+      const pos = { index: this.index(), faceUp: this.currentFaceUp() };
+      untracked(() => this.position.emit(pos));
+    });
     inject(DestroyRef).onDestroy(() => {
       this.timers.forEach(clearTimeout);
       this.stopHold();

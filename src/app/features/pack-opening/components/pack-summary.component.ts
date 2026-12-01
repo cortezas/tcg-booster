@@ -4,20 +4,32 @@ import { CollectionService } from '../../../core/collection/collection.service';
 import { CardDetailComponent } from '../../collection/components/card-detail.component';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { pullScore } from '../../../core/pack/pack-opener';
+import { tierScore } from '../../../core/models';
 import { RevealItem } from './reveal-item';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
+import { RouterLink } from '@angular/router';
+import { euros, PriceFile } from '../../../core/data/card-info.service';
+import { summaryStats } from '../summary-stats';
 
 @Component({
   selector: 'app-pack-summary',
-  imports: [HoloCardComponent, CardDetailComponent, RarityLabelPipe],
+  imports: [HoloCardComponent, CardDetailComponent, RarityLabelPipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <div class="layout">
+    <div class="main">
     <header class="head">
       @if (god()) {
         <span class="god" role="status">Sobre dios · todas holo o mejor</span>
       }
       <span class="eyebrow">
-        @if (packs() > 1) { Resumen de {{ packs() }} sobres · {{ items().length }} cartas } @else { Resumen del sobre }
+        @if (packNo() > 0) {
+          Resumen del sobre {{ packNo() }} de {{ packs() }}
+        } @else if (packs() > 1) {
+          Resumen de {{ packs() }} sobres · {{ items().length }} cartas
+        } @else {
+          Resumen del sobre
+        }
       </span>
       <h2 class="title">
         @if (newCount() > 0) {
@@ -65,11 +77,47 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
     @if (hidden() > 0) {
       <p class="more muted">y {{ hidden() }} cartas más (comunes y repetidas)</p>
     }
+    </div>
+
+    <!-- Panel (ordenador): mejor carta, colección antes → después, valor, repetidas, polvo y XP. -->
+    <aside class="side" aria-label="Datos del sobre">
+      <div class="panel">
+        @if (stats().best; as best) {
+          <span class="panel__kicker">Mejor carta</span>
+          <strong class="panel__best" [attr.data-tier]="best.pulled.tier">{{ best.pulled.card.name }} · {{ best.pulled.card.rarity | rarityLabel }}</strong>
+          <span class="panel__sep" aria-hidden="true"></span>
+        }
+        @if (collectionTotal() > 0) {
+          <div class="row"><span>Colección</span><span class="num">{{ collectionAfter() - stats().newCount }} → {{ collectionAfter() }} / {{ collectionTotal() }}</span></div>
+          <div class="bar" aria-hidden="true">
+            <span class="bar__before" [style.width.%]="pctOf(collectionAfter() - stats().newCount)"></span>
+            <span class="bar__new" [style.width.%]="pctOf(stats().newCount)"></span>
+          </div>
+        }
+        @if (stats().value !== null) {
+          <div class="row"><span>Valor {{ packs() > 1 && packNo() === 0 ? 'de los sobres' : 'del sobre' }}</span><span class="num price">{{ eur(stats().value!) }}</span></div>
+        }
+        <div class="row"><span>Repetidas</span><span class="num">{{ stats().dupes }}</span></div>
+        @if (stats().dust > 0) {
+          <div class="row"><span>Si las conviertes</span><span class="num dust">+{{ stats().dust.toLocaleString('es-ES') }} polvo</span></div>
+        }
+        <div class="row"><span>Pase</span><span class="num xp">+{{ stats().xp.toLocaleString('es-ES') }} XP</span></div>
+      </div>
+    </aside>
+    </div>
+
     <div class="actions">
-      <button type="button" class="btn btn--primary" (click)="again.emit()">
-        {{ packs() > 1 ? 'Abrir otros ' + packs() : 'Abrir otro sobre' }}
-      </button>
-      <button type="button" class="btn btn--ghost" (click)="collection.emit()">Ver colección</button>
+      @if (nextLabel(); as label) {
+        <button type="button" class="btn btn--primary" (click)="next.emit()">{{ label }}</button>
+      } @else {
+        <button type="button" class="btn btn--primary" (click)="again.emit()">
+          {{ packs() > 1 ? 'Abrir otros ' + packs() : 'Abrir otro sobre' }}
+        </button>
+      }
+      @if (showWall()) {
+        <a class="btn btn--ghost actions__wall" routerLink="/social">Ver en el muro</a>
+      }
+      <button type="button" class="btn btn--ghost" (click)="collection.emit()">Volver a la expansión</button>
     </div>
 
     @if (selected(); as s) {
@@ -86,6 +134,85 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
     :host {
       display: block;
       width: 100%;
+    }
+    .side {
+      display: none;
+    }
+    @media (min-width: 1024px) {
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 32px;
+        align-items: start;
+      }
+      .side {
+        display: block;
+        position: sticky;
+        top: 24px;
+      }
+      /* En el ordenador, rejilla de 5 iguales: la mejor va primera con su brillo, sin ocupar toda la fila. */
+      .cell.is-best {
+        grid-column: auto;
+        width: auto;
+        justify-self: stretch;
+      }
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+      border-radius: 20px;
+      background: var(--bg-elev);
+      box-shadow: inset 0 0 0 1px var(--border-soft);
+    }
+    .panel__kicker {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+    .panel__best {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--tier);
+    }
+    .panel__sep {
+      height: 1px;
+      background: var(--border-soft);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+    .row .num {
+      color: var(--text);
+    }
+    .row .price {
+      color: var(--price);
+    }
+    .row .dust {
+      color: var(--dust);
+    }
+    .row .xp {
+      color: var(--accent-2);
+    }
+    .bar {
+      display: flex;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-elev-3);
+    }
+    .bar__before {
+      background: var(--text-faint);
+    }
+    .bar__new {
+      background: var(--success);
     }
     .head {
       display: flex;
@@ -214,6 +341,11 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
         display: flex;
         justify-content: center;
       }
+      @media (min-width: 1024px) {
+        justify-content: flex-end;
+        margin: 20px 0 0;
+        padding: 18px 0 20px;
+      }
     }
     .cell {
       cursor: pointer;
@@ -243,6 +375,18 @@ export class PackSummaryComponent {
   readonly god = input(false);
   /** Sobres de la tanda (1 = resumen normal). */
   readonly packs = input(1);
+  /** Sobre de la cola (1-based) cuyo resumen es; 0 = resumen de la tanda entera o de un sobre suelto. */
+  readonly packNo = input(0);
+  /** "Abrir el siguiente (3 de 5)": si hay, sustituye a "Abrir otro". */
+  readonly nextLabel = input<string | null>(null);
+  /** Colección de la expansión después del sobre y total (panel del ordenador). */
+  readonly collectionAfter = input(0);
+  readonly collectionTotal = input(0);
+  /** Precios de la expansión (valor del sobre). */
+  readonly prices = input<PriceFile | null>(null);
+  /** Hay muro (Social con cuenta): enlace "Ver en el muro" si salió algo bueno. */
+  readonly social = input(false);
+  readonly next = output<void>();
   readonly again = output<void>();
   readonly collection = output<void>();
 
@@ -255,4 +399,18 @@ export class PackSummaryComponent {
   /** En tandas se muestran las 15 mejores (siempre todas las nuevas buenas van primero por valor). */
   protected readonly shown = computed(() => (this.packs() > 1 ? this.sorted().slice(0, 15) : this.sorted()));
   protected readonly hidden = computed(() => this.items().length - this.shown().length);
+
+  protected readonly stats = computed(() => summaryStats(this.items(), this.packNo() > 0 ? 1 : this.packs(), this.prices()));
+  /** Las tiradas con holo o mejor salen solas en el muro de Social. */
+  protected readonly showWall = computed(() => {
+    const best = this.stats().best;
+    return this.social() && !!best && tierScore(best.pulled.tier) >= tierScore('holo');
+  });
+
+  protected pctOf(n: number): number {
+    return this.collectionTotal() ? Math.max(0, (n / this.collectionTotal()) * 100) : 0;
+  }
+  protected eur(n: number): string {
+    return euros(n);
+  }
 }

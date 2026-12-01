@@ -208,3 +208,300 @@
   border-color: color-mix(in srgb, var(--tier) 55%, transparent);
   background: color-mix(in srgb, var(--tier) 14%, var(--bg-elev));
 }
+
+// ═════════════ Rediseño v2 (fase 6): cola y apertura de escritorio ═════════════
+.op-close,
+.dots,
+.desk__queue,
+.desk__odds,
+.desk__prev,
+.desk__info,
+.strip {
+  display: none;
+}
+.op-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  h1 {
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+}
+.op-title__queue {
+  color: var(--text-faint);
+  font-family: var(--font-body);
+}
+// En el móvil "sobre 2 de 5" ya va en el título.
+.batch-progress {
+  display: none;
+}
+.desk {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.desk__center,
+.desk__stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.desk__kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+@media (min-width: 1024px) {
+  .op-head {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+
+    .back-link {
+      display: none;
+    }
+    &::after {
+      content: none;
+    }
+  }
+  .op-close {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--bg-elev);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .op-title h1 {
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+
+    span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--bg-elev-3);
+
+      &[data-state='done'] {
+        background: var(--text-dim);
+      }
+      &[data-state='now'] {
+        background: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+    }
+  }
+
+  // Sobre: cola · sobre · qué puede salir.
+  .desk--sealed {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 260px;
+    align-items: center;
+    gap: 32px;
+  }
+  .desk__queue,
+  .desk__odds {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .desk__queue {
+    align-items: flex-start;
+
+    &.is-empty {
+      visibility: hidden;
+    }
+  }
+  .queue {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    // Pila escalonada: cada sobre asoma un poco por debajo y a la derecha del anterior.
+    app-sobre-art {
+      position: relative;
+      margin-top: -100px;
+
+      &:first-child {
+        margin-top: 0;
+        z-index: 4;
+      }
+      &:nth-child(2) {
+        z-index: 3;
+        translate: 12px 0;
+        opacity: 0.8;
+      }
+      &:nth-child(3) {
+        z-index: 2;
+        translate: 24px 0;
+        opacity: 0.6;
+      }
+      &:nth-child(4) {
+        z-index: 1;
+        translate: 36px 0;
+        opacity: 0.4;
+      }
+    }
+  }
+  .desk__odds {
+    padding: 18px;
+    border-radius: 18px;
+    background: var(--bg-elev);
+  }
+  .odd {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+
+    &__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--tier-fill, var(--tier));
+    }
+    &__label {
+      flex: 1;
+      color: var(--text-dim);
+    }
+  }
+  .desk__sep {
+    height: 1px;
+    background: var(--border-soft);
+  }
+
+  // Revelando: anterior · pila · ficha, y la tira abajo.
+  .desk--reveal {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) 260px;
+    grid-template-areas:
+      'prev stack info'
+      'strip strip strip';
+    align-items: center;
+    gap: 24px 32px;
+  }
+  .desk__prev {
+    grid-area: prev;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .desk__stack {
+    grid-area: stack;
+  }
+  .desk__info {
+    grid-area: info;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mini {
+    width: 120px;
+    aspect-ratio: 63 / 88;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    opacity: 0.75;
+    box-shadow: 0 0 0 1.5px var(--tier, var(--border));
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+  .tier-tag {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tier) 14%, var(--bg-elev));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier) 45%, transparent);
+    color: var(--tier);
+    font-size: 0.78rem;
+    font-weight: 700;
+
+    &__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--tier-fill, var(--tier));
+    }
+    &__new {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.62rem;
+    }
+  }
+  .desk__name {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  .price {
+    color: var(--price);
+  }
+  .strip {
+    grid-area: strip;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    &__slot {
+      width: 44px;
+      aspect-ratio: 63 / 88;
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--bg-elev);
+      box-shadow: inset 0 0 0 1px var(--border-soft);
+      transition: box-shadow var(--dur-2);
+
+      &.is-on {
+        box-shadow: 0 0 0 1.5px var(--tier, var(--border));
+      }
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip__slot {
+    transition: none;
+  }
+}

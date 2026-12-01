@@ -56,7 +56,9 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   - [x] 5 · Expansión (sobre `SobreArt`, progreso, probabilidades reales por sobre, pestañas con contador, 1/5/10 →
         apertura con la tanda elegida, barra fija en el móvil y panel de 340 px en el ordenador). Al quitar el límite de
         1.000/día, el aviso pasa a "Ábrelos sin límite." (ahora dice "gratis" y "Te quedan N hoy" con ≤100).
-  - [ ] 6 · Apertura · [ ] 7 · Efectos por rareza · [ ] 8 · Aperturas
+  - [x] 6 · Apertura (cola de 5/10 con resumen por sobre y "Abrir el siguiente"; "· sobre N de M"; ordenador a pantalla
+        completa con cola, qué puede salir, anterior, ficha, tira y panel del resumen). La caja de 36 sigue igual.
+  - [ ] 7 · Efectos por rareza · [ ] 8 · Aperturas
         (la caja se queda como está) · [ ] 9 · Tienda · [ ] 10 · Pase · [ ] 11 · Perfil.
   - [ ] Al subir (el finde): quitar el límite de 1.000 sobres al día (migración nueva) y subir tienda + doradas.
 
@@ -74,6 +76,9 @@ Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de l
 - [ ] Social: reescribir o indexar `social_best_pulls` (>8 s, la corta el servidor). Migración con permiso.
 - [ ] Social: comprobar con cuentas reales aceptar/rechazar cambios y duelos desde el muro y la columna derecha.
 - [ ] Inventario: probar "Ofrecer en un cambio" con una cuenta real.
+- [ ] Apertura (ordenador): la cola de la izquierda usa `SobreArt`; cambiarla por el sobre real en pequeño, como el
+      panel de la expansión. "Compartir en el muro" es "Ver en el muro" (las tiradas buenas ya salen solas): decidir si
+      hace falta compartir a mano otras.
 - [ ] Probar todo en un móvil de verdad (las pruebas de móvil han sido con marcos de 390 px en Chrome).
 
 ## Otros pendientes conocidos
