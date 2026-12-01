@@ -116,13 +116,19 @@
           <li>
             @if (t.soon) {
               <span class="tile is-soon" [style.--game]="t.game.accentColor" aria-disabled="true">
-                <span class="tile__abbr" aria-hidden="true">{{ t.abbr }}</span>
+                <span class="tile__abbr" [class.has-art]="t.art" aria-hidden="true">
+                  @if (t.art) { <img [src]="t.art" alt="" loading="lazy" decoding="async" /> }
+                  <span>{{ t.abbr }}</span>
+                </span>
                 <span class="tile__name">{{ t.game.name }}</span>
                 <span class="tile__meta">Próximamente</span>
               </span>
             } @else {
               <a class="tile" [routerLink]="['/', t.game.id]" [style.--game]="t.game.accentColor">
-                <span class="tile__abbr" aria-hidden="true">{{ t.abbr }}</span>
+                <span class="tile__abbr" [class.has-art]="t.art" aria-hidden="true">
+                  @if (t.art) { <img [src]="t.art" alt="" loading="lazy" decoding="async" /> }
+                  <span>{{ t.abbr }}</span>
+                </span>
                 <span class="tile__name">{{ t.game.name }}</span>
                 <span class="tile__meta num">
                   @if (t.expansions !== null) { {{ t.expansions }} exp. } @else { &nbsp; }

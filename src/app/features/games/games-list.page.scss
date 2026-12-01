@@ -418,6 +418,39 @@
   color: var(--game);
   background: linear-gradient(160deg, color-mix(in srgb, var(--game) 20%, transparent), var(--bg-elev-2));
 }
+.tile__abbr {
+  position: relative;
+  overflow: hidden;
+
+  // Con foto: la carta destacada del juego, recortada a su ilustración, y la abreviatura encima.
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 28%;
+    transform: scale(1.35);
+  }
+  &.has-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 35%, rgb(10 12 18 / 0.85));
+  }
+  > span {
+    position: relative;
+    z-index: 1;
+  }
+  &.has-art > span {
+    align-self: end;
+    justify-self: start;
+    margin: 0 0 5px 7px;
+    font-size: 0.656rem;
+    color: #fff;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.9);
+  }
+}
 .tile__name {
   font-size: 0.75rem;
   font-weight: 600;

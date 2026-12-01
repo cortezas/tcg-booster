@@ -35,6 +35,8 @@ interface GameTile {
   owned: number;
   pct: number;
   fan: FanCard[] | null;
+  /** Carta destacada del juego (la del centro del escaparate) para la ficha. */
+  art: string | null;
   soon: boolean;
 }
 
@@ -118,6 +120,7 @@ export class GamesListPage {
         owned: mine,
         pct: t?.total ? Math.floor((mine / t.total) * 100) : 0,
         fan: this.showcase(game.id),
+        art: SHOWCASE[game.id]?.[0]?.[1]?.imageSmall ?? SHOWCASE[game.id]?.[0]?.[0]?.imageSmall ?? null,
         soon: !game.enabled,
       };
     });

@@ -514,7 +514,8 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
 - **Mis juegos**: los juegos con cartas tuyas (máx. 4, más cartas primero) con el primer trío del escaparate
   (`core/data/showcase.ts`) en pequeño, nº de expansiones, cartas y %.
 - **Todos los juegos**: chips de categoría (`core/data/game-meta.ts`: `gameCategory` TCG/Deportes/Videojuegos/Lucha y
-  `gameAbbr` PK, OP, MTG…) y rejilla de fichas con abreviatura (3 columnas móvil, 5 tableta, 7 ordenador). Los juegos sin
+  `gameAbbr` PK, OP, MTG…) y rejilla de fichas con la ilustración de su carta destacada (centro del primer trío del
+  escaparate) y la abreviatura encima (3 columnas móvil, 5 tableta, 7 ordenador). Los juegos sin
   datos salen como "Próximamente". Las cuentas (expansiones y cartas por juego) se cargan en paralelo.
 
 ### Apertura de sobre
