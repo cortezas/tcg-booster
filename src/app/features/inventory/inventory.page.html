@@ -1,0 +1,293 @@
+<section class="page inv" [class.is-selecting]="selecting()">
+  <!-- Cabecera: en el móvil el título va en la barra de arriba. -->
+  <header class="head">
+    <div class="head__text">
+      <h1 class="head__title">Inventario</h1>
+      <p class="summary">
+        <span><span class="num strong">{{ totalCards().toLocaleString('es-ES') }}</span> cartas</span>
+        <span><span class="num strong">{{ uniqueCards().toLocaleString('es-ES') }}</span> distintas</span>
+        <span class="num value">{{ euros(totalValue()) }}</span>
+        <span><span class="num strong">{{ dupes().toLocaleString('es-ES') }}</span> repetidas</span>
+      </p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" [attr.aria-selected]="view() === 'cards'" [class.active]="view() === 'cards'" (click)="view.set('cards')">Cartas</button>
+      <button type="button" role="tab" [attr.aria-selected]="view() === 'sets'" [class.active]="view() === 'sets'" (click)="view.set('sets')">Por expansión</button>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading" role="status">
+      <span>Cargando tus cartas… <span class="num">{{ loading().done }}/{{ loading().total }}</span> expansiones</span>
+      <span class="bar" aria-hidden="true"><span [style.width.%]="loadingPct()"></span></span>
+    </div>
+  }
+
+  @if (msg(); as m) {
+    <p class="msg" [class.msg--ok]="m.ok" role="status">{{ m.text }}</p>
+  }
+
+  @if (view() === 'cards') {
+    <div class="layout">
+      <!-- Filtros: panel lateral en el ordenador; en el móvil, hoja que sube desde abajo con "Filtros". -->
+      <div class="sheet-backdrop" [class.open]="showFilters()" aria-hidden="true" (click)="showFilters.set(false)"></div>
+      <aside class="facets" [class.open]="showFilters()" aria-label="Filtros">
+        <div class="facets__head">
+          <h2>Filtros</h2>
+          @if (filterCount()) { <button type="button" class="link" (click)="clearFilters()">Limpiar</button> }
+        </div>
+        <fieldset>
+          <legend>Juego</legend>
+          @for (g of gameOptions(); track g.id) {
+            <label class="check">
+              <input type="checkbox" [checked]="filter().games.has(g.id)" (change)="toggleGame(g.id)" />
+              <span class="dot" [style.background]="g.color" aria-hidden="true"></span>
+              <span class="check__label">{{ g.name }}</span>
+              <span class="num count">{{ g.n }}</span>
+            </label>
+          }
+        </fieldset>
+        <fieldset>
+          <legend>Rareza</legend>
+          @for (t of tierOptions(); track t.id) {
+            <label class="check" [attr.data-tier]="t.id">
+              <input type="checkbox" [checked]="filter().tiers.has(t.id)" (change)="toggleTier(t.id)" />
+              <span class="dot dot--tier" aria-hidden="true"></span>
+              <span class="check__label">{{ tierLabels[t.id] }}</span>
+              <span class="num count">{{ t.n }}</span>
+            </label>
+          }
+        </fieldset>
+        <fieldset>
+          <legend>Estado</legend>
+          @for (s of states; track s) {
+            <label class="check">
+              <input type="checkbox" [checked]="filter().states.has(s)" (change)="toggleState(s)" />
+              <span class="check__label">{{ stateLabels[s] }}</span>
+              <span class="num count">{{ stateCounts()[s] }}</span>
+            </label>
+          }
+        </fieldset>
+        <fieldset>
+          <legend>Precio por carta (€)</legend>
+          <div class="price">
+            <input type="number" min="0" inputmode="decimal" placeholder="Desde" aria-label="Precio desde" [value]="filter().minPrice ?? ''" (input)="setPrice('minPrice', $any($event.target).value)" />
+            <span aria-hidden="true">–</span>
+            <input type="number" min="0" inputmode="decimal" placeholder="Hasta" aria-label="Precio hasta" [value]="filter().maxPrice ?? ''" (input)="setPrice('maxPrice', $any($event.target).value)" />
+          </div>
+        </fieldset>
+        <button type="button" class="btn btn--primary facets__done" (click)="showFilters.set(false)">
+          Ver <span class="num">{{ filtered().length.toLocaleString('es-ES') }}</span> cartas
+        </button>
+      </aside>
+
+      <div class="main">
+        <!-- Barra de selección o de búsqueda y orden. -->
+        @if (selecting()) {
+          <div class="selbar" role="toolbar" aria-label="Selección">
+            <button type="button" class="btn btn--ghost" (click)="cancelSelecting()">Cancelar</button>
+            <strong class="selbar__count" aria-live="polite"><span class="num">{{ selected().size }}</span> seleccionadas</strong>
+            <button type="button" class="link" (click)="selectDuplicates()">Todas las repetidas</button>
+          </div>
+        } @else {
+          <div class="tools">
+            <label class="search">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+              <input type="search" placeholder="Buscar en mis cartas" aria-label="Buscar en mis cartas" [value]="filter().query" (input)="setQuery($any($event.target).value)" />
+            </label>
+            <button type="button" class="tool-btn filters-btn" [attr.aria-expanded]="showFilters()" (click)="showFilters.set(!showFilters())">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+              Filtros
+              @if (filterCount()) { <span class="badge-dot num">{{ filterCount() }}</span> }
+            </button>
+          </div>
+
+          <!-- Móvil: juego y estados como chips rápidos. -->
+          <div class="quick" role="toolbar" aria-label="Filtros rápidos">
+            <label class="game-select">
+              <span class="sr-only">Juego</span>
+              <select (change)="setGame($any($event.target).value)">
+                <option value="" [selected]="!filter().games.size">Todos los juegos</option>
+                @for (g of gameOptions(); track g.id) {
+                  <option [value]="g.id" [selected]="filter().games.size === 1 && filter().games.has(g.id)">{{ g.name }}</option>
+                }
+              </select>
+            </label>
+            @for (s of states; track s) {
+              <button type="button" class="chip" [class.active]="filter().states.has(s)" [attr.aria-pressed]="filter().states.has(s)" (click)="toggleState(s)">
+                {{ stateLabels[s] }} <span class="num chip__n">{{ stateCounts()[s] }}</span>
+              </button>
+            }
+          </div>
+
+          @if (activeChips().length) {
+            <div class="active" aria-label="Filtros activos">
+              @for (c of activeChips(); track c.label) {
+                <span class="active__chip">{{ c.label }}
+                  <button type="button" [attr.aria-label]="'Quitar ' + c.label" (click)="c.clear()">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  </button>
+                </span>
+              }
+            </div>
+          }
+
+          <div class="row">
+            <label class="sort">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" /></svg>
+              <span class="sr-only">Ordenar por</span>
+              <select (change)="sort.set($any($event.target).value)">
+                @for (s of sorts; track s) {
+                  <option [value]="s" [selected]="sort() === s">{{ sortLabels[s] }}</option>
+                }
+              </select>
+            </label>
+            <span class="row__count num">{{ filtered().length.toLocaleString('es-ES') }}</span>
+            <button type="button" class="btn btn--ghost select-btn" (click)="startSelecting()">Seleccionar</button>
+          </div>
+        }
+
+        @if (page().length) {
+          <ul class="grid" role="list">
+            @for (i of page(); track i.entry.cardId) {
+              <li>
+                <button
+                  type="button"
+                  class="item"
+                  [attr.data-tier]="i.tier"
+                  [class.golden]="i.golden"
+                  [class.is-sel]="selected().has(i.entry.cardId)"
+                  [class.is-blocked]="selecting() && !selectable(i)"
+                  [attr.aria-pressed]="selecting() ? selected().has(i.entry.cardId) : null"
+                  [attr.aria-label]="ariaFor(i)"
+                  (click)="tap(i)"
+                >
+                  <span class="item__card">
+                    <img [src]="i.card.imageSmall" alt="" loading="lazy" decoding="async" [class.contain]="i.card.fit === 'contain'" />
+                    @if (i.golden) { <span class="item__gold" aria-hidden="true">★</span> }
+                    @if (i.entry.count > 1) { <span class="item__qty num" aria-hidden="true">×{{ i.entry.count }}</span> }
+                    @if (i.isNew && !selecting()) { <span class="item__new" aria-hidden="true"></span> }
+                    @if (selecting() && selectable(i)) {
+                      <span class="item__check" [class.on]="selected().has(i.entry.cardId)" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 13l4 4L19 7" /></svg>
+                      </span>
+                    }
+                  </span>
+                  <span class="item__name">{{ i.card.name }}</span>
+                  <span class="item__meta">
+                    <span class="item__set">{{ i.expansionName }}</span>
+                    @if (i.price !== null) { <span class="num item__price">{{ euros(i.price) }}</span> }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+          @if (filtered().length > page().length) {
+            <button type="button" class="btn more" (click)="more()">
+              Ver más <span class="num">({{ (filtered().length - page().length).toLocaleString('es-ES') }})</span>
+            </button>
+          }
+        } @else if (!isLoading()) {
+          <div class="empty-state">
+            @if (items().length) {
+              <p>Ninguna carta con esos filtros.</p>
+              <button type="button" class="btn" (click)="clearFilters(); setQuery('')">Quitar filtros</button>
+            } @else {
+              <p>Aún no tienes cartas. Abre tu primer sobre.</p>
+              <a class="btn btn--primary" routerLink="/">Ir a los juegos</a>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Barra de selección abajo: convertir en polvo u ofrecer en un cambio. -->
+    @if (selecting()) {
+      <div class="actionbar" role="region" aria-label="Acciones con lo seleccionado">
+        <span class="actionbar__note">Siempre se queda 1 copia de cada carta y las fundidas no se tocan.</span>
+        @if (socialEnabled) {
+          <button type="button" class="btn btn--ghost" [disabled]="!selection().items.length" (click)="offer()">
+            Ofrecer en un cambio
+          </button>
+        }
+        <button type="button" class="btn btn--primary dust-btn" [disabled]="!selection().items.length || busy()" (click)="dust()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
+          @if (busy()) {
+            Convirtiendo…
+          } @else if (confirmDust()) {
+            ¿Seguro? {{ selection().copies }} copias → +{{ selection().dust.toLocaleString('es-ES') }}
+          } @else {
+            Convertir en polvo · +{{ selection().dust.toLocaleString('es-ES') }}
+          }
+        </button>
+        @if (socialEnabled && offerGames() > 1) {
+          <span class="actionbar__note">Para el cambio se usa el juego con más cartas elegidas.</span>
+        }
+      </div>
+    }
+  } @else {
+    <!-- Por expansión: cuántas cartas tienes de cada una. -->
+    <div class="sets-tools">
+      <label class="sort">
+        <span class="sr-only">Ordenar expansiones por</span>
+        <select (change)="setSort.set($any($event.target).value)">
+          <option value="recent" [selected]="setSort() === 'recent'">Más nuevas</option>
+          <option value="pct" [selected]="setSort() === 'pct'">Más completas</option>
+          <option value="cards" [selected]="setSort() === 'cards'">Más cartas</option>
+          <option value="value" [selected]="setSort() === 'value'">Más valor</option>
+        </select>
+      </label>
+    </div>
+    @for (g of sets(); track g.gameId) {
+      <section class="set-group" [style.--game]="g.color" [attr.aria-label]="g.name">
+        <header class="set-group__head">
+          <span class="abbr" aria-hidden="true">{{ g.abbr }}</span>
+          <h2>{{ g.name }}</h2>
+          <span class="set-group__meta"><span class="num">{{ g.owned.toLocaleString('es-ES') }}</span> distintas · <span class="num">{{ g.copies.toLocaleString('es-ES') }}</span> cartas · {{ g.rows.length }} exp.</span>
+        </header>
+        <ul class="sets" role="list">
+          @for (s of g.rows; track s.expansionId) {
+            <li>
+              <a class="set" [routerLink]="['/', s.gameId, s.expansionId]">
+                <span class="set__logo" aria-hidden="true">
+                  @if (s.logo) { <img [src]="s.logo" alt="" loading="lazy" decoding="async" (error)="$any($event.target).hidden = true" /> } @else { {{ g.abbr }} }
+                </span>
+                <span class="set__body">
+                  <span class="set__top">
+                    <strong class="set__name">{{ s.name }}</strong>
+                    <span class="num set__pct" [class.done]="s.pct === 100">{{ s.pct }}%</span>
+                  </span>
+                  <span class="bar" aria-hidden="true"><span [style.width.%]="s.pct" [class.done]="s.pct === 100"></span></span>
+                  <span class="set__stats">
+                    <span><span class="num">{{ s.owned }}</span>@if (s.total) {<span class="num">/{{ s.total }}</span>} distintas</span>
+                    <span><span class="num">{{ s.copies }}</span> cartas</span>
+                    @if (s.dupes) { <span><span class="num">{{ s.dupes }}</span> repetidas</span> }
+                    @if (s.value) { <span class="num value">{{ euros(s.value) }}</span> }
+                  </span>
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      @if (!isLoading()) {
+        <div class="empty-state">
+          <p>Aún no tienes cartas. Abre tu primer sobre.</p>
+          <a class="btn btn--primary" routerLink="/">Ir a los juegos</a>
+        </div>
+      }
+    }
+  }
+</section>
+
+@if (detail(); as d) {
+  <app-card-detail
+    [card]="d.card"
+    [tier]="d.tier"
+    [entry]="collection.entries().get(d.card.id)"
+    [gameId]="d.entry.gameId"
+    [expansionName]="d.expansionName"
+    (closed)="detail.set(null)"
+  />
+}

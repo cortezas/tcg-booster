@@ -402,3 +402,13 @@ ol {
   color: #1a0d10;
   background: linear-gradient(90deg, #ffcf5a, #ff5fb4);
 }
+
+// Repetidas elegidas en el inventario para ofrecer en un cambio.
+.draft-note {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  background: color-mix(in srgb, var(--accent-2) 12%, var(--bg-elev));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-2) 40%, transparent);
+}

@@ -14,6 +14,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar/progr
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { computePoints, countsFromEntries, totalsOf } from '../../core/economy/points';
 import { POINT_GAMES, SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
+import { TradeDraftService } from '../../core/social/trade-draft.service';
 
 type Side = 'get' | 'give';
 
@@ -93,6 +94,7 @@ export class FriendPage {
 
   // ── Duelo ──
   protected readonly extras = inject(SocialExtrasService);
+
   private readonly router = inject(Router);
   protected readonly duelOpen = signal(false);
   protected readonly duelExpansion = signal<string>('');
@@ -171,6 +173,17 @@ export class FriendPage {
   protected readonly offerIds = signal<ReadonlySet<string>>(new Set());
   protected readonly proposing = signal(false);
   protected readonly proposeMsg = signal<{ ok: boolean; text: string } | null>(null);
+
+  /** Repetidas elegidas en el inventario ("Ofrecer en un cambio"): salen ya marcadas en "Le puedes dar". */
+  private readonly draft = (() => {
+    const d = inject(TradeDraftService).take();
+    if (d && SOCIAL_GAMES.some((g) => g.id === d.gameId)) {
+      this.game.set(d.gameId);
+      this.offerIds.set(new Set(d.cardIds));
+      this.side.set('give');
+    }
+    return d;
+  })();
 
   protected isSelected(id: string): boolean {
     return (this.side() === 'get' ? this.requestIds() : this.offerIds()).has(id);

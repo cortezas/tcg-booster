@@ -1,0 +1,89 @@
+import { Card, CollectionEntry, RarityTier } from '../../core/models';
+import { DUST_VALUE } from '../../core/economy/dust';
+import {
+  EMPTY_FILTER,
+  InvItem,
+  bulkDuplicates,
+  dustSelection,
+  filterItems,
+  mapLimit,
+  sortItems,
+  summarizeExpansions,
+} from './inventory';
+
+function item(id: string, tier: RarityTier, count: number, extra: Partial<InvItem> = {}, entry: Partial<CollectionEntry> = {}): InvItem {
+  return {
+    entry: { cardId: id, gameId: 'pokemon', expansionId: 'sv1', count, firstObtainedAt: 0, ...entry },
+    card: { id, name: `Carta ${id}`, rarity: 'x', expansionId: 'sv1', number: '1', imageSmall: '', imageLarge: '', supertype: '' } as Card,
+    tier,
+    expansionName: 'Escarlata',
+    price: null,
+    value: 0,
+    golden: false,
+    favorite: false,
+    isNew: false,
+    ...extra,
+  };
+}
+
+describe('inventario', () => {
+  it('filtra por estado, rareza, texto y precio', () => {
+    const list = [
+      item('a', 'common', 3),
+      item('b', 'hyper', 1, { golden: true, price: 120 }),
+      item('c', 'ultra', 2, { favorite: true, price: 8 }),
+    ];
+    expect(filterItems(list, { ...EMPTY_FILTER, states: new Set(['dup']) }).map((i) => i.card.id)).toEqual(['a', 'c']);
+    expect(filterItems(list, { ...EMPTY_FILTER, tiers: new Set<RarityTier>(['hyper']) }).map((i) => i.card.id)).toEqual(['b']);
+    expect(filterItems(list, { ...EMPTY_FILTER, states: new Set(['gold', 'fav']) }).map((i) => i.card.id)).toEqual(['b', 'c']);
+    expect(filterItems(list, { ...EMPTY_FILTER, query: 'CARTA c' }).map((i) => i.card.id)).toEqual(['c']);
+    expect(filterItems(list, { ...EMPTY_FILTER, minPrice: 10 }).map((i) => i.card.id)).toEqual(['b']);
+  });
+
+  it('ordena por valor (sin precio al final, por rareza)', () => {
+    const list = [item('a', 'common', 1), item('b', 'rare', 1, { price: 2 }), item('c', 'hyper', 1), item('d', 'ultra', 1, { price: 9 })];
+    expect(sortItems(list, 'value').map((i) => i.card.id)).toEqual(['d', 'b', 'c', 'a']);
+  });
+
+  it('el polvo deja siempre 1 copia y no toca las fundidas ni las sueltas', () => {
+    const sel = dustSelection([item('a', 'common', 3), item('b', 'hyper', 4, { golden: true }), item('c', 'rare', 1)]);
+    expect(sel.items).toEqual([{ cardId: 'a', qty: 2, tier: 'common' }]);
+    expect(sel.dust).toBe(2 * DUST_VALUE.common);
+  });
+
+  it('"Todas las repetidas" no coge ultra o mejor', () => {
+    const ids = bulkDuplicates([item('a', 'common', 3), item('b', 'ultra', 2), item('c', 'holo', 2)]).map((i) => i.card.id);
+    expect(ids).toEqual(['a', 'c']);
+  });
+
+  it('resume las cartas de cada expansión', () => {
+    const entries: CollectionEntry[] = [
+      { cardId: 'a', gameId: 'pokemon', expansionId: 'sv1', count: 3, firstObtainedAt: 0 },
+      { cardId: 'b', gameId: 'pokemon', expansionId: 'sv1', count: 1, firstObtainedAt: 0 },
+      { cardId: 'c', gameId: 'magic', expansionId: 'blb', count: 2, firstObtainedAt: 0 },
+    ];
+    const out = summarizeExpansions(
+      entries,
+      (g, e) => ({ name: e.toUpperCase(), logo: null, releaseDate: '2024', total: g === 'pokemon' ? 4 : 0 }),
+      () => null,
+    );
+    expect(out.find((s) => s.expansionId === 'sv1')).toEqual(
+      jasmine.objectContaining({ owned: 2, total: 4, pct: 50, copies: 4, dupes: 2, name: 'SV1' }),
+    );
+    expect(out.find((s) => s.expansionId === 'blb')?.pct).toBe(0);
+  });
+
+  it('mapLimit no lanza más de N a la vez y mantiene el orden', async () => {
+    let running = 0;
+    let max = 0;
+    const out = await mapLimit([1, 2, 3, 4, 5], 2, async (n) => {
+      running++;
+      max = Math.max(max, running);
+      await new Promise((r) => setTimeout(r, 5));
+      running--;
+      return n * 10;
+    });
+    expect(out).toEqual([10, 20, 30, 40, 50]);
+    expect(max).toBe(2);
+  });
+});

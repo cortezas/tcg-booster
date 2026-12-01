@@ -27,3 +27,15 @@ export const RARITY_TIER_ORDER: readonly RarityTier[] = [
 export function tierScore(tier: RarityTier): number {
   return RARITY_TIER_ORDER.indexOf(tier);
 }
+
+/** Nombre de cada nivel en la interfaz. */
+export const TIER_LABELS: Record<RarityTier, string> = {
+  common: 'Común',
+  uncommon: 'Poco común',
+  rare: 'Rara',
+  holo: 'Holo',
+  ultra: 'Ultra rara',
+  illustration: 'Ilustración',
+  special: 'Especial',
+  hyper: 'Hiper',
+};

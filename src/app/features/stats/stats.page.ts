@@ -11,7 +11,7 @@ import { CardLanguageService } from '../../core/data/card-language';
 import { PushService } from '../../core/social/push.service';
 import { computeAchievements, computeStreak, MEDAL_LABEL, medalCount } from '../../core/economy/achievements';
 import { computePoints, countsFromEntries, tierCardsFromOpenings, totalsOf } from '../../core/economy/points';
-import { Card, GameId, PulledCardRecord, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
+import { Card, GameId, PulledCardRecord, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
 import { Challenge, CHALLENGE_POINTS, weekKey, weeklyChallenges } from '../../core/economy/challenges';
 import { SocialExtrasService } from '../../core/social/extras.service';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
@@ -227,13 +227,4 @@ export class StatsPage {
   }
 }
 
-const TIER_LABELS: Record<RarityTier, string> = {
-  common: 'Común',
-  uncommon: 'Poco común',
-  rare: 'Rara',
-  holo: 'Holo',
-  ultra: 'Ultra rara',
-  illustration: 'Ilustración',
-  special: 'Especial',
-  hyper: 'Hiper',
-};
+

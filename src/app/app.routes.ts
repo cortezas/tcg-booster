@@ -30,14 +30,8 @@ export const routes: Routes = [
       {
         path: 'inventario',
         title: 'Inventario · TCG Booster',
-        data: {
-          main: 'Inventario',
-          heading: 'Inventario',
-          text: 'Pronto: todas tus cartas de todos los juegos en un sitio, sin entrar en cada expansión.',
-          link: '/',
-          linkText: 'Ir a los juegos',
-        },
-        loadComponent: () => import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
+        data: { main: 'Inventario' },
+        loadComponent: () => import('./features/inventory/inventory.page').then((m) => m.InventoryPage),
       },
       {
         path: 'ajustes',

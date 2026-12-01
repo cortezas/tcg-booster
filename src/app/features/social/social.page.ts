@@ -18,6 +18,7 @@ import { todayKey } from '../../core/economy/daily';
 import { PulledCardRecord } from '../../core/models';
 import { CardInfoService, euros, PriceFile } from '../../core/data/card-info.service';
 import { bestByValue, valueKey, ValuedPull } from '../../core/social/card-value';
+import { TradeDraftService } from '../../core/social/trade-draft.service';
 import {
   Duel,
   extrasErrorMessage,
@@ -30,7 +31,7 @@ import {
 
 type Tab = 'activity' | 'today' | 'ranking' | 'friends' | 'trades' | 'market' | 'duels';
 
-const TAB_PARAM: Record<string, Tab> = { cambios: 'trades', hoy: 'today', mercadillo: 'market', duelos: 'duels' };
+const TAB_PARAM: Record<string, Tab> = { cambios: 'trades', hoy: 'today', mercadillo: 'market', duelos: 'duels', amigos: 'friends' };
 type Metric = 'points' | 'unique' | 'completed' | 'best';
 
 export interface RankedRow extends LeaderboardRow {
@@ -62,6 +63,8 @@ export class SocialPage {
   protected readonly trades = inject(TradeService);
   /** Query param `?tab=cambios` para abrir directamente la bandeja. */
   readonly tabParam = input<string>(undefined, { alias: 'tab' });
+  /** Repetidas del inventario esperando a que elijas a quién ofrecérselas. */
+  protected readonly tradeDraft = inject(TradeDraftService).draft;
   protected readonly tab = linkedSignal<Tab>(() => TAB_PARAM[this.tabParam() ?? ''] ?? 'activity');
 
   constructor() {

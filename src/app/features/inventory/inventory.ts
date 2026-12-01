@@ -1,0 +1,200 @@
+import { DustItem, dustFor, dustPlan } from '../../core/economy/dust';
+import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../core/models';
+
+/** Una carta del inventario: la entrada de la colección con sus datos y su precio. */
+export interface InvItem {
+  entry: CollectionEntry;
+  card: Card;
+  tier: RarityTier;
+  expansionName: string;
+  /** Precio por copia (€; el del holo inverso si tienes alguna y vale más). null = sin precio. */
+  price: number | null;
+  /** Valor de todas tus copias (€). */
+  value: number;
+  golden: boolean;
+  favorite: boolean;
+  /** Conseguida en los últimos 7 días. */
+  isNew: boolean;
+}
+
+export type InvSort = 'value' | 'rarity' | 'recent' | 'copies' | 'name';
+export const SORT_LABELS: Record<InvSort, string> = {
+  value: 'Más valiosas',
+  rarity: 'Rareza',
+  recent: 'Más recientes',
+  copies: 'Más copias',
+  name: 'Nombre',
+};
+
+export type InvState = 'dup' | 'gold' | 'new' | 'fav';
+export const STATE_LABELS: Record<InvState, string> = {
+  dup: 'Repetidas',
+  gold: 'Fundidas',
+  new: 'Nuevas',
+  fav: 'Favoritas',
+};
+
+export interface InvFilter {
+  /** Vacío = todos. */
+  games: ReadonlySet<GameId>;
+  tiers: ReadonlySet<RarityTier>;
+  states: ReadonlySet<InvState>;
+  query: string;
+  minPrice: number | null;
+  maxPrice: number | null;
+}
+
+export const EMPTY_FILTER: InvFilter = {
+  games: new Set(),
+  tiers: new Set(),
+  states: new Set(),
+  query: '',
+  minPrice: null,
+  maxPrice: null,
+};
+
+export const NEW_DAYS = 7;
+
+export function isNewEntry(e: CollectionEntry, now = Date.now()): boolean {
+  return now - e.firstObtainedAt < NEW_DAYS * 86_400_000;
+}
+
+export function normalize(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+export function matchesState(item: InvItem, state: InvState): boolean {
+  switch (state) {
+    case 'dup':
+      return item.entry.count > 1;
+    case 'gold':
+      return item.golden;
+    case 'new':
+      return item.isNew;
+    case 'fav':
+      return item.favorite;
+  }
+}
+
+/** Filtra: juego, rareza y estado suman con "o" dentro de cada grupo y con "y" entre grupos. */
+export function filterItems(items: readonly InvItem[], f: InvFilter): InvItem[] {
+  const q = normalize(f.query);
+  return items.filter(
+    (i) =>
+      (!f.games.size || f.games.has(i.entry.gameId)) &&
+      (!f.tiers.size || f.tiers.has(i.tier)) &&
+      (!f.states.size || [...f.states].some((s) => matchesState(i, s))) &&
+      (!q || normalize(i.card.name).includes(q) || normalize(i.expansionName).includes(q)) &&
+      (f.minPrice == null || (i.price ?? 0) >= f.minPrice) &&
+      (f.maxPrice == null || (i.price ?? 0) <= f.maxPrice),
+  );
+}
+
+export function sortItems(items: InvItem[], sort: InvSort): InvItem[] {
+  const byTier = (a: InvItem, b: InvItem) => tierScore(b.tier) - tierScore(a.tier);
+  const cmp: Record<InvSort, (a: InvItem, b: InvItem) => number> = {
+    // Sin precio, detrás de las que lo tienen, y entre ellas por rareza.
+    value: (a, b) => (b.price ?? -1) - (a.price ?? -1) || byTier(a, b),
+    rarity: (a, b) => byTier(a, b) || (b.price ?? -1) - (a.price ?? -1),
+    recent: (a, b) => b.entry.firstObtainedAt - a.entry.firstObtainedAt,
+    copies: (a, b) => b.entry.count - a.entry.count || byTier(a, b),
+    name: (a, b) => a.card.name.localeCompare(b.card.name, 'es'),
+  };
+  return items.sort(cmp[sort]);
+}
+
+/** ¿Se puede seleccionar para convertir u ofrecer? Hace falta una repetida y que no sea fundida. */
+export function selectable(item: InvItem): boolean {
+  return item.entry.count > 1 && !item.golden;
+}
+
+/** Convertir en polvo lo seleccionado: todas las copias de más (siempre queda 1, una inversa si la hay). */
+export function dustSelection(items: readonly InvItem[]): { items: DustItem[]; dust: number; copies: number } {
+  const out: DustItem[] = [];
+  let dust = 0;
+  for (const i of items) {
+    if (!selectable(i)) continue;
+    const plan = dustPlan(i.entry.count, i.entry.reverseCount ?? 0, i.entry.count - 1);
+    const qty = plan.normal + plan.reverse;
+    if (!qty) continue;
+    out.push({ cardId: i.entry.cardId, qty, tier: i.tier });
+    dust += dustFor(i.tier, plan);
+  }
+  return { items: out, dust, copies: out.reduce((n, i) => n + i.qty, 0) };
+}
+
+/** "Todas las repetidas" del modo selección: sin fundidas y sin ultra o mejor (las buenas se eligen a mano). */
+export function bulkDuplicates(items: readonly InvItem[]): InvItem[] {
+  return items.filter((i) => selectable(i) && tierScore(i.tier) < tierScore('ultra'));
+}
+
+/** Resumen de una expansión en la vista "Por expansión". */
+export interface ExpansionSummary {
+  gameId: GameId;
+  expansionId: string;
+  name: string;
+  logo: string | null;
+  releaseDate: string;
+  /** Cartas distintas que tienes / cartas de la expansión. */
+  owned: number;
+  total: number;
+  pct: number;
+  /** Copias en total y copias de más. */
+  copies: number;
+  dupes: number;
+  /** Valor (€) si ya hay precios; null si aún no. */
+  value: number | null;
+}
+
+/** Cartas de cada expansión a partir de las entradas de la colección. */
+export function summarizeExpansions(
+  entries: Iterable<CollectionEntry>,
+  meta: (gameId: GameId, expansionId: string) => { name: string; logo: string | null; releaseDate: string; total: number } | null,
+  valueOf: (expansionKey: string) => number | null,
+): ExpansionSummary[] {
+  const map = new Map<string, ExpansionSummary>();
+  for (const e of entries) {
+    const key = `${e.gameId}/${e.expansionId}`;
+    let s = map.get(key);
+    if (!s) {
+      const m = meta(e.gameId, e.expansionId);
+      s = {
+        gameId: e.gameId,
+        expansionId: e.expansionId,
+        name: m?.name ?? e.expansionId,
+        logo: m?.logo ?? null,
+        releaseDate: m?.releaseDate ?? '',
+        owned: 0,
+        total: m?.total ?? 0,
+        pct: 0,
+        copies: 0,
+        dupes: 0,
+        value: valueOf(key),
+      };
+      map.set(key, s);
+    }
+    s.owned++;
+    s.copies += e.count;
+    s.dupes += Math.max(0, e.count - 1);
+  }
+  for (const s of map.values()) s.pct = s.total ? Math.min(100, Math.floor((s.owned / s.total) * 100)) : 0;
+  return [...map.values()];
+}
+
+/** Ejecuta `fn` sobre la lista con como mucho `limit` a la vez (cargas de muchas expansiones). */
+export async function mapLimit<T, R>(list: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(list.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < list.length) {
+      const i = next++;
+      out[i] = await fn(list[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, list.length) }, worker));
+  return out;
+}

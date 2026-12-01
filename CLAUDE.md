@@ -50,7 +50,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
     `SeasonService.activeDays`) y los grupos.
   - Escritorio (≥1024 px): carril FIJO de 240 px (`--rail-w`) con los grupos y el usuario abajo; sin barra ni menú.
   - El carril y las barras se ocultan en `/…/open` y en el login (`immersive`).
-  - Rutas nuevas: `/perfil` (antes `/stats`, que redirige), `/inventario` y `/ajustes` (de momento
+  - Rutas nuevas: `/perfil` (antes `/stats`, que redirige), `/inventario` (ver Inventario) y `/ajustes` (de momento
     `PlaceholderPage` con `.empty-state`, datos en la ruta). Cambios y Duelos son `/social?tab=cambios|duelos`.
   - Tokens nuevos: `--dust` (#F7D774, polvo y progreso del pase) y `--elite` (#F2C14E).
 - Login (solo con Supabase configurado): usuario + contraseña creados por el admin; `AuthService` convierte
@@ -502,6 +502,25 @@ TCGdex `variants.reverse`). En XY/SM TCGdex trae variantes `"generated"` que sie
 guarda `noReverse` y se usan los `reverseFor` del PackConfig. `reverseCheck(file)` lo resume (null = no se sabe). Con él: el sobre no saca inversos de cartas que no
 lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colección muestra el **set maestro**
 (cartas + inversos existentes). En la colección: marca "INV ×N" con brillo; en el detalle, Normal / Holo inverso.
+
+### Inventario (`features/inventory`, rediseño v2, `/inventario`)
+
+- Todas tus cartas de todos los juegos sin entrar en cada expansión. Resumen arriba: cartas, distintas, valor (€) y
+  repetidas. Dos vistas: **Cartas** y **Por expansión** (por juego: distintas/total, %, copias, repetidas y valor de cada
+  expansión, con enlace a su colección; orden más nuevas / más completas / más cartas / más valor).
+- Carga: primero los `sets.json` de cada juego (sale "Por expansión" al momento) y luego cartas + precios de cada
+  expansión con 6 a la vez (`mapLimit`), pintando según llegan (barra "Cargando tus cartas… N/M"). Los ítems se
+  recalculan de `CollectionService.entries()` (polvo, favoritas y fundidas se ven al momento).
+- Filtros (`inventory.ts`, puro y con tests): juego, rareza, estado (Repetidas, Fundidas, Nuevas = 7 días, Favoritas),
+  texto (carta o expansión) y precio por carta. Ordenar: más valiosas (sin precio al final), rareza, recientes, copias,
+  nombre. Ordenador: panel lateral fijo de 268 px + chips de filtros activos. Móvil: chips rápidos (juego y estados) y
+  "Filtros" abre una hoja desde abajo (Esc o tocar fuera la cierra; "Ver N cartas"). Rejilla de 60 en 60 ("Ver más").
+- Tocar una carta abre `card-detail` (la ficha de la colección).
+- **Modo selección**: solo repetidas y nunca fundidas (las demás salen atenuadas). "Todas las repetidas" coge las de
+  lo filtrado SIN ultra o mejor (las buenas se marcan a mano). "Convertir en polvo" (dos toques) deja siempre 1 copia
+  (`dustPlan`, misma regla que el SQL). "Ofrecer en un cambio" (solo con cuenta): guarda lo elegido del juego con más
+  cartas en `TradeDraftService` y va a Social → Amigos (`?tab=amigos`); al abrir el perfil del amigo sale ya marcado en
+  "Le puedes dar".
 
 ### Portada (`features/games`, rediseño v2)
 

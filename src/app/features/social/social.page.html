@@ -268,6 +268,12 @@
     }
 
     @case ('friends') {
+      @if (tradeDraft(); as d) {
+        <p class="draft-note" role="status">
+          Tienes <strong class="num">{{ d.cardIds.length }}</strong> {{ d.cardIds.length === 1 ? 'repetida lista' : 'repetidas listas' }}
+          para ofrecer: elige a un amigo y saldrán ya marcadas.
+        </p>
+      }
       @if (board.isLoading() && !board.hasValue()) {
         <ul class="friends" aria-busy="true" aria-label="Cargando amigos">
           @for (i of [1, 2, 3]; track i) {
