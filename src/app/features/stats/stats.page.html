@@ -290,6 +290,13 @@
       </span>
       <input type="checkbox" role="switch" [disabled]="!feedback.canVibrate" [checked]="feedback.vibration() && feedback.canVibrate" (change)="feedback.setVibration($any($event.target).checked)" />
     </label>
+    <label class="toggle">
+      <span class="toggle__text">
+        <strong>Elegir el orden</strong>
+        <span class="muted tiny">Las cartas salen boca abajo en abanico y eliges cuál revelar</span>
+      </span>
+      <input type="checkbox" role="switch" [checked]="openingPrefs.fan()" (change)="openingPrefs.setFan($any($event.target).checked)" />
+    </label>
   </section>
 
   <div class="danger-zone">

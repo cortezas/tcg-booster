@@ -1,3 +1,4 @@
+import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
@@ -36,6 +37,7 @@ export class StatsPage {
   protected readonly auth = inject(AuthService);
   private readonly catalog = inject(CatalogService);
   protected readonly feedback = inject(FeedbackService);
+  protected readonly openingPrefs = inject(OpeningPrefsService);
   private readonly cardInfo = inject(CardInfoService);
   protected readonly cardLang = inject(CardLanguageService);
   protected readonly push = inject(PushService);

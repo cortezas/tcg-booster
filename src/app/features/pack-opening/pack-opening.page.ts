@@ -24,6 +24,8 @@ import { BoosterPackComponent } from './components/booster-pack.component';
 import { PackSummaryComponent } from './components/pack-summary.component';
 import { RevealItem } from './components/reveal-item';
 import { RevealStackComponent } from './components/reveal-stack.component';
+import { FanRevealComponent } from './components/fan-reveal.component';
+import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
@@ -35,7 +37,7 @@ type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, PackSummaryComponent, SeriesLabelPipe, RarityLabelPipe],
+  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, PackSummaryComponent, SeriesLabelPipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
@@ -277,6 +279,10 @@ export class PackOpeningPage {
     }
     this.stage.set('summary');
   }
+
+  // ── Abanico (Ajustes → "Elegir el orden"): las cartas boca abajo y tú eliges cuál revelar. No en duelos. ──
+  private readonly prefs = inject(OpeningPrefsService);
+  protected readonly useFan = computed(() => this.prefs.fan() && !this.isDuel());
 
   // ── Rediseño v2: apertura de escritorio ──
   /** Puntos de progreso de la tanda (hasta 10). */

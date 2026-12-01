@@ -158,6 +158,11 @@
         @if (pack()?.god) {
           <p class="god-banner" role="status">Sobre dios</p>
         }
+        @if (useFan()) {
+          @for (r of [round()]; track r) {
+            <app-fan-reveal [items]="items()" [gameId]="gameId()" (finished)="onRevealFinished()" />
+          }
+        } @else {
         <div class="desk desk--reveal">
           <!-- Ordenador: la carta anterior, pequeña. -->
           <aside class="desk__prev" aria-hidden="true">
@@ -194,6 +199,7 @@
             }
           </div>
         </div>
+        }
       }
       @case ('summary') {
         @if (duelMsg(); as m) {
