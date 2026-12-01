@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha y fundido (ascensión)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+@keyframes as-ring{from{transform:translate(-50%,-50%) scale(.2);opacity:1}to{transform:translate(-50%,-50%) scale(2.8);opacity:0}}
+@keyframes as-stamp{0%{transform:translate(-50%,0) scale(2.6);opacity:0}60%{transform:translate(-50%,0) scale(.92);opacity:1}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+@keyframes as-rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes as-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(110% 60% at 50% 34%,{{ambient}},#06070B 72%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif;transition:background .6s">
+
+<div style="padding:48px 20px 0;display:flex;align-items:center;gap:12px">
+<a href="Coleccion.dc.html" aria-label="Cerrar" style="width:44px;height:44px;flex:none;border-radius:12px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<div style="flex:1;text-align:center;font-size:13px;font-weight:600;color:#A3AABD">{{headerTitle}}</div>
+<span style="width:44px"></span>
+</div>
+
+<div style="position:relative;height:410px;margin-top:8px">
+<div aria-hidden="true" style="position:absolute;left:50%;top:-40px;width:180px;height:520px;transform:translateX(-50%) scaleY({{beamY}});transform-origin:50% 100%;background:linear-gradient(180deg,transparent,{{glowSoft}} 40%,{{glowSoft}} 70%,transparent);opacity:{{beamOp}};transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s"></div>
+<sc-if value="{{showRays}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;left:50%;top:200px;width:520px;height:520px;border-radius:50%;background:repeating-conic-gradient({{glowSoft}} 0 4deg,transparent 4deg 18deg);opacity:.35;animation:as-rays 14s linear infinite;-webkit-mask:radial-gradient(circle,#000 20%,transparent 62%);mask:radial-gradient(circle,#000 20%,transparent 62%)"></div></sc-if>
+
+<sc-for list="{{ghosts}}" as="g" hint-placeholder-count="6">
+<div aria-hidden="true" style="position:absolute;left:50%;top:200px;width:96px;height:134px;margin:-67px 0 0 -48px;border-radius:9px;background:linear-gradient(160deg,#4A2E6E,#1A1230);box-shadow:inset 0 0 0 1px rgba(240,111,200,.6),0 0 14px rgba(240,111,200,.35);transform:{{g.t}};opacity:{{g.o}};transition:transform .85s cubic-bezier(.5,0,.2,1) {{g.d}}s,opacity .5s ease {{g.od}}s"></div>
+</sc-for>
+
+<div style="position:absolute;left:50%;top:200px;width:250px;height:349px;margin:-175px 0 0 -125px;transform:{{cardT}};transition:transform .9s cubic-bezier(.2,.8,.2,1)">
+<dc-import name="FundidaCard" stars="{{shownStars}}" finish="{{finish}}" tier="{{ '#F06FC8' }}" w="{{ 250 }}" card-name="Vórtice ex" art="violet" hint-size="250px,349px"></dc-import>
+</div>
+
+<sc-if value="{{showBurst}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position:absolute;left:50%;top:200px;width:300px;height:300px;border-radius:50%;box-shadow:0 0 0 6px {{glowSoft}},inset 0 0 60px {{glowSoft}};animation:as-ring .9s ease-out forwards"></div>
+<div aria-hidden="true" style="position:absolute;left:50%;top:200px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),{{glowSoft}} 30%,transparent 60%);animation:as-ring .7s ease-out forwards"></div>
+</sc-if>
+<sc-if value="{{showStamp}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:50%;top:372px;display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(6,7,11,.85);box-shadow:0 0 0 1.5px {{edge}},0 0 24px {{glowSoft}};animation:as-stamp .6s cubic-bezier(.3,1.4,.5,1) forwards">
+<span style="font-size:18px;letter-spacing:2px;color:{{starColor}}">{{nextStarsText}}</span>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{isFicha}}" hint-placeholder-val="{{ true }}">
+<div style="padding:4px 20px 0;display:flex;flex-direction:column;gap:14px">
+<div style="text-align:center;display:flex;flex-direction:column;gap:4px">
+<strong style="font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">Vórtice ex</strong>
+<span style="font-size:13px;color:#A3AABD"><span style="color:#F06FC8;font-weight:700">● Ultra rara</span> · ★ Fundida en {{finishName}} · <span class="mono">17</span> copias de sobra</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:rgba(18,21,30,.92);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:600">Siguiente: <span style="color:{{starColor}}">★★ Forjada</span></span><span class="mono" style="font-size:13px">15/15</span></div>
+<div style="display:flex;gap:4px;height:8px"><span style="flex:10;border-radius:4px;background:{{starColor}}"></span><span style="flex:15;border-radius:4px;background:{{starColor}}"></span><span style="flex:25;border-radius:4px;background:#232838"></span></div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#7D849A" class="mono"><span>★ 10</span><span>★★ +15</span><span>★★★ +25</span></div>
+<div style="display:flex;gap:8px" role="radiogroup" aria-label="Acabado">
+<sc-for list="{{finishes}}" as="fi" hint-placeholder-count="4">
+<button role="radio" aria-checked="{{fi.on}}" onClick="{{fi.pick}}" style="flex:1;height:40px;border:0;border-radius:10px;font-size:12px;font-weight:600;background:{{fi.bg}};color:#EEF0F6;box-shadow:inset 0 0 0 {{fi.ringW}}px {{fi.ring}};display:flex;align-items:center;justify-content:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:{{fi.sw}}"></span>{{fi.label}}</button>
+</sc-for>
+</div>
+</div>
+<button onClick="{{fuse}}" style="height:58px;border:0;border-radius:18px;background:{{btnBg}};color:#1A1203;font-size:16px;font-weight:800;box-shadow:0 12px 32px {{glowSoft}},inset 0 -2px 0 rgba(0,0,0,.15)">Fundir 15 copias · subir a ★★</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isAnim}}" hint-placeholder-val="{{ false }}">
+<div style="padding:24px 20px 0;text-align:center;font-size:14px;color:#A3AABD">{{animText}}</div>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="padding:22px 20px 0;display:flex;flex-direction:column;gap:12px;animation:as-up .5s ease both">
+<div style="text-align:center;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:{{starColor}};font-weight:700">Nivel nuevo</span>
+<strong style="font-family:Unbounded,sans-serif;font-size:24px;font-weight:700">Forjada en {{finishName}}</strong>
+<span style="font-size:13px;color:#A3AABD">Ilustración teñida, esquinas y halo. Para ★★★ Ascendida: <span class="mono" style="color:#EEF0F6">2/25</span> copias.</span>
+</div>
+<button onClick="{{restart}}" style="height:56px;border:0;border-radius:18px;background:#F4F1EA;color:#0A0C12;font-size:16px;font-weight:700">Ver otra vez</button>
+<a href="Coleccion.dc.html" style="text-decoration:none;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#EEF0F6;font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1px #2C3245">Volver a la colección</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["ficha","gather","rise","done"],"default":"ficha"},"frozen":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const s = p.start || 'ficha';
+    this.state = { phase: s === 'rise' ? 'burst' : s, finish: 'gold' };
+    this.timers = [];
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  renderVals() {
+    const F = {
+      gold: { label: 'Oro', name: 'oro', sw: 'linear-gradient(135deg,#FFF1B8,#E2B24A,#8A5A12)', glowSoft: 'rgba(255,214,110,.55)', edge: 'rgba(247,215,116,.8)', star: '#FFD45C', amb: '#2A1F0A', btn: 'linear-gradient(135deg,#FFF1B8,#F2C14E 45%,#C9921F)' },
+      obsidian: { label: 'Obsidiana', name: 'obsidiana', sw: 'linear-gradient(135deg,#FFFFFF,#8A8A92,#1C1C20)', glowSoft: 'rgba(255,255,255,.45)', edge: 'rgba(235,235,240,.7)', star: '#F4F4F6', amb: '#1A1A1E', btn: 'linear-gradient(135deg,#FFFFFF,#C9C9D0 50%,#8A8A92)' },
+      chrome: { label: 'Cromo', name: 'cromo', sw: 'linear-gradient(135deg,#FFFFFF,#A9BCD8,#4A5A78)', glowSoft: 'rgba(170,210,255,.55)', edge: 'rgba(200,222,255,.8)', star: '#E8F1FF', amb: '#18202E', btn: 'linear-gradient(135deg,#FFFFFF,#C9D8EE 50%,#8FA5C8)' },
+      smoke: { label: 'Humo', name: 'humo', sw: 'linear-gradient(135deg,#F2EAFF,#A98BFF,#4B3586)', glowSoft: 'rgba(200,170,255,.55)', edge: 'rgba(200,180,255,.8)', star: '#EADFFF', amb: '#1F1830', btn: 'linear-gradient(135deg,#F2EAFF,#C9B2FF 50%,#9A7FE8)' }
+    };
+    const st = this.state; const ph = st.phase; const f = F[st.finish];
+    const frozen = !!this.props.frozen;
+    let rm = false; try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    const fuse = () => {
+      if (rm || frozen) { this.setState({ phase: 'done' }); return; }
+      this.setState({ phase: 'gather' });
+      this.later(() => this.setState({ phase: 'rise' }), 1000);
+      this.later(() => this.setState({ phase: 'burst' }), 1900);
+      this.later(() => this.setState({ phase: 'done' }), 3000);
+    };
+    const offs = [[-150, -170, -14], [150, -150, 12], [-160, 40, -20], [160, 70, 18], [-90, 210, -8], [100, 220, 10]];
+    const gathered = ph !== 'ficha';
+    const midway = frozen && ph === 'gather';
+    const ghosts = offs.map(([x, y, r], i) => ({
+      t: midway ? `translate(${x * 0.42}px,${y * 0.42}px) rotate(${r / 2}deg) scale(.8)`
+        : gathered ? 'translate(0,0) rotate(0deg) scale(.6)' : `translate(${x}px,${y}px) rotate(${r}deg)`,
+      o: ph === 'ficha' ? 0.0 : (ph === 'gather' ? 0.9 : 0),
+      d: (i * 0.06).toFixed(2), od: ph === 'gather' ? '0' : '0.1'
+    }));
+    const rising = ph === 'rise' || ph === 'burst' || ph === 'done';
+    return {
+      ambient: ph === 'ficha' ? '#141824' : f.amb,
+      headerTitle: ph === 'done' ? 'Fundido' : 'Ficha de carta',
+      glowSoft: f.glowSoft, edge: f.edge, starColor: f.star, finishName: f.name, btnBg: f.btn,
+      finish: st.finish,
+      shownStars: ph === 'burst' || ph === 'done' ? 2 : 1,
+      nextStarsText: '★★',
+      ghosts,
+      beamY: rising ? 1 : 0, beamOp: rising && ph !== 'done' ? 1 : (ph === 'done' ? 0.35 : 0),
+      showRays: ph === 'burst' || ph === 'done',
+      showBurst: ph === 'burst',
+      showStamp: ph === 'burst' || ph === 'done',
+      cardT: ph === 'gather' ? 'scale(.94)' : (ph === 'rise' ? 'translateY(-26px) scale(1.07)' : (ph === 'burst' ? 'translateY(-10px) scale(1.03)' : 'none')),
+      isFicha: ph === 'ficha', isAnim: ph === 'gather' || ph === 'rise' || ph === 'burst', isDone: ph === 'done',
+      animText: ph === 'gather' ? 'Reuniendo 15 copias…' : (ph === 'rise' ? 'Forjando…' : '¡Forjada!'),
+      fuse,
+      restart: () => this.setState({ phase: 'ficha' }),
+      finishes: Object.keys(F).map((k) => ({
+        label: F[k].label, sw: F[k].sw, on: k === st.finish,
+        bg: k === st.finish ? '#232838' : '#12151E', ring: k === st.finish ? F[k].edge : '#2C3245', ringW: k === st.finish ? 1.5 : 1,
+        pick: () => this.setState({ finish: k })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apertura de sobre — ordenador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.ae-back{background:repeating-conic-gradient(from 0deg at 50% 50%,#141826 0 6deg,#10131D 6deg 12deg)}
+@keyframes ae-rise{from{opacity:0;transform:translateY(28px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes ae-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+@keyframes ae-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+@keyframes ae-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ae-rise{animation:ae-rise .45s cubic-bezier(.2,.8,.2,1) both}
+.ae-float{animation:ae-float 4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ae-rise,.ae-float,.ae-pulse{animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:1000px;overflow:hidden;background:radial-gradient(55% 60% at 50% 45%,{{ambient}},#06070B 75%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif;transition:background .6s">
+
+<header style="position:absolute;left:0;right:0;top:0;z-index:3;height:88px;padding:0 36px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center">
+<a href="{{closeHref}}" aria-label="Cerrar y volver a la expansión" style="justify-self:start;height:44px;padding:0 16px 0 12px;border-radius:12px;background:rgba(255,255,255,.06);color:#EEF0F6;text-decoration:none;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>Cerrar</a>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<span style="font-family:Unbounded,sans-serif;font-size:16px;font-weight:700">Llama Obsidiana<sc-if value="{{multi}}" hint-placeholder-val="{{ true }}"><span style="font-family:Inter,sans-serif;font-weight:500;color:#A3AABD;font-size:14px"> · sobre {{packNo}} de {{packs}}</span></sc-if></span>
+<div style="display:flex;gap:5px" aria-hidden="true"><sc-for list="{{dots}}" as="d" hint-placeholder-count="10"><span style="width:{{d.w}}px;height:5px;border-radius:3px;background:{{d.c}};transition:all .22s"></span></sc-for></div>
+</div>
+<div style="justify-self:end;display:flex;align-items:center;gap:14px">
+<span class="mono" style="font-size:13px;color:#A3AABD">{{counter}}</span>
+<sc-if value="{{isReveal}}" hint-placeholder-val="{{ false }}"><button onClick="{{skip}}" style="height:40px;padding:0 14px;border:0;border-radius:11px;background:transparent;color:#A3AABD;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1px #2C3245">Saltar al resumen</button></sc-if>
+</div>
+</header>
+
+<sc-if value="{{isPack}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:88px 0 0;display:grid;grid-template-columns:1fr 420px 1fr;align-items:center;padding:0 80px 60px">
+<div style="justify-self:start;display:flex;flex-direction:column;gap:14px">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7D849A;font-weight:700">En cola</span>
+<div style="position:relative;width:200px;height:150px">
+<sc-for list="{{queue}}" as="q" hint-placeholder-count="4"><div style="position:absolute;left:{{q.x}}px;top:{{q.y}}px;transform:rotate({{q.r}}deg);opacity:{{q.o}}"><dc-import name="SobreArt" w="{{ 76 }}" c="#FF8A5B" pack-name="Llama Obsidiana" ab="OB" flat="{{ true }}" hint-size="76px,116px"></dc-import></div></sc-for>
+</div>
+<span style="font-size:14px;color:#A3AABD">{{queueLabel}}</span>
+</div>
+
+<div style="display:flex;flex-direction:column;align-items:center;gap:30px">
+<div style="position:relative">
+<div class="ae-float"><dc-import name="SobreArt" w="{{ 290 }}" c="#FF8A5B" pack-name="Llama Obsidiana" ab="OB" count="{{ 10 }}" hint-size="290px,441px"></dc-import></div>
+<div onClick="{{openNow}}" aria-hidden="true" style="position:absolute;left:-14px;right:-14px;top:30px;height:22px;cursor:pointer">
+<div style="position:absolute;left:14px;right:14px;top:10px;border-top:2px dashed rgba(255,180,143,.6)"></div>
+<div style="position:absolute;left:14px;top:8px;height:6px;width:{{tearPct}}%;border-radius:3px;background:#FFD3B8;box-shadow:0 0 18px #FF8A5B,0 0 4px #fff;transition:width .35s"></div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+<button onClick="{{openNow}}" style="height:58px;padding:0 34px;border:0;border-radius:18px;background:#F4F1EA;color:#0A0C12;font-size:17px;font-weight:700;box-shadow:0 12px 40px rgba(255,138,91,.25)">Abrir sobre</button>
+<span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#A3AABD">o arrastra por la línea de arriba <svg style="animation:ae-nudge 1.2s ease-in-out infinite" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF8A5B" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg> · <span class="mono" style="padding:1px 6px;border-radius:5px;background:#1A1E2A;color:#EEF0F6">Espacio</span></span>
+</div>
+</div>
+
+<div style="justify-self:end;width:240px;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:18px;background:rgba(18,21,30,.7);box-shadow:inset 0 0 0 1px #1F2433">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7D849A;font-weight:700">Qué puede salir</span>
+<sc-for list="{{odds}}" as="o" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:8px;height:8px;border-radius:50%;background:{{o.c}}"></span><span style="flex:1;color:#A3AABD">{{o.l}}</span><span class="mono">{{o.p}}</span></div></sc-for>
+<div style="height:1px;background:#1F2433;margin:4px 0"></div>
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#A3AABD">Te faltan</span><span class="mono">55 / 197</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isReveal}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:88px 0 0;display:flex;flex-direction:column;align-items:center">
+<div style="height:36px;display:flex;align-items:center;gap:8px;margin-top:6px">
+<sc-if value="{{isUp}}" hint-placeholder-val="{{ true }}"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{card.hex}}"><span style="width:9px;height:9px;border-radius:50%;background:{{card.hex}}"></span>{{card.tierName}}<sc-if value="{{card.isNew}}" hint-placeholder-val="{{ false }}"><span style="margin-left:6px;padding:2px 8px;border-radius:999px;background:#F4F1EA;color:#0A0C12;font-size:11px;letter-spacing:.06em">NUEVA</span></sc-if></span></sc-if>
+<sc-if value="{{isDown}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;font-weight:600;color:#A3AABD">Algo bueno viene: pulsa para revelar</span></sc-if>
+</div>
+<div style="flex:1;display:grid;grid-template-columns:1fr 340px 1fr;align-items:center;width:100%;padding:0 80px;box-sizing:border-box">
+<div style="justify-self:end;margin-right:56px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;opacity:{{prevOp}}">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7D849A;font-weight:700">Anterior</span>
+<div style="opacity:.75"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{prev.hex}}" w="{{ 120 }}" card-name="{{prev.name}}" art="{{prev.art}}" mini="{{ true }}" hint-size="120px,167px"></dc-import></div>
+</div>
+<div onClick="{{tapCard}}" class="ae-rise" style="position:relative;display:flex;justify-content:center;cursor:{{cardCursor}}">
+<div aria-hidden="true" style="position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(closest-side,{{card.glow}},transparent);pointer-events:none"></div>
+<sc-if value="{{isUp}}" hint-placeholder-val="{{ true }}"><div style="position:relative"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{card.hex}}" w="{{ 300 }}" card-name="{{card.name}}" art="{{card.art}}" hint-size="300px,420px"></dc-import></div></sc-if>
+<sc-if value="{{isDown}}" hint-placeholder-val="{{ false }}"><div class="ae-back" role="img" aria-label="Carta boca abajo, pulsa para revelar" style="position:relative;width:300px;height:420px;border-radius:20px;box-shadow:inset 0 0 0 2px {{card.hex}},0 0 60px {{card.glow}};display:flex;align-items:center;justify-content:center;animation:ae-pulse 1.4s ease-in-out infinite"><span style="width:84px;height:84px;border-radius:24px;background:#0A0C12;box-shadow:inset 0 0 0 1px {{card.hex}};display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:22px;color:{{card.hex}}">TB</span></div></sc-if>
+</div>
+<div style="justify-self:start;margin-left:56px;display:flex;flex-direction:column;gap:10px;width:260px">
+<sc-if value="{{isUp}}" hint-placeholder-val="{{ true }}">
+<strong style="font-family:Unbounded,sans-serif;font-size:24px;font-weight:700">{{card.name}}</strong>
+<span class="mono" style="font-size:13px;color:#A3AABD">{{card.num}}/197</span>
+<span class="mono" style="font-size:15px;color:#6FD6A3">{{card.price}}</span>
+<span style="font-size:13px;color:#A3AABD">{{card.owned}}</span>
+</sc-if>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:18px;padding-bottom:34px">
+<button onClick="{{next}}" style="height:56px;min-width:220px;padding:0 28px;border:0;border-radius:17px;background:{{nextBg}};color:#0A0C12;font-size:16px;font-weight:700">{{nextLabel}}</button>
+<div style="display:flex;gap:8px" aria-label="Cartas de este sobre">
+<sc-for list="{{strip}}" as="s" hint-placeholder-count="10">
+<div style="width:52px;height:73px;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px {{s.ring}};background:{{s.bg}};opacity:{{s.op}};transform:translateY({{s.y}}px);transition:all .25s"><sc-if value="{{s.shown}}" hint-placeholder-val="{{ false }}"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{s.hex}}" w="{{ 52 }}" card-name="" art="{{s.art}}" mini="{{ true }}" hint-size="52px,73px"></dc-import></sc-if></div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSummary}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:88px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:48px;padding:20px 80px 50px;box-sizing:border-box;align-content:center">
+<div style="display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:700">{{summaryKicker}}</span><h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:34px;font-weight:700;letter-spacing:-0.02em">{{newCount}} cartas nuevas</h1></div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 18px">
+<sc-for list="{{pack}}" as="k" hint-placeholder-count="10">
+<div class="ae-rise" style="display:flex;flex-direction:column;align-items:center;gap:7px;animation-delay:{{k.delay}}ms">
+<div style="position:relative"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{k.hex}}" w="{{ 140 }}" card-name="{{k.name}}" art="{{k.art}}" mini="{{ true }}" hint-size="140px,196px"></dc-import>
+<sc-if value="{{k.isNew}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:-6px;top:-6px;padding:2px 7px;border-radius:999px;background:#F4F1EA;color:#0A0C12;font-size:10px;font-weight:800;letter-spacing:.06em">NUEVA</span></sc-if></div>
+<span style="font-size:12.5px;font-weight:600">{{k.name}}</span>
+<span style="font-size:11px;color:{{k.hex}};font-weight:600">{{k.tierName}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<aside style="display:flex;flex-direction:column;gap:14px;padding-top:30px">
+<div style="display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:20px;background:rgba(18,21,30,.85);box-shadow:inset 0 0 0 1px #1F2433">
+<span style="font-size:13px;color:#A3AABD">Mejor carta</span>
+<strong style="font-size:18px;color:#F2C14E">Ceniza Real · Hiper</strong>
+<div style="height:1px;background:#1F2433"></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#A3AABD">Colección</span><span class="mono">142 → 148 / 197</span></div>
+<div style="height:6px;border-radius:999px;background:#232838;overflow:hidden;display:flex"><div style="width:72%;background:#F4F1EA"></div><div style="width:3%;background:#5BC8F5"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#A3AABD">Valor del sobre</span><span class="mono" style="color:#6FD6A3">96,40 €</span></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#A3AABD">Repetidas</span><span class="mono">4</span></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#A3AABD">Si las conviertes</span><span class="mono" style="color:#F7D774">+90 polvo</span></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#A3AABD">Pase</span><span class="mono" style="color:#FFB48F">+50 XP</span></div>
+</div>
+<button onClick="{{restart}}" style="height:58px;border:0;border-radius:18px;background:#F4F1EA;color:#0A0C12;font-size:16px;font-weight:700">{{againLabel}}</button>
+<button style="height:48px;border:0;border-radius:14px;background:transparent;color:#EEF0F6;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px #2C3245">Compartir en el muro</button>
+<a href="{{closeHref}}" style="height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#A3AABD;font-size:14px;font-weight:600;text-decoration:none">Volver a la expansión</a>
+</aside>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["pack","reveal","summary"],"default":"pack"},"revealAt":{"editor":"int","min":0,"max":9,"default":4},"flipped":{"editor":"boolean","default":false},"packs":{"editor":"int","min":1,"max":20,"default":5},"closeHref":{"editor":null,"default":"ExpansionEscritorio.dc.html"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const s = p.start || 'pack';
+    this.state = { phase: s, i: s === 'reveal' ? (p.revealAt ?? 4) : 0, flipped: !!p.flipped, tear: 0, packNo: 1 };
+  }
+  pack() {
+    const T = {
+      common: ['Común', '#9AA3B5', 0], uncommon: ['Poco común', '#4CC38A', 1], rare: ['Rara', '#5B9BFF', 2],
+      holo: ['Holo', '#A77BFF', 3], ultra: ['Ultra rara', '#F06FC8', 4], hyper: ['Hiper', '#F2C14E', 7]
+    };
+    const raw = [['024', 'Hojaraz', 'common', 0, 'leaf', '0,10 €', 'Ya tenías 2'], ['031', 'Ascuín', 'common', 0, 'ember', '0,10 €', 'Ya tenías 1'], ['044', 'Marejo', 'common', 1, 'ocean', '0,15 €', 'Primera copia'], ['052', 'Cobalto', 'common', 1, 'ocean', '0,15 €', 'Primera copia'],
+      ['067', 'Polvorín', 'uncommon', 0, 'ember', '0,30 €', 'Ya tenías 3'], ['071', 'Galerna', 'uncommon', 1, 'leaf', '0,40 €', 'Primera copia'], ['089', 'Charcol', 'uncommon', 0, 'violet', '0,25 €', 'Ya tenías 1'],
+      ['112', 'Umbral', 'rare', 1, 'ocean', '2,90 €', 'Primera copia'], ['130', 'Vórtice ex', 'ultra', 1, 'violet', '42,50 €', 'Primera copia'], ['201', 'Ceniza Real', 'hyper', 1, 'ember', '49,80 €', 'Primera copia · la más rara de la expansión']];
+    return raw.map(([num, name, t, isNew, art, price, owned], j) => { const [tierName, hex, lvl] = T[t]; return { num, name, isNew: !!isNew, art, price, owned, tierName, hex, lvl, down: lvl >= 2, glow: lvl >= 2 ? hex + '55' : 'rgba(255,255,255,.04)', delay: j * 50 }; });
+  }
+  renderVals() {
+    const P = this.pack(); const st = this.state; const card = P[st.i]; const prev = P[Math.max(0, st.i - 1)];
+    const packs = Math.max(1, this.props.packs || 1);
+    const reveal = st.phase === 'reveal';
+    const isDown = reveal && card.down && !st.flipped; const isUp = reveal && !isDown;
+    const last = st.i === P.length - 1;
+    const open = () => { this.setState({ tear: 1 }); setTimeout(() => this.setState({ phase: 'reveal', i: 0, flipped: false, tear: 0 }), 380); };
+    const go = () => { if (isDown) { this.setState({ flipped: true }); return; } if (last) { this.setState({ phase: 'summary' }); return; } this.setState({ i: st.i + 1, flipped: false }); };
+    const left = packs - st.packNo;
+    return {
+      closeHref: this.props.closeHref || 'ExpansionEscritorio.dc.html',
+      ambient: st.phase === 'pack' ? '#2A1610' : (isUp && card.lvl >= 2 ? card.hex + '30' : '#10131C'),
+      isPack: st.phase === 'pack', isReveal: reveal, isSummary: st.phase === 'summary', isUp, isDown,
+      multi: packs > 1, packNo: st.packNo, packs,
+      dots: P.map((k, j) => ({ w: reveal && j === st.i ? 20 : 7, c: (reveal && j <= st.i) || st.phase === 'summary' ? k.hex : 'rgba(255,255,255,.14)' })),
+      counter: reveal ? `${st.i + 1} / 10` : '',
+      queue: Array.from({ length: Math.min(4, left) }, (_, j) => ({ x: j * 34, y: j * 4, r: -8 + j * 6, o: 1 - j * 0.15 })),
+      queueLabel: left > 0 ? `${left} sobre${left > 1 ? 's' : ''} más después de este` : 'Es el último sobre',
+      odds: [['Holo o más', '1 de cada 3', '#A77BFF'], ['Ultra', '1 de cada 8', '#F06FC8'], ['Ilustración', '1 de cada 22', '#FF8A5B'], ['Hiper', '1 de cada 140', '#F2C14E']].map(([l, p, c]) => ({ l, p, c })),
+      tearPct: Math.round(st.tear * 100), openNow: open,
+      card, prev, prevOp: st.i > 0 ? 1 : 0, cardCursor: isDown ? 'pointer' : 'default',
+      tapCard: () => { if (isDown) this.setState({ flipped: true }); },
+      next: go, nextLabel: isDown ? 'Revelar' : (last ? 'Ver resumen' : 'Siguiente carta'), nextBg: isDown ? card.hex : '#F4F1EA',
+      skip: () => this.setState({ phase: 'summary' }),
+      strip: P.map((k, j) => { const shown = j < st.i || (j === st.i && isUp); return { shown, hex: k.hex, art: k.art, ring: j === st.i ? '#F4F1EA' : shown ? k.hex + '88' : '#2C3245', bg: shown ? 'transparent' : '#10131C', op: j > st.i ? 0.5 : 1, y: j === st.i ? -6 : 0 }; }),
+      pack: P, newCount: P.filter((k) => k.isNew).length,
+      summaryKicker: packs > 1 ? `Resumen del sobre ${st.packNo} de ${packs}` : 'Resumen del sobre',
+      againLabel: st.packNo < packs ? `Abrir el siguiente (${st.packNo + 1} de ${packs})` : 'Abrir otro sobre',
+      restart: () => this.setState({ phase: 'pack', i: 0, flipped: false, tear: 0, packNo: st.packNo < packs ? st.packNo + 1 : 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

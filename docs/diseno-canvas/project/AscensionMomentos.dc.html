@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fundir — los cuatro momentos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+</style>
+</helmet>
+<div style="width:1800px;height:960px;box-sizing:border-box;padding:24px 30px;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">1 · Ficha.</span> Barra segmentada 10 / 15 / 25 y elección de acabado.</span>
+<dc-import name="Ascension" start="ficha" frozen="{{ true }}" hint-size="390px,844px"></dc-import>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">2 · Reunir.</span> Las copias vuelan hacia la carta y se funden en ella.</span>
+<dc-import name="Ascension" start="gather" frozen="{{ true }}" hint-size="390px,844px"></dc-import>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">3 · Ascender.</span> Haz de luz, la carta sube, estalla y cambia de nivel.</span>
+<dc-import name="Ascension" start="rise" frozen="{{ true }}" hint-size="390px,844px"></dc-import>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">4 · Resultado.</span> Sello de estrellas, nombre del nivel y lo que falta para el siguiente.</span>
+<dc-import name="Ascension" start="done" frozen="{{ true }}" hint-size="390px,844px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1800,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

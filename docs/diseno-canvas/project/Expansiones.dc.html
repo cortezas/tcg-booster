@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Expansiones por era</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+a{color:#5BC8F5}a:hover{color:#8FDCFA}
+.mono{font-family:'JetBrains Mono',monospace}
+a:focus-visible,button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+input::placeholder{color:#7D849A}
+.scroller::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column">
+
+<div style="padding:48px 20px 12px;display:flex;flex-direction:column;gap:14px;background:#0A0C12;box-shadow:0 1px 0 #1A1E2A">
+<div style="display:flex;align-items:center;gap:12px">
+<a href="Inicio.dc.html" aria-label="Volver a juegos" style="width:44px;height:44px;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="flex:1;display:flex;flex-direction:column">
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">Pokémon TCG</h1>
+<span class="mono" style="font-size:12px;color:#A3AABD">164 expansiones · 18% global</span>
+</div>
+</div>
+<label style="display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:14px;background:#12151E;box-shadow:inset 0 0 0 1px #2C3245">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3AABD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<input aria-label="Buscar expansión o era" placeholder="Buscar expansión o era" value="{{q}}" onChange="{{onQ}}" style="flex:1;min-width:0;border:0;background:transparent;color:#EEF0F6;font:inherit;font-size:15px;outline:none">
+</label>
+<div class="scroller" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">
+<sc-for list="{{eras}}" as="e" hint-placeholder-count="5">
+<button onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="flex:none;height:34px;padding:0 13px;border:0;border-radius:999px;font-size:13px;font-weight:600;background:{{e.bg}};color:{{e.fg}};box-shadow:inset 0 0 0 1px {{e.ring}}">{{e.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="flex:1;overflow:auto;padding:4px 20px 110px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<section style="display:flex;flex-direction:column;gap:10px;padding-top:16px">
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<h2 style="margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:700">{{g.era}}</h2>
+<span class="mono" style="font-size:11px;color:#A3AABD">{{g.count}} · {{g.pct}}%</span>
+</div>
+<sc-for list="{{g.sets}}" as="s" hint-placeholder-count="3">
+<a href="Coleccion.dc.html" style="text-decoration:none;color:inherit;display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:#12151E;box-shadow:inset 0 0 0 1px {{s.ring}}">
+<div style="width:56px;height:56px;flex:none;border-radius:12px;background:#1A1E2A;display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:10px;line-height:11px;text-align:center;white-space:pre-line;color:{{s.hue}}">{{s.mark}}</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{s.name}}</span><span class="mono" style="font-size:12px;color:{{s.pctColor}}">{{s.pct}}%</span></div>
+<div style="height:5px;border-radius:999px;background:#232838;overflow:hidden"><div style="width:{{s.pct}}%;height:100%;border-radius:999px;background:{{s.bar}}"></div></div>
+<span class="mono" style="font-size:11px;color:#A3AABD">{{s.have}}/{{s.total}} · {{s.date}}</span>
+</div>
+</a>
+</sc-for>
+</section>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 12px;text-align:center">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3A4157" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4M8 11h6"></path></svg>
+<span style="font-size:16px;font-weight:600">Nada con ese nombre</span>
+<span style="font-size:14px;color:#A3AABD">Prueba con el nombre de la era o con menos letras.</span>
+</div>
+</sc-if>
+</div>
+
+<nav aria-label="Principal" style="position:absolute;left:0;right:0;bottom:0;padding:10px 24px 26px;background:rgba(14,17,24,.94);box-shadow:inset 0 1px 0 #1F2433;display:flex;justify-content:space-around">
+<a href="Inicio.dc.html" aria-current="page" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:88px;color:#EEF0F6">
+<span style="width:56px;height:30px;border-radius:999px;background:#232838;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="11" height="15" rx="2"></rect><path d="M18 6.5l2 .6-3.6 12.6-7.5-2.1"></path></svg></span>
+<span style="font-size:12px;font-weight:600">Juegos</span></a>
+<a href="Estadisticas.dc.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:88px;color:#A3AABD">
+<span style="width:56px;height:30px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3AABD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg></span>
+<span style="font-size:12px;font-weight:500">Estadísticas</span></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', era: 'Todas' }; }
+  renderVals() {
+    const data = [
+      { era: 'Escarlata y Púrpura', sets: [
+        ['Corona Estelar', 'CORONA\nESTELAR', '#5BC8F5', 175, 175, 'sep 2024'],
+        ['Fuerzas Temporales', 'FUERZAS\nTEMP.', '#A77BFF', 61, 218, 'mar 2024'],
+        ['Llama Obsidiana', 'LLAMA\nOBS.', '#FF8A5B', 142, 198, 'ago 2023'],
+        ['Destino Paldea', 'DESTINO\nPALDEA', '#F2C14E', 0, 245, 'ene 2024'] ] },
+      { era: 'Espada y Escudo', sets: [
+        ['Cenit Real', 'CENIT\nREAL', '#F06FC8', 98, 230, 'ene 2023'],
+        ['Tempestad Plateada', 'TEMP.\nPLATEADA', '#9AA3B5', 24, 215, 'nov 2022'],
+        ['Origen Perdido', 'ORIGEN\nPERDIDO', '#4CC38A', 7, 247, 'sep 2022'] ] },
+      { era: 'Sol y Luna', sets: [
+        ['Eclipse Cósmico', 'ECLIPSE\nCÓSMICO', '#5B9BFF', 0, 272, 'nov 2019'] ] }
+    ];
+    const q = (this.state.q || '').toLowerCase();
+    const eraSel = this.state.era;
+    const groups = data
+      .filter((g) => eraSel === 'Todas' || g.era === eraSel)
+      .map((g) => {
+        const sets = g.sets
+          .filter((s) => !q || s[0].toLowerCase().includes(q) || g.era.toLowerCase().includes(q))
+          .map(([name, mark, hue, have, total, date]) => {
+            const pct = Math.round((have / total) * 100);
+            const done = pct === 100;
+            return { name, mark, hue, have, total, date, pct,
+              bar: done ? '#F2C14E' : '#F4F1EA',
+              pctColor: done ? '#F2C14E' : (pct === 0 ? '#A3AABD' : '#EEF0F6'),
+              ring: done ? 'rgba(242,193,78,.35)' : 'transparent' };
+          });
+        const h = g.sets.reduce((a, s) => a + s[3], 0), t = g.sets.reduce((a, s) => a + s[4], 0);
+        return { era: g.era, sets, count: g.sets.length + ' exp.', pct: Math.round((h / t) * 100) };
+      })
+      .filter((g) => g.sets.length);
+    const eraNames = ['Todas', 'Escarlata y Púrpura', 'Espada y Escudo', 'Sol y Luna', 'XY', 'Negro y Blanco'];
+    return {
+      q: this.state.q,
+      onQ: (e) => this.setState({ q: e.target.value }),
+      eras: eraNames.map((n) => {
+        const on = n === eraSel;
+        return { label: n, on, pick: () => this.setState({ era: n }),
+          bg: on ? '#F4F1EA' : '#12151E', fg: on ? '#0A0C12' : '#EEF0F6', ring: on ? '#F4F1EA' : '#2C3245' };
+      }),
+      groups,
+      empty: groups.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

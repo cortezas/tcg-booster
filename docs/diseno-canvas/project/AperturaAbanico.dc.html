@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apertura · abanico (nueva)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.ab-bk{border-radius:9px;background:repeating-conic-gradient(from 0deg at 50% 50%,#161A28 0 6deg,#10131D 6deg 12deg)}
+@keyframes ab-in{0%{transform:translateY(40px) rotateY(90deg) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ab-breathe{0%,100%{box-shadow:inset 0 0 0 1px var(--c),0 0 6px var(--c)}50%{box-shadow:inset 0 0 0 1px var(--c),0 0 16px var(--c)}}
+@media (prefers-reduced-motion: reduce){.ab-anim{animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(70% 45% at 50% 40%,{{amb}},#06070B 80%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif;transition:background .4s">
+<header style="position:absolute;left:0;right:0;top:50px;display:flex;flex-direction:column;align-items:center;gap:6px">
+<span style="font-size:13px;font-weight:600">Llama Obsidiana · modo abanico</span>
+<span class="mono" style="font-size:12px;color:#A3AABD">{{count}}</span>
+</header>
+
+<div style="position:absolute;left:0;right:0;top:110px;height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+<sc-if value="{{hasFocus}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{focusList}}" as="f" hint-placeholder-count="1">
+<div class="ab-anim" style="position:relative;animation:ab-in .5s cubic-bezier(.2,.8,.2,1)">
+<div aria-hidden="true" style="position:absolute;inset:-50px;border-radius:50%;background:radial-gradient(closest-side,{{f.c}}55,transparent)"></div>
+<dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{f.c}}" w="{{ 200 }}" card-name="{{f.n}}" art="{{f.art}}" hint-size="200px,280px"></dc-import>
+</div>
+<span style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{f.c}}">{{f.t}}<sc-if value="{{f.isNew}}" hint-placeholder-val="{{ false }}"><span style="margin-left:8px;padding:2px 8px;border-radius:999px;background:#F4F1EA;color:#0A0C12;font-size:10.5px">NUEVA</span></sc-if></span>
+</sc-for>
+</sc-if>
+<sc-if value="{{noFocus}}" hint-placeholder-val="{{ false }}">
+<span style="font-family:Unbounded,sans-serif;font-size:22px;font-weight:700;text-align:center;line-height:30px">Elige el orden.<br>Tú decides cuál va primero.</span>
+<span style="font-size:13px;color:#A3AABD;text-align:center;max-width:280px">Algunas brillan un poco más por el borde. No dice qué son, solo que merece la pena.</span>
+</sc-if>
+</div>
+
+<div style="position:absolute;left:195px;top:690px;width:0;height:0">
+<sc-for list="{{fan}}" as="k" hint-placeholder-count="10">
+<button onClick="{{k.tap}}" aria-label="{{k.aria}}" style="position:absolute;left:-34px;top:-210px;width:68px;height:95px;padding:0;border:0;background:none;transform-origin:34px 210px;transform:rotate({{k.a}}deg) translateY({{k.y}}px);transition:transform .3s cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{k.down}}" hint-placeholder-val="{{ true }}"><div class="ab-bk ab-anim" style="width:68px;height:95px;--c:{{k.c}};box-shadow:inset 0 0 0 1px {{k.c}};animation:{{k.anim}}"></div></sc-if>
+<sc-if value="{{k.up}}" hint-placeholder-val="{{ false }}"><div style="opacity:{{k.op}}"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{k.c}}" w="{{ 68 }}" card-name="" art="{{k.art}}" mini="{{ true }}" hint-size="68px,95px"></dc-import></div></sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="position:absolute;left:16px;right:16px;bottom:40px;display:flex;gap:8px">
+<button onClick="{{revealAll}}" style="flex:1;height:50px;border:0;border-radius:15px;background:{{allBg}};color:{{allFg}};font-size:15px;font-weight:700">{{allLabel}}</button>
+<button onClick="{{reset}}" aria-label="Empezar de nuevo" style="width:50px;height:50px;border:0;border-radius:15px;background:#1A1E2A;color:#EEF0F6;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"></path></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"revealed":{"editor":"int","min":0,"max":10,"default":0},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); const n = p.revealed || 0; this.state = { up: [7, 2, 0, 5, 9, 1, 3, 4, 6, 8].slice(0, n), focus: n ? [7, 2, 0, 5, 9, 1, 3, 4, 6, 8][n - 1] : -1 }; }
+  renderVals() {
+    const st = this.state;
+    const C = ['#9AA3B5', '#4CC38A', '#5B9BFF', '#A77BFF', '#F06FC8', '#FF8A5B', '#E9E4FF', '#F2C14E'];
+    const T = ['Común', 'Poco común', 'Rara', 'Holo', 'Ultra rara', 'Ilustración', 'Especial', 'Hiper rara'];
+    const P = [[0, 'Hojaraz', 'leaf', 0], [1, 'Galerna', 'leaf', 1], [0, 'Ascuín', 'ember', 0], [2, 'Umbral', 'ocean', 1], [0, 'Marejo', 'ocean', 1], [1, 'Polvorín', 'ember', 0], [0, 'Cobalto', 'ocean', 0], [4, 'Vórtice ex', 'violet', 1], [3, 'Abisal', 'violet', 1], [0, 'Charcol', 'violet', 0]];
+    const N = P.length;
+    const f = st.focus >= 0 ? P[st.focus] : null;
+    const all = st.up.length === N;
+    const omen = (lvl) => lvl >= 4 ? 2 : lvl >= 2 ? 1 : 0;
+    return {
+      amb: f && f[0] >= 2 ? C[f[0]] + '30' : '#141826',
+      count: `${st.up.length} de ${N} reveladas`,
+      hasFocus: !!f, noFocus: !f,
+      focusList: f ? [{ c: C[f[0]], n: f[1], art: f[2], t: T[f[0]], isNew: !!f[3], key: st.focus }] : [],
+      fan: P.map(([lvl, n, art], i) => {
+        const up = st.up.includes(i); const o = omen(lvl);
+        return {
+          a: Math.round((i - (N - 1) / 2) * 7.5), y: st.focus === i ? -26 : 0, down: !up, up, art, c: up ? C[lvl] : o === 2 ? C[lvl] : o === 1 ? '#3A4560' : '#2C3245',
+          op: st.focus === i ? 1 : .8,
+          anim: o === 2 ? 'ab-breathe 1.4s ease-in-out infinite' : 'none',
+          aria: up ? `${n}, ${T[lvl]}` : `Carta ${i + 1}, boca abajo. Toca para revelarla`,
+          tap: () => { if (!up) this.setState({ up: [...st.up, i], focus: i }); else this.setState({ focus: i }); }
+        };
+      }),
+      allLabel: all ? 'Ver el resumen' : 'Revelar el resto', allBg: '#F4F1EA', allFg: '#0A0C12',
+      revealAll: () => { if (!all) this.setState({ up: P.map((_, i) => i), focus: 7 }); },
+      reset: () => this.setState({ up: [], focus: -1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

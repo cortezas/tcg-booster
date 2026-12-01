@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Juegos — móvil, con menú lateral</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.noscroll::-webkit-scrollbar{display:none}
+.noscroll>*{flex-shrink:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif">
+
+<header style="position:absolute;left:0;right:0;top:0;z-index:5;padding:44px 16px 10px;display:flex;align-items:center;gap:10px;background:rgba(10,12,18,.94);box-shadow:0 1px 0 #1A1E2A">
+<button onClick="{{open}}" aria-label="Abrir menú" aria-expanded="{{isOpen}}" aria-controls="menu" style="width:44px;height:44px;border:0;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg></button>
+<h1 style="flex:1;margin:0;font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">Juegos</h1>
+<span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:#12151E;box-shadow:inset 0 0 0 1px #2C3245"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5BC8F5" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"></path></svg><span class="mono" style="font-size:13px">12.450</span><span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">de polvo</span></span>
+</header>
+
+<div class="noscroll" style="position:absolute;inset:0;overflow-y:auto;padding:110px 16px 110px;display:flex;flex-direction:column;gap:22px">
+
+<a href="Apertura.dc.html" style="text-decoration:none;color:inherit;position:relative;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#2A1A12,#141824 70%);box-shadow:inset 0 0 0 1px rgba(255,138,91,.35),0 14px 32px rgba(0,0,0,.45)">
+<div style="position:relative;width:58px;height:78px;flex:none;border-radius:10px;background:linear-gradient(165deg,#5A2E18,#1E120A);box-shadow:inset 0 0 0 1px rgba(255,138,91,.6),0 0 18px rgba(255,138,91,.35);display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-size:13px;font-weight:700;color:#FF8A5B">TB</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#FFB48F;font-weight:700">Recompensa diaria</span>
+<strong style="font-size:16px">Sobre premium listo</strong>
+<span style="font-size:12.5px;color:#A3AABD">Racha de <span class="mono" style="color:#EEF0F6">12</span> días · holo asegurada</span>
+</div>
+<span style="height:40px;padding:0 16px;border-radius:12px;background:#F4F1EA;color:#0A0C12;font-size:14px;font-weight:700;display:flex;align-items:center">Abrir</span>
+</a>
+
+<section aria-labelledby="seg" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="seg" style="margin:0;font-size:16px;font-weight:700">Seguir</h2><span style="font-size:12px;color:#A3AABD">últimas expansiones</span></div>
+<div class="noscroll" style="display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px">
+<sc-for list="{{recent}}" as="r" hint-placeholder-count="4">
+<a href="Coleccion.dc.html" style="text-decoration:none;color:inherit;flex:none;width:150px;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:#12151E">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="width:38px;height:38px;border-radius:10px;background:{{r.bg}};display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-size:11px;font-weight:700;color:{{r.fg}}">{{r.ab}}</span><span class="mono" style="font-size:12px">{{r.p}}%</span></div>
+<strong style="font-size:13.5px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.n}}</strong>
+<span style="font-size:11px;color:#A3AABD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.g}}</span>
+<div style="height:4px;border-radius:999px;background:#232838;overflow:hidden"><div style="width:{{r.p}}%;height:100%;background:#F4F1EA"></div></div>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="mis" style="display:flex;flex-direction:column;gap:10px">
+<h2 id="mis" style="margin:0;font-size:16px;font-weight:700">Mis juegos</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{mine}}" as="j" hint-placeholder-count="4">
+<a href="Expansiones.dc.html" style="text-decoration:none;color:inherit;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:128px;padding:12px;border-radius:18px;overflow:hidden;background:{{j.bg}};box-shadow:inset 0 0 0 1px {{j.ring}}">
+<div aria-hidden="true" style="position:absolute;right:-10px;top:8px;width:54px;height:76px;border-radius:7px;transform:rotate(12deg);background:linear-gradient(160deg,{{j.c1}},#0E1118);box-shadow:inset 0 0 0 1px {{j.ring}}"></div>
+<div aria-hidden="true" style="position:absolute;right:30px;top:14px;width:54px;height:76px;border-radius:7px;transform:rotate(-6deg);background:linear-gradient(160deg,{{j.c2}},#0E1118);box-shadow:inset 0 0 0 1px {{j.ring}}"></div>
+<strong style="position:relative;font-size:14px;line-height:17px">{{j.n}}</strong>
+<div style="position:relative;display:flex;align-items:center;gap:8px"><div style="flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden"><div style="width:{{j.p}}%;height:100%;background:#F4F1EA"></div></div><span class="mono" style="font-size:11px">{{j.p}}%</span></div>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="all" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="all" style="margin:0;font-size:16px;font-weight:700">Todos los juegos</h2><span class="mono" style="font-size:12px;color:#A3AABD">26</span></div>
+<div class="noscroll" role="toolbar" aria-label="Filtrar juegos" style="display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="5">
+<button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex:none;height:34px;padding:0 13px;border:0;border-radius:999px;font-size:13px;font-weight:600;background:{{c.bg}};color:{{c.fg}};box-shadow:inset 0 0 0 1px {{c.ring}}">{{c.l}}</button>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<sc-for list="{{games}}" as="g" hint-placeholder-count="9">
+<a href="Expansiones.dc.html" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#12151E">
+<span style="height:54px;border-radius:10px;background:{{g.bg}};display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-size:13px;font-weight:700;color:{{g.fg}}">{{g.ab}}</span>
+<span style="font-size:12px;font-weight:600;line-height:15px;height:30px;overflow:hidden">{{g.n}}</span>
+<span class="mono" style="font-size:10.5px;color:#7D849A">{{g.e}} exp.</span>
+</a>
+</sc-for>
+</div>
+</section>
+</div>
+
+<nav aria-label="Principal" style="position:absolute;left:0;right:0;bottom:0;z-index:5;padding:8px 12px 26px;background:rgba(14,17,24,.96);box-shadow:inset 0 1px 0 #1F2433;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+<sc-for list="{{tabs}}" as="n" hint-placeholder-count="4">
+<a href="{{n.href}}" aria-current="{{n.cur}}" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:{{n.fg}}">
+<span style="position:relative;width:56px;height:30px;border-radius:999px;background:{{n.bg}};display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg><sc-if value="{{n.badge}}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;right:8px;top:0;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#FF7A7A;color:#1A0707;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{n.count}}</span></sc-if></span>
+<span style="font-size:11px;font-weight:{{n.fw}}">{{n.l}}</span>
+</a>
+</sc-for>
+</nav>
+
+<div onClick="{{close}}" aria-hidden="true" style="position:absolute;inset:0;z-index:9;background:rgba(4,5,8,.62);opacity:{{scrimOp}};pointer-events:{{scrimPe}};transition:opacity .25s"></div>
+<aside id="menu" aria-label="Menú" aria-hidden="{{notOpen}}" style="position:absolute;left:0;top:0;bottom:0;z-index:10;width:304px;box-sizing:border-box;padding:46px 14px 24px;background:#0F121A;box-shadow:1px 0 0 #1F2433,24px 0 60px rgba(0,0,0,.6);transform:translateX({{panelX}});transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:14px;overflow-y:auto">
+<div style="display:flex;align-items:center;gap:12px;padding:6px 4px">
+<div style="position:relative;width:52px;height:52px;flex:none"><div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(#F7D774 0 46%,#232838 46% 100%)"></div><div style="position:absolute;inset:3px;border-radius:50%;background:linear-gradient(150deg,#4A2E6E,#1A1230);display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-size:18px;font-weight:700">R</div></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><strong style="font-size:16px">raul</strong><span style="font-size:12px;color:#F7D774;font-weight:600">Guardián Estelar · nv 23</span></div>
+<button onClick="{{close}}" aria-label="Cerrar menú" style="width:40px;height:40px;border:0;border-radius:12px;background:#1A1E2A;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<div style="padding:10px 12px;border-radius:12px;background:#12151E;display:flex;flex-direction:column"><span class="mono" style="font-size:14px">12.450</span><span style="font-size:11px;color:#A3AABD">polvo</span></div>
+<div style="padding:10px 12px;border-radius:12px;background:#12151E;display:flex;flex-direction:column"><span class="mono" style="font-size:14px">12 días</span><span style="font-size:11px;color:#A3AABD">racha</span></div>
+</div>
+<sc-for list="{{groups}}" as="grp" hint-placeholder-count="4">
+<nav aria-label="{{grp.t}}" style="display:flex;flex-direction:column;gap:2px">
+<span style="padding:6px 12px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7D849A;font-weight:700">{{grp.t}}</span>
+<sc-for list="{{grp.items}}" as="it" hint-placeholder-count="3">
+<a href="{{it.href}}" aria-current="{{it.cur}}" style="text-decoration:none;display:flex;align-items:center;gap:12px;height:46px;padding:0 12px;border-radius:12px;background:{{it.bg}};color:{{it.fg}};font-size:14.5px;font-weight:{{it.fw}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"></path></svg>
+<span style="flex:1">{{it.l}}</span>
+<sc-if value="{{it.hasTag}}" hint-placeholder-val="{{ false }}"><span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:{{it.tagBg}};color:{{it.tagFg}}">{{it.tag}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+</sc-for>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"menuOpen":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: !!p.menuOpen, cat: 'Todos' }; }
+  renderVals() {
+    const I = {
+      games: 'M4 3h11v15H4zM18 6.5l2 .6-3.6 12.6-7.5-2.1',
+      inv: 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
+      social: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M19 8a3 3 0 0 1 0 6',
+      pass: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z',
+      shop: 'M6 3h12l-1 4H7zM7 7v14h10V7M9 12h6',
+      search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+      user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+      cog: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+      trade: 'M7 7h13l-3-3M17 17H4l3 3',
+      duel: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2',
+      admin: 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',
+      out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'
+    };
+    const st = this.state;
+    const mk = (l, d, href, cur, tag, tagKind) => ({ l, d, href, cur: cur ? 'page' : 'false', bg: cur ? '#1A1E2A' : 'transparent', fg: cur ? '#EEF0F6' : '#C9CEDB', fw: cur ? 600 : 500,
+      hasTag: !!tag, tag, tagBg: tagKind === 'new' ? 'rgba(247,215,116,.15)' : 'rgba(255,122,122,.15)', tagFg: tagKind === 'new' ? '#F7D774' : '#FF9C9C' });
+    const cats = ['Todos', 'TCG', 'Deportes', 'Videojuegos', 'Lucha'];
+    const all = [
+      ['Pokémon TCG', 'PK', 151, 'TCG', '#FF8A5B'], ['One Piece', 'OP', 32, 'TCG', '#F06FC8'], ['Magic', 'MTG', 139, 'TCG', '#6FD6A3'],
+      ['Yu-Gi-Oh!', 'YGO', 88, 'TCG', '#F2C14E'], ['Lorcana', 'LOR', 9, 'TCG', '#A77BFF'], ['Riftbound', 'RB', 4, 'Videojuegos', '#8DB8FF'],
+      ['LoL · Skins', 'LoL', 64, 'Videojuegos', '#5BC8F5'], ['Star Wars Unlimited', 'SWU', 8, 'TCG', '#FF9C9C'], ['Digimon', 'DGM', 22, 'TCG', '#4CC38A'],
+      ['Dragon Ball FW', 'DBF', 9, 'TCG', '#FFB48F'], ['Topps NBA', 'NBA', 12, 'Deportes', '#F06FC8'], ['Fútbol', 'FUT', 18, 'Deportes', '#6FD6A3'],
+      ['WWE', 'WWE', 10, 'Lucha', '#C9CEDB'], ['Gundam', 'GD', 5, 'TCG', '#8DB8FF']
+    ];
+    const list = all.filter((g) => st.cat === 'Todos' || g[3] === st.cat).slice(0, 9);
+    return {
+      isOpen: st.open, notOpen: !st.open,
+      open: () => this.setState({ open: true }), close: () => this.setState({ open: false }),
+      scrimOp: st.open ? 1 : 0, scrimPe: st.open ? 'auto' : 'none', panelX: st.open ? '0' : '-105%',
+      recent: [
+        { n: 'Llama Obsidiana', g: 'Pokémon TCG', p: 72, ab: 'PK', bg: 'rgba(255,138,91,.15)', fg: '#FF8A5B' },
+        { n: 'Romance Dawn', g: 'One Piece', p: 41, ab: 'OP', bg: 'rgba(240,111,200,.15)', fg: '#F06FC8' },
+        { n: 'Base Set', g: 'Pokémon TCG', p: 33, ab: 'PK', bg: 'rgba(255,138,91,.15)', fg: '#FF8A5B' },
+        { n: 'Arcade', g: 'LoL · Skins', p: 58, ab: 'LoL', bg: 'rgba(91,200,245,.15)', fg: '#5BC8F5' }
+      ],
+      mine: [
+        { n: 'Pokémon TCG', p: 18, bg: 'linear-gradient(160deg,#2A1A12,#12151E)', ring: 'rgba(255,138,91,.35)', c1: '#5A3A22', c2: '#4A2E6E' },
+        { n: 'One Piece', p: 9, bg: 'linear-gradient(160deg,#2A1226,#12151E)', ring: 'rgba(240,111,200,.35)', c1: '#5E2550', c2: '#1E3A6A' },
+        { n: 'LoL · Skins', p: 11, bg: 'linear-gradient(160deg,#122238,#12151E)', ring: 'rgba(91,200,245,.35)', c1: '#1E3A6A', c2: '#2E3A55' },
+        { n: 'Magic', p: 2, bg: 'linear-gradient(160deg,#132A22,#12151E)', ring: 'rgba(76,195,138,.35)', c1: '#1F4A3A', c2: '#5A4718' }
+      ],
+      cats: cats.map((l) => { const on = l === st.cat; return { l, on, pick: () => this.setState({ cat: l }), bg: on ? '#F4F1EA' : '#12151E', fg: on ? '#0A0C12' : '#EEF0F6', ring: on ? '#F4F1EA' : '#2C3245' }; }),
+      games: list.map(([n, ab, e, , c]) => ({ n, ab, e, bg: `linear-gradient(160deg,${c}33,#1A1E2A)`, fg: c })),
+      tabs: [['Juegos', I.games, 'JuegosMovil.dc.html', true], ['Inventario', I.inv, 'InventarioMovil.dc.html', false], ['Social', I.social, 'SocialMovil.dc.html', false, 3], ['Perfil', I.user, 'PerfilMovil.dc.html', false]].map(([l, d, href, on, count]) => ({ l, d, href, cur: on ? 'page' : 'false', fg: on ? '#EEF0F6' : '#A3AABD', bg: on ? '#232838' : 'transparent', fw: on ? 700 : 500, badge: !!count, count })),
+      groups: [
+        { t: 'Jugar', items: [mk('Juegos', I.games, 'JuegosMovil.dc.html', true), mk('Inventario', I.inv, 'InventarioMovil.dc.html'), mk('Buscar cartas', I.search, '#')] },
+        { t: 'Comunidad', items: [mk('Social', I.social, 'SocialMovil.dc.html', false, '3', 'alert'), mk('Cambios', I.trade, '#', false, '1', 'alert'), mk('Duelos', I.duel, '#')] },
+        { t: 'Progreso', items: [mk('Pase de temporada', I.pass, '#', false, 'Nivel', 'new'), mk('Tienda', I.shop, '#'), mk('Perfil', I.user, 'PerfilMovil.dc.html')] },
+        { t: 'Más', items: [mk('Ajustes', I.cog, '#'), mk('Admin', I.admin, '#'), mk('Cerrar sesión', I.out, '#')] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

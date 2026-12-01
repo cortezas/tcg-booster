@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Social — móvil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.noscroll::-webkit-scrollbar{display:none}
+.noscroll>*{flex-shrink:0}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif">
+
+<header style="position:absolute;left:0;right:0;top:0;z-index:5;padding:44px 16px 12px;display:flex;flex-direction:column;gap:12px;background:rgba(10,12,18,.96);box-shadow:0 1px 0 #1A1E2A">
+<div style="display:flex;align-items:center;gap:10px">
+<a href="MenuMovil.dc.html" aria-label="Abrir menú" style="width:44px;height:44px;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg></a>
+<h1 style="flex:1;margin:0;font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">Social</h1>
+<button aria-label="Añadir amigo" style="width:44px;height:44px;border:0;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"></path></svg></button>
+</div>
+<div role="tablist" aria-label="Secciones de Social" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;border-radius:14px;background:#12151E">
+<sc-for list="{{tabsTop}}" as="t" hint-placeholder-count="4">
+<button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:36px;border:0;border-radius:10px;background:{{t.bg}};color:{{t.fg}};font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px">{{t.l}}<sc-if value="{{t.hasN}}" hint-placeholder-val="{{ false }}"><span class="mono" style="min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#FF7A7A;color:#2A0A0A;font-size:10px;display:flex;align-items:center;justify-content:center">{{t.n}}</span></sc-if></button>
+</sc-for>
+</div>
+</header>
+
+<div class="noscroll" role="tabpanel" style="position:absolute;inset:0;overflow-y:auto;padding:164px 16px 110px;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{isMuro}}" hint-placeholder-val="{{ true }}">
+<div class="noscroll" style="display:flex;gap:14px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px">
+<sc-for list="{{friends}}" as="f" hint-placeholder-count="6">
+<a href="#" style="flex:none;text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;width:58px">
+<span style="position:relative;width:52px;height:52px;border-radius:50%;background:{{f.bg}};box-shadow:0 0 0 2px #0A0C12,0 0 0 4px {{f.ring}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">{{f.i}}<sc-if value="{{f.on}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#4CC38A;box-shadow:0 0 0 2px #0A0C12"></span></sc-if></span>
+<span style="font-size:11px;color:#A3AABD;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{f.n}}</span>
+</a>
+</sc-for>
+</div>
+<sc-for list="{{feed}}" as="p" hint-placeholder-count="4">
+<article style="display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:18px;background:#12151E;box-shadow:inset 0 0 0 1px {{p.ring}}">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:36px;height:36px;border-radius:50%;background:{{p.av}};display:flex;align-items:center;justify-content:center;font-weight:700">{{p.i}}</span>
+<div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px"><strong>{{p.who}}</strong> <span style="color:#A3AABD">{{p.verb}}</span></span><span style="font-size:11.5px;color:#7D849A">{{p.when}}</span></div>
+<span style="padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:{{p.kBg}};color:{{p.kFg}}">{{p.kind}}</span>
+</div>
+<sc-if value="{{p.isPull}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:14px;align-items:center">
+<dc-import name="FundidaCard" stars="{{p.stars}}" finish="gold" tier="{{p.tier}}" w="{{ 96 }}" card-name="{{p.card}}" art="{{p.art}}" mini="{{ true }}" hint-size="96px,134px"></dc-import>
+<div style="flex:1;display:flex;flex-direction:column;gap:5px"><strong style="font-size:15px">{{p.card}}</strong><span style="font-size:12px;color:#A3AABD">{{p.set}}</span><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:{{p.tier}}"><span style="width:7px;height:7px;border-radius:50%;background:{{p.tier}}"></span>{{p.rar}}</span><span class="mono" style="font-size:12px;color:#6FD6A3">{{p.price}}</span></div>
+</div>
+</sc-if>
+<sc-if value="{{p.isTrade}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:8px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="#F06FC8" w="{{ 84 }}" card-name="Vórtice ex" art="violet" mini="{{ true }}" hint-size="84px,117px"></dc-import><span style="font-size:11px;color:#A3AABD">te pide</span></div>
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A3AABD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"></path></svg>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="#FF8A5B" w="{{ 84 }}" card-name="Brasa" art="ember" mini="{{ true }}" hint-size="84px,117px"></dc-import><span style="font-size:11px;color:#A3AABD">te da</span></div>
+</div>
+</sc-if>
+<sc-if value="{{p.hasCta}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px"><button style="flex:1;height:42px;border:0;border-radius:12px;background:#F4F1EA;color:#0A0C12;font-size:14px;font-weight:700">{{p.cta}}</button><button style="flex:1;height:42px;border:0;border-radius:12px;background:transparent;color:#EEF0F6;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px #2C3245">{{p.cta2}}</button></div>
+</sc-if>
+<div style="display:flex;gap:8px">
+<sc-for list="{{p.reacts}}" as="r" hint-placeholder-count="3">
+<button aria-pressed="{{r.mine}}" aria-label="{{r.aria}}" style="height:32px;padding:0 10px;border:0;border-radius:999px;background:{{r.bg}};color:{{r.fg}};font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.d}}"></path></svg><span class="mono">{{r.n}}</span></button>
+</sc-for>
+</div>
+</article>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{isRank}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Periodo" style="display:flex;gap:8px"><span style="height:32px;padding:0 12px;border-radius:999px;background:#F4F1EA;color:#0A0C12;font-size:12.5px;font-weight:700;display:flex;align-items:center">Esta semana</span><span style="height:32px;padding:0 12px;border-radius:999px;background:#12151E;font-size:12.5px;font-weight:600;display:flex;align-items:center;box-shadow:inset 0 0 0 1px #2C3245">Temporada</span><span style="height:32px;padding:0 12px;border-radius:999px;background:#12151E;font-size:12.5px;font-weight:600;display:flex;align-items:center;box-shadow:inset 0 0 0 1px #2C3245">Siempre</span></div>
+<div style="display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;padding-top:8px">
+<sc-for list="{{podium}}" as="d" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<span style="width:{{d.s}}px;height:{{d.s}}px;border-radius:50%;background:{{d.bg}};box-shadow:0 0 0 3px {{d.c}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px">{{d.i}}</span>
+<strong style="font-size:13px">{{d.n}}</strong>
+<div style="width:100%;height:{{d.h}}px;border-radius:14px 14px 4px 4px;background:linear-gradient(180deg,{{d.c}}33,#12151E);display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:2px"><span style="font-family:Unbounded,sans-serif;font-size:22px;font-weight:700;color:{{d.c}}">{{d.pos}}</span><span class="mono" style="font-size:11px;color:#A3AABD">{{d.pts}}</span></div>
+</div>
+</sc-for>
+</div>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{rest}}" as="r" hint-placeholder-count="6">
+<li style="display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;border-radius:14px;background:{{r.bg}};box-shadow:inset 0 0 0 1px {{r.ring}}">
+<span class="mono" style="width:22px;font-size:13px;color:#A3AABD">{{r.pos}}</span>
+<span style="width:34px;height:34px;border-radius:50%;background:#232838;display:flex;align-items:center;justify-content:center;font-weight:700">{{r.i}}</span>
+<strong style="flex:1;font-size:14px">{{r.n}}</strong>
+<span style="font-size:11.5px;color:{{r.dc}}">{{r.delta}}</span>
+<span class="mono" style="font-size:13px">{{r.pts}}</span>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+
+<sc-if value="{{isOther}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{others}}" as="o" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#12151E">
+<span style="width:40px;height:40px;border-radius:50%;background:#232838;display:flex;align-items:center;justify-content:center;font-weight:700">{{o.i}}</span>
+<div style="flex:1;display:flex;flex-direction:column;gap:3px"><strong style="font-size:14px">{{o.t}}</strong><span style="font-size:12px;color:#A3AABD">{{o.s}}</span></div>
+<span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:{{o.bBg}};color:{{o.bFg}}">{{o.b}}</span>
+</div>
+</sc-for>
+<button style="height:48px;border:0;border-radius:14px;background:#F4F1EA;color:#0A0C12;font-size:15px;font-weight:700">{{newLabel}}</button>
+</sc-if>
+</div>
+
+<nav aria-label="Principal" style="position:absolute;left:0;right:0;bottom:0;z-index:5;padding:8px 12px 26px;background:rgba(14,17,24,.97);box-shadow:inset 0 1px 0 #1F2433;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+<sc-for list="{{tabs}}" as="n" hint-placeholder-count="4">
+<a href="{{n.href}}" aria-current="{{n.cur}}" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:{{n.fg}}">
+<span style="width:56px;height:30px;border-radius:999px;background:{{n.bg}};display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg></span>
+<span style="font-size:11px;font-weight:{{n.fw}}">{{n.l}}</span>
+</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["muro","ranking","cambios","duelos"],"default":"muro"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: p.tab || 'muro' }; }
+  renderVals() {
+    const I = { games: 'M4 3h11v15H4zM18 6.5l2 .6-3.6 12.6-7.5-2.1', inv: 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4', social: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M19 8a3 3 0 0 1 0 6', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+      fire: 'M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z', star: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z', chat: 'M4 5h16v11H9l-5 4z' };
+    const t = this.state.tab;
+    const R = (a, b, c, mine) => [['Fuego', I.fire, a], ['Envidia', I.star, b], ['Comentarios', I.chat, c]].map(([l, d, n], i) => ({ d, n, mine: mine === i, aria: `${l}: ${n}`, bg: mine === i ? 'rgba(255,138,91,.16)' : '#1A1E2A', fg: mine === i ? '#FFB48F' : '#A3AABD' }));
+    const kind = (k, c) => ({ kind: k, kBg: c + '26', kFg: c });
+    const base = { isPull: false, isTrade: false, hasCta: false };
+    return {
+      tabsTop: [['muro', 'Muro', 0], ['ranking', 'Ranking', 0], ['cambios', 'Cambios', 1], ['duelos', 'Duelos', 2]].map(([k, l, n]) => { const on = t === k; return { l, n, hasN: n > 0, on, pick: () => this.setState({ tab: k }), bg: on ? '#232838' : 'transparent', fg: on ? '#EEF0F6' : '#A3AABD' }; }),
+      isMuro: t === 'muro', isRank: t === 'ranking', isOther: t === 'cambios' || t === 'duelos',
+      friends: [['Tú', 'R', '#F7D774', true, 'linear-gradient(150deg,#4A2E6E,#1A1230)'], ['marta', 'M', '#F06FC8', true, '#3A1A2E'], ['dani_op', 'D', '#5BC8F5', true, '#14283A'], ['javi', 'J', '#2C3245', false, '#232838'], ['lucía', 'L', '#4CC38A', true, '#14302A'], ['pablo', 'P', '#2C3245', false, '#232838'], ['sergio', 'S', '#2C3245', false, '#232838']].map(([n, i, ring, on, bg]) => ({ n, i, ring, on, bg })),
+      feed: [
+        { ...base, ...kind('Tirada', '#FF8A5B'), who: 'marta', i: 'M', av: '#3A1A2E', verb: 'ha sacado una ilustración', when: 'hace 4 min', ring: 'rgba(255,138,91,.35)', isPull: true, card: 'Corona Solar', set: 'Llama Obsidiana · 199/197', rar: 'Ilustración especial', tier: '#FF8A5B', art: 'ember', stars: 0, price: '184,00 €', reacts: R(12, 4, 3, 0) },
+        { ...base, ...kind('Cambio', '#5BC8F5'), who: 'dani_op', i: 'D', av: '#14283A', verb: 'te propone un cambio', when: 'hace 20 min', ring: '#1F2433', isTrade: true, hasCta: true, cta: 'Ver cambio', cta2: 'Rechazar', reacts: R(0, 0, 1, -1) },
+        { ...base, ...kind('Fundida', '#F7D774'), who: 'lucía', i: 'L', av: '#14302A', verb: 'ha forjado una carta a ★★', when: 'hace 1 h', ring: 'rgba(247,215,116,.35)', isPull: true, card: 'Abisal', set: 'Mareas · 88/165', rar: 'Holo', tier: '#A77BFF', art: 'ocean', stars: 2, price: 'Forjada en cromo', reacts: R(9, 7, 2, 1) },
+        { ...base, ...kind('Duelo', '#A77BFF'), who: 'javi', i: 'J', av: '#232838', verb: 'te reta a un duelo de sobres', when: 'hace 2 h', ring: '#1F2433', hasCta: true, cta: 'Aceptar duelo', cta2: 'Ahora no', reacts: R(2, 0, 0, -1) }
+      ],
+      podium: [
+        { pos: 2, n: 'dani_op', i: 'D', pts: '17.980', c: '#C9CEDB', bg: '#14283A', s: 56, h: 84 },
+        { pos: 1, n: 'marta', i: 'M', pts: '21.340', c: '#F2C14E', bg: '#3A1A2E', s: 68, h: 112 },
+        { pos: 3, n: 'lucía', i: 'L', pts: '16.210', c: '#FF8A5B', bg: '#14302A', s: 56, h: 68 }
+      ],
+      rest: [[4, 'raul', 'R', '15.880', '+2', true], [5, 'javi', 'J', '12.400', '−1', false], [6, 'pablo', 'P', '9.120', '=', false], [7, 'sergio', 'S', '7.560', '+1', false], [8, 'ana', 'A', '5.010', '−2', false], [9, 'iker', 'I', '2.330', '=', false]].map(([pos, n, i, pts, delta, me]) => ({ pos, n: me ? 'raul (tú)' : n, i, pts, delta, dc: delta.startsWith('+') ? '#4CC38A' : delta.startsWith('−') ? '#FF9C9C' : '#7D849A', bg: me ? '#1A1E2A' : 'transparent', ring: me ? '#F4F1EA55' : 'transparent' })),
+      others: t === 'cambios'
+        ? [{ i: 'D', t: 'dani_op · Vórtice ex por Brasa', s: 'Te lo propuso hace 20 min', b: 'Pendiente', bBg: 'rgba(255,122,122,.15)', bFg: '#FF9C9C' }, { i: 'M', t: 'marta · 3 cartas por Shanks', s: 'Esperando a marta', b: 'Enviado', bBg: '#232838', bFg: '#A3AABD' }, { i: 'L', t: 'lucía · Zoro por Galerna', s: 'Hecho ayer', b: 'Completado', bBg: 'rgba(76,195,138,.15)', bFg: '#6FD6A3' }]
+        : [{ i: 'J', t: 'javi te reta · 3 sobres de Base Set', s: 'Gana quien saque más valor', b: 'Nuevo', bBg: 'rgba(255,122,122,.15)', bFg: '#FF9C9C' }, { i: 'P', t: 'pablo te reta · 1 sobre de Arcade', s: 'Caduca en 5 h', b: 'Nuevo', bBg: 'rgba(255,122,122,.15)', bFg: '#FF9C9C' }, { i: 'M', t: 'Contra marta · Romance Dawn', s: 'Ganaste 62,40 € a 18,10 €', b: 'Victoria', bBg: 'rgba(76,195,138,.15)', bFg: '#6FD6A3' }],
+      newLabel: t === 'cambios' ? 'Proponer un cambio' : 'Retar a un amigo',
+      tabs: [['Juegos', I.games, 'JuegosMovil.dc.html', false], ['Inventario', I.inv, 'InventarioMovil.dc.html', false], ['Social', I.social, 'SocialMovil.dc.html', true], ['Perfil', I.user, 'PerfilMovil.dc.html', false]].map(([l, d, href, on]) => ({ l, d, href, cur: on ? 'page' : 'false', fg: on ? '#EEF0F6' : '#A3AABD', bg: on ? '#232838' : 'transparent', fw: on ? 700 : 500 }))
+    };
+  }
+}
+</script>
+</body>
+</html>

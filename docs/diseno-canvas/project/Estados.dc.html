@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estados vacío, carga y sin conexión</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+.mono{font-family:'JetBrains Mono',monospace}
+button:focus-visible,a:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+@keyframes sh{from{background-position:120% 0}to{background-position:-20% 0}}
+.sk{background:linear-gradient(100deg,#141824 30%,#1D2232 50%,#141824 70%);background-size:300% 100%;animation:sh 1.4s linear infinite}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
+</helmet>
+<div style="width:1330px;height:940px;box-sizing:border-box;padding:24px 20px;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px">
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">Vacío.</span> Expansión sin ninguna carta todavía.</span>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0A0C12;border-radius:0;box-shadow:inset 0 0 0 1px #1A1E2A;display:flex;flex-direction:column">
+<div style="padding:48px 20px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 0 #1A1E2A">
+<span style="width:44px;height:44px;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></span>
+<div style="display:flex;flex-direction:column"><span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:600">Escarlata y Púrpura</span><span style="font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">Destino Paldea</span></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 32px 80px;text-align:center">
+<div aria-hidden="true" style="position:relative;width:200px;height:170px">
+<span style="position:absolute;left:22px;top:20px;width:96px;height:134px;border-radius:10px;background:#161A25;box-shadow:inset 0 0 0 1px #262B3B;transform:rotate(-12deg)"></span>
+<span style="position:absolute;left:82px;top:20px;width:96px;height:134px;border-radius:10px;background:#161A25;box-shadow:inset 0 0 0 1px #262B3B;transform:rotate(12deg)"></span>
+<span style="position:absolute;left:52px;top:8px;width:96px;height:134px;border-radius:10px;background:#1A1E2A;box-shadow:inset 0 0 0 1px #3A4157;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#A3AABD" stroke-width="1.6" stroke-linecap="round"><path d="M12 6v12M6 12h12"></path></svg></span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-family:Unbounded,sans-serif;font-size:19px;font-weight:600">Tu álbum está en blanco</span>
+<span style="font-size:15px;line-height:22px;color:#A3AABD">245 cartas por descubrir. La primera siempre hace ilusión.</span>
+</div>
+<button style="height:56px;width:100%;border:0;border-radius:18px;background:#F4F1EA;color:#0A0C12;font-size:16px;font-weight:700">Abrir tu primer sobre</button>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">Cargando.</span> Esqueleto con la forma real; brillo lento.</span>
+<div aria-busy="true" aria-label="Cargando expansiones" style="position:relative;width:390px;height:844px;overflow:hidden;background:#0A0C12;box-shadow:inset 0 0 0 1px #1A1E2A;display:flex;flex-direction:column;gap:12px;padding:48px 20px 0;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:12px"><span class="sk" style="width:44px;height:44px;border-radius:12px"></span><div style="display:flex;flex-direction:column;gap:6px"><span class="sk" style="width:150px;height:18px;border-radius:6px"></span><span class="sk" style="width:110px;height:12px;border-radius:6px"></span></div></div>
+<span class="sk" style="height:46px;border-radius:14px"></span>
+<div style="display:flex;gap:8px"><span class="sk" style="width:64px;height:34px;border-radius:999px"></span><span class="sk" style="width:140px;height:34px;border-radius:999px"></span><span class="sk" style="width:120px;height:34px;border-radius:999px"></span></div>
+<span class="sk" style="width:160px;height:12px;border-radius:6px;margin-top:14px"></span>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div style="display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:#0F121A">
+<span class="sk" style="width:56px;height:56px;flex:none;border-radius:12px"></span>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="width:{{r}}%;height:14px;border-radius:6px"></span><span class="sk" style="height:5px;border-radius:999px"></span><span class="sk" style="width:40%;height:10px;border-radius:6px"></span></div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">Sin conexión.</span> La colección guardada sigue visible.</span>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0A0C12;box-shadow:inset 0 0 0 1px #1A1E2A;display:flex;flex-direction:column">
+<div role="status" style="margin:48px 20px 0;padding:12px 14px;border-radius:14px;background:rgba(255,122,122,.1);box-shadow:inset 0 0 0 1px rgba(255,122,122,.3);display:flex;gap:12px;align-items:center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF9C9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18"></path></svg>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">Sin conexión</span><span style="font-size:12px;color:#C9CEDB">Ves tu colección guardada a las 23:12</span></div>
+<button style="height:36px;padding:0 12px;border:0;border-radius:10px;background:#232838;color:#EEF0F6;font-size:13px;font-weight:600">Reintentar</button>
+</div>
+<div style="padding:16px 20px 0;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:600">Escarlata y Púrpura</span><span style="font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">Llama Obsidiana</span><span class="mono" style="font-size:14px;color:#A3AABD;margin-top:6px">142/198</span></div>
+<div style="padding:16px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<sc-for list="{{cached}}" as="k" hint-placeholder-count="9">
+<div style="position:relative;aspect-ratio:63/88;border-radius:9px;overflow:hidden;background:linear-gradient(160deg,{{k.a}},{{k.b}});box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)"><span style="position:absolute;left:0;right:0;bottom:0;height:3px;background:{{k.t}}"></span>
+<sc-if value="{{k.noimg}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;color:#A3AABD;background:#141824"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D849A" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 16l5-5 4 4 3-3 4 4"></path></svg>Sin imagen</span></sc-if>
+</div>
+</sc-for>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:16px 20px 30px;background:#0A0C12;box-shadow:0 -1px 0 #1A1E2A;display:flex;flex-direction:column;gap:8px">
+<button disabled="" aria-describedby="off-why" style="height:56px;border:0;border-radius:18px;background:#1A1E2A;color:#7D849A;font-size:16px;font-weight:700;cursor:not-allowed">Abrir sobre</button>
+<span id="off-why" style="font-size:12px;text-align:center;color:#A3AABD">Abrir sobres necesita conexión para guardar tus cartas.</span>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1330,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const g = [['#2E3A55', '#1B2235', '#9AA3B5'], ['#1F4A3A', '#132A22', '#4CC38A'], ['#1E3A6A', '#121E36', '#5B9BFF'], ['#4A2E6E', '#251A3D', '#A77BFF']];
+    return {
+      rows: [70, 55, 80, 62, 48, 74],
+      cached: [0, 1, 0, 2, 0, 1, 3, 0, 1].map((n, j) => ({ a: g[n][0], b: g[n][1], t: g[n][2], noimg: j === 4 || j === 7 }))
+    };
+  }
+}
+</script>
+</body>
+</html>

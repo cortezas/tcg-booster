@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carta fundida (componente)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.fc-ring{-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@keyframes fc-sheen{0%{transform:translateX(-140%) skewX(-18deg)}60%,100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes fc-rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-120px) scale(1);opacity:0}}
+@keyframes fc-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes fc-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fc-anim{animation:none!important}.fc-part{display:none}}
+</style>
+</helmet>
+<div role="img" aria-label="{{label}}" style="position:relative;width:{{w}}px;height:{{h}}px;border-radius:{{r}}px;font-family:Inter,system-ui,sans-serif;box-shadow:{{halo}}">
+<div style="position:absolute;inset:0;border-radius:{{r}}px;overflow:hidden;background:linear-gradient(165deg,{{f.base1}},{{f.base2}})">
+
+<sc-if value="{{full}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 38%,{{art.c}},{{art.b}} 70%),linear-gradient(170deg,{{art.a}},{{art.b}});filter:{{artFilter}}"></div>
+<div style="position:absolute;inset:0;background:{{f.tint}};mix-blend-mode:color;opacity:{{tintOp}}"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 40%,transparent 40%,{{f.base2}} 100%)"></div>
+</sc-if>
+<sc-if value="{{windowed}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:9%;right:9%;top:12%;height:46%;border-radius:{{r2}}px;overflow:hidden;box-shadow:0 0 0 1px {{f.edge}}">
+<div style="position:absolute;inset:0;background:radial-gradient(55% 50% at 50% 45%,{{art.c}},{{art.b}} 75%),linear-gradient(170deg,{{art.a}},{{art.b}});filter:{{artFilter}}"></div>
+<div style="position:absolute;inset:0;background:{{f.tint}};mix-blend-mode:color;opacity:{{tintOp}}"></div>
+</div>
+</sc-if>
+
+<span style="position:absolute;left:9%;top:3.4%;font-size:{{fs}}px;font-weight:700;color:{{f.text}};letter-spacing:.01em;white-space:nowrap">{{name}}</span>
+<span style="position:absolute;left:9%;right:30%;top:62%;height:{{line}}px;border-radius:3px;background:{{f.line}}"></span>
+<span style="position:absolute;left:9%;right:44%;top:67%;height:{{line}}px;border-radius:3px;background:{{f.line}}"></span>
+<span style="position:absolute;left:9%;right:20%;top:72%;height:{{line}}px;border-radius:3px;background:{{f.line}}"></span>
+
+<sc-if value="{{hasSheen}}" hint-placeholder-val="{{ true }}">
+<div class="fc-anim" style="position:absolute;top:-10%;bottom:-10%;left:0;width:38%;background:linear-gradient(90deg,transparent,{{f.sheen}},transparent);mix-blend-mode:screen;animation:fc-sheen {{sheenDur}}s ease-in-out infinite"></div>
+</sc-if>
+
+<sc-for list="{{parts}}" as="p" hint-placeholder-count="0">
+<span class="fc-anim fc-part" style="position:absolute;left:{{p.x}}%;bottom:{{p.y}}%;width:{{p.s}}px;height:{{p.s}}px;border-radius:50%;background:{{f.spark}};box-shadow:0 0 {{p.g}}px {{f.spark}};animation:fc-rise {{p.d}}s linear {{p.delay}}s infinite"></span>
+</sc-for>
+</div>
+
+<sc-if value="{{framed}}" hint-placeholder-val="{{ true }}">
+<div class="fc-ring" style="position:absolute;inset:0;border-radius:{{r}}px;padding:{{ring}}px;background:{{f.frame}}"></div>
+<div style="position:absolute;inset:{{ring}}px;border-radius:{{r3}}px;box-shadow:inset 0 0 0 1px {{f.inner}}"></div>
+</sc-if>
+<sc-if value="{{plain}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;border-radius:{{r}}px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)"></div>
+<span style="position:absolute;left:0;right:0;bottom:0;height:3px;background:{{tier}};border-radius:0 0 {{r}}px {{r}}px"></span>
+</sc-if>
+
+<sc-for list="{{corners}}" as="c" hint-placeholder-count="0">
+<span style="position:absolute;{{c.pos}};width:{{orn}}px;height:{{orn}}px;transform:rotate(45deg);background:{{f.frame}};box-shadow:0 0 0 1.5px {{f.base2}},0 0 8px {{f.glowSoft}}"></span>
+</sc-for>
+
+<sc-if value="{{crest}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:50%;top:{{crestTop}}px;transform:translateX(-50%);width:{{crestW}}px;height:{{crestW}}px">
+<div class="fc-anim" style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 10%,{{f.glowSoft}} 12% 14%,transparent 16% 35%,{{f.glowSoft}} 37% 39%,transparent 41% 60%,{{f.glowSoft}} 62% 64%,transparent 66% 85%,{{f.glowSoft}} 87% 89%,transparent 91%);animation:fc-spin 9s linear infinite"></div>
+<svg viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;inset:22%;width:56%;height:56%"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="{{f.starFill}}" stroke="{{f.base2}}" stroke-width="1"></path></svg>
+</div>
+</sc-if>
+
+<sc-if value="{{framed}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:50%;bottom:{{embB}}px;transform:translateX(-50%);display:flex;align-items:center;gap:{{embGap}}px;height:{{embH}}px;padding:0 {{embPad}}px;border-radius:999px;background:{{f.plate}};box-shadow:0 0 0 1.5px {{f.edge}},0 4px 10px rgba(0,0,0,.5)">
+<span style="width:{{gem}}px;height:{{gem}}px;border-radius:50%;background:{{tier}};box-shadow:0 0 6px {{tier}},inset 0 0 0 1px rgba(255,255,255,.5)"></span>
+<sc-for list="{{starList}}" as="s" hint-placeholder-count="1">
+<svg viewBox="0 0 24 24" aria-hidden="true" style="width:{{star}}px;height:{{star}}px"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="{{f.starFill}}"></path></svg>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{badge}}" hint-placeholder-val="{{ false }}">
+<span style="position:absolute;left:5px;top:5px;padding:1px 5px;border-radius:999px;background:rgba(6,7,11,.82);box-shadow:0 0 0 1px {{f.edge}};font-size:9px;font-weight:800;letter-spacing:.04em;color:{{f.starFill}}">{{badgeText}}</span>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stars":{"editor":"int","min":0,"max":3,"default":1},"finish":{"editor":"enum","options":["gold","obsidian","chrome","smoke"],"default":"gold"},"tier":{"editor":"color","default":"#F06FC8"},"w":{"editor":"int","min":80,"max":320,"default":190},"cardName":{"editor":null,"default":"Vórtice ex"},"art":{"editor":"enum","options":["ember","violet","ocean","leaf"],"default":"violet"},"mini":{"editor":"boolean","default":false},"$preview":{"width":190,"height":266}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const FIN = {
+      gold: { base1: '#2A1F0A', base2: '#120C03', frame: 'linear-gradient(135deg,#FFF1B8,#E2B24A 28%,#8A5A12 52%,#F7D774 74%,#B8862B)', inner: 'rgba(255,230,160,.35)', edge: 'rgba(247,215,116,.7)', tint: '#C99A2E', sheen: 'rgba(255,240,190,.55)', spark: '#FFE7A1', starFill: '#FFD45C', plate: 'linear-gradient(180deg,#2B1F08,#140D02)', glow: 'rgba(242,193,78,.55)', glowSoft: 'rgba(255,214,110,.55)', text: '#FFF4D6', line: 'rgba(255,226,150,.16)' },
+      obsidian: { base1: '#1A1A1E', base2: '#050506', frame: 'linear-gradient(135deg,#FFFFFF,#8A8A92 30%,#1C1C20 52%,#D8D8DE 76%,#3A3A40)', inner: 'rgba(255,255,255,.22)', edge: 'rgba(235,235,240,.6)', tint: '#202024', sheen: 'rgba(255,255,255,.45)', spark: '#FFFFFF', starFill: '#F4F4F6', plate: 'linear-gradient(180deg,#1C1C20,#050506)', glow: 'rgba(255,255,255,.32)', glowSoft: 'rgba(255,255,255,.4)', text: '#FFFFFF', line: 'rgba(255,255,255,.14)' },
+      chrome: { base1: '#18202E', base2: '#080C14', frame: 'linear-gradient(135deg,#FFFFFF,#A9BCD8 25%,#4A5A78 50%,#E6EEF8 72%,#7A8CAA)', inner: 'rgba(200,220,255,.3)', edge: 'rgba(200,222,255,.7)', tint: '#7FA2D6', sheen: 'rgba(210,230,255,.6)', spark: '#DCEBFF', starFill: '#E8F1FF', plate: 'linear-gradient(180deg,#1C2638,#090D16)', glow: 'rgba(150,195,255,.5)', glowSoft: 'rgba(170,210,255,.5)', text: '#EEF4FF', line: 'rgba(200,220,255,.15)' },
+      smoke: { base1: '#1F1830', base2: '#0B0814', frame: 'linear-gradient(135deg,#F2EAFF,#A98BFF 28%,#4B3586 52%,#E3D4FF 74%,#7A5FC8)', inner: 'rgba(210,190,255,.3)', edge: 'rgba(200,180,255,.7)', tint: '#8E72E0', sheen: 'rgba(220,200,255,.55)', spark: '#E5D8FF', starFill: '#EADFFF', plate: 'linear-gradient(180deg,#241A3A,#0D0918)', glow: 'rgba(167,123,255,.55)', glowSoft: 'rgba(200,170,255,.5)', text: '#F4EEFF', line: 'rgba(220,200,255,.15)' }
+    };
+    const ARTS = {
+      ember: { a: '#5A3A22', b: '#1E120A', c: '#FFB48F' },
+      violet: { a: '#4A2E6E', b: '#1A1230', c: '#C9A8FF' },
+      ocean: { a: '#1E3A6A', b: '#0C1630', c: '#8DB8FF' },
+      leaf: { a: '#1F4A3A', b: '#0B1C15', c: '#6FD6A3' }
+    };
+    const stars = Math.max(0, Math.min(3, this.props.stars ?? 1));
+    const finish = this.props.finish ?? 'gold';
+    const f = FIN[finish] ?? FIN.gold;
+    const w = this.props.w ?? 190;
+    const u = w / 190;
+    const h = Math.round(w * 88 / 63);
+    const mini = this.props.mini ?? w < 130;
+    const tier = this.props.tier ?? '#F06FC8';
+    const finName = { gold: 'oro', obsidian: 'obsidiana', chrome: 'cromo', smoke: 'humo' }[finish];
+    const levelName = ['normal', 'fundida', 'forjada', 'ascendida'][stars];
+    const parts = [];
+    if (stars === 3) {
+      const n = mini ? 4 : 7;
+      for (let i = 0; i < n; i++) parts.push({ x: 10 + (i * 83) % 80, y: (i * 37) % 30, s: Math.max(2, Math.round((2 + (i % 3)) * u)), g: Math.round(6 * u), d: (3.2 + (i % 4) * 0.6).toFixed(1), delay: (i * 0.55).toFixed(2) });
+    }
+    const o = Math.round(9 * u);
+    const corners = stars >= 2 ? [
+      { pos: `left:${Math.round(3 * u)}px;top:${Math.round(3 * u)}px` },
+      { pos: `right:${Math.round(3 * u)}px;top:${Math.round(3 * u)}px` },
+      { pos: `left:${Math.round(3 * u)}px;bottom:${Math.round(3 * u)}px` },
+      { pos: `right:${Math.round(3 * u)}px;bottom:${Math.round(3 * u)}px` }
+    ] : [];
+    return {
+      w, h, r: Math.round(11 * u), r2: Math.round(6 * u), r3: Math.max(2, Math.round(8 * u)),
+      f, tier, name: this.props.cardName ?? 'Vórtice ex',
+      art: ARTS[this.props.art ?? 'violet'] ?? ARTS.violet,
+      fs: Math.max(7, Math.round(12 * u)), line: Math.max(2, Math.round(5 * u)),
+      plain: stars === 0, framed: stars > 0,
+      windowed: stars < 3, full: stars === 3,
+      artFilter: finish === 'obsidian' && stars >= 2 ? 'grayscale(1) contrast(1.25)' : 'none',
+      tintOp: stars >= 2 ? (finish === 'obsidian' ? 0 : 0.5) : 0,
+      ring: stars === 0 ? 0 : Math.max(2, Math.round([0, 4, 6, 8][stars] * u)),
+      hasSheen: stars > 0, sheenDur: [0, 6.5, 4.8, 3.4][stars],
+      halo: stars === 0 ? '0 10px 24px rgba(0,0,0,.5)'
+        : stars === 1 ? `0 10px 24px rgba(0,0,0,.55),0 0 ${Math.round(6 * u)}px ${f.glow}`
+        : stars === 2 ? `0 12px 28px rgba(0,0,0,.6),0 0 ${Math.round(16 * u)}px ${f.glow}`
+        : `0 14px 34px rgba(0,0,0,.65),0 0 ${Math.round(30 * u)}px ${f.glow},0 0 ${Math.round(4 * u)}px ${f.glowSoft}`,
+      parts, corners, orn: Math.max(5, o),
+      crest: stars === 3, crestW: Math.round(34 * u), crestTop: Math.round(-14 * u),
+      embB: Math.round(9 * u), embH: Math.max(12, Math.round(22 * u)), embPad: Math.max(4, Math.round(9 * u)), embGap: Math.max(2, Math.round(4 * u)),
+      gem: Math.max(5, Math.round(9 * u)), star: Math.max(7, Math.round(13 * u)),
+      starList: Array.from({ length: stars }, (_, i) => ({ i })),
+      badge: mini && stars > 0, badgeText: '★'.repeat(stars),
+      label: stars === 0 ? `${this.props.cardName ?? 'Carta'}, versión normal` : `${this.props.cardName ?? 'Carta'}, versión fundida en ${finName}, ${stars} ${stars === 1 ? 'estrella' : 'estrellas'} (${levelName})`
+    };
+  }
+}
+</script>
+</body>
+</html>

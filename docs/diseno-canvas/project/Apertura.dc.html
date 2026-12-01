@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apertura de sobre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+a{color:#5BC8F5}a:hover{color:#8FDCFA}
+.mono{font-family:'JetBrains Mono',monospace}
+a:focus-visible,button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.back{background:repeating-conic-gradient(from 0deg at 50% 50%,#141826 0 6deg,#10131D 6deg 12deg)}
+@keyframes charge{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.015) rotate(-.6deg)}75%{transform:scale(1.015) rotate(.6deg)}}
+@keyframes fill{from{width:0}to{width:100%}}
+@keyframes burst{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.2)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+@keyframes prism{to{filter:hue-rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(120% 60% at 50% 40%,{{ambient}},#06070B 70%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;transition:background .6s">
+
+<div style="padding:48px 20px 0;display:flex;align-items:center;gap:12px">
+<a href="{{closeHref}}" aria-label="Cerrar" style="width:44px;height:44px;flex:none;border-radius:12px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+<span style="font-size:13px;font-weight:600">Llama Obsidiana<sc-if value="{{multi}}" hint-placeholder-val="{{ false }}"><span style="color:#A3AABD;font-weight:500"> · sobre {{packNo}} de {{packs}}</span></sc-if></span>
+<div style="display:flex;gap:4px" aria-hidden="true">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="10"><span style="width:{{d.w}}px;height:5px;border-radius:3px;background:{{d.c}};transition:all .22s"></span></sc-for>
+</div>
+</div>
+<span class="mono" style="width:44px;text-align:right;font-size:12px;color:#A3AABD">{{counter}}</span>
+</div>
+
+<sc-if value="{{isPack}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 20px 40px">
+<div style="position:relative;width:230px;height:350px">
+<div style="position:absolute;inset:0;border-radius:18px;overflow:hidden;background:linear-gradient(165deg,#2A1A12,#120B08 60%,#2E140C);box-shadow:inset 0 0 0 1px rgba(255,138,91,.45),0 30px 60px rgba(0,0,0,.7),0 0 50px rgba(255,138,91,.18)">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,138,91,.06) 0 2px,transparent 2px 14px)"></div>
+<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px">
+<div style="width:76px;height:76px;border-radius:22px;background:#0A0C12;box-shadow:inset 0 0 0 1px #FF8A5B,0 0 24px rgba(255,138,91,.35);display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:20px;color:#FF8A5B">TB</div>
+<span style="font-family:Unbounded,sans-serif;font-size:15px;font-weight:700;text-align:center;line-height:18px">LLAMA<br>OBSIDIANA</span>
+<span class="mono" style="font-size:11px;color:#C9A898">10 cartas</span>
+</div>
+</div>
+<div onPointerDown="{{tearDown}}" onPointerMove="{{tearMove}}" onPointerUp="{{tearUp}}" onPointerLeave="{{tearUp}}" style="position:absolute;left:-10px;right:-10px;top:-6px;height:64px;touch-action:none;cursor:grab;z-index:2">
+<div style="position:absolute;left:10px;right:10px;top:6px;height:44px;border-radius:18px 18px 0 0;background:#3A2216;box-shadow:inset 0 0 0 1px rgba(255,138,91,.5);transform:translate({{stripX}}px,{{stripY}}px) rotate({{stripR}}deg);transform-origin:right bottom;transition:{{stripT}}"></div>
+<div style="position:absolute;left:10px;right:10px;top:50px;border-top:2px dashed rgba(255,138,91,.5)"></div>
+<div style="position:absolute;left:10px;top:48px;height:6px;width:{{tearPct}}%;border-radius:3px;background:#FFD3B8;box-shadow:0 0 18px #FF8A5B,0 0 4px #fff"></div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+<span style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600">Desliza por la línea para rasgar <svg style="animation:nudge 1.2s ease-in-out infinite" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8A5B" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+<button onClick="{{openNow}}" style="height:44px;padding:0 16px;border:0;border-radius:12px;background:transparent;color:#A3AABD;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px #2C3245">Abrir sin gesto</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isReveal}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 20px 36px">
+<div style="height:28px;display:flex;align-items:center;gap:8px">
+<sc-if value="{{showTier}}" hint-placeholder-val="{{ true }}"><span style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:{{card.hex}}"><span style="width:8px;height:8px;border-radius:50%;background:{{card.hex}}"></span>{{card.tierName}}</span></sc-if>
+<sc-if value="{{isDown}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;color:#A3AABD">{{downLabel}}</span></sc-if>
+</div>
+
+<div onPointerMove="{{tilt}}" onPointerLeave="{{untilt}}" onClick="{{tapCard}}" style="position:relative;width:250px;height:349px;perspective:900px;cursor:pointer">
+<sc-if value="{{burst}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,{{card.hex}},transparent 60%);animation:burst .8s ease-out forwards;pointer-events:none"></div></sc-if>
+
+<sc-if value="{{isDown}}" hint-placeholder-val="{{ false }}">
+<div class="back" role="img" aria-label="Carta boca abajo. Pulsa para revelar" style="position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 2px {{card.hex}},0 0 {{card.halo}}px {{card.glow}};display:flex;align-items:center;justify-content:center;animation:{{chargeAnim}}">
+<div style="width:84px;height:84px;border-radius:24px;background:#0A0C12;box-shadow:inset 0 0 0 1px {{card.hex}},0 0 24px {{card.glow}};display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:22px;color:{{card.hex}}">TB</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isUp}}" hint-placeholder-val="{{ true }}">
+<div role="img" aria-label="{{card.alt}}" style="position:absolute;inset:0;border-radius:14px;overflow:hidden;transform:rotateX({{rx}}deg) rotateY({{ry}}deg);transition:transform .12s;animation:rise .42s cubic-bezier(.2,.8,.2,1);background:linear-gradient(160deg,{{card.a}},{{card.b}});box-shadow:inset 0 0 0 1px {{card.edge}},0 24px 50px rgba(0,0,0,.6),0 0 {{card.halo}}px {{card.glow}}">
+<div style="position:absolute;left:16px;right:16px;top:40px;height:46%;border-radius:8px;background:radial-gradient(circle at 45% 40%,{{card.c}},{{card.b}} 75%)"></div>
+<span style="position:absolute;left:16px;top:12px;font-size:15px;font-weight:700">{{card.name}}</span>
+<span class="mono" style="position:absolute;left:14px;bottom:14px;font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(10,12,18,.75)">{{card.num}}/198</span>
+<span style="position:absolute;left:0;right:0;bottom:0;height:4px;background:{{card.hex}}"></span>
+<sc-if value="{{card.holo}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(91,200,245,.4) 40%,rgba(240,111,200,.4) 50%,rgba(242,193,78,.35) 60%,transparent 75%);background-size:250% 250%;background-position:{{hx}}% {{hy}}%;mix-blend-mode:color-dodge;opacity:{{card.holoOp}};animation:{{card.prism}}"></div></sc-if>
+<sc-if value="{{card.isNew}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;right:12px;top:10px;font-size:11px;font-weight:800;letter-spacing:.06em;padding:5px 10px;border-radius:999px;background:#F4F1EA;color:#0A0C12;box-shadow:0 4px 14px rgba(0,0,0,.4)">¡NUEVA!</span></sc-if>
+</div>
+</sc-if>
+</div>
+
+<div style="height:6px;width:180px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden">
+<sc-if value="{{charging}}" hint-placeholder-val="{{ false }}"><div style="height:100%;border-radius:3px;background:{{card.hex}};animation:fill {{card.chargeMs}}ms linear forwards"></div></sc-if>
+</div>
+
+<button onClick="{{next}}" style="height:56px;min-width:220px;padding:0 24px;border:0;border-radius:18px;background:{{nextBg}};color:{{nextFg}};font-size:16px;font-weight:700">{{nextLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isSummary}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;gap:18px;padding:24px 20px 32px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:600">{{summaryKicker}}</span>
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.02em">{{newCount}} cartas nuevas</h1>
+<span style="font-size:14px;color:#A3AABD">Mejor carta: <span style="color:#F2C14E;font-weight:600">Ceniza Real · Hiper</span></span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">
+<sc-for list="{{pack}}" as="k" hint-placeholder-count="10">
+<div role="img" aria-label="{{k.alt}}" style="position:relative;aspect-ratio:63/88;border-radius:7px;overflow:hidden;background:linear-gradient(160deg,{{k.a}},{{k.b}});box-shadow:inset 0 0 0 1px {{k.edge}},0 0 {{k.haloS}}px {{k.glow}}">
+<span style="position:absolute;left:0;right:0;bottom:0;height:3px;background:{{k.hex}}"></span>
+<sc-if value="{{k.isNew}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#F4F1EA;box-shadow:0 0 0 2px #0A0C12"></span></sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:rgba(18,21,30,.9)">
+<div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#A3AABD">Colección</span><span class="mono">142 → 147 / 198</span></div>
+<div style="height:6px;border-radius:999px;background:#232838;overflow:hidden;display:flex"><div style="width:71.7%;background:#F4F1EA"></div><div style="width:2.5%;background:#5BC8F5"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#A3AABD">Repetidas</span><span class="mono">5</span></div>
+</div>
+<div style="flex:1"></div>
+<button onClick="{{restart}}" style="height:58px;border:0;border-radius:18px;background:#F4F1EA;color:#0A0C12;font-size:16px;font-weight:700">{{againLabel}}</button>
+<a href="{{closeHref}}" style="text-decoration:none;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#EEF0F6;font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1px #2C3245">Ver colección</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["pack","charge","reveal","summary"],"default":"pack"},"frozen":{"editor":"boolean","default":false},"packs":{"editor":"int","min":1,"max":20,"default":1},"closeHref":{"editor":null,"default":"Coleccion.dc.html"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const s = p.start || 'pack';
+    this.state = {
+      phase: s === 'summary' ? 'summary' : (s === 'pack' ? 'pack' : 'reveal'),
+      i: s === 'pack' || s === 'summary' ? 0 : 9,
+      flipped: s === 'reveal', charging: s === 'charge', burst: false,
+      tear: 0, dragging: false, rx: 0, ry: 0, rm: false, packNo: 1
+    };
+    this.timers = [];
+  }
+  componentDidMount() {
+    try { this.setState({ rm: window.matchMedia('(prefers-reduced-motion: reduce)').matches }); } catch (e) {}
+    this.onOri = (e) => {
+      if (this.state.rm || this.state.phase !== 'reveal' || e.beta == null) return;
+      this.setState({ rx: Math.max(-12, Math.min(12, (e.beta - 45) / 3)), ry: Math.max(-12, Math.min(12, e.gamma / 3)) });
+    };
+    try { window.addEventListener('deviceorientation', this.onOri); } catch (e) {}
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); try { window.removeEventListener('deviceorientation', this.onOri); } catch (e) {} }
+  later(fn, ms) { if (this.props.frozen) return; this.timers.push(setTimeout(fn, ms)); }
+  tiers() {
+    return {
+      common: { n: 'Común', hex: '#9AA3B5', a: '#2E3A55', b: '#1B2235', c: '#7C8AA8', lvl: 0 },
+      uncommon: { n: 'Poco común', hex: '#4CC38A', a: '#1F4A3A', b: '#132A22', c: '#6FD6A3', lvl: 1 },
+      rare: { n: 'Rara', hex: '#5B9BFF', a: '#1E3A6A', b: '#121E36', c: '#8DB8FF', lvl: 2, ms: 250 },
+      double: { n: 'Holo', hex: '#A77BFF', a: '#4A2E6E', b: '#251A3D', c: '#C9A8FF', lvl: 3, ms: 600 },
+      ultra: { n: 'Ultra rara', hex: '#F06FC8', a: '#5E2550', b: '#2A1226', c: '#F7A6DE', lvl: 4, ms: 1000 },
+      special: { n: 'Hiper', hex: '#F2C14E', a: '#5A4718', b: '#2A200A', c: '#FFE08A', lvl: 7, ms: 1900 }
+    };
+  }
+  pack() {
+    const T = this.tiers();
+    const raw = [['024', 'Hojaraz', 'common', 0], ['031', 'Ascuín', 'common', 0], ['044', 'Marejo', 'common', 1], ['052', 'Cobalto', 'common', 1],
+      ['067', 'Polvorín', 'uncommon', 0], ['071', 'Galerna', 'uncommon', 1], ['089', 'Charcol', 'uncommon', 1],
+      ['112', 'Umbral', 'rare', 1], ['130', 'Vórtice ex', 'ultra', 1], ['201', 'Ceniza Real', 'special', 1]];
+    return raw.map(([num, name, t, isNew]) => {
+      const x = T[t]; const hi = x.lvl >= 2;
+      return { num, name, isNew: !!isNew, hex: x.hex, a: x.a, b: x.b, c: x.c, tierName: x.n, lvl: x.lvl,
+        down: hi, chargeMs: x.ms || 0, holo: hi, holoOp: Math.min(1, .35 + x.lvl * .12),
+        prism: 'none',
+        halo: hi ? 14 + x.lvl * 8 : 0, haloS: hi ? 4 + x.lvl * 2 : 0, glow: hi ? x.hex + '88' : 'transparent',
+        edge: hi ? x.hex + 'AA' : 'rgba(255,255,255,.1)',
+        alt: name + ', ' + x.n + ', ' + num + '/198' + (isNew ? ', nueva' : '') };
+    });
+  }
+  renderVals() {
+    const P = this.pack(); const st = this.state; const card = P[st.i]; const packs = Math.max(1, this.props.packs || 1);
+    const reveal = st.phase === 'reveal';
+    const isDown = reveal && card.down && !st.flipped;
+    const isUp = reveal && !isDown;
+    const last = st.i === P.length - 1;
+    const pct = (e) => { const r = e.currentTarget.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+    const open = () => { this.setState({ tear: 1 }); this.later(() => this.setState({ phase: 'reveal', i: 0, flipped: false, tear: 0 }), 380); if (this.props.frozen) this.setState({ phase: 'reveal', i: 0 }); };
+    const flip = () => {
+      if (!isDown || st.charging) return;
+      if (st.rm || this.props.frozen) { this.setState({ flipped: true }); return; }
+      this.setState({ charging: true });
+      this.later(() => { this.setState({ charging: false, flipped: true, burst: true }); this.later(() => this.setState({ burst: false }), 800); }, card.chargeMs);
+    };
+    const go = () => {
+      if (isDown) { flip(); return; }
+      if (last) { this.setState({ phase: 'summary' }); return; }
+      this.setState({ i: st.i + 1, flipped: false, burst: false, rx: 0, ry: 0 });
+    };
+    const amb = isUp && card.lvl >= 2 ? card.hex + '33' : (st.charging ? card.hex + '22' : '#10131C');
+    return {
+      ambient: st.phase === 'pack' ? '#2A1610' : amb,
+      isPack: st.phase === 'pack', isReveal: reveal, isSummary: st.phase === 'summary',
+      dots: P.map((k, j) => ({ w: j === st.i && reveal ? 18 : 6, c: (reveal && j <= st.i) || st.phase === 'summary' ? k.hex : 'rgba(255,255,255,.14)' })),
+      counter: reveal ? (st.i + 1) + '/10' : '',
+      card, isDown, isUp, charging: st.charging, burst: st.burst,
+      showTier: isUp, downLabel: st.charging ? 'Algo brilla…' : 'Algo bueno viene: pulsa para revelar',
+      chargeAnim: st.charging ? 'charge ' + Math.max(120, 420 - card.lvl * 50) + 'ms ease-in-out infinite' : 'none',
+      rx: st.rx, ry: st.ry, hx: 50 + st.ry * 4, hy: 50 - st.rx * 4,
+      tilt: (e) => { if (st.rm || !isUp) return; const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; this.setState({ ry: x * 22, rx: -y * 22 }); },
+      untilt: () => this.setState({ rx: 0, ry: 0 }),
+      tapCard: () => { if (isDown) flip(); },
+      next: go,
+      nextLabel: isDown ? (st.charging ? 'Revelando…' : 'Revelar') : (last ? 'Ver resumen' : 'Siguiente'),
+      nextBg: isDown ? card.hex : '#F4F1EA', nextFg: '#0A0C12',
+      tearPct: Math.max(0, Math.round(st.tear * 100) - 6),
+      stripX: st.tear >= 1 ? 60 : 0, stripY: st.tear >= 1 ? -90 : -st.tear * 4, stripR: st.tear >= 1 ? 18 : st.tear * 3,
+      stripT: st.dragging ? 'none' : 'transform .38s cubic-bezier(.2,.8,.2,1)',
+      tearDown: (e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} this.setState({ dragging: true, tear: pct(e) * .3 }); },
+      tearMove: (e) => { if (!st.dragging) return; const t = Math.max(st.tear, pct(e)); this.setState({ tear: t }); if (t > .88) { this.setState({ dragging: false }); open(); } },
+      tearUp: () => { if (st.dragging && st.tear < .88) this.setState({ dragging: false, tear: 0 }); },
+      openNow: open,
+      pack: P, newCount: P.filter((k) => k.isNew).length,
+      packs, multi: packs > 1, packNo: st.packNo, closeHref: this.props.closeHref || 'Coleccion.dc.html',
+      summaryKicker: packs > 1 ? `Resumen del sobre ${st.packNo} de ${packs}` : 'Resumen del sobre',
+      againLabel: st.packNo < packs ? `Abrir el siguiente (${st.packNo + 1} de ${packs})` : 'Abrir otro sobre',
+      restart: () => this.setState({ phase: 'pack', i: 0, flipped: false, charging: false, tear: 0, packNo: st.packNo < packs ? st.packNo + 1 : 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

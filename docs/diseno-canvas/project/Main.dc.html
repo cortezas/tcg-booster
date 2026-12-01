@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tokens — TCG Booster</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+a{color:#5BC8F5}a:hover{color:#8FDCFA}
+.mono{font-family:'JetBrains Mono',monospace}
+.hyper{background:conic-gradient(from 200deg,#5BC8F5,#A77BFF,#F06FC8,#F2C14E,#4CC38A,#5BC8F5)}
+</style>
+</helmet>
+<div style="width:1200px;height:1780px;box-sizing:border-box;padding:64px;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:48px">
+
+<header style="display:flex;justify-content:space-between;align-items:flex-end;gap:32px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:600">TCG Booster · Sistema de diseño v2</span>
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:44px;font-weight:700;letter-spacing:-0.02em;line-height:1.05">Bóveda nocturna</h1>
+<p style="margin:0;max-width:620px;font-size:16px;line-height:24px;color:#A3AABD">Superficies de tinta, interfaz en blanco perla y el color reservado a las cartas. La rareza es lo único que brilla: así cada sobre tiene algo que ganar.</p>
+</div>
+<div style="display:flex;gap:8px">
+<sc-for list="{{tiers}}" as="t" hint-placeholder-count="8">
+<span style="width:10px;height:40px;border-radius:6px;background:{{t.hex}}"></span>
+</sc-for>
+<span class="hyper" style="width:10px;height:40px;border-radius:6px"></span>
+</div>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-size:18px;font-weight:600">Base · src/styles.scss</h2>
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px">
+<sc-for list="{{base}}" as="c" hint-placeholder-count="12">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="height:64px;border-radius:12px;background:{{c.hex}};box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)"></div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<span class="mono" style="font-size:12px;color:#EEF0F6">{{c.token}}</span>
+<span class="mono" style="font-size:11px;color:#A3AABD">{{c.hex}} · {{c.use}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-size:18px;font-weight:600">Rareza · ocho niveles</h2>
+<span style="font-size:13px;color:#A3AABD">Color + forma del sello + intensidad del brillo: nunca sólo el tono</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px">
+<sc-for list="{{tiers}}" as="t" hint-placeholder-count="8">
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;background:#12151E;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 {{t.glow}}px {{t.glowColor}}">
+<div style="height:72px;border-radius:10px;background:{{t.hex}};display:flex;align-items:center;justify-content:center">
+<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}" fill="#0A0C12"></path></svg>
+</div>
+<span style="font-size:13px;font-weight:600">{{t.name}}</span>
+<span class="mono" style="font-size:10.5px;color:#A3AABD;line-height:15px">{{t.token}}<br>{{t.hex}}</span>
+<span style="font-size:11px;color:#A3AABD">Carga {{t.charge}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin:0;font-size:13px;color:#A3AABD">Especial se pinta con --tier-special-fill (prisma) y Hiper con --tier-hyper-fill (oro). Tiempos de carga = CHARGE_MS de reveal-item.ts.</p>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-size:18px;font-weight:600">Tipografía</h2>
+<div style="display:flex;flex-direction:column;gap:14px;padding:24px;border-radius:20px;background:#12151E">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-family:Unbounded,sans-serif;font-size:32px;font-weight:700;letter-spacing:-0.02em">Escarlata</span><span class="mono" style="font-size:11px;color:#A3AABD">display · Unbounded 32/36</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-family:Unbounded,sans-serif;font-size:22px;font-weight:600">Tu colección</span><span class="mono" style="font-size:11px;color:#A3AABD">h1 · Unbounded 22/28</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:600">Llama Obsidiana</span><span class="mono" style="font-size:11px;color:#A3AABD">h2 · Inter 17/24 600</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:15px;color:#A3AABD">Te faltan 34 cartas para completarla.</span><span class="mono" style="font-size:11px;color:#A3AABD">body · Inter 15/22</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD">Era Escarlata y Púrpura</span><span class="mono" style="font-size:11px;color:#A3AABD">label · Inter 11 +12%</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="mono" style="font-size:15px">142/198 · 72%</span><span class="mono" style="font-size:11px;color:#A3AABD">num · JetBrains Mono tabular</span></div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-size:18px;font-weight:600">Espacio, radio, profundidad</h2>
+<div style="display:flex;flex-direction:column;gap:20px;padding:24px;border-radius:20px;background:#12151E">
+<div style="display:flex;align-items:flex-end;gap:12px">
+<sc-for list="{{space}}" as="s" hint-placeholder-count="8">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:{{s}}px;height:{{s}}px;background:#5BC8F5;border-radius:2px"></span><span class="mono" style="font-size:10px;color:#A3AABD">{{s}}</span></div>
+</sc-for>
+</div>
+<div style="display:flex;gap:12px">
+<sc-for list="{{radii}}" as="r" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:52px;height:52px;background:#232838;border-radius:{{r.v}}px;box-shadow:inset 0 0 0 1px #2C3245"></span><span class="mono" style="font-size:10px;color:#A3AABD">{{r.n}} {{r.v}}</span></div>
+</sc-for>
+</div>
+<div style="display:flex;gap:16px">
+<div style="flex:1;height:64px;border-radius:14px;background:#12151E;box-shadow:inset 0 0 0 1px #2C3245;display:flex;align-items:center;justify-content:center;font-size:12px;color:#A3AABD">e0 · borde</div>
+<div style="flex:1;height:64px;border-radius:14px;background:#1A1E2A;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 24px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-size:12px;color:#A3AABD">e1 · superficie</div>
+<div style="flex:1;height:64px;border-radius:14px;background:#232838;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 20px 48px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:12px;color:#A3AABD">e2 · flotante</div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-size:18px;font-weight:600">Movimiento</h2>
+<div style="display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:20px;background:#12151E;font-size:14px;line-height:21px;color:#A3AABD">
+<div style="display:flex;justify-content:space-between"><span style="color:#EEF0F6">--dur-1 · 120 ms</span><span>pulsación, hover</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#EEF0F6">--dur-2 · 220 ms</span><span>chips, barras, navegación</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#EEF0F6">--dur-3 · 420 ms</span><span>volteo de carta</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#EEF0F6">--dur-charge · 600–2400 ms</span><span>carga según rareza</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#EEF0F6">--ease-out · cubic-bezier(.2,.8,.2,1)</span><span>entradas</span></div>
+<p style="margin:6px 0 0;color:#EEF0F6">Movimiento reducido: sin inclinación ni partículas, volteo en fundido de 150 ms y la carga se cambia por un pulso de color.</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-size:18px;font-weight:600">Fragmento SCSS</h2>
+<pre class="mono" style="margin:0;padding:24px;border-radius:20px;background:#05060A;box-shadow:inset 0 0 0 1px #2C3245;font-size:12px;line-height:19px;color:#A3AABD;white-space:pre;overflow:hidden">:root {
+  --bg: #0A0C12;  --bg-elev: #12151E;
+  --text: #EEF0F6;  --text-dim: #A3AABD;
+  --accent: #F4F1EA; --accent-2: #5BC8F5;
+  --tier-common: #9AA3B5;  --tier-uncommon: #4CC38A;
+  --tier-rare: #5B9BFF;    --tier-holo: #A77BFF;
+  --tier-ultra: #F06FC8;   --tier-illustration: #FF8A5B;
+  --tier-special: #E9E4FF;  --tier-hyper: #F2C14E;
+  --tier-special-fill: conic-gradient(from 200deg,
+    #5BC8F5, #A77BFF, #F06FC8, #F2C14E, #4CC38A);
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; }
+}</pre>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dot = 'M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14z';
+    const dia = 'M12 3l8 9-8 9-8-9z';
+    const star = 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z';
+    const two = 'M8 4l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 13.4 4.3 15.5l.8-4.2L2 8.4l4.2-.5zM16 8.5l1.8 3.9 4.2.5-3.1 2.9.8 4.2L16 17.9l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z';
+    const crown = 'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z';
+    const brush = 'M4 20c2-1 3-3 3-5l9-11 4 4-11 9c-2 0-4 1-5 3z';
+    const gem = 'M7 4h10l4 5-9 12L3 9z';
+    return {
+      base: [
+        { token: '--bg', hex: '#0A0C12', use: 'fondo' },
+        { token: '--bg-elev', hex: '#12151E', use: 'tarjetas' },
+        { token: '--bg-elev-2', hex: '#1A1E2A', use: 'elevado' },
+        { token: '--bg-elev-3', hex: '#232838', use: 'campos' },
+        { token: '--border', hex: '#2C3245', use: 'bordes' },
+        { token: '--silhouette', hex: '#161A25', use: 'cartas que faltan' },
+        { token: '--text', hex: '#EEF0F6', use: '17,1:1' },
+        { token: '--text-dim', hex: '#A3AABD', use: '8,4:1' },
+        { token: '--accent', hex: '#F4F1EA', use: 'CTA perla' },
+        { token: '--accent-2', hex: '#5BC8F5', use: 'foco, info' },
+        { token: '--complete', hex: '#F2C14E', use: 'completada' },
+        { token: '--danger', hex: '#FF7A7A', use: 'error' }
+      ],
+      tiers: [
+        { name: 'Común', token: '--tier-common', hex: '#9AA3B5', icon: dot, charge: '0 ms', glow: 0, glowColor: 'transparent' },
+        { name: 'Poco común', token: '--tier-uncommon', hex: '#4CC38A', icon: dia, charge: '0 ms', glow: 0, glowColor: 'transparent' },
+        { name: 'Rara', token: '--tier-rare', hex: '#5B9BFF', icon: star, charge: '250 ms', glow: 10, glowColor: 'rgba(91,155,255,.25)' },
+        { name: 'Holo', token: '--tier-holo', hex: '#A77BFF', icon: two, charge: '600 ms', glow: 14, glowColor: 'rgba(167,123,255,.3)' },
+        { name: 'Ultra rara', token: '--tier-ultra', hex: '#F06FC8', icon: crown, charge: '1000 ms', glow: 18, glowColor: 'rgba(240,111,200,.32)' },
+        { name: 'Ilustración', token: '--tier-illustration', hex: '#FF8A5B', icon: brush, charge: '1200 ms', glow: 22, glowColor: 'rgba(255,138,91,.34)' },
+        { name: 'Especial', token: '--tier-special', hex: '#E9E4FF', icon: gem, charge: '1600 ms', glow: 26, glowColor: 'rgba(167,123,255,.4)' },
+        { name: 'Hiper', token: '--tier-hyper', hex: '#F2C14E', icon: crown, charge: '1900 ms', glow: 30, glowColor: 'rgba(242,193,78,.45)' }
+      ],
+      space: [4, 8, 12, 16, 20, 24, 32, 48],
+      radii: [{ n: 'xs', v: 6 }, { n: 'card', v: 10 }, { n: 'md', v: 14 }, { n: 'lg', v: 20 }, { n: 'pill', v: 999 }]
+    };
+  }
+}
+</script>
+</body>
+</html>

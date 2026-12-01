@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Colección de una expansión</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+a{color:#5BC8F5}a:hover{color:#8FDCFA}
+.mono{font-family:'JetBrains Mono',monospace}
+a:focus-visible,button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.scroller::-webkit-scrollbar{display:none}
+.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,rgba(91,200,245,.3) 44%,rgba(240,111,200,.3) 52%,rgba(242,193,78,.25) 60%,transparent 72%);mix-blend-mode:color-dodge;pointer-events:none}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column">
+
+<div style="padding:48px 20px 12px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 0 #1A1E2A">
+<div style="display:flex;align-items:center;gap:12px">
+<a href="Expansiones.dc.html" aria-label="Volver a expansiones" style="width:44px;height:44px;flex:none;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="flex:1;display:flex;flex-direction:column;min-width:0">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:600">Escarlata y Púrpura</span>
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">Llama Obsidiana</h1>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<span class="mono" style="font-size:24px;font-weight:500">142<span style="color:#7D849A">/198</span></span>
+<span style="font-size:13px;color:#A3AABD">Te faltan 56</span>
+</div>
+<div style="display:flex;gap:3px;height:8px"><span style="flex:62;border-radius:4px;background:#9AA3B5"></span><span style="flex:38;border-radius:4px;background:#4CC38A"></span><span style="flex:22;border-radius:4px;background:#5B9BFF"></span><span style="flex:10;border-radius:4px;background:#A77BFF"></span><span style="flex:6;border-radius:4px;background:#F06FC8"></span><span style="flex:4;border-radius:4px;background:#FF8A5B"></span><span style="flex:56;border-radius:4px;background:#232838"></span></div>
+</div>
+<div class="scroller" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+<button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex:none;height:34px;padding:0 12px;border:0;border-radius:999px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;background:{{c.bg}};color:{{c.fg}};box-shadow:inset 0 0 0 1px {{c.ring}}"><span style="width:8px;height:8px;border-radius:50%;background:{{c.dot}}"></span>{{c.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="flex:1;overflow:auto;padding:16px 20px 190px">
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<sc-for list="{{cards}}" as="k" hint-placeholder-count="12">
+<sc-if value="{{k.own}}" hint-placeholder-val="{{ true }}">
+<div class="{{k.holo}}" role="img" aria-label="{{k.alt}}" style="position:relative;aspect-ratio:63/88;border-radius:9px;overflow:hidden;background:linear-gradient(160deg,{{k.a}},{{k.b}});box-shadow:inset 0 0 0 1px {{k.edge}},0 0 {{k.glow}}px {{k.edge}}">
+<div style="position:absolute;left:8px;right:8px;top:18px;height:46%;border-radius:5px;background:radial-gradient(circle at 45% 40%,{{k.c}},{{k.b}} 75%)"></div>
+<span style="position:absolute;left:7px;top:4px;font-size:9px;font-weight:600;color:#EEF0F6">{{k.name}}</span>
+<span class="mono" style="position:absolute;left:6px;bottom:7px;font-size:9px;padding:1px 5px;border-radius:5px;background:rgba(10,12,18,.75)">{{k.num}}</span>
+<sc-if value="{{k.dup}}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;right:6px;bottom:7px;font-size:9px;padding:1px 5px;border-radius:5px;background:rgba(10,12,18,.75)">×{{k.qty}}</span></sc-if>
+<span style="position:absolute;left:0;right:0;bottom:0;height:3px;background:{{k.tier}}"></span>
+</div>
+</sc-if>
+<sc-if value="{{k.miss}}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="{{k.alt}}" style="aspect-ratio:63/88;border-radius:9px;background:#161A25;box-shadow:inset 0 0 0 1px #262B3B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+<span style="width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px {{k.tierDim}}"></span>
+<span class="mono" style="font-size:10px;color:#7D849A">{{k.num}}</span>
+</div>
+</sc-if>
+</sc-for>
+</div>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:84px;padding:28px 20px 12px;background:linear-gradient(180deg,rgba(10,12,18,0),#0A0C12 45%)">
+<a href="Apertura.dc.html" style="text-decoration:none;height:58px;border-radius:18px;background:#F4F1EA;color:#0A0C12;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 32px rgba(244,241,234,.16),inset 0 -2px 0 rgba(0,0,0,.12)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0C12" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12l-1 4H7z"></path><path d="M7 7v14h10V7"></path><path d="M9 12h6"></path></svg>
+Abrir sobre<span class="mono" style="font-size:12px;font-weight:500;padding:3px 8px;border-radius:999px;background:rgba(10,12,18,.08)">10 cartas</span></a>
+</div>
+
+<nav aria-label="Principal" style="position:absolute;left:0;right:0;bottom:0;padding:10px 24px 26px;background:rgba(14,17,24,.94);box-shadow:inset 0 1px 0 #1F2433;display:flex;justify-content:space-around">
+<a href="Inicio.dc.html" aria-current="page" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:88px;color:#EEF0F6">
+<span style="width:56px;height:30px;border-radius:999px;background:#232838;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="11" height="15" rx="2"></rect><path d="M18 6.5l2 .6-3.6 12.6-7.5-2.1"></path></svg></span>
+<span style="font-size:12px;font-weight:600">Juegos</span></a>
+<a href="Estadisticas.dc.html" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:88px;color:#A3AABD">
+<span style="width:56px;height:30px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3AABD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg></span>
+<span style="font-size:12px;font-weight:500">Estadísticas</span></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'all' }; }
+  renderVals() {
+    const T = {
+      common: { n: 'Común', hex: '#9AA3B5', a: '#2E3A55', b: '#1B2235', c: '#7C8AA8', glow: 0 },
+      uncommon: { n: 'Poco común', hex: '#4CC38A', a: '#1F4A3A', b: '#132A22', c: '#6FD6A3', glow: 0 },
+      rare: { n: 'Rara', hex: '#5B9BFF', a: '#1E3A6A', b: '#121E36', c: '#8DB8FF', glow: 8 },
+      double: { n: 'Holo', hex: '#A77BFF', a: '#4A2E6E', b: '#251A3D', c: '#C9A8FF', glow: 12 },
+      ultra: { n: 'Ultra', hex: '#F06FC8', a: '#5E2550', b: '#2A1226', c: '#F7A6DE', glow: 14 },
+      illustration: { n: 'Ilustración', hex: '#FF8A5B', a: '#5A3A22', b: '#2A1A10', c: '#FFB48F', glow: 16 }
+    };
+    const raw = [
+      ['001', 'Brotín', 'common', 1], ['002', 'Ramalio', 'common', 3], ['003', 'Hojaraz', 'uncommon', 1],
+      ['004', 'Chispín', 'common', 0], ['005', 'Ascuín', 'common', 2], ['006', 'Fogarén', 'rare', 1],
+      ['007', 'Charcol', 'uncommon', 0], ['008', 'Marejo', 'common', 1], ['009', 'Abisal', 'double', 1],
+      ['010', 'Pedrusco', 'common', 0], ['011', 'Vórtice', 'ultra', 0], ['012', 'Nebulón', 'rare', 2],
+      ['013', 'Polvorín', 'uncommon', 1], ['014', 'Brasa', 'illustration', 1], ['015', 'Cobalto', 'common', 0],
+      ['016', 'Ceniza', 'double', 0], ['017', 'Galerna', 'uncommon', 2], ['018', 'Umbral', 'rare', 0]
+    ];
+    const f = this.state.f;
+    const cards = raw.filter((r) => f === 'all' || r[2] === f).map(([num, name, t, qty]) => {
+      const x = T[t]; const own = qty > 0;
+      return { num, name, own, miss: !own, qty, dup: qty > 1, tier: x.hex, a: x.a, b: x.b, c: x.c,
+        edge: x.glow ? x.hex + '88' : 'rgba(255,255,255,.08)', glow: x.glow,
+        holo: x.glow ? 'holo' : '', tierDim: x.hex + '66',
+        alt: (own ? name : 'Carta que falta') + ', ' + x.n + ', número ' + num };
+    });
+    const keys = ['all', 'common', 'uncommon', 'rare', 'double', 'ultra', 'illustration'];
+    return {
+      cards,
+      chips: keys.map((k) => {
+        const on = k === f; const x = T[k];
+        return { label: k === 'all' ? 'Todas' : x.n, on, pick: () => this.setState({ f: k }),
+          dot: k === 'all' ? (on ? '#0A0C12' : '#EEF0F6') : x.hex,
+          bg: on ? '#F4F1EA' : '#12151E', fg: on ? '#0A0C12' : '#EEF0F6', ring: on ? '#F4F1EA' : '#2C3245' };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

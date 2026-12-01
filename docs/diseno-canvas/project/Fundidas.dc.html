@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cartas fundidas — sistema de estrellas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+.mono{font-family:'JetBrains Mono',monospace}
+</style>
+</helmet>
+<div style="width:1420px;height:1800px;box-sizing:border-box;padding:64px;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:40px">
+
+<header style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:48px;align-items:end">
+<div style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:600">Fundir · sistema visual</span>
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:40px;font-weight:700;letter-spacing:-0.02em;line-height:1.05">Un mismo lenguaje que va a más</h1>
+<p style="margin:0;font-size:15px;line-height:23px;color:#A3AABD">Dos ejes independientes: el <strong style="color:#EEF0F6">nivel</strong> (estrellas) añade capas; el <strong style="color:#EEF0F6">acabado</strong> solo cambia el material. La rareza sigue viva en la gema del emblema.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:#12151E;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:Unbounded,sans-serif;font-size:16px;font-weight:700;color:#F7D774">{{l.stars}}</span><span class="mono" style="font-size:11px;color:#A3AABD">{{l.cost}}</span></div>
+<strong style="font-size:15px">{{l.name}}</strong>
+<span style="font-size:12.5px;line-height:18px;color:#A3AABD;white-space:pre-line">{{l.adds}}</span>
+</div>
+</sc-for>
+</div>
+</header>
+
+<div style="display:grid;grid-template-columns:150px repeat(4,170px) 40px repeat(3,96px);column-gap:28px;align-items:end">
+<span></span>
+<span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7D849A;font-weight:600">Normal</span>
+<span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#A3AABD;font-weight:600">★ Fundida</span>
+<span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#A3AABD;font-weight:600">★★ Forjada</span>
+<span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#A3AABD;font-weight:600">★★★ Ascendida</span>
+<span></span>
+<span style="grid-column:span 3;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#A3AABD;font-weight:600">Miniatura en la colección · 96 px</span>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:44px">
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
+<div style="display:grid;grid-template-columns:150px repeat(4,170px) 40px repeat(3,96px);column-gap:28px;align-items:center">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="width:28px;height:28px;border-radius:8px;background:{{row.swatch}};box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)"></span>
+<strong style="font-family:Unbounded,sans-serif;font-size:16px;font-weight:600">{{row.label}}</strong>
+<span style="font-size:12px;line-height:17px;color:#A3AABD">{{row.desc}}</span>
+</div>
+<dc-import name="FundidaCard" stars="{{ 0 }}" finish="{{row.finish}}" tier="{{row.tier}}" w="{{ 170 }}" card-name="{{row.card}}" art="{{row.art}}" hint-size="170px,238px"></dc-import>
+<dc-import name="FundidaCard" stars="{{ 1 }}" finish="{{row.finish}}" tier="{{row.tier}}" w="{{ 170 }}" card-name="{{row.card}}" art="{{row.art}}" hint-size="170px,238px"></dc-import>
+<dc-import name="FundidaCard" stars="{{ 2 }}" finish="{{row.finish}}" tier="{{row.tier}}" w="{{ 170 }}" card-name="{{row.card}}" art="{{row.art}}" hint-size="170px,238px"></dc-import>
+<dc-import name="FundidaCard" stars="{{ 3 }}" finish="{{row.finish}}" tier="{{row.tier}}" w="{{ 170 }}" card-name="{{row.card}}" art="{{row.art}}" hint-size="170px,238px"></dc-import>
+<span style="width:1px;height:180px;background:#1F2433;justify-self:center"></span>
+<dc-import name="FundidaCard" stars="{{ 1 }}" finish="{{row.finish}}" tier="{{row.tier}}" w="{{ 96 }}" card-name="{{row.card}}" art="{{row.art}}" mini="{{ true }}" hint-size="96px,134px"></dc-import>
+<dc-import name="FundidaCard" stars="{{ 2 }}" finish="{{row.finish}}" tier="{{row.tier}}" w="{{ 96 }}" card-name="{{row.card}}" art="{{row.art}}" mini="{{ true }}" hint-size="96px,134px"></dc-import>
+<dc-import name="FundidaCard" stars="{{ 3 }}" finish="{{row.finish}}" tier="{{row.tier}}" w="{{ 96 }}" card-name="{{row.card}}" art="{{row.art}}" mini="{{ true }}" hint-size="96px,134px"></dc-import>
+</div>
+</sc-for>
+</div>
+
+<section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:20px">
+<div style="display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:16px;background:#12151E">
+<strong style="font-size:14px">Cómo se reconoce el nivel</strong>
+<span style="font-size:13px;line-height:20px;color:#A3AABD">El grosor del marco crece (4 → 6 → 8 px), las esquinas en rombo aparecen en ★★, y en ★★★ el arte rompe la ventana y ocupa toda la carta. En miniatura además sale la etiqueta ★/★★/★★★ arriba a la izquierda.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:16px;background:#12151E">
+<strong style="font-size:14px">Rendimiento</strong>
+<span style="font-size:13px;line-height:20px;color:#A3AABD">Solo se animan transform y opacity: el brillo cruza en 6,5 / 4,8 / 3,4 s, la cresta gira y las partículas suben. Nada de blur animado ni filter dentro del giro 3D. Con movimiento reducido, todo queda quieto y sin partículas.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:16px;background:#05060A;box-shadow:inset 0 0 0 1px #2C3245">
+<strong style="font-size:14px">Datos</strong>
+<pre class="mono" style="margin:0;font-size:11px;line-height:17px;color:#A3AABD;white-space:pre-wrap">alter table golden_cards
+  add stars smallint not null default 1
+    check (stars between 1 and 3),
+  add finish text not null default 'gold';
+fuse_golden(card, finish) → sube 1 nivel:
+  ★ 10 · ★★ +15 · ★★★ +25 copias</pre>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1420,"height":1800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      levels: [
+        { stars: '★', name: 'Fundida', cost: '10 copias', adds: 'Marco metálico del acabado.\nEmblema con 1 estrella y la gema de su rareza.\nBrillo lento en reposo.' },
+        { stars: '★★', name: 'Forjada', cost: '+15 · 25 en total', adds: 'Lo anterior y además:\nilustración teñida del acabado,\nesquinas en rombo y halo exterior.' },
+        { stars: '★★★', name: 'Ascendida', cost: '+25 · 50 en total', adds: 'Lo anterior y además:\narte a sangre en toda la carta,\ncresta giratoria y partículas que suben.' }
+      ],
+      rows: [
+        { finish: 'gold', label: 'Oro', desc: 'El clásico. Cálido y brillante.', swatch: 'linear-gradient(135deg,#FFF1B8,#E2B24A,#8A5A12)', tier: '#F06FC8', card: 'Vórtice ex', art: 'violet' },
+        { finish: 'obsidian', label: 'Obsidiana', desc: 'Blanco y negro. Desde ★★ la ilustración pasa a escala de grises.', swatch: 'linear-gradient(135deg,#FFFFFF,#8A8A92,#1C1C20)', tier: '#FF8A5B', card: 'Brasa', art: 'ember' },
+        { finish: 'chrome', label: 'Cromo', desc: 'Acero frío y reflejos azulados.', swatch: 'linear-gradient(135deg,#FFFFFF,#A9BCD8,#4A5A78)', tier: '#5B9BFF', card: 'Abisal', art: 'ocean' },
+        { finish: 'smoke', label: 'Humo', desc: 'Nácar violeta, el más etéreo.', swatch: 'linear-gradient(135deg,#F2EAFF,#A98BFF,#4B3586)', tier: '#4CC38A', card: 'Galerna', art: 'leaf' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

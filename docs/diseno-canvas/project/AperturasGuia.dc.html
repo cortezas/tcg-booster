@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aperturas: guía</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0C12}</style>
+</helmet>
+<div style="width:1340px;box-sizing:border-box;padding:44px 52px;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#A3AABD;font-weight:700">Aperturas</span>
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:30px;font-weight:700">Dos mejoradas y tres nuevas</h1>
+<p style="margin:0;max-width:860px;font-size:15px;line-height:23px;color:#A3AABD">Cada apertura tiene su sitio: no se elige en un menú, la decide el tipo de sobre o el modo. Todas acaban en la misma pila de revelado con los efectos por rareza, salvo la caja (que resume) y el duelo (que compara).</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px">
+<sc-for list="{{items}}" as="i" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:18px;background:#12151E;box-shadow:inset 0 0 0 1px {{i.ring}}">
+<span style="align-self:flex-start;padding:3px 9px;border-radius:999px;background:{{i.tagBg}};color:{{i.tagFg}};font-size:11px;font-weight:700;letter-spacing:.06em">{{i.tag}}</span>
+<strong style="font-family:Unbounded,sans-serif;font-size:17px;font-weight:700">{{i.t}}</strong>
+<span style="font-size:12px;font-weight:600;color:#EEF0F6">Cuándo: <span style="color:#A3AABD;font-weight:500">{{i.when}}</span></span>
+<sc-for list="{{i.pts}}" as="p" hint-placeholder-count="4"><span style="font-size:12.5px;line-height:18px;color:#A3AABD;padding-left:12px;position:relative"><span style="position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:#7D849A"></span>{{p}}</span></sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1340,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = (tag, t, when, pts, kind) => ({ tag, t, when, pts, tagBg: kind === 'new' ? 'rgba(91,200,245,.15)' : 'rgba(244,241,234,.1)', tagFg: kind === 'new' ? '#5BC8F5' : '#EEF0F6', ring: kind === 'new' ? 'rgba(91,200,245,.25)' : '#1F2433' });
+    return { items: [
+      m('MEJORADA', 'Rasgar', 'sobre normal (por defecto)', ['La tira se curva y sale con borde dentado, no recta.', 'Por el corte sale luz: tenue si no hay nada; del color del escalón si hay algo bueno (sin decir qué).', 'Chispa en la punta del corte y crujido proporcional.', 'Las 10 cartas salen en abanico y se recogen en la pila.'], 'up'),
+      m('MEJORADA', 'Caja de 36', 'al abrir una caja', ['Se levanta la tapa y se ven los 36 sobres; los de especial o hiper ya brillan dentro.', 'Abrirlos todos de golpe: rejilla que se abre sola en 3 s y deja encendidas las buenas.', 'Luego, solo las buenas de menos a más, y resumen.', 'Sigue existiendo «uno a uno, rasgando».'], 'up'),
+      m('NUEVA', 'Abanico', 'opción en Ajustes: «Elegir el orden»', ['Las 10 boca abajo en abanico: tú eliges cuál va primero.', 'Las de ultra o más laten por el borde (sin decir cuál).', 'Al tocar, sube y se gira en grande; luego se queda boca arriba en el abanico.', '«Revelar el resto» para acabar rápido.'], 'new'),
+      m('NUEVA', 'Sobre sellado', 'sobres premium (tienda, pase, recompensa diaria)', ['Sello de lacre dorado en el centro: se mantiene pulsado para romperlo (1,2 s).', 'El sello tiembla, se agrieta y el sobre se parte en dos mitades.', 'La holo asegurada sale primero, sola y en grande.', 'Si sueltas antes, el sello se recompone.'], 'new'),
+      m('NUEVA', 'Duelo cara a cara', 'al aceptar un duelo de sobres', ['Pantalla partida: tu rival arriba, tú abajo.', 'Las cartas salen por parejas y se marca quién gana cada una.', 'Marcador y valor acumulado en directo.', 'Gana la mejor carta (como ahora); con «Revancha» al final.'], 'new')
+    ] };
+  }
+}
+</script>
+</body>
+</html>

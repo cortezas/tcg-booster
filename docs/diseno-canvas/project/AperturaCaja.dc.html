@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apertura · caja de 36 (mejorada)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+@keyframes cj-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes cj-lid{0%{transform:rotateX(0)}100%{transform:rotateX(-112deg)}}
+@keyframes cj-glow{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes cj-pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes cj-in{0%{transform:translateY(26px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+@keyframes cj-ray{to{transform:rotate(360deg)}}
+.cj-float{animation:cj-float 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.cj-float,.cj-anim{animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(70% 45% at 50% 40%,#1C1430,#06070B 80%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif">
+<header style="position:absolute;left:0;right:0;top:50px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3">
+<span style="font-size:13px;font-weight:600">Caja de Eco Astral</span>
+<span class="mono" style="font-size:12px;color:#A3AABD">{{sub}}</span>
+</header>
+
+<sc-if value="{{isBox}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:55px;top:200px;width:280px;height:300px;perspective:900px">
+<div class="{{floatCls}}" style="position:relative;width:280px;height:300px">
+<div aria-hidden="true" style="position:absolute;left:20px;top:40px;width:240px;height:110px;border-radius:12px;background:#120C1E;box-shadow:inset 0 0 0 1px rgba(167,123,255,.35);overflow:hidden;display:grid;grid-template-columns:repeat(12,1fr);gap:2px;padding:10px 8px;box-sizing:border-box">
+<sc-for list="{{tops}}" as="t" hint-placeholder-count="36"><span style="border-radius:3px 3px 1px 1px;background:linear-gradient(#5B3A9E,#2A1A4E);box-shadow:0 0 {{t.g}}px {{t.c}};opacity:.95"></span></sc-for>
+<div class="cj-anim" style="position:absolute;inset:0;background:radial-gradient(closest-side,rgba(205,182,255,.45),transparent);animation:cj-glow 1.4s ease-in-out infinite;opacity:{{insideGlow}}"></div>
+</div>
+<div style="position:absolute;left:10px;top:150px;width:260px;height:150px;border-radius:6px 6px 16px 16px;background:linear-gradient(160deg,#2C1E4E,#140E24);box-shadow:inset 0 0 0 1px rgba(167,123,255,.45),0 30px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+<span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#CDB6FF;font-weight:700">Caja de expansión</span>
+<strong style="font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">ECO ASTRAL</strong>
+<span class="mono" style="font-size:12px;color:#A3AABD">36 sobres</span>
+</div>
+<div style="position:absolute;left:4px;top:34px;width:272px;height:120px;transform-origin:50% 0;border-radius:16px 16px 6px 6px;background:linear-gradient(160deg,#3A2868,#1C1434);box-shadow:inset 0 0 0 1px rgba(167,123,255,.55);display:flex;align-items:center;justify-content:center;{{lidAnim}}">
+<span style="width:56px;height:56px;border-radius:16px;background:#0A0C12;box-shadow:inset 0 0 0 1px #A77BFF;display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-weight:700;color:#A77BFF">EA</span>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isGrid}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:18px;right:18px;top:110px;display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
+<sc-for list="{{packs}}" as="k" hint-placeholder-count="36">
+<div style="position:relative;height:72px;border-radius:8px;background:{{k.bg}};box-shadow:inset 0 0 0 1px {{k.ring}},0 0 {{k.glow}}px {{k.c}};display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;box-sizing:border-box;transition:background .2s;animation:{{k.anim}}">
+<sc-if value="{{k.open}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:8px;left:50%;width:22px;height:30px;margin-left:-11px;border-radius:4px;background:linear-gradient(160deg,{{k.c}}55,#12151E);box-shadow:inset 0 0 0 1px {{k.c}}"></span><span style="width:6px;height:6px;border-radius:50%;background:{{k.c}}"></span></sc-if>
+</div>
+</sc-for>
+</div>
+<div style="position:absolute;left:18px;right:18px;top:620px;display:flex;flex-direction:column;gap:8px">
+<div style="height:6px;border-radius:999px;background:#232838;overflow:hidden"><div style="height:100%;width:{{progPct}}%;background:#F4F1EA;transition:width .1s"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:12.5px;color:#A3AABD"><span><span class="mono" style="color:#EEF0F6">{{opened}}</span>/36 sobres</span><span><span class="mono" style="color:#EEF0F6">{{hitsSoFar}}</span> cartas buenas</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isReel}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;top:120px;display:flex;flex-direction:column;align-items:center;gap:14px">
+<span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#A3AABD;font-weight:700">Lo mejor de la caja · {{reelPos}}</span>
+<div style="position:relative;width:240px;height:336px;display:flex;align-items:center;justify-content:center">
+<div class="cj-anim" aria-hidden="true" style="position:absolute;inset:-90px;background:repeating-conic-gradient(from 0deg,{{hit.c}}55 0 5deg,transparent 5deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:cj-ray 16s linear infinite"></div>
+<div style="position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(closest-side,{{hit.c}}66,transparent)"></div>
+<sc-for list="{{hitList}}" as="h" hint-placeholder-count="1"><div class="cj-anim" style="position:relative;animation:cj-in .45s cubic-bezier(.2,.8,.2,1)"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{h.c}}" w="{{ 220 }}" card-name="{{h.n}}" art="{{h.art}}" hint-size="220px,308px"></dc-import></div></sc-for>
+</div>
+<strong style="font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">{{hit.n}}</strong>
+<span style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{hit.c}}">{{hit.t}} · sobre {{hit.pack}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isSum}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:18px;right:18px;top:110px;display:flex;flex-direction:column;gap:16px">
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:24px;font-weight:700;text-align:center">360 cartas, 41 nuevas</h1>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+<sc-for list="{{best}}" as="b" hint-placeholder-count="8"><div style="display:flex;flex-direction:column;align-items:center;gap:4px"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{b.c}}" w="{{ 78 }}" card-name="" art="{{b.art}}" mini="{{ true }}" hint-size="78px,109px"></dc-import><span style="font-size:10.5px;font-weight:600;color:{{b.c}}">{{b.t}}</span></div></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:#12151E">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#A3AABD">{{s.l}}</span><span class="mono">{{s.v}}</span></div></sc-for>
+</div>
+</div>
+</sc-if>
+
+<div style="position:absolute;left:16px;right:16px;bottom:44px;display:flex;flex-direction:column;gap:10px;z-index:3">
+<span style="font-size:13px;color:#A3AABD;text-align:center">{{hint}}</span>
+<sc-for list="{{actions}}" as="a" hint-placeholder-count="2"><button onClick="{{a.go}}" style="height:{{a.h}}px;border:0;border-radius:15px;background:{{a.bg}};color:{{a.fg}};font-size:15px;font-weight:700;box-shadow:inset 0 0 0 1px {{a.ring}}">{{a.l}}</button></sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["box","lid","grid","reel","summary"],"default":"box"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); const s = p.start || 'box'; this.state = { phase: s, opened: s === 'grid' ? 22 : s === 'reel' || s === 'summary' ? 36 : 0, reel: 0 }; }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.to); }
+  data() {
+    const C = ['#9AA3B5', '#4CC38A', '#5B9BFF', '#A77BFF', '#F06FC8', '#FF8A5B', '#E9E4FF', '#F2C14E'];
+    const T = ['Común', 'Poco común', 'Rara', 'Holo', 'Ultra rara', 'Ilustración', 'Especial', 'Hiper rara'];
+    const best = [3, 2, 4, 2, 3, 2, 2, 5, 3, 2, 2, 4, 3, 2, 3, 2, 6, 2, 3, 2, 4, 2, 3, 2, 2, 3, 4, 2, 3, 2, 7, 2, 3, 2, 4, 3];
+    const names = { 4: ['Vórtice ex', 'Nebulón ex', 'Galerna ex', 'Umbral ex', 'Marejada ex'], 5: ['Corona Solar'], 6: ['Aurora Nácar'], 7: ['Ceniza Real'] };
+    const arts = ['violet', 'ember', 'ocean', 'leaf'];
+    let cnt = {};
+    const hits = best.map((t, i) => ({ t, i })).filter((x) => x.t >= 4).map((x, j) => { cnt[x.t] = (cnt[x.t] || 0); const n = names[x.t][cnt[x.t]++ % names[x.t].length]; return { c: C[x.t], t: T[x.t], n, pack: x.i + 1, art: arts[j % 4], lvl: x.t }; });
+    hits.sort((a, b) => a.lvl - b.lvl);
+    return { C, T, best, hits };
+  }
+  run() {
+    clearInterval(this.iv);
+    this.iv = setInterval(() => { const n = this.state.opened + 1; if (n >= 36) { clearInterval(this.iv); this.setState({ opened: 36 }); this.to = setTimeout(() => this.setState({ phase: 'reel', reel: 0 }), 700); } else this.setState({ opened: n }); }, 90);
+  }
+  renderVals() {
+    const st = this.state; const { C, T, best, hits } = this.data();
+    const ph = st.phase; const isBox = ph === 'box' || ph === 'lid';
+    const hit = hits[Math.min(st.reel, hits.length - 1)];
+    const primary = (l, go) => ({ l, go, h: 54, bg: '#F4F1EA', fg: '#0A0C12', ring: 'transparent' });
+    const ghost = (l, go) => ({ l, go, h: 46, bg: 'transparent', fg: '#EEF0F6', ring: '#2C3245' });
+    let actions = [], hint = '';
+    if (ph === 'box') { hint = 'Toca para levantar la tapa'; actions = [primary('Abrir la caja', () => this.setState({ phase: 'lid' }))]; }
+    if (ph === 'lid') { hint = '36 sobres dentro. ¿Cómo los quieres abrir?'; actions = [primary('Abrirlos todos de golpe', () => { this.setState({ phase: 'grid', opened: 0 }); setTimeout(() => this.run(), 50); }), ghost('Uno a uno, rasgando', () => {})]; }
+    if (ph === 'grid') { hint = st.opened < 36 ? 'Abriendo… las buenas se quedan encendidas' : 'Listo'; actions = [ghost('Saltar al resumen', () => { clearInterval(this.iv); this.setState({ phase: 'summary', opened: 36 }); })]; }
+    if (ph === 'reel') { const last = st.reel >= hits.length - 1; hint = 'Solo las buenas, de menos a más'; actions = [primary(last ? 'Ver el resumen' : 'Siguiente', () => this.setState(last ? { phase: 'summary' } : { reel: st.reel + 1 })), ghost('Saltar', () => this.setState({ phase: 'summary' }))]; }
+    if (ph === 'summary') { hint = 'Todas están ya en tu inventario'; actions = [primary('Ver las 360 en el inventario', () => {}), ghost('Abrir otra caja', () => this.setState({ phase: 'box', opened: 0, reel: 0 }))]; }
+    const hitsSoFar = best.slice(0, st.opened).filter((t) => t >= 4).length;
+    return {
+      sub: ph === 'grid' ? `${st.opened} / 36` : ph === 'reel' ? `${hits.length} cartas buenas` : '36 sobres · 360 cartas',
+      isBox, isGrid: ph === 'grid', isReel: ph === 'reel', isSum: ph === 'summary',
+      floatCls: ph === 'box' ? 'cj-float' : '',
+      lidAnim: ph === 'lid' ? 'animation:cj-lid .7s cubic-bezier(.3,.7,.3,1) forwards' : '',
+      insideGlow: ph === 'lid' ? 1 : 0,
+      tops: Array.from({ length: 36 }, (_, i) => ({ c: best[i] >= 4 ? C[best[i]] : 'transparent', g: ph === 'lid' && best[i] >= 6 ? 8 : 0 })),
+      packs: best.map((t, i) => { const open = i < st.opened; const good = open && t >= 4; return { open, c: C[t], bg: open ? '#12151E' : 'linear-gradient(160deg,#3A2868,#1C1434)', ring: good ? C[t] : open ? '#232838' : 'rgba(167,123,255,.4)', glow: good ? (t >= 6 ? 16 : 9) : 0, anim: i === st.opened - 1 ? 'cj-pop .3s ease-out' : 'none' }; }),
+      progPct: Math.round(st.opened / 36 * 100), opened: st.opened, hitsSoFar,
+      hit, hitList: [{ ...hit, key: st.reel }], reelPos: `${st.reel + 1} de ${hits.length}`,
+      best: hits.slice().reverse().slice(0, 8),
+      stats: [{ l: 'Cartas nuevas', v: '41' }, { l: 'Colección Eco Astral', v: '48 → 89 / 188' }, { l: 'Repetidas', v: '271 (+4.800 polvo)' }, { l: 'Pase', v: '+1.800 XP' }],
+      hint, actions
+    };
+  }
+}
+</script>
+</body>
+</html>

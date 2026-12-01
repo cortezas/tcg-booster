@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Colección en escritorio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+a{color:#5BC8F5}a:hover{color:#8FDCFA}
+.mono{font-family:'JetBrains Mono',monospace}
+a:focus-visible,button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,rgba(91,200,245,.3) 44%,rgba(240,111,200,.3) 52%,rgba(242,193,78,.25) 60%,transparent 72%);mix-blend-mode:color-dodge}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;overflow:hidden;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex">
+
+<aside style="width:240px;flex:none;box-sizing:border-box;padding:28px 16px;background:#0D1017;box-shadow:inset -1px 0 0 #1A1E2A;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+<div style="width:34px;height:34px;border-radius:10px;background:#F4F1EA;color:#0A0C12;display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:12px">TB</div>
+<span style="font-family:Unbounded,sans-serif;font-weight:600;font-size:16px">TCG Booster</span>
+</div>
+<nav aria-label="Principal" style="display:flex;flex-direction:column;gap:4px">
+<a href="#" aria-current="page" style="text-decoration:none;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;background:#1A1E2A;color:#EEF0F6;font-size:14px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="11" height="15" rx="2"></rect><path d="M18 6.5l2 .6-3.6 12.6-7.5-2.1"></path></svg>Juegos</a>
+<a href="#" style="text-decoration:none;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;color:#A3AABD;font-size:14px;font-weight:500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3AABD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg>Estadísticas</a>
+</nav>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="padding:0 12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:600">Recientes</span>
+<sc-for list="{{recent}}" as="r" hint-placeholder-count="4">
+<a href="#" style="text-decoration:none;color:#EEF0F6;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:{{r.bg}}">
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:500">{{r.n}}</span><span class="mono" style="color:#A3AABD;font-size:11px">{{r.p}}%</span></div>
+<div style="height:4px;border-radius:999px;background:#232838;overflow:hidden"><div style="width:{{r.p}}%;height:100%;background:{{r.bar}}"></div></div>
+</a>
+</sc-for>
+</div>
+</aside>
+
+<main style="flex:1;min-width:0;padding:36px 48px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;align-items:flex-end;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;color:#A3AABD"><a href="#" style="color:#A3AABD;text-decoration:none">Pokémon TCG</a> / Escarlata y Púrpura</span>
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:34px;font-weight:700;letter-spacing:-0.02em">Llama Obsidiana</h1>
+<div style="display:flex;align-items:center;gap:16px;max-width:560px">
+<span class="mono" style="font-size:18px">142<span style="color:#7D849A">/198</span></span>
+<div style="flex:1;display:flex;gap:3px;height:8px"><span style="flex:62;border-radius:4px;background:#9AA3B5"></span><span style="flex:38;border-radius:4px;background:#4CC38A"></span><span style="flex:22;border-radius:4px;background:#5B9BFF"></span><span style="flex:10;border-radius:4px;background:#A77BFF"></span><span style="flex:6;border-radius:4px;background:#F06FC8"></span><span style="flex:4;border-radius:4px;background:#FF8A5B"></span><span style="flex:56;border-radius:4px;background:#232838"></span></div>
+</div>
+</div>
+<a href="#" style="text-decoration:none;height:56px;padding:0 26px;border-radius:18px;background:#F4F1EA;color:#0A0C12;font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 12px 32px rgba(244,241,234,.14)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0C12" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12l-1 4H7z"></path><path d="M7 7v14h10V7"></path><path d="M9 12h6"></path></svg>Abrir sobre</a>
+</div>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<button style="height:36px;padding:0 14px;border:0;border-radius:999px;background:#F4F1EA;color:#0A0C12;font-size:13px;font-weight:600">Todas</button>
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+<button style="height:36px;padding:0 12px;border:0;border-radius:999px;background:#12151E;color:#EEF0F6;font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;box-shadow:inset 0 0 0 1px #2C3245"><span style="width:8px;height:8px;border-radius:50%;background:{{c.hex}}"></span>{{c.n}}</button>
+</sc-for>
+<span style="flex:1"></span>
+<span style="font-size:13px;color:#A3AABD">Mostrar: <span style="color:#EEF0F6;font-weight:600">Todas · Tengo · Me faltan</span></span>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px">
+<sc-for list="{{cards}}" as="k" hint-placeholder-count="16">
+<div class="{{k.holo}}" role="img" aria-label="{{k.alt}}" style="position:relative;aspect-ratio:63/88;border-radius:10px;overflow:hidden;background:{{k.bg}};box-shadow:inset 0 0 0 1px {{k.edge}},0 0 {{k.glow}}px {{k.edge}}">
+<sc-if value="{{k.own}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:10px;right:10px;top:22px;height:46%;border-radius:6px;background:radial-gradient(circle at 45% 40%,{{k.c}},{{k.b}} 75%)"></div>
+<span style="position:absolute;left:9px;top:6px;font-size:10px;font-weight:600">{{k.name}}</span>
+<span style="position:absolute;left:0;right:0;bottom:0;height:3px;background:{{k.tier}}"></span>
+</sc-if>
+<span class="mono" style="position:absolute;left:8px;bottom:9px;font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(10,12,18,.7);color:{{k.numC}}">{{k.num}}</span>
+</div>
+</sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = { c: ['#9AA3B5', '#2E3A55', '#1B2235', '#7C8AA8', 0], u: ['#4CC38A', '#1F4A3A', '#132A22', '#6FD6A3', 0], r: ['#5B9BFF', '#1E3A6A', '#121E36', '#8DB8FF', 8], d: ['#A77BFF', '#4A2E6E', '#251A3D', '#C9A8FF', 12], x: ['#F06FC8', '#5E2550', '#2A1226', '#F7A6DE', 14], i: ['#FF8A5B', '#5A3A22', '#2A1A10', '#FFB48F', 16] };
+    const names = ['Brotín', 'Ramalio', 'Hojaraz', 'Chispín', 'Ascuín', 'Fogarén', 'Charcol', 'Marejo', 'Abisal', 'Pedrusco', 'Vórtice', 'Nebulón', 'Polvorín', 'Brasa', 'Cobalto', 'Ceniza', 'Galerna', 'Umbral', 'Grava', 'Tizón', 'Ondina', 'Rocal', 'Lumen', 'Sílex'];
+    const tiers = 'ccuccrucdcxruicducrcuccr';
+    const own = '110111011010101101101100';
+    return {
+      recent: [{ n: 'Llama Obsidiana', p: 72, bar: '#F4F1EA', bg: '#141824' }, { n: 'Cenit Real', p: 43, bar: '#F4F1EA', bg: 'transparent' }, { n: 'Fuerzas Temporales', p: 28, bar: '#F4F1EA', bg: 'transparent' }, { n: 'Corona Estelar', p: 100, bar: '#F2C14E', bg: 'transparent' }],
+      chips: [{ n: 'Común', hex: '#9AA3B5' }, { n: 'Poco común', hex: '#4CC38A' }, { n: 'Rara', hex: '#5B9BFF' }, { n: 'Holo', hex: '#A77BFF' }, { n: 'Ultra', hex: '#F06FC8' }, { n: 'Ilustración', hex: '#FF8A5B' }],
+      cards: names.map((name, j) => {
+        const t = T[tiers[j]]; const o = own[j] === '1'; const num = String(j + 1).padStart(3, '0');
+        return { name, num, own: o, tier: t[0], b: t[2], c: t[3],
+          bg: o ? 'linear-gradient(160deg,' + t[1] + ',' + t[2] + ')' : '#161A25',
+          edge: o && t[4] ? t[0] + '88' : (o ? 'rgba(255,255,255,.08)' : '#262B3B'), glow: o ? t[4] : 0,
+          holo: o && t[4] ? 'holo' : '', numC: o ? '#EEF0F6' : '#7D849A',
+          alt: (o ? name : 'Carta que falta') + ', número ' + num };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
