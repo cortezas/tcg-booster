@@ -515,7 +515,8 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
   (`core/data/showcase.ts`) en pequeño, nº de expansiones, cartas y %.
 - **Todos los juegos**: chips de categoría (`core/data/game-meta.ts`: `gameCategory` TCG/Deportes/Videojuegos/Lucha y
   `gameAbbr` PK, OP, MTG…) y rejilla de fichas con la ilustración de su carta destacada (centro del primer trío del
-  escaparate) y la abreviatura encima (3 columnas móvil, 5 tableta, 7 ordenador). Los juegos sin
+  escaparate) y la abreviatura encima (3 columnas móvil, 5 tableta; en el ordenador, las que quepan de ≥140 px).
+- En el ordenador la portada ocupa todo el ancho (sin el máximo de 1200 px de `.page`). Los juegos sin
   datos salen como "Próximamente". Las cuentas (expansiones y cartas por juego) se cargan en paralelo.
 
 ### Apertura de sobre

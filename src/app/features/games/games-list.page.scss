@@ -496,7 +496,9 @@ button:focus-visible {
 
 // ── Ordenador ──
 @media (min-width: 1024px) {
+  // Todo el ancho disponible (sin el máximo de 1200 px de .page).
   .games {
+    max-width: none;
     gap: 26px;
     padding-top: 32px;
   }
@@ -576,8 +578,9 @@ button:focus-visible {
     padding: 2px;
     overflow: visible;
   }
+  // Tantas columnas como quepan (7 a 1280 px, más en pantallas grandes).
   .all__grid {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 12px;
   }
   .tile {
