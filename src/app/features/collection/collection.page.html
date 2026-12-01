@@ -1,33 +1,46 @@
-<section class="page">
-  <header class="page-header">
+<section class="page exp" [class.has-bar]="!de()">
+  <header class="head">
     @if (de(); as friendName) {
-      <a class="back-link" [routerLink]="['/social', friendName]" [attr.aria-label]="'Volver al perfil de ' + friendName"></a>
+      <a class="back" [routerLink]="['/social', friendName]" [attr.aria-label]="'Volver al perfil de ' + friendName">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </a>
     } @else {
-      <a class="back-link" [routerLink]="['/', gameId()]" aria-label="Volver a expansiones"></a>
+      <a class="back" [routerLink]="['/', gameId()]" [attr.aria-label]="'Volver a ' + (game()?.name ?? 'expansiones')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </a>
     }
-    <div class="title">
-      @if (data.hasValue() && data.value().expansion; as exp) {
-        <span class="eyebrow">@if (de(); as friendName) { Colección de {{ friendName }} } @else { {{ exp.series | seriesLabel }} }</span>
-        <h1>{{ exp.name }}</h1>
-      } @else {
-        <h1>Colección</h1>
-      }
+    <div class="head__text">
+      <nav class="crumbs" aria-label="Ruta">
+        <a routerLink="/">Juegos</a> /
+        <a [routerLink]="['/', gameId()]">{{ game()?.name }}</a> /
+        <span aria-current="page">{{ exp()?.name ?? 'Colección' }}</span>
+      </nav>
+      <h1>{{ exp()?.name ?? 'Colección' }}</h1>
+      <span class="head__sub">
+        @if (de(); as friendName) {
+          Colección de {{ friendName }}
+        } @else {
+          {{ game()?.name }}@if (exp(); as e) { · {{ e.series | seriesLabel }} }
+        }
+      </span>
     </div>
-    @if (data.hasValue() && data.value().expansion?.logoUrl; as logo) {
-      <img class="logo" [src]="logo" alt="" (error)="$any($event.target).style.display = 'none'" />
+    @if (!de()) {
+      <span class="dust-pill">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
+        <span class="num">{{ collection.wallet().dust.toLocaleString('es-ES') }}</span><span class="dust-pill__unit"> polvo</span>
+      </span>
     }
   </header>
 
   @if (data.isLoading() || (de() && friend.isLoading())) {
-    <div class="summary" aria-hidden="true">
-      <span class="skeleton" style="width: 120px; height: 28px"></span>
-      <span class="skeleton" style="height: 8px"></span>
+    <div class="layout" aria-busy="true" aria-label="Cargando cartas">
+      <div class="hero hero--sk"><span class="skeleton sk-pack"></span><span class="skeleton sk-line"></span></div>
+      <ul class="grid">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track i) {
+          <li><span class="skeleton cell cell--sk"></span></li>
+        }
+      </ul>
     </div>
-    <ul class="grid" aria-busy="true" aria-label="Cargando cartas">
-      @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track i) {
-        <li><span class="skeleton cell cell--sk"></span></li>
-      }
-    </ul>
   } @else if (de() && friend.error()) {
     <div class="empty-state">
       <h2>No pudimos cargar su colección</h2>
@@ -41,223 +54,324 @@
       <button type="button" class="btn" (click)="data.reload()">Reintentar</button>
     </div>
   } @else if (data.hasValue()) {
-    <div class="summary">
-      <div class="summary__count">
-        <span class="num"><strong>{{ owned() }}</strong><span class="of">/{{ total() }}</span></span>
-        <span class="muted small">
-          @if (missing() === 0) { ¡Completa! } @else if (de()) { Le faltan {{ missing() }} } @else { Te faltan {{ missing() }} }
-        </span>
-      </div>
-      <div class="segbar" role="progressbar" aria-label="Progreso de la expansión" aria-valuemin="0" [attr.aria-valuemax]="total()" [attr.aria-valuenow]="owned()">
-        @for (s of segments(); track s.tier) {
-          <span [attr.data-tier]="s.tier" [style.flex-grow]="s.count"></span>
-        }
-        @if (missing() > 0) {
-          <span class="segbar__rest" [style.flex-grow]="missing()"></span>
-        }
-      </div>
-      @if (master(); as m) {
-        <p class="master muted small">
-          Set maestro (con {{ revName() }}): <strong class="num">{{ m.owned }}/{{ m.total }}</strong>
-          <span class="tiny">· {{ m.reverses }}/{{ m.eligible }} {{ revName() }}</span>
-        </p>
-      }
-      @if (value.value(); as v) {
-        @if (v.priced > 0) {
-          <p class="value muted small">
-            Valor de mercado: <strong class="num">{{ eur(v.total) }}</strong>
-            @if (v.priced < v.cards) { <span class="tiny">({{ v.priced }} de {{ v.cards }} con precio)</span> }
-          </p>
-        }
-      }
-    </div>
-
-    @if (!de()) {
-      <div class="dust">
-        <span class="dust__balance">
-          <span class="muted small">Polvo</span>
-          <strong class="num">{{ collection.wallet().dust.toLocaleString('es-ES') }}</strong>
-        </span>
-        @if (anyDuplicates() && !confirmDust()) {
-          <button type="button" class="btn btn--ghost dust__btn" (click)="confirmDust.set(true); dustMessage.set(null)">
-            Convertir repetidas
-          </button>
-        }
-      </div>
-      @if (confirmDust()) {
-        <div class="dust-confirm" role="group" aria-label="Convertir repetidas en polvo">
-          <div class="dust-confirm__opt">
-            <span class="muted small" id="dust-keep">Te quedas con</span>
-            <div class="chip-row" role="group" aria-labelledby="dust-keep">
-              <button type="button" class="chip" [class.active]="dustKeep() === 1" [attr.aria-pressed]="dustKeep() === 1" (click)="dustKeep.set(1)">1 copia</button>
-              <button type="button" class="chip" [class.active]="dustKeep() === 2" [attr.aria-pressed]="dustKeep() === 2" (click)="dustKeep.set(2)">2 copias</button>
+    <div class="layout">
+      <!-- Sobre, progreso, probabilidades y (en el ordenador) abrir. -->
+      <section class="hero" [style.--pack]="color()" aria-label="Abrir sobres">
+        <div class="hero__pack">
+          <app-sobre-art
+            [width]="180"
+            [color]="color()"
+            [name]="exp()?.name ?? ''"
+            [abbr]="pack()?.abbr ?? 'TB'"
+            [count]="pack()?.size ?? 10"
+          />
+        </div>
+        <div class="hero__info">
+          <div class="progress">
+            <div class="ring" role="img" [attr.aria-label]="'Colección al ' + pct() + ' %'" [style.--pct]="pct()">
+              <span class="num">{{ pct() }}%</span>
+            </div>
+            <div class="progress__text">
+              <strong class="num">{{ owned() }}<span class="of">/{{ total() }}</span></strong>
+              <span class="muted small">
+                @if (missing() === 0) { ¡Completa! } @else if (de()) { le faltan {{ missing() }} } @else { te faltan {{ missing() }} }
+              </span>
             </div>
           </div>
-          <label class="dust-confirm__safe">
-            <input type="checkbox" [checked]="dustSafe()" (change)="dustSafe.set($any($event.target).checked)" />
-            <span>Guardar las buenas (ultra o mejor) para cambiarlas</span>
-          </label>
-          @if (duplicates().cards > 0) {
-            <p>
-              Convertir <strong>{{ duplicates().cards }}</strong> {{ duplicates().cards === 1 ? 'repetida' : 'repetidas' }} en
-              <strong class="num">{{ duplicates().dust.toLocaleString('es-ES') }}</strong> de polvo.
-            </p>
-          } @else {
-            <p class="muted">Con estas opciones no hay nada que convertir.</p>
+          <div class="bar-row">
+            <span class="muted">Colección</span>
+            <span class="num">{{ owned() }}/{{ total() }} · {{ pct() }}%</span>
+          </div>
+          <div class="segbar" role="progressbar" aria-label="Progreso de la expansión" aria-valuemin="0" [attr.aria-valuemax]="total()" [attr.aria-valuenow]="owned()">
+            @for (s of segments(); track s.tier) {
+              <span [attr.data-tier]="s.tier" [style.flex-grow]="s.count"></span>
+            }
+            @if (missing() > 0) {
+              <span class="segbar__rest" [style.flex-grow]="missing()"></span>
+            }
+          </div>
+
+          @if (topOdds().length) {
+            <ul class="odds" aria-label="Probabilidades por sobre">
+              @for (o of topOdds(); track o.tier) {
+                <li [attr.data-tier]="o.tier">
+                  <span class="odds__dot" aria-hidden="true"></span>
+                  <span class="odds__label">{{ shortTier(o.tier) }}@if (o.tier !== 'hyper') {<span class="odds__more"> o más</span>}</span>
+                  <span class="num">{{ o.text }}</span>
+                </li>
+              }
+            </ul>
+            <button type="button" class="link" (click)="showOdds.set(true)">Ver todas las probabilidades</button>
           }
-          <div class="dust-confirm__actions">
-            <button type="button" class="btn btn--ghost" (click)="confirmDust.set(false)">Cancelar</button>
-            <button type="button" class="btn btn--primary" [disabled]="dusting() || duplicates().cards === 0" (click)="dustAll()">
-              {{ dusting() ? 'Convirtiendo…' : 'Convertir' }}
+
+          @if (master(); as m) {
+            <p class="muted small extra">
+              Set maestro (con {{ revName() }}): <strong class="num strong">{{ m.owned }}/{{ m.total }}</strong>
+            </p>
+          }
+          @if (value.value(); as v) {
+            @if (v.priced > 0) {
+              <p class="muted small extra">Valor: <strong class="num price">{{ eur(v.total) }}</strong></p>
+            }
+          }
+        </div>
+
+        @if (!de()) {
+          <!-- Abrir: barra fija abajo en el móvil, dentro del panel en el ordenador. -->
+          <div class="open-panel">
+            <div class="open-panel__qty">
+              <span class="muted small" id="qty-label">¿Cuántos sobres?</span>
+              <div class="qty" role="radiogroup" aria-labelledby="qty-label">
+                @for (n of qtys; track n) {
+                  <button
+                    type="button"
+                    role="radio"
+                    class="num"
+                    [attr.aria-checked]="qty() === n"
+                    [class.active]="qty() === n"
+                    [disabled]="!qtyAllowed(n)"
+                    (click)="qty.set(n)"
+                  >
+                    {{ n }}
+                  </button>
+                }
+              </div>
+            </div>
+            <a class="btn btn--primary open-panel__go" [routerLink]="['open']" [queryParams]="openQuery()">
+              {{ qty() === 1 ? (owned() === 0 ? 'Abrir tu primer sobre' : 'Abrir sobre') : 'Abrir ' + qty() + ' sobres' }}
+            </a>
+            <span class="open-panel__hint">
+              Los sobres de las expansiones son gratis.
+              @if (packsLeft.value(); as left) {
+                @if (left <= 100) { Te quedan <span class="num">{{ left }}</span> hoy. }
+              }
+            </span>
+          </div>
+        }
+      </section>
+
+      <!-- Cartas -->
+      <section class="cards" aria-label="Cartas">
+        <div class="cards__bar">
+          <div class="tabs" role="tablist" aria-label="Cartas de la expansión">
+            <button type="button" role="tab" [attr.aria-selected]="ownership() === 'all'" [class.active]="ownership() === 'all'" (click)="ownership.set('all')">
+              <span>Todas</span><span class="num tabs__n">{{ total() }}</span>
+            </button>
+            <button type="button" role="tab" [attr.aria-selected]="ownership() === 'owned'" [class.active]="ownership() === 'owned'" (click)="ownership.set('owned')">
+              <span>{{ de() ? 'Tiene' : 'Tengo' }}</span><span class="num tabs__n">{{ owned() }}</span>
+            </button>
+            <button type="button" role="tab" [attr.aria-selected]="ownership() === 'missing'" [class.active]="ownership() === 'missing'" (click)="ownership.set('missing')">
+              <span>Faltan</span><span class="num tabs__n">{{ missing() }}</span>
+            </button>
+            <button type="button" role="tab" [attr.aria-selected]="ownership() === 'dups'" [class.active]="ownership() === 'dups'" (click)="ownership.set('dups')">
+              <span>Repetidas</span><span class="num tabs__n">{{ dups() }}</span>
+            </button>
+          </div>
+          <div class="viewbar" role="group" aria-label="Vista">
+            <button type="button" class="viewbar__btn" [class.active]="view() === 'grid'" [attr.aria-pressed]="view() === 'grid'" (click)="setView('grid')" aria-label="Cuadrícula">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>
+              <span class="viewbar__label">Cuadrícula</span>
+            </button>
+            <button type="button" class="viewbar__btn" [class.active]="view() === 'binder'" [attr.aria-pressed]="view() === 'binder'" (click)="setView('binder')" aria-label="Carpeta">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z" /><path d="M8 3v18" /></svg>
+              <span class="viewbar__label">Carpeta</span>
             </button>
           </div>
         </div>
-      }
-      @if (dustMessage(); as msg) {
-        <p class="dust-msg" role="status">{{ msg }}</p>
-      }
-      <div class="offline">
-        @if (offline.progress(); as p) {
-          <span class="muted small" role="status">Descargando imágenes… {{ p.done }}/{{ p.total }}</span>
-        } @else if (offline.isSaved(gameId(), expansionId())) {
-          <span class="muted small">✓ Disponible sin conexión</span>
-          <button type="button" class="btn btn--ghost offline__btn" (click)="downloadOffline()">Actualizar</button>
-        } @else {
-          <button type="button" class="btn btn--ghost offline__btn" (click)="downloadOffline()">Descargar para jugar sin conexión</button>
-        }
-        @if (offlineMsg(); as m) { <span class="muted small" role="status">{{ m }}</span> }
-      </div>
-    }
 
-    @if (owned() === 0 && !de()) {
-      <div class="first-banner">
-        <span class="first-banner__icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12l-1 4H7z" /><path d="M7 7v14h10V7" /><path d="M9 12h6" /></svg>
-        </span>
-        <div>
-          <strong>Tu álbum está en blanco</strong>
-          <p>{{ total() }} cartas por descubrir. Abre tu primer sobre y empieza a llenarlo.</p>
-        </div>
-      </div>
-    }
-      <div class="viewbar" role="group" aria-label="Vista">
-        <button type="button" class="viewbar__btn" [class.active]="view() === 'grid'" [attr.aria-pressed]="view() === 'grid'" (click)="setView('grid')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>
-          Cuadrícula
-        </button>
-        <button type="button" class="viewbar__btn" [class.active]="view() === 'binder'" [attr.aria-pressed]="view() === 'binder'" (click)="setView('binder')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z" /><path d="M8 3v18" /></svg>
-          Carpeta
-        </button>
-      </div>
-
-    @if (view() === 'binder') {
-      <div class="binder" (pointerdown)="onBinderDown($event)" (pointerup)="onBinderUp($event)">
-        <ul class="binder__page" [attr.aria-label]="'Página ' + (page() + 1) + ' de ' + pages()">
-          @for (v of binderSlots(); track v.card.id) {
-            <li class="pocket">
+        @if (view() === 'grid') {
+          <div class="chips" role="group" aria-label="Filtrar por rareza">
+            @if (!de()) {
+              <button type="button" class="chip" [class.active]="ownership() === 'fav'" [attr.aria-pressed]="ownership() === 'fav'" (click)="ownership.set(ownership() === 'fav' ? 'all' : 'fav')">Favoritas</button>
+              <button type="button" class="chip" [class.active]="ownership() === 'wish'" [attr.aria-pressed]="ownership() === 'wish'" (click)="ownership.set(ownership() === 'wish' ? 'all' : 'wish')">Deseos</button>
+              <span class="divider" aria-hidden="true"></span>
+            }
+            @for (r of rarities(); track r.rarity) {
               <button
                 type="button"
-                class="cell"
-                [attr.data-tier]="v.tier"
-                [class.missing]="v.count === 0"
-                [class.has-reverse]="v.reverse > 0"
-                [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
-                [class.contain]="v.card.fit === 'contain'"
-                [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', sin conseguir'"
-                [attr.aria-disabled]="v.count === 0 && !!de()"
-                (click)="open(v)"
+                class="chip"
+                [attr.data-tier]="r.tier"
+                [class.active]="rarityFilter() === r.rarity"
+                [attr.aria-pressed]="rarityFilter() === r.rarity"
+                [attr.aria-label]="(r.rarity | rarityLabel) + ': ' + r.owned + ' de ' + r.total"
+                [attr.title]="r.rarity | rarityLabel"
+                (click)="toggleRarity(r.rarity)"
               >
-                <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
-                @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
-                @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">★</span> }
-                @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }
-                @if (v.count === 0) { <span class="cell__number num">{{ v.card.number }}</span> }
+                <span class="chip__dot"></span><span class="chip__name">{{ r.rarity | rarityLabel }}</span> <span class="num">{{ r.owned }}/{{ r.total }}</span>
               </button>
-            </li>
-          }
-        </ul>
-        <div class="binder__nav">
-          <button type="button" class="btn btn--ghost" [disabled]="page() === 0" (click)="turn(-1)" aria-label="Página anterior">Anterior</button>
-          <span class="num muted small">{{ page() + 1 }} / {{ pages() }}</span>
-          <button type="button" class="btn btn--ghost" [disabled]="page() >= pages() - 1" (click)="turn(1)" aria-label="Página siguiente">Siguiente</button>
-        </div>
-      </div>
-    } @else {
-      <div class="filters" role="toolbar" aria-label="Filtros">
-        <div class="chip-row">
-          <button type="button" class="chip" [class.active]="ownership() === 'all'" [attr.aria-pressed]="ownership() === 'all'" (click)="ownership.set('all')">Todas</button>
-          <button type="button" class="chip" [class.active]="ownership() === 'owned'" [attr.aria-pressed]="ownership() === 'owned'" (click)="ownership.set('owned')">{{ de() ? 'Tiene' : 'Tengo' }}</button>
-          <button type="button" class="chip" [class.active]="ownership() === 'missing'" [attr.aria-pressed]="ownership() === 'missing'" (click)="ownership.set('missing')">{{ de() ? 'Le faltan' : 'Me faltan' }}</button>
-          @if (!de()) {
-            <button type="button" class="chip" [class.active]="ownership() === 'fav'" [attr.aria-pressed]="ownership() === 'fav'" (click)="ownership.set('fav')">Favoritas</button>
-            <button type="button" class="chip" [class.active]="ownership() === 'wish'" [attr.aria-pressed]="ownership() === 'wish'" (click)="ownership.set('wish')">Deseos</button>
-          }
-          <span class="divider" aria-hidden="true"></span>
-          @for (r of rarities(); track r.rarity) {
-            <button
-              type="button"
-              class="chip"
-              [attr.data-tier]="r.tier"
-              [class.active]="rarityFilter() === r.rarity"
-              [attr.aria-pressed]="rarityFilter() === r.rarity"
-              (click)="toggleRarity(r.rarity)"
-            >
-              <span class="chip__dot"></span>{{ r.rarity | rarityLabel }} <span class="num">{{ r.owned }}/{{ r.total }}</span>
-            </button>
-          }
-        </div>
-      </div>
-
-      <ul class="grid">
-        @for (v of filtered(); track v.card.id) {
-          <li>
-            <button
-              type="button"
-              class="cell"
-              [attr.data-tier]="v.tier"
-              [class.missing]="v.count === 0"
-                [class.has-reverse]="v.reverse > 0"
-                [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
-                [class.contain]="v.card.fit === 'contain'"
-              [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', ' + (de() ? 'tiene ' : 'tienes ') + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir' + (de() ? '' : ', comprar con polvo')"
-              [attr.aria-disabled]="v.count === 0 && !!de()"
-              (click)="open(v)"
-            >
-              <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
-              @if (v.count > 1) {
-                <span class="cell__count num">×{{ v.count }}</span>
-              }
-              @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) {
-                <span class="cell__gold" aria-hidden="true">★</span>
-              }
-              @if (v.reverse > 0) {
-                <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span>
-              }
-              @if (v.forYou) {
-                <span class="cell__for-you">Te falta</span>
-              }
-              @if (v.count === 0) {
-                <span class="cell__number num">{{ v.card.number }}</span>
-              }
-            </button>
-          </li>
-        } @empty {
-          <li class="empty muted">No hay cartas con este filtro.</li>
+            }
+          </div>
         }
-      </ul>
-    }
 
-    @if (!de()) {
-    <div class="open-bar">
-      <a class="btn btn--primary" [routerLink]="['open']">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12l-1 4H7z" /><path d="M7 7v14h10V7" /><path d="M9 12h6" /></svg>
-        {{ owned() === 0 ? 'Abrir tu primer sobre' : 'Abrir sobre' }}
-      </a>
+        @if (!de()) {
+          <div class="tools">
+            @if (anyDuplicates() && !confirmDust()) {
+              <button type="button" class="tool" (click)="confirmDust.set(true); dustMessage.set(null)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
+                Convertir repetidas
+              </button>
+            }
+            @if (offline.progress(); as p) {
+              <span class="muted small" role="status">Descargando imágenes… {{ p.done }}/{{ p.total }}</span>
+            } @else if (offline.isSaved(gameId(), expansionId())) {
+              <button type="button" class="tool" (click)="downloadOffline()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+                Sin conexión · Actualizar
+              </button>
+            } @else {
+              <button type="button" class="tool" (click)="downloadOffline()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+                Descargar para jugar sin conexión
+              </button>
+            }
+            @if (offlineMsg(); as m) { <span class="muted small" role="status">{{ m }}</span> }
+          </div>
+          @if (confirmDust()) {
+            <div class="dust-confirm" role="group" aria-label="Convertir repetidas en polvo">
+              <div class="dust-confirm__opt">
+                <span class="muted small" id="dust-keep">Te quedas con</span>
+                <div class="chip-row" role="group" aria-labelledby="dust-keep">
+                  <button type="button" class="chip" [class.active]="dustKeep() === 1" [attr.aria-pressed]="dustKeep() === 1" (click)="dustKeep.set(1)">1 copia</button>
+                  <button type="button" class="chip" [class.active]="dustKeep() === 2" [attr.aria-pressed]="dustKeep() === 2" (click)="dustKeep.set(2)">2 copias</button>
+                </div>
+              </div>
+              <label class="dust-confirm__safe">
+                <input type="checkbox" [checked]="dustSafe()" (change)="dustSafe.set($any($event.target).checked)" />
+                <span>Guardar las buenas (ultra o mejor) para cambiarlas</span>
+              </label>
+              @if (duplicates().cards > 0) {
+                <p>
+                  Convertir <strong>{{ duplicates().cards }}</strong> {{ duplicates().cards === 1 ? 'repetida' : 'repetidas' }} en
+                  <strong class="num">{{ duplicates().dust.toLocaleString('es-ES') }}</strong> de polvo.
+                </p>
+              } @else {
+                <p class="muted">Con estas opciones no hay nada que convertir.</p>
+              }
+              <div class="dust-confirm__actions">
+                <button type="button" class="btn btn--ghost" (click)="confirmDust.set(false)">Cancelar</button>
+                <button type="button" class="btn btn--primary" [disabled]="dusting() || duplicates().cards === 0" (click)="dustAll()">
+                  {{ dusting() ? 'Convirtiendo…' : 'Convertir' }}
+                </button>
+              </div>
+            </div>
+          }
+          @if (dustMessage(); as msg) {
+            <p class="dust-msg" role="status">{{ msg }}</p>
+          }
+        }
+
+        @if (owned() === 0 && !de()) {
+          <div class="first-banner">
+            <span class="first-banner__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12l-1 4H7z" /><path d="M7 7v14h10V7" /><path d="M9 12h6" /></svg>
+            </span>
+            <div>
+              <strong>Tu álbum está en blanco</strong>
+              <p>{{ total() }} cartas por descubrir. Abre tu primer sobre y empieza a llenarlo.</p>
+            </div>
+          </div>
+        }
+
+        @if (view() === 'binder') {
+          <div class="binder" (pointerdown)="onBinderDown($event)" (pointerup)="onBinderUp($event)">
+            <ul class="binder__page" [attr.aria-label]="'Página ' + (page() + 1) + ' de ' + pages()">
+              @for (v of binderSlots(); track v.card.id) {
+                <li class="pocket">
+                  <button
+                    type="button"
+                    class="cell"
+                    [attr.data-tier]="v.tier"
+                    [class.missing]="v.count === 0"
+                    [class.has-reverse]="v.reverse > 0"
+                    [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
+                    [class.contain]="v.card.fit === 'contain'"
+                    [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', sin conseguir'"
+                    [attr.aria-disabled]="v.count === 0 && !!de()"
+                    (click)="open(v)"
+                  >
+                    <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
+                    @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
+                    @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">★</span> }
+                    @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }
+                    @if (v.count === 0) { <span class="cell__number num">{{ v.card.number }}</span> }
+                  </button>
+                </li>
+              }
+            </ul>
+            <div class="binder__nav">
+              <button type="button" class="btn btn--ghost" [disabled]="page() === 0" (click)="turn(-1)" aria-label="Página anterior">Anterior</button>
+              <span class="num muted small">{{ page() + 1 }} / {{ pages() }}</span>
+              <button type="button" class="btn btn--ghost" [disabled]="page() >= pages() - 1" (click)="turn(1)" aria-label="Página siguiente">Siguiente</button>
+            </div>
+          </div>
+        } @else {
+          <ul class="grid">
+            @for (v of filtered(); track v.card.id) {
+              <li class="slot" [class.slot--missing]="v.count === 0">
+                <button
+                  type="button"
+                  class="cell"
+                  [attr.data-tier]="v.tier"
+                  [class.missing]="v.count === 0"
+                  [class.has-reverse]="v.reverse > 0"
+                  [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
+                  [class.contain]="v.card.fit === 'contain'"
+                  [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', ' + (de() ? 'tiene ' : 'tienes ') + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir' + (de() ? '' : ', comprar con polvo')"
+                  [attr.aria-disabled]="v.count === 0 && !!de()"
+                  (click)="open(v)"
+                >
+                  <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
+                  @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
+                  @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">★</span> }
+                  @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }
+                  @if (v.forYou) { <span class="cell__for-you">Te falta</span> }
+                </button>
+                <span class="slot__name" aria-hidden="true">{{ v.count > 0 ? v.card.name : '???' }}</span>
+                <span class="slot__num num" aria-hidden="true">#{{ v.card.number }}</span>
+              </li>
+            } @empty {
+              <li class="empty muted">No hay cartas con este filtro.</li>
+            }
+          </ul>
+        }
+      </section>
     </div>
-    }
   }
 </section>
+
+@if (showOdds() && pack(); as p) {
+  <div class="sheet-backdrop" aria-hidden="true" (click)="showOdds.set(false)"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="odds-h">
+    <div class="sheet__head">
+      <h2 id="odds-h">Probabilidades por sobre</h2>
+      <button type="button" class="icon-btn" aria-label="Cerrar" (click)="showOdds.set(false)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <p class="muted small">Sobre de <span class="num">{{ p.size }}</span> cartas. Probabilidad de que salga al menos una:</p>
+    <h3>Por nivel</h3>
+    <ul class="odds odds--full">
+      @for (o of p.atLeast; track o.tier) {
+        <li [attr.data-tier]="o.tier">
+          <span class="odds__dot" aria-hidden="true"></span>
+          <span class="odds__label">{{ shortTier(o.tier) }}@if (o.tier !== 'hyper') {<span class="odds__more"> o más</span>}</span>
+          <span class="num">{{ o.text }}</span>
+        </li>
+      }
+    </ul>
+    <h3>Por rareza</h3>
+    <ul class="odds odds--full">
+      @for (o of p.byRarity; track o.rarity) {
+        <li [attr.data-tier]="o.tier">
+          <span class="odds__dot" aria-hidden="true"></span>
+          <span class="odds__label">{{ o.rarity | rarityLabel }}</span>
+          <span class="num">{{ o.text }}</span>
+        </li>
+      }
+    </ul>
+    <p class="muted tiny">Sin contar eventos, el hit garantizado ni el sobre dios.</p>
+  </div>
+}
 
 @if (selected(); as s) {
   <app-card-detail
@@ -265,7 +379,7 @@
     [tier]="s.tier"
     [entry]="de() ? undefined : collection.entries().get(s.card.id)"
     [gameId]="gameId()"
-    [expansionName]="data.value()?.expansion?.name"
+    [expansionName]="exp()?.name"
     (closed)="selected.set(null)"
   />
 }

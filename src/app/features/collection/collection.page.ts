@@ -1,16 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, inject, input, resource, signal } from '@angular/core';
 import { useCardPlaceholder } from '../../shared/card-placeholder';
 import { OfflineService } from '../../core/data/offline.service';
 import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
-import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
+import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS, tierScore } from '../../core/models';
 import { SocialService } from '../../core/social/social.service';
 import { reverseName } from '../../core/data/reverse-name';
 import { CardInfoService, euros, reverseCheck } from '../../core/data/card-info.service';
 import { duplicatesOf } from '../../core/economy/dust';
-import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
+import { packSize, resolvePackConfig } from '../../core/pack/pack-config.resolver';
+import { expansionAbbr, oddsText, packOdds } from '../../core/pack/pack-odds';
+import { coverCard, dominantColor, proxiedImage } from '../../core/pack/pack-art';
+import { SobreArtComponent } from '../../shared/components/sobre-art/sobre-art.component';
 
 function readView(): ViewMode {
   try {
@@ -24,7 +27,7 @@ import { CraftSheetComponent } from './components/craft-sheet.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 
-type OwnershipFilter = 'all' | 'owned' | 'missing' | 'fav' | 'wish';
+type OwnershipFilter = 'all' | 'owned' | 'missing' | 'dups' | 'fav' | 'wish';
 type ViewMode = 'grid' | 'binder';
 
 /** Cartas por página de la carpeta (3×3, como las de verdad). */
@@ -42,7 +45,7 @@ interface CardView {
 
 @Component({
   selector: 'app-collection-page',
-  imports: [RouterLink, CardDetailComponent, CraftSheetComponent, RarityLabelPipe, SeriesLabelPipe],
+  imports: [RouterLink, CardDetailComponent, CraftSheetComponent, RarityLabelPipe, SeriesLabelPipe, SobreArtComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection.page.html',
   styleUrl: './collection.page.scss',
@@ -158,6 +161,8 @@ export class CollectionPage {
           return v.count > 0;
         case 'missing':
           return v.count === 0;
+        case 'dups':
+          return v.count > 1;
         case 'fav':
           return favs.has(v.card.id);
         case 'wish':
@@ -225,7 +230,7 @@ export class CollectionPage {
     // Archivos de precios con datos de variantes fiables (ver reverseCheck).
     const has = reverseCheck(file);
     if (has) return new Set(views.filter((v) => has(v.card.id)).map((v) => v.card.id));
-    const exp = this.data.value()?.expansion;
+    const exp = this.exp();
     if (!exp) return new Set();
     const config = resolvePackConfig(this.catalog.adapter(this.gameId()).packConfigs, exp);
     const rarities = new Set(config.slots.flatMap((s) => s.reverseFor ?? []));
@@ -239,6 +244,69 @@ export class CollectionPage {
     const reverses = views.filter((v) => v.reverse > 0 && eligible.has(v.card.id)).length;
     return { owned: this.owned() + reverses, total: views.length + eligible.size, reverses, eligible: eligible.size };
   });
+
+  // ── Rediseño v2: sobre, probabilidades y cuántos sobres abrir ──
+  protected readonly game = computed(() => this.catalog.game(this.gameId()));
+  /** La expansión (sin lanzar si la carga falla: `data.value()` lanza en estado de error). */
+  protected readonly exp = computed(() => (this.data.hasValue() ? this.data.value().expansion : undefined));
+  protected readonly dups = computed(() => this.views().filter((v) => v.count > 1).length);
+  protected readonly pct = computed(() => (this.total() ? Math.floor((this.owned() / this.total()) * 100) : 0));
+
+  /** Sobre de la expansión: config, nº de cartas y probabilidades (mismos pesos que la apertura). */
+  protected readonly pack = computed(() => {
+    const exp = this.exp();
+    if (!exp) return null;
+    const adapter = this.catalog.adapter(this.gameId());
+    const config = resolvePackConfig(adapter.packConfigs, exp);
+    const cards = this.data.value()!.cards.map((c) => c.card);
+    const odds = packOdds(config, cards, (r) => adapter.rarityTier(r));
+    return {
+      size: packSize(config),
+      abbr: expansionAbbr(exp.name),
+      atLeast: odds.atLeast.map((o) => ({ ...o, text: oddsText(o.p) })),
+      byRarity: odds.byRarity.map((o) => ({ ...o, text: oddsText(o.p) })),
+    };
+  });
+  /** Las 4 líneas del resumen: de holo en adelante (las mejores, que son las que importan). */
+  protected readonly topOdds = computed(() => {
+    const all = this.pack()?.atLeast ?? [];
+    const fromHolo = all.filter((o) => tierScore(o.tier) >= tierScore('holo'));
+    return (fromHolo.length ? fromHolo : all).slice(-4);
+  });
+  protected readonly showOdds = signal(false);
+  /** Nombre corto del nivel para las probabilidades ("Ultra", no "Ultra rara"). */
+  protected shortTier(tier: RarityTier): string {
+    return tier === 'ultra' ? 'Ultra' : TIER_LABELS[tier];
+  }
+
+  /** Color del sobre: el dominante de la carta de portada; mientras, el del juego. */
+  private readonly packColor = resource({
+    params: () => (this.data.hasValue() ? this.data.value() : undefined),
+    loader: async ({ params }) => {
+      const adapter = this.catalog.adapter(this.gameId());
+      const cover = coverCard(params.cards.map((c) => c.card), (r) => adapter.rarityTier(r), this.expansionId());
+      return cover ? await dominantColor(proxiedImage(cover.imageSmall)).catch(() => null) : null;
+    },
+  });
+  protected readonly color = computed(() => this.packColor.value() ?? this.game()?.accentColor ?? '#ff8a5b');
+
+  /** Cuántos sobres seguidos (1, 5 o 10); los que no caben en el límite de hoy se desactivan. */
+  protected readonly qtys = [1, 5, 10] as const;
+  protected readonly qty = signal<1 | 5 | 10>(1);
+  protected readonly packsLeft = resource({
+    params: () => (this.de() ? undefined : this.expansionId()),
+    loader: () => this.collection.packsLeftToday(),
+  });
+  protected qtyAllowed(n: number): boolean {
+    const left = this.packsLeft.value();
+    return left === undefined || n <= left;
+  }
+  protected readonly openQuery = computed(() => (this.qty() > 1 ? { sobres: this.qty() } : {}));
+
+  @HostListener('document:keydown.escape')
+  protected closeOdds(): void {
+    this.showOdds.set(false);
+  }
 
   protected toggleRarity(rarity: string): void {
     this.rarityFilter.update((r) => (r === rarity ? null : rarity));

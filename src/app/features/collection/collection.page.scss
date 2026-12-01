@@ -1,114 +1,720 @@
-.small {
-  font-size: 0.82rem;
+// Dentro de una expansión (rediseño v2): cabecera, panel del sobre, pestañas, rejilla y barra para abrir.
+:host {
+  display: block;
 }
 
-.title {
+.small {
+  font-size: 0.8125rem;
+}
+.tiny {
+  font-size: 0.75rem;
+}
+.strong {
+  color: var(--text);
+}
+.price {
+  color: var(--price);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+.link {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  min-height: 32px;
+  padding: 0;
+  color: var(--accent-2);
+  font: 600 0.75rem var(--font-body);
+  cursor: pointer;
+}
+
+.exp {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  // Hueco para la barra de abrir fija (móvil).
+  &.has-bar {
+    padding-bottom: 210px;
+  }
+}
+
+// ───────────── Cabecera ─────────────
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.back {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--bg-elev);
+  color: var(--text);
+}
+.head__text {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+
+  h1 {
+    margin: 0;
+    font: 700 1.06rem var(--font-display);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
+.head__sub {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumbs {
+  display: none;
+  font-size: 0.78rem;
+  color: var(--text-faint);
 
-.logo {
-  height: 40px;
-  max-width: 96px;
-  object-fit: contain;
+  a {
+    color: var(--text-dim);
+    text-decoration: none;
 
-  @media (min-width: 1024px) {
-    height: 64px;
-    max-width: 180px;
+    &:hover {
+      color: var(--text);
+    }
+  }
+  [aria-current] {
+    color: var(--text);
+  }
+}
+.dust-pill {
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-elev);
+  color: var(--dust);
+  font-size: 0.75rem;
+
+  .num {
+    color: var(--text);
+  }
+  &__unit {
+    display: none;
+    color: var(--text-dim);
   }
 }
 
-// ───────────── Resumen ─────────────
-.summary {
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+// ───────────── Panel del sobre ─────────────
+.hero {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 18px;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 20% 30%, color-mix(in srgb, var(--pack, var(--accent)) 18%, transparent), transparent 60%),
+    var(--bg-elev);
+
+  &--sk {
+    min-height: 200px;
+  }
+}
+.hero__pack {
+  flex: none;
+
+  app-sobre-art {
+    width: 120px !important;
+  }
+}
+.hero__info {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 16px;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 
-  @media (min-width: 1024px) {
-    max-width: 560px;
-  }
-
-  &__count {
+  &__text {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+    flex-direction: column;
+    gap: 2px;
 
     strong {
-      font-size: 1.6rem;
-      font-weight: 500;
+      font-size: 1rem;
     }
     .of {
-      font-size: 1.1rem;
       color: var(--text-faint);
     }
   }
 }
-
-.segbar {
-  display: flex;
-  gap: 3px;
-  height: 8px;
+.ring {
+  --pct: 0;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--accent) calc(var(--pct) * 1%), var(--bg-elev-3) 0);
 
   span {
-    flex-basis: 0;
-    min-width: 4px;
-    border-radius: 4px;
-    background: var(--tier-fill);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--bg-elev);
+    font-size: 0.85rem;
   }
+}
+// En el móvil manda el anillo; la barra por rarezas sale en el ordenador.
+.bar-row,
+.segbar {
+  display: none;
+}
+.bar-row {
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+.segbar {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 1px;
+  background: var(--bg-elev-3);
 
+  span {
+    min-width: 2px;
+    background: var(--tier-fill, var(--tier));
+  }
   &__rest {
     background: var(--bg-elev-3) !important;
   }
 }
+.odds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 
-// ───────────── Filtros ─────────────
-.filters {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  margin: 0 calc(-1 * var(--page-pad));
-  padding: 10px var(--page-pad);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(12px);
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+  }
+  &__dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tier-fill, var(--tier));
+  }
+  &__label {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  // En el móvil no cabe: "Ultra" significa "ultra o más" (el detalle lo explica).
+  &__more {
+    display: none;
+  }
+  &--full &__more {
+    display: inline;
+  }
+  &--full li {
+    min-height: 32px;
+    font-size: 0.85rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+}
+.extra {
+  margin: 0;
+}
 
-  @media (min-width: 1024px) {
-    margin: 0;
-    padding: 10px 0;
+// ───────────── Abrir: barra fija abajo (móvil) ─────────────
+.open-panel {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg-elev) 97%, transparent);
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    0 -10px 30px rgb(0 0 0 / 0.5);
+
+  &__qty {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    > span {
+      flex: 1;
+    }
+  }
+  &__go {
+    min-height: 54px;
+    border-radius: 15px;
+  }
+  &__hint {
+    font-size: 0.7rem;
+    text-align: center;
+    color: var(--text-faint);
+  }
+}
+.qty {
+  display: flex;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--bg);
+
+  button {
+    width: 48px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
   }
 }
 
+// ───────────── Cartas: pestañas, rarezas y herramientas ─────────────
+.cards {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cards__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tabs {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+
+  button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-dim);
+    font: 600 0.78rem var(--font-body);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+
+    &.active {
+      background: var(--bg-elev-3);
+      color: var(--text);
+    }
+  }
+  &__n {
+    font-size: 0.66rem;
+    opacity: 0.7;
+  }
+}
+.viewbar {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+
+  &__btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-dim);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font: 600 0.8rem var(--font-body);
+    cursor: pointer;
+
+    &.active {
+      background: var(--bg-elev-3);
+      color: var(--text);
+    }
+  }
+  &__label {
+    display: none;
+  }
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--page-pad));
+  padding: 0 var(--page-pad);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: none;
+    min-height: 34px;
+    color: var(--text-dim);
+
+    .num {
+      color: var(--text);
+    }
+  }
+}
 .divider {
   width: 1px;
   flex: none;
-  margin: 6px 4px;
+  margin: 6px 2px;
   background: var(--border);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tool {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 0.78rem var(--font-body);
+  cursor: pointer;
+
+  svg {
+    color: var(--dust);
+  }
 }
 
 // ───────────── Rejilla ─────────────
 .grid {
   list-style: none;
-  margin: 8px 0 0;
-  padding: 0 0 120px;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 8px;
+}
+.slot {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 
-  @media (min-width: 560px) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  &__name {
+    display: none;
+    max-width: 100%;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  @media (min-width: 800px) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  &__num {
+    font-size: 0.62rem;
+    color: var(--text-dim);
   }
-  @media (min-width: 1280px) {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 16px;
+  &--missing &__name,
+  &--missing &__num {
+    color: var(--text-faint);
   }
 }
 
+// ───────────── Probabilidades (hoja / diálogo) ─────────────
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: rgb(4 5 8 / 0.62);
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  max-height: 82dvh;
+  overflow-y: auto;
+  padding: 18px var(--page-pad) calc(18px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: sheet-up var(--dur-3) var(--ease-out);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h2 {
+      margin: 0;
+      font: 700 1.05rem var(--font-display);
+    }
+  }
+  h3 {
+    margin: 8px 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  p {
+    margin: 0;
+  }
+}
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-elev-2);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.sk-pack {
+  width: 120px;
+  aspect-ratio: 230 / 350;
+  border-radius: 14px;
+}
+.sk-line {
+  flex: 1;
+  height: 14px;
+  border-radius: 6px;
+}
+
+// ───────────── Ordenador ─────────────
+@media (min-width: 1024px) {
+  .exp {
+    max-width: none;
+    gap: 22px;
+
+    &.has-bar {
+      padding-bottom: 40px;
+    }
+  }
+  .back {
+    display: none;
+  }
+  .head {
+    align-items: flex-end;
+    gap: 16px;
+  }
+  .head__text {
+    gap: 6px;
+
+    h1 {
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+    }
+  }
+  .crumbs {
+    display: block;
+  }
+  .head__sub {
+    display: none;
+  }
+  .dust-pill {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+
+    &__unit {
+      display: inline;
+    }
+  }
+
+  // Panel del sobre a la izquierda (340 px) y las cartas a la derecha.
+  .layout {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .hero {
+    position: sticky;
+    top: 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 24px;
+    border-radius: 24px;
+    background:
+      radial-gradient(90% 60% at 50% 18%, color-mix(in srgb, var(--pack, var(--accent)) 20%, transparent), transparent 70%),
+      var(--bg-elev);
+  }
+  .hero__pack {
+    display: flex;
+    justify-content: center;
+    padding-top: 4px;
+
+    app-sobre-art {
+      width: 180px !important;
+    }
+  }
+  .progress {
+    display: none;
+  }
+  .bar-row,
+  .segbar {
+    display: flex;
+  }
+  .odds li {
+    font-size: 0.8rem;
+  }
+  .odds__more {
+    display: inline;
+  }
+  .open-panel {
+    position: static;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    gap: 12px;
+
+    &__qty > span {
+      display: none;
+    }
+  }
+  .qty {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    button {
+      width: auto;
+    }
+  }
+  .cards__bar {
+    flex-wrap: wrap;
+  }
+  .tabs {
+    flex: none;
+    display: flex;
+
+    button {
+      flex-direction: row;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 14px;
+      font-size: 0.8rem;
+    }
+  }
+  .viewbar__label {
+    display: inline;
+  }
+  .chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 18px 12px;
+  }
+  .slot__name {
+    display: block;
+  }
+  .sheet {
+    left: 50%;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    width: 440px;
+    border-radius: 22px;
+    transform: translate(-50%, -50%);
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
+
+// ───────────── Celdas de carta (de antes) ─────────────
 .cell {
   position: relative;
   display: block;
@@ -245,36 +851,6 @@
   }
 }
 
-// ───────────── CTA ─────────────
-.open-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  padding: 28px var(--page-pad) 12px;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 20;
-  background: linear-gradient(180deg, transparent, var(--bg) 45%);
-
-  .btn {
-    pointer-events: auto;
-    width: 100%;
-    max-width: 420px;
-  }
-
-  @media (min-width: 1024px) {
-    left: var(--rail-w);
-    bottom: 0;
-    padding: 32px 48px 24px;
-    justify-content: flex-end;
-
-    .btn {
-      width: auto;
-    }
-  }
-}
 
 // Viendo a un amigo: la tiene repetida y a ti te falta.
 .cell__for-you {
@@ -288,32 +864,6 @@
   background: var(--accent);
   color: var(--accent-ink);
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
-}
-
-// ───────────── Polvo ─────────────
-.dust {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 4px 0 12px;
-
-  &__balance {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-
-    strong {
-      font-size: 1.05rem;
-      color: var(--tier-special);
-    }
-  }
-
-  &__btn {
-    min-height: 40px;
-    padding: 0 14px;
-    font-size: 0.85rem;
-  }
 }
 
 .dust-confirm {
@@ -370,47 +920,6 @@
   color: var(--success);
 }
 
-// ───────────── Valor ─────────────
-.value {
-  margin: 8px 0 0;
-
-  strong {
-    color: var(--complete);
-  }
-
-  .tiny {
-    font-size: 0.72rem;
-  }
-}
-
-// ───────────── Vista ─────────────
-.viewbar {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  margin-bottom: 12px;
-  border-radius: 999px;
-  background: var(--bg-elev);
-
-  &__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 38px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text-dim);
-    font: 600 0.82rem var(--font-body);
-    cursor: pointer;
-
-    &.active {
-      background: var(--bg-elev-3);
-      color: var(--text);
-    }
-  }
-}
 
 // ───────────── Carpeta 3×3 ─────────────
 .binder {
@@ -517,19 +1026,6 @@
   }
 }
 
-.offline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 0 0 12px;
-
-  &__btn {
-    min-height: 36px;
-    padding: 6px 14px;
-    font-size: 0.82rem;
-  }
-}
 
 // ═════════════ Miniaturas: estilo propio de las rarezas altas ═════════════
 // Mismo lenguaje que en la carta grande (holo-card): marco animado por nivel y brillo que respira en las mejores.

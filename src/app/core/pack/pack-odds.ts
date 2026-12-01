@@ -1,0 +1,70 @@
+import { Card, PackConfig, RarityTier, RARITY_TIER_ORDER, tierScore } from '../models';
+import { slotProbabilities } from './pack-opener';
+
+/** Probabilidad de que un sobre traiga al menos una carta de ese nivel o mejor. */
+export interface TierOdds {
+  tier: RarityTier;
+  p: number;
+}
+
+/** Probabilidad de que un sobre traiga al menos una carta de esa rareza concreta. */
+export interface RarityOdds {
+  rarity: string;
+  tier: RarityTier;
+  p: number;
+}
+
+/**
+ * Probabilidades por sobre de una expansión, con los mismos pesos que la apertura (incluido `TIER_RATE_SCALE`).
+ * No cuentan los eventos, el hit garantizado ni el sobre dios. Los huecos se tratan como independientes (cada
+ * carta se sortea aparte), igual que en `createPackOpener`.
+ */
+export function packOdds(
+  config: PackConfig,
+  cards: readonly Card[],
+  tierOf: (rarity: string) => RarityTier,
+): { atLeast: TierOdds[]; byRarity: RarityOdds[] } {
+  const present = new Set(cards.map((c) => tierOf(c.rarity)));
+  const thresholds = RARITY_TIER_ORDER.filter((t) => tierScore(t) >= tierScore('rare') && present.has(t));
+  const noneTier = new Map<RarityTier, number>(thresholds.map((t) => [t, 1]));
+  const noneRarity = new Map<string, number>();
+
+  for (const slot of config.slots) {
+    const probs = slotProbabilities(slot, cards, tierOf);
+    for (const t of thresholds) {
+      const p = Object.entries(probs).reduce((s, [r, q]) => (tierScore(tierOf(r)) >= tierScore(t) ? s + q : s), 0);
+      noneTier.set(t, noneTier.get(t)! * Math.pow(1 - p, slot.count));
+    }
+    for (const [r, q] of Object.entries(probs)) {
+      noneRarity.set(r, (noneRarity.get(r) ?? 1) * Math.pow(1 - q, slot.count));
+    }
+  }
+
+  return {
+    atLeast: thresholds.map((tier) => ({ tier, p: 1 - noneTier.get(tier)! })).filter((o) => o.p > 0),
+    byRarity: [...noneRarity]
+      .map(([rarity, none]) => ({ rarity, tier: tierOf(rarity), p: 1 - none }))
+      .filter((o) => o.p > 0)
+      .sort((a, b) => tierScore(a.tier) - tierScore(b.tier) || b.p - a.p),
+  };
+}
+
+/** "En cada sobre", "1 de cada 3", "1 de cada 2,5", "1 de cada 140". */
+export function oddsText(p: number): string {
+  if (p >= 0.995) return 'En cada sobre';
+  const n = 1 / p;
+  const shown = n >= 10 ? Math.round(n) : Math.round(n * 10) / 10;
+  return `1 de cada ${shown.toLocaleString('es-ES')}`;
+}
+
+/** Abreviatura de una expansión para el sobre (OB, PAF, 151…): iniciales o el principio del nombre. */
+export function expansionAbbr(name: string): string {
+  const words = name
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 0 && !/^(the|of|and|de|del|la|el|y|en)$/i.test(w));
+  const num = words.find((w) => /^\d+$/.test(w));
+  if (num && words.length === 1) return num.slice(0, 4);
+  const initials = words.map((w) => w[0]).join('');
+  return (initials.length >= 2 ? initials : (words[0] ?? name).slice(0, 2)).slice(0, 3).toUpperCase();
+}

@@ -53,7 +53,10 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
         - **Fundidas con estrellas** en el muro: llegan con la migración de estrellas (fase de fundidas).
         - `social_best_pulls` tarda >8 s (timeout): convendría reescribirla o indexarla (migración, con permiso).
         - "Añadir amigo" del diseño: las cuentas las crea el admin; en su lugar va el botón de Mercadillo.
-  - [ ] 5 · Expansión · [ ] 6 · Apertura · [ ] 7 · Efectos por rareza · [ ] 8 · Aperturas
+  - [x] 5 · Expansión (sobre `SobreArt`, progreso, probabilidades reales por sobre, pestañas con contador, 1/5/10 →
+        apertura con la tanda elegida, barra fija en el móvil y panel de 340 px en el ordenador). Al quitar el límite de
+        1.000/día, el aviso pasa a "Ábrelos sin límite." (ahora dice "gratis" y "Te quedan N hoy" con ≤100).
+  - [ ] 6 · Apertura · [ ] 7 · Efectos por rareza · [ ] 8 · Aperturas
         (la caja se queda como está) · [ ] 9 · Tienda · [ ] 10 · Pase · [ ] 11 · Perfil.
   - [ ] Al subir (el finde): quitar el límite de 1.000 sobres al día (migración nueva) y subir tienda + doradas.
 
