@@ -320,7 +320,7 @@
   // Sobre: cola · sobre · qué puede salir.
   .desk--sealed {
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) 260px;
+    grid-template-columns: 260px minmax(0, 1fr) 260px;
     align-items: center;
     gap: 32px;
   }
@@ -398,7 +398,8 @@
   // Revelando: anterior · pila · ficha, y la tira abajo.
   .desk--reveal {
     display: grid;
-    grid-template-columns: 200px minmax(0, 1fr) 260px;
+    // Laterales iguales: así la carta, la tira y el título quedan en el mismo eje.
+    grid-template-columns: 260px minmax(0, 1fr) 260px;
     grid-template-areas:
       'prev stack info'
       'strip strip strip';
