@@ -53,8 +53,6 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
   - Rutas nuevas: `/perfil` (antes `/stats`, que redirige), `/inventario` y `/ajustes` (de momento
     `PlaceholderPage` con `.empty-state`, datos en la ruta). Cambios y Duelos son `/social?tab=cambios|duelos`.
   - Tokens nuevos: `--dust` (#F7D774, polvo y progreso del pase) y `--elite` (#F2C14E).
-- Escritorio, portada:
-  "Seguir donde lo dejaste" va junto al título y los juegos en rejilla (abanico arriba, brillo del color del juego).
 - Login (solo con Supabase configurado): usuario + contraseña creados por el admin; `AuthService` convierte
   `raul` en `raul@<auth.usernameDomain>`. `authGuard` protege todas las rutas salvo `/login`. Sin Supabase la app
   funciona en local sin login. Guía: `docs/supabase.md`.
@@ -505,12 +503,19 @@ guarda `noReverse` y se usan los `reverseFor` del PackConfig. `reverseCheck(file
 lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colección muestra el **set maestro**
 (cartas + inversos existentes). En la colección: marca "INV ×N" con brillo; en el detalle, Normal / Holo inverso.
 
-### Portada (`features/games`)
+### Portada (`features/games`, rediseño v2)
 
-Cada juego muestra siempre su escaparate (`core/data/showcase.ts`: sus cartas más tochas), no las del usuario
-(decisión: no saturar). Rota cada 7 s (precarga el siguiente trío en baja
-resolución); con `prefers-reduced-motion` no rota ni se inclina. Giroscopio: Android al cargar, iOS al primer toque.
-El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del día sale arriba hasta que lo abres (luego desaparece hasta mañana).
+- En el móvil el título "Juegos" va en la barra de arriba; en el ordenador, título + buscador (filtra los juegos al
+  escribir, Intro busca cartas en `/buscar?q=`, atajo "/" para enfocarlo).
+- **Recompensa diaria**: de momento es el sobre del día (racha = `SeasonService.streak`); si ya está abierto se queda con
+  "el siguiente, mañana" y enlaza al ranking de hoy. Pasará a sobre premium cuando existan.
+- **Seguir**: las 4 últimas expansiones abiertas (de `getOpenings(120)`), con %; carrusel en el móvil, 4 columnas en el
+  ordenador.
+- **Mis juegos**: los juegos con cartas tuyas (máx. 4, más cartas primero) con el primer trío del escaparate
+  (`core/data/showcase.ts`) en pequeño, nº de expansiones, cartas y %.
+- **Todos los juegos**: chips de categoría (`core/data/game-meta.ts`: `gameCategory` TCG/Deportes/Videojuegos/Lucha y
+  `gameAbbr` PK, OP, MTG…) y rejilla de fichas con abreviatura (3 columnas móvil, 5 tableta, 7 ordenador). Los juegos sin
+  datos salen como "Próximamente". Las cuentas (expansiones y cartas por juego) se cargan en paralelo.
 
 ### Apertura de sobre
 

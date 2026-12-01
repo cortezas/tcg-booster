@@ -1,110 +1,218 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, resource } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, resource, signal, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { SupabaseClientProvider } from '../../core/auth/supabase-client';
 import { CatalogService } from '../../core/data/catalog.service';
+import { GAME_CATEGORIES, GameCategory, gameAbbr, gameCategory } from '../../core/data/game-meta';
 import { SHOWCASE } from '../../core/data/showcase';
 import { CollectionService } from '../../core/collection/collection.service';
-import { GameId } from '../../core/models';
+import { Game, GameId } from '../../core/models';
 import { activeEvent, upcomingHitsHour } from '../../core/economy/events';
 import { dailyExpansion, dailyGame, todayKey } from '../../core/economy/daily';
+import { SeasonService } from '../../core/economy/season.service';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
-import { TiltService } from '../../shared/services/tilt.service';
-import { GameHeroComponent } from './game-hero.component';
 import { showcaseFan } from './showcase';
 
+/** Expansión de "Seguir": las últimas que abriste. */
+interface RecentExpansion {
+  gameId: GameId;
+  expansionId: string;
+  name: string;
+  game: Game;
+  abbr: string;
+  pct: number | null;
+}
+
+/** Ficha de un juego en "Mis juegos" y "Todos los juegos". */
+interface GameTile {
+  game: Game;
+  abbr: string;
+  category: GameCategory;
+  expansions: number | null;
+  total: number;
+  owned: number;
+  pct: number;
+  fan: FanCard[] | null;
+  soon: boolean;
+}
+
+/**
+ * Portada (rediseño v2): recompensa diaria, "Seguir" (últimas expansiones), "Mis juegos" (los que tienen cartas tuyas)
+ * y "Todos los juegos" con categorías y buscador (atajo "/" en el ordenador).
+ */
 @Component({
   selector: 'app-games-list-page',
-  imports: [RouterLink, CardFanComponent, GameHeroComponent],
+  imports: [RouterLink, CardFanComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './games-list.page.html',
   styleUrl: './games-list.page.scss',
+  host: { '(document:keydown)': 'onKey($event)' },
 })
 export class GamesListPage {
   private readonly catalog = inject(CatalogService);
   private readonly collection = inject(CollectionService);
-  private readonly tilt = inject(TiltService);
+  private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
-
   private readonly auth = inject(AuthService);
-  /** Evento de hoy (fin de semana de hits, miércoles flashback). */
+  protected readonly season = inject(SeasonService);
+
+  /** Evento de hoy (hora de hits, miércoles flashback). */
   protected readonly event = activeEvent();
   protected readonly hitsSoon = upcomingHitsHour();
   protected readonly socialEnabled = inject(SupabaseClientProvider).enabled;
+  protected readonly categories = ['Todos', ...GAME_CATEGORIES] as const;
 
-  /** Sobre del día: juego y expansión (los mismos para todos hoy) y si ya lo has abierto. */
+  /** Recompensa diaria (de momento, el sobre del día): juego y expansión de hoy y si ya lo has abierto. */
   protected readonly daily = resource({
     params: () => this.collection.packsOpened(),
     loader: async () => {
       const gameId = dailyGame(this.catalog.games);
       const expansion = dailyExpansion(await this.catalog.expansions(gameId));
-      const today = todayKey();
-      const done = await this.collection.hasDaily(today).catch(() => false);
-      return expansion ? { gameId, game: this.catalog.game(gameId)!, expansion, done } : null;
+      const done = await this.collection.hasDaily(todayKey()).catch(() => false);
+      const game = this.catalog.game(gameId)!;
+      return expansion ? { gameId, game, abbr: gameAbbr(game), expansion, done } : null;
     },
   });
-  /** Juegos activos; los "adminOnly" (en pruebas) solo para el admin. */
-  protected readonly active = computed(() =>
-    this.catalog.games.filter((g) => g.enabled && !g.auto && (!g.adminOnly || this.auth.isAdmin())),
+
+  /** Juegos visibles: los "adminOnly" (en pruebas) solo para el admin. */
+  private readonly visible = computed(() => this.catalog.games.filter((g) => !g.adminOnly || this.auth.isAdmin()));
+
+  /** Expansiones de cada juego (nº y cartas totales), cargadas en paralelo. */
+  private readonly totals = resource({
+    params: () => this.visible(),
+    loader: async ({ params }) => {
+      const out = new Map<GameId, { count: number; total: number }>();
+      await Promise.all(
+        params
+          .filter((g) => g.enabled)
+          .map(async (g) => {
+            const list = await this.catalog.expansions(g.id).catch(() => []);
+            out.set(g.id, { count: list.length, total: list.reduce((n, e) => n + e.totalCards, 0) });
+          }),
+      );
+      return out;
+    },
+  });
+
+  /** Cartas distintas por juego. */
+  private readonly ownedByGame = computed(() => {
+    const map = new Map<string, number>();
+    for (const e of this.collection.entries().values()) map.set(e.gameId, (map.get(e.gameId) ?? 0) + 1);
+    return map;
+  });
+
+  protected readonly tiles = computed((): GameTile[] => {
+    const totals = this.totals.value();
+    const owned = this.ownedByGame();
+    return this.visible().map((game) => {
+      const t = totals?.get(game.id);
+      const mine = owned.get(game.id) ?? 0;
+      return {
+        game,
+        abbr: gameAbbr(game),
+        category: gameCategory(game),
+        expansions: t?.count ?? null,
+        total: t?.total ?? 0,
+        owned: mine,
+        pct: t?.total ? Math.floor((mine / t.total) * 100) : 0,
+        fan: this.showcase(game.id),
+        soon: !game.enabled,
+      };
+    });
+  });
+
+  /** Mis juegos: con cartas tuyas, los de más cartas primero (máx. 4). */
+  protected readonly mine = computed(() =>
+    this.tiles()
+      .filter((t) => t.owned > 0)
+      .sort((a, b) => b.owned - a.owned)
+      .slice(0, 4),
   );
-  /** Juegos de la ingesta automática: tarjetas compactas en "Más juegos". */
-  protected readonly more = this.catalog.games.filter((g) => g.enabled && g.auto);
-  protected readonly upcoming = this.catalog.games.filter((g) => !g.enabled);
 
-  /** prefers-reduced-motion: sin rotación ni inclinación. */
-  protected readonly still =
-    this.doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  // ── Todos los juegos: categoría y buscador ──
+  protected readonly category = signal<(typeof this.categories)[number]>('Todos');
+  protected readonly query = signal('');
+  private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
 
-  protected readonly packsOpened = this.collection.packsOpened;
+  protected readonly filtered = computed(() => {
+    const cat = this.category();
+    const q = normalize(this.query());
+    return this.tiles().filter((t) => (cat === 'Todos' || t.category === cat) && (!q || normalize(t.game.name).includes(q)));
+  });
 
-  /** Histórico completo: da el último sobre y las mejores cartas de cada juego. */
-  protected readonly openings = resource({
+  /** Últimas expansiones que abriste (distintas, máx. 4). */
+  private readonly recentOpenings = resource({
     params: () => this.collection.packsOpened(),
-    loader: () => this.collection.getOpenings(),
+    loader: () => this.collection.getOpenings(120),
   });
 
-  protected readonly last = computed(() => (this.openings.hasValue() ? (this.openings.value()[0] ?? null) : null));
-
-  /** % de la expansión del último sobre. */
-  private readonly lastExpansion = resource({
-    params: () => this.last() ?? undefined,
-    loader: ({ params }) => this.catalog.expansion(params.gameId, params.expansionId),
+  protected readonly recent = computed((): RecentExpansion[] => {
+    const seen = new Set<string>();
+    const out: RecentExpansion[] = [];
+    for (const o of this.recentOpenings.value() ?? []) {
+      const key = `${o.gameId}/${o.expansionId}`;
+      const game = this.catalog.game(o.gameId);
+      if (seen.has(key) || !game) continue;
+      seen.add(key);
+      out.push({ gameId: o.gameId, expansionId: o.expansionId, name: o.expansionName, game, abbr: gameAbbr(game), pct: null });
+      if (out.length === 4) break;
+    }
+    return out;
   });
 
-  protected readonly lastPct = computed(() => {
-    const exp = this.lastExpansion.value();
-    if (!exp?.totalCards) return null;
-    const owned = this.collection.uniqueByExpansion().get(exp.id) ?? 0;
-    return Math.floor((owned / exp.totalCards) * 100);
+  /** % de cada expansión de "Seguir". */
+  private readonly recentTotals = resource({
+    params: () => this.recent(),
+    loader: async ({ params }) => {
+      const out = new Map<string, number>();
+      await Promise.all(
+        params.map(async (r) => {
+          const exp = await this.catalog.expansion(r.gameId, r.expansionId).catch(() => null);
+          if (exp?.totalCards) out.set(r.expansionId, exp.totalCards);
+        }),
+      );
+      return out;
+    },
   });
 
-  /** Mini abanico de "Próximamente" (solo si el juego ya tiene escaparate). */
-  protected upcomingFan(gameId: GameId): FanCard[] | null {
+  protected recentPct(r: RecentExpansion): number | null {
+    const total = this.recentTotals.value()?.get(r.expansionId);
+    if (!total) return null;
+    return Math.min(100, Math.floor(((this.collection.uniqueByExpansion().get(r.expansionId) ?? 0) / total) * 100));
+  }
+
+  /** Primer trío del escaparate (abanico de las fichas de "Mis juegos"). */
+  private showcase(gameId: GameId): FanCard[] | null {
     const trio = SHOWCASE[gameId]?.[0];
     return trio ? showcaseFan(trio, (r) => this.catalog.adapter(gameId).rarityTier(r)) : null;
   }
 
-  constructor() {
-    afterNextRender(() => {
-      if (!this.still) this.enableGyro();
-    });
+  /** Intro en el buscador: busca cartas con ese nombre en todos los juegos (pantalla Buscar). */
+  protected submitSearch(): void {
+    const q = this.query().trim();
+    if (q) void this.router.navigate(['/buscar'], { queryParams: { q } });
   }
 
-  /**
-   * Giroscopio: en Android se activa sin preguntar; en iOS hace falta un gesto,
-   * así que se pide en el primer toque de la página.
-   */
-  private enableGyro(): void {
-    const ctor = this.doc.defaultView?.DeviceOrientationEvent as unknown as
-      | { requestPermission?: () => Promise<string> }
-      | undefined;
-    if (!ctor) return;
-    if (typeof ctor.requestPermission !== 'function') {
-      void this.tilt.enable();
-      return;
-    }
-    this.doc.addEventListener('pointerdown', () => void this.tilt.enable(), { once: true });
+  /** "/" lleva al buscador (si no estás escribiendo en otro campo). */
+  protected onKey(e: KeyboardEvent): void {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    const input = this.search()?.nativeElement;
+    if (!input || !input.offsetParent) return;
+    e.preventDefault();
+    input.focus();
   }
+
+  protected readonly still = this.doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+}
+
+function normalize(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim();
 }

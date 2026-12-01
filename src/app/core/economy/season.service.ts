@@ -91,6 +91,18 @@ export class SeasonService {
   /** XP de sobres hoy (para enseñar el tope diario). */
   /** Días (locales) de la temporada en los que has abierto algún sobre. */
   readonly activeDays = computed(() => new Set([...this.dayRaw()].filter(([, raw]) => raw > 0).map(([day]) => day)));
+  /** Días seguidos abriendo sobres (dentro de la temporada; cuenta hoy o, si aún no has abierto, desde ayer). */
+  readonly streak = computed(() => {
+    const days = this.activeDays();
+    const d = new Date();
+    if (!days.has(localDay(d.getTime()))) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (days.has(localDay(d.getTime()))) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  });
   readonly todayRaw = computed(() => this.dayRaw().get(localDay(Date.now())) ?? 0);
 
   readonly claimed = computed(() => new Set(this.claims().map((c) => c.rewardId)));

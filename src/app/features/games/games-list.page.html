@@ -1,32 +1,21 @@
-<section class="page">
-  <header class="top">
-    <div class="brand">
-      <span class="brand__logo" aria-hidden="true">TB</span>
-      <span class="brand__name">TCG Booster</span>
-    </div>
-    @if (packsOpened(); as n) {
-      <span class="badge num">{{ n }} {{ n === 1 ? 'sobre' : 'sobres' }}</span>
-    }
+<section class="page games">
+  <!-- Cabecera: en el móvil el título va en la barra de arriba; en el ordenador, título y buscador. -->
+  <header class="head">
+    <h1 class="head__title">Juegos</h1>
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+      <input
+        #search
+        type="search"
+        aria-label="Buscar juego, o carta con Intro"
+        placeholder="Buscar juego o carta"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+        (keydown.enter)="submitSearch()"
+      />
+      <kbd class="search__key num" aria-hidden="true">/</kbd>
+    </label>
   </header>
-
-  <div class="intro-row">
-    <div class="intro">
-      <span class="eyebrow">Tu bóveda</span>
-      <h1 class="display">Elige un juego</h1>
-    </div>
-      @if (last(); as o) {
-      <a class="resume" [routerLink]="['/', o.gameId, o.expansionId]">
-        <span class="resume__icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z" /></svg>
-        </span>
-        <span class="resume__text">
-          <span class="muted small">Seguir donde lo dejaste</span>
-          <strong>{{ o.expansionName }}@if (lastPct() !== null) { · {{ lastPct() }}% }</strong>
-        </span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-      </a>
-    }
-  </div>
 
   @if (event; as ev) {
     <p class="event" role="status"><strong>{{ ev.title }}</strong> · {{ ev.text }}</p>
@@ -34,75 +23,120 @@
     <p class="event event--soon" role="status">{{ text }}</p>
   }
 
-  @if (daily.value(); as d) {
-    <!-- Una vez abierto, desaparece hasta mañana. -->
-    @if (!d.done) {
-    <a
-      class="daily"
-      [class.is-done]="d.done"
-      [routerLink]="d.done ? (socialEnabled ? ['/social'] : ['/', d.gameId, d.expansion.id]) : ['/', d.gameId, d.expansion.id, 'open']"
-      [queryParams]="d.done ? (socialEnabled ? { tab: 'hoy' } : {}) : { modo: 'diario' }"
-      [style.--game]="d.game.accentColor"
-    >
-      @if (d.expansion.coverUrl || d.expansion.logoUrl) {
-        <img class="daily__art" [src]="d.expansion.logoUrl || d.expansion.coverUrl" alt="" loading="lazy" />
-      }
-      <span class="daily__text">
-        <span class="eyebrow">Sobre del día · {{ d.game.name }}</span>
-        <strong>{{ d.expansion.name }}</strong>
-        <span class="muted small">{{ d.done ? 'Ya lo has abierto · ver el ranking de hoy' : 'Uno gratis al día: compite con tus amigos por la mejor carta' }}</span>
-      </span>
-      <span class="daily__go" aria-hidden="true">{{ d.done ? '✓' : 'Abrir' }}</span>
-    </a>
+  <div class="top-row">
+    <!-- Recompensa diaria (de momento, el sobre del día). -->
+    @if (daily.value(); as d) {
+      <a
+        class="reward"
+        [class.is-done]="d.done"
+        [style.--game]="d.game.accentColor"
+        [routerLink]="d.done ? (socialEnabled ? ['/social'] : ['/', d.gameId, d.expansion.id]) : ['/', d.gameId, d.expansion.id, 'open']"
+        [queryParams]="d.done ? (socialEnabled ? { tab: 'hoy' } : {}) : { modo: 'diario' }"
+      >
+        <span class="reward__pack" aria-hidden="true">
+          @if (d.expansion.logoUrl || d.expansion.coverUrl) {
+            <img [src]="d.expansion.logoUrl || d.expansion.coverUrl" alt="" loading="lazy" />
+          } @else {
+            {{ d.abbr }}
+          }
+        </span>
+        <span class="reward__text">
+          <span class="reward__eyebrow">Recompensa diaria</span>
+          <strong class="reward__title">{{ d.done ? 'Ya has abierto el de hoy' : 'Sobre del día listo' }}</strong>
+          <span class="reward__meta">
+            Racha de <span class="num">{{ season.streak() }}</span> {{ season.streak() === 1 ? 'día' : 'días' }} ·
+            {{ d.done ? 'el siguiente, mañana' : d.expansion.name + ' · ' + d.game.name }}
+          </span>
+        </span>
+        <span class="reward__go">{{ d.done ? (socialEnabled ? 'Ranking' : 'Ver') : 'Abrir' }}</span>
+      </a>
     }
+
+    <!-- Seguir: las últimas expansiones que abriste. -->
+    @if (recent().length) {
+      <section class="follow" aria-labelledby="follow-title">
+        <div class="sec-head">
+          <h2 id="follow-title">Seguir</h2>
+          <span class="sec-head__note">últimas expansiones que abriste</span>
+        </div>
+        <div class="follow__list">
+          @for (r of recent(); track r.expansionId) {
+            <a class="follow__card" [routerLink]="['/', r.gameId, r.expansionId]" [style.--game]="r.game.accentColor">
+              <span class="follow__top">
+                <span class="abbr" aria-hidden="true">{{ r.abbr }}</span>
+                @if (recentPct(r); as p) { <span class="num small">{{ p }}%</span> } @else { <span class="num small">0%</span> }
+              </span>
+              <strong class="follow__name">{{ r.name }}</strong>
+              <span class="follow__game">{{ r.game.name }}</span>
+              <span class="bar" aria-hidden="true"><span [style.width.%]="recentPct(r) ?? 0"></span></span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  <!-- Mis juegos: los que tienen cartas tuyas. -->
+  @if (mine().length) {
+    <section class="mine" aria-labelledby="mine-title">
+      <h2 id="mine-title" class="sec-title">Mis juegos</h2>
+      <div class="mine__grid">
+        @for (t of mine(); track t.game.id) {
+          <a class="mine__card" [routerLink]="['/', t.game.id]" [style.--game]="t.game.accentColor">
+            @if (t.fan) {
+              <span class="mine__fan"><app-card-fan size="sm" still [cards]="t.fan" /></span>
+            }
+            <strong class="mine__name">{{ t.game.name }}</strong>
+            <span class="mine__meta">
+              @if (t.expansions !== null) { {{ t.expansions }} expansiones · }<span class="num">{{ t.owned.toLocaleString('es-ES') }}</span> cartas
+            </span>
+            <span class="mine__progress">
+              <span class="bar" aria-hidden="true"><span [style.width.%]="t.pct"></span></span>
+              <span class="num small">{{ t.pct }}%</span>
+            </span>
+          </a>
+        }
+      </div>
+    </section>
   }
 
-  <div class="layout">
-    <div class="heroes">
-      @for (game of active(); track game.id) {
-        <app-game-hero [game]="game" [openings]="openings.value() ?? []" [still]="still" />
-      }
-
-      @if (more.length) {
-        <section class="more" aria-labelledby="more-title">
-          <h2 id="more-title" class="eyebrow">Más juegos <span class="num">· {{ more.length }}</span></h2>
-          <ul>
-            @for (game of more; track game.id) {
-              <li>
-                <a class="more__card" [routerLink]="['/', game.id]" [style.--game]="game.accentColor">
-                  @if (upcomingFan(game.id); as mini) {
-                    <span class="more__art"><app-card-fan size="sm" still [cards]="mini" /></span>
-                  }
-                  <strong>{{ game.name }}</strong>
-                </a>
-              </li>
-            }
-          </ul>
-        </section>
-      }
+  <!-- Todos los juegos: categorías y rejilla. -->
+  <section class="all" aria-labelledby="all-title">
+    <div class="all__head">
+      <h2 id="all-title" class="sec-title">Todos los juegos <span class="num all__count">{{ filtered().length }}</span></h2>
+      <div class="chips" role="toolbar" aria-label="Filtrar juegos por categoría">
+        @for (c of categories; track c) {
+          <button type="button" class="chip" [class.active]="category() === c" [attr.aria-pressed]="category() === c" (click)="category.set(c)">{{ c }}</button>
+        }
+      </div>
     </div>
-
-    <div class="side">
-      @if (upcoming.length) {
-        <section class="soon" aria-labelledby="soon-title">
-          <h2 id="soon-title" class="eyebrow">Próximamente</h2>
-          <ul>
-            @for (game of upcoming; track game.id) {
-              <li class="soon__card" aria-disabled="true">
-                @if (upcomingFan(game.id); as mini) {
-                  <span class="soon__art soon__art--fan"><app-card-fan size="sm" still [cards]="mini" /></span>
-                } @else {
-                  <span class="soon__art" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-                  </span>
-                }
-                <strong>{{ game.name }}</strong>
-                <span class="muted small">Te avisamos al abrir</span>
-              </li>
+    @if (filtered().length) {
+      <ul class="all__grid" role="list">
+        @for (t of filtered(); track t.game.id) {
+          <li>
+            @if (t.soon) {
+              <span class="tile is-soon" [style.--game]="t.game.accentColor" aria-disabled="true">
+                <span class="tile__abbr" aria-hidden="true">{{ t.abbr }}</span>
+                <span class="tile__name">{{ t.game.name }}</span>
+                <span class="tile__meta">Próximamente</span>
+              </span>
+            } @else {
+              <a class="tile" [routerLink]="['/', t.game.id]" [style.--game]="t.game.accentColor">
+                <span class="tile__abbr" aria-hidden="true">{{ t.abbr }}</span>
+                <span class="tile__name">{{ t.game.name }}</span>
+                <span class="tile__meta num">
+                  @if (t.expansions !== null) { {{ t.expansions }} exp. } @else { &nbsp; }
+                </span>
+              </a>
             }
-          </ul>
-        </section>
-      }
-    </div>
-  </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted empty">
+        Ningún juego se llama así.
+        @if (query().trim()) { <button type="button" class="link" (click)="submitSearch()">Buscar cartas «{{ query().trim() }}»</button> }
+      </p>
+    }
+  </section>
 </section>

@@ -19,7 +19,6 @@ import { exitDemoMode, isDemoMode } from './core/config/demo-mode';
 import { ImportNotice } from './core/collection/collection.service';
 import { AuthService } from './core/auth/auth.service';
 import { SeasonService } from './core/economy/season.service';
-import { localDay } from './core/economy/season';
 import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
 
@@ -512,6 +511,10 @@ const ICONS = {
     }
     .nav-link__label {
       flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .nav-tag {
       padding: 2px 8px;
@@ -893,18 +896,7 @@ export class App {
     const i = this.season.info();
     return i.need ? Math.min(100, Math.round((i.into / i.need) * 100)) : 0;
   });
-  /** Días seguidos abriendo sobres (dentro de la temporada; cuenta hoy o, si aún no has abierto, desde ayer). */
-  protected readonly streak = computed(() => {
-    const days = this.season.activeDays();
-    const d = new Date();
-    if (!days.has(localDay(d.getTime()))) d.setDate(d.getDate() - 1);
-    let n = 0;
-    while (days.has(localDay(d.getTime()))) {
-      n++;
-      d.setDate(d.getDate() - 1);
-    }
-    return n;
-  });
+  protected readonly streak = this.season.streak;
 
   /** Nombre de la sección si es una pantalla principal (`data.main` de la ruta): ahí sale la barra de arriba. */
   protected readonly mainTitle = toSignal(

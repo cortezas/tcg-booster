@@ -39,7 +39,7 @@ describe('App (navegación v2)', () => {
             claimable: signal([]),
             info: signal({ level: 3, into: 50, need: 100, total: 1300 }),
             title: signal(null),
-            activeDays: signal(new Set<string>()),
+            streak: signal(0),
             load: () => Promise.resolve(),
             dismissNotice: () => undefined,
           },
