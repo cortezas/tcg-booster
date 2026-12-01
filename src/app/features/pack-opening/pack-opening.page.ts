@@ -220,6 +220,8 @@ export class PackOpeningPage {
   protected readonly coverArt = signal<string | null>(null);
   protected readonly packColor = signal<string | null>(null);
   protected readonly hint = signal<PackHint>('none');
+  /** Rarezas en el orden en que se revelan (abanico al abrir el sobre). */
+  protected readonly fanTiers = computed(() => revealOrder(this.pack()?.cards ?? [], (c) => c).map((c) => c.tier));
   /** La mejor rareza del sobre (firma al rasgar; la numerada usa la de su rareza). */
   protected readonly bestTier = computed(() => {
     const cards = this.pack()?.cards ?? [];

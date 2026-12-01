@@ -61,6 +61,34 @@ export class BoosterPackComponent {
   /** Imagen de la carta de portada (se recorta su ventana de ilustración). */
   readonly artUrl = input<string | null>(null);
   readonly hint = input<PackHint>('none');
+  /** Rarezas de las cartas en el orden en que se revelan: el abanico al abrir (las buenas llevan su color). */
+  readonly fanTiers = input<readonly RarityTier[]>([]);
+  /** Abanico de salida (arco de ~9° entre cartas) y vuelta a la pila; las de ultra o mejor con su borde. */
+  protected readonly fan = computed(() => {
+    const tiers = this.fanTiers();
+    const n = tiers.length;
+    return tiers.map((tier, i) => {
+      const a = (i - (n - 1) / 2) * 9;
+      const rad = (a * Math.PI) / 180;
+      return {
+        i,
+        tier,
+        hit: tier === 'ultra' || tier === 'illustration' || tier === 'special' || tier === 'hyper',
+        // En % del ancho del sobre (el abanico gira alrededor de un punto bajo el sobre).
+        x: Math.round(Math.sin(rad) * 95),
+        y: Math.round(-Math.cos(rad) * 60 + 30),
+        r: a,
+        r2: ((i % 3) - 1) * 2,
+      };
+    });
+  });
+  /** Chispas en la punta del corte (fijas, deterministas). */
+  protected readonly tipSparks = Array.from({ length: 6 }, (_, i) => ({
+    i,
+    dx: Math.round(Math.cos(i * 1.1) * 30 - 10),
+    dy: Math.round(-Math.abs(Math.sin(i * 1.7)) * 34),
+    d: i * 80,
+  }));
   /** La mejor rareza del sobre: decide la firma al rasgar (numerada = la de su rareza + sello). */
   readonly hintTier = input<RarityTier | null>(null);
 
@@ -201,7 +229,8 @@ export class BoosterPackComponent {
     this.feedback.tear();
     // La firma no se queda detrás de las cartas: se apaga cuando sale la tira.
     setTimeout(() => this.fxDone.set(true), 900);
-    // Tira volando → asoman las cartas → el sobre cae y empieza el revelado.
-    setTimeout(() => this.opened.emit(), 1050);
+    // Tira volando → el sobre cae y las cartas salen en abanico → se recogen en la pila y empieza el revelado.
+    const fan = this.fanTiers().length && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => this.opened.emit(), fan ? 1450 : 1050);
   }
 }

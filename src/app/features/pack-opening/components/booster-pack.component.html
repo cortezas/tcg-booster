@@ -57,7 +57,13 @@
         <span class="pack__brand">TCG BOOSTER</span>
       </div>
       <div class="pack__tearline" aria-hidden="true">
-        <span class="pack__spark"></span>
+        <!-- Luz que sale por el corte: perla si no hay nada; del color del aviso si hay algo bueno. -->
+        <span class="pack__cutlight"></span>
+        <span class="pack__spark">
+          @for (s of tipSparks; track s.i) {
+            <i class="pack__tip" [style.--dx]="s.dx + 'px'" [style.--dy]="s.dy + 'px'" [style.--d]="s.d + 'ms'"></i>
+          }
+        </span>
       </div>
       <!-- Canto del sobre (grosor): asoma a la derecha y abajo. -->
       <div class="pack__edge" aria-hidden="true"></div>
@@ -117,6 +123,25 @@
       <div class="pack__crimp pack__crimp--bottom"></div>
     </div>
   </div>
+  <!-- Al abrirlo, las cartas salen en abanico y se recogen en la pila (las buenas, con el borde de su color). -->
+  @if (torn() && fanTiers().length) {
+    <div class="pack__fan" aria-hidden="true">
+      @for (f of fan(); track f.i) {
+        <span
+          class="pack__fan-card"
+          [class.is-hit]="f.hit"
+          [attr.data-tier]="f.hit ? f.tier : null"
+          [style.--x]="f.x + '%'"
+          [style.--y]="f.y + '%'"
+          [style.--r]="f.r + 'deg'"
+          [style.--r2]="f.r2 + 'deg'"
+          [style.--i]="f.i"
+        >
+          <app-card-back [gameId]="gameId()" />
+        </span>
+      }
+    </div>
+  }
   @if (showFx()) {
     <div class="pack__fx pack__fx--front" [class.is-god]="hint() === 'god'" aria-hidden="true">
       <app-rarity-fx layer="front" [tier]="fxTier()!" phase="pack" />

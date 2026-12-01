@@ -96,7 +96,7 @@ $teeth: 8px;
   place-items: center;
   transform-origin: 0% 100%;
   // Se levanta según avanza el corte.
-  transform: rotate(calc(var(--tear) * -9deg)) translateY(calc(var(--tear) * -6px));
+  transform: rotate(calc(var(--tear) * -16deg)) translateY(calc(var(--tear) * -8px));
   box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.25);
   mask:
     conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / #{$teeth} 100% repeat-x;
@@ -1307,6 +1307,144 @@ $teeth: 8px;
 @media (prefers-reduced-motion: reduce) {
   .pack__serial,
   .pack__god-dim {
+    animation: none;
+  }
+}
+
+// ═════════════ Rasgar mejorada (fase 8) ═════════════
+// Luz por el corte: crece con --tear desde el lado por el que se rasga.
+.pack__cutlight {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  height: 6px;
+  width: calc(var(--tear) * 100%);
+  border-radius: 3px;
+  z-index: 5;
+  background: var(--hint-c, var(--accent));
+  box-shadow:
+    0 0 14px 4px color-mix(in srgb, var(--hint-c, var(--accent)) 55%, transparent),
+    0 0 3px #fff;
+  opacity: 0.85;
+  pointer-events: none;
+}
+:host(.from-right) .pack__cutlight {
+  left: auto;
+  right: 0;
+}
+:host(.is-fx) .pack__cutlight {
+  height: 8px;
+  top: -4px;
+  opacity: 0.95;
+  box-shadow:
+    0 0 18px 6px color-mix(in srgb, var(--hint-c) 70%, transparent),
+    0 0 4px #fff;
+  animation: cut-flick 0.5s ease-in-out infinite;
+}
+@keyframes cut-flick {
+  50% {
+    opacity: 0.75;
+  }
+}
+:host(.is-torn) .pack__cutlight {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+// Seis chispas que saltan de la punta del corte.
+.pack__tip {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px var(--hint-c, #fff);
+  opacity: 0;
+}
+:host(.is-tearing) .pack__tip {
+  animation: tip-spark 0.6s ease-out var(--d) infinite;
+}
+@keyframes tip-spark {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+// Abanico de salida: dorsos que suben del sobre en arco y vuelven a juntarse en la pila.
+.pack__fan {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 44%;
+  aspect-ratio: 63 / 88;
+  translate: -50% 0;
+  z-index: 7;
+  pointer-events: none;
+}
+.pack__fan-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1.5px var(--border),
+    0 10px 22px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  animation:
+    fan-out 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.35s + var(--i) * 35ms) both,
+    fan-in 0.4s ease-in calc(0.95s + var(--i) * 15ms) forwards;
+
+  app-card-back {
+    width: 100%;
+    --radius-card: 6px;
+  }
+  &.is-hit {
+    box-shadow:
+      0 0 0 2px var(--tier),
+      0 0 14px var(--tier),
+      0 10px 22px rgb(0 0 0 / 0.5);
+  }
+}
+@keyframes fan-out {
+  0% {
+    transform: translate(0, 60%) rotate(0);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    opacity: 1;
+  }
+}
+@keyframes fan-in {
+  0% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, -10%) rotate(var(--r2));
+    opacity: 1;
+  }
+}
+// Con el abanico ya no hace falta que asomen las tres cartas de antes.
+:host(.is-torn) .pack__cards:has(~ .pack__fan),
+.pack:has(.pack__fan) .pack__cards {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pack__fan,
+  .pack__tip {
+    display: none;
+  }
+  .pack__cutlight {
     animation: none;
   }
 }
