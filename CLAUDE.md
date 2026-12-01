@@ -572,7 +572,16 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
 2. Al primer gesto sobre el sobre: se pide el giroscopio y se guarda el sobre (`registerPack`),
    así no se pierde aunque el usuario salga a mitad.
 3. `revealOrder` ordena de peor a mejor; las cartas desde `rare` salen boca abajo con carga
-   (`CHARGE_MS` en `reveal-item.ts`).
+   (`CHARGE_MS` en `reveal-item.ts`: rara 500, holo 800, ultra 1200, ilustración 1400, especial 1800, hiper 2200).
+   **Firmas por rareza (rediseño v2, fase 7)**: `components/rarity-fx.ts` (capas por rareza y fase, puro y determinista)
+   + `app-rarity-fx` (las pinta escaladas a la carta; `layer="back"` detrás y `"front"` delante). Preaviso boca abajo
+   (contorno, fuga de luz, brasas, iridiscencia, corona de oro), carga (escáner, barridos, latidos, pinceladas, auroras
+   que convergen, grietas de oro), revelado (polvo, trazo verde, destello, prisma, golpe con 16 rayos, se pinta, aurora
+   con esquirlas, corona con lluvia de oro y perla) y estela al pasar (líneas del color; chispas desde holo; monedas en
+   hiper). Entrada de la cara en `.entry[data-entry]` (pop/golpe/se pinta/sube/corona; el giro lo hace el flipper).
+   Aviso de debajo escalonado ("Algo brilla debajo…" / "…mucho debajo…", `omenHint`). Sin confeti de colores: el
+   jackpot llueve oro y perla (hiper) o nácar, azul y rosa (especial). Con reducir movimiento: sin carga ni partículas.
+   Probador: `/efectos` (la pila real con una carta de cada rareza; no guarda nada).
    Ojo: no poner `filter` en elementos con `transform-style: preserve-3d` (rompe el flip).
    Safari (iPhone) podía dejar el dorso "pintado" encima de la cara tras el giro (especiales: temblor + jackpot): por eso
    la cara que no toca se oculta con `visibility` a mitad del giro (`.flipper .face--back` / `.face--front`). No quitarlo.

@@ -1,0 +1,42 @@
+<div class="fx" [style.transform]="'scale(' + k() + ')'" [style.--t]="spec().t + 'ms'" [style.--it]="iterations()" [style.--c]="'var(--tier-' + tier() + ')'">
+  @if (layer() === 'back') {
+    @for (e of spec().back; track $index) {
+      <span [className]="'L ' + e.c" [style]="e.s"></span>
+    }
+  } @else {
+    <!-- Recortado a la carta: barridos, escáner, pinceladas, grietas y la corona del dorso. -->
+    <div class="inner">
+      @for (e of spec().inner; track $index) {
+        <span [className]="'L ' + e.c" [style]="e.s"></span>
+      }
+      @if (spec().fissures) {
+        <svg class="svg-full" viewBox="0 0 200 280">
+          <g class="fissures">
+            <path class="drawhold" pathLength="100" d="M100 140 L84 112 L92 86 L70 52 L76 20" />
+            <path class="drawhold" pathLength="100" d="M100 140 L122 160 L114 190 L140 222 L134 262" />
+            <path class="drawhold" pathLength="100" d="M100 140 L132 128 L160 136 L188 116" />
+            <path class="drawhold" pathLength="100" d="M100 140 L70 152 L44 146 L14 168" />
+          </g>
+        </svg>
+      }
+      @if (spec().crownBack) {
+        <svg class="svg-full crown-back" viewBox="0 0 200 280">
+          <path d="M70 182 L64 118 L86 140 L100 104 L114 140 L136 118 L130 182 Z" />
+        </svg>
+      }
+    </div>
+    @if (spec().trace) {
+      <svg class="L trace" width="210" height="290" viewBox="0 0 210 290">
+        <rect class="draw" pathLength="100" x="5" y="5" width="200" height="280" rx="15" />
+      </svg>
+    }
+    @if (spec().crownFront) {
+      <svg class="L crownburst" width="300" height="380" viewBox="0 0 300 380">
+        <path d="M112 200 L104 128 L130 152 L150 112 L170 152 L196 128 L188 200 Z" />
+      </svg>
+    }
+    @for (e of spec().front; track $index) {
+      <span [className]="'L ' + e.c" [style]="e.s"></span>
+    }
+  }
+</div>

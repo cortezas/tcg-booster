@@ -13,6 +13,8 @@ import {
 } from '@angular/core';
 
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
+import { RarityFxComponent } from './rarity-fx.component';
+import { FX_CHARGE_ANIM, FX_ENTRY, FX_REVEAL_MS, FX_TRAIL_MS, FxPhase, omenHint } from './rarity-fx';
 import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { RarityTier } from '../../../core/models';
 import { CHARGE_MS, isBigHit, JACKPOT_FX, RevealItem, startsFaceDown } from './reveal-item';
@@ -29,7 +31,7 @@ type Phase = 'idle' | 'charging' | 'burst';
  */
 @Component({
   selector: 'app-reveal-stack',
-  imports: [HoloCardComponent, CardBackComponent, RarityLabelPipe],
+  imports: [RarityFxComponent, HoloCardComponent, CardBackComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reveal-stack.component.html',
   styleUrl: './reveal-stack.component.scss',
@@ -62,6 +64,64 @@ export class RevealStackComponent {
   private readonly rarityLabel = new RarityLabelPipe();
 
   protected readonly current = computed(() => this.items()[this.index()]);
+
+  // ── Firmas por rareza (fase 7): preaviso, carga, revelado y estela con `app-rarity-fx` ──
+  /** Carta recién revelada (o que acaba de quedar arriba boca arriba): capa de revelado y entrada de la cara. */
+  protected readonly revealFx = signal<{ index: number; key: number } | null>(null);
+  /** Estela de la carta que se va. */
+  protected readonly trailFx = signal<{ tier: RarityTier; dir: 'left' | 'right' | 'up'; key: number } | null>(null);
+  private readonly reduceMotion =
+    typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** Fase de efecto de la carta i (solo la actual): preaviso boca abajo, carga, o revelado. */
+  protected fxPhase(i: number): FxPhase | null {
+    if (i !== this.index()) return null;
+    const item = this.items()[i];
+    if (!item) return null;
+    if (!this.isFaceUp(i)) return this.phase() === 'charging' ? 'charge' : startsFaceDown(item) ? 'omen' : null;
+    return this.revealFx()?.index === i ? 'reveal' : null;
+  }
+  /** Clave para recrear las capas al cambiar de fase (las animaciones de una sola vez vuelven a empezar). */
+  protected fxKey(i: number): string {
+    return `${i}-${this.fxPhase(i)}-${this.revealFx()?.key ?? 0}`;
+  }
+  /** Entrada de la cara al revelarse (pop, giro, golpe, se pinta, sube, corona). El giro ya lo hace el flipper. */
+  protected entryOf(i: number): string | null {
+    if (this.revealFx()?.index !== i) return null;
+    const entry = FX_ENTRY[this.items()[i].pulled.tier];
+    return entry === 'flip' ? null : entry;
+  }
+  /** Animación de la carta mientras carga (pulso, latido, temblor). */
+  protected chargeOf(i: number): string | null {
+    if (i !== this.index() || this.phase() !== 'charging') return null;
+    return FX_CHARGE_ANIM[this.items()[i].pulled.tier];
+  }
+  /** Texto escalonado bajo la pila cuando la de debajo es buena; nunca dice la rareza. */
+  protected readonly nextHint = computed(() => {
+    const next = this.items()[this.index() + 1];
+    return next && this.nextIsHit() ? omenHint(next.pulled.tier) : null;
+  });
+
+  private markRevealed(i: number): void {
+    const key = Date.now() + i;
+    this.revealFx.set({ index: i, key });
+    const tier = this.items()[i]?.pulled.tier ?? 'common';
+    this.later(() => this.revealFx()?.key === key && this.revealFx.set(null), FX_REVEAL_MS[tier]);
+  }
+
+  private markTrail(i: number, dir: 'left' | 'right' | 'up'): void {
+    const item = this.items()[i];
+    if (!item || this.reduceMotion) return;
+    const key = Date.now() + i;
+    this.trailFx.set({ tier: item.pulled.tier, dir, key });
+    this.later(() => this.trailFx()?.key === key && this.trailFx.set(null), FX_TRAIL_MS);
+  }
+
+  /** Lluvia del jackpot: oro y perla en la hiper, nácar, azul y rosa en la especial (nada de colores al azar). */
+  protected confettiColor(tier: RarityTier, i: number): string {
+    if (tier === 'hyper') return i % 4 ? 'var(--tier-hyper)' : 'var(--accent)';
+    return `var(--tier-special-aurora-${(i % 3) + 1})`;
+  }
 
   /** Tier que tiñe el fondo: solo mientras carga o estalla una carta buena (ultra o mejor). */
   protected readonly tintTier = computed(() => {
@@ -102,6 +162,14 @@ export class RevealStackComponent {
     effect(() => {
       const pos = { index: this.index(), faceUp: this.currentFaceUp() };
       untracked(() => this.position.emit(pos));
+    });
+    // La que queda arriba ya boca arriba (comunes y poco comunes): su revelado empieza al llegar.
+    effect(() => {
+      const i = this.index();
+      untracked(() => {
+        const item = this.items()[i];
+        if (item && !startsFaceDown(item)) this.markRevealed(i);
+      });
     });
     inject(DestroyRef).onDestroy(() => {
       this.timers.forEach(clearTimeout);
@@ -244,6 +312,7 @@ export class RevealStackComponent {
     const i = this.index();
     this.banner.set(null);
     this.feedback.tick();
+    this.markTrail(i, Math.abs(ux) > Math.abs(uy) ? (ux < 0 ? 'left' : 'right') : 'up');
     // No se restauran los estilos: esa carta ya no vuelve a ser la actual y sale del DOM en el siguiente paso.
     if (i + 1 >= this.items().length) this.later(() => this.finished.emit(), Math.min(ms, 300));
     this.skipped.set(false);
@@ -260,10 +329,13 @@ export class RevealStackComponent {
     const i = this.index();
     const item = this.items()[i];
     const tier = item.pulled.tier;
+    // Reducir movimiento: sin carga animada (se revela al momento).
+    const charge = this.reduceMotion ? 0 : CHARGE_MS[tier];
     this.phase.set('charging');
-    this.feedback.charge(tier, CHARGE_MS[tier]);
+    this.feedback.charge(tier, charge);
     this.later(() => {
       this.faceUp.update((s) => new Set(s).add(i));
+      this.markRevealed(i);
       this.feedback.reveal(tier);
       if (isBigHit(tier)) this.showBanner(tier, item.pulled.card.rarity, item.pulled.serial);
       if (JACKPOT_FX && (tier === 'special' || tier === 'hyper')) this.showJackpot(tier);
@@ -277,7 +349,7 @@ export class RevealStackComponent {
       } else {
         this.phase.set('idle');
       }
-    }, CHARGE_MS[tier]);
+    }, charge);
   }
 
   // ── Jackpot: secretas y especiales tienen su propio momento (rayos, confeti y sonido distinto) ──
@@ -304,9 +376,8 @@ export class RevealStackComponent {
   }
 
   private showBanner(tier: RarityTier, rarity: string, serial?: number): void {
-    const text = serial
-      ? `¡NUMERADA ${String(serial).padStart(2, '0')}/10!`
-      : `¡${this.rarityLabel.transform(rarity).toUpperCase()}!`;
+    // Rótulo del rediseño: pastilla oscura con el nombre de la rareza (sin exclamaciones).
+    const text = serial ? `NUMERADA ${String(serial).padStart(2, '0')}/10` : this.rarityLabel.transform(rarity).toUpperCase();
     const key = Date.now();
     this.banner.set({ tier, text, key });
     if (tier === 'special' || tier === 'hyper') {
@@ -340,6 +411,8 @@ export class RevealStackComponent {
       this.timers = [];
       this.banner.set(null);
       this.leaving.set(null);
+      this.revealFx.set(null);
+      this.trailFx.set(null);
       this.feedback.tick();
       this.skipped.set(true);
       this.index.set(j);
@@ -355,6 +428,7 @@ export class RevealStackComponent {
     this.banner.set(null);
     this.feedback.tick();
     this.leaving.set({ index: i, dir });
+    this.markTrail(i, dir);
     if (i + 1 >= this.items().length) {
       this.later(() => this.finished.emit(), 280);
     }

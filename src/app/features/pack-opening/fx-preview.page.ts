@@ -1,0 +1,104 @@
+import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+
+import { CatalogService } from '../../core/data/catalog.service';
+import { RARITY_TIER_ORDER, RarityTier, TIER_LABELS, tierScore } from '../../core/models';
+import { RevealItem } from './components/reveal-item';
+import { RevealStackComponent } from './components/reveal-stack.component';
+
+/** De dónde sacar una carta real de cada rareza (151 no tiene holo: la saca de Base). */
+const SOURCES = [
+  { gameId: 'pokemon' as const, expansionId: 'sv03.5' },
+  { gameId: 'pokemon' as const, expansionId: 'base1' },
+];
+
+/**
+ * Probador de efectos (`/efectos`, fase 7): la pila de revelado de verdad con una carta de cada rareza, de común a
+ * hiper (o solo las que elijas), para ver cada firma: preaviso, carga, revelado y estela. No guarda nada.
+ */
+@Component({
+  selector: 'app-fx-preview-page',
+  imports: [RevealStackComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="page fxp">
+      <header>
+        <span class="eyebrow">Pruebas</span>
+        <h1>Efectos por rareza</h1>
+        <p class="muted">La pila de verdad con una carta de cada rareza. Toca para revelar y pasar. No se guarda nada.</p>
+      </header>
+      <div class="chip-row" role="group" aria-label="Rarezas">
+        <button type="button" class="chip" [class.active]="only() === null" [attr.aria-pressed]="only() === null" (click)="pick(null)">Todas</button>
+        @for (t of tiers; track t) {
+          <button type="button" class="chip" [attr.data-tier]="t" [class.active]="only() === t" [attr.aria-pressed]="only() === t" (click)="pick(t)">
+            <span class="chip__dot"></span>{{ labels[t] }}
+          </button>
+        }
+      </div>
+      @if (items().length) {
+        @for (r of [round()]; track r) {
+          <app-reveal-stack [items]="items()" gameId="pokemon" (finished)="round.set(round() + 1)" />
+        }
+      } @else {
+        <p class="muted" role="status">Cargando cartas…</p>
+      }
+    </section>
+  `,
+  styles: `
+    .fxp {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+    header {
+      align-self: stretch;
+    }
+    h1 {
+      margin: 4px 0;
+      font-family: var(--font-display);
+    }
+    .chip-row {
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+  `,
+})
+export class FxPreviewPage {
+  private readonly catalog = inject(CatalogService);
+  protected readonly tiers = RARITY_TIER_ORDER;
+  protected readonly labels = TIER_LABELS;
+  protected readonly only = signal<RarityTier | null>(null);
+  /** Al terminar la pila se vuelve a empezar. */
+  protected readonly round = signal(0);
+
+  private readonly byTier = resource({
+    loader: async () => {
+      const out = new Map<RarityTier, RevealItem>();
+      for (const src of SOURCES) {
+        const adapter = this.catalog.adapter(src.gameId);
+        const cards = await this.catalog.cards(src.gameId, src.expansionId).catch(() => []);
+        for (const card of cards) {
+          const tier = adapter.rarityTier(card.rarity);
+          if (!out.has(tier)) out.set(tier, { pulled: { card, tier, reverse: false, slotIndex: 0 }, isNew: true });
+        }
+      }
+      return out;
+    },
+  });
+
+  protected readonly items = computed(() => {
+    const map = this.byTier.value();
+    if (!map) return [];
+    const only = this.only();
+    const all = [...map.values()].sort((a, b) => tierScore(a.pulled.tier) - tierScore(b.pulled.tier));
+    // Una rareza sola: una común delante para ver también el preaviso "Algo brilla debajo…".
+    if (!only) return all;
+    const picked = only === 'common' ? [map.get('common')] : [map.get('common'), map.get(only)];
+    return picked.filter((x): x is RevealItem => !!x);
+  });
+
+  protected pick(t: RarityTier | null): void {
+    this.only.set(t);
+    this.round.update((r) => r + 1);
+  }
+}

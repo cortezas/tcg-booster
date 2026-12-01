@@ -42,6 +42,12 @@
   --tier-hyper: #f2c14e;
   --tier-special-fill: conic-gradient(from 200deg, #5bc8f5, #a77bff, #f06fc8, #f2c14e, #4cc38a, #5bc8f5);
   --tier-hyper-fill: linear-gradient(100deg, #b8860b, #f2c14e 35%, #fff1c2 50%, #f2c14e 65%, #b8860b);
+  // Efectos de revelado (fase 7): auroras de la especial (nácar, azul, rosa, menta) y luz cálida de la ilustración.
+  --tier-special-aurora-1: #e9e4ff;
+  --tier-special-aurora-2: #9ee3ff;
+  --tier-special-aurora-3: #f7c6e8;
+  --tier-special-aurora-4: #c9f2e0;
+  --tier-illustration-light: #ffd3b8;
 
   // Tipografía
   --font-display: 'Unbounded', system-ui, sans-serif;

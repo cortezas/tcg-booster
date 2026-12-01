@@ -6,16 +6,16 @@ export interface RevealItem {
   isNew: boolean;
 }
 
-/** Cuánto "carga" la revelación según la rareza (ms). 0 = se ve directamente. */
+/** Cuánto "carga" la revelación según la rareza (ms). 0 = se ve directamente. Firmas de la fase 7 (rarity-fx.ts). */
 export const CHARGE_MS: Record<RarityTier, number> = {
   common: 0,
   uncommon: 0,
-  rare: 250,
-  holo: 600,
-  ultra: 1000,
-  illustration: 1200,
-  special: 1600,
-  hyper: 1900,
+  rare: 500,
+  holo: 800,
+  ultra: 1200,
+  illustration: 1400,
+  special: 1800,
+  hyper: 2200,
 };
 
 /** Las cartas desde "rare" salen boca abajo y hay que darles la vuelta. */

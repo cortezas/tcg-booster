@@ -7,6 +7,15 @@
 </div>
 
 <div class="stack" role="list" [class.is-shaking]="shake()">
+  <!-- Estela de la carta que se va (líneas del color de su rareza; chispas desde holo; monedas en hiper). -->
+  @if (trailFx(); as tr) {
+    @for (k of [tr.key]; track k) {
+      <div class="trail" [attr.data-dir]="tr.dir" aria-hidden="true">
+        <app-rarity-fx layer="back" [tier]="tr.tier" phase="trail" />
+        <app-rarity-fx layer="front" [tier]="tr.tier" phase="trail" />
+      </div>
+    }
+  }
   @for (item of items(); track $index; let i = $index) {
     @if (visible(i)) {
       <div
@@ -19,6 +28,7 @@
         [class.is-charging]="i === index() && phase() === 'charging'"
         [class.is-burst]="i === index() && phase() === 'burst'"
         [class.is-next-hit]="isNextHit(i)"
+        [attr.data-charge]="chargeOf(i)"
         [style.--depth]="i - index()"
         [style.z-index]="items().length - i"
         (pointerdown)="onPointerDown($event, i)"
@@ -26,32 +36,36 @@
         (pointerup)="onPointerUp()"
         (pointercancel)="onPointerUp()"
       >
+        <!-- Firma de la rareza: capas detrás de la carta (preaviso de la de debajo, o la fase de la actual). -->
+        @if (fxPhase(i); as ph) {
+          @for (k of [fxKey(i)]; track k) {
+            <app-rarity-fx layer="back" [tier]="item.pulled.tier" [phase]="ph" />
+          }
+        } @else if (isNextHit(i)) {
+          <app-rarity-fx layer="back" [tier]="item.pulled.tier" phase="omen" />
+        }
         <div class="flipper" [class.is-face-up]="isFaceUp(i)">
           <app-card-back class="face face--back" [gameId]="gameId()" [variant]="backVariant(item.pulled.card)" />
           <div class="face face--front">
-            <app-holo-card
-              [card]="item.pulled.card"
-              [tier]="item.pulled.tier"
-              [reverse]="item.pulled.reverse"
-              [interactive]="i === index()"
-              highRes
-            />
+            <div class="entry" [attr.data-entry]="entryOf(i)">
+              <app-holo-card
+                [card]="item.pulled.card"
+                [tier]="item.pulled.tier"
+                [reverse]="item.pulled.reverse"
+                [interactive]="i === index()"
+                highRes
+              />
+            </div>
             @if (item.isNew && isFaceUp(i)) {
               <span class="badge-new">¡NUEVA!</span>
             }
           </div>
         </div>
-        <div class="burst" aria-hidden="true">
-          @for (r of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; track r) {
-            <span class="ray" [style.--a]="r * 30 + 'deg'"></span>
+        @if (fxPhase(i); as ph) {
+          @for (k of [fxKey(i)]; track k) {
+            <app-rarity-fx layer="front" [tier]="item.pulled.tier" [phase]="ph" />
           }
-          <!-- Partículas (solo en ilustración, especial e hiper): ángulo y distancia "al azar" fijos. -->
-          @if (item.pulled.tier === 'illustration' || item.pulled.tier === 'special' || item.pulled.tier === 'hyper') {
-            @for (p of particles; track p.i) {
-              <span class="particle" [style.--a]="p.a + 'deg'" [style.--d]="p.d + '%'" [style.--s]="p.s + 'px'" [style.--t]="p.t + 'ms'"></span>
-            }
-          }
-        </div>
+        }
       </div>
     }
   }
@@ -73,7 +87,7 @@
           [style.--rot]="c.rot + 'deg'"
           [style.--drift]="c.drift + 'px'"
           [style.--w]="c.w + 'px'"
-          [style.--hue]="c.hue"
+          [style.--cc]="confettiColor(j.tier, c.i)"
         ></i>
       }
     </div>
@@ -102,8 +116,8 @@
     } @else {
       <span class="muted">Toca para revelar… o mantén pulsado para pasarlas</span>
     }
-    @if (currentFaceUp() && nextIsHit()) {
-      <span class="caption__hint">Algo brilla debajo…</span>
+    @if (currentFaceUp() && nextHint(); as hint) {
+      <span class="caption__hint">{{ hint }}</span>
     }
   }
 </div>
