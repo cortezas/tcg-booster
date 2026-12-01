@@ -318,8 +318,11 @@ del dorso.
 En los slots de rara y de hit los pesos son **% por sobre** sacados de tasas públicas de cada era
 (p. ej. SV: doble 1/6, IR 1/13, SIR 1/32, hiper 1/54). No subirlos "para que salgan más": el ritmo de
 completado se mide con `npm run sim:completion` (tablas en `docs/completion-*.md`).
-Decisión de producto: **sobres ilimitados** (sin límite diario). Lo que hace que completar cueste es la
-cola larga (mitad en ~10-20 sobres, completa en cientos-miles); las comunes siguen el ritmo real.
+Decisión de producto (01-12-2026): **máximo 1.000 sobres al día** por persona (ver Economía). Lo que hace que completar
+cueste es la cola larga (mitad en ~10-20 sobres, completa en cientos-miles); las comunes siguen el ritmo real.
+**Ajuste global** encima del JSON: `TIER_RATE_SCALE` en `pack-opener.ts` (especial ×0,6, hiper ×0,5; se renormaliza en
+el slot) se aplica al abrir, en la simulación y en `slotProbabilities(slot, cards, tierOf)`. Ej. 151: completar pasa de
+~900 a ~1.100 sobres (mediana), especiales de ~500 a ~865 e hiper de ~240 a ~490.
 Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda ninguna se usa
 `fallback` y, en último caso, cualquier carta. Para ajustar una expansión concreta, añade una
 entrada en `expansions` del JSON.
@@ -345,8 +348,15 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
 
 ### Economía (`core/economy`)
 
-- **Sobres ilimitados** (sin límite diario ni temporizador).
-- **Sobre dios** (`godPack` en el JSON de configs, 1/2000): todas las cartas holo o mejor. Se decide con
+- **Límite diario: 1.000 sobres por persona** (`DAILY_PACK_LIMIT` en `economy/limits.ts`, duplicado en SQL
+  `daily_pack_limit()`, migración `*_daily_pack_limit.sql`). Había quien abría 8.000+ al día con cajas. El servidor
+  lleva un contador aparte (`pack_daily_counts`, día de Madrid; borrar sobres no lo baja) que sube con un trigger
+  antes de insertar en `pack_openings` y falla con `daily_pack_limit` al pasarse. El sobre del día no cuenta.
+  `registerPack` guarda primero el sobre y luego las cartas (si el límite salta, no se suma nada).
+  `CollectionService.packsLeftToday()` lee el contador una vez al día y luego lo lleva en memoria; la apertura
+  apaga las tandas más grandes que lo que queda, avisa con ≤100 y al llegar enseña el mensaje (`PACK_LIMIT_MESSAGE`).
+  En local/demo cuenta desde la medianoche local.
+- **Sobre dios** (`godPack` en el JSON de configs, 1/2000, a la mitad por `GOD_PACK_SCALE` = 0,5 → 1/4000): todas las cartas holo o mejor. Se decide con
   `isGodPack(seed)` (RNG derivado de la semilla: reproducible y sin alterar los sobres normales). Se guarda
   `PackOpening.god` / `pack_openings.god`.
 - **Polvo**: "Convertir repetidas" en cada expansión y comprar con polvo una carta que falta (tocando su hueco en
@@ -396,7 +406,7 @@ caché) y marca las que tienes. "Guardar como objetivo" ("Todos los «charizard�
   `flashbackExpansionId`, marcada en la lista). Aviso en la portada y en el sobre.
 - Cómo: `PackService.open(..., { forceHit, boost })` → `boostedPack` prueba semillas derivadas (`<seed>~n`) y guarda la
   usada: el sobre sigue siendo reproducible. `boost` = segunda oportunidad si el primero no trae hit (≈ ×2).
-- **Numeradas /10**: cada carta ultra o mejor tiene 1/25 de salir numerada (`serialsFor`, determinista por semilla);
+- **Numeradas /10**: cada carta ultra o mejor tiene 1/40 de salir numerada (antes 1/25) (`serialsFor`, determinista por semilla);
   se guarda `serial` en el histórico del sobre (`PulledCardRecord.serial`), no en la colección. Rótulo "¡NUMERADA 07/10!".
 
 ### Sobre del día, retos, reacciones, top 9, mercadillo y duelos (migración `*_social_plus.sql`)

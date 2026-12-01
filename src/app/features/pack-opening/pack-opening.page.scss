@@ -196,3 +196,9 @@
     color: #1a1200;
   }
 }
+
+// Límite diario: tandas más grandes que lo que queda hoy, apagadas.
+.batch .chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

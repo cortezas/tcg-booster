@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
+import { DAILY_PACK_LIMIT } from '../economy/limits';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
 import { OpenedPack } from '../pack/pack.service';
 import { CardToAdd, CollectionRepository } from './collection.repository';
@@ -38,6 +39,32 @@ export class CollectionService {
   private readonly _wallet = signal<Wallet>({ ...EMPTY_WALLET });
   /** Polvo y contadores (cartas compradas, repetidas convertidas). */
   readonly wallet = this._wallet.asReadonly();
+
+  /** Sobres de hoy que cuentan para el límite (null = sin leer) y el día al que se refieren. */
+  private readonly _packsToday = signal<{ day: string; n: number } | null>(null);
+  readonly packsToday = computed(() => this._packsToday()?.n ?? null);
+
+  /**
+   * Sobres que quedan hoy (límite diario). Lee el contador la primera vez de cada día y luego lo lleva en memoria.
+   * Si no se puede leer (sin red…), no bloquea: el servidor tiene la última palabra.
+   */
+  async packsLeftToday(): Promise<number> {
+    const day = new Date().toDateString();
+    if (this._packsToday()?.day !== day) {
+      try {
+        this._packsToday.set({ day, n: await this.repo.countPacksToday() });
+      } catch (err) {
+        console.warn('No se pudo leer el límite de sobres de hoy', err);
+        return DAILY_PACK_LIMIT;
+      }
+    }
+    return Math.max(0, DAILY_PACK_LIMIT - (this._packsToday()?.n ?? 0));
+  }
+
+  /** El servidor ha dicho que se ha llegado al límite: se marca como agotado. */
+  markPackLimitReached(): void {
+    this._packsToday.set({ day: new Date().toDateString(), n: DAILY_PACK_LIMIT });
+  }
 
   /** Nº de cartas distintas por expansión. */
   readonly uniqueByExpansion = computed(() => {
@@ -193,10 +220,6 @@ export class CollectionService {
     });
 
     const now = Date.now();
-    const updated = await this.repo.addCards(
-      pack.cards.map((p) => ({ cardId: p.card.id, gameId, expansionId: pack.expansion.id, reverse: p.reverse })),
-      now,
-    );
     const opening: PackOpening = {
       gameId,
       expansionId: pack.expansion.id,
@@ -208,7 +231,17 @@ export class CollectionService {
       ...(extra.kind ? { kind: extra.kind } : {}),
       ...(extra.dailyDay ? { dailyDay: extra.dailyDay } : {}),
     };
+    // Primero el sobre (el servidor aplica ahí el límite diario) y después las cartas: si se ha llegado al
+    // límite, no se suma nada a la colección.
     const saved = await this.repo.addOpening(opening);
+    if (extra.kind !== 'daily') {
+      const today = this._packsToday();
+      if (today?.day === new Date().toDateString()) this._packsToday.set({ ...today, n: today.n + 1 });
+    }
+    const updated = await this.repo.addCards(
+      pack.cards.map((p) => ({ cardId: p.card.id, gameId, expansionId: pack.expansion.id, reverse: p.reverse })),
+      now,
+    );
     this.lastOpeningId.set(saved.id ?? null);
     this.lastOpening.set(saved);
 

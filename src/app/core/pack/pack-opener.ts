@@ -20,6 +20,13 @@ export interface OpenPackInput {
 
 type CardsByRarity = ReadonlyMap<string, readonly Card[]>;
 
+/**
+ * Ajuste global de economía (01-12-2026): multiplica el peso de las rarezas más altas en TODOS los sobres
+ * (se renormaliza dentro del slot, así que lo que se quita va a las rarezas de abajo de ese slot). Con miles de sobres
+ * al día las colecciones se completaban en nada. 1 = tasa del JSON de configs.
+ */
+export const TIER_RATE_SCALE: Partial<Record<RarityTier, number>> = { special: 0.6, hyper: 0.5 };
+
 export function groupByRarity(cards: readonly Card[]): Map<string, Card[]> {
   const map = new Map<string, Card[]>();
   for (const card of cards) {
@@ -35,18 +42,26 @@ export function groupByRarity(cards: readonly Card[]): Map<string, Card[]> {
  * rarezas que no existen en ella. Si no queda ninguna, se usa la primera
  * rareza de `fallback` que exista. Devuelve [] si tampoco (→ cualquier carta).
  */
-export function effectiveWeights(slot: PackSlot, byRarity: CardsByRarity): [string, number][] {
-  const entries = Object.entries(slot.weights).filter(
-    ([rarity, weight]) => weight > 0 && (byRarity.get(rarity)?.length ?? 0) > 0,
-  );
+export function effectiveWeights(
+  slot: PackSlot,
+  byRarity: CardsByRarity,
+  tierOf?: (rarity: string) => RarityTier,
+): [string, number][] {
+  const entries = Object.entries(slot.weights)
+    .filter(([rarity, weight]) => weight > 0 && (byRarity.get(rarity)?.length ?? 0) > 0)
+    .map(([rarity, weight]): [string, number] => [rarity, tierOf ? weight * (TIER_RATE_SCALE[tierOf(rarity)] ?? 1) : weight]);
   if (entries.length > 0) return entries;
   const fallback = slot.fallback?.find((r) => (byRarity.get(r)?.length ?? 0) > 0);
   return fallback ? [[fallback, 1]] : [];
 }
 
-/** Probabilidad (0..1) de cada rareza en un slot, para mostrarla o testearla. */
-export function slotProbabilities(slot: PackSlot, cards: readonly Card[]): Record<string, number> {
-  const weights = effectiveWeights(slot, groupByRarity(cards));
+/** Probabilidad (0..1) de cada rareza en un slot, para mostrarla o testearla (con `tierOf`, ya con `TIER_RATE_SCALE`). */
+export function slotProbabilities(
+  slot: PackSlot,
+  cards: readonly Card[],
+  tierOf?: (rarity: string) => RarityTier,
+): Record<string, number> {
+  const weights = effectiveWeights(slot, groupByRarity(cards), tierOf);
   const total = weights.reduce((s, [, w]) => s + w, 0);
   return Object.fromEntries(weights.map(([r, w]) => [r, w / total]));
 }
@@ -73,17 +88,17 @@ export function createPackOpener(
 ): (rng: Rng) => PulledCard[] {
   if (cards.length === 0) return () => [];
   const byRarity = groupByRarity(cards);
-  const slots = config.slots.map((slot) => ({
-    slot,
-    weights: effectiveWeights(slot, byRarity),
-    reverseFor: new Set(slot.reverseFor ?? []),
-  }));
   const tiers = new Map<string, RarityTier>();
   const tierOf = (rarity: string): RarityTier => {
     let t = tiers.get(rarity);
     if (!t) tiers.set(rarity, (t = rarityTier(rarity)));
     return t;
   };
+  const slots = config.slots.map((slot) => ({
+    slot,
+    weights: effectiveWeights(slot, byRarity, tierOf),
+    reverseFor: new Set(slot.reverseFor ?? []),
+  }));
 
   return (rng) => {
     const used = new Set<string>();

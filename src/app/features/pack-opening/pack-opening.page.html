@@ -28,7 +28,7 @@
           @if (batchIndex() === 0 && !modo()) {
             <div class="chip-row batch" role="radiogroup" aria-label="Sobres seguidos">
               @for (n of batchOptions; track n) {
-                <button type="button" role="radio" class="chip" [class.active]="batchSize() === n" [attr.aria-checked]="batchSize() === n" (click)="batchSize.set(n)">
+                <button type="button" role="radio" class="chip" [class.active]="batchSize() === n" [attr.aria-checked]="batchSize() === n" [disabled]="!batchAllowed(n)" (click)="batchSize.set(n)">
                   @if (n === BOX_SIZE) { Caja ({{ n }}) } @else { {{ n }} {{ n === 1 ? 'sobre' : 'sobres' }} }
                 </button>
               }
@@ -52,6 +52,9 @@
             }
             @if (batchSize() === BOX_SIZE) {
               <p class="batch-note muted small">Una caja: 36 sobres seguidos con al menos 4 cartas ultra o mejor.</p>
+            }
+            @if (packsLeft() !== null && packsLeft()! <= 100) {
+              <p class="batch-note muted small num" role="status">Te quedan {{ packsLeft() }} sobres hoy (máximo 1.000 al día).</p>
             }
           } @else {
             <p class="batch-progress num" role="status">Sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</p>
@@ -111,7 +114,10 @@
       }
       @case ('error') {
         <p>{{ error() }}</p>
-        @if (dailyDone()) {
+        @if (limitReached()) {
+          <a class="btn" [routerLink]="['/', gameId(), expansionId()]">Ver la colección</a>
+          <a class="btn btn--ghost" routerLink="/">Volver al inicio</a>
+        } @else if (dailyDone()) {
           <a class="btn" routerLink="/social" [queryParams]="{ tab: 'hoy' }">Ver el ranking de hoy</a>
           <a class="btn btn--ghost" [routerLink]="[]" [queryParams]="{}">Abrir un sobre normal</a>
         } @else {

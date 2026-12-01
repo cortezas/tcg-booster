@@ -1,3 +1,4 @@
+import { madridDay } from '../economy/limits';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
@@ -150,6 +151,18 @@ export class SupabaseCollectionRepository extends CollectionRepository {
       .limit(1);
     if (error) throw error;
     return (data ?? []).length > 0;
+  }
+
+  async countPacksToday(): Promise<number> {
+    const db = await this.client();
+    const { data, error } = await db
+      .from('pack_daily_counts')
+      .select('n')
+      .eq('user_id', await this.userId())
+      .eq('day', madridDay())
+      .maybeSingle();
+    if (error) throw error;
+    return (data as { n: number } | null)?.n ?? 0;
   }
 
   async countOpenings(): Promise<number> {

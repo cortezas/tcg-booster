@@ -84,6 +84,12 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     return this.db.packOpenings.count();
   }
 
+  countPacksToday(): Promise<number> {
+    const midnight = new Date();
+    midnight.setHours(0, 0, 0, 0);
+    return this.db.packOpenings.where('openedAt').aboveOrEqual(midnight.getTime()).filter((o) => o.kind !== 'daily').count();
+  }
+
   async clear(): Promise<void> {
     await this.db.transaction('rw', this.db.collection, this.db.packOpenings, this.db.meta, async () => {
       await this.db.collection.clear();

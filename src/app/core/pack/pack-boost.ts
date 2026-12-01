@@ -9,7 +9,7 @@ export const PITY_LIMIT = 30;
 export const BOX_SIZE = 36;
 export const BOX_MIN_HITS = 4;
 /** Probabilidad de que una carta ultra o mejor salga numerada (/10). */
-export const SERIAL_CHANCE = 1 / 25;
+export const SERIAL_CHANCE = 1 / 40;
 export const SERIAL_OF = 10;
 
 export function isHit(tier: RarityTier): boolean {

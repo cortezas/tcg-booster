@@ -37,6 +37,8 @@ export abstract class CollectionRepository {
   /** Histórico de sobres, del más reciente al más antiguo. */
   abstract getOpenings(limit?: number): Promise<PackOpening[]>;
   abstract countOpenings(): Promise<number>;
+  /** Sobres que cuentan para el límite diario abiertos hoy (sin el sobre del día). */
+  abstract countPacksToday(): Promise<number>;
   /** Sobres abiertos desde una fecha (epoch ms), del más reciente al más antiguo. */
   abstract getOpeningsSince(since: number): Promise<PackOpening[]>;
   /** Solo en local (en Supabase lo hace la función SQL del premio): suma polvo. */

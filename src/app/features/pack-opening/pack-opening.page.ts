@@ -12,6 +12,7 @@ import { SeasonService } from '../../core/economy/season.service';
 import { dailySeed, todayKey } from '../../core/economy/daily';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
+import { isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
 import { BOX_MIN_HITS, BOX_SIZE, hasHit, packsSinceHit, PITY_LIMIT } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
@@ -61,6 +62,9 @@ export class PackOpeningPage {
   protected readonly isDuel = computed(() => this.modo() === 'duelo' && !!this.duelo());
   /** Ya abriste el sobre del día. */
   protected readonly dailyDone = signal(false);
+  /** Límite diario de sobres: cuántos quedan hoy (null = sin leer) y si ya se ha llegado. */
+  protected readonly packsLeft = signal<number | null>(null);
+  protected readonly limitReached = signal(false);
   protected readonly duelMsg = signal<string | null>(null);
 
   protected readonly stage = signal<Stage>('loading');
@@ -156,6 +160,10 @@ export class PackOpeningPage {
           return;
         }
         seed = dailySeed(this.auth.user()?.id ?? null);
+      } else {
+        const left = await this.collection.packsLeftToday();
+        this.packsLeft.set(left);
+        if (left <= 0) return this.showLimit();
       }
       const pack = await this.packs.open(gameId, expansionId, seed, {
         forceHit,
@@ -210,6 +218,11 @@ export class PackOpeningPage {
       this.stage.set('revealing');
     } catch (err) {
       console.error(err);
+      if (isPackLimitError(err)) {
+        this.collection.markPackLimitReached();
+        this.showLimit();
+        return;
+      }
       this.error.set('No se pudo guardar el sobre en tu colección.');
       this.stage.set('error');
     }
@@ -227,6 +240,19 @@ export class PackOpeningPage {
     }
   }
 
+  private showLimit(): void {
+    this.packsLeft.set(0);
+    this.limitReached.set(true);
+    this.error.set(PACK_LIMIT_MESSAGE);
+    this.stage.set('error');
+  }
+
+  /** ¿Se puede elegir una tanda de n sobres con lo que queda hoy? */
+  protected batchAllowed(n: number): boolean {
+    const left = this.packsLeft();
+    return left === null || n <= left;
+  }
+
   /** Otra tanda del mismo tamaño (tras el sobre del día o un duelo, sobres normales). */
   protected again(): void {
     if (this.modo()) {
@@ -235,6 +261,7 @@ export class PackOpeningPage {
     }
     this.boxHits = 0;
     this.boxOpened.set(false);
+    if (!this.batchAllowed(this.batchSize())) this.batchSize.set(1);
     this.batchIndex.set(0);
     this.batchItems.set([]);
     this.batchGods.set(0);

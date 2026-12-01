@@ -35,7 +35,7 @@ function expectSlotDistribution(
   slotIndex: number,
   cards: Card[],
 ): void {
-  const expected = slotProbabilities(config.slots[slotIndex], cards);
+  const expected = slotProbabilities(config.slots[slotIndex], cards, pokemonRarityTier);
   const counts: Record<string, number> = {};
   let n = 0;
   for (const pack of packs) {
@@ -229,5 +229,17 @@ describe('revealOrder', () => {
       const lastTier = tierScore(ordered.at(-1)!.tier);
       expect(lastTier).toBe(bestTier);
     }
+  });
+});
+
+describe('TIER_RATE_SCALE (ajuste de economía)', () => {
+  it('baja el peso de especial e hiper y lo reparte en el resto del slot', () => {
+    const slot = { count: 1, weights: { Rare: 50, 'Special Illustration Rare': 25, 'Hyper Rare': 25 } };
+    const cards = ['Rare', 'Special Illustration Rare', 'Hyper Rare'].map((rarity, i) => ({ id: `c${i}`, rarity }) as never);
+    const raw = slotProbabilities(slot, cards);
+    const scaled = slotProbabilities(slot, cards, pokemonRarityTier);
+    expect(scaled['Special Illustration Rare']).toBeLessThan(raw['Special Illustration Rare']);
+    expect(scaled['Hyper Rare']).toBeLessThan(raw['Hyper Rare']);
+    expect(scaled['Rare']).toBeGreaterThan(raw['Rare']);
   });
 });
