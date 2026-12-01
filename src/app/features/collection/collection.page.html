@@ -132,13 +132,13 @@
                     [disabled]="!qtyAllowed(n)"
                     (click)="qty.set(n)"
                   >
-                    {{ n }}
+                    {{ n === BOX_SIZE ? 'Caja' : n }}
                   </button>
                 }
               </div>
             </div>
             <a class="btn btn--primary open-panel__go" [routerLink]="['open']" [queryParams]="openQuery()">
-              {{ qty() === 1 ? (owned() === 0 ? 'Abrir tu primer sobre' : 'Abrir sobre') : 'Abrir ' + qty() + ' sobres' }}
+              {{ qty() === BOX_SIZE ? 'Abrir una caja (36 sobres)' : qty() === 1 ? (owned() === 0 ? 'Abrir tu primer sobre' : 'Abrir sobre') : 'Abrir ' + qty() + ' sobres' }}
             </a>
             <span class="open-panel__hint">
               Los sobres de las expansiones son gratis.

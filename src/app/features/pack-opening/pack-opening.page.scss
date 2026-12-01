@@ -54,6 +54,14 @@
   justify-content: flex-start;
 }
 
+// Móvil: el sobre arriba, pegado al título (centrado en toda la pantalla dejaba mucho hueco encima).
+@media (max-width: 1023px) {
+  [data-stage='sealed'] .stage {
+    justify-content: flex-start;
+    padding-top: 4px;
+  }
+}
+
 // Sobre dios: aviso dorado sobre el revelado.
 .god-banner {
   margin: 0 0 12px;

@@ -14,6 +14,7 @@ import { packSize, resolvePackConfig } from '../../core/pack/pack-config.resolve
 import { expansionAbbr, oddsText, packOdds } from '../../core/pack/pack-odds';
 import { coverCard, dominantColor, proxiedImage } from '../../core/pack/pack-art';
 import { SobreArtComponent } from '../../shared/components/sobre-art/sobre-art.component';
+import { BOX_SIZE } from '../../core/pack/pack-boost';
 
 function readView(): ViewMode {
   try {
@@ -291,8 +292,10 @@ export class CollectionPage {
   protected readonly color = computed(() => this.packColor.value() ?? this.game()?.accentColor ?? '#ff8a5b');
 
   /** Cuántos sobres seguidos (1, 5 o 10); los que no caben en el límite de hoy se desactivan. */
-  protected readonly qtys = [1, 5, 10] as const;
-  protected readonly qty = signal<1 | 5 | 10>(1);
+  /** 36 = caja (se abre como siempre, con la caja animada). */
+  protected readonly qtys = [1, 5, 10, BOX_SIZE] as const;
+  protected readonly BOX_SIZE = BOX_SIZE;
+  protected readonly qty = signal<1 | 5 | 10 | typeof BOX_SIZE>(1);
   protected readonly packsLeft = resource({
     params: () => (this.de() ? undefined : this.expansionId()),
     loader: () => this.collection.packsLeftToday(),
@@ -301,7 +304,8 @@ export class CollectionPage {
     const left = this.packsLeft.value();
     return left === undefined || n <= left;
   }
-  protected readonly openQuery = computed(() => (this.qty() > 1 ? { sobres: this.qty() } : {}));
+  /** Siempre se pasa la cantidad: así la apertura no la vuelve a preguntar. */
+  protected readonly openQuery = computed(() => ({ sobres: this.qty() }));
 
   @HostListener('document:keydown.escape')
   protected closeOdds(): void {

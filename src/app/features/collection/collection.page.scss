@@ -305,7 +305,8 @@ a:focus-visible {
   background: var(--bg);
 
   button {
-    width: 48px;
+    min-width: 46px;
+    padding: 0 8px;
     min-height: 36px;
     border: 0;
     border-radius: 9px;
@@ -659,7 +660,7 @@ a:focus-visible {
   .qty {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
 
     button {
       width: auto;

@@ -69,7 +69,7 @@ export class PackOpeningPage {
   readonly duelo = input<string>();
   /** `?modo=tienda&sobre=<tipo>`: sobre comprado en la tienda (Jumbo, Dorado…). */
   readonly sobre = input<string>();
-  /** `?sobres=5`: tanda elegida en la expansión (1, 5 o 10). Se puede cambiar en el sobre cerrado. */
+  /** `?sobres=5`: tanda elegida en la expansión (1, 5, 10 o 36 = caja). Con él no se vuelve a preguntar la cantidad. */
   readonly sobres = input<string>();
   protected readonly shopKind = computed(() => (this.modo() === 'tienda' ? shopPack(this.sobre()) ?? null : null));
   protected readonly isDaily = computed(() => this.modo() === 'diario');
@@ -134,7 +134,7 @@ export class PackOpeningPage {
         this.batchGods.set(0);
         const asked = Number(this.sobres());
         if (this.modo()) this.batchSize.set(1);
-        else if ([1, 5, 10].includes(asked)) this.batchSize.set(asked);
+        else if ([1, 5, 10, BOX_SIZE].includes(asked)) this.batchSize.set(asked);
         void this.prepare(gameId, expansionId);
       });
     });
