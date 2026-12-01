@@ -18,14 +18,9 @@
   <!-- Aura de "aquí hay algo bueno": no dice qué es. -->
   <div class="pack__aura" aria-hidden="true">
     @if (hint() !== 'none') {
-      <!-- Rayos que giran, anillo que late y chispas que suben por los lados del sobre. -->
-      <!-- Fondo propio de cada categoría (plata, nácar, arcoíris, oro, numerada, dios). -->
-      <span class="pack__bg"></span>
+      <!-- Explosión al abrir (destello, rayos y onda); la firma de cada rareza va en app-rarity-fx. -->
       <span class="pack__rays"></span>
       <span class="pack__ring"></span>
-      @for (sp of sparks; track sp.i) {
-        <i class="pack__spark" [style.--x]="sp.x + '%'" [style.--s]="sp.s + 'px'" [style.--t]="sp.t + 'ms'" [style.--d]="sp.d + 'ms'" [style.--dx]="sp.dx + 'px'"></i>
-      }
     }
   </div>
   <!-- Firma de la rareza al rasgar (fase 7): detrás del sobre. -->

@@ -104,20 +104,6 @@ export class BoosterPackComponent {
   protected readonly fxDone = signal(false);
   protected readonly showFx = computed(() => !!this.fxTier() && (this.progress() > 0 || this.torn()) && !this.fxDone());
 
-  /** Chispas del aviso: posiciones pseudoaleatorias fijas (salen por los lados del sobre). */
-  protected readonly sparks = Array.from({ length: 16 }, (_, i) => {
-    const r = (n: number) => ((Math.sin((i + 7) * n) * 10000) % 1 + 1) % 1;
-    const side = i % 2 === 0 ? r(3.1) * 22 : 78 + r(3.1) * 22;
-    return {
-      i,
-      x: Math.round(side),
-      s: Math.round(2 + r(78.233) * 4),
-      t: Math.round(1600 + r(39.346) * 1400),
-      d: Math.round(r(11.135) * 2600),
-      dx: Math.round((r(5.71) - 0.5) * 40),
-    };
-  });
-
   /** Se emite al empezar a rasgar (gesto del usuario: sirve para pedir permisos). */
   readonly interacted = output<void>();
   /** Se emite cuando termina la animación de apertura. */
