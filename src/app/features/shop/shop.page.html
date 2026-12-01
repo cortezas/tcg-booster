@@ -1,0 +1,97 @@
+<section class="page shop">
+  <header class="top">
+    <div class="top__text">
+      <span class="eyebrow">Tienda</span>
+      <h1 class="top__title">Sobres especiales</h1>
+    </div>
+    <div class="wallet" aria-label="Tu polvo">
+      <span class="gem" aria-hidden="true"></span>
+      <strong class="num">{{ dust().toLocaleString('es-ES') }}</strong>
+    </div>
+  </header>
+  <p class="intro">Gasta el polvo de tus repetidas. Lo que compres se guarda hasta que lo abras.</p>
+  @if (demo) {
+    <button type="button" class="test-dust" (click)="testDust()">+50.000 de polvo de prueba (solo demo)</button>
+  }
+
+  <!-- Dónde se abre: portada de la expansión + selectores. -->
+  <section class="target" aria-label="Expansión en la que abrirlo">
+    <span class="target__thumb" aria-hidden="true">
+      @if (art(); as a) { <img [src]="a" alt="" decoding="async" /> }
+    </span>
+    <div class="target__fields">
+      <span class="target__label">Se abre en</span>
+      <label class="select">
+        <span class="sr-only">Juego</span>
+        <select (change)="setGame($any($event.target).value)">
+          @for (g of games(); track g.id) {
+            <option [value]="g.id" [selected]="g.id === gameId()">{{ g.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="select">
+        <span class="sr-only">Expansión</span>
+        <select [disabled]="expansions.isLoading()" (change)="setExpansion($any($event.target).value)">
+          @for (e of expansions.value() ?? []; track e.id) {
+            <option [value]="e.id" [selected]="e.id === expansion()?.id">{{ e.name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </section>
+
+  @if (msg(); as m) {
+    <p class="msg" [class.msg--ok]="m.ok" role="status">{{ m.text }}</p>
+  }
+
+  <ul class="offers" role="list">
+    @for (p of packs; track p.kind) {
+      <li class="offer" [attr.data-tier]="p.tier" [attr.data-kind]="p.kind" [class.is-poor]="dust() < p.price">
+        @for (b of [bought()]; track b?.key) {
+          @if (b?.kind === p.kind) { <span class="offer__flash" aria-hidden="true"></span> }
+        }
+        <!-- Sobres pintados: la ilustración de la portada a sangre, foil del color de su rareza. -->
+        <div class="stack" [attr.data-n]="p.packs" aria-hidden="true">
+          @for (i of fan(p.packs); track i) {
+            <span class="booster" [style.--i]="i">
+              <span class="booster__art" [style.background-image]="art() ? 'url(' + art() + ')' : null"></span>
+              <span class="booster__foil"></span>
+              <span class="booster__crimp booster__crimp--top"></span>
+              <span class="booster__crimp booster__crimp--bottom"></span>
+              <span class="booster__band">{{ p.name }}</span>
+            </span>
+          }
+          <span class="stack__badge">
+            @if (p.packs > 1) { ×{{ p.packs }} } @else if (p.min === 'top') { MAX } @else if (p.min) { HIT } @else { HIT×2 }
+          </span>
+        </div>
+
+        <div class="offer__body">
+          <h2 class="offer__name">{{ p.name }}</h2>
+          <p class="offer__tag">{{ p.tagline }}</p>
+          <ul class="perks">
+            @for (perk of p.perks; track perk) {
+              <li>{{ perk }}</li>
+            }
+          </ul>
+        </div>
+
+        <div class="offer__buy">
+          <span class="price num"><span class="gem gem--s" aria-hidden="true"></span>{{ p.price.toLocaleString('es-ES') }}</span>
+          @if (confirming() === p.kind) {
+            <button type="button" class="btn btn--primary buy buy--confirm" [disabled]="busy()" (click)="buy(p)">
+              {{ busy() ? 'Comprando…' : '¿Seguro? Comprar' }}
+            </button>
+          } @else {
+            <button type="button" class="btn buy" [disabled]="dust() < p.price" (click)="ask(p)">Comprar</button>
+          }
+          @if (shop.count(p.kind) > 0) {
+            <button type="button" class="btn open" [disabled]="!expansion()" (click)="open(p)">
+              Abrir <span class="num">×{{ shop.count(p.kind) }}</span>
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</section>

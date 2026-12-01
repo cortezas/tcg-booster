@@ -109,6 +109,11 @@ export class CollectionService {
       this._packsOpened.set(packs);
       this._wallet.set(wallet);
       this._loaded.set(true);
+      // Doradas: tampoco bloquean (sin la migración de la tienda, la tabla no existe).
+      void this.repo
+        .getGolden()
+        .then((ids) => this._golden.set(new Set(ids)))
+        .catch((err) => console.warn('No se pudieron leer las doradas', err));
       // Favoritas y deseos: no bloquean la carga de la colección.
       void this.repo
         .getMarks()
@@ -116,6 +121,26 @@ export class CollectionService {
         .catch((err) => console.warn('No se pudieron leer favoritas/deseos', err));
     })();
     return this.loading;
+  }
+
+  // ── Cartas doradas ──
+  private readonly _golden = signal<ReadonlySet<string>>(new Set());
+  readonly golden = this._golden.asReadonly();
+
+  isGolden(cardId: string): boolean {
+    return this._golden().has(cardId);
+  }
+
+  /** Fusiona 10 copias en la dorada. */
+  async fuseGolden(cardId: string): Promise<void> {
+    const entry = await this.repo.fuseGolden(cardId);
+    this._entries.update((map) => new Map(map).set(entry.cardId, entry));
+    this._golden.update((s) => new Set(s).add(cardId));
+  }
+
+  // ── Tienda: el polvo baja al comprar ──
+  setWallet(wallet: Wallet): void {
+    this._wallet.set(wallet);
   }
 
   // ── Favoritas y lista de deseos ──

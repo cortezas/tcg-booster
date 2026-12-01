@@ -54,7 +54,7 @@ export function boostedPack<T extends { tier: RarityTier }>(
     const second = generate(`${seed}~b`);
     return hasHit(second) ? { seed: `${seed}~b`, cards: second } : { seed, cards: first };
   }
-  for (let i = 1; i <= 2000; i++) {
+  for (let i = 1; i <= 4000; i++) {
     const s = `${seed}~${i}`;
     const cards = generate(s);
     if (hasHit(cards)) return { seed: s, cards };

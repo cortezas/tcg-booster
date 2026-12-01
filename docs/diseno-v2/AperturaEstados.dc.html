@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apertura — los cuatro momentos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+</style>
+</helmet>
+<div style="width:1800px;height:960px;box-sizing:border-box;padding:24px 30px;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">1 · Rasgar.</span> El dedo sigue la línea; la tira sale volando al 88 %.</span>
+<dc-import name="Apertura" start="pack" frozen="{{ true }}" hint-size="390px,844px"></dc-import>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">2 · Carga.</span> Boca abajo, tiembla y se llena: 250 ms rara → 1,9 s hiper.</span>
+<dc-import name="Apertura" start="charge" frozen="{{ true }}" hint-size="390px,844px"></dc-import>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">3 · Revelación.</span> Destello, holo que sigue al puntero o al giroscopio.</span>
+<dc-import name="Apertura" start="reveal" frozen="{{ true }}" hint-size="390px,844px"></dc-import>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<span style="font-size:14px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">4 · Resumen.</span> Nuevas marcadas, progreso con el tramo ganado en azul.</span>
+<dc-import name="Apertura" start="summary" frozen="{{ true }}" hint-size="390px,844px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1800,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

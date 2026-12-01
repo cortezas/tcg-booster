@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { CardInfoService, reverseCheck } from '../data/card-info.service';
 import { CatalogService } from '../data/catalog.service';
-import { Expansion, GameId, PackConfig, RarityTier } from '../models';
+import { Expansion, GameId, PackConfig, RARITY_TIER_ORDER, RarityTier, tierScore } from '../models';
 import { godPackConfig, isGodPack } from './god-pack';
 import { resolvePackConfig } from './pack-config.resolver';
 import { boostedPack, serialsFor } from './pack-boost';
@@ -36,19 +36,47 @@ export class PackService {
     gameId: GameId,
     expansionId: string,
     seed = randomSeed(),
-    options: { forceHit?: boolean; boost?: boolean; minTier?: RarityTier } = {},
+    options: {
+      forceHit?: boolean;
+      boost?: boolean;
+      /** Lo mínimo asegurado; 'top' = la rareza más alta que tenga la expansión (sobre Leyenda de la tienda). */
+      minTier?: RarityTier | 'top';
+      /** Sobres normales en uno (Jumbo = 2, Mega = 3): el doble o triple de cartas. */
+      packs?: number;
+    } = {},
   ): Promise<OpenedPack> {
     const expansion = await this.catalog.expansion(gameId, expansionId);
     if (!expansion) throw new Error(`Expansión desconocida: ${expansionId}`);
     const adapter = this.catalog.adapter(gameId);
     const cards = await this.catalog.cards(gameId, expansionId);
     const base = this.configFor(gameId, expansion);
-    const generate = (s: string) => {
+    const generateOne = (s: string) => {
       const god = isGodPack(s, adapter.packConfigs.godPack);
       const config = god ? godPackConfig(base, adapter.packConfigs.godPack!) : base;
       return openPack({ cards, config, rng: createRng(s), rarityTier: (r) => adapter.rarityTier(r) });
     };
-    const boosted = boostedPack(seed, generate, options);
+    const n = Math.max(1, Math.floor(options.packs ?? 1));
+    // Varios sobres en uno: semillas derivadas, así sigue siendo reproducible con la semilla guardada.
+    const generate = (s: string) =>
+      n === 1 ? generateOne(s) : Array.from({ length: n }, (_, k) => generateOne(k ? `${s}#${k + 1}` : s)).flat();
+    let min: RarityTier | undefined;
+    if (options.minTier === 'top') {
+      const best = Math.max(...cards.map((c) => tierScore(adapter.rarityTier(c.rarity))));
+      min = RARITY_TIER_ORDER.find((t) => tierScore(t) === best) ?? 'ultra';
+    } else {
+      min = options.minTier;
+    }
+    // Si la rareza pedida no sale nunca en los sobres de esta expansión, se baja un nivel (hasta ultra): pagado es pagado.
+    let boosted = boostedPack(seed, generate, { ...options, minTier: min });
+    if (min) {
+      const has = (t: RarityTier) => boosted.cards.some((c) => tierScore(c.tier) >= tierScore(t));
+      const lower = RARITY_TIER_ORDER.filter((t) => tierScore(t) < tierScore(min!) && tierScore(t) >= tierScore('ultra')).reverse();
+      for (const t of lower) {
+        if (has(min)) break;
+        min = t;
+        boosted = boostedPack(seed, generate, { ...options, minTier: t });
+      }
+    }
     seed = boosted.seed;
     const god = isGodPack(seed, adapter.packConfigs.godPack);
     const config = god ? godPackConfig(base, adapter.packConfigs.godPack!) : base;

@@ -31,7 +31,18 @@
       <!-- Rarezas altas: marco animado propio de cada nivel (y purpurina / destello en las mejores). -->
       <div class="holo__frame" aria-hidden="true"></div>
     }
-    @if (tier() === 'special' || tier() === 'hyper') {
+    @if (golden()) {
+      <!-- Dorada: diseño propio (tinte de oro, marco grabado con esquinas y sello). -->
+      <div class="holo__gold-tint" aria-hidden="true"></div>
+      @if (goldStyle() === 'smoke') {
+        <div class="holo__smoke" aria-hidden="true"><span></span><span></span><span></span></div>
+      }
+      <div class="holo__gold-frame" aria-hidden="true">
+        <span class="gc gc--tl"></span><span class="gc gc--tr"></span><span class="gc gc--bl"></span><span class="gc gc--br"></span>
+      </div>
+      <div class="holo__gold-seal" aria-hidden="true"><span>★</span></div>
+    }
+    @if (tier() === 'special' || tier() === 'hyper' || golden()) {
       <div class="holo__sparkles" aria-hidden="true"></div>
     }
     @if (tier() === 'hyper') {

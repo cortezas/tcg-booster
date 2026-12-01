@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Probador de efectos — móvil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(70% 50% at 50% 40%,#141826,#06070B 80%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif">
+<header style="position:absolute;left:0;right:0;top:0;padding:50px 18px 0;display:flex;flex-direction:column;align-items:center;gap:8px">
+<span style="font-size:13px;font-weight:600">Llama Obsidiana</span>
+<div style="display:flex;gap:6px" aria-hidden="true"><sc-for list="{{steps}}" as="s" hint-placeholder-count="5"><span style="height:5px;width:{{s.w}}px;border-radius:3px;background:{{s.bg}};transition:all .25s"></span></sc-for></div>
+<span aria-live="polite" style="font-size:12px;color:#A3AABD">{{stepLabel}}</span>
+</header>
+
+<div style="position:absolute;left:30px;top:120px">
+<sc-for list="{{stage}}" as="st" hint-placeholder-count="1">
+<dc-import name="RarezaFX" tier="{{st.tier}}" phase="{{st.ph}}" w="{{ 330 }}" hint-size="330px,418px"></dc-import>
+</sc-for>
+</div>
+
+<div style="position:absolute;left:0;right:0;top:556px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 24px;text-align:center">
+<strong style="font-size:15px;color:{{c}}">{{firma}}</strong>
+<span style="font-size:12.5px;line-height:18px;color:#A3AABD;min-height:36px">{{cap}}</span>
+</div>
+
+<div style="position:absolute;left:12px;right:12px;bottom:28px;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:20px;background:rgba(18,21,30,.94);box-shadow:inset 0 0 0 1px #2C3245">
+<div role="radiogroup" aria-label="Rareza" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+<sc-for list="{{tiers}}" as="t" hint-placeholder-count="8">
+<button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="height:38px;border:0;border-radius:10px;background:{{t.bg}};color:{{t.fg}};font-size:11px;font-weight:600;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 0 0 1px {{t.ring}}"><span style="width:7px;height:7px;border-radius:50%;background:{{t.c}}"></span>{{t.l}}</button>
+</sc-for>
+</div>
+<div style="display:flex;gap:8px">
+<button onClick="{{play}}" style="flex:1;height:48px;border:0;border-radius:14px;background:#F4F1EA;color:#0A0C12;font-size:15px;font-weight:700">Repetir</button>
+<sc-for list="{{phaseBtns}}" as="b" hint-placeholder-count="5"><button onClick="{{b.pick}}" aria-label="{{b.aria}}" aria-pressed="{{b.on}}" style="width:38px;height:48px;border:0;border-radius:12px;background:{{b.bg}};color:{{b.fg}};font-size:12px;font-weight:700">{{b.n}}</button></sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tier":{"editor":"enum","options":["common","uncommon","rare","holo","ultra","illustration","special","hyper"],"default":"ultra"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tier: p.tier || 'ultra', step: 0, run: 1 }; this.timer = null; }
+  componentDidMount() { this.schedule(); }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  seq(tier) {
+    const L = ['common', 'uncommon', 'rare', 'holo', 'ultra', 'illustration', 'special', 'hyper'].indexOf(tier);
+    const s = [];
+    if (L >= 4) s.push(['pack', 1800]);
+    if (L >= 2) { s.push(['omen', 1400]); s.push(['charge', [0, 0, 500, 800, 1200, 1400, 1800, 2200][L]]); }
+    s.push(['reveal', [1400, 1600, 2000, 2400, 2800, 3000, 3200, 3400][L]]);
+    s.push(['trail', 1800]);
+    return s;
+  }
+  schedule() {
+    clearTimeout(this.timer);
+    const sq = this.seq(this.state.tier); const cur = sq[Math.min(this.state.step, sq.length - 1)];
+    this.timer = setTimeout(() => { const nx = this.state.step + 1; this.setState(nx >= sq.length ? { step: 0, run: this.state.run + 1 } : { step: nx }); this.schedule(); }, cur[1] + (cur[0] === 'trail' ? 700 : 0));
+  }
+  renderVals() {
+    const st = this.state; const sq = this.seq(st.tier); const step = Math.min(st.step, sq.length - 1); const ph = sq[step][0];
+    const T = [['common', 'Común', '#9AA3B5', 'Polvo'], ['uncommon', 'Poco común', '#4CC38A', 'Trazo'], ['rare', 'Rara', '#5B9BFF', 'Destello'], ['holo', 'Holo', '#A77BFF', 'Prisma'], ['ultra', 'Ultra', '#F06FC8', 'Latido'], ['illustration', 'Ilustración', '#FF8A5B', 'Lienzo'], ['special', 'Especial', '#E9E4FF', 'Aurora'], ['hyper', 'Hiper', '#F2C14E', 'Corona']];
+    const cur = T.find((x) => x[0] === st.tier);
+    const PH = { pack: 'Sobre', omen: 'Preaviso', charge: 'Carga', reveal: 'Revelado', trail: 'Estela' };
+    const CAP = {
+      pack: 'El sobre avisa de que dentro hay algo bueno, sin decir qué.',
+      omen: 'La carta boca abajo deja escapar algo de su color.',
+      charge: 'Mientras se da la vuelta: cuanto más rara, más larga y más intensa.',
+      reveal: 'El momento de verla, con el gesto propio de su rareza.',
+      trail: 'Al pasarla, deja un rastro de su color.'
+    };
+    const go = (s) => { clearTimeout(this.timer); this.setState(s); setTimeout(() => this.schedule(), 0); };
+    return {
+      c: cur[2], firma: `${cur[1]} · ${cur[3]}`, cap: CAP[ph],
+      stepLabel: `${PH[ph]} · ${step + 1} de ${sq.length}`,
+      steps: sq.map((x, i) => ({ w: i === step ? 26 : 8, bg: i <= step ? cur[2] : 'rgba(255,255,255,.15)' })),
+      stage: [{ tier: st.tier, ph, key: `${st.tier}-${ph}-${st.run}` }],
+      tiers: T.map(([k, l, c]) => { const on = k === st.tier; return { l, c, on, pick: () => go({ tier: k, step: 0, run: st.run + 1 }), bg: on ? '#232838' : 'transparent', fg: on ? '#EEF0F6' : '#A3AABD', ring: on ? c : '#2C3245' }; }),
+      play: () => go({ step: 0, run: st.run + 1 }),
+      phaseBtns: sq.map(([k], i) => ({ n: i + 1, on: i === step, aria: `Ir a ${PH[k]}`, pick: () => { clearTimeout(this.timer); this.setState({ step: i, run: st.run + 1 }); }, bg: i === step ? '#F4F1EA' : '#1A1E2A', fg: i === step ? '#0A0C12' : '#A3AABD' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -202,3 +202,9 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+// Sobre de la tienda: franja con el color de su rareza.
+.mode-banner--shop[data-tier] {
+  border-color: color-mix(in srgb, var(--tier) 55%, transparent);
+  background: color-mix(in srgb, var(--tier) 14%, var(--bg-elev));
+}

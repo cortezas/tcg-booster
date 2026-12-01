@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apertura · duelo cara a cara (nueva)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.du-bk{border-radius:12px;background:repeating-conic-gradient(from 0deg at 50% 50%,#161A28 0 6deg,#10131D 6deg 12deg);box-shadow:inset 0 0 0 1px #2C3245}
+@keyframes du-in{0%{transform:rotateY(90deg) scale(.9)}100%{transform:none}}
+@keyframes du-win{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes du-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.du-anim{animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:linear-gradient(180deg,#1A1024 0%,#0A0C12 46%,#0A0C12 54%,#0E1A24 100%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif">
+
+<div style="position:absolute;left:16px;right:16px;top:48px;display:flex;align-items:center;gap:10px">
+<span style="width:34px;height:34px;border-radius:50%;background:#3A1A2E;box-shadow:0 0 0 2px #F06FC8;display:flex;align-items:center;justify-content:center;font-weight:700">M</span>
+<div style="flex:1;display:flex;flex-direction:column"><strong style="font-size:14px">marta</strong><span style="font-size:11.5px;color:#A3AABD">Romance Dawn</span></div>
+<span class="mono" style="font-size:13px;color:#A3AABD">{{themValue}}</span>
+</div>
+<div style="position:absolute;left:0;right:0;top:100px;height:300px;display:flex;align-items:center;justify-content:center">
+<sc-for list="{{them}}" as="c" hint-placeholder-count="1">
+<div class="du-anim" style="position:relative;animation:{{c.anim}}">
+<div aria-hidden="true" style="position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(closest-side,{{c.glow}},transparent)"></div>
+<sc-if value="{{c.up}}" hint-placeholder-val="{{ true }}"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{c.c}}" w="{{ 170 }}" card-name="{{c.n}}" art="{{c.art}}" hint-size="170px,238px"></dc-import></sc-if>
+<sc-if value="{{c.down}}" hint-placeholder-val="{{ false }}"><div class="du-bk" style="width:170px;height:238px"></div></sc-if>
+</div>
+</sc-for>
+</div>
+
+<div style="position:absolute;left:0;right:0;top:398px;height:48px;display:flex;align-items:center;justify-content:center;gap:14px">
+<span class="mono" style="font-family:Unbounded,sans-serif;font-size:26px;font-weight:700;color:#F06FC8">{{sThem}}</span>
+<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:10.5px;letter-spacing:.14em;color:#7D849A;font-weight:700">PAREJA</span><span class="mono" style="font-size:13px">{{pairLabel}}</span></div>
+<span class="mono" style="font-family:Unbounded,sans-serif;font-size:26px;font-weight:700;color:#5BC8F5">{{sYou}}</span>
+<sc-if value="{{hasVerdict}}" hint-placeholder-val="{{ false }}"><span class="du-anim" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:4px 12px;border-radius:999px;background:{{vBg}};color:#0A0C12;font-size:12px;font-weight:800;letter-spacing:.08em;animation:du-pop .4s ease-out" aria-live="polite">{{verdict}}</span></sc-if>
+</div>
+
+<div style="position:absolute;left:0;right:0;top:446px;height:300px;display:flex;align-items:center;justify-content:center">
+<sc-for list="{{you}}" as="c" hint-placeholder-count="1">
+<div class="du-anim" style="position:relative;animation:{{c.anim}}">
+<div aria-hidden="true" style="position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(closest-side,{{c.glow}},transparent)"></div>
+<sc-if value="{{c.up}}" hint-placeholder-val="{{ true }}"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="{{c.c}}" w="{{ 170 }}" card-name="{{c.n}}" art="{{c.art}}" hint-size="170px,238px"></dc-import></sc-if>
+<sc-if value="{{c.down}}" hint-placeholder-val="{{ false }}"><div class="du-bk" style="width:170px;height:238px"></div></sc-if>
+</div>
+</sc-for>
+</div>
+
+<div style="position:absolute;left:16px;right:16px;bottom:30px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:34px;height:34px;border-radius:50%;background:linear-gradient(150deg,#4A2E6E,#1A1230);box-shadow:0 0 0 2px #5BC8F5;display:flex;align-items:center;justify-content:center;font-weight:700">R</span>
+<div style="flex:1;display:flex;flex-direction:column"><strong style="font-size:14px">tú</strong><span style="font-size:11.5px;color:#A3AABD">Romance Dawn</span></div>
+<span class="mono" style="font-size:13px;color:#A3AABD">{{youValue}}</span>
+</div>
+<button onClick="{{next}}" style="height:52px;border:0;border-radius:15px;background:#F4F1EA;color:#0A0C12;font-size:15px;font-weight:700">{{nextLabel}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pair":{"editor":"int","min":0,"max":10,"default":0},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pair: p.pair || 0, shown: !!p.pair }; }
+  renderVals() {
+    const st = this.state;
+    const C = ['#9AA3B5', '#4CC38A', '#5B9BFF', '#A77BFF', '#F06FC8', '#FF8A5B', '#E9E4FF', '#F2C14E'];
+    const T = [[0, 'Zoro', 'violet', 0.1], [1, 'Nami', 'ocean', 0.3], [0, 'Usopp', 'leaf', 0.1], [2, 'Sanji', 'ember', 2.1], [0, 'Chopper', 'ember', 0.1], [3, 'Robin', 'violet', 4.2], [1, 'Franky', 'ocean', 0.3], [0, 'Brook', 'leaf', 0.1], [4, 'Shanks', 'ember', 28.9], [2, 'Law', 'ocean', 2.4]];
+    const Y = [[1, 'Buggy', 'ember', 0.3], [0, 'Koby', 'ocean', 0.1], [2, 'Ace', 'ember', 2.6], [0, 'Smoker', 'leaf', 0.1], [1, 'Vivi', 'ocean', 0.3], [2, 'Mihawk', 'violet', 1.9], [0, 'Tashigi', 'leaf', 0.1], [3, 'Boa', 'violet', 5.3], [5, 'Luffy G5', 'ember', 64.5], [1, 'Kid', 'ember', 0.4]];
+    const i = Math.max(0, st.pair - 1); const shown = st.pair > 0;
+    let sT = 0, sY = 0, vT = 0, vY = 0;
+    for (let k = 0; k < st.pair; k++) { vT += T[k][3]; vY += Y[k][3]; if (T[k][0] > Y[k][0]) sT++; else if (Y[k][0] > T[k][0]) sY++; }
+    const card = (d, win) => [{ c: C[d[0]], n: d[1], art: d[2], up: shown, down: !shown, glow: shown && win ? C[d[0]] + '66' : 'transparent', anim: shown ? (win ? 'du-in .45s ease-out, du-win 1.2s ease-in-out .5s infinite' : 'du-in .45s ease-out') : 'none', key: st.pair }];
+    const t = T[i], y = Y[i];
+    const verdict = !shown ? '' : y[0] > t[0] ? 'GANAS' : t[0] > y[0] ? 'PIERDES' : 'EMPATE';
+    const done = st.pair >= 10;
+    const bestT = Math.max(...T.map((x) => x[0])), bestY = Math.max(...Y.map((x) => x[0]));
+    const youWin = bestY > bestT || (bestY === bestT && vY >= vT);
+    const fmt = (v) => v.toFixed(2).replace('.', ',') + ' €';
+    return {
+      them: card(t, shown && t[0] > y[0]), you: card(y, shown && y[0] > t[0]),
+      sThem: sT, sYou: sY, pairLabel: `${st.pair} / 10`,
+      hasVerdict: shown, verdict: done ? (youWin ? 'GANAS: MEJOR CARTA' : 'GANA MARTA') : verdict,
+      vBg: (done ? youWin : verdict === 'GANAS') ? '#5BC8F5' : verdict === 'PIERDES' ? '#F06FC8' : '#A3AABD',
+      themValue: fmt(vT), youValue: fmt(vY),
+      nextLabel: done ? 'Revancha' : st.pair === 0 ? 'Abrir los dos sobres' : 'Siguiente pareja',
+      next: () => this.setState({ pair: done ? 0 : st.pair + 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

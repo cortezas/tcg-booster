@@ -24,6 +24,8 @@
             <p class="mode-banner" role="status"><strong>Sobre del día</strong> · uno al día, compite en el ranking de hoy</p>
           } @else if (isDuel()) {
             <p class="mode-banner mode-banner--duel" role="status"><strong>Duelo</strong> · gana quien saque la mejor carta</p>
+          } @else if (shopKind(); as sk) {
+            <p class="mode-banner mode-banner--shop" role="status" [attr.data-tier]="sk.tier"><strong>{{ sk.name }}</strong> · {{ sk.tagline }}</p>
           }
           @if (batchIndex() === 0 && !modo()) {
             <div class="chip-row batch" role="radiogroup" aria-label="Sobres seguidos">
@@ -56,7 +58,7 @@
             @if (packsLeft() !== null && packsLeft()! <= 100) {
               <p class="batch-note muted small num" role="status">Te quedan {{ packsLeft() }} sobres hoy (máximo 1.000 al día).</p>
             }
-          } @else {
+          } @else if (batchSize() > 1) {
             <p class="batch-progress num" role="status">Sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</p>
           }
           @if (batchSize() === BOX_SIZE && batchIndex() === 0 && !boxOpened() && !modo()) {
@@ -107,6 +109,9 @@
         @if (duelMsg(); as m) {
           <p class="mode-banner mode-banner--duel" role="status">{{ m }} <a routerLink="/social" [queryParams]="{ tab: 'duelos' }">Ver duelos</a></p>
         }
+        @if (shopKind()) {
+          <p class="mode-banner mode-banner--shop" role="status">¿Otro? <a routerLink="/tienda">Volver a la tienda</a></p>
+        }
         @if (isDaily()) {
           <p class="mode-banner" role="status">¡Sobre del día abierto! <a routerLink="/social" [queryParams]="{ tab: 'hoy' }">Ver el ranking de hoy</a></p>
         }
@@ -117,6 +122,8 @@
         @if (limitReached()) {
           <a class="btn" [routerLink]="['/', gameId(), expansionId()]">Ver la colección</a>
           <a class="btn btn--ghost" routerLink="/">Volver al inicio</a>
+        } @else if (modo() === 'tienda') {
+          <a class="btn btn--primary" routerLink="/tienda">Ir a la tienda</a>
         } @else if (dailyDone()) {
           <a class="btn" routerLink="/social" [queryParams]="{ tab: 'hoy' }">Ver el ranking de hoy</a>
           <a class="btn btn--ghost" [routerLink]="[]" [queryParams]="{}">Abrir un sobre normal</a>

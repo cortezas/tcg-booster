@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Perfil — móvil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:2620px;overflow:hidden;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif">
+<div style="position:absolute;inset:0 0 auto 0;height:320px;background:radial-gradient(90% 100% at 30% 0%,rgba(247,215,116,.14),transparent 70%)"></div>
+<div style="position:relative;padding:48px 20px 120px;display:flex;flex-direction:column;gap:22px">
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.02em">Perfil</h1>
+<div style="display:flex;gap:8px">
+<button aria-label="Buscar cartas" style="width:44px;height:44px;border:0;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></button>
+<a href="#ajustes" aria-label="Ajustes" style="width:44px;height:44px;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></a>
+</div>
+</div>
+
+<section aria-label="Tu ficha de jugador" style="display:flex;flex-direction:column;gap:16px;padding:18px;border-radius:22px;background:linear-gradient(160deg,#171B26,#10131B);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 16px 40px rgba(0,0,0,.45)">
+<div style="display:flex;gap:16px;align-items:center">
+<div style="position:relative;width:76px;height:76px;flex:none">
+<div role="img" aria-label="Pase nivel 23 de 50" style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(#F7D774 0 46%,#232838 46% 100%)"></div>
+<div style="position:absolute;inset:4px;border-radius:50%;background:#10131B;display:flex;align-items:center;justify-content:center"><span style="width:60px;height:60px;border-radius:50%;background:linear-gradient(150deg,#4A2E6E,#1A1230);display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-size:24px;font-weight:700">R</span></div>
+<span class="mono" style="position:absolute;right:-4px;bottom:-2px;padding:2px 7px;border-radius:999px;background:#F7D774;color:#1A1203;font-size:11px;font-weight:700">23</span>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+<strong style="font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">raul</strong>
+<span style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(247,215,116,.12);box-shadow:inset 0 0 0 1px rgba(247,215,116,.35);color:#F7D774;font-size:12px;font-weight:700"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="#F7D774"></path></svg>Guardián Estelar</span>
+<span style="font-size:12.5px;color:#A3AABD"><span style="color:#EEF0F6;font-weight:600">#3</span> de 9 amigos · <span class="mono">14</span> medallas</span>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,138,91,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8A5B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z"></path></svg><div style="display:flex;flex-direction:column"><span class="mono" style="font-size:15px">12 días</span><span style="font-size:11px;color:#A3AABD">de racha</span></div></div>
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(91,200,245,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5BC8F5" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"></path></svg><div style="display:flex;flex-direction:column"><span class="mono" style="font-size:15px">12.450</span><span style="font-size:11px;color:#A3AABD">de polvo</span></div></div>
+</div>
+<a href="#pase" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#A3AABD"><span>Pase · Bóveda Estelar</span><span class="mono">nivel 23/50 · 340/800 XP</span></div>
+<div style="height:6px;border-radius:999px;background:#232838;overflow:hidden"><div style="width:42%;height:100%;border-radius:999px;background:linear-gradient(90deg,#F7D774,#E2B24A)"></div></div>
+</a>
+</section>
+
+<section aria-labelledby="vit" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="vit" style="margin:0;font-size:17px;font-weight:700">Mi vitrina</h2><button style="height:32px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#5BC8F5;font-size:13px;font-weight:600">Editar</button></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding-top:6px">
+<sc-for list="{{top}}" as="c" hint-placeholder-count="9">
+<div style="display:flex;justify-content:center"><dc-import name="FundidaCard" stars="{{c.stars}}" finish="{{c.finish}}" tier="{{c.tier}}" w="{{ 104 }}" card-name="{{c.n}}" art="{{c.art}}" mini="{{ true }}" hint-size="104px,145px"></dc-import></div>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Resumen" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+<div style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#12151E"><span class="mono" style="font-size:17px;color:{{k.c}}">{{k.v}}</span><span style="font-size:11px;line-height:14px;color:#A3AABD">{{k.l}}</span></div>
+</sc-for>
+</section>
+
+<section aria-labelledby="ret" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="ret" style="margin:0;font-size:17px;font-weight:700">Retos de la semana</h2><span style="font-size:12px;color:#A3AABD">quedan 3 días</span></div>
+<sc-for list="{{retos}}" as="r" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#12151E">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><span style="font-weight:600">{{r.t}}</span><span class="mono" style="color:#A3AABD">{{r.p}}</span></div>
+<div style="height:5px;border-radius:999px;background:#232838;overflow:hidden"><div style="width:{{r.w}}%;height:100%;background:{{r.c}}"></div></div>
+</div>
+<span class="mono" style="font-size:11px;padding:3px 7px;border-radius:999px;background:rgba(91,200,245,.12);color:#8FDCFA">{{r.prize}}</span>
+</div>
+</sc-for>
+</section>
+
+<section aria-labelledby="log" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="log" style="margin:0;font-size:17px;font-weight:700">Logros</h2><a href="#logros" style="font-size:13px;font-weight:600;text-decoration:none">23 de 60</a></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+<sc-for list="{{logros}}" as="g" hint-placeholder-count="8">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;opacity:{{g.op}}">
+<div role="img" aria-label="{{g.aria}}" style="width:56px;height:56px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:{{g.bg}};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{g.ic}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.d}}"></path></svg></div>
+<span style="font-size:10.5px;line-height:13px;text-align:center;color:#A3AABD">{{g.t}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="jue" style="display:flex;flex-direction:column;gap:10px">
+<h2 id="jue" style="margin:0;font-size:17px;font-weight:700">Por juego</h2>
+<sc-for list="{{juegos}}" as="j" hint-placeholder-count="4">
+<a href="#" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#12151E">
+<span style="width:36px;height:36px;flex:none;border-radius:10px;background:{{j.bg}};display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-size:11px;font-weight:700;color:{{j.fg}}">{{j.ab}}</span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:13.5px"><span style="font-weight:600">{{j.n}}</span><span class="mono">{{j.p}}%</span></div>
+<div style="height:5px;border-radius:999px;background:#232838;overflow:hidden"><div style="width:{{j.p}}%;height:100%;background:#F4F1EA"></div></div>
+<span class="mono" style="font-size:11px;color:#7D849A">{{j.c}}</span>
+</div>
+</a>
+</sc-for>
+</section>
+
+<section aria-labelledby="rar" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="rar" style="margin:0;font-size:17px;font-weight:700">Por rareza</h2><span class="mono" style="font-size:12px;color:#A3AABD">4.102 sacadas</span></div>
+<div style="display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden">
+<sc-for list="{{rar}}" as="r" hint-placeholder-count="8"><span style="flex:{{r.w}};background:{{r.hex}}"></span></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px">
+<sc-for list="{{rar}}" as="r" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:8px;height:8px;border-radius:2px;background:{{r.hex}}"></span><span style="flex:1;color:#A3AABD">{{r.n}}</span><span class="mono">{{r.v}}</span></div></sc-for>
+</div>
+</section>
+
+<section id="ajustes" aria-labelledby="aj" style="display:flex;flex-direction:column;gap:10px">
+<h2 id="aj" style="margin:0;font-size:17px;font-weight:700">Ajustes</h2>
+<div style="display:flex;flex-direction:column;border-radius:16px;background:#12151E;overflow:hidden">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;box-shadow:inset 0 -1px 0 #1A1E2A"><div style="flex:1;display:flex;flex-direction:column"><strong style="font-size:14px">Idioma de las cartas</strong><span style="font-size:11.5px;color:#A3AABD">Español donde exista</span></div><span role="radiogroup" aria-label="Idioma de las cartas" style="display:flex;padding:3px;border-radius:10px;background:#0A0C12"><button role="radio" aria-checked="true" style="height:30px;padding:0 12px;border:0;border-radius:8px;background:#F4F1EA;color:#0A0C12;font-size:12px;font-weight:700">ES</button><button role="radio" aria-checked="false" style="height:30px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#A3AABD;font-size:12px;font-weight:700">EN</button></span></div>
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="3">
+<label style="display:flex;align-items:center;gap:12px;padding:12px 14px;box-shadow:inset 0 -1px 0 #1A1E2A"><div style="flex:1;display:flex;flex-direction:column"><strong style="font-size:14px">{{t.n}}</strong><span style="font-size:11.5px;color:#A3AABD">{{t.d}}</span></div><input type="checkbox" role="switch" defaultChecked="{{t.on}}" aria-label="{{t.n}}" style="width:44px;height:26px;accent-color:#5BC8F5"></label>
+</sc-for>
+</div>
+<button style="height:48px;border:0;border-radius:14px;background:#12151E;color:#EEF0F6;font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1px #2C3245">Cerrar sesión</button>
+<button style="height:44px;border:0;border-radius:14px;background:transparent;color:#FF9C9C;font-size:13px;font-weight:600">Borrar mi colección…</button>
+</section>
+</div>
+
+<nav aria-label="Principal" style="position:absolute;left:0;right:0;bottom:0;padding:8px 10px 26px;background:rgba(14,17,24,.96);box-shadow:inset 0 1px 0 #1F2433;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+<a href="{{n.href}}" aria-current="{{n.cur}}" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:{{n.fg}}">
+<span style="width:52px;height:30px;border-radius:999px;background:{{n.bg}};display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg></span>
+<span style="font-size:11px;font-weight:{{n.fw}}">{{n.l}}</span>
+</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const I = {
+      games: 'M4 3h11v15H4zM18 6.5l2 .6-3.6 12.6-7.5-2.1',
+      social: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M19 8a3 3 0 0 1 0 6',
+      pass: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z',
+      shop: 'M6 3h12l-1 4H7zM7 7v14h10V7M9 12h6',
+      user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'
+    };
+    const nav = [['Juegos', 'Inicio.dc.html', I.games], ['Social', '#', I.social], ['Pase', '#', I.pass], ['Tienda', '#', I.shop], ['Perfil', 'PerfilMovil.dc.html', I.user]].map(([l, href, d]) => {
+      const on = l === 'Perfil';
+      return { l, href, d, cur: on ? 'page' : 'false', fg: on ? '#EEF0F6' : '#A3AABD', bg: on ? '#232838' : 'transparent', fw: on ? 700 : 500 };
+    });
+    return {
+      nav,
+      top: [
+        { n: 'Corona Solar', stars: 3, finish: 'gold', tier: '#F2C14E', art: 'ember' },
+        { n: 'Vórtice ex', stars: 2, finish: 'smoke', tier: '#F06FC8', art: 'violet' },
+        { n: 'Abisal', stars: 1, finish: 'chrome', tier: '#5B9BFF', art: 'ocean' },
+        { n: 'Brasa', stars: 1, finish: 'obsidian', tier: '#FF8A5B', art: 'ember' },
+        { n: 'Galerna', stars: 0, finish: 'gold', tier: '#A77BFF', art: 'leaf' },
+        { n: 'Nebulón', stars: 0, finish: 'gold', tier: '#F06FC8', art: 'violet' },
+        { n: 'Umbral', stars: 0, finish: 'gold', tier: '#E9E4FF', art: 'ocean' },
+        { n: 'Ceniza', stars: 2, finish: 'gold', tier: '#FF8A5B', art: 'ember' },
+        { n: 'Fogarén', stars: 0, finish: 'gold', tier: '#5B9BFF', art: 'leaf' }
+      ],
+      kpis: [
+        { v: '342', l: 'sobres abiertos', c: '#EEF0F6' },
+        { v: '2.874', l: 'cartas distintas', c: '#EEF0F6' },
+        { v: '1.284 €', l: 'valor de mercado', c: '#6FD6A3' },
+        { v: '7', l: 'fundidas', c: '#F7D774' },
+        { v: '38 %', l: 'eran nuevas', c: '#EEF0F6' },
+        { v: '18.420', l: 'puntos de ranking', c: '#EEF0F6' }
+      ],
+      retos: [
+        { t: 'Abre 25 sobres', p: '18/25', w: 72, c: '#F4F1EA', prize: '+500' },
+        { t: 'Saca 3 holo o mejor', p: '3/3', w: 100, c: '#4CC38A', prize: '+800' },
+        { t: 'Funde una carta', p: '0/1', w: 0, c: '#F7D774', prize: '+1.500' }
+      ],
+      logros: [
+        { t: 'Primer sobre', bg: 'linear-gradient(160deg,#F7D774,#B8862B)', ic: '#1A1203', d: 'M6 3h12l-1 4H7zM7 7v14h10V7', op: 1, aria: 'Logro conseguido: primer sobre' },
+        { t: 'Base Set completa', bg: 'linear-gradient(160deg,#DDE6F2,#6F7F99)', ic: '#0E141E', d: 'M5 13l4 4L19 7', op: 1, aria: 'Logro conseguido: Base Set completa' },
+        { t: 'Hiper rara', bg: 'linear-gradient(160deg,#F2C14E,#8A5A12)', ic: '#1A1203', d: 'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z', op: 1, aria: 'Logro conseguido: hiper rara' },
+        { t: 'Racha de 7', bg: 'linear-gradient(160deg,#FF8A5B,#8A3A1A)', ic: '#1A0A03', d: 'M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z', op: 1, aria: 'Logro conseguido: racha de 7 días' },
+        { t: 'Primera fundida', bg: 'linear-gradient(160deg,#C9B8FF,#5B4A8F)', ic: '#120E1E', d: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z', op: 1, aria: 'Logro conseguido: primera fundida' },
+        { t: '10 cambios', bg: '#1A1E2A', ic: '#7D849A', d: 'M7 7h13l-3-3M17 17H4l3 3', op: 0.45, aria: 'Logro bloqueado: 10 cambios' },
+        { t: '★★★ Ascendida', bg: '#1A1E2A', ic: '#7D849A', d: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z', op: 0.45, aria: 'Logro bloqueado: carta ascendida' },
+        { t: 'Racha de 30', bg: '#1A1E2A', ic: '#7D849A', d: 'M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z', op: 0.45, aria: 'Logro bloqueado: racha de 30 días' }
+      ],
+      juegos: [
+        { n: 'Pokémon TCG', ab: 'PK', p: 18, c: '2.874 / 19.810 cartas', bg: 'rgba(255,138,91,.15)', fg: '#FF8A5B' },
+        { n: 'One Piece', ab: 'OP', p: 9, c: '412 / 4.610', bg: 'rgba(240,111,200,.15)', fg: '#F06FC8' },
+        { n: 'League of Legends · Skins', ab: 'LoL', p: 11, c: '231 / 2.100', bg: 'rgba(91,155,255,.15)', fg: '#8DB8FF' },
+        { n: 'Magic', ab: 'MTG', p: 2, c: '388 / 21.400', bg: 'rgba(76,195,138,.15)', fg: '#6FD6A3' }
+      ],
+      rar: [['Común', '#9AA3B5', 1702], ['Poco común', '#4CC38A', 1188], ['Rara', '#5B9BFF', 611], ['Holo', '#A77BFF', 298], ['Ultra rara', '#F06FC8', 171], ['Ilustración', '#FF8A5B', 92], ['Especial', '#E9E4FF', 31], ['Hiper', '#F2C14E', 9]].map(([n, hex, v]) => ({ n, hex, v: v.toLocaleString('es-ES'), w: Math.max(1, Math.round(Math.sqrt(v / 1702) * 100)) })),
+      toggles: [
+        { n: 'Avisos', d: 'Cambios, racha a las 20:00 y sobre del día', on: true },
+        { n: 'Sonido', d: 'Al rasgar el sobre y revelar cartas', on: true },
+        { n: 'Vibración', d: 'Más fuerte cuanto mejor la carta', on: false }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

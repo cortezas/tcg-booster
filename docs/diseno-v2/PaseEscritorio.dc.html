@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pase de temporada — ordenador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+@keyframes ps-glow{0%,100%{box-shadow:inset 0 0 0 1.5px #F7D774}50%{box-shadow:inset 0 0 0 1.5px #F7D774,0 0 20px rgba(247,215,116,.35)}}
+.ps-ready{animation:ps-glow 2.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ps-ready{animation:none}}
+</style>
+</helmet>
+<div style="width:1440px;height:820px;overflow:hidden;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex">
+<aside style="width:240px;flex:none;box-sizing:border-box;padding:28px 14px;background:#0D1017;box-shadow:inset -1px 0 0 #1F2433;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 10px;margin-bottom:14px"><span style="width:34px;height:34px;border-radius:10px;background:#F4F1EA;color:#0A0C12;display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:12px">TB</span><span style="font-family:Unbounded,sans-serif;font-weight:600;font-size:16px">TCG Booster</span></div>
+<sc-for list="{{groups}}" as="grp" hint-placeholder-count="3">
+<nav aria-label="{{grp.t}}" style="display:flex;flex-direction:column;gap:2px">
+<span style="padding:4px 12px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7D849A;font-weight:700">{{grp.t}}</span>
+<sc-for list="{{grp.items}}" as="it" hint-placeholder-count="3">
+<a href="#" aria-current="{{it.cur}}" style="text-decoration:none;display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;background:{{it.bg}};color:{{it.fg}};font-size:14px;font-weight:{{it.fw}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"></path></svg><span style="flex:1">{{it.l}}</span><sc-if value="{{it.hasTag}}" hint-placeholder-val="{{ false }}"><span style="padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,122,122,.15);color:#FF9C9C">{{it.tag}}</span></sc-if></a>
+</sc-for>
+</nav>
+</sc-for>
+</aside>
+<main style="flex:1;min-width:0;padding:28px 44px;display:flex;flex-direction:column;gap:22px">
+<section style="display:flex;align-items:center;gap:24px;padding:24px 28px;border-radius:26px;background:radial-gradient(60% 140% at 92% 0%,rgba(255,138,91,.3),transparent 60%),linear-gradient(160deg,#24150E,#12151E 60%);box-shadow:inset 0 0 0 1px rgba(255,138,91,.3)">
+<div style="width:92px;height:92px;flex:none;border-radius:26px;background:#0A0C12;box-shadow:inset 0 0 0 2px #FF8A5B,0 0 30px rgba(255,138,91,.35);display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:11px;letter-spacing:.12em;color:#FFB48F;font-weight:700">NIVEL</span><span style="font-family:Unbounded,sans-serif;font-size:36px;font-weight:700;line-height:38px">23</span></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:baseline;gap:14px"><h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:28px;font-weight:700">Temporada 3 · Brasas</h1><span style="font-size:13px;color:#A3AABD">quedan <span class="mono" style="color:#EEF0F6">18 días</span> · 50 niveles</span></div>
+<div style="display:flex;align-items:center;gap:14px"><div role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso al nivel 24" style="flex:1;max-width:520px;height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden"><div style="width:64%;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF8A5B,#F7D774)"></div></div><span class="mono" style="font-size:13px">640 / 1.000 XP</span><span style="font-size:12.5px;color:#A3AABD">hoy <span class="mono" style="color:#EEF0F6">+360</span></span></div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+<button style="height:46px;padding:0 18px;border:0;border-radius:14px;background:#F2C14E;color:#2A1E00;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"></path></svg>Pase Élite · <span class="mono">4.000</span></button>
+<span style="font-size:11.5px;color:#A3AABD">incluye lo ya alcanzado</span>
+</div>
+</section>
+
+<section aria-label="Recompensas por nivel" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:12px"><h2 style="margin:0;flex:1;font-size:17px;font-weight:700">Recompensas <span style="font-size:12.5px;font-weight:600;color:#F7D774;margin-left:8px">3 por recoger</span></h2>
+<button aria-label="Niveles anteriores" style="width:36px;height:36px;border:0;border-radius:10px;background:#12151E;color:#EEF0F6;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<button aria-label="Niveles siguientes" style="width:36px;height:36px;border:0;border-radius:10px;background:#12151E;color:#EEF0F6;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+<button style="height:36px;padding:0 14px;border:0;border-radius:10px;background:#F7D774;color:#2A1E00;font-size:13px;font-weight:700">Recoger todo</button></div>
+<div style="display:grid;grid-template-columns:64px repeat(10,minmax(0,1fr));gap:8px 8px;align-items:stretch">
+<span style="align-self:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#7D849A">Gratis</span>
+<sc-for list="{{lv}}" as="L" hint-placeholder-count="10">
+<div class="{{L.cls}}" aria-label="{{L.fa}}" style="height:{{L.h}}px;border-radius:14px;background:{{L.fbg}};opacity:{{L.fop}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;box-sizing:border-box">
+<svg width="{{L.isz}}" height="{{L.isz}}" viewBox="0 0 24 24" fill="none" stroke="{{L.fic}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{L.fd}}"></path></svg>
+<span style="font-size:11.5px;font-weight:600;text-align:center;line-height:14px">{{L.fl}}</span>
+<span style="font-size:10.5px;font-weight:700;color:{{L.fsc}}">{{L.fs}}</span>
+</div>
+</sc-for>
+<span></span>
+<sc-for list="{{lv}}" as="L" hint-placeholder-count="10">
+<div style="position:relative;height:34px;display:flex;align-items:center;justify-content:center"><span style="position:absolute;left:-8px;right:0;top:15px;height:4px;background:{{L.line}}"></span><span class="mono" style="position:relative;width:32px;height:32px;border-radius:50%;background:{{L.dotBg}};color:{{L.dotFg}};box-shadow:0 0 0 4px #0A0C12;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{{L.n}}</span></div>
+</sc-for>
+<span style="align-self:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#F2C14E">Élite</span>
+<sc-for list="{{lv}}" as="L" hint-placeholder-count="10">
+<div aria-label="{{L.ea}}" style="position:relative;height:{{L.h}}px;border-radius:14px;background:{{L.ebg}};box-shadow:inset 0 0 0 1px rgba(242,193,78,{{L.era}});opacity:{{L.eop}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;box-sizing:border-box">
+<svg width="{{L.isz}}" height="{{L.isz}}" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{L.ed}}"></path></svg>
+<span style="font-size:11.5px;font-weight:600;text-align:center;line-height:14px">{{L.el}}</span>
+<span style="position:absolute;right:7px;top:7px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3AABD" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+<sc-for list="{{chal}}" as="g" hint-placeholder-count="2">
+<section style="display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:20px;background:#12151E">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:15px;font-weight:700">Retos · {{g.t}}</h2><span style="font-size:12px;color:#A3AABD">{{g.s}}</span></div>
+<sc-for list="{{g.items}}" as="c" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:14px;padding:8px 0;opacity:{{c.op}}">
+<span style="flex:1;font-size:13.5px;font-weight:600">{{c.l}}</span>
+<div style="width:120px;height:5px;border-radius:999px;background:#232838;overflow:hidden"><div style="width:{{c.p}}%;height:100%;background:{{c.bar}}"></div></div>
+<span class="mono" style="width:44px;font-size:11.5px;color:#A3AABD;text-align:right">{{c.v}}</span>
+<span class="mono" style="width:56px;text-align:center;padding:3px 0;border-radius:999px;background:rgba(255,138,91,.14);color:#FFB48F;font-size:12px">+{{c.xp}}</span>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const I = {
+      games: 'M4 3h11v15H4zM18 6.5l2 .6-3.6 12.6-7.5-2.1', inv: 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
+      search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', social: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M19 8a3 3 0 0 1 0 6',
+      trade: 'M7 7h13l-3-3M17 17H4l3 3', duel: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2',
+      pass: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z', shop: 'M6 3h12l-1 4H7zM7 7v14h10V7M9 12h6',
+      user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'
+    };
+    const CUR = 'Pase';
+    const mk = (l, d, tag) => { const cur = l === CUR; return { l, d, cur: cur ? 'page' : 'false', bg: cur ? '#1A1E2A' : 'transparent', fg: cur ? '#EEF0F6' : '#A3AABD', fw: cur ? 600 : 500, hasTag: !!tag, tag }; };
+    const groups = [
+      { t: 'Jugar', items: [mk('Juegos', I.games), mk('Inventario', I.inv), mk('Buscar', I.search)] },
+      { t: 'Comunidad', items: [mk('Social', I.social, '3'), mk('Cambios', I.trade, '1'), mk('Duelos', I.duel)] },
+      { t: 'Progreso', items: [mk('Pase', I.pass), mk('Tienda', I.shop), mk('Perfil', I.user)] }
+    ];
+    const R = { pack: 'M6 3h12v18H6zM6 7h12M6 17h12M10 12h4', dust: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z', back: 'M6 3h12v18H6zM12 8l3 4-3 4-3-4z', frame: 'M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM7 18a6 6 0 0 1 10 0', title: 'M4 7h16M4 12h10M4 17h7', fuse: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z', box: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8' };
+    const LVL = 23;
+    const data = {
+      19: [['dust', '150 polvo'], ['pack', '2 sobres premium']], 20: [['pack', '1 sobre premium'], ['dust', '400 polvo']], 21: [['dust', '150 polvo'], ['pack', '2 sobres premium']], 22: [['pack', '1 sobre premium'], ['title', 'Título «Avivado»']],
+      23: [['dust', '200 polvo'], ['pack', '2 sobres premium']], 24: [['pack', '1 sobre premium'], ['dust', '500 polvo']], 25: [['back', 'Dorso Ascuas'], ['frame', 'Marco Brasas']],
+      26: [['dust', '200 polvo'], ['pack', '3 sobres premium']], 27: [['pack', '1 sobre premium'], ['box', 'Caja premium a elegir']], 28: [['dust', '250 polvo'], ['fuse', 'Fundir gratis ★']]
+    };
+    const ch = (l, cur, max, xp) => ({ l, xp, p: Math.round(cur / max * 100), v: cur >= max ? 'Hecho' : `${cur}/${max}`, op: cur >= max ? 0.55 : 1, bar: cur >= max ? '#4CC38A' : '#F4F1EA' });
+    return {
+      groups,
+      lv: Object.keys(data).map(Number).map((n) => {
+        const [f, e] = data[n]; const big = n % 5 === 0; const reached = n <= LVL; const ready = reached && n >= 21; const got = reached && !ready;
+        return { n, h: 116, isz: big ? 30 : 22,
+          line: n <= LVL ? '#F7A05B' : '#232838',
+          dotBg: n === LVL ? '#F7D774' : reached ? '#3A2416' : '#1A1E2A', dotFg: n === LVL ? '#2A1E00' : reached ? '#FFB48F' : '#7D849A',
+          fd: R[f[0]], fl: f[1], fic: got ? '#7D849A' : '#EEF0F6', fbg: ready ? 'rgba(247,215,116,.1)' : big ? '#1A1E2A' : '#12151E', fop: got ? 0.55 : reached ? 1 : 0.7,
+          fs: ready ? 'Recoger' : got ? 'Recogido' : '', fsc: ready ? '#F7D774' : '#7D849A', cls: ready ? 'ps-ready' : '',
+          fa: `Nivel ${n}, gratis: ${f[1]}${ready ? ', listo para recoger' : got ? ', recogido' : ''}`,
+          ed: R[e[0]], el: e[1], ebg: big ? 'rgba(242,193,78,.1)' : 'rgba(242,193,78,.05)', era: big ? 0.45 : 0.22, eop: reached ? 0.9 : 0.6, ea: `Nivel ${n}, Élite: ${e[1]}, requiere Pase Élite` };
+      }),
+      chal: [
+        { t: 'hoy', s: 'se renuevan en 6 h', items: [ch('Abre 3 sobres', 3, 3, 150), ch('Consigue una holo o mejor', 0, 1, 200), ch('Reacciona a 2 tiradas de amigos', 1, 2, 100)] },
+        { t: 'esta semana', s: 'quedan 4 días', items: [ch('Completa un 10 % de una expansión', 6, 10, 600), ch('Gana un duelo de sobres', 0, 1, 500), ch('Haz 2 cambios', 1, 2, 400)] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

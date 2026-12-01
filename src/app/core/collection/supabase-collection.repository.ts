@@ -251,6 +251,51 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return { wallet: toWallet(data as WalletRow), entry: toEntry(row as CollectionRow) };
   }
 
+  async getShopInventory(): Promise<Record<string, number>> {
+    const db = await this.client();
+    const uid = await this.userId();
+    const rows = await fetchAllPages<{ kind: string }>((from, to) =>
+      db.from('shop_packs').select('kind').eq('user_id', uid).is('used_at', null).order('id').range(from, to),
+    );
+    const inv: Record<string, number> = {};
+    for (const r of rows) inv[r.kind] = (inv[r.kind] ?? 0) + 1;
+    return inv;
+  }
+
+  /** El precio lo pone el servidor (`shop_price`), no el cliente. */
+  async buyShopPack(kind: string): Promise<Wallet> {
+    const { data, error } = await (await this.client()).rpc('shop_buy', { p_kind: kind });
+    if (error) {
+      if (/insuficiente|insufficient/i.test(`${error.message} ${error.hint ?? ''}`)) throw new InsufficientDustError();
+      throw error;
+    }
+    return toWallet(data as WalletRow);
+  }
+
+  async useShopPack(kind: string): Promise<boolean> {
+    const { error } = await (await this.client()).rpc('shop_use', { p_kind: kind });
+    return !error;
+  }
+
+  async getGolden(): Promise<string[]> {
+    const db = await this.client();
+    const uid = await this.userId();
+    const rows = await fetchAllPages<{ card_id: string }>((from, to) =>
+      db.from('golden_cards').select('card_id').eq('user_id', uid).order('card_id').range(from, to),
+    );
+    return rows.map((r) => r.card_id);
+  }
+
+  async fuseGolden(cardId: string): Promise<CollectionEntry> {
+    const { data, error } = await (await this.client()).rpc('fuse_golden', { p_card_id: cardId, p_game_id: '', p_expansion_id: '' });
+    if (error) {
+      if (error.hint === 'already') throw new Error('Esta carta ya es dorada');
+      if (error.hint === 'not_enough') throw new Error('Hacen falta 10 copias');
+      throw error;
+    }
+    return toEntry(data as CollectionRow);
+  }
+
   async clear(): Promise<void> {
     const db = await this.client();
     const userId = await this.userId();

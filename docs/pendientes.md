@@ -1,0 +1,48 @@
+# Peticiones y pendientes
+
+Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al terminar cada cosa.
+
+## Peticiones de la gente (30-11-2026)
+
+- [ ] **Contratos (tragaperras)**: eliges una rareza y metes repetidas tuyas para subir la probabilidad de esa rareza en un sobre.
+- [x] **Versión mejorada de una carta tocha**: fundir 10 copias en su versión dorada con diseño propio (marco de oro,
+      sello, tinte). *Hecho en local, falta subir.*
+- [ ] **Expansión de F1**.
+- [ ] **Expansiones de FIFA** (estilo FUT: jugadores con medias, sobres tipo FIFA).
+- [x] **Sobres pagados con polvo** (20 cartas, probabilidades aumentadas, carta de rareza máxima asegurada): en la tienda
+      (Jumbo, Potenciado, con Hit, Mega, Dorado, Leyenda). *Hecho en local, falta subir.*
+- [ ] **Abrir varios sobres de golpe "como en Pokémon"**: abrir 10 a la vez y solo pasar las cartas, sin rasgar sobre a sobre.
+- [x] **Tienda de sobres especiales por polvo** (mega sobres, jumbo como en FIFA): pantalla nueva `/tienda`, móvil y
+      ordenador. *Hecho en local, falta subir.*
+- [ ] **Mercadillo: filtro de favoritas/deseos** para saber si alguien ha subido una carta que te interesa.
+- [ ] **Mercadillo: buscador** por nombre de carta.
+- [ ] **Sonidos de hit a elegir** (varios presets para cuando sale una buena).
+- [ ] **Álbumes y colecciones propias** en tu perfil (agrupar cartas a tu gusto).
+- [ ] **Recompensa al completar una expansión**: p. ej. 50 % de descuento al comprar con polvo cartas de esa expansión.
+
+## Pedido por el usuario
+
+- [x] Tienda de sobres como pantalla nueva (móvil y ordenador). *Local.*
+- [x] Canjear 10 copias de una tocha por una dorada con arte propio. *Local.*
+- [x] Más fondos en el preaviso al rasgar, uno por categoría (ultra, ilustración, especial, numerada, hiper, sobre
+      dios). *Local.*
+- [x] Menú lateral desplegable en el móvil (escalable). *Local.*
+- [~] Diseño de la versión fundida: lo resuelve el rediseño v2 (`FundidaCard.dc.html`, con estrellas).
+- [ ] **Subir tienda + doradas + menú + fondos** (lo de arriba marcado *Local*):
+  - [ ] Revisar en demo (móvil y ordenador) con el hotfix ya dentro: tienda, abrir sobres de la tienda, fundir, menú, fondos.
+  - [ ] Comprobar que los sobres de tienda respetan el límite de 1.000 al día (cuentan como uno más).
+  - [ ] Build + tests y commit (sin `now()`, `.claude/`, `.tmp-claude/` ni `Claude outputs/`).
+  - [ ] Aplicar `20261201010000_shop_golden.sql` en Supabase (con tu OK) y push a main.
+  - [ ] Probar con una cuenta real: comprar, abrir y fundir.
+  - Diseño de la dorada: se sube con `gold`; las estrellas y el diseño final llegan con el rediseño (`FundidaCard`).
+- [ ] Cajas de CS2 (Counter-Strike) con animación nueva de ruleta (previsto para el finde).
+- [x] **Hotfix 01-12-2026** (subido): máximo 1.000 sobres al día por persona, especial ×0,6, hiper ×0,5, sobre dios
+      1/4000, numeradas 1/40. Migración aplicada.
+- [ ] **Rediseño completo v2** (`docs/prompt-claude-code-rediseno-v2.md` + prototipos en `docs/diseno-v2/`): estilos
+      visuales y todas las pantallas. **Excepción**: la caja de 36 se abre como ahora (sin «todos de golpe»).
+      Desarrollo grande: va después de subir la tienda y las doradas.
+
+## Otros pendientes conocidos
+
+- [ ] Probar avisos push y lo online con cuentas reales.
+- [ ] Volver a bajar las imágenes de las Signature de Riftbound Radiant cuando TCGplayer las publique.

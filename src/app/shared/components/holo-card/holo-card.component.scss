@@ -569,3 +569,338 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
 .holo__img--contain {
   object-fit: contain;
 }
+
+// ── Versión dorada (fusión de 10 copias) ──
+// Diseño propio: la carta se tiñe de oro viejo, un marco grabado ancho con esquinas de filigrana, un sello con
+// estrella arriba y purpurina dorada. Sustituye al marco de su rareza.
+.holo__gold-tint,
+.holo__gold-frame,
+.holo__gold-seal {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.holo__gold-tint {
+  inset: 0;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(160deg, rgb(255 231 160 / 0.5), rgb(201 151 28 / 0.25) 45%, rgb(122 77 0 / 0.45)),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 7px);
+  mix-blend-mode: soft-light;
+}
+
+.holo__gold-frame {
+  inset: 0;
+  border-radius: var(--radius);
+  padding: 6%;
+  background: conic-gradient(
+    from var(--holo-angle),
+    #7a4d00,
+    #ffe9a8,
+    #c9971c,
+    #fff8dc,
+    #8a5a00,
+    #ffd86b,
+    #7a4d00
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: frame-spin 4s linear infinite;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6));
+}
+
+// Línea grabada por dentro del marco.
+.holo__gold-frame::after {
+  content: '';
+  position: absolute;
+  inset: 3.2%;
+  border-radius: calc(var(--radius) * 0.7);
+  border: 1px solid rgb(90 55 0 / 0.75);
+  box-shadow: 0 0 0 1px rgb(255 240 190 / 0.6);
+}
+
+// Esquinas de filigrana: rombos de oro con brillo.
+.gc {
+  position: absolute;
+  width: 13%;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 50% 50%, #fff8dc 0 14%, transparent 15%),
+    linear-gradient(135deg, #ffe9a8, #b07a10 55%, #ffd86b);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  box-shadow: 0 0 6px rgb(255 216 107 / 0.9);
+
+  &--tl {
+    top: 1%;
+    left: 1%;
+  }
+
+  &--tr {
+    top: 1%;
+    right: 1%;
+  }
+
+  &--bl {
+    bottom: 1%;
+    left: 1%;
+  }
+
+  &--br {
+    bottom: 1%;
+    right: 1%;
+  }
+}
+
+.holo__gold-seal {
+  top: 1.2%;
+  left: 50%;
+  width: 18%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8dc, #ffd86b 40%, #a86e00 80%);
+  box-shadow:
+    0 0 0 2px #7a4d00,
+    0 0 12px rgb(255 216 107 / 0.9);
+
+  span {
+    color: #5a3600;
+    font-size: clamp(8px, 7cqw, 22px);
+    line-height: 1;
+    text-shadow: 0 1px 0 rgb(255 248 220 / 0.8);
+  }
+}
+
+:host(.is-golden) .holo__sparkles {
+  --spark: rgb(255 240 180 / 1);
+  filter: drop-shadow(0 0 3px #ffd56b);
+}
+
+:host(.is-golden) .holo__face {
+  box-shadow:
+    0 10px 24px -8px rgb(0 0 0 / 0.7),
+    0 0 0 1px #c9971c,
+    0 0 26px rgb(255 216 107 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo__gold-frame {
+    animation: none;
+  }
+}
+
+// ── Diseños alternativos de la versión fundida (en pruebas, se comparan en /doradas) ──
+
+// Blanco y negro: TODA la carta en grises con mucho contraste (también el foil), viñeta, laca negra y filo de plata.
+:host([data-gold='noir']) {
+  .holo__face {
+    filter: grayscale(1) contrast(1.25) brightness(1.04);
+  }
+  .holo__gold-tint {
+    background:
+      radial-gradient(120% 90% at 50% 35%, transparent 45%, rgb(0 0 0 / 0.6)),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px);
+    mix-blend-mode: normal;
+  }
+  .holo__gold-frame {
+    background: conic-gradient(from var(--holo-angle), #0b0b0b, #f5f5f5, #3a3a3a, #ffffff, #111, #9a9a9a, #0b0b0b);
+  }
+  .holo__gold-frame::after {
+    border-color: rgb(255 255 255 / 0.5);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.8);
+  }
+  .gc {
+    background:
+      radial-gradient(circle, #fff 0 14%, transparent 15%),
+      linear-gradient(135deg, #fff, #555 55%, #ddd);
+    box-shadow: 0 0 6px rgb(255 255 255 / 0.7);
+  }
+  .holo__gold-seal {
+    background: radial-gradient(circle at 35% 30%, #444, #0b0b0b 70%);
+    box-shadow:
+      0 0 0 2px #e8e8e8,
+      0 0 12px rgb(255 255 255 / 0.6);
+    span {
+      color: #fff;
+      text-shadow: none;
+    }
+  }
+  .holo__sparkles {
+    --spark: rgb(255 255 255 / 1);
+    filter: drop-shadow(0 0 2px #fff);
+  }
+  .holo__face {
+    box-shadow:
+      0 10px 24px -8px rgb(0 0 0 / 0.7),
+      0 0 0 1px #d9d9d9,
+      0 0 22px rgb(255 255 255 / 0.35);
+  }
+}
+
+// Cromada: colores apagados bajo un espejo de cromo frío con reflejos rosa y cian que se mueven.
+:host([data-gold='chrome']) {
+  .holo__img {
+    filter: saturate(0.35) contrast(1.15) brightness(1.08);
+  }
+  .holo__gold-tint {
+    background: linear-gradient(
+      125deg,
+      rgb(210 225 255 / 0.55),
+      rgb(120 130 150 / 0.25) 30%,
+      rgb(255 205 240 / 0.45) 50%,
+      rgb(120 130 150 / 0.25) 70%,
+      rgb(185 245 255 / 0.5)
+    );
+    background-size: 220% 220%;
+    mix-blend-mode: overlay;
+    animation: chrome-slide 5s ease-in-out infinite alternate;
+  }
+  .holo__gold-frame {
+    background: conic-gradient(from var(--holo-angle), #cfd8e6, #ffffff, #6f7b92, #e6f4ff, #8f95ad, #ffe6f6, #cfd8e6);
+  }
+  .holo__gold-frame::after {
+    border-color: rgb(60 70 90 / 0.7);
+    box-shadow: 0 0 0 1px rgb(230 244 255 / 0.7);
+  }
+  .gc {
+    background:
+      radial-gradient(circle, #fff 0 14%, transparent 15%),
+      linear-gradient(135deg, #f4f8ff, #7d8aa0 55%, #ffe6f6);
+    box-shadow: 0 0 6px rgb(185 245 255 / 0.9);
+  }
+  .holo__gold-seal {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #c9d3e3 40%, #5d6880 85%);
+    box-shadow:
+      0 0 0 2px #4a5468,
+      0 0 12px rgb(185 245 255 / 0.8);
+    span {
+      color: #2a3142;
+    }
+  }
+  .holo__sparkles {
+    --spark: rgb(225 245 255 / 1);
+    filter: drop-shadow(0 0 2px #9ff0ff) drop-shadow(0 0 3px #ffc4ec);
+  }
+  .holo__face {
+    box-shadow:
+      0 10px 24px -8px rgb(0 0 0 / 0.7),
+      0 0 0 1px #c9d3e3,
+      0 0 24px rgb(185 245 255 / 0.45);
+  }
+}
+
+// Humo: ilustración apagada, viñeta violeta oscura y humo que sube y se mueve por encima.
+:host([data-gold='smoke']) {
+  .holo__img {
+    filter: saturate(0.55) brightness(0.85) contrast(1.12);
+  }
+  .holo__gold-tint {
+    background: radial-gradient(110% 80% at 50% 45%, transparent 40%, rgb(30 18 48 / 0.75));
+    mix-blend-mode: normal;
+  }
+  .holo__gold-frame {
+    background: conic-gradient(from var(--holo-angle), #15131c, #6d6880, #23202e, #b9b3cc, #15131c, #4a4560, #15131c);
+    filter: drop-shadow(0 0 6px rgb(150 120 200 / 0.6));
+  }
+  .holo__gold-frame::after {
+    border-color: rgb(185 175 210 / 0.4);
+    box-shadow: none;
+  }
+  .gc {
+    background:
+      radial-gradient(circle, #e9e4f5 0 14%, transparent 15%),
+      linear-gradient(135deg, #b9b3cc, #2a2636 55%, #6d6880);
+    box-shadow: 0 0 8px rgb(150 120 200 / 0.8);
+  }
+  .holo__gold-seal {
+    background: radial-gradient(circle at 35% 30%, #6d6880, #1d1a26 75%);
+    box-shadow:
+      0 0 0 2px #b9b3cc,
+      0 0 14px rgb(150 120 200 / 0.8);
+    span {
+      color: #e9e4f5;
+      text-shadow: none;
+    }
+  }
+  .holo__sparkles {
+    display: none;
+  }
+  .holo__face {
+    box-shadow:
+      0 10px 24px -8px rgb(0 0 0 / 0.7),
+      0 0 0 1px #4a4560,
+      0 0 28px rgb(150 120 200 / 0.5);
+  }
+}
+
+.holo__smoke {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    width: 90%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(225 220 240 / 0.62), rgb(160 150 190 / 0.28) 55%, transparent 75%);
+    filter: blur(10px);
+    mix-blend-mode: screen;
+    animation: smoke-rise 9s ease-in-out infinite;
+  }
+
+  span:nth-child(1) {
+    left: -30%;
+    bottom: -40%;
+  }
+
+  span:nth-child(2) {
+    left: 30%;
+    bottom: -50%;
+    animation-delay: -3s;
+    animation-duration: 11s;
+  }
+
+  span:nth-child(3) {
+    left: 0%;
+    bottom: -60%;
+    animation-delay: -6s;
+    animation-duration: 13s;
+  }
+}
+
+@keyframes smoke-rise {
+  0% {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(18%, -120%) scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes chrome-slide {
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo__smoke span,
+  :host([data-gold='chrome']) .holo__gold-tint {
+    animation: none;
+  }
+}

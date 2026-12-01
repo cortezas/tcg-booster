@@ -40,7 +40,11 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
   `.chip-row`, `.badge(--new|--complete|--active)`, `.eyebrow`, `.display`, `.num`, `.skeleton`, `.empty-state`.
 - Fuentes autoalojadas con `@fontsource` (Unbounded títulos, Inter texto, JetBrains Mono números), declaradas en
   `angular.json > styles`. Sin peticiones a Google Fonts (la PWA funciona offline).
-- Escritorio (≥1024 px): la barra inferior pasa a carril lateral (`--rail-w`). Se oculta en `/…/open`. En la portada,
+- Navegación (`app.ts`, `navItems`): una lista de secciones. En el móvil la barra de abajo lleva "Menú" a la izquierda +
+  las principales (`primary`: Juegos, Social —o Buscar sin cuenta—, Pase, Tienda); "Menú" abre un menú lateral que se
+  superpone (`.drawer`, desde la izquierda, con todas las secciones y una línea de qué es cada una; Esc o tocar fuera lo
+  cierra). Para añadir una sección nueva basta con añadirla a `navItems`.
+- Escritorio (≥1024 px): la barra inferior pasa a carril lateral (`--rail-w`) con todas las secciones (sin menú). Se oculta en `/…/open`. En la portada,
   "Seguir donde lo dejaste" va junto al título y los juegos en rejilla (abanico arriba, brillo del color del juego).
 - Login (solo con Supabase configurado): usuario + contraseña creados por el admin; `AuthService` convierte
   `raul` en `raul@<auth.usernameDomain>`. `authGuard` protege todas las rutas salvo `/login`. Sin Supabase la app
@@ -456,6 +460,31 @@ guardados en el dispositivo.
 - Aviso en la app al subir de nivel (`SeasonService.notice`, banda arriba con "Ver pase", no sale abriendo sobres) y punto
   en la pestaña "Pase" si hay premios por reclamar. Ruta `/temporada`.
 
+### Tienda de sobres (`core/economy/shop.ts`, `shop.service.ts`, `features/shop`, migración `*_shop_golden.sql`)
+
+- Pestaña "Tienda" (`/tienda`). Sobres que se pagan con polvo (`SHOP_PACKS`, precios **duplicados** en SQL `shop_price`):
+  Jumbo 2.500 (×2 cartas), Potenciado 4.000 (doble de hit), con Hit 10.000 (ultra+), Mega 15.000 (×3 + hit + doble),
+  Dorado 30.000 (especial+) y Leyenda 60.000 (la rareza más alta de la expansión, `minTier: 'top'`).
+- Se compran (inventario: tabla `shop_packs`, `shop_buy` descuenta el polvo con el precio del SERVIDOR; en local, meta
+  `shop` en Dexie) y se abren eligiendo juego y expansión (recordados en localStorage `tb-shop-target`) →
+  `/:game/:exp/open?modo=tienda&sobre=<tipo>`. Se gasta al primer gesto de rasgar (`shop_use`).
+- `PackService.open(..., { packs, minTier })`: `packs` = varios sobres en uno (semillas `<seed>#2`…); si la rareza
+  mínima no sale nunca en esa expansión se baja un nivel hasta ultra (pagado es pagado). `boostedPack` prueba 4.000 semillas.
+- Diseño: lista de ofertas (1 columna en el móvil, 2 en el ordenador), cada una con sus sobres pintados en CSS (la carta
+  de portada de la expansión elegida a sangre —`coverCard`—, foil del color de su rareza, abanico de 2 o 3 en Jumbo/Mega),
+  qué trae y su botón "Comprar" con confirmación ("¿Seguro?", se cancela a los 4 s) + "Abrir ×N" si tienes. En modo demo
+  hay un botón "+50.000 de polvo de prueba" (solo demo).
+
+### Cartas doradas (`GOLDEN_COPIES` = 10)
+
+- Con 10 copias de una carta ultra o mejor, en su ficha: "Fundir 10 en una dorada" → se gastan 9 (normales primero) y la
+  carta pasa a dorada para siempre (una por carta). Tabla `golden_cards` + `fuse_golden` (atómica); en local, meta `golden`.
+  `CollectionService.golden()` / `fuseGolden()`.
+- En pruebas: varios diseños de la versión fundida (`goldStyle`: `gold` oro, `noir` blanco y negro, `chrome` cromada,
+  `smoke` humo) para elegir uno; se comparan en `/doradas` (página de pruebas, sin entrada en el menú). Ahora se usa `gold`.
+- Diseño propio en holo-card (`golden` → `.holo__gold-tint`, `.holo__gold-frame` con esquinas de filigrana, sello con
+  estrella; sustituye al marco de su rareza) y en la colección (`.cell.golden` + `.cell__gold`). Barra "Dorada N/10" en la ficha.
+
 ### Holo inverso
 
 Versión aparte de una carta: `CollectionEntry.reverseCount` / `collections.reverse_count` (0..count). Los sobres la
@@ -491,7 +520,9 @@ El contador cuenta **eras de sobre** (`Expansion.era`), no series. El sobre del 
    con fetch + createImageBitmap: con <img> Safari reutilizaba la copia sin CORS y salía el color por defecto); las de
    optcgapi van por el proxy `/op-img/`), su ilustración recortada, logo y bordes dentados (máscaras CSS). La chispa sigue
    al dedo, la tira vuela y asoman las cartas (dorsos reales del juego con `<app-card-back>`, no siluetas). `packHint` (sin spoiler: con el sobre
-   cerrado NO se muestra nada, solo al rasgar) pone el aviso detrás del sobre sin decir qué hay: halo, rayos que giran (de colores en "high"), anillo que late, chispas y temblor
+   cerrado NO se muestra nada, solo al rasgar) tiene un fondo por categoría (`PackHint`: ultra plata, illustration nácar,
+   special arcoíris, serial numerada —cromo y rejilla—, hyper oro, god cósmico; `.pack__bg`, "Fondos del preaviso" en
+   el SCSS) y además pone el aviso detrás del sobre sin decir qué hay: halo, rayos que giran (de colores en "high"), anillo que late, chispas y temblor
    si es muy buena (`.pack__aura`, `.pack__rays`, `.pack__ring`, `.pack__spark`). Al rasgar, si había aviso, explosión corta
    (destello con el color del sobre, rayos disparados y onda; "Explosión al abrir" en el SCSS) que se apaga sola: no
    dejar un halo fijo detrás de las cartas.

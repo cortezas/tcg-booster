@@ -38,17 +38,20 @@ export function coverCard(
 }
 
 /**
- * Intensidad del aviso de "aquí hay algo bueno" según la mejor carta del sobre.
- * No dice qué es: solo un aura y, si es muy buena, un temblor.
+ * Preaviso al rasgar el sobre: cada categoría tiene su propio fondo de explosión (no se ve nada con el sobre cerrado).
+ * ultra = plata, illustration = nácar, special = arcoíris, hyper = oro, serial = numerada (cromo y cifras),
+ * god = sobre dios (cósmico). Manda la mejor: dios > hiper > numerada > especial > ilustración > ultra.
  */
-export type PackHint = 'none' | 'low' | 'mid' | 'high';
+export type PackHint = 'none' | 'ultra' | 'illustration' | 'special' | 'serial' | 'hyper' | 'god';
 
-export function packHint(cards: readonly Pick<PulledCard, 'tier'>[], god = false): PackHint {
-  if (god) return 'high';
+export function packHint(cards: readonly (Pick<PulledCard, 'tier'> & { serial?: number })[], god = false): PackHint {
+  if (god) return 'god';
   const best = Math.max(-1, ...cards.map((c) => tierScore(c.tier)));
-  if (best >= tierScore('special')) return 'high';
-  if (best >= tierScore('illustration')) return 'mid';
-  if (best >= tierScore('ultra')) return 'low';
+  if (best >= tierScore('hyper')) return 'hyper';
+  if (cards.some((c) => c.serial)) return 'serial';
+  if (best >= tierScore('special')) return 'special';
+  if (best >= tierScore('illustration')) return 'illustration';
+  if (best >= tierScore('ultra')) return 'ultra';
   return 'none';
 }
 

@@ -162,6 +162,7 @@
                 [attr.data-tier]="v.tier"
                 [class.missing]="v.count === 0"
                 [class.has-reverse]="v.reverse > 0"
+                [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
                 [class.contain]="v.card.fit === 'contain'"
                 [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', sin conseguir'"
                 [attr.aria-disabled]="v.count === 0 && !!de()"
@@ -169,6 +170,7 @@
               >
                 <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
                 @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
+                @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">★</span> }
                 @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }
                 @if (v.count === 0) { <span class="cell__number num">{{ v.card.number }}</span> }
               </button>
@@ -216,6 +218,7 @@
               [attr.data-tier]="v.tier"
               [class.missing]="v.count === 0"
                 [class.has-reverse]="v.reverse > 0"
+                [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
                 [class.contain]="v.card.fit === 'contain'"
               [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', ' + (de() ? 'tiene ' : 'tienes ') + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir' + (de() ? '' : ', comprar con polvo')"
               [attr.aria-disabled]="v.count === 0 && !!de()"
@@ -224,6 +227,9 @@
               <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
               @if (v.count > 1) {
                 <span class="cell__count num">×{{ v.count }}</span>
+              }
+              @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) {
+                <span class="cell__gold" aria-hidden="true">★</span>
               }
               @if (v.reverse > 0) {
                 <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span>

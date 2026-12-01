@@ -1,9 +1,19 @@
 import { CRAFT_COST, DustItem, dustFor, dustPlan, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, PackOpening, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, InsufficientDustError } from './collection.repository';
+import { CardToAdd, CollectionRepository, GOLDEN_COPIES, InsufficientDustError } from './collection.repository';
 import { CardMark, MetaEntry, TcgDb } from './tcg-db';
 
 const WALLET_KEY = 'wallet';
+const SHOP_KEY = 'shop';
+const GOLDEN_KEY = 'golden';
+
+function readJson<T>(entry: MetaEntry | undefined, fallback: T): T {
+  try {
+    return entry ? (JSON.parse(entry.value) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function readWallet(entry: MetaEntry | undefined): Wallet {
   try {
@@ -132,6 +142,51 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
       }
       await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
       return { wallet, entries };
+    });
+  }
+
+  async getShopInventory(): Promise<Record<string, number>> {
+    return readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});
+  }
+
+  buyShopPack(kind: string, cost: number): Promise<Wallet> {
+    return this.db.transaction('rw', this.db.meta, async () => {
+      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
+      if (wallet.dust < cost) throw new InsufficientDustError();
+      const inv = readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});
+      inv[kind] = (inv[kind] ?? 0) + 1;
+      wallet.dust -= cost;
+      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
+      await this.db.meta.put({ key: SHOP_KEY, value: JSON.stringify(inv) });
+      return wallet;
+    });
+  }
+
+  useShopPack(kind: string): Promise<boolean> {
+    return this.db.transaction('rw', this.db.meta, async () => {
+      const inv = readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});
+      if ((inv[kind] ?? 0) < 1) return false;
+      inv[kind] -= 1;
+      await this.db.meta.put({ key: SHOP_KEY, value: JSON.stringify(inv) });
+      return true;
+    });
+  }
+
+  async getGolden(): Promise<string[]> {
+    return readJson<string[]>(await this.db.meta.get(GOLDEN_KEY), []);
+  }
+
+  fuseGolden(cardId: string): Promise<CollectionEntry> {
+    return this.db.transaction('rw', this.db.collection, this.db.meta, async () => {
+      const e = await this.db.collection.get(cardId);
+      if (!e || e.count < GOLDEN_COPIES) throw new Error(`Hacen falta ${GOLDEN_COPIES} copias`);
+      const golden = readJson<string[]>(await this.db.meta.get(GOLDEN_KEY), []);
+      if (golden.includes(cardId)) throw new Error('Esta carta ya es dorada');
+      const count = e.count - (GOLDEN_COPIES - 1);
+      const updated: CollectionEntry = { ...e, count, reverseCount: Math.min(e.reverseCount ?? 0, count) };
+      await this.db.collection.put(updated);
+      await this.db.meta.put({ key: GOLDEN_KEY, value: JSON.stringify([...golden, cardId]) });
+      return updated;
     });
   }
 

@@ -16,6 +16,8 @@ function config(supabase: boolean): AppConfig {
 }
 
 describe('App', () => {
+  let lastEl: HTMLElement | null = null;
+  let lastFixture: { detectChanges(): void } | null = null;
   function tabs(supabase: boolean): string[] {
     TestBed.configureTestingModule({
       imports: [App],
@@ -30,14 +32,27 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
+    lastEl = el;
+    lastFixture = fixture;
     return [...el.querySelectorAll('.tabbar a')].map((a) => a.textContent!.trim());
   }
 
-  it('en local: Juegos, Pase, Buscar y Estadísticas', () => {
-    expect(tabs(false)).toEqual(['Juegos', 'Pase', 'Buscar', 'Estadísticas']);
+  it('en local: Juegos, Pase, Tienda, Buscar y Estadísticas', () => {
+    expect(tabs(false)).toEqual(['Juegos', 'Pase', 'Tienda', 'Buscar', 'Estadísticas']);
+  });
+
+  it('el menú lateral se abre con el botón y tiene todas las secciones', () => {
+    const names = tabs(false);
+    const el = lastEl!;
+    const drawer = el.querySelector('.drawer')!;
+    expect(drawer.classList).not.toContain('open');
+    (el.querySelector('.tabbar__menu') as HTMLButtonElement).click();
+    lastFixture!.detectChanges();
+    expect(drawer.classList).toContain('open');
+    expect([...el.querySelectorAll('.drawer__label')].map((n) => n.textContent!.trim())).toEqual(names);
   });
 
   it('con Supabase añade la pestaña Social', () => {
-    expect(tabs(true)).toEqual(['Juegos', 'Social', 'Pase', 'Buscar', 'Estadísticas']);
+    expect(tabs(true)).toEqual(['Juegos', 'Social', 'Pase', 'Tienda', 'Buscar', 'Estadísticas']);
   });
 });

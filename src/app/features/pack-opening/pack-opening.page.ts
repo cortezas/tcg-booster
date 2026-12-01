@@ -9,6 +9,8 @@ import { revealOrder } from '../../core/pack/pack-opener';
 import { OpenedPack, PackService } from '../../core/pack/pack.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { SeasonService } from '../../core/economy/season.service';
+import { ShopService } from '../../core/economy/shop.service';
+import { shopPack } from '../../core/economy/shop';
 import { dailySeed, todayKey } from '../../core/economy/daily';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
@@ -44,6 +46,7 @@ export class PackOpeningPage {
   private readonly auth = inject(AuthService);
   private readonly extras = inject(SocialExtrasService);
   protected readonly season = inject(SeasonService);
+  private readonly shop = inject(ShopService);
   /** Sobre especial del pase elegido para el próximo sobre: con hit (ultra+) o dorado (especial+). */
   protected readonly special = signal<'hit_pack' | 'gold_pack' | null>(null);
 
@@ -58,6 +61,9 @@ export class PackOpeningPage {
   /** `?modo=diario` (sobre del día) o `?modo=duelo&duelo=<id>`. */
   readonly modo = input<string>();
   readonly duelo = input<string>();
+  /** `?modo=tienda&sobre=<tipo>`: sobre comprado en la tienda (Jumbo, Dorado…). */
+  readonly sobre = input<string>();
+  protected readonly shopKind = computed(() => (this.modo() === 'tienda' ? shopPack(this.sobre()) ?? null : null));
   protected readonly isDaily = computed(() => this.modo() === 'diario');
   protected readonly isDuel = computed(() => this.modo() === 'duelo' && !!this.duelo());
   /** Ya abriste el sobre del día. */
@@ -112,6 +118,7 @@ export class PackOpeningPage {
       const expansionId = this.expansionId();
       this.modo();
       this.duelo();
+      this.sobre();
       untracked(() => {
         this.batchIndex.set(0);
         this.batchItems.set([]);
@@ -165,11 +172,24 @@ export class PackOpeningPage {
         this.packsLeft.set(left);
         if (left <= 0) return this.showLimit();
       }
-      const pack = await this.packs.open(gameId, expansionId, seed, {
-        forceHit,
-        boost,
-        ...(special === 'gold_pack' ? { minTier: 'special' as const } : {}),
-      });
+      const bought = this.shopKind();
+      if (this.modo() === 'tienda') {
+        if (!this.shop.loaded()) await this.shop.load();
+        if (!bought || this.shop.count(bought.kind) < 1) {
+          this.stage.set('error');
+          this.error.set('No te quedan sobres de ese tipo. Cómpralos en la tienda.');
+          return;
+        }
+      }
+      if (bought?.min) this.forcedHit.set(true);
+      const pack = await this.packs.open(
+        gameId,
+        expansionId,
+        seed,
+        bought
+          ? { forceHit: forceHit || !!bought.min, boost: boost || !!bought.boost, minTier: bought.min, packs: bought.packs }
+          : { forceHit, boost, ...(special === 'gold_pack' ? { minTier: 'special' as const } : {}) },
+      );
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       await this.dress(gameId, expansionId);
       this.hint.set(packHint(pack.cards, pack.god));
@@ -293,6 +313,8 @@ export class PackOpeningPage {
         : this.batchSize() === BOX_SIZE
           ? { kind: 'box' as const }
           : {};
+    const bought = this.shopKind();
+    if (bought && !this.saving) void this.shop.use(bought.kind);
     const usedSpecial = this.batchSize() === 1 && !this.modo() ? this.special() : null;
     if (usedSpecial) {
       void this.season.usePack(usedSpecial);

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Expansión — móvil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.noscroll::-webkit-scrollbar{display:none}
+.noscroll>*{flex-shrink:0}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif">
+
+<header style="position:absolute;left:0;right:0;top:0;z-index:5;padding:44px 16px 10px;display:flex;align-items:center;gap:10px;background:rgba(10,12,18,.96);box-shadow:0 1px 0 #1A1E2A">
+<a href="JuegosMovil.dc.html" aria-label="Volver a Pokémon TCG" style="width:44px;height:44px;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="flex:1;display:flex;flex-direction:column;min-width:0"><h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Llama Obsidiana</h1><span style="font-size:11.5px;color:#A3AABD">Pokémon TCG · Escarlata y Púrpura</span></div>
+<span style="height:32px;padding:0 10px;border-radius:999px;background:#12151E;display:flex;align-items:center;gap:6px;font-size:12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="#F7D774" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"></path></svg><span class="mono">12.450</span></span>
+</header>
+
+<div class="noscroll" style="position:absolute;inset:0;overflow-y:auto;padding:110px 16px 200px;display:flex;flex-direction:column;gap:18px">
+<section style="position:relative;display:flex;gap:18px;align-items:center;padding:18px;border-radius:22px;background:radial-gradient(120% 90% at 20% 30%,rgba(255,138,91,.18),transparent 60%),#12151E;overflow:hidden">
+<dc-import name="SobreArt" w="{{ 120 }}" c="#FF8A5B" pack-name="Llama Obsidiana" ab="OB" count="{{ 10 }}" hint-size="120px,183px"></dc-import>
+<div style="flex:1;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:12px">
+<div role="img" aria-label="Colección al 72 %" style="width:62px;height:62px;border-radius:50%;background:conic-gradient(#F4F1EA 0 72%,#232838 72% 100%);display:flex;align-items:center;justify-content:center"><span class="mono" style="width:50px;height:50px;border-radius:50%;background:#12151E;display:flex;align-items:center;justify-content:center;font-size:14px">72%</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><strong class="mono" style="font-size:16px">142<span style="color:#7D849A">/197</span></strong><span style="font-size:12px;color:#A3AABD">te faltan 55</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:5px">
+<sc-for list="{{odds}}" as="o" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:8px;font-size:11.5px"><span style="width:7px;height:7px;border-radius:50%;background:{{o.c}}"></span><span style="flex:1;color:#A3AABD">{{o.l}}</span><span class="mono">{{o.p}}</span></div>
+</sc-for>
+</div>
+<a href="#" style="font-size:12px;color:#5BC8F5;text-decoration:none;font-weight:600">Ver todas las probabilidades</a>
+</div>
+</section>
+
+<div role="tablist" aria-label="Cartas de la expansión" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;border-radius:14px;background:#12151E">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height:42px;border:0;border-radius:10px;background:{{t.bg}};color:{{t.fg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"><span style="font-size:12.5px;font-weight:600">{{t.l}}</span><span class="mono" style="font-size:10.5px;opacity:.7">{{t.n}}</span></button>
+</sc-for>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px">
+<sc-for list="{{cards}}" as="k" hint-placeholder-count="16">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+<div style="position:relative;filter:{{k.filter}};opacity:{{k.op}}">
+<dc-import name="FundidaCard" stars="{{k.stars}}" finish="gold" tier="{{k.tier}}" w="{{ 80 }}" card-name="{{k.n}}" art="{{k.art}}" mini="{{ true }}" hint-size="80px,112px"></dc-import>
+<sc-if value="{{k.dup}}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;right:4px;bottom:4px;padding:0 5px;border-radius:5px;background:rgba(6,7,11,.85);font-size:9.5px">×{{k.q}}</span></sc-if>
+</div>
+<span class="mono" style="font-size:10px;color:{{k.numC}}">{{k.num}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="position:absolute;left:12px;right:12px;bottom:96px;z-index:6;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:20px;background:rgba(18,21,30,.97);box-shadow:inset 0 0 0 1px #2C3245,0 -10px 30px rgba(0,0,0,.5)">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="font-size:12.5px;color:#A3AABD;flex:1">¿Cuántos sobres?</span>
+<div role="radiogroup" aria-label="Cantidad de sobres" style="display:flex;padding:3px;border-radius:11px;background:#0A0C12">
+<sc-for list="{{qtys}}" as="q" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{q.on}}" onClick="{{q.pick}}" class="mono" style="width:46px;height:32px;border:0;border-radius:9px;background:{{q.bg}};color:{{q.fg}};font-size:13px">{{q.n}}</button>
+</sc-for>
+</div>
+</div>
+<button onClick="{{openPack}}" style="height:54px;border:0;border-radius:15px;background:#F4F1EA;color:#0A0C12;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px"><span>{{cta}}</span></button>
+<span style="font-size:11px;text-align:center;color:#7D849A">{{hint}}</span>
+</div>
+
+<nav aria-label="Principal" style="position:absolute;left:0;right:0;bottom:0;z-index:5;padding:8px 12px 26px;background:rgba(14,17,24,.97);box-shadow:inset 0 1px 0 #1F2433;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+<a href="{{n.href}}" aria-current="{{n.cur}}" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:{{n.fg}}">
+<span style="width:56px;height:30px;border-radius:999px;background:{{n.bg}};display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg></span>
+<span style="font-size:11px;font-weight:{{n.fw}}">{{n.l}}</span>
+</a>
+</sc-for>
+</nav>
+<sc-if value="{{opening}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:30;background:#06070B">
+<dc-import name="Apertura" packs="{{qty}}" close-href="ExpansionMovil.dc.html" hint-size="390px,844px"></dc-import>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"opening":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'all', qty: p.opening ? 1 : 1, opening: !!p.opening }; }
+  renderVals() {
+    const I = { games: 'M4 3h11v15H4zM18 6.5l2 .6-3.6 12.6-7.5-2.1', inv: 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4', social: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M19 8a3 3 0 0 1 0 6', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' };
+    const st = this.state;
+    const T = ['#9AA3B5', '#9AA3B5', '#4CC38A', '#9AA3B5', '#5B9BFF', '#4CC38A', '#A77BFF', '#9AA3B5', '#4CC38A', '#5B9BFF', '#F06FC8', '#9AA3B5', '#4CC38A', '#A77BFF', '#5B9BFF', '#FF8A5B', '#9AA3B5', '#4CC38A', '#F2C14E', '#5B9BFF'];
+    const A = ['ember', 'violet', 'ocean', 'leaf'];
+    const N = ['Brasita', 'Chispón', 'Hojarasco', 'Cenizo', 'Abisal', 'Musgón', 'Vórtice', 'Pedrusco', 'Ramaje', 'Umbral', 'Nebulón ex', 'Tizón', 'Helecho', 'Galerna', 'Marejada', 'Corona Solar', 'Carbonilla', 'Brotín', 'Dragón Ígneo', 'Escarcha'];
+    const Q = [2, 1, 0, 3, 1, 0, 1, 4, 1, 0, 1, 2, 0, 1, 2, 0, 1, 1, 0, 2];
+    const all = N.map((n, i) => ({ n, i, q: Q[i], tier: T[i], art: A[i % 4], stars: i === 6 ? 1 : 0 }));
+    const f = st.tab;
+    const list = all.filter((c) => f === 'all' || (f === 'have' && c.q > 0) || (f === 'miss' && c.q === 0) || (f === 'dup' && c.q > 1));
+    const cost = { 1: 'Gratis', 5: '1.400', 10: '2.700' }[st.qty];
+    return {
+      odds: [['Holo o más', '1 de cada 3', '#A77BFF'], ['Ultra', '1 de cada 8', '#F06FC8'], ['Ilustración', '1 de cada 22', '#FF8A5B'], ['Hiper', '1 de cada 140', '#F2C14E']].map(([l, p, c]) => ({ l, p, c })),
+      tabs: [['all', 'Todas', 197], ['have', 'Tengo', 142], ['miss', 'Faltan', 55], ['dup', 'Repetidas', 38]].map(([k, l, n]) => { const on = f === k; return { l, n, on, pick: () => this.setState({ tab: k }), bg: on ? '#232838' : 'transparent', fg: on ? '#EEF0F6' : '#A3AABD' }; }),
+      cards: list.map((c) => ({ ...c, dup: c.q > 1, filter: c.q ? 'none' : 'grayscale(1) brightness(.55)', op: c.q ? 1 : 0.45, num: '#' + String(c.i * 9 + 3).padStart(3, '0'), numC: c.q ? '#A3AABD' : '#4A5068' })),
+      qtys: [1, 5, 10].map((n) => { const on = st.qty === n; return { n, on, pick: () => this.setState({ qty: n }), bg: on ? '#F4F1EA' : 'transparent', fg: on ? '#0A0C12' : '#A3AABD' }; }),
+      opening: st.opening, qty: st.qty, openPack: () => this.setState({ opening: true }),
+      cta: st.qty === 1 ? 'Abrir sobre' : `Abrir ${st.qty} sobres`, cost,
+      hint: 'Los sobres de las expansiones son gratis. Ábrelos sin límite.',
+      nav: [['Juegos', I.games, 'JuegosMovil.dc.html', true], ['Inventario', I.inv, 'InventarioMovil.dc.html', false], ['Social', I.social, 'SocialMovil.dc.html', false], ['Perfil', I.user, 'PerfilMovil.dc.html', false]].map(([l, d, href, on]) => ({ l, d, href, cur: on ? 'page' : 'false', fg: on ? '#EEF0F6' : '#A3AABD', bg: on ? '#232838' : 'transparent', fw: on ? 700 : 500 }))
+    };
+  }
+}
+</script>
+</body>
+</html>

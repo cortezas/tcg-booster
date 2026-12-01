@@ -31,10 +31,12 @@ describe('portada del sobre', () => {
 
   it('el aviso crece con la mejor carta y el sobre dios es el máximo', () => {
     expect(packHint([{ tier: 'common' }, { tier: 'holo' }])).toBe('none');
-    expect(packHint([{ tier: 'ultra' }])).toBe('low');
-    expect(packHint([{ tier: 'illustration' }])).toBe('mid');
-    expect(packHint([{ tier: 'hyper' }])).toBe('high');
-    expect(packHint([{ tier: 'common' }], true)).toBe('high');
+    expect(packHint([{ tier: 'ultra' }])).toBe('ultra');
+    expect(packHint([{ tier: 'illustration' }])).toBe('illustration');
+    expect(packHint([{ tier: 'special' }])).toBe('special');
+    expect(packHint([{ tier: 'ultra', serial: 3 }, { tier: 'special' }])).toBe('serial');
+    expect(packHint([{ tier: 'hyper' }, { tier: 'ultra', serial: 3 }])).toBe('hyper');
+    expect(packHint([{ tier: 'common' }], true)).toBe('god');
   });
 
   it('el color dominante es vivo aunque la imagen sea apagada', () => {

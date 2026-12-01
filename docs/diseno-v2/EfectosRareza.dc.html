@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Efectos por rareza</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0C12}.mono{font-family:'JetBrains Mono',monospace}</style>
+</helmet>
+<div style="width:1560px;box-sizing:border-box;padding:48px 56px;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;gap:40px;align-items:flex-end">
+<div style="flex:1;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#A3AABD;font-weight:700">Apertura · efectos por rareza</span>
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:34px;font-weight:700;letter-spacing:-0.02em">Cada rareza tiene su firma</h1>
+<p style="margin:0;max-width:760px;font-size:15px;line-height:23px;color:#A3AABD">Ahora casi todo es la misma ráfaga de rayos cambiando el color. Aquí cada rareza tiene un gesto propio que se repite en sus cinco momentos, y la intensidad sube con la rareza. Lo que va antes de revelar <strong style="color:#EEF0F6">avisa de que viene algo, pero nunca dice qué</strong>: solo sube de escalón.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,auto);gap:6px 18px;font-size:12.5px;color:#A3AABD">
+<sc-for list="{{legend}}" as="g" hint-placeholder-count="4"><span><strong style="color:#EEF0F6">{{g.t}}</strong> · {{g.d}}</span></sc-for>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:300px repeat(5,minmax(0,1fr));gap:0 16px;align-items:end;padding:0 0 6px;border-bottom:1px solid #1F2433">
+<span></span>
+<sc-for list="{{cols}}" as="col" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:3px;padding-bottom:6px"><strong style="font-size:14px">{{col.t}}</strong><span style="font-size:11.5px;color:#7D849A">{{col.d}}</span></div></sc-for>
+</div>
+
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="8">
+<div style="display:grid;grid-template-columns:300px repeat(5,minmax(0,1fr));gap:0 16px;align-items:center;padding:8px 0 18px;border-bottom:1px solid #161A24">
+<div style="display:flex;flex-direction:column;gap:8px;padding-right:10px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:{{row.c}};box-shadow:0 0 12px {{row.c}}"></span><strong style="font-family:Unbounded,sans-serif;font-size:18px;font-weight:700">{{row.n}}</strong></div>
+<span style="font-size:13px;font-weight:700;color:{{row.c}};letter-spacing:.04em">Firma: {{row.firma}}</span>
+<span style="font-size:13px;line-height:19px;color:#A3AABD">{{row.desc}}</span>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px">
+<sc-for list="{{row.tags}}" as="tg" hint-placeholder-count="3"><span class="mono" style="padding:2px 8px;border-radius:6px;background:#12151E;font-size:11px;color:#A3AABD">{{tg}}</span></sc-for>
+</div>
+</div>
+<sc-for list="{{row.cells}}" as="cell" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<div style="width:220px;height:230px;border-radius:16px;background:radial-gradient(80% 70% at 50% 45%,#141826,#0B0D14);box-shadow:inset 0 0 0 1px #1A1E2A;display:flex;align-items:center;justify-content:center;overflow:hidden">
+<dc-import name="RarezaFX" tier="{{row.k}}" phase="{{cell.ph}}" w="{{ 168 }}" hint-size="168px,213px"></dc-import>
+</div>
+<span style="font-size:11.5px;line-height:16px;color:#A3AABD;text-align:center;max-width:210px;min-height:32px">{{cell.cap}}</span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+<sc-for list="{{rules}}" as="ru" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:18px;background:#12151E">
+<strong style="font-size:14px">{{ru.t}}</strong>
+<span style="font-size:13px;line-height:20px;color:#A3AABD">{{ru.d}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":3090}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cols = [['Sobre', 'aura antes de rasgar (solo ultra en adelante)'], ['Preaviso', 'la carta boca abajo, antes de tocarla'], ['Carga', 'mientras se da la vuelta'], ['Revelado', 'el momento de verla'], ['Estela', 'al pasarla a un lado']].map(([t, d], i) => ({ t, d, ph: ['pack', 'omen', 'charge', 'reveal', 'trail'][i] }));
+    const D = [
+      ['common', 'Común', '#9AA3B5', 'Polvo', 'Sale boca arriba sin ceremonia. Un rebote suave y unas motas grises que suben.', ['0 ms', 'sin sonido extra', 'vibra 6 ms'],
+        ['Sin aura', 'Sin preaviso', 'Sin carga', 'Rebote y polvo', 'Rastro gris muy tenue']],
+      ['uncommon', 'Poco común', '#4CC38A', 'Trazo', 'Una línea verde recorre el borde de la carta una vez, como si se dibujara.', ['0 ms', 'nota corta', 'vibra 8 ms'],
+        ['Sin aura', 'Sin preaviso', 'Sin carga', 'Borde que se traza', 'Línea verde fina']],
+      ['rare', 'Rara', '#5B9BFF', 'Destello', 'Primer escalón boca abajo. Contorno azul y, al girar, una línea de luz horizontal y dos brillos en las esquinas.', ['500 ms', 'nota + eco', 'vibra 12 ms'],
+        ['Sin aura', 'Contorno azul que respira', 'Escáner que sube', 'Línea de luz y brillos', 'Estela azul doble']],
+      ['holo', 'Holo', '#A77BFF', 'Prisma', 'Reflejo que gira sobre el dorso; al revelar, un barrido de arcoíris frío y cuatro haces que se abren detrás.', ['800 ms', 'arpegio 3 notas', 'vibra 18 ms'],
+        ['Sin aura', 'Reflejo giratorio en el dorso', 'Dos barridos de luz', 'Barrido prisma y haces', 'Cinta de 3 colores']],
+      ['ultra', 'Ultra rara', '#F06FC8', 'Latido', 'La carga es un corazón que se acelera. Al revelar, golpe de entrada, onda doble y corona de 16 rayos.', ['1.200 ms', 'golpe grave', 'vibra 3 latidos'],
+        ['Aura magenta que respira', 'Fuga de luz por los bordes', 'Latidos que se aceleran', 'Golpe, ondas y rayos', 'Estela con chispas']],
+      ['illustration', 'Ilustración', '#FF8A5B', 'Lienzo', 'Brasas que suben. La carta se pinta de izquierda a derecha bajo un foco de galería, como un cuadro.', ['1.400 ms', 'pincelada + acorde', 'vibra largo'],
+        ['Brasas por los lados', 'Brasas que suben del dorso', 'Pinceladas sobre el dorso', 'Se pinta bajo un foco', 'Rastro de brasas']],
+      ['special', 'Especial', '#E9E4FF', 'Aurora', 'Nácar y aurora. Todo se oscurece, la aurora se concentra en la carta y estalla en esquirlas de nácar.', ['1.800 ms', 'coro brillante', 'vibra patrón'],
+        ['Auroras y destellos', 'Dorso iridiscente', 'Oscurece y converge', 'Destello, aurora y esquirlas', 'Estela iridiscente']],
+      ['hyper', 'Hiper rara', '#F2C14E', 'Corona', 'Lo más raro. El sobre tiembla con rayos de oro, el dorso se agrieta y aparece una corona. Lluvia de oro y perla, no confeti de colores.', ['2.200 ms', 'fanfarria', 'vibra largo patrón'],
+        ['Rayos de oro y tiembla', 'Corona en el dorso', 'Grietas de oro y oscuridad', 'Corona, ondas y lluvia de oro', 'Estela de oro']]
+    ];
+    return {
+      legend: [['Sobre', 'solo avisa desde ultra'], ['Preaviso', 'desde rara'], ['Carga', 'duración por rareza'], ['Reducir movimiento', 'solo color y rótulo']].map(([t, d]) => ({ t, d })),
+      cols,
+      rows: D.map(([k, n, c, firma, desc, tags, caps]) => ({ k, n, c, firma, desc, tags, cells: cols.map((col, i) => ({ ph: col.ph, cap: caps[i] })) })),
+      rules: [
+        { t: 'No destripar', d: 'El sobre y la pila avisan por escalones (nada · algo · algo bueno · algo enorme), nunca con el nombre de la rareza. El rótulo con el nombre solo sale al revelar, de ultra en adelante.' },
+        { t: 'El color es de la rareza', d: 'Toda la interfaz sigue neutra (tinta y perla). El color solo aparece en el efecto y viene de --tier-*. Especial usa nácar (blanco con reflejos azul y rosa) e hiper, oro y perla: nada de confeti de todos los colores.' },
+        { t: 'Accesible y ligero', d: 'Con reducir movimiento: sin partículas, sin temblor ni ondas; solo el halo fijo del color y el rótulo. Las partículas son elementos con transform y opacity (sin canvas) y se crean solo en la carta actual.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

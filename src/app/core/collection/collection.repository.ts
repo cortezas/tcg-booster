@@ -61,7 +61,24 @@ export abstract class CollectionRepository {
   abstract dustDuplicates(items: readonly DustItem[]): Promise<{ wallet: Wallet; entries: CollectionEntry[] }>;
   /** Compra una carta con polvo (+1 copia). Lanza `InsufficientDustError` si no llega. */
   abstract craft(card: CardToAdd, tier: RarityTier): Promise<{ wallet: Wallet; entry: CollectionEntry }>;
+
+  // ── Tienda de sobres ──
+  /** Sobres comprados sin abrir, por tipo. */
+  abstract getShopInventory(): Promise<Record<string, number>>;
+  /** Compra un sobre (descuenta el polvo). Lanza `InsufficientDustError` si no llega. */
+  abstract buyShopPack(kind: string, cost: number): Promise<Wallet>;
+  /** Gasta un sobre del inventario. false si no quedaba. */
+  abstract useShopPack(kind: string): Promise<boolean>;
+
+  // ── Cartas doradas ──
+  /** Ids de las cartas que tienes en dorada. */
+  abstract getGolden(): Promise<string[]>;
+  /** Fusiona GOLDEN_COPIES copias en la dorada (se gastan todas menos una, normales primero). */
+  abstract fuseGolden(cardId: string): Promise<CollectionEntry>;
 }
+
+/** Copias que hacen falta para la dorada (se gastan todas menos una: la carta sigue en la colección). */
+export const GOLDEN_COPIES = 10;
 
 export class InsufficientDustError extends Error {
   constructor() {

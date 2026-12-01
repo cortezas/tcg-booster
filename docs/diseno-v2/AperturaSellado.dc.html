@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apertura · sobre premium sellado (nueva)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+@keyframes sl-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes sl-l{to{transform:translateX(-170px) rotate(-14deg);opacity:0}}
+@keyframes sl-r{to{transform:translateX(170px) rotate(14deg);opacity:0}}
+@keyframes sl-burst{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.6);opacity:0}}
+@keyframes sl-in{0%{transform:translateY(60px) scale(.7);opacity:0;filter:brightness(2.5)}100%{transform:none;opacity:1;filter:none}}
+@keyframes sl-spin{to{transform:rotate(360deg)}}
+@keyframes sl-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-1.5px,1px)}75%{transform:translate(1.5px,-1px)}}
+.sl-float{animation:sl-float 3s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.sl-anim,.sl-float{animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(60% 45% at 50% 42%,{{amb}},#06070B 80%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif;transition:background .4s">
+<header style="position:absolute;left:0;right:0;top:50px;display:flex;flex-direction:column;align-items:center;gap:6px">
+<span style="padding:3px 10px;border-radius:999px;background:#F2C14E;color:#2A1E00;font-size:11px;font-weight:800;letter-spacing:.1em">PREMIUM</span>
+<span style="font-size:13px;font-weight:600">Eco Astral · holo o más asegurada</span>
+</header>
+
+<sc-if value="{{showPack}}" hint-placeholder-val="{{ true }}">
+<div class="{{floatCls}}" style="position:absolute;left:80px;top:170px;width:230px;height:350px">
+<div class="sl-anim" style="position:absolute;left:0;top:0;width:115px;height:350px;overflow:hidden;{{leftAnim}}"><div style="{{shake}}"><dc-import name="SobreArt" w="{{ 230 }}" c="#A77BFF" pack-name="Eco Astral" ab="EA" premium="{{ true }}" hint-size="230px,350px"></dc-import></div></div>
+<div class="sl-anim" style="position:absolute;left:115px;top:0;width:115px;height:350px;overflow:hidden;{{rightAnim}}"><div style="margin-left:-115px;{{shake}}"><dc-import name="SobreArt" w="{{ 230 }}" c="#A77BFF" pack-name="Eco Astral" ab="EA" premium="{{ true }}" hint-size="230px,350px"></dc-import></div></div>
+<sc-if value="{{showSeal}}" hint-placeholder-val="{{ true }}">
+<div onPointerDown="{{down}}" onPointerUp="{{up}}" onPointerLeave="{{up}}" onKeyDown="{{key}}" onKeyUp="{{up}}" role="button" tabindex="0" aria-label="Mantén pulsado para romper el sello" style="position:absolute;left:65px;top:225px;width:100px;height:100px;cursor:pointer;touch-action:none">
+<svg width="100" height="100" viewBox="0 0 100 100" style="position:absolute;inset:0;transform:rotate(-90deg)" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(242,193,78,.2)" stroke-width="4"></circle><circle cx="50" cy="50" r="46" fill="none" stroke="#F2C14E" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="{{dash}}" style="filter:drop-shadow(0 0 6px #F2C14E)"></circle></svg>
+<div style="position:absolute;left:12px;top:12px;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F7D774,#B8860B 60%,#6A4A06);box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 -4px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;{{sealShake}}">
+<span style="font-family:Unbounded,sans-serif;font-weight:700;font-size:18px;color:#3A2800">EA</span>
+<svg width="76" height="76" viewBox="0 0 76 76" style="position:absolute;inset:0;opacity:{{crackOp}}" aria-hidden="true"><g fill="none" stroke="#2A1A00" stroke-width="2" stroke-linecap="round"><path d="M38 38 L30 22 L34 8"></path><path d="M38 38 L54 46 L66 44"></path><path d="M38 38 L32 54 L24 66"></path><path d="M38 38 L52 26"></path></g></svg>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isBurst}}" hint-placeholder-val="{{ false }}">
+<div class="sl-anim" aria-hidden="true" style="position:absolute;left:95px;top:245px;width:200px;height:200px;border-radius:50%;border:3px solid #F2C14E;box-shadow:0 0 30px #F2C14E;animation:sl-burst .8s ease-out forwards"></div>
+</sc-if>
+
+<sc-if value="{{isGuar}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;top:130px;display:flex;flex-direction:column;align-items:center;gap:14px">
+<span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#CDB6FF;font-weight:700">La asegurada sale primero</span>
+<div style="position:relative">
+<div class="sl-anim" aria-hidden="true" style="position:absolute;inset:-80px;background:repeating-conic-gradient(from 0deg,rgba(167,123,255,.35) 0 5deg,transparent 5deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:sl-spin 18s linear infinite"></div>
+<div class="sl-anim" style="position:relative;animation:sl-in .6s cubic-bezier(.2,.8,.2,1)"><dc-import name="FundidaCard" stars="{{ 0 }}" tier="#A77BFF" w="{{ 220 }}" card-name="Abisal" art="violet" hint-size="220px,308px"></dc-import></div>
+</div>
+<strong style="font-family:Unbounded,sans-serif;font-size:20px;font-weight:700">Abisal</strong>
+<span style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#A77BFF">HOLO · ASEGURADA</span>
+</div>
+</sc-if>
+
+<div style="position:absolute;left:20px;right:20px;bottom:56px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+<span style="font-size:14px;font-weight:600">{{hint}}</span>
+<span style="font-size:12px;color:#7D849A">{{sub}}</span>
+<sc-if value="{{isGuar}}" hint-placeholder-val="{{ false }}"><button onClick="{{reset}}" style="height:50px;padding:0 22px;border:0;border-radius:15px;background:#F4F1EA;color:#0A0C12;font-size:15px;font-weight:700">Ver las otras 9</button></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["idle","holding","guaranteed"],"default":"idle"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); const s = p.start || 'idle'; this.state = { hold: s === 'holding' ? .62 : 0, phase: s === 'guaranteed' ? 'guar' : 'idle' }; }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.to); }
+  start() { clearInterval(this.iv); this.iv = setInterval(() => { const h = this.state.hold + .05; if (h >= 1) { clearInterval(this.iv); this.setState({ hold: 1, phase: 'split' }); this.to = setTimeout(() => this.setState({ phase: 'guar' }), 700); } else this.setState({ hold: h }); }, 60); }
+  stop() { clearInterval(this.iv); if (this.state.phase === 'idle') this.setState({ hold: Math.max(0, this.state.hold - .15) }); }
+  renderVals() {
+    const st = this.state; const h = st.hold; const split = st.phase === 'split';
+    return {
+      amb: st.phase === 'guar' ? 'rgba(167,123,255,.25)' : `rgba(242,193,78,${(.08 + h * .25).toFixed(2)})`,
+      showPack: st.phase !== 'guar', showSeal: st.phase === 'idle', isBurst: split, isGuar: st.phase === 'guar',
+      floatCls: h === 0 && st.phase === 'idle' ? 'sl-float' : '',
+      dash: Math.round(100 - h * 100), crackOp: h > .4 ? Math.min(1, (h - .4) * 2) : 0,
+      sealShake: h > 0 && h < 1 ? `animation:sl-shake ${(.16 - h * .1).toFixed(2)}s linear infinite` : '',
+      shake: '',
+      leftAnim: split ? 'animation:sl-l .7s cubic-bezier(.4,0,.6,1) forwards' : '',
+      rightAnim: split ? 'animation:sl-r .7s cubic-bezier(.4,0,.6,1) forwards' : '',
+      down: (e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} this.start(); },
+      up: () => this.stop(),
+      key: (e) => { if ((e.key === ' ' || e.key === 'Enter') && !this.iv_on) { e.preventDefault(); this.start(); } },
+      hint: st.phase === 'guar' ? 'Primero la que te prometía el sobre' : h > 0 ? 'No sueltes…' : 'Mantén pulsado el sello',
+      sub: st.phase === 'guar' ? 'Luego las otras 9, como siempre' : 'Si sueltas antes, el sello se recompone',
+      reset: () => this.setState({ hold: 0, phase: 'idle' })
+    };
+  }
+}
+</script>
+</body>
+</html>

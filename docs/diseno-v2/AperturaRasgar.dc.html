@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apertura · rasgar (mejorada)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.ar-bk{border-radius:10px;background:repeating-conic-gradient(from 0deg at 50% 50%,#161A28 0 6deg,#10131D 6deg 12deg);box-shadow:inset 0 0 0 1px #2C3245,0 10px 24px rgba(0,0,0,.5)}
+@keyframes ar-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes ar-fly{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(260px,-260px) rotate(48deg);opacity:0}}
+@keyframes ar-drop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(320px) rotate(4deg);opacity:0}}
+@keyframes ar-fan{0%{transform:translate(0,120px) rotate(0);opacity:0}35%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:1}}
+@keyframes ar-stack{0%{transform:translate(var(--x),var(--y)) rotate(var(--r))}100%{transform:translate(0,0) rotate(var(--r2))}}
+@keyframes ar-flick{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes ar-spark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+@keyframes ar-hint{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+.ar-float{animation:ar-float 3s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ar-float,.ar-flick{animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:radial-gradient(60% 45% at 50% 42%,{{amb}},#06070B 80%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif;transition:background .5s">
+<header style="position:absolute;left:0;right:0;top:50px;display:flex;flex-direction:column;align-items:center;gap:6px">
+<span style="font-size:13px;font-weight:600">Llama Obsidiana</span>
+<span style="font-size:12px;color:#A3AABD">{{sub}}</span>
+</header>
+
+<sc-if value="{{showPack}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:80px;top:180px;width:230px;height:350px;{{packAnim}}">
+<div class="{{floatCls}}" style="position:relative;width:230px;height:350px">
+<div style="position:absolute;left:0;top:0;clip-path:inset(34px 0 0 0)"><dc-import name="SobreArt" w="{{ 230 }}" c="#FF8A5B" pack-name="Llama Obsidiana" ab="OB" count="{{ 10 }}" hint-size="230px,350px"></dc-import></div>
+<!-- luz que sale por el corte: más intensa cuanto mejor es lo de dentro -->
+<div aria-hidden="true" class="ar-flick" style="position:absolute;left:0;top:30px;height:8px;width:{{pctW}}%;border-radius:4px;background:{{leak}};box-shadow:0 0 {{leakBlur}}px {{leak}},0 -6px {{leakBlur}}px {{leak}};animation:ar-flick .25s linear infinite"></div>
+<!-- tira superior: la parte rasgada se levanta y se curva -->
+<div style="position:absolute;left:0;top:0;width:230px;height:34px">
+<div style="position:absolute;left:0;top:0;width:{{pctW}}%;height:34px;overflow:hidden;transform-origin:100% 100%;transform:rotate({{curl}}deg) translateY({{lift}}px);{{stripFly}}">
+<div style="width:230px;height:34px;border-radius:18px 18px 0 0;background:linear-gradient(180deg,#3A2216,#1E120A);box-shadow:inset 0 0 0 1px rgba(255,138,91,.5);clip-path:polygon(0 0,100% 0,100% 82%,96% 100%,92% 84%,88% 100%,84% 84%,80% 100%,76% 84%,72% 100%,68% 84%,64% 100%,60% 84%,56% 100%,52% 84%,48% 100%,44% 84%,40% 100%,36% 84%,32% 100%,28% 84%,24% 100%,20% 84%,16% 100%,12% 84%,8% 100%,4% 84%,0 100%)"></div>
+</div>
+<div style="position:absolute;right:0;top:0;width:{{restW}}%;height:34px;overflow:hidden"><div style="position:absolute;right:0;width:230px;height:34px;border-radius:18px 18px 0 0;background:linear-gradient(180deg,#3A2216,#1E120A);box-shadow:inset 0 0 0 1px rgba(255,138,91,.5)"><div style="position:absolute;left:10px;right:10px;bottom:2px;border-top:2px dashed rgba(255,180,143,.55)"></div></div></div>
+</div>
+<sc-if value="{{tipOn}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;left:{{tipX}}px;top:32px">
+<span style="position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 16px 6px {{leak}}"></span>
+<sc-for list="{{sparks}}" as="s" hint-placeholder-count="6"><i style="position:absolute;width:3px;height:3px;border-radius:50%;background:{{leak}};--dx:{{s.dx}}px;--dy:{{s.dy}}px;animation:ar-spark .5s ease-out {{s.d}}ms infinite"></i></sc-for>
+</div></sc-if>
+<!-- zona para arrastrar -->
+<div onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerLeave="{{up}}" role="slider" aria-label="Rasgar el sobre" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{pctW}}" tabindex="0" style="position:absolute;left:-20px;right:-20px;top:-16px;height:70px;cursor:ew-resize;touch-action:none"></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showCards}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:150px;top:300px;width:90px;height:126px">
+<sc-for list="{{fan}}" as="f" hint-placeholder-count="10">
+<div class="ar-bk" style="position:absolute;inset:0;--x:{{f.x}}px;--y:{{f.y}}px;--r:{{f.r}}deg;--r2:{{f.r2}}deg;animation:{{f.anim}};box-shadow:inset 0 0 0 1px {{f.ring}},0 0 {{f.glow}}px {{f.ring}},0 10px 24px rgba(0,0,0,.5)"></div>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="position:absolute;left:24px;right:24px;bottom:70px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+<span style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px">{{hint}}<sc-if value="{{showArrow}}" hint-placeholder-val="{{ true }}"><svg style="animation:ar-hint 1.2s ease-in-out infinite" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8A5B" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></sc-if></span>
+<sc-if value="{{showCards}}" hint-placeholder-val="{{ false }}"><button onClick="{{reset}}" style="height:44px;padding:0 18px;border:0;border-radius:13px;background:#1A1E2A;color:#EEF0F6;font-size:14px;font-weight:600">Otra vez</button></sc-if>
+<sc-if value="{{showPack}}" hint-placeholder-val="{{ true }}"><button onClick="{{auto}}" style="height:40px;padding:0 16px;border:0;border-radius:12px;background:transparent;color:#A3AABD;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1px #2C3245">Abrir sin gesto</button></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hint":{"editor":"enum","options":["none","ultra","special","hyper"],"default":"ultra"},"start":{"editor":"enum","options":["idle","tearing","out","cards"],"default":"idle"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); const s = p.start || 'idle'; this.state = { p: s === 'tearing' ? .55 : 0, phase: s === 'tearing' ? 'idle' : s, drag: false }; }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
+  finish() { this.setState({ p: 1, phase: 'out', drag: false }); clearTimeout(this.t1); this.t1 = setTimeout(() => { this.setState({ phase: 'cards' }); }, 650); }
+  renderVals() {
+    const st = this.state; const hint = this.props.hint || 'ultra';
+    const LK = { none: '#F4F1EA', ultra: '#F06FC8', special: '#E9E4FF', hyper: '#F2C14E' }[hint];
+    const big = hint !== 'none';
+    const pct = (e) => { const r = e.currentTarget.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left - 20) / (r.width - 40))); };
+    const p = st.p; const out = st.phase === 'out';
+    const N = 10; const ranks = [0, 0, 0, 0, 1, 1, 2, 3, 5, 7];
+    const tierC = ['#9AA3B5', '#4CC38A', '#5B9BFF', '#A77BFF', '#F06FC8', '#FF8A5B', '#E9E4FF', '#F2C14E'];
+    const fanned = st.phase === 'cards';
+    return {
+      amb: big && p > 0 ? LK + '28' : '#151826',
+      sub: st.phase === 'cards' ? '10 cartas · toca para revelar' : 'Sobre 1 de 1',
+      showPack: st.phase !== 'cards', showCards: fanned,
+      floatCls: p === 0 && !out ? 'ar-float' : '',
+      packAnim: out ? 'animation:ar-drop .6s cubic-bezier(.5,0,.8,.4) .15s forwards' : '',
+      pctW: Math.round(p * 100), restW: Math.round((1 - p) * 100),
+      curl: -Math.round(p * 16), lift: -Math.round(p * 8),
+      stripFly: out ? 'animation:ar-fly .55s cubic-bezier(.3,.6,.4,1) forwards' : '',
+      leak: LK, leakBlur: Math.round((big ? 18 : 8) + p * (big ? 22 : 6)),
+      tipOn: p > 0 && p < 1 && st.drag, tipX: Math.round(p * 230),
+      sparks: Array.from({ length: 6 }, (_, i) => ({ dx: Math.round(Math.cos(i * 1.1) * 30 - 10), dy: Math.round(-Math.abs(Math.sin(i * 1.7)) * 34), d: i * 80 })),
+      down: (e) => { if (st.phase !== 'idle') return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} this.setState({ drag: true, p: Math.max(st.p, pct(e) * .15) }); },
+      move: (e) => { if (!st.drag) return; const v = Math.max(st.p, pct(e)); if (v >= .97) this.finish(); else this.setState({ p: v }); },
+      up: () => { if (!st.drag) return; if (st.p > .55) this.finish(); else this.setState({ drag: false }); },
+      auto: () => this.finish(),
+      reset: () => this.setState({ p: 0, phase: 'idle', drag: false }),
+      fan: Array.from({ length: N }, (_, i) => { const a = (i - (N - 1) / 2) * 9; const rk = ranks[i]; const hit = rk >= 4 && big; return { x: Math.round(Math.sin(a * Math.PI / 180) * 150), y: Math.round(-Math.cos(a * Math.PI / 180) * 150 + 150 - 40), r: a, r2: (i % 3 - 1) * 2, anim: `ar-fan .7s cubic-bezier(.2,.8,.2,1) ${i * 45}ms both, ar-stack .45s ease-in ${900 + i * 20}ms forwards`, ring: hit ? tierC[rk] : '#2C3245', glow: hit ? 14 : 0 }; }),
+      hint: st.phase === 'cards' ? 'Pasa a la pila para revelarlas' : p > 0 ? 'Sigue hasta el final' : 'Arrastra por la línea de arriba',
+      showArrow: st.phase === 'idle'
+    };
+  }
+}
+</script>
+</body>
+</html>

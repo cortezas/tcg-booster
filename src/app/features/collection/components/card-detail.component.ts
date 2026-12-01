@@ -6,10 +6,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, re
 import { AuthService } from '../../../core/auth/auth.service';
 import { CardImagesService } from '../../../core/data/card-images.service';
 import { CatalogService } from '../../../core/data/catalog.service';
+import { GOLDEN_COPIES } from '../../../core/collection/collection.repository';
 import { CollectionService } from '../../../core/collection/collection.service';
 import { CardInfoService, euros } from '../../../core/data/card-info.service';
 import { CardLanguageService } from '../../../core/data/card-language';
-import { Card, CollectionEntry, GameId, RarityTier } from '../../../core/models';
+import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../../core/models';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { reverseName } from '../../../core/data/reverse-name';
@@ -66,8 +67,11 @@ const TYPE_EN: Record<string, string> = {
         [attr.aria-label]="flipped() ? 'Ver la parte delantera' : card().imageBack ? 'Ver la otra cara' : 'Dar la vuelta a la carta'"
         (click)="flipped.set(!flipped())"
       >
+        @for (f of [fuseFlash()]; track f) {
+          @if (f) { <span class="fuse-flash" aria-hidden="true"></span> }
+        }
         <span class="card__flipper">
-          <app-holo-card class="card__face" [card]="shownCard()" [tier]="tier()" [reverse]="showReverse()" highRes touchTilt />
+          <app-holo-card class="card__face" [card]="shownCard()" [tier]="tier()" [reverse]="showReverse()" [golden]="isGolden()" highRes touchTilt />
           @if (card().imageBack; as back) {
             <!-- Carta de doble cara: por detrás, su otra cara. -->
             <img class="card__face card__face--back card__other-face" [src]="back" [alt]="card().name + ' (otra cara)'" draggable="false" />
@@ -132,6 +136,32 @@ const TYPE_EN: Record<string, string> = {
             @if (reverseCount() > 0) { · <strong class="num">{{ reverseCount() }}</strong> en {{ revName() }} }
             · desde {{ e.firstObtainedAt | date: 'd MMM y' }}
           </p>
+          @if (isGolden()) {
+            <p class="golden-badge"><span aria-hidden="true">★</span> Versión dorada</p>
+          } @else if (canGolden()) {
+            <!-- Dorada: con 10 copias de una carta buena se funden en su versión dorada (se gastan 9). -->
+            <div class="golden">
+              <div class="golden__row">
+                <span class="golden__label">Dorada</span>
+                <span class="num golden__count">{{ Math.min(e.count, GOLDEN_COPIES) }}/{{ GOLDEN_COPIES }} copias</span>
+              </div>
+              <span class="golden__bar" aria-hidden="true"><span [style.width.%]="(Math.min(e.count, GOLDEN_COPIES) / GOLDEN_COPIES) * 100"></span></span>
+              @if (e.count >= GOLDEN_COPIES) {
+                @if (fuseConfirm()) {
+                  <p class="muted small">Se funden 10 copias: gastas 9 y la que queda pasa a ser dorada para siempre.</p>
+                  <div class="golden__actions">
+                    <button type="button" class="btn btn--primary golden__btn" [disabled]="fusing()" (click)="fuse()">{{ fusing() ? 'Fundiendo…' : 'Fundir en dorada' }}</button>
+                    <button type="button" class="btn btn--ghost" [disabled]="fusing()" (click)="fuseConfirm.set(false)">Cancelar</button>
+                  </div>
+                } @else {
+                  <button type="button" class="btn golden__btn" (click)="fuseConfirm.set(true)">Fundir 10 en una dorada</button>
+                }
+              } @else {
+                <p class="muted small">Junta {{ GOLDEN_COPIES }} copias para fundirlas en su versión dorada.</p>
+              }
+              @if (fuseMsg(); as m) { <p class="small golden__msg" role="status">{{ m }}</p> }
+            </div>
+          }
           @if (reverseCount() > 0) {
             <div class="versions" role="radiogroup" aria-label="Versión">
               <button type="button" role="radio" [class.on]="!showReverse()" [attr.aria-checked]="!showReverse()" [disabled]="reverseCount() >= e.count" (click)="reverseView.set(false)">Normal</button>
@@ -311,6 +341,7 @@ const TYPE_EN: Record<string, string> = {
       border: 0;
       background: none;
       cursor: pointer;
+      position: relative;
       perspective: 1200px;
       border-radius: 4.6% / 3.4%;
     }
@@ -387,6 +418,96 @@ const TYPE_EN: Record<string, string> = {
       height: 8px;
       border-radius: 50%;
       background: var(--tier-fill);
+    }
+    .golden-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 8px 0 0;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffe9a8, #c9971c 60%, #ffd86b);
+      color: #4a2c00;
+      font-weight: 800;
+      font-size: 0.85rem;
+      box-shadow: 0 0 14px rgb(255 216 107 / 0.45);
+    }
+    .golden {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgb(255 216 107 / 0.1), rgb(176 122 16 / 0.06));
+      box-shadow: inset 0 0 0 1px rgb(255 216 107 / 0.3);
+    }
+    .golden__row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .golden__label {
+      color: #ffd86b;
+      font-weight: 700;
+    }
+    .golden__count {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+    .golden__bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-elev-3);
+      overflow: hidden;
+    }
+    .golden__bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #b07a10, #ffd86b, #fff3b0);
+    }
+    .golden p {
+      margin: 0;
+    }
+    .golden__actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .golden__btn {
+      background: linear-gradient(135deg, #ffe9a8, #c9971c 60%, #ffd86b);
+      color: #3d2400;
+      border: 0;
+      font-weight: 800;
+    }
+    .golden__msg {
+      color: #ffb3b3;
+    }
+    .fuse-flash {
+      position: absolute;
+      inset: -30%;
+      z-index: 5;
+      pointer-events: none;
+      background:
+        radial-gradient(circle, rgb(255 248 220 / 0.95) 0 12%, rgb(255 216 107 / 0.7) 30%, transparent 62%),
+        repeating-conic-gradient(from 0deg, rgb(255 216 107 / 0.5) 0 6deg, transparent 6deg 18deg);
+      animation: fuse-flash 1.3s ease-out forwards;
+    }
+    @keyframes fuse-flash {
+      from {
+        opacity: 1;
+        transform: scale(0.3) rotate(0deg);
+      }
+      to {
+        opacity: 0;
+        transform: scale(1.4) rotate(40deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fuse-flash {
+        animation-duration: 0.01s;
+      }
     }
     .versions {
       display: inline-flex;
@@ -705,6 +826,34 @@ export class CardDetailComponent {
 
   protected readonly flipped = signal(false);
   protected readonly backVariant = backVariant;
+
+  // ── Versión dorada ──
+  protected readonly Math = Math;
+  protected readonly GOLDEN_COPIES = GOLDEN_COPIES;
+  protected readonly isGolden = computed(() => this.owned() && this.collection.golden().has(this.card().id));
+  /** Solo las buenas (ultra o mejor) tienen versión dorada. */
+  protected readonly canGolden = computed(() => this.owned() && tierScore(this.tier()) >= tierScore('ultra'));
+  protected readonly fuseConfirm = signal(false);
+  protected readonly fusing = signal(false);
+  protected readonly fuseMsg = signal<string | null>(null);
+  /** Destello de oro al fundir. */
+  protected readonly fuseFlash = signal(0);
+
+  protected async fuse(): Promise<void> {
+    if (this.fusing()) return;
+    this.fusing.set(true);
+    this.fuseMsg.set(null);
+    try {
+      await this.collection.fuseGolden(this.card().id);
+      this.fuseConfirm.set(false);
+      this.fuseFlash.set(Date.now());
+      this.reverseView.set(false);
+    } catch (err) {
+      this.fuseMsg.set(err instanceof Error && /copias|dorada/.test(err.message) ? err.message : 'No se pudo fundir. Prueba otra vez.');
+    } finally {
+      this.fusing.set(false);
+    }
+  }
 
   // ── Versión normal / holo inverso ──
   protected readonly reverseCount = computed(() => Math.min(this.entry()?.reverseCount ?? 0, this.entry()?.count ?? 0));

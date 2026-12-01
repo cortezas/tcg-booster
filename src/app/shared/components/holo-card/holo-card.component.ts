@@ -32,6 +32,9 @@ export interface HoloCardData {
  * La inclinación llega del puntero (ratón; y dedo si `touchTilt`) o del giroscopio.
  * Las variables CSS se escriben directamente en el DOM (sin change detection).
  */
+/** Diseños de la versión fundida: oro, blanco y negro, cromada o humo. */
+export type GoldStyle = 'gold' | 'noir' | 'chrome' | 'smoke';
+
 @Component({
   selector: 'app-holo-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +43,8 @@ export interface HoloCardData {
   host: {
     '[attr.data-tier]': 'tier()',
     '[class.is-reverse]': 'reverse()',
+    '[class.is-golden]': 'golden()',
+    '[attr.data-gold]': "golden() ? goldStyle() : null",
     '[class.is-foil]': 'hasFoil()',
     '[class.is-interactive]': 'interactive()',
     '[class.touch-tilt]': 'touchTilt()',
@@ -61,6 +66,10 @@ export class HoloCardComponent {
   readonly touchTilt = input(false, { transform: booleanAttribute });
   readonly gyro = input(true, { transform: booleanAttribute });
   readonly highRes = input(false, { transform: booleanAttribute });
+  /** Versión dorada (fusión de 10 copias): marco de oro grabado propio, tinte dorado y sello. */
+  readonly golden = input(false, { transform: booleanAttribute });
+  /** Diseño de la versión fundida (en pruebas: se comparan en /doradas). */
+  readonly goldStyle = input<GoldStyle>('gold');
 
   protected readonly loaded = signal(false);
   protected readonly failed = signal(false);
@@ -70,7 +79,7 @@ export class HoloCardComponent {
     this.highRes() ? (this.card().imageLarge ?? this.card().imageSmall) : this.card().imageSmall,
   );
   /** Marco animado: ultra, ilustración, especial e hiper. */
-  protected readonly hasFrame = computed(() => ['ultra', 'illustration', 'special', 'hyper'].includes(this.tier()));
+  protected readonly hasFrame = computed(() => !this.golden() && ['ultra', 'illustration', 'special', 'hyper'].includes(this.tier()));
   protected readonly hasFoil = computed(
     () => this.reverse() || !['common', 'uncommon', 'rare'].includes(this.tier()),
   );
