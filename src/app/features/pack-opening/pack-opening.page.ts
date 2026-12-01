@@ -266,38 +266,17 @@ export class PackOpeningPage {
   protected onRevealFinished(): void {
     this.batchItems.update((all) => [...all, ...this.items()]);
     if (this.pack()?.god) this.batchGods.update((n) => n + 1);
-    const more = this.batchIndex() + 1 < this.batchSize();
-    if (more && !this.queue()) {
-      // Caja: siguiente sobre directamente (se queda como estaba).
+    // Tandas (5, 10 o caja): el siguiente sobre sale directamente y al final, el resumen general. Decisión del usuario
+    // (01-12-2026): nada de resumen entre sobre y sobre.
+    if (this.batchIndex() + 1 < this.batchSize()) {
       this.batchIndex.update((i) => i + 1);
       void this.prepare();
       return;
     }
-    if (more) {
-      // Cola de 5 o 10: resumen de este sobre y "Abrir el siguiente (3 de 5)".
-      this.summaryItems.set(this.items());
-      this.summaryPackNo.set(this.batchIndex() + 1);
-    } else {
-      this.summaryItems.set(this.batchItems());
-      this.summaryPackNo.set(0);
-    }
     this.stage.set('summary');
   }
 
-  /** Siguiente sobre de la cola. */
-  protected nextPack(): void {
-    this.batchIndex.update((i) => i + 1);
-    void this.prepare();
-  }
-
-  // ── Rediseño v2: cola, resumen por sobre y apertura de escritorio ──
-  /** Cola de 5 o 10 sobres con resumen entre sobre y sobre (la caja de 36 sigue de un tirón). */
-  protected readonly queue = computed(() => this.batchSize() > 1 && this.batchSize() !== BOX_SIZE && !this.modo());
-  protected readonly summaryItems = signal<RevealItem[]>([]);
-  protected readonly summaryPackNo = signal(0);
-  protected readonly nextLabel = computed(() =>
-    this.summaryPackNo() > 0 ? `Abrir el siguiente (${this.summaryPackNo() + 1} de ${this.batchSize()})` : null,
-  );
+  // ── Rediseño v2: apertura de escritorio ──
   /** Puntos de progreso de la tanda (hasta 10). */
   protected readonly dots = computed(() => {
     const n = this.batchSize();

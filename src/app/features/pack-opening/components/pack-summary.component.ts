@@ -23,9 +23,7 @@ import { summaryStats } from '../summary-stats';
         <span class="god" role="status">Sobre dios · todas holo o mejor</span>
       }
       <span class="eyebrow">
-        @if (packNo() > 0) {
-          Resumen del sobre {{ packNo() }} de {{ packs() }}
-        } @else if (packs() > 1) {
+        @if (packs() > 1) {
           Resumen de {{ packs() }} sobres · {{ items().length }} cartas
         } @else {
           Resumen del sobre
@@ -95,7 +93,7 @@ import { summaryStats } from '../summary-stats';
           </div>
         }
         @if (stats().value !== null) {
-          <div class="row"><span>Valor {{ packs() > 1 && packNo() === 0 ? 'de los sobres' : 'del sobre' }}</span><span class="num price">{{ eur(stats().value!) }}</span></div>
+          <div class="row"><span>Valor {{ packs() > 1 ? 'de los sobres' : 'del sobre' }}</span><span class="num price">{{ eur(stats().value!) }}</span></div>
         }
         <div class="row"><span>Repetidas</span><span class="num">{{ stats().dupes }}</span></div>
         @if (stats().dust > 0) {
@@ -107,13 +105,9 @@ import { summaryStats } from '../summary-stats';
     </div>
 
     <div class="actions">
-      @if (nextLabel(); as label) {
-        <button type="button" class="btn btn--primary" (click)="next.emit()">{{ label }}</button>
-      } @else {
-        <button type="button" class="btn btn--primary" (click)="again.emit()">
-          {{ packs() > 1 ? 'Abrir otros ' + packs() : 'Abrir otro sobre' }}
-        </button>
-      }
+      <button type="button" class="btn btn--primary" (click)="again.emit()">
+        {{ packs() > 1 ? 'Abrir otros ' + packs() : 'Abrir otro sobre' }}
+      </button>
       @if (showWall()) {
         <a class="btn btn--ghost actions__wall" routerLink="/social">Ver en el muro</a>
       }
@@ -375,10 +369,6 @@ export class PackSummaryComponent {
   readonly god = input(false);
   /** Sobres de la tanda (1 = resumen normal). */
   readonly packs = input(1);
-  /** Sobre de la cola (1-based) cuyo resumen es; 0 = resumen de la tanda entera o de un sobre suelto. */
-  readonly packNo = input(0);
-  /** "Abrir el siguiente (3 de 5)": si hay, sustituye a "Abrir otro". */
-  readonly nextLabel = input<string | null>(null);
   /** Colección de la expansión después del sobre y total (panel del ordenador). */
   readonly collectionAfter = input(0);
   readonly collectionTotal = input(0);
@@ -386,7 +376,6 @@ export class PackSummaryComponent {
   readonly prices = input<PriceFile | null>(null);
   /** Hay muro (Social con cuenta): enlace "Ver en el muro" si salió algo bueno. */
   readonly social = input(false);
-  readonly next = output<void>();
   readonly again = output<void>();
   readonly collection = output<void>();
 
@@ -400,7 +389,7 @@ export class PackSummaryComponent {
   protected readonly shown = computed(() => (this.packs() > 1 ? this.sorted().slice(0, 15) : this.sorted()));
   protected readonly hidden = computed(() => this.items().length - this.shown().length);
 
-  protected readonly stats = computed(() => summaryStats(this.items(), this.packNo() > 0 ? 1 : this.packs(), this.prices()));
+  protected readonly stats = computed(() => summaryStats(this.items(), this.packs(), this.prices()));
   /** Las tiradas con holo o mejor salen solas en el muro de Social. */
   protected readonly showWall = computed(() => {
     const best = this.stats().best;

@@ -617,9 +617,9 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
    un "golpe" de hit: bombo, barrido de brillo con eco y acorde en especial/hiper — `impact()`; patrones de
    vibración por tier). Preferencias por dispositivo en localStorage (`tb-feedback`), en Estadísticas → Ajustes;
    con prefers-reduced-motion la vibración empieza apagada.
-5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado (o `?sobres=5` desde la expansión). **Cola** (5 y 10,
-   rediseño v2): tras cada sobre, su resumen ("Resumen del sobre 2 de 5") con "Abrir el siguiente (3 de 5)"; al acabar,
-   resumen conjunto (15 mejores). La **caja de 36 no cambia**: los sobres van seguidos sin resumen intermedio. El título
+5. Varios sobres seguidos: se eligen en la expansión (`?sobres=5`, 10 o caja de 36). Los sobres de la tanda salen uno
+   tras otro (rasgar y revelar cada uno) y al final un **resumen general** (15 mejores). **No** hay resumen entre sobre y
+   sobre (decisión del usuario, 01-12-2026: se probó y no le gustó). El título
    lleva "· sobre N de M". En el móvil el sobre y la primera carta quedan a la misma altura (arriba, sin centrar).
    **Ordenador** (≥1024): a pantalla completa (sin el ancho máximo de `.page`: su `overflow-x: clip` cortaba en un
    rectángulo los efectos de las cartas buenas) con el contenido centrado a 1.200 px; sobre con la cola a la izquierda

@@ -205,17 +205,14 @@
           <p class="mode-banner" role="status">¡Sobre del día abierto! <a routerLink="/social" [queryParams]="{ tab: 'hoy' }">Ver el ranking de hoy</a></p>
         }
         <app-pack-summary
-          [items]="summaryItems()"
+          [items]="batchItems()"
           [gameId]="gameId()"
           [packs]="batchSize()"
-          [packNo]="summaryPackNo()"
-          [nextLabel]="nextLabel()"
-          [god]="summaryPackNo() > 0 ? !!pack()?.god : batchGods() > 0"
+          [god]="batchGods() > 0"
           [collectionAfter]="owned()"
           [collectionTotal]="expansionTotal()"
           [prices]="prices.value() ?? null"
           [social]="socialOn"
-          (next)="nextPack()"
           (again)="again()"
           (collection)="goToCollection()"
         />
