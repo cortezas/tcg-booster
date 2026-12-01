@@ -2,6 +2,8 @@
 
 Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtuales de TCG y coleccionar cartas.
 
+**Sesión nueva / otra cuenta de Claude:** lee primero `docs/traspaso.md` (reglas de trabajo y estado) y `docs/pendientes.md`.
+
 ## Comandos
 
 | Comando | Qué hace |
