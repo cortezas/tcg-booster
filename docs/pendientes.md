@@ -45,7 +45,15 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   - [x] Fase 2 · Portada de Juegos (recompensa diaria, Seguir, Mis juegos, Todos los juegos con fotos y filtros).
   - [x] Fase 3 · Inventario (filtros, orden, vista por expansión, selección para polvo y cambios). Falta probar
         "Ofrecer en un cambio" con una cuenta real.
-  - [ ] Fase 4 · Social · [ ] 5 · Expansión · [ ] 6 · Apertura · [ ] 7 · Efectos por rareza · [ ] 8 · Aperturas
+  - [x] Fase 4 · Social (muro con tiradas, fundidas, cambios y retos; ranking semana/temporada/siempre/sobre del día con
+        podio y subidas; cambios y duelos con estado; 3 columnas en el ordenador). Pendiente de decidir:
+        - **Comentarios** en el muro: no hay tabla (pedirían migración nueva). De momento solo Fuego y Envidia
+          (las reacciones antiguas 😱 y 👏 siguen en la BD pero ya no se ven).
+        - Filtro **Colecciones** (expansión completada): no hay fecha de cuándo se completó; sin datos.
+        - **Fundidas con estrellas** en el muro: llegan con la migración de estrellas (fase de fundidas).
+        - `social_best_pulls` tarda >8 s (timeout): convendría reescribirla o indexarla (migración, con permiso).
+        - "Añadir amigo" del diseño: las cuentas las crea el admin; en su lugar va el botón de Mercadillo.
+  - [ ] 5 · Expansión · [ ] 6 · Apertura · [ ] 7 · Efectos por rareza · [ ] 8 · Aperturas
         (la caja se queda como está) · [ ] 9 · Tienda · [ ] 10 · Pase · [ ] 11 · Perfil.
   - [ ] Al subir (el finde): quitar el límite de 1.000 sobres al día (migración nueva) y subir tienda + doradas.
 

@@ -1,320 +1,561 @@
-<section class="page social">
-  <header class="intro">
-    <span class="eyebrow">Tus colegas</span>
-    <h1 class="display">Social</h1>
+<section class="page social" [attr.data-tab]="tab()">
+  <!-- Cabecera: en el móvil el título va en la barra de arriba. -->
+  <header class="head">
+    <h1 class="head__title">Social</h1>
+    <div class="tabs" role="tablist" aria-label="Secciones de Social">
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'muro'" [class.active]="tab() === 'muro'" (click)="setTab('muro')">Muro</button>
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'ranking'" [class.active]="tab() === 'ranking'" (click)="setTab('ranking')">Ranking</button>
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'cambios'" [class.active]="tab() === 'cambios'" (click)="setTab('cambios')">
+        Cambios
+        @if (trades.incomingPending() > 0) {
+          <span class="count num" [attr.aria-label]="trades.incomingPending() + ' por responder'">{{ trades.incomingPending() }}</span>
+        }
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'duelos'" [class.active]="tab() === 'duelos'" (click)="setTab('duelos')">
+        Duelos
+        @if (duelsWaiting() > 0) {
+          <span class="count num" [attr.aria-label]="duelsWaiting() + ' esperando'">{{ duelsWaiting() }}</span>
+        }
+      </button>
+    </div>
+    <button type="button" class="head__market" [class.active]="tab() === 'mercadillo'" [attr.aria-pressed]="tab() === 'mercadillo'" (click)="setTab('mercadillo')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6" /></svg>
+      <span>Mercadillo</span>
+    </button>
   </header>
 
-  <div class="chip-row tabs" role="tablist" aria-label="Secciones">
-    <button type="button" role="tab" class="chip" [class.active]="tab() === 'activity'" [attr.aria-selected]="tab() === 'activity'" (click)="tab.set('activity')">Actividad</button>
-    <button type="button" role="tab" class="chip" [class.active]="tab() === 'today'" [attr.aria-selected]="tab() === 'today'" (click)="tab.set('today')">Hoy</button>
-    <button type="button" role="tab" class="chip" [class.active]="tab() === 'ranking'" [attr.aria-selected]="tab() === 'ranking'" (click)="tab.set('ranking')">Ranking</button>
-    <button type="button" role="tab" class="chip" [class.active]="tab() === 'friends'" [attr.aria-selected]="tab() === 'friends'" (click)="tab.set('friends')">Amigos</button>
-    <button type="button" role="tab" class="chip" [class.active]="tab() === 'trades'" [attr.aria-selected]="tab() === 'trades'" (click)="tab.set('trades')">
-      Cambios
-      @if (trades.incomingPending() > 0) {
-        <span class="badge badge--new num" [attr.aria-label]="trades.incomingPending() + ' pendientes'">{{ trades.incomingPending() }}</span>
-      }
-    </button>
-    <button type="button" role="tab" class="chip" [class.active]="tab() === 'market'" [attr.aria-selected]="tab() === 'market'" (click)="tab.set('market')">Mercadillo</button>
-    <button type="button" role="tab" class="chip" [class.active]="tab() === 'duels'" [attr.aria-selected]="tab() === 'duels'" (click)="tab.set('duels')">Duelos</button>
-  </div>
-
   @switch (tab()) {
-    @case ('activity') {
-      @if (activity.isLoading() && !activity.hasValue()) {
-        <ul class="feed" aria-busy="true" aria-label="Cargando actividad">
-          @for (i of [1, 2, 3, 4]; track i) {
-            <li class="feed__item"><span class="skeleton sk-thumb"></span><span class="skeleton sk-line"></span></li>
-          }
-        </ul>
-      } @else if (activity.error()) {
-        <div class="empty-state">
-          <h2>No se pudo cargar el muro</h2>
-          <p>{{ errorText(activity.error()) }}</p>
-          <button type="button" class="btn btn--ghost" (click)="activity.reload()">Reintentar</button>
-        </div>
-      } @else {
-        <ul class="feed">
-          @for (a of activity.value() ?? []; track a.id) {
-            <li class="feed__item">
-              <span class="feed__thumb" [attr.data-tier]="a.card.tier">
-                <img [src]="a.card.imageSmall" alt="" loading="lazy" draggable="false" />
-              </span>
-              <div class="feed__text">
-                <p>
-                  @if (isMe(a.user.id)) {
-                    <strong>Has</strong>
-                  } @else {
-                    <a class="feed__user" [routerLink]="['/social', a.user.username]">{{ a.user.username }}</a> ha
-                  }
-                  sacado <strong>{{ a.card.name }}</strong>
-                </p>
-                <p class="feed__meta">
-                  <span class="feed__rarity" [attr.data-tier]="a.card.tier"><span class="dot"></span>{{ a.card.rarity | rarityLabel }}@if (a.card.reverse) { · reverse }</span>
-                  @if (a.card.isNew) { <span class="badge badge--new">NUEVA</span> }
-                </p>
-                <p class="muted tiny">
-                  {{ a.expansionName }} · {{ a.openedAt | timeAgo }}
-                  @if (a.extraHits > 0) { · +{{ a.extraHits }} más en el sobre }
-                </p>
-                @if (extras.enabled) {
-                  <div class="reactions" role="group" aria-label="Reacciones">
-                    @for (r of REACTIONS; track r.id) {
-                      <button
-                        type="button"
-                        class="reaction"
-                        [class.on]="reactionOf(a.id).mine.has(r.id)"
-                        [attr.aria-pressed]="reactionOf(a.id).mine.has(r.id)"
-                        [attr.aria-label]="r.label"
-                        (click)="react(a.id, r.id)"
-                      >
-                        {{ r.emoji }}@if (reactionOf(a.id).counts[r.id]; as n) { <span class="num">{{ n }}</span> }
-                      </button>
-                    }
-                  </div>
+    @case ('muro') {
+      <div class="muro">
+        <!-- Amigos: fila en el móvil, columna en el ordenador. -->
+        <section class="friends" aria-labelledby="friends-h">
+          <div class="friends__head">
+            <h2 id="friends-h">Amigos <span class="num muted">{{ friends().length }}</span></h2>
+          </div>
+          <label class="search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+            <input type="search" placeholder="Buscar amigo" aria-label="Buscar amigo" [value]="friendQuery()" (input)="friendQuery.set($any($event.target).value)" />
+          </label>
+          @if (board.isLoading() && !board.hasValue()) {
+            <ul class="friends__list" aria-busy="true" aria-label="Cargando amigos">
+              @for (i of [1, 2, 3, 4]; track i) {
+                <li class="friend"><span class="skeleton sk-avatar"></span><span class="skeleton sk-line"></span></li>
+              }
+            </ul>
+          } @else {
+            <ul class="friends__list">
+              <li class="friend friend--me">
+                <span class="avatar avatar--me" aria-hidden="true">{{ initial(me()) }}</span>
+                <span class="friend__text"><strong>Tú</strong></span>
+              </li>
+              @for (f of filteredFriends(); track f.id) {
+                <li>
+                  <a class="friend" [routerLink]="['/social', f.username]" [attr.aria-label]="f.username + ' · ' + friendStatus(f)">
+                    <span class="avatar" [attr.data-tier]="avatarTier(f.username)" [class.is-online]="f.online" aria-hidden="true">
+                      {{ initial(f.username) }}
+                      <span class="avatar__dot"></span>
+                    </span>
+                    <span class="friend__text">
+                      <strong>{{ f.username }}</strong>
+                      <span class="friend__status">{{ friendStatus(f) }}</span>
+                    </span>
+                  </a>
+                </li>
+              } @empty {
+                @if (!friendQuery()) {
+                  <li class="friends__empty muted small">
+                    @if (auth.isAdmin()) { Crea cuentas para tus colegas desde Admin. } @else { Pide al admin que dé de alta a tus colegas. }
+                  </li>
                 }
-              </div>
-            </li>
-          } @empty {
-            <li class="empty-state">
-              <h2>Aún no hay nada</h2>
-              <p>Cuando alguien saque una holo o algo mejor, aparecerá aquí.</p>
-            </li>
+              }
+            </ul>
           }
-        </ul>
-      }
+        </section>
+
+        <!-- Muro -->
+        <section class="feed-col" aria-label="Muro">
+          <div class="filters" role="group" aria-label="Filtrar muro">
+            <button type="button" [class.active]="feedFilter() === 'all'" [attr.aria-pressed]="feedFilter() === 'all'" (click)="feedFilter.set('all')">Todo</button>
+            <button type="button" [class.active]="feedFilter() === 'pull'" [attr.aria-pressed]="feedFilter() === 'pull'" (click)="feedFilter.set('pull')">Tiradas</button>
+            <button type="button" [class.active]="feedFilter() === 'golden'" [attr.aria-pressed]="feedFilter() === 'golden'" (click)="feedFilter.set('golden')">Fundidas</button>
+          </div>
+          @if (feedMsg(); as m) { <p class="msg msg--error" role="alert">{{ m }}</p> }
+          @if (duelMsg(); as m) { <p class="msg msg--error" role="alert">{{ m }}</p> }
+
+          @if (activity.isLoading() && !activity.hasValue()) {
+            <ul class="feed" aria-busy="true" aria-label="Cargando el muro">
+              @for (i of [1, 2, 3]; track i) {
+                <li class="post post--sk"><span class="skeleton sk-thumb"></span><span class="skeleton sk-line"></span></li>
+              }
+            </ul>
+          } @else if (activity.error()) {
+            <div class="empty-state">
+              <h2>No se pudo cargar el muro</h2>
+              <p>{{ errorText(activity.error()) }}</p>
+              <button type="button" class="btn btn--ghost" (click)="activity.reload()">Reintentar</button>
+            </div>
+          } @else {
+            <ul class="feed">
+              @for (item of shownFeed(); track item.key) {
+                <li>
+                  <article class="post" [attr.data-kind]="item.kind" [attr.data-tier]="item.kind === 'pull' ? item.pull.card.tier : null">
+                    <div class="post__head">
+                      <span class="avatar avatar--sm" [attr.data-tier]="avatarTier(item.user.username)" aria-hidden="true">{{ initial(item.user.username) }}</span>
+                      <p class="post__who">
+                        @if (isMe(item.user.id)) {
+                          <strong>Tú</strong>
+                        } @else {
+                          <a [routerLink]="['/social', item.user.username]"><strong>{{ item.user.username }}</strong></a>
+                        }
+                        <span class="muted">
+                          @switch (item.kind) {
+                            @case ('pull') { {{ isMe(item.user.id) ? 'has sacado' : 'ha sacado' }} }
+                            @case ('golden') { {{ isMe(item.user.id) ? 'has fundido una carta' : 'ha fundido una carta' }} }
+                            @case ('trade') { te propone un cambio }
+                            @case ('duel') { te reta a un duelo de sobres }
+                          }
+                        </span>
+                        <span class="post__when">{{ item.at | timeAgo }}</span>
+                      </p>
+                      <span class="kind" [attr.data-kind]="item.kind">
+                        @switch (item.kind) {
+                          @case ('pull') { Tirada }
+                          @case ('golden') { Fundida }
+                          @case ('trade') { Cambio }
+                          @case ('duel') { Duelo }
+                        }
+                      </span>
+                    </div>
+
+                    @switch (item.kind) {
+                      @case ('pull') {
+                        <div class="post__body">
+                          <span class="thumb" [attr.data-tier]="item.pull.card.tier" [class.is-reverse]="item.pull.card.reverse">
+                            <img [src]="item.pull.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" />
+                          </span>
+                          <div class="post__card">
+                            <strong class="post__name">{{ item.pull.card.name }}</strong>
+                            <span class="muted small">{{ item.pull.expansionName }}</span>
+                            <span class="rarity" [attr.data-tier]="item.pull.card.tier">
+                              <span class="dot" aria-hidden="true"></span>{{ item.pull.card.rarity | rarityLabel }}@if (item.pull.card.reverse) { · holo inverso }
+                            </span>
+                            @if (priceOf(item.pull.id); as price) { <span class="price num">{{ eur(price) }}</span> }
+                            @if (item.pull.card.isNew || item.pull.extraHits > 0) {
+                              <span class="post__extra small">
+                                @if (item.pull.card.isNew) { <span class="badge badge--new">NUEVA</span> }
+                                @if (item.pull.extraHits > 0) { <span class="muted">+{{ item.pull.extraHits }} buenas más en el sobre</span> }
+                              </span>
+                            }
+                          </div>
+                        </div>
+                        @if (extras.enabled) {
+                          <div class="reactions" role="group" aria-label="Reacciones">
+                            @for (r of REACTIONS; track r.id) {
+                              <button
+                                type="button"
+                                class="reaction"
+                                [class.on]="reactionOf(item.pull.id).mine.has(r.id)"
+                                [attr.aria-pressed]="reactionOf(item.pull.id).mine.has(r.id)"
+                                [attr.aria-label]="r.label + ': ' + (reactionOf(item.pull.id).counts[r.id] ?? 0)"
+                                (click)="react(item.pull.id, r.id)"
+                              >
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="r.d" /></svg>
+                                <span class="num">{{ reactionOf(item.pull.id).counts[r.id] ?? 0 }}</span>
+                              </button>
+                            }
+                          </div>
+                        }
+                      }
+                      @case ('golden') {
+                        <div class="post__body">
+                          <span class="thumb thumb--golden" [attr.data-tier]="item.golden.tier">
+                            <img [src]="item.golden.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" />
+                          </span>
+                          <div class="post__card">
+                            <strong class="post__name">{{ item.golden.name }}</strong>
+                            <span class="muted small">{{ item.golden.expansionName }}</span>
+                            <span class="rarity" [attr.data-tier]="item.golden.tier"><span class="dot" aria-hidden="true"></span>{{ item.golden.rarity | rarityLabel }}</span>
+                            <span class="golden-note">Fundida en oro · 10 copias</span>
+                          </div>
+                        </div>
+                      }
+                      @case ('trade') {
+                        <div class="swap">
+                          <div class="swap__side">
+                            @if (item.trade.request[0]; as l) {
+                              <span class="thumb thumb--sm" [attr.data-tier]="l.tier"><img [src]="l.imageSmall" alt="" loading="lazy" /></span>
+                            }
+                            <span class="muted tiny">te pide</span>
+                          </div>
+                          <svg class="swap__icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3" /></svg>
+                          <div class="swap__side">
+                            @if (item.trade.offer[0]; as l) {
+                              <span class="thumb thumb--sm" [attr.data-tier]="l.tier"><img [src]="l.imageSmall" alt="" loading="lazy" /></span>
+                            }
+                            <span class="muted tiny">te da</span>
+                          </div>
+                        </div>
+                        <p class="muted small post__line">{{ item.user.username }} {{ tradeSummary(item.trade) }}.</p>
+                        <div class="post__actions">
+                          <button type="button" class="btn btn--primary" (click)="setTab('cambios')">Ver cambio</button>
+                          <button type="button" class="btn btn--ghost" [disabled]="feedBusy() === item.key" (click)="respondTrade(item.trade, false)">Rechazar</button>
+                        </div>
+                      }
+                      @case ('duel') {
+                        <p class="muted small post__line">Un sobre de <strong>{{ item.duel.expansionName }}</strong> cada uno: gana la mejor carta.</p>
+                        <div class="post__actions">
+                          <button type="button" class="btn btn--primary" (click)="openDuel(item.duel)">Aceptar duelo</button>
+                          <button type="button" class="btn btn--ghost" (click)="decline(item.duel)">Ahora no</button>
+                        </div>
+                      }
+                    }
+                  </article>
+                </li>
+              } @empty {
+                <li class="empty-state">
+                  @switch (feedFilter()) {
+                    @case ('golden') { <h2>Nadie ha fundido aún</h2><p>Con 10 copias de una carta tocha puedes fundirla en oro.</p> }
+                    @default { <h2>Aún no hay nada</h2><p>Cuando alguien saque una holo o algo mejor, aparecerá aquí.</p> }
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <!-- Ordenador: ranking semanal, cambio pendiente y duelos. -->
+        <aside class="side" aria-label="Resumen">
+          <section class="panel" aria-labelledby="week-h">
+            <div class="panel__head">
+              <h2 id="week-h">Ranking semanal</h2>
+              <button type="button" class="link" (click)="setTab('ranking'); period.set('week')">Ver todo</button>
+            </div>
+            @if (weekRows(); as rows) {
+              <ol class="mini-rank">
+                @for (r of rows.slice(0, 5); track r.id; let i = $index) {
+                  <li [class.is-me]="isMe(r.id)">
+                    <span class="mini-rank__pos num" [attr.data-pos]="i + 1">{{ i + 1 }}</span>
+                    <strong class="mini-rank__name">{{ r.username }}@if (isMe(r.id)) { <span class="muted"> (tú)</span> }</strong>
+                    @if (deltaOf(r.id, 'week'); as d) {
+                      <span class="delta" [attr.data-dir]="d > 0 ? 'up' : 'down'" [attr.aria-label]="deltaLabel(d)">{{ deltaText(d) }}</span>
+                    }
+                    <span class="num">{{ r.value }}</span>
+                  </li>
+                }
+              </ol>
+              <p class="muted tiny">Cartas nuevas desde el lunes.</p>
+            } @else {
+              <span class="skeleton sk-line"></span>
+            }
+          </section>
+
+          <section class="panel" aria-labelledby="trade-h">
+            <div class="panel__head">
+              <h2 id="trade-h">Cambio pendiente</h2>
+              @if (trades.incomingPending() > 0) { <span class="count num">{{ trades.incomingPending() }}</span> }
+            </div>
+            @if (firstPendingTrade(); as t) {
+              <p class="small muted"><strong class="strong">{{ t.from.username }}</strong> {{ tradeSummary(t) }}</p>
+              <div class="swap swap--compact">
+                <div class="swap__side">
+                  @if (t.request[0]; as l) { <span class="thumb thumb--xs" [attr.data-tier]="l.tier"><img [src]="l.imageSmall" alt="" loading="lazy" /></span> }
+                  <span class="muted tiny">das</span>
+                </div>
+                <svg class="swap__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3" /></svg>
+                <div class="swap__side">
+                  @if (t.offer[0]; as l) { <span class="thumb thumb--xs" [attr.data-tier]="l.tier"><img [src]="l.imageSmall" alt="" loading="lazy" /></span> }
+                  <span class="muted tiny">recibes</span>
+                </div>
+              </div>
+              <div class="post__actions">
+                <button type="button" class="btn btn--primary" [disabled]="feedBusy() === 't' + t.id" (click)="respondTrade(t, true)">
+                  {{ feedBusy() === 't' + t.id ? 'Cambiando…' : 'Aceptar' }}
+                </button>
+                <a class="btn btn--ghost" [routerLink]="['/social', t.from.username]">Contraoferta</a>
+              </div>
+            } @else {
+              <p class="muted small">Nada por responder.</p>
+            }
+          </section>
+
+          <section class="panel" aria-labelledby="duel-h">
+            <div class="panel__head">
+              <h2 id="duel-h">Duelos</h2>
+              @if (duelsForMe().length) { <span class="count num">{{ duelsForMe().length }}</span> }
+            </div>
+            @for (d of duelsForMe().slice(0, 3); track d.id) {
+              <div class="mini-duel">
+                <span class="avatar avatar--sm" [attr.data-tier]="avatarTier(d.challenger.username)" aria-hidden="true">{{ initial(d.challenger.username) }}</span>
+                <span class="mini-duel__text"><strong>{{ d.challenger.username }}</strong><span class="muted tiny">{{ d.expansionName }}</span></span>
+                <button type="button" class="btn btn--ghost btn--sm" (click)="openDuel(d)">Aceptar</button>
+              </div>
+            } @empty {
+              <p class="muted small">Nadie te ha retado.</p>
+            }
+            <button type="button" class="btn btn--ghost" (click)="pick.set('duel')">Retar a un amigo</button>
+          </section>
+        </aside>
+      </div>
     }
 
     @case ('ranking') {
-      @if (metric() !== 'points') {
-      <div class="chip-row metrics" role="group" aria-label="Juego">
-        @for (g of games; track g.id) {
-          <button type="button" class="chip" [class.active]="game() === g.id" [attr.aria-pressed]="game() === g.id" (click)="setGame(g.id)">{{ g.name }}</button>
+      <div class="ranking">
+        <div class="chip-row periods" role="group" aria-label="Periodo">
+          <button type="button" class="chip" [class.active]="period() === 'week'" [attr.aria-pressed]="period() === 'week'" (click)="period.set('week')">Esta semana</button>
+          <button type="button" class="chip" [class.active]="period() === 'season'" [attr.aria-pressed]="period() === 'season'" (click)="period.set('season')">Temporada</button>
+          <button type="button" class="chip" [class.active]="period() === 'all'" [attr.aria-pressed]="period() === 'all'" (click)="period.set('all')">Siempre</button>
+          <button type="button" class="chip" [class.active]="period() === 'today'" [attr.aria-pressed]="period() === 'today'" (click)="period.set('today')">Sobre del día</button>
+        </div>
+
+        @switch (period()) {
+          @case ('week') { <p class="muted small note">Cartas distintas nuevas desde el lunes.</p> }
+          @case ('season') { <p class="muted small note">Cartas distintas nuevas en la temporada «{{ seasonName }}».</p> }
+          @case ('all') {
+            <div class="all-controls">
+              <label class="select">
+                <span class="sr-only">Ordenar por</span>
+                <select [value]="metric()" (change)="setMetric($any($event.target).value)">
+                  <option value="points">Puntos</option>
+                  <option value="unique">Cartas distintas</option>
+                  <option value="completed">Expansiones completas</option>
+                  <option value="best">Mejor carta</option>
+                </select>
+              </label>
+              @if (metric() !== 'points') {
+                <label class="select">
+                  <span class="sr-only">Juego</span>
+                  <select [value]="game()" (change)="setGame($any($event.target).value)">
+                    @for (g of games; track g.id) { <option [value]="g.id">{{ g.name }}</option> }
+                  </select>
+                </label>
+              }
+            </div>
+          }
+          @case ('today') {
+            <p class="muted small note">Gana la carta que más vale del sobre del día (precio de mercado; si no hay, la más rara). Ábrelo desde Juegos.</p>
+          }
+        }
+
+        @if (period() === 'today') {
+          @if (daily.isLoading() && !daily.hasValue()) {
+            <p class="muted small" role="status">Cargando…</p>
+          } @else if (daily.error()) {
+            <div class="empty-state"><p>{{ errorText(daily.error()) }}</p><button type="button" class="btn btn--ghost" (click)="daily.reload()">Reintentar</button></div>
+          } @else {
+            <ol class="rank">
+              @for (d of daily.value() ?? []; track d.openingId; let i = $index) {
+                <li class="rank__row" [class.is-me]="isMe(d.user.id)">
+                  <span class="rank__pos num">{{ i + 1 }}</span>
+                  @if (d.best; as b) {
+                    <span class="thumb thumb--row" [attr.data-tier]="b.tier"><img [src]="b.imageSmall" alt="" loading="lazy" /></span>
+                  }
+                  <span class="rank__who">
+                    <strong>{{ isMe(d.user.id) ? 'Tú' : d.user.username }}</strong>
+                    @if (d.best; as b) {
+                      <span class="rarity tiny" [attr.data-tier]="b.tier"><span class="dot" aria-hidden="true"></span>{{ b.name }} · {{ b.rarity | rarityLabel }}</span>
+                    }
+                  </span>
+                  @if (d.price; as price) { <span class="price num">{{ eur(price) }}</span> }
+                </li>
+              } @empty {
+                <li class="empty-state"><h2>Nadie lo ha abierto aún</h2><p>Sé el primero: el sobre del día está en Juegos.</p></li>
+              }
+            </ol>
+          }
+        } @else if (board.error()) {
+          <div class="empty-state">
+            <h2>No se pudo cargar el ranking</h2>
+            <p>{{ errorText(board.error()) }}</p>
+            <button type="button" class="btn btn--ghost" (click)="board.reload()">Reintentar</button>
+          </div>
+        } @else if (boardRows() === null || (board.isLoading() && !board.hasValue())) {
+          <ol class="rank" aria-busy="true" aria-label="Cargando ranking">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <li class="rank__row"><span class="skeleton sk-avatar"></span><span class="skeleton sk-line"></span></li>
+            }
+          </ol>
+        } @else {
+          @if (podium().length) {
+            <ol class="podium" aria-label="Podio">
+              @for (p of podium(); track p.id) {
+                <li class="podium__step" [attr.data-pos]="p.pos" [class.is-me]="isMe(p.id)">
+                  <span class="avatar avatar--podium" [attr.data-tier]="avatarTier(p.username)" aria-hidden="true">{{ initial(p.username) }}</span>
+                  @if (isMe(p.id)) {
+                    <strong class="podium__name">{{ p.username }} (tú)</strong>
+                  } @else {
+                    <a class="podium__name" [routerLink]="['/social', p.username]"><strong>{{ p.username }}</strong></a>
+                  }
+                  <div class="podium__block">
+                    <span class="podium__pos" [attr.aria-label]="'Puesto ' + p.pos">{{ p.pos }}</span>
+                    <span class="num podium__value">{{ p.value }} <span class="podium__unit">{{ p.unit }}</span></span>
+                    @if (deltaOf(p.id); as d) {
+                      <span class="delta" [attr.data-dir]="d > 0 ? 'up' : 'down'" [attr.aria-label]="deltaLabel(d)">{{ deltaText(d) }}</span>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          }
+          <ol class="rank" [attr.start]="restOffset() + 1">
+            @for (r of restRows(); track r.id; let i = $index) {
+              <li class="rank__row" [class.is-me]="isMe(r.id)">
+                <span class="rank__pos num">{{ restOffset() + i + 1 }}</span>
+                <span class="avatar avatar--sm" [attr.data-tier]="avatarTier(r.username)" aria-hidden="true">{{ initial(r.username) }}</span>
+                <span class="rank__who">
+                  @if (isMe(r.id)) {
+                    <strong>{{ r.username }} (tú)</strong>
+                  } @else {
+                    <a [routerLink]="['/social', r.username]"><strong>{{ r.username }}</strong></a>
+                  }
+                  @if (titleOf(r.id); as t) { <span class="title-tag">{{ t }}</span> }
+                  <span class="muted tiny">{{ r.sub }}</span>
+                </span>
+                @if (deltaOf(r.id); as d) {
+                  <span class="delta" [attr.data-dir]="d > 0 ? 'up' : d < 0 ? 'down' : 'same'" [attr.aria-label]="deltaLabel(d)">{{ deltaText(d) }}</span>
+                } @else if (deltaOf(r.id) === 0) {
+                  <span class="delta" data-dir="same" aria-label="igual">=</span>
+                }
+                @if (r.thumb; as c) {
+                  <span class="thumb thumb--row" [attr.data-tier]="c.tier"><img [src]="c.imageSmall" alt="" loading="lazy" /></span>
+                }
+                @if (r.value) { <span class="rank__value num">{{ r.value }} <span class="rank__unit">{{ r.unit }}</span></span> }
+              </li>
+            } @empty {
+              @if (!podium().length) {
+                <li class="empty-state"><h2>Aún no hay nadie</h2><p>Abre sobres para entrar en el ranking.</p></li>
+              }
+            }
+          </ol>
         }
       </div>
-      }
-      <div class="chip-row metrics" role="group" aria-label="Ordenar por">
-        <button type="button" class="chip" [class.active]="metric() === 'points'" [attr.aria-pressed]="metric() === 'points'" (click)="metric.set('points')">Puntos</button>
-        <button type="button" class="chip" [class.active]="metric() === 'unique'" [attr.aria-pressed]="metric() === 'unique'" (click)="metric.set('unique')">Cartas distintas</button>
-        <button type="button" class="chip" [class.active]="metric() === 'completed'" [attr.aria-pressed]="metric() === 'completed'" (click)="metric.set('completed')">Expansiones completas</button>
-        <button type="button" class="chip" [class.active]="metric() === 'best'" [attr.aria-pressed]="metric() === 'best'" (click)="metric.set('best')">Mejor carta</button>
+    }
+
+    @case ('cambios') {
+      <div class="list-tab">
+        <app-trades-inbox />
+        <button type="button" class="btn btn--primary btn--block" (click)="pick.set('trade')">Proponer un cambio</button>
       </div>
-      @if (board.isLoading() && !board.hasValue()) {
-        <ol class="rank" aria-busy="true" aria-label="Cargando ranking">
-          @for (i of [1, 2, 3]; track i) {
-            <li class="rank__row"><span class="skeleton sk-avatar"></span><span class="skeleton sk-line"></span></li>
-          }
-        </ol>
-      } @else if (board.error()) {
-        <div class="empty-state">
-          <h2>No se pudo cargar el ranking</h2>
-          <p>{{ errorText(board.error()) }}</p>
-          <button type="button" class="btn btn--ghost" (click)="board.reload()">Reintentar</button>
-        </div>
-      } @else {
-        <ol class="rank">
-          @for (r of ranked(); track r.id; let i = $index) {
-            <li class="rank__row" [class.rank__row--me]="isMe(r.id)">
-              <span class="rank__pos num" [class.rank__pos--top]="i < 3">{{ i + 1 }}</span>
-              <span class="avatar" aria-hidden="true">{{ r.username.slice(0, 1).toUpperCase() }}</span>
-              <div class="rank__who">
-                @if (isMe(r.id)) {
-                  <strong>{{ r.username }} <span class="badge">Tú</span></strong>
-                } @else {
-                  <a [routerLink]="['/social', r.username]"><strong>{{ r.username }}</strong></a>
-                }
-                @if (titleOf(r.id); as t) { <span class="title-tag">{{ t }}</span> }
-                <span class="muted tiny">
-                  @switch (metric()) {
-                    @case ('points') { {{ r.uniqueCards.toLocaleString('es-ES') }} cartas · todos los juegos }
-                    @case ('unique') { {{ pct(r.pct) }} % de {{ gameName() }} }
-                    @case ('completed') { {{ r.gameUnique }} cartas distintas }
-                    @case ('best') {
-                      @if (r.best) { {{ r.best.card.name }} · {{ r.best.card.rarity | rarityLabel }} } @else { Sin sobres todavía }
+    }
+
+    @case ('duelos') {
+      <div class="list-tab">
+        <p class="muted small note">Cada uno abre un sobre de la misma expansión y gana la mejor carta.</p>
+        @if (duelMsg(); as m) { <p class="msg msg--error" role="alert">{{ m }}</p> }
+        @if (duels.isLoading() && !duels.hasValue()) {
+          <p class="muted small" role="status">Cargando…</p>
+        } @else if (duels.error()) {
+          <div class="empty-state"><p>{{ errorText(duels.error()) }}</p><button type="button" class="btn btn--ghost" (click)="duels.reload()">Reintentar</button></div>
+        } @else {
+          <ul class="rows">
+            @for (d of duels.value() ?? []; track d.id) {
+              <li class="row">
+                <span class="avatar" [attr.data-tier]="avatarTier(rival(d))" aria-hidden="true">{{ initial(rival(d)) }}</span>
+                <div class="row__text">
+                  <strong>
+                    @if (isMe(d.challenger.id)) { Retas a {{ rival(d) }} } @else { {{ rival(d) }} te reta }
+                    · {{ d.expansionName }}
+                  </strong>
+                  <span class="muted small">
+                    @if (d.status === 'done') {
+                      Tú <span class="num">{{ myScore(d) }}</span> · {{ rival(d) }} <span class="num">{{ theirScore(d) }}</span>
+                    } @else if (d.status === 'declined') {
+                      {{ d.createdAt | timeAgo }}
+                    } @else if (myScore(d) === null) {
+                      Te toca abrir tu sobre · {{ d.createdAt | timeAgo }}
+                    } @else {
+                      Esperando a {{ rival(d) }} · {{ d.createdAt | timeAgo }}
                     }
-                  }
-                </span>
-              </div>
-              @if (metric() === 'best') {
-                @if (bestPrice(r.id); as price) {
-                  <span class="rank__price num">{{ eur(price) }}</span>
-                }
-                @if (r.best) {
-                  <span class="rank__thumb" [attr.data-tier]="r.best.card.tier"><img [src]="r.best.card.imageSmall" alt="" loading="lazy" /></span>
-                }
-              } @else {
-                <span class="rank__value num">{{ (metric() === 'points' ? r.points : metric() === 'unique' ? r.gameUnique : r.completed).toLocaleString('es-ES') }}</span>
-              }
-            </li>
-          }
-        </ol>
-      }
-    }
-
-    @case ('trades') {
-      <app-trades-inbox />
-    }
-
-    @case ('today') {
-      <p class="muted small tab-note">Ranking del sobre del día ({{ today }}): gana la carta que más vale (precio de mercado; si no hay, la más rara). Ábrelo desde la portada.</p>
-      @if (daily.isLoading() && !daily.hasValue()) {
-        <p class="muted small" role="status">Cargando…</p>
-      } @else if (daily.error()) {
-        <div class="empty-state"><p>{{ errorText(daily.error()) }}</p><button type="button" class="btn btn--ghost" (click)="daily.reload()">Reintentar</button></div>
-      } @else {
-        <ol class="daily-rank">
-          @for (d of daily.value() ?? []; track d.openingId; let i = $index) {
-            <li class="daily-rank__row" [class.is-me]="isMe(d.user.id)">
-              <span class="daily-rank__pos num">{{ i + 1 }}</span>
-              @if (d.best; as b) {
-                <span class="feed__thumb" [attr.data-tier]="b.tier"><img [src]="b.imageSmall" alt="" loading="lazy" /></span>
-              }
-              <span class="daily-rank__text">
-                <strong>{{ isMe(d.user.id) ? 'Tú' : d.user.username }}</strong>
-                @if (d.best; as b) {
-                  <span class="feed__rarity" [attr.data-tier]="b.tier"><span class="dot"></span>{{ b.name }} · {{ b.rarity | rarityLabel }}</span>
-                }
-              </span>
-              @if (d.price; as price) {
-                <span class="rank__price num">{{ eur(price) }}</span>
-              }
-            </li>
-          } @empty {
-            <li class="empty-state"><h2>Nadie lo ha abierto aún</h2><p>Sé el primero: el sobre del día está en la portada.</p></li>
-          }
-        </ol>
-      }
-    }
-
-    @case ('market') {
-      <p class="muted small tab-note">Repetidas a la venta por polvo. Para vender una, ábrela en tu colección y toca «Vender». Tienes <strong class="num">{{ collection.wallet().dust.toLocaleString('es-ES') }}</strong> de polvo.</p>
-      @if (marketMsg(); as m) {
-        <p class="propose-msg" [class.propose-msg--error]="!m.ok" role="status">{{ m.text }}</p>
-      }
-      @if (market.isLoading() && !market.hasValue()) {
-        <p class="muted small" role="status">Cargando…</p>
-      } @else if (market.error()) {
-        <div class="empty-state"><p>{{ errorText(market.error()) }}</p><button type="button" class="btn btn--ghost" (click)="market.reload()">Reintentar</button></div>
-      } @else {
-        <ul class="market">
-          @for (l of market.value() ?? []; track l.id) {
-            <li class="market__item" [attr.data-tier]="l.card.tier">
-              <img [src]="l.card.imageSmall" alt="" loading="lazy" />
-              <div class="market__text">
-                <strong>{{ l.card.name }}</strong>
-                <span class="feed__rarity" [attr.data-tier]="l.card.tier"><span class="dot"></span>{{ l.card.rarity | rarityLabel }}@if (l.reverse) { · holo inverso }</span>
-                <span class="muted tiny">{{ l.card.expansionName }} · {{ isMe(l.seller.id) ? 'tuya' : l.seller.username }}</span>
-              </div>
-              @if (isMe(l.seller.id)) {
-                <button type="button" class="btn btn--ghost market__btn" [disabled]="busyListing() === l.id" (click)="cancelListing(l)">Retirar</button>
-              } @else {
-                <button type="button" class="btn btn--primary market__btn" [disabled]="busyListing() === l.id || collection.wallet().dust < l.price" (click)="buy(l)">
-                  <span class="num">{{ l.price.toLocaleString('es-ES') }}</span> polvo
-                </button>
-              }
-            </li>
-          } @empty {
-            <li class="empty-state"><h2>El mercadillo está vacío</h2><p>Pon a la venta una repetida desde su ficha.</p></li>
-          }
-        </ul>
-      }
-    }
-
-    @case ('duels') {
-      <p class="muted small tab-note">Reta a un amigo desde su perfil: cada uno abre un sobre de la misma expansión y gana la mejor carta.</p>
-      @if (duelMsg(); as m) { <p class="propose-msg propose-msg--error" role="alert">{{ m }}</p> }
-      @if (duels.isLoading() && !duels.hasValue()) {
-        <p class="muted small" role="status">Cargando…</p>
-      } @else if (duels.error()) {
-        <div class="empty-state"><p>{{ errorText(duels.error()) }}</p><button type="button" class="btn btn--ghost" (click)="duels.reload()">Reintentar</button></div>
-      } @else {
-        <ul class="duels">
-          @for (d of duels.value() ?? []; track d.id) {
-            <li class="duel" [attr.data-result]="d.status === 'done' ? duelResult(d) : d.status">
-              <div class="duel__text">
-                <strong>Contra {{ rival(d) }}</strong>
-                <span class="muted tiny">{{ d.expansionName }} · {{ d.createdAt | timeAgo }}</span>
-                @if (d.status === 'done') {
-                  <span class="duel__result">
-                    @switch (duelResult(d)) {
-                      @case ('win') { 🏆 Has ganado }
-                      @case ('lose') { Has perdido }
-                      @default { Empate }
-                    }
-                    <span class="muted tiny num">({{ myScore(d) }} – {{ theirScore(d) }})</span>
                   </span>
-                } @else if (d.status === 'declined') {
-                  <span class="muted small">Rechazado</span>
-                } @else if (myScore(d) === null) {
-                  <span class="small">Te toca abrir tu sobre</span>
-                } @else {
-                  <span class="muted small">Esperando a {{ rival(d) }}…</span>
-                }
-              </div>
-              @if (d.status === 'pending' && myScore(d) === null) {
-                <div class="duel__actions">
-                  <button type="button" class="btn btn--primary market__btn" (click)="openDuel(d)">Abrir mi sobre</button>
-                  @if (!isMe(d.challenger.id)) {
-                    <button type="button" class="btn btn--ghost market__btn" (click)="decline(d)">Rechazar</button>
+                  @if (d.status === 'pending' && myScore(d) === null) {
+                    <div class="row__actions">
+                      <button type="button" class="btn btn--primary btn--sm" (click)="openDuel(d)">Abrir mi sobre</button>
+                      @if (!isMe(d.challenger.id)) {
+                        <button type="button" class="btn btn--ghost btn--sm" (click)="decline(d)">Ahora no</button>
+                      }
+                    </div>
                   }
                 </div>
-              }
-            </li>
-          } @empty {
-            <li class="empty-state"><h2>Sin duelos</h2><p>Entra en el perfil de un amigo y toca «Retar a un duelo».</p></li>
-          }
-        </ul>
-      }
+                <span class="status" [attr.data-kind]="duelBadge(d).kind">{{ duelBadge(d).text }}</span>
+              </li>
+            } @empty {
+              <li class="empty-state"><h2>Sin duelos</h2><p>Reta a un amigo: gana quien saque la mejor carta.</p></li>
+            }
+          </ul>
+        }
+        <button type="button" class="btn btn--primary btn--block" (click)="pick.set('duel')">Retar a un amigo</button>
+      </div>
     }
 
-    @case ('friends') {
-      @if (tradeDraft(); as d) {
-        <p class="draft-note" role="status">
-          Tienes <strong class="num">{{ d.cardIds.length }}</strong> {{ d.cardIds.length === 1 ? 'repetida lista' : 'repetidas listas' }}
-          para ofrecer: elige a un amigo y saldrán ya marcadas.
+    @case ('mercadillo') {
+      <div class="list-tab">
+        <h2 class="section-title">Mercadillo</h2>
+        <p class="muted small note">Repetidas a la venta por polvo. Para vender una, ábrela en tu colección y toca «Vender». Tienes <strong class="num strong">{{ collection.wallet().dust.toLocaleString('es-ES') }}</strong> de polvo.</p>
+        @if (marketMsg(); as m) {
+          <p class="msg" [class.msg--error]="!m.ok" role="status">{{ m.text }}</p>
+        }
+        @if (market.isLoading() && !market.hasValue()) {
+          <p class="muted small" role="status">Cargando…</p>
+        } @else if (market.error()) {
+          <div class="empty-state"><p>{{ errorText(market.error()) }}</p><button type="button" class="btn btn--ghost" (click)="market.reload()">Reintentar</button></div>
+        } @else {
+          <ul class="rows">
+            @for (l of market.value() ?? []; track l.id) {
+              <li class="row">
+                <span class="thumb thumb--row" [attr.data-tier]="l.card.tier"><img [src]="l.card.imageSmall" alt="" loading="lazy" /></span>
+                <div class="row__text">
+                  <strong>{{ l.card.name }}</strong>
+                  <span class="rarity tiny" [attr.data-tier]="l.card.tier"><span class="dot" aria-hidden="true"></span>{{ l.card.rarity | rarityLabel }}@if (l.reverse) { · holo inverso }</span>
+                  <span class="muted tiny">{{ l.card.expansionName }} · {{ isMe(l.seller.id) ? 'tuya' : l.seller.username }}</span>
+                </div>
+                @if (isMe(l.seller.id)) {
+                  <button type="button" class="btn btn--ghost btn--sm" [disabled]="busyListing() === l.id" (click)="cancelListing(l)">Retirar</button>
+                } @else {
+                  <button type="button" class="btn btn--primary btn--sm" [disabled]="busyListing() === l.id || collection.wallet().dust < l.price" (click)="buy(l)">
+                    <span class="num">{{ l.price.toLocaleString('es-ES') }}</span> polvo
+                  </button>
+                }
+              </li>
+            } @empty {
+              <li class="empty-state"><h2>El mercadillo está vacío</h2><p>Pon a la venta una repetida desde su ficha.</p></li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  }
+
+  <!-- Elegir amigo para proponer un cambio o retar. -->
+  @if (pick(); as p) {
+    <div class="sheet-backdrop" aria-hidden="true" (click)="pick.set(null)"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pick-h">
+      <div class="sheet__head">
+        <h2 id="pick-h">{{ p === 'trade' ? 'Proponer un cambio' : 'Retar a un amigo' }}</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="pick.set(null)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      @if (p === 'trade' && tradeDraft(); as d) {
+        <p class="small draft-note" role="status">
+          Tienes <strong class="num">{{ d.cardIds.length }}</strong> {{ d.cardIds.length === 1 ? 'repetida lista' : 'repetidas listas' }} para ofrecer: elige a un amigo y saldrán ya marcadas.
+        </p>
+      } @else {
+        <p class="muted small">
+          {{ p === 'trade' ? 'Elige a quién: en su perfil marcas repetidas suyas y tuyas.' : 'Elige a quién: en su perfil eliges la expansión y abres tu sobre.' }}
         </p>
       }
-      @if (board.isLoading() && !board.hasValue()) {
-        <ul class="friends" aria-busy="true" aria-label="Cargando amigos">
-          @for (i of [1, 2, 3]; track i) {
-            <li class="friend"><span class="skeleton sk-avatar"></span><span class="skeleton sk-line"></span></li>
-          }
-        </ul>
-      } @else if (board.error()) {
-        <div class="empty-state">
-          <h2>No se pudieron cargar tus amigos</h2>
-          <p>{{ errorText(board.error()) }}</p>
-          <button type="button" class="btn btn--ghost" (click)="board.reload()">Reintentar</button>
-        </div>
-      } @else {
-        <ul class="friends">
-          @for (f of friends(); track f.id) {
-            <li>
-              <a class="friend" [routerLink]="['/social', f.username]">
-                <span class="avatar" aria-hidden="true">{{ f.username.slice(0, 1).toUpperCase() }}</span>
-                <span class="friend__text">
-                  <strong>{{ f.username }}</strong>
-                  <span class="muted tiny">
-                    {{ f.points.toLocaleString('es-ES') }} puntos · {{ f.uniqueCards }} cartas
-                    @if (f.lastOpenedAt) { · {{ f.lastOpenedAt | timeAgo }} }
-                  </span>
-                </span>
-                @if (f.best) {
-                  <span class="rank__thumb" [attr.data-tier]="f.best.card.tier"><img [src]="f.best.card.imageSmall" alt="" loading="lazy" /></span>
-                }
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-              </a>
-            </li>
-          } @empty {
-            <li class="empty-state">
-              <h2>Todavía estás solo</h2>
-              <p>
-                @if (auth.isAdmin()) { Crea cuentas para tus colegas desde Estadísticas → Usuarios. } @else { Pide al admin que dé de alta a tus colegas. }
-              </p>
-            </li>
-          }
-        </ul>
-      }
-    }
+      <ul class="sheet__list">
+        @for (f of friends(); track f.id) {
+          <li>
+            <a class="friend" [routerLink]="['/social', f.username]" [queryParams]="p === 'duel' ? { retar: 1 } : {}">
+              <span class="avatar" [attr.data-tier]="avatarTier(f.username)" [class.is-online]="f.online" aria-hidden="true">{{ initial(f.username) }}<span class="avatar__dot"></span></span>
+              <span class="friend__text"><strong>{{ f.username }}</strong><span class="friend__status">{{ friendStatus(f) }}</span></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </a>
+          </li>
+        } @empty {
+          <li class="muted small">Todavía no hay nadie más.</li>
+        }
+      </ul>
+    </div>
   }
 </section>

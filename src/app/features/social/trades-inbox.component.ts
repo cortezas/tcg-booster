@@ -3,24 +3,28 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { Profile } from '../../core/social/social.service';
 import { Trade, TradeLine, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
-import { TimeAgoPipe } from '../../shared/pipes/time-ago.pipe';
+import { timeAgo } from '../../shared/pipes/time-ago.pipe';
 
 const STATUS_ES: Record<Trade['status'], string> = {
   pending: 'Pendiente',
-  accepted: 'Aceptado',
+  accepted: 'Hecho',
   rejected: 'Rechazado',
   cancelled: 'Cancelado',
 };
 
-/** Bandeja de intercambios: recibidos (aceptar/rechazar), enviados (cancelar) e historial. */
+/**
+ * Bandeja de cambios (rediseño v2): una fila por cambio con su estado (Pendiente, Enviado, Completado…); los
+ * pendientes salen abiertos con las cartas y los botones, el historial se despliega al tocarlo.
+ */
 @Component({
   selector: 'app-trades-inbox',
-  imports: [RouterLink, NgTemplateOutlet, TimeAgoPipe],
+  imports: [RouterLink, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (list.isLoading() && !list.hasValue()) {
-      <ul class="trades" aria-busy="true" aria-label="Cargando intercambios">
+      <ul class="trades" aria-busy="true" aria-label="Cargando cambios">
         @for (i of [1, 2]; track i) { <li class="trade"><span class="skeleton sk"></span></li> }
       </ul>
     } @else if (list.error()) {
@@ -33,47 +37,49 @@ const STATUS_ES: Record<Trade['status'], string> = {
       <ul class="trades">
         @for (t of sorted(); track t.id) {
           <li class="trade" [class.trade--pending]="t.status === 'pending'">
-            <div class="trade__head">
-              <span>
-                @if (isIncoming(t)) {
-                  <a [routerLink]="['/social', t.from.username]"><strong>{{ t.from.username }}</strong></a> te propone un cambio
-                } @else {
-                  Propuesto a <a [routerLink]="['/social', t.to.username]"><strong>{{ t.to.username }}</strong></a>
+            <details [open]="t.status === 'pending'">
+              <summary class="trade__head">
+                <span class="avatar" aria-hidden="true">{{ other(t).username.slice(0, 1).toUpperCase() }}</span>
+                <span class="trade__text">
+                  <strong>{{ other(t).username }} · {{ count(give(t)) }} por {{ count(get(t)) }}</strong>
+                  <span class="muted tiny">{{ subtitle(t) }}</span>
+                </span>
+                <span class="status" [attr.data-kind]="badge(t).kind">{{ badge(t).text }}</span>
+              </summary>
+              <div class="trade__body">
+                <div class="trade__sides">
+                  <div class="side">
+                    <span class="eyebrow">Das</span>
+                    <ng-container *ngTemplateOutlet="lines; context: { $implicit: give(t) }" />
+                  </div>
+                  <div class="side">
+                    <span class="eyebrow">Recibes</span>
+                    <ng-container *ngTemplateOutlet="lines; context: { $implicit: get(t) }" />
+                  </div>
+                </div>
+                @if (errors()[t.id]; as err) {
+                  <p class="error" role="alert">{{ err }}</p>
                 }
-              </span>
-              <span class="badge" [class.badge--active]="t.status === 'accepted'">{{ status(t) }}</span>
-            </div>
-            <div class="trade__sides">
-              <div class="side">
-                <span class="eyebrow">Das</span>
-                <ng-container *ngTemplateOutlet="lines; context: { $implicit: give(t) }" />
-              </div>
-              <div class="side">
-                <span class="eyebrow">Recibes</span>
-                <ng-container *ngTemplateOutlet="lines; context: { $implicit: get(t) }" />
-              </div>
-            </div>
-            <p class="muted tiny">{{ (t.resolvedAt ?? t.createdAt) | timeAgo }}</p>
-            @if (errors()[t.id]; as err) {
-              <p class="error" role="alert">{{ err }}</p>
-            }
-            @if (t.status === 'pending') {
-              <div class="trade__actions">
-                @if (isIncoming(t)) {
-                  <button type="button" class="btn btn--ghost" [disabled]="busy() === t.id" (click)="respond(t, false)">Rechazar</button>
-                  <button type="button" class="btn btn--primary" [disabled]="busy() === t.id" (click)="respond(t, true)">
-                    {{ busy() === t.id ? 'Cambiando…' : 'Aceptar' }}
-                  </button>
-                } @else {
-                  <button type="button" class="btn btn--ghost" [disabled]="busy() === t.id" (click)="cancel(t)">Cancelar propuesta</button>
+                @if (t.status === 'pending') {
+                  <div class="trade__actions">
+                    @if (isIncoming(t)) {
+                      <button type="button" class="btn btn--primary" [disabled]="busy() === t.id" (click)="respond(t, true)">
+                        {{ busy() === t.id ? 'Cambiando…' : 'Aceptar' }}
+                      </button>
+                      <a class="btn btn--ghost" [routerLink]="['/social', t.from.username]">Contraoferta</a>
+                      <button type="button" class="btn btn--ghost" [disabled]="busy() === t.id" (click)="respond(t, false)">Rechazar</button>
+                    } @else {
+                      <button type="button" class="btn btn--ghost" [disabled]="busy() === t.id" (click)="cancel(t)">Cancelar propuesta</button>
+                    }
+                  </div>
                 }
               </div>
-            }
+            </details>
           </li>
         } @empty {
           <li class="empty-state">
             <h2>Sin cambios todavía</h2>
-            <p>Entra en el perfil de un amigo, elige repetidas suyas y tuyas y propón un cambio.</p>
+            <p>Elige a un amigo, marca repetidas suyas y tuyas y propón un cambio.</p>
           </li>
         }
       </ul>
@@ -104,29 +110,72 @@ const STATUS_ES: Record<Trade['status'], string> = {
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     .trade {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 14px;
-      border-radius: var(--radius);
+      border-radius: 16px;
       background: var(--bg-elev);
-      box-shadow: inset 0 0 0 1px var(--border-soft);
     }
     .trade--pending {
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
     }
     .trade__head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 0.92rem;
+      gap: 12px;
+      min-height: 44px;
+      padding: 14px;
+      list-style: none;
+      cursor: pointer;
+      border-radius: 16px;
     }
-    .trade__head a {
-      color: var(--text);
+    .trade__head::-webkit-details-marker {
+      display: none;
+    }
+    .trade__head:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+    .avatar {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--bg-elev-3);
+      font-weight: 700;
+    }
+    .trade__text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.875rem;
+    }
+    .status {
+      flex: none;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--bg-elev-3);
+      color: var(--text-dim);
+    }
+    .status[data-kind='alert'] {
+      background: color-mix(in srgb, var(--danger) 15%, transparent);
+      color: var(--danger-text);
+    }
+    .status[data-kind='ok'] {
+      background: color-mix(in srgb, var(--success) 15%, transparent);
+      color: var(--price);
+    }
+    .trade__body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0 14px 14px;
     }
     .trade__sides {
       display: grid;
@@ -149,12 +198,12 @@ const STATUS_ES: Record<Trade['status'], string> = {
     }
     .line {
       position: relative;
-      width: 40px;
+      width: 48px;
       aspect-ratio: 63 / 88;
       border-radius: 4.6% / 3.4%;
       overflow: hidden;
       background: var(--silhouette);
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--tier) 60%, transparent);
+      box-shadow: 0 0 0 1.5px var(--tier, var(--border));
     }
     .line img {
       width: 100%;
@@ -171,29 +220,32 @@ const STATUS_ES: Record<Trade['status'], string> = {
       font-size: 0.6rem;
       background: rgb(10 12 18 / 0.85);
     }
-    .nothing {
-      margin: 0;
-    }
+    .nothing,
     .tiny {
-      font-size: 0.75rem;
       margin: 0;
+      font-size: 0.75rem;
     }
     .error {
       margin: 0;
       font-size: 0.85rem;
-      color: #ff9c9c;
+      color: var(--danger-text);
     }
     .trade__actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
-    .trade__actions .btn:only-child {
-      grid-column: 1 / -1;
+    .trade__actions .btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      font-size: 0.875rem;
     }
     .sk {
       display: block;
-      height: 120px;
+      height: 72px;
+      border-radius: 16px;
     }
   `,
 })
@@ -224,8 +276,22 @@ export class TradesInboxComponent {
     return this.isIncoming(t) ? t.offer : t.request;
   }
 
-  protected status(t: Trade): string {
-    return STATUS_ES[t.status];
+  protected other(t: Trade): Profile {
+    return this.isIncoming(t) ? t.from : t.to;
+  }
+  protected count(lines: readonly TradeLine[]): string {
+    const n = lines.reduce((s, l) => s + l.qty, 0);
+    return `${n} ${n === 1 ? 'carta' : 'cartas'}`;
+  }
+  protected subtitle(t: Trade): string {
+    if (t.status === 'pending') return this.isIncoming(t) ? `Te lo propuso ${timeAgo(t.createdAt)}` : `Esperando a ${t.to.username}`;
+    return `${STATUS_ES[t.status]} ${timeAgo(t.resolvedAt ?? t.createdAt)}`;
+  }
+  /** Pastilla de estado: Pendiente (te toca), Enviado, Completado, Rechazado o Cancelado. */
+  protected badge(t: Trade): { text: string; kind: 'alert' | 'ok' | 'muted' } {
+    if (t.status === 'pending') return this.isIncoming(t) ? { text: 'Pendiente', kind: 'alert' } : { text: 'Enviado', kind: 'muted' };
+    if (t.status === 'accepted') return { text: 'Completado', kind: 'ok' };
+    return { text: t.status === 'rejected' ? 'Rechazado' : 'Cancelado', kind: 'muted' };
   }
 
   protected async respond(t: Trade, accept: boolean): Promise<void> {

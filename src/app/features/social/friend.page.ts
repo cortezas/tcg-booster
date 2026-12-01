@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
@@ -41,6 +41,8 @@ export class FriendPage {
 
   /** Parámetro de ruta */
   readonly username = input.required<string>();
+  /** `?retar=1` (desde Social → Retar a un amigo): abre el reto al entrar. */
+  readonly retar = input<string>();
 
   protected readonly side = signal<Side>('get');
   protected readonly games = SOCIAL_GAMES;
@@ -96,7 +98,7 @@ export class FriendPage {
   protected readonly extras = inject(SocialExtrasService);
 
   private readonly router = inject(Router);
-  protected readonly duelOpen = signal(false);
+  protected readonly duelOpen = linkedSignal(() => !!this.retar());
   protected readonly duelExpansion = signal<string>('');
   protected readonly duelBusy = signal(false);
   protected readonly duelMsg = signal<string | null>(null);

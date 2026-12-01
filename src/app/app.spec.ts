@@ -75,7 +75,7 @@ describe('App (navegación v2)', () => {
     expect(text('.drawer .nav-group__title')).toEqual(['Jugar', 'Comunidad', 'Progreso', 'Más']);
     expect(text('.drawer .nav-link__label')).toEqual([
       'Juegos', 'Inventario', 'Buscar cartas',
-      'Social', 'Cambios', 'Duelos',
+      'Social', 'Cambios', 'Duelos', 'Mercadillo',
       'Pase de temporada', 'Tienda', 'Perfil',
       'Ajustes', 'Cerrar sesión',
     ]);

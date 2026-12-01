@@ -142,8 +142,19 @@ El plan gratis se pausa tras 7 días sin uso: `.github/workflows/keepalive.yml` 
 
 `core/social/social.service.ts` lee perfiles, colecciones y sobres ajenos (RLS ya lo permite) y usa funciones
 SQL para los agregados (`social_leaderboard`, `social_best_pulls`, `social_expansion_counts`, `pull_score`).
-`/social`: muro (mejor carta de cada sobre con holo o mejor), ranking (cartas distintas, expansiones completas,
-mejor carta) y amigos. `/social/:username`: comparar repetidas ("te puede dar" / "le puedes dar") y sus
+`/social` (rediseño v2, `?tab=muro|ranking|cambios|duelos|mercadillo|hoy|amigos`): pestañas Muro · Ranking · Cambios ·
+Duelos (+ Mercadillo con el botón de la cabecera y en el menú). **Muro** (`features/social/social-feed.ts`, puro y testeado):
+tiradas (holo o mejor, con precio), fundidas (`golden_cards`; si la tabla no existe, nada), cambios que esperan tu
+respuesta y retos de duelo, con filtros Todo/Tiradas/Fundidas y reacciones Fuego/Envidia (`fire`/`cry`, iconos SVG).
+Amigos: fila en el móvil, columna con buscador en el ordenador; "en línea" = abrió un sobre hace <10 min (no hay
+presencia real). **Ranking**: Esta semana / Temporada = cartas distintas nuevas (`newCardsSince`: un `count` por usuario
+sobre `collections.first_obtained_at`), Siempre = puntos u otra métrica (desplegables), Sobre del día; podio de 3 y
+subidas/bajadas respecto al último día que entraste (localStorage `tb-social-rank`, sin histórico en servidor).
+Ordenador (≥1024): 3 columnas (amigos · muro · ranking semanal, cambio pendiente y duelos). "Proponer un cambio" /
+"Retar a un amigo" abren una hoja para elegir amigo (`/social/:u?retar=1` abre el reto).
+Ojo: `social_best_pulls` supera el tiempo máximo del servidor (8 s) con tantos sobres: va en su propio `resource` y
+solo se pide en Siempre · Mejor carta; nunca meterla en el `Promise.all` del ranking (lo tumbaba entero).
+`/social/:username`: comparar repetidas ("te puede dar" / "le puedes dar") y sus
 expansiones; la colección de un amigo es la página normal con `?de=usuario` (solo lectura, marca "Te falta").
 PostgREST devuelve máx. 1000 filas: `collectionOf` pagina, y TAMBIÉN el repositorio (`getAll`, `getOpenings`,
 `getMarks` con `fetchAllPages`): sin paginar, a partir de 1000 cartas distintas "desaparecían" de la colección.

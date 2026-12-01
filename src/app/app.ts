@@ -63,6 +63,7 @@ const ICONS = {
   cog: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
   trade: 'M7 7h13l-3-3M17 17H4l3 3',
   duel: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2',
+  market: 'M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6',
   admin: 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',
   out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
 };
@@ -838,6 +839,7 @@ export class App {
           ...(pending ? { tag: { text: String(pending), sr: ' por responder', kind: 'alert' as const } } : {}),
         },
         { label: 'Duelos', icon: ICONS.duel, group: 'community', path: '/social', query: { tab: 'duelos' } },
+        { label: 'Mercadillo', icon: ICONS.market, group: 'community', path: '/social', query: { tab: 'mercadillo' } },
       );
     }
     items.push(

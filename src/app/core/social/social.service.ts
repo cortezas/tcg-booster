@@ -45,6 +45,15 @@ export interface ActivityItem {
   extraHits: number;
 }
 
+/** Carta fundida (dorada) de alguien, sin los datos de la carta. */
+export interface GoldenRow {
+  user: Profile;
+  cardId: string;
+  gameId: GameId;
+  expansionId: string;
+  createdAt: number;
+}
+
 /** Desde qué carta sale en el muro: holo o mejor (pullScore ≥ holo normal). */
 export const ACTIVITY_MIN_SCORE = pullScore({ tier: 'holo', reverse: false });
 
@@ -170,6 +179,51 @@ export class SocialService {
       .limit(limit * 3);
     if (error) throw error;
     return toActivity(data as unknown as ActivityRow[]).slice(0, limit);
+  }
+
+  /**
+   * Cartas distintas conseguidas desde una fecha por cada usuario (ranking de la semana y de la temporada).
+   * Una petición `count` por usuario (sin descargar filas): somos pocos amigos.
+   */
+  async newCardsSince(userIds: readonly string[], since: number): Promise<Map<string, number>> {
+    const db = await this.db();
+    const iso = new Date(since).toISOString();
+    const counts = await Promise.all(
+      userIds.map(async (id) => {
+        const { count, error } = await db
+          .from('collections')
+          .select('card_id', { count: 'exact', head: true })
+          .eq('user_id', id)
+          .gte('first_obtained_at', iso);
+        if (error) throw error;
+        return [id, count ?? 0] as const;
+      }),
+    );
+    return new Map(counts);
+  }
+
+  /** Últimas cartas fundidas de todos (tabla `golden_cards`; si aún no existe, lista vacía). */
+  async recentGolden(limit = 20): Promise<GoldenRow[]> {
+    const { data, error } = await (await this.db())
+      .from('golden_cards')
+      .select('card_id, game_id, expansion_id, created_at, profiles(id, username)')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) return [];
+    return (data as unknown as Record<string, unknown>[]).flatMap((r) => {
+      const p = r['profiles'] as Profile | Profile[] | null;
+      const user = Array.isArray(p) ? p[0] : p;
+      if (!user) return [];
+      return [
+        {
+          user,
+          cardId: r['card_id'] as string,
+          gameId: r['game_id'] as GameId,
+          expansionId: r['expansion_id'] as string,
+          createdAt: Date.parse(r['created_at'] as string),
+        },
+      ];
+    });
   }
 
   private db(): Promise<SupabaseClient> {
