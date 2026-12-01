@@ -27,16 +27,15 @@ import { RevealStackComponent } from './components/reveal-stack.component';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
-import { expansionAbbr, oddsText, packOdds } from '../../core/pack/pack-odds';
+import { oddsText, packOdds } from '../../core/pack/pack-odds';
 import { RarityTier, TIER_LABELS, tierScore } from '../../core/models';
-import { SobreArtComponent } from '../../shared/components/sobre-art/sobre-art.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 
 type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, PackSummaryComponent, SeriesLabelPipe, SobreArtComponent, RarityLabelPipe],
+  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, PackSummaryComponent, SeriesLabelPipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
@@ -310,7 +309,6 @@ export class PackOpeningPage {
   /** Sobres que quedan en la cola después del actual (columna izquierda del ordenador). */
   protected readonly queueLeft = computed(() => Math.max(0, this.batchSize() - this.batchIndex() - 1));
   protected readonly queueThumbs = computed(() => Array.from({ length: Math.min(4, this.queueLeft()) }, (_, i) => i));
-  protected readonly abbr = computed(() => expansionAbbr(this.pack()?.expansion.name ?? ''));
 
   private readonly info = inject(CardInfoService);
   /** Precios de la expansión: valor del sobre (resumen) y precio de la carta (revelado de escritorio). */

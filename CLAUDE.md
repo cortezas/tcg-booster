@@ -620,7 +620,10 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
 5. Varios sobres seguidos: selector 1/5/10 en el sobre cerrado (o `?sobres=5` desde la expansión). **Cola** (5 y 10,
    rediseño v2): tras cada sobre, su resumen ("Resumen del sobre 2 de 5") con "Abrir el siguiente (3 de 5)"; al acabar,
    resumen conjunto (15 mejores). La **caja de 36 no cambia**: los sobres van seguidos sin resumen intermedio. El título
-   lleva "· sobre N de M". **Ordenador** (≥1024): sobre con la cola a la izquierda (`SobreArt` en pila) y "Qué puede
+   lleva "· sobre N de M". En el móvil el sobre y la primera carta quedan a la misma altura (arriba, sin centrar).
+   **Ordenador** (≥1024): a pantalla completa (sin el ancho máximo de `.page`: su `overflow-x: clip` cortaba en un
+   rectángulo los efectos de las cartas buenas) con el contenido centrado a 1.200 px; sobre con la cola a la izquierda
+   (el mismo sobre en pequeño, `.qpack`) y "Qué puede
    salir" a la derecha (`packOdds`); revelando, la anterior a la izquierda, ficha (rareza, NUEVA, número, precio,
    "Primera copia / Ya la tenías") a la derecha y tira de huecos abajo (`reveal-stack` emite `position`); resumen con
    rejilla de 5 y panel (mejor carta, colección antes → después, valor, repetidas, polvo si las conviertes y XP:

@@ -78,8 +78,9 @@ Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de l
 - [ ] Social: reescribir o indexar `social_best_pulls` (>8 s, la corta el servidor). Migración con permiso.
 - [ ] Social: comprobar con cuentas reales aceptar/rechazar cambios y duelos desde el muro y la columna derecha.
 - [ ] Inventario: probar "Ofrecer en un cambio" con una cuenta real.
-- [ ] Apertura (ordenador): la cola de la izquierda usa `SobreArt`; cambiarla por el sobre real en pequeño, como el
-      panel de la expansión. "Compartir en el muro" es "Ver en el muro" (las tiradas buenas ya salen solas): decidir si
+- [x] Apertura (ordenador): la cola de la izquierda ya es el sobre real en pequeño (`.qpack`).
+- [ ] Expansión: igual que la cola, cambiar el `SobreArt` del panel por el sobre real.
+- [ ] "Compartir en el muro" es "Ver en el muro" (las tiradas buenas ya salen solas): decidir si
       hace falta compartir a mano otras.
 - [ ] Probar todo en un móvil de verdad (las pruebas de móvil han sido con marcos de 390 px en Chrome).
 
