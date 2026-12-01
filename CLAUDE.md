@@ -412,7 +412,7 @@ caché) y marca las que tienes. "Guardar como objetivo" ("Todos los «charizard�
   nombre, nº de cartas; variantes `premium` y `flat`; escala con `width`, todo en `cqw`), anillo de progreso (móvil) o barra
   por rarezas (ordenador), probabilidades por sobre (`core/pack/pack-odds.ts`: `packOdds` con los mismos pesos que la apertura,
   "1 de cada N"; la hoja "Ver todas las probabilidades" da por nivel y por rareza) y "¿Cuántos sobres?" 1/5/10 → `open?sobres=5`
-  (la apertura lo lee como tanda inicial; las tandas que no caben en el límite de hoy salen desactivadas). Pestañas Todas /
+  (también "Caja" = 36; la apertura lo usa y NO vuelve a enseñar su selector; las tandas que no caben en el límite de hoy salen desactivadas). Pestañas Todas /
   Tengo / Faltan / Repetidas con contador; Favoritas, Deseos y rarezas como chips. Móvil: barra fija abajo; ordenador: panel
   de 340 px a la izquierda. El color del sobre es el dominante de la carta de portada (`coverCard` + `dominantColor`).
   Ojo: `data.value()` LANZA si el resource está en error; en la plantilla usa `exp()` (o `hasValue()` antes).
