@@ -24,9 +24,9 @@ Léelo entero antes de tocar nada. `CLAUDE.md` es el índice (detalle en `docs/a
 ## Estado (02-12-2026)
 
 - Worktree `.claude/worktrees/rediseno-v2-fase-4-social-ddc6a4`, rama `claude/rediseno-v2-fase-4-social-ddc6a4`, SIN subir.
-  Rediseño fase 12 (`docs/rediseno/IMPLEMENTACION.md`): fases 0-5 hechas (piezas, ficha, buscador, Cambios, Duelos).
-  Falta la **fase 6** (repaso final, incluidas las doradas «Bóveda» en las rejillas de colección e inventario).
-- Después: rediseñar el **perfil del amigo** (`/social/:username`) para proponer cambios (filtros, sin scroll infinito).
+  Rediseño fase 12 (`docs/rediseno/IMPLEMENTACION.md`): fases 0-6 hechas (piezas, ficha, buscador, Cambios, Duelos y repaso final).
+- Siguiente: diseños nuevos en Claude Design del **Mercadillo** y del **perfil del amigo** (`/social/:username`, para
+  proponer cambios con filtros y sin scroll infinito). Prompt listo en `docs/prompt-claude-design-fase-13.md`.
 - Subida prevista: jueves noche o viernes. Ese día, con permiso, aplicar en producción (`db push --include-all`):
   `shop_golden`, `shop_premium_qty`, `season_elite`, `golden_stars`, `social_realtime`. Ya aplicada sola:
   `20261202001000_social_speed.sql` (ranking rápido; la app de ahora la usa).

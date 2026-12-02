@@ -152,7 +152,6 @@
                   <!-- La carta con sus efectos (foil que se mueve, marco y purpurina de su rareza, fundida), como en el buscador. -->
                   <span class="item__card">
                     <app-holo-card [card]="i.card" [tier]="i.tier" [reverse]="(i.entry.reverseCount ?? 0) > 0" [golden]="i.stars" [gyro]="false" />
-                    @if (i.golden) { <span class="item__gold" aria-hidden="true">{{ '★'.repeat(i.stars) }}</span> }
                     @if (i.entry.count > 1) { <span class="item__qty num" aria-hidden="true">×{{ i.entry.count }}</span> }
                     @if (i.isNew && !selecting()) { <span class="item__new" aria-hidden="true"></span> }
                     @if (selecting() && selectable(i)) {

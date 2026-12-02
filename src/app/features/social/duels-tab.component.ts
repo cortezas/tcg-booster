@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -30,6 +30,7 @@ export interface DuelFriend {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './duels-tab.component.html',
   styleUrl: './duels-tab.component.scss',
+  host: { '(document:keydown)': 'onSheetKey($event)' },
 })
 export class DuelsTabComponent {
   private readonly extras = inject(SocialExtrasService);
@@ -37,6 +38,7 @@ export class DuelsTabComponent {
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Amigos a los que se puede retar. */
   readonly friends = input<readonly DuelFriend[]>([]);
@@ -155,9 +157,39 @@ export class DuelsTabComponent {
 
   /** Abre la hoja (con un amigo ya elegido si viene de su perfil). */
   openSheet(friend: DuelFriend | null = null): void {
+    this.returnFocus = document.activeElement as HTMLElement | null;
     this.friend.set(friend ?? this.friends()[0] ?? null);
     this.msg.set(null);
     this.sheet.set(true);
+    // Foco dentro de la hoja (primer amigo o cerrar).
+    setTimeout(() => this.el.nativeElement.querySelector<HTMLElement>('.rsheet .opt.on, .rsheet .icon-btn')?.focus());
+  }
+  protected closeSheet(): void {
+    this.sheet.set(false);
+    this.returnFocus?.focus();
+  }
+  private returnFocus: HTMLElement | null = null;
+
+  /** Esc cierra la hoja; Tab no sale de ella. */
+  protected onSheetKey(e: KeyboardEvent): void {
+    if (!this.sheet()) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      this.closeSheet();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = [...this.el.nativeElement.querySelectorAll<HTMLElement>('.rsheet button:not([disabled])')];
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
   protected setGame(id: string): void {
     this.game.set(id as GameId);
@@ -169,7 +201,7 @@ export class DuelsTabComponent {
     const exp = this.expChosen();
     if (!f || !exp) return;
     if (this.sample()) {
-      this.sheet.set(false);
+      this.closeSheet();
       this.toast.show(`Retarías a ${f.username} en ${exp.label}`, 'trophy');
       return;
     }

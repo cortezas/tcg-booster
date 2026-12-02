@@ -1115,46 +1115,74 @@ a:focus-visible {
   }
 }
 
-// Dorada (10 copias fundidas): borde de oro que brilla y sello con estrella.
+// Dorada «Bóveda» (como la fundida de holo-card, en ligero para la rejilla): marco de oro que barre, tinte cálido,
+// 4 remaches en las esquinas y sello con las estrellas abajo. El halo crece con las estrellas.
 .cell.golden {
-  box-shadow:
-    0 0 0 2px #c9971c,
-    0 0 14px rgb(255 216 107 / 0.55);
-}
+  box-shadow: 0 0 12px rgb(242 193 78 / 0.35);
 
-.cell__gold {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  z-index: 2;
-  // Pastilla oscura con las estrellas (como la miniatura de FundidaCard).
-  padding: 1px 6px;
-  transform: translateX(-50%);
-  border-radius: 999px;
-  background: rgb(6 7 11 / 0.85);
-  color: #ffd45c;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.5;
-  white-space: nowrap;
-  box-shadow: 0 0 0 1px rgb(247 215 116 / 0.7);
+  img {
+    filter: sepia(0.22) saturate(1.12) brightness(1.04);
+  }
+  // Marco de oro (máscara de borde) que barre.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 3px;
+    border-radius: inherit;
+    background: var(--gold);
+    background-size: 200% 100%;
+    animation: gold-sweep-bg 4s linear infinite;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  // Tinte y remaches (sustituye al filo de rareza).
+  &:not(.missing)::after {
+    top: 0;
+    height: auto;
+    z-index: 2;
+    background:
+      radial-gradient(circle at 8px 8px, #fff1c2 0 1.4px, #9a7014 2px 2.6px, transparent 3px),
+      radial-gradient(circle at calc(100% - 8px) 8px, #fff1c2 0 1.4px, #9a7014 2px 2.6px, transparent 3px),
+      radial-gradient(circle at 8px calc(100% - 8px), #fff1c2 0 1.4px, #9a7014 2px 2.6px, transparent 3px),
+      radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #fff1c2 0 1.4px, #9a7014 2px 2.6px, transparent 3px),
+      linear-gradient(180deg, rgb(242 193 78 / 0.1), transparent 40%, rgb(242 193 78 / 0.16));
+    pointer-events: none;
+  }
 }
-
-// El halo crece con las estrellas.
 .cell.golden[data-stars='2'] {
-  box-shadow:
-    0 0 0 2px #e2b24a,
-    0 0 18px rgb(255 216 107 / 0.65);
+  box-shadow: 0 0 18px rgb(242 193 78 / 0.5);
 }
 .cell.golden[data-stars='3'] {
-  box-shadow:
-    0 0 0 3px #ffd86b,
-    0 0 26px rgb(242 193 78 / 0.8);
+  box-shadow: 0 0 26px rgb(242 193 78 / 0.7);
 }
 
-.cell.golden {
-  img {
-    filter: sepia(0.25) saturate(1.15) brightness(1.05);
+// Sello con las estrellas, abajo en el centro (como el de la Bóveda).
+.cell__gold {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  z-index: 3;
+  padding: 1px 7px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe08a, #c9971c);
+  color: #3a2700;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1px rgb(58 39 0 / 0.5),
+    0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell.golden::before {
+    animation: none;
   }
 }

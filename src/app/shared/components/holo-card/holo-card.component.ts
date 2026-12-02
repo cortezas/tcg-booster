@@ -42,6 +42,22 @@ export function goldenStars(v: unknown): number {
 
 export type GoldStyle = 'boveda' | 'gold' | 'noir' | 'chrome' | 'smoke';
 
+/** Un solo IntersectionObserver para todas las cartas: marca `is-offscreen` en las que no se ven. */
+let sharedObserver: IntersectionObserver | null | undefined;
+function offscreenObserver(): IntersectionObserver | null {
+  if (sharedObserver !== undefined) return sharedObserver;
+  sharedObserver =
+    typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) e.target.classList.toggle('is-offscreen', !e.isIntersecting);
+          },
+          { rootMargin: '200px' },
+        )
+      : null;
+  return sharedObserver;
+}
+
 @Component({
   selector: 'app-holo-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -114,6 +130,14 @@ export class HoloCardComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    // Rendimiento: el foil y los marcos animados se pausan fuera de la pantalla (rejillas largas en el móvil).
+    afterNextRender(() => {
+      const el = this.host.nativeElement;
+      const io = offscreenObserver();
+      if (!io) return;
+      io.observe(el);
+      destroyRef.onDestroy(() => io.unobserve(el));
+    });
     afterNextRender(() => {
       this.apply(0.5, 0.5, 0);
       const unsubscribe = this.tiltService.subscribe((t) => {

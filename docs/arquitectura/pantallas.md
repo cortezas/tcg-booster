@@ -159,3 +159,14 @@ que decide— resaltada), el marcador sube con la suma y al final enseña la pun
 ×100 + la suma, igual que `submit_duel`; `duelWinner` usa lo mismo) con banda «¡Ganas el duelo!», +XP y Revancha / Seguir.
 «Ver resultado» (o Espacio) salta al final. Con reducir movimiento sale todo de golpe.
 
+
+### Repaso final (rediseño fase 12, fase 6)
+
+- **Doradas «Bóveda» en las rejillas**: en Colección (`.cell.golden`) la celda lleva el mismo lenguaje que la ficha: marco
+  dorado enmascarado con barrido (`--gold`, `gold-sweep-bg`), tinte y 4 remaches, sello de estrellas abajo al centro y
+  halo que crece con `data-stars`; sin animación con reducir movimiento. En Inventario sobra la etiqueta propia
+  (`item__gold`): ya la dibuja `app-holo-card` con `[golden]`.
+- **Rendimiento**: `app-holo-card` comparte un único `IntersectionObserver` (margen 200 px) que marca `is-offscreen` y pausa
+  el foil y los marcos animados fuera de la pantalla (rejillas largas en el móvil).
+- **Teclado y lectores**: la hoja «Retar a un amigo» atrapa el foco (Tab), se cierra con Esc y devuelve el foco al botón;
+  el marcador del cara a cara ya no es `aria-live` (cantaba cada pareja); el resultado final va en `role="status"`.

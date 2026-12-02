@@ -1214,3 +1214,10 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
     animation: none;
   }
 }
+
+// Fuera de la pantalla (IntersectionObserver en el TS): todas las animaciones en pausa.
+:host(.is-offscreen) *,
+:host(.is-offscreen) *::before,
+:host(.is-offscreen) *::after {
+  animation-play-state: paused !important;
+}
