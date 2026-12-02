@@ -1,0 +1,498 @@
+<div class="scrim" (click)="closed.emit()"></div>
+
+<!-- Ordenador: flechas fuera del diálogo. -->
+@if (nav(); as n) {
+  <button type="button" class="navb navb--prev" [attr.aria-label]="'Carta anterior' + (n.prevName ? ': ' + n.prevName : '')" (click)="go(-1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <button type="button" class="navb navb--next" [attr.aria-label]="'Carta siguiente' + (n.nextName ? ': ' + n.nextName : '')" (click)="go(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
+}
+
+<section class="dialog" role="dialog" aria-modal="true" [attr.aria-label]="'Ficha de ' + card().name" tabindex="-1">
+  <!-- ═════ Escenario ═════ -->
+  <div class="stage" [class.is-fusing]="fusing()" [class.is-missing]="missing()" (pointerdown)="onStageDown($event)" (pointerup)="onStageUp($event)" (pointercancel)="onStageUp($event)">
+    <!-- Móvil: barra de arriba (cerrar · posición · girar · ampliar). -->
+    <div class="mtop">
+      <button type="button" class="rbtn" aria-label="Cerrar ficha" (click)="closed.emit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <span class="mtop__pos num">@if (nav(); as n) { {{ n.index }} / {{ n.total }} }</span>
+      <button type="button" class="rbtn" [attr.aria-label]="flipped() ? 'Ver la parte delantera' : 'Girar carta'" (click)="flipped.set(!flipped())">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" /></svg>
+      </button>
+      <button type="button" class="rbtn" aria-label="Ampliar" (click)="zoomed.set(true)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+      </button>
+    </div>
+
+    <!-- Ordenador: de dónde vienes y posición. -->
+    <div class="stage__head">
+      <span class="eyebrow">@if (nav()?.from; as f) { Vienes de {{ f }} } @else { {{ gameName() }} }</span>
+      @if (nav(); as n) { <span class="num faint small">{{ n.index }} / {{ n.total }}</span> }
+    </div>
+
+    <div class="stage__persp">
+      <div class="stage__tilt" appStageTilt [appStageTiltOff]="fusing() || flipped()">
+        <div class="flip" [class.is-flipped]="flipped()">
+          <div class="face face--front">
+            <app-holo-card
+              [card]="shownCard()"
+              [tier]="tier()"
+              [reverse]="showReverse()"
+              [golden]="shownStars()"
+              [missing]="missing()"
+              [interactive]="false"
+              [gyro]="false"
+              highRes
+            />
+            <span class="stage__glare" aria-hidden="true"></span>
+          </div>
+          <div class="face face--back">
+            @if (card().imageBack; as back) {
+              <!-- Carta de doble cara: por detrás, su otra cara. -->
+              <img class="other-face" [src]="back" [alt]="card().name + ' (otra cara)'" draggable="false" />
+            } @else {
+              <app-card-back [gameId]="gameId()" [variant]="backVariant(card())" />
+            }
+          </div>
+        </div>
+      </div>
+      <div class="stage__floor" aria-hidden="true"></div>
+
+      @if (missing()) {
+        <span class="stage__missing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+          Te falta
+        </span>
+      }
+
+      @if (fusing()) {
+        <!-- Fundir (2,3 s): copias doradas que entran, anillo, destello y sello. -->
+        <div class="fuse-flash" aria-hidden="true"></div>
+        <div class="fuse-ring" aria-hidden="true"></div>
+        <div class="fuse-ghosts" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="fuse-stamp" aria-hidden="true"><b>{{ starText[fuseTo()] }}</b><span>¡{{ levelNames[fuseTo()] }}!</span></div>
+      }
+
+      @if (nav()) {
+        <!-- Móvil: flechas a los lados de la carta (además de deslizar). -->
+        <button type="button" class="rbtn mnav mnav--prev" aria-label="Carta anterior" (click)="go(-1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button type="button" class="rbtn mnav mnav--next" aria-label="Carta siguiente" (click)="go(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      }
+    </div>
+
+    <!-- Ordenador: girar, ampliar y atajos. -->
+    <div class="stage__tools">
+      <button type="button" class="btn btn--ghost btn--s" (click)="flipped.set(!flipped())">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" /></svg>
+        Girar
+      </button>
+      <button type="button" class="btn btn--ghost btn--s" (click)="zoomed.set(true)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        Ampliar
+      </button>
+      <span class="keys faint" aria-hidden="true">
+        @if (nav()) { <kbd>←</kbd><kbd>→</kbd> cambiar · }
+        <kbd>F</kbd> girar · <kbd>Esc</kbd>
+      </span>
+    </div>
+  </div>
+
+  <!-- ═════ Información (columna en el ordenador; hoja de dos alturas en el móvil) ═════ -->
+  <div class="info" [class.is-expanded]="expanded()">
+    <button type="button" class="handle" [attr.aria-label]="expanded() ? 'Bajar la hoja' : 'Subir la hoja'" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())"></button>
+    <button type="button" class="close-x" aria-label="Cerrar ficha" (click)="closed.emit()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+
+    <div class="info__scroll">
+      <!-- Cabecera -->
+      <header class="head">
+        <div class="head__game">
+          <span class="abbr num">{{ gameAbbr() }}</span>
+          <span class="dim">{{ gameName() }}@if (expansionName()) { · {{ expansionName() }} }</span>
+        </div>
+        <h1 class="head__name">{{ card().name }}</h1>
+        <div class="head__meta">
+          <span class="rarity-pill" [attr.data-tier]="tier()">{{ card().rarity | rarityLabel }}</span>
+          <span class="num dim">{{ card().number }}</span>
+          @if (isNew()) { <span class="badge badge--new">¡NUEVA!</span> }
+          @if (shownStars() > 0) { <span class="badge badge--gold">{{ starText[shownStars()] }} {{ levelNames[shownStars()] }}</span> }
+        </div>
+      </header>
+
+      <!-- Acciones rápidas (ordenador; en el móvil van en la barra de abajo) -->
+      <div class="quick">
+        @if (owned()) {
+          <button type="button" class="btn btn--ghost btn--s" [class.on]="isFav()" [attr.aria-pressed]="isFav()" (click)="toggle('fav')">
+            <svg viewBox="0 0 24 24" [attr.fill]="isFav() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+            Favorita
+          </button>
+        }
+        @if (owned() || missing()) {
+          <button type="button" class="btn btn--ghost btn--s" [class.on]="isWish()" [attr.aria-pressed]="isWish()" (click)="toggle('wish')">
+            <svg viewBox="0 0 24 24" [attr.fill]="isWish() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+            {{ isWish() ? 'En tus deseos' : 'Deseo' }}
+          </button>
+        }
+        @if (owned()) {
+          <button type="button" class="btn btn--ghost btn--s" [class.on]="inBinder()" [attr.aria-pressed]="inBinder()" (click)="toggleBinder()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+            {{ inBinder() ? 'En tu Top 9' : 'Top 9' }}
+          </button>
+        }
+        @if (canUpload()) {
+          <label class="btn btn--ghost btn--s" [class.busy]="uploading()">
+            <input type="file" accept="image/*" class="visually-hidden" [disabled]="uploading()" (change)="upload($event)" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></svg>
+            {{ uploading() ? 'Subiendo…' : 'Subir imagen' }}
+          </label>
+        }
+      </div>
+
+      @if (error(); as e) { <p class="err" role="alert">{{ e }}</p> }
+
+      <!-- Móvil: tres cifras (copias · mercado · nivel). -->
+      <div class="stats">
+        <div class="stat">
+          <span>{{ missing() ? 'Tienes' : 'Copias' }}</span>
+          <b class="num">{{ missing() ? '0' : '×' + count() }}</b>
+        </div>
+        <div class="stat">
+          <span>Mercado</span>
+          @if (marketLoading()) { <b class="num sk-text">0,00 €</b> }
+          @else { <b class="num" [class.price]="priceNow() !== null" [class.faint]="priceNow() === null">{{ priceNow() !== null ? eur(priceNow()) : 'Sin precio' }}</b> }
+        </div>
+        <div class="stat">
+          @if (canForge()) {
+            <span>Nivel</span><b [class.dustc]="stars() > 0">{{ stars() > 0 ? starText[stars()] + ' ' + levelNames[stars()] : 'Sin fundir' }}</b>
+          } @else if (missing()) {
+            <span>Polvo</span><b class="num">{{ num(dust()) }}</b>
+          } @else {
+            <span>Repetidas</span><b class="num">{{ duplicates() }}</b>
+          }
+        </div>
+      </div>
+
+      @if (owned()) {
+        <!-- Móvil (hoja media): fundición en pequeño; al tocarla se sube la hoja. -->
+        @if (canForge()) {
+          <button type="button" class="forge forge--mini" [class.just]="justFused()" (click)="expanded.set(true)">
+            <span class="forge__in">
+              <span class="medal medal--mini" [class.medal--off]="stars() === 0">{{ stars() > 0 ? starText[stars()] : '★' }}</span>
+              <span class="forge__mini-text">
+                <span class="row"><b>{{ forgeTitle() }}</b><span class="num dim">@if (nextCost(); as c) { {{ forgeProgress() }}/{{ c }} }</span></span>
+                <span class="meter meter--gold meter--thin"><i [style.width.%]="nextCost() ? (forgeProgress() / nextCost()!) * 100 : 100"></i></span>
+              </span>
+            </span>
+          </button>
+        }
+
+        <div class="more">
+          <!-- Tus copias + mercado -->
+          <div class="tiles">
+            <div class="tile">
+              <span class="eyebrow">Tus copias</span>
+              <div class="segment" role="radiogroup" aria-label="Versión">
+                <button type="button" role="radio" class="segment__b" [class.on]="!showReverse()" [attr.aria-checked]="!showReverse()" [disabled]="normalCount() === 0" (click)="reverseView.set(false)">
+                  Normal <span class="n">×{{ normalCount() }}</span>
+                </button>
+                @if (reverseCount() > 0) {
+                  <button type="button" role="radio" class="segment__b" [class.on]="showReverse()" [attr.aria-checked]="showReverse()" (click)="reverseView.set(true)">
+                    {{ revLabel() }} <span class="n">×{{ reverseCount() }}</span>
+                  </button>
+                }
+              </div>
+              <span class="faint small">
+                @if (entry(); as e) { Desde {{ e.firstObtainedAt | date: 'd MMM y' }} · }
+                <b class="dim">{{ duplicates() > 0 ? duplicates() + (duplicates() === 1 ? ' repetida' : ' repetidas') : 'sin repetidas' }}</b>
+              </span>
+            </div>
+            <div class="tile">
+              <span class="eyebrow">{{ marketSource() }}</span>
+              @if (marketLoading()) {
+                <span class="skeleton sk-price"></span>
+                <span class="skeleton sk-line"></span>
+              } @else if (priceNow() !== null) {
+                <b class="num price big">{{ eur(priceNow()) }}</b>
+                @if (market(); as m) {
+                  <span class="faint small">
+                    @if (showReverse() && m.normal) { Normal {{ eur(m.normal) }} }
+                    @else if (!showReverse() && m.reverse && reverseCount() > 0) { {{ revLabel() }} {{ eur(m.reverse) }} }
+                    @else if (m.avg30) { Media 30 días {{ eur(m.avg30) }} }
+                    @else if (m.low) { Desde {{ eur(m.low) }} }
+                  </span>
+                }
+                @if (ownedValue(); as v) { <span class="dim small">Tus copias valen <b class="num price">{{ eur(v) }}</b></span> }
+              } @else {
+                <b class="noprice">Sin precio de mercado</b>
+                <span class="faint small">No hay ventas recientes de esta versión.</span>
+              }
+            </div>
+          </div>
+
+          <!-- Fundición -->
+          @if (canForge()) {
+            <div class="forge" [class.just]="justFused()">
+              <div class="forge__in forge__full">
+                <div class="forge__top">
+                  <span class="medal" [class.medal--off]="stars() === 0">{{ stars() > 0 ? starText[stars()] : '★' }}</span>
+                  <div class="forge__title">
+                    <span class="eyebrow gold">Fundición</span>
+                    <b class="display">{{ forgeTitle() }}</b>
+                    <span class="dim small">{{ forgeSub() }}</span>
+                  </div>
+                </div>
+                <ol class="ladder">
+                  @for (l of ladder(); track l.n) {
+                    <li class="step" [attr.data-state]="l.state || null"><b>{{ l.stars }} {{ l.name }}</b><span>{{ l.detail }}</span></li>
+                  }
+                </ol>
+                @if (nextCost(); as c) {
+                  <div class="forge__go">
+                    <div class="forge__bar">
+                      <div class="row small"><span class="dim">Copias para {{ starText[stars() + 1] }}</span><b class="num">{{ forgeProgress() }}/{{ c }}</b></div>
+                      <div class="meter meter--gold"><i [style.width.%]="(forgeProgress() / c) * 100"></i></div>
+                    </div>
+                    @if (forgeReady()) {
+                      <button type="button" class="btn btn--gold" [disabled]="fusing()" (click)="fuse()">Fundir {{ c }} para {{ starText[stars() + 1] }}</button>
+                    } @else {
+                      <button type="button" class="btn btn--ghost" disabled>Te faltan {{ c - forgeProgress() }} copias</button>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Repetidas: vender y convertir -->
+          @if (duplicates() > 0) {
+            <div class="dups">
+              <div class="dups__row">
+                @if (extras.enabled) {
+                  <button type="button" class="btn btn--ghost" [class.on]="selling()" [attr.aria-expanded]="selling()" (click)="openSell()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z" /><circle cx="7.5" cy="8.5" r="1.5" /></svg>
+                    <span class="lbl">Vender<span class="hide-m"> en el mercadillo</span></span>
+                    <span class="sub num">sugerido {{ num(defaultPrice()) }}</span>
+                  </button>
+                }
+                <button type="button" class="btn btn--ghost" [class.confirm]="convertConfirm()" [disabled]="converting()" (click)="convert()">
+                  <svg class="dustc" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor" /></svg>
+                  <span class="lbl">{{ convertConfirm() ? '¿Seguro? Toca otra vez' : 'Convertir repetidas' }}</span>
+                  <span class="sub num dustc">+{{ num(dustGain()) }}</span>
+                </button>
+              </div>
+              @if (convertConfirm()) {
+                <p class="faint small">Es una carta buena: te quedas con 1 copia y pierdes el progreso para fundirla.</p>
+              }
+              @if (selling()) {
+                <form class="sell tile" (submit)="$event.preventDefault(); sell()">
+                  <span class="dim small">Pones <b class="num">1</b> repetida a la venta. Precio en polvo:</span>
+                  <label class="field">
+                    <svg class="dustc" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor" /></svg>
+                    <input type="number" inputmode="numeric" min="1" max="100000" aria-label="Precio en polvo" [value]="sellPrice()" (input)="sellPrice.set(+$any($event.target).value)" />
+                  </label>
+                  <button type="submit" class="btn btn--primary btn--s" [disabled]="sellBusy() || sellPrice() < 1">{{ sellBusy() ? 'Publicando…' : 'Publicar' }}</button>
+                </form>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (missing()) {
+        <!-- Te falta -->
+        <div class="tile want">
+          <div class="want__top">
+            <div>
+              <b class="display">Te falta</b>
+              @if (holders.value()?.length) {
+                <span class="dim small">La {{ holders.value()!.length === 1 ? 'tiene' : 'tienen' }} <b class="txt">{{ holderNames() }}</b> repetida.</span>
+              } @else if (holders.isLoading()) {
+                <span class="dim small sk-text">Buscando quién la tiene…</span>
+              } @else {
+                <span class="dim small">Cómprala con polvo o ábrela en un sobre.</span>
+              }
+            </div>
+            <div class="want__price">
+              <span class="eyebrow">{{ marketSource() }}</span>
+              <b class="num price">{{ priceNow() !== null ? eur(priceNow()) : '—' }}</b>
+            </div>
+          </div>
+          <div class="want__buy">
+            <button type="button" class="btn btn--primary" [disabled]="!enoughDust() || buying()" (click)="buy()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor" /></svg>
+              {{ buying() ? 'Comprando…' : 'Comprar por ' + num(cost()) }}
+            </button>
+            @if (wildcard(); as w) {
+              <button type="button" class="btn btn--ghost" [disabled]="buying()" (click)="redeem(w)">
+                Canjear {{ wildName(w) }} <span class="sub">tienes {{ season.items()[w] }}</span>
+              </button>
+            } @else {
+              <button type="button" class="btn btn--ghost" [class.on]="isWish()" [attr.aria-pressed]="isWish()" (click)="toggle('wish')">
+                <svg viewBox="0 0 24 24" [attr.fill]="isWish() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+                {{ isWish() ? 'En tus deseos' : 'Añadir a deseos' }}
+              </button>
+            }
+          </div>
+          <div class="want__foot">
+            @if (!enoughDust()) { <span class="dim small">Te faltan <b class="num">{{ num(cost() - dust()) }}</b> de polvo: convierte repetidas.</span> }
+            @if (holders.value()?.[0]; as h) {
+              <a class="btn btn--ghost btn--s" [routerLink]="['/social', h.username]" (click)="closed.emit()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4" /></svg>
+                Proponer un cambio a {{ h.username }}
+              </a>
+            }
+            <span class="faint num small grow-left">Tu polvo: {{ num(dust()) }}</span>
+          </div>
+        </div>
+      }
+
+      <div class="more">
+        <!-- Ficha técnica -->
+        <details class="fold" open>
+          <summary>
+            <b>Ficha técnica</b>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </summary>
+          <div class="tech">
+            @if (gid() === 'pokemon') {
+              @if (details.isLoading()) {
+                <span class="skeleton sk-line"></span>
+                <span class="skeleton sk-line sk-line--short"></span>
+              } @else if (details.error()) {
+                <div class="tile retry">
+                  <span class="small">No hemos podido cargar la ficha técnica. {{ offline() ? 'Estás sin conexión.' : 'Suele ser la conexión.' }}</span>
+                  <button type="button" class="btn btn--ghost btn--s" (click)="details.reload()">Reintentar</button>
+                </div>
+              } @else if (details.value(); as d) {
+                <dl class="kv">
+                  @if (d.hp) { <dt>PS</dt><dd class="num">{{ d.hp }}</dd> }
+                  @if (d.types.length) { <dt>Tipo</dt><dd>{{ typeNames(d.types) }}</dd> }
+                  @if (d.stage) { <dt>Fase</dt><dd>{{ stageName(d.stage) }}</dd> }
+                  @if (d.weaknesses.length) { <dt>Debilidad</dt><dd>{{ typeNames(weaknessTypes(d)) }} {{ d.weaknesses[0].value }}</dd> }
+                  @if (d.retreat !== null) { <dt>Retirada</dt><dd class="num">{{ d.retreat }}</dd> }
+                  @if (d.illustrator) { <dt>Ilustración</dt><dd>{{ d.illustrator }}</dd> }
+                </dl>
+                @for (a of d.abilities; track a.name) {
+                  <div class="move tile">
+                    <div class="move__head"><span class="tag">Habilidad</span><b>{{ a.name }}</b></div>
+                    <span class="dim small">{{ a.effect }}</span>
+                  </div>
+                }
+                @for (a of d.attacks; track a.name) {
+                  <div class="move tile">
+                    <div class="move__head">
+                      <span class="cost">
+                        @for (c of a.cost; track $index) { <span class="en" [attr.data-type]="energyKey(c)" [attr.title]="typeName(c)">{{ energyInitial(c) }}</span> }
+                      </span>
+                      <b class="grow">{{ a.name }}</b>
+                      @if (a.damage) { <b class="num">{{ a.damage }}</b> }
+                    </div>
+                    @if (a.effect) { <span class="dim small">{{ a.effect }}</span> }
+                  </div>
+                }
+                @if (d.effect) { <p class="dim small">{{ d.effect }}</p> }
+              } @else {
+                <p class="faint small">No hay ficha técnica para esta carta.</p>
+              }
+            } @else {
+              <dl class="kv">
+                <dt>Número</dt><dd class="num">{{ card().number }}</dd>
+                @if (card().typeLine) {
+                  <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
+                }
+                @if (card().artist && gid() !== 'football' && gid() !== 'nba') { <dt>Ilustración</dt><dd>{{ card().artist }}</dd> }
+              </dl>
+            }
+          </div>
+        </details>
+
+        <!-- Atribuciones -->
+        <footer class="attrib faint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+          <span>
+            @switch (gid()) {
+              @case ('pokemon') {
+                Datos e imagen: <a href="https://tcgdex.dev" target="_blank" rel="noopener">TCGdex</a>; precio de Cardmarket.
+                Pokémon © Nintendo / The Pokémon Company. App de fans, gratuita y no oficial.
+              }
+              @case ('magic') {
+                Imagen y datos: <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.
+                Magic: The Gathering © Wizards of the Coast. App de fans, gratuita y no oficial.
+              }
+              @case ('football') {
+                Foto: {{ card().artist }}, vía <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>.
+                Datos: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. App de fans, no oficial.
+              }
+              @case ('nba') {
+                Foto: {{ card().artist }}, vía <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>.
+                Datos: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. App de fans, no oficial.
+              }
+              @case ('lol') {
+                Imagen: Data Dragon de Riot Games. TCG Booster no está respaldado por Riot Games y no refleja las opiniones de
+                Riot Games ni de nadie implicado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas
+                las propiedades asociadas son marcas comerciales o registradas de Riot Games, Inc.
+              }
+              @default {
+                Imagen y precio de mercado aproximado: catálogo público de TCGplayer (TCGCSV). App de fans, gratuita y no oficial.
+              }
+            }
+          </span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Móvil: barra de acciones (3 iconos + la acción principal) -->
+    <div class="abar">
+      @if (owned()) {
+        <button type="button" class="ibtn" [class.on]="isFav()" aria-label="Favorita" [attr.aria-pressed]="isFav()" (click)="toggle('fav')">
+          <svg viewBox="0 0 24 24" [attr.fill]="isFav() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+        </button>
+      }
+      @if (owned() || missing()) {
+        <button type="button" class="ibtn" [class.on]="isWish()" aria-label="Deseo" [attr.aria-pressed]="isWish()" (click)="toggle('wish')">
+          <svg viewBox="0 0 24 24" [attr.fill]="isWish() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+        </button>
+      }
+      @if (owned()) {
+        <button type="button" class="ibtn" [class.on]="inBinder()" [attr.aria-label]="inBinder() ? 'Quitar de tu Top 9' : 'Poner en tu Top 9'" [attr.aria-pressed]="inBinder()" (click)="toggleBinder()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+        </button>
+      }
+      @if (primary(); as p) {
+        @if (p.kind !== 'none') {
+          <button
+            type="button"
+            class="btn abar__main"
+            [class.btn--gold]="p.kind === 'fuse'"
+            [class.btn--primary]="p.kind === 'buy'"
+            [class.btn--ghost]="p.kind === 'convert' || p.kind === 'top'"
+            [disabled]="p.off"
+            (click)="runPrimary()"
+          >{{ p.text }}</button>
+        } @else {
+          <button type="button" class="btn btn--ghost abar__main" (click)="closed.emit()">Cerrar</button>
+        }
+      }
+    </div>
+  </div>
+</section>
+
+@if (zoomed()) {
+  <div class="zoom" role="dialog" aria-modal="true" aria-label="Carta ampliada">
+    <div class="zoom__scroller" [class.is-big]="zoomBig()" (dblclick)="zoomBig.set(!zoomBig())">
+      <img [src]="shownCard().imageLarge || shownCard().imageSmall" [alt]="card().name" draggable="false" />
+    </div>
+    <div class="zoom__bar">
+      <button type="button" class="btn btn--ghost" (click)="zoomBig.set(!zoomBig())">{{ zoomBig() ? 'Encajar' : 'Acercar' }}</button>
+      <button type="button" class="btn" (click)="zoomed.set(false); zoomBig.set(false)">Cerrar</button>
+    </div>
+  </div>
+}

@@ -440,7 +440,7 @@ caché) y marca las que tienes. "Guardar como objetivo" ("Todos los «charizard�
 - **Valor**: copias × tendencia de Cardmarket con los JSON de `prices/` (por expansión en la colección y total en
   Estadísticas). TCGdex solo da precios por carta (ni sets ni GraphQL), por eso se pre-descargan.
 - **Favoritas / Deseos**: tabla `card_marks` (los amigos pueden ver tus deseos) o `marks` en Dexie (v3).
-  Deseos se marcan en la hoja de comprar con polvo de una carta que falta.
+  Deseos se marcan en la ficha (también la de una carta que falta).
 
 ### Hit garantizado, cajas, eventos y numeradas (`core/pack/pack-boost.ts`, `core/economy/events.ts`)
 
@@ -495,7 +495,7 @@ guardados en el dispositivo.
   en un día cuenta un 25 % (`cappedDay`). La XP no se guarda: sale de los sobres de la temporada (`getOpeningsSince`) y
   `CollectionService.lastOpening` la suma al momento.
 - Premios (`REWARDS`): pista normal y élite (élite = 5 retos semanales en la temporada). Polvo, comodines
-  (`wild_rare|ultra|special|star`: canjear por una carta que falte, botón en la hoja de comprar con polvo), sobres con
+  (`wild_rare|ultra|special|star`: canjear por una carta que falte, botón en la ficha de la carta que falta), sobres con
   hit / dorados (chips al abrir un sobre: fuerzan ultra+ / especial+ con `minTier`), dorsos exclusivos (`season-*.jpg`,
   `activeSeasonBack` en `season-cosmetics.ts` sustituye el dorso de todos los juegos), títulos (`profiles.title`, se ven en
   Social) y en el 50 la carta exclusiva "Guardiana Estelar" (diseño propio en CSS) o un Comodín estelar.
@@ -565,6 +565,16 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
 - Clases globales: `.rarity-pill`, `.btn--gold`, `.btn--line-danger`, `.badge--ok|ko|gold`, `.cnt`, `.segment`/
   `.segment__b` (con `.n`), `.stat-kpi`, `.progress-ring` (`--p`), `.medal(--silver|--off)`, `.meter(--gold|--dust)`,
   `.hl`, `.pulse-dot`, `.res--w|l|t`, `.pair-in` (`--d`). Página de pruebas: `/piezas` (sin menú, no guarda nada).
+- **Ficha de carta (fase 2)**, `card-detail.component.{ts,html,scss}`: diálogo 600 | 1fr en el ordenador (flechas a los
+  lados, ← → cambian, F gira, Esc cierra, foco atrapado) y hoja de DOS alturas en el móvil (asa: media con 3 cifras,
+  alta con todo; barra de acciones abajo con un botón principal: comprar / fundir / convertir / Top 9). Escenario con
+  `appStageTilt`, deslizar cambia de carta. `nav: CardNav` (posición, «Vienes de…», precarga de la siguiente) y `(step)`:
+  colección (lo que se ve: rejilla filtrada o carpeta), inventario (lo filtrado) y resumen del sobre (lo mostrado); helpers
+  `cardNavOf` / `stepIn`. Fundir con animación (destello, anillo, 6 copias que convergen, sello; `fuseGolden` mientras
+  tanto). Convertir las repetidas de UNA carta (`dustDuplicates` con una entrada; ultra o mejor pide un segundo toque).
+  Precio de los `prices/` de todos los juegos. **`missing`**: la carta que te falta abre la misma ficha (comprar con polvo,
+  comodín, deseo y «La tienen nora y teo» → proponer cambio: `SocialService.holdersOf`, repetidas de otros, solo con
+  cuenta). `craft-sheet` ya no existe. Toasts en favorita, deseo, Top 9, convertir, comprar y fundir.
 
 ### Holo inverso
 

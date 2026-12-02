@@ -5,6 +5,9 @@ import { CollectionService } from '../../../core/collection/collection.service';
 import { APP_CONFIG } from '../../../core/config/app-config';
 import { CatalogService } from '../../../core/data/catalog.service';
 import { CardInfoService } from '../../../core/data/card-info.service';
+import { SeasonService } from '../../../core/economy/season.service';
+import { SocialExtrasService } from '../../../core/social/extras.service';
+import { SocialService } from '../../../core/social/social.service';
 
 import { Card, RarityTier } from '../../../core/models';
 import { PackSummaryComponent } from './pack-summary.component';
@@ -28,9 +31,12 @@ describe('PackSummaryComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: CollectionService, useValue: { entries: signal(new Map()), favorites: signal(new Set()), wallet: signal({ dust: 0, crafted: 0, dusted: 0 }) } },
-        { provide: CardInfoService, useValue: { details: () => Promise.resolve(null) } },
-        { provide: CatalogService, useValue: { forget: () => undefined } },
+        { provide: CollectionService, useValue: { entries: signal(new Map()), favorites: signal(new Set()), wishlist: signal(new Set()), golden: signal(new Map()), wallet: signal({ dust: 0, crafted: 0, dusted: 0 }) } },
+        { provide: CardInfoService, useValue: { details: () => Promise.resolve(null), prices: () => Promise.resolve(null) } },
+        { provide: SeasonService, useValue: { items: signal([]) } },
+        { provide: SocialExtrasService, useValue: { enabled: false, binder: signal([]) } },
+        { provide: SocialService, useValue: { enabled: false } },
+        { provide: CatalogService, useValue: { forget: () => undefined, game: () => undefined } },
         // El detalle de carta usa AuthService (subir imagen solo admin): sin Supabase en el test.
         { provide: APP_CONFIG, useValue: { collectionBackend: 'indexeddb', supabase: { url: '', anonKey: '' }, auth: { usernameDomain: 'x' } } },
       ],
@@ -60,7 +66,7 @@ describe('PackSummaryComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     (el.querySelector('.cell') as HTMLElement).click();
     fixture.detectChanges();
-    expect(el.querySelector('app-card-detail h2')?.textContent).toBe('Carta 2');
+    expect(el.querySelector('app-card-detail h1')?.textContent?.trim()).toBe('Carta 2');
     (el.querySelector('app-card-detail .close-x') as HTMLElement).click();
     fixture.detectChanges();
     expect(el.querySelector('app-card-detail')).toBeNull();

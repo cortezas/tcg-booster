@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 
 import { CollectionService } from '../../../core/collection/collection.service';
-import { CardDetailComponent } from '../../collection/components/card-detail.component';
+import { CardDetailComponent, cardNavOf, stepIn } from '../../collection/components/card-detail.component';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { pullScore } from '../../../core/pack/pack-opener';
 import { tierScore } from '../../../core/models';
@@ -120,6 +120,9 @@ import { summaryStats } from '../summary-stats';
         [tier]="s.pulled.tier"
         [entry]="entries().get(s.pulled.card.id)"
         [gameId]="gameId()"
+        [isNew]="s.isNew"
+        [nav]="selectedNav()"
+        (step)="stepSelected($event)"
         (closed)="selected.set(null)"
       />
     }
@@ -366,6 +369,17 @@ export class PackSummaryComponent {
   readonly gameId = input<string>();
   /** Carta abierta en grande (como en la colección: inclinar, girar, ampliar). */
   protected readonly selected = signal<RevealItem | null>(null);
+  private readonly selectedIndex = computed(() => {
+    const s = this.selected();
+    return s ? this.shown().indexOf(s) : -1;
+  });
+  protected readonly selectedNav = computed(() =>
+    cardNavOf(this.shown(), this.selectedIndex(), (i) => i.pulled.card, 'Tu sobre'),
+  );
+  protected stepSelected(dir: -1 | 1): void {
+    const next = stepIn(this.shown(), this.selectedIndex(), dir);
+    if (next) this.selected.set(next);
+  }
   readonly god = input(false);
   /** Sobres de la tanda (1 = resumen normal). */
   readonly packs = input(1);

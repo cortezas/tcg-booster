@@ -11,7 +11,7 @@ import { gameAbbr } from '../../core/data/game-meta';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Card, Expansion, Game, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
 import { TradeDraftService } from '../../core/social/trade-draft.service';
-import { CardDetailComponent } from '../collection/components/card-detail.component';
+import { CardDetailComponent, cardNavOf, stepIn } from '../collection/components/card-detail.component';
 import { useCardPlaceholder } from '../../shared/card-placeholder';
 import {
   EMPTY_FILTER,
@@ -290,6 +290,17 @@ export class InventoryPage {
 
   // ── Detalle de carta ──
   protected readonly detail = signal<InvItem | null>(null);
+  private readonly detailIndex = computed(() => {
+    const d = this.detail();
+    return d ? this.filtered().findIndex((i) => i.entry.cardId === d.entry.cardId) : -1;
+  });
+  protected readonly detailNav = computed(() =>
+    cardNavOf(this.filtered(), this.detailIndex(), (i) => i.card, 'Inventario'),
+  );
+  protected stepDetail(dir: -1 | 1): void {
+    const next = stepIn(this.filtered(), this.detailIndex(), dir);
+    if (next) this.detail.set(next);
+  }
 
   protected tap(item: InvItem): void {
     if (this.selecting()) {

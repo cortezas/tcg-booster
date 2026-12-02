@@ -23,8 +23,7 @@ function readView(): ViewMode {
     return 'grid';
   }
 }
-import { CardDetailComponent } from './components/card-detail.component';
-import { CraftSheetComponent } from './components/craft-sheet.component';
+import { CardDetailComponent, CardNav, cardNavOf, stepIn } from './components/card-detail.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 
@@ -46,7 +45,7 @@ interface CardView {
 
 @Component({
   selector: 'app-collection-page',
-  imports: [RouterLink, CardDetailComponent, CraftSheetComponent, RarityLabelPipe, SeriesLabelPipe, PackThumbComponent],
+  imports: [RouterLink, CardDetailComponent, RarityLabelPipe, SeriesLabelPipe, PackThumbComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection.page.html',
   styleUrl: './collection.page.scss',
@@ -321,13 +320,28 @@ export class CollectionPage {
     this.rarityFilter.update((r) => (r === rarity ? null : rarity));
   }
 
+  /** Tocar una carta abre su ficha (si te falta, la ficha para conseguirla; en la de un amigo, solo las suyas). */
   protected open(view: CardView): void {
-    if (view.count > 0) this.selected.set(view);
-    else if (!this.de()) this.crafting.set(view);
+    if (view.count > 0 || !this.de()) this.selected.set(view);
+  }
+
+  /** Lista para anterior/siguiente en la ficha: lo que se ve (rejilla filtrada o carpeta). */
+  private readonly navList = computed(() =>
+    (this.view() === 'binder' ? this.views() : this.filtered()).filter((v) => !this.de() || v.count > 0),
+  );
+  private readonly selectedIndex = computed(() => {
+    const s = this.selected();
+    return s ? this.navList().findIndex((v) => v.card.id === s.card.id) : -1;
+  });
+  protected readonly selectedNav = computed<CardNav | null>(() =>
+    cardNavOf(this.navList(), this.selectedIndex(), (v) => v.card, this.exp()?.name),
+  );
+  protected stepSelected(dir: -1 | 1): void {
+    const next = stepIn(this.navList(), this.selectedIndex(), dir);
+    if (next) this.selected.set(next);
   }
 
   // ── Polvo ──
-  protected readonly crafting = signal<CardView | null>(null);
   protected readonly confirmDust = signal(false);
   protected readonly dusting = signal(false);
   protected readonly dustMessage = signal<string | null>(null);

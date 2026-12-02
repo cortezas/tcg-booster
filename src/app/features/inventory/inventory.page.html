@@ -279,6 +279,8 @@
     [entry]="collection.entries().get(d.card.id)"
     [gameId]="d.entry.gameId"
     [expansionName]="d.expansionName"
+    [nav]="detailNav()"
+    (step)="stepDetail($event)"
     (closed)="detail.set(null)"
   />
 }

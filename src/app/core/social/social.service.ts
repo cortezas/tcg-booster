@@ -173,6 +173,24 @@ export class SocialService {
     }));
   }
 
+  /**
+   * Quién tiene REPETIDA una carta (para «la tienen nora y teo» en la ficha de una que te falta). Sin migración: RLS
+   * ya deja leer las colecciones de los demás. Máx. 6, los que más copias tienen primero.
+   */
+  async holdersOf(cardId: string, exceptUserId: string | null): Promise<(Profile & { copies: number })[]> {
+    const db = await this.db();
+    let q = db.from('collections').select('user_id, count').eq('card_id', cardId).gt('count', 1).order('count', { ascending: false }).limit(7);
+    if (exceptUserId) q = q.neq('user_id', exceptUserId);
+    const { data, error } = await q;
+    if (error) throw error;
+    const rows = (data as { user_id: string; count: number }[]).slice(0, 6);
+    if (!rows.length) return [];
+    const { data: people, error: e2 } = await db.from('profiles').select('id, username').in('id', rows.map((r) => r.user_id));
+    if (e2) throw e2;
+    const names = new Map((people as Profile[]).map((p) => [p.id, p.username]));
+    return rows.filter((r) => names.has(r.user_id)).map((r) => ({ id: r.user_id, username: names.get(r.user_id)!, copies: r.count }));
+  }
+
   /** Últimos sobres de todos con alguna carta buena (holo o mejor), del más reciente al más antiguo. */
   async activity(limit = 40): Promise<ActivityItem[]> {
     const { data, error } = await (await this.db())

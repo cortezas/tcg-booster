@@ -402,16 +402,10 @@
     [entry]="de() ? undefined : collection.entries().get(s.card.id)"
     [gameId]="gameId()"
     [expansionName]="exp()?.name"
+    [missing]="!de() && s.count === 0"
+    [nav]="selectedNav()"
+    (step)="stepSelected($event)"
     (closed)="selected.set(null)"
   />
 }
 
-@if (crafting(); as c) {
-  <app-craft-sheet
-    [card]="c.card"
-    [tier]="c.tier"
-    [gameId]="gameId()"
-    (closed)="crafting.set(null)"
-    (crafted)="crafting.set(null); dustMessage.set('Has comprado ' + c.card.name)"
-  />
-}
