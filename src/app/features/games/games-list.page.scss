@@ -320,6 +320,60 @@
   text-overflow: ellipsis;
 }
 
+// Completa: marco dorado y etiqueta (van al final de Seguir).
+.follow__card {
+  position: relative;
+}
+.follow__card.is-done {
+  box-shadow: inset 0 0 0 2px var(--complete);
+
+  .bar > span {
+    background: var(--complete);
+  }
+}
+.follow__done {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  // Sobre la foto: fondo oscuro sólido para que el dorado se lea.
+  background: rgb(10 12 18 / 0.85);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--complete) 50%, transparent);
+}
+// Paginador de Seguir (solo en el ordenador; en el móvil es un carrusel).
+.pager {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+.pager__b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--bg-elev-2);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 2px;
+  }
+}
+.pager__n {
+  min-width: 34px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
 // ── Mis juegos ──
 .mine {
   display: flex;
@@ -597,6 +651,18 @@ button:focus-visible {
   .follow__card {
     width: auto;
     padding: 14px;
+  }
+  .follow__card.is-off-page {
+    display: none;
+  }
+  .follow .sec-head {
+    align-items: center;
+  }
+  .sec-head__note {
+    margin-left: auto;
+  }
+  .pager {
+    display: flex;
   }
   .mine__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));

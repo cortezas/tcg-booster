@@ -130,8 +130,10 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
   escribir, Intro busca cartas en `/buscar?q=`, atajo "/" para enfocarlo).
 - **Recompensa diaria**: de momento es el sobre del día (racha = `SeasonService.streak`); si ya está abierto se queda con
   "el siguiente, mañana" y enlaza al ranking de hoy. Pasará a sobre premium cuando existan.
-- **Seguir**: las 4 últimas expansiones abiertas (de `getOpenings(120)`), con % y de foto la mejor carta que te salió en
-  esos sobres (`pullScore`); carrusel en el móvil, 4 columnas en el ordenador.
+- **Seguir**: hasta 12 expansiones: las de tus últimos sobres (`getOpenings(120)`, foto = la mejor carta que te salió,
+  `pullScore`) y, si son pocas, las que más recientemente te dieron una carta nueva (`firstObtainedAt` de la colección,
+  foto = `coverUrl`). Las completas van al final con marco dorado y «Completa». Carrusel en el móvil; en el ordenador,
+  4 columnas con paginador ‹ 1/3 ›.
 - **Mis juegos**: los juegos con cartas tuyas (máx. 4, más cartas primero) con el primer trío del escaparate
   (`core/data/showcase.ts`), nº de expansiones, cartas y %. En el móvil y la tableta 2 por fila con el abanico arriba lo más grande que cabe (`--fan-scale` 0,66 / 0,9; antes era una columna, como la
   portada de antes); en el ordenador 4, con el abanico pequeño arriba a la derecha.

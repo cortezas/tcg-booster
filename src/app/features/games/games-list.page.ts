@@ -169,7 +169,7 @@ export class GamesListPage {
     return this.tiles().filter((t) => (cat === 'Todos' || t.category === cat) && (!q || normalize(t.game.name).includes(q)));
   });
 
-  /** Últimas expansiones que abriste (distintas, máx. 4). */
+  /** Últimas expansiones que abriste (distintas, máx. 12; en el ordenador, de 4 en 4 con paginador). */
   private readonly recentOpenings = resource({
     params: () => this.collection.packsOpened(),
     loader: () => this.collection.getOpenings(120),
@@ -185,7 +185,7 @@ export class GamesListPage {
       if (!game) continue;
       let r = byKey.get(key);
       if (!r) {
-        if (out.length === 4) continue;
+        if (out.length === 12) continue;
         r = { gameId: o.gameId, expansionId: o.expansionId, name: o.expansionName, game, abbr: gameAbbr(game), pct: null, art: null, artScore: -1 };
         byKey.set(key, r);
         out.push(r);
@@ -199,6 +199,24 @@ export class GamesListPage {
         }
       }
     }
+    // Si los últimos sobres son de pocas expansiones, se completa con las que más recientemente te dieron una carta nueva.
+    if (out.length < 12) {
+      const last = new Map<string, { gameId: GameId; expansionId: string; at: number }>();
+      for (const e of this.collection.entries().values()) {
+        const key = `${e.gameId}/${e.expansionId}`;
+        const cur = last.get(key);
+        if (!cur || e.firstObtainedAt > cur.at) last.set(key, { gameId: e.gameId, expansionId: e.expansionId, at: e.firstObtainedAt });
+      }
+      for (const x of [...last.entries()].sort((a, b) => b[1].at - a[1].at)) {
+        if (out.length === 12) break;
+        if (byKey.has(x[0])) continue;
+        const game = this.catalog.game(x[1].gameId);
+        if (!game) continue;
+        const r: RecentExpansion = { gameId: x[1].gameId, expansionId: x[1].expansionId, name: '', game, abbr: gameAbbr(game), pct: null, art: null, artScore: -1 };
+        byKey.set(x[0], r);
+        out.push(r);
+      }
+    }
     return out;
   });
 
@@ -206,11 +224,11 @@ export class GamesListPage {
   private readonly recentTotals = resource({
     params: () => this.recent(),
     loader: async ({ params }) => {
-      const out = new Map<string, number>();
+      const out = new Map<string, { total: number; name: string; cover: string | null }>();
       await Promise.all(
         params.map(async (r) => {
           const exp = await this.catalog.expansion(r.gameId, r.expansionId).catch(() => null);
-          if (exp?.totalCards) out.set(r.expansionId, exp.totalCards);
+          if (exp?.totalCards) out.set(r.expansionId, { total: exp.totalCards, name: exp.name, cover: exp.coverUrl ?? null });
         }),
       );
       return out;
@@ -219,8 +237,35 @@ export class GamesListPage {
 
   protected readonly recentTotalsLoading = computed(() => this.recentTotals.isLoading() || !this.collection.loaded());
 
+  /** Seguir: primero las que te quedan por completar; las completas, al final y con su marco. */
+  protected readonly follow = computed(() => {
+    const done = (r: RecentExpansion) => this.recentPct(r) === 100;
+    const list = this.recent();
+    return [...list.filter((r) => !done(r)), ...list.filter(done)];
+  });
+  protected readonly followPerPage = 4;
+  protected readonly followPage = signal(0);
+  protected readonly followPages = computed(() => Math.max(1, Math.ceil(this.follow().length / this.followPerPage)));
+  /** Página visible (se ajusta sola si la lista encoge). */
+  protected readonly followPageNow = computed(() => Math.min(this.followPage(), this.followPages() - 1));
+  protected followOnPage(i: number): boolean {
+    return Math.floor(i / this.followPerPage) === this.followPageNow();
+  }
+  protected moveFollow(d: number): void {
+    const n = this.followPages();
+    this.followPage.set((this.followPageNow() + d + n) % n);
+  }
+
+  /** Nombre y foto de respaldo (para las que no salen de tus últimos sobres). */
+  protected recentName(r: RecentExpansion): string {
+    return r.name || this.recentTotals.value()?.get(r.expansionId)?.name || '';
+  }
+  protected recentArt(r: RecentExpansion): string | null {
+    return r.art || this.recentTotals.value()?.get(r.expansionId)?.cover || null;
+  }
+
   protected recentPct(r: RecentExpansion): number | null {
-    const total = this.recentTotals.value()?.get(r.expansionId);
+    const total = this.recentTotals.value()?.get(r.expansionId)?.total;
     if (!total) return null;
     return Math.min(100, Math.floor(((this.collection.uniqueByExpansion().get(r.expansionId) ?? 0) / total) * 100));
   }

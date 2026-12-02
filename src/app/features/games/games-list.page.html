@@ -68,16 +68,37 @@
         <div class="sec-head">
           <h2 id="follow-title">Seguir</h2>
           <span class="sec-head__note">últimas expansiones que abriste</span>
+          @if (followPages() > 1) {
+            <span class="pager" role="group" aria-label="Páginas de Seguir">
+              <button type="button" class="pager__b" aria-label="Anteriores" (click)="moveFollow(-1)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+              </button>
+              <span class="num pager__n" aria-live="polite">{{ followPageNow() + 1 }}/{{ followPages() }}</span>
+              <button type="button" class="pager__b" aria-label="Siguientes" (click)="moveFollow(1)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+              </button>
+            </span>
+          }
         </div>
         <div class="follow__list">
-          @for (r of recent(); track r.expansionId) {
-            <a class="follow__card" [routerLink]="['/', r.gameId, r.expansionId]" [style.--game]="r.game.accentColor">
-              <span class="follow__top" [class.has-art]="r.art">
-                @if (r.art) { <img class="follow__art" [src]="r.art" alt="" loading="lazy" decoding="async" /> }
+          @for (r of follow(); track r.expansionId; let i = $index) {
+            @let done = recentPct(r) === 100;
+            <a
+              class="follow__card"
+              [class.is-done]="done"
+              [class.is-off-page]="!followOnPage(i)"
+              [routerLink]="['/', r.gameId, r.expansionId]"
+              [style.--game]="r.game.accentColor"
+              [attr.aria-label]="recentName(r) + ', ' + r.game.name + (done ? ', completa' : '')"
+            >
+              @if (done) { <span class="badge badge--complete follow__done">Completa</span> }
+              @let art = recentArt(r);
+              <span class="follow__top" [class.has-art]="art">
+                @if (art) { <img class="follow__art" [src]="art" alt="" loading="lazy" decoding="async" /> }
                 <span class="abbr" aria-hidden="true">{{ r.abbr }}</span>
                 <span class="num small follow__pct" [class.sk-text]="recentTotalsLoading()">{{ recentPct(r) ?? 0 }}%</span>
               </span>
-              <strong class="follow__name">{{ r.name }}</strong>
+              <strong class="follow__name" [class.sk-text]="!recentName(r)">{{ recentName(r) || 'Expansión' }}</strong>
               <span class="follow__game">{{ r.game.name }}</span>
               <span class="bar" aria-hidden="true"><span [style.width.%]="recentPct(r) ?? 0"></span></span>
             </a>
