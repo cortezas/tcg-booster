@@ -1,3 +1,4 @@
+import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
@@ -28,7 +29,7 @@ interface TradeCard {
 /** Perfil de un amigo: comparar colecciones (para cambiar repetidas) y ver su colección. */
 @Component({
   selector: 'app-friend-page',
-  imports: [RouterLink, ProgressBarComponent, RarityLabelPipe, HoloCardComponent],
+  imports: [DropdownComponent, RouterLink, ProgressBarComponent, RarityLabelPipe, HoloCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './friend.page.html',
   styleUrl: './friend.page.scss',
@@ -103,6 +104,7 @@ export class FriendPage {
   protected readonly duelBusy = signal(false);
   protected readonly duelMsg = signal<string | null>(null);
   /** Expansiones del juego elegido, de la más nueva a la más vieja (para elegir la del duelo). */
+  protected readonly duelDropdown = computed((): DropdownOption[] => this.duelOptions().map((e) => ({ value: e.id, label: e.name })));
   protected readonly duelOptions = computed(() =>
     [...(this.expansions.value() ?? [])].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)),
   );

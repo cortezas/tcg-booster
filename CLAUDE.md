@@ -37,6 +37,8 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 - SCSS, mobile-first, tema oscuro. Dirección visual **"Bóveda nocturna"**: UI neutra (tinta + perla) y el color
   reservado a las rarezas. Tokens en `src/styles.scss` (`--bg*`, `--text*`, `--accent` perla, `--accent-2` foco,
   `--complete`, `--tier-*`, `--tier-special-fill`/`--tier-hyper-fill`, `--font-*`, `--dur-*`).
+  Desplegables: nunca `<select>` nativo; usa `<app-dropdown>` (`shared/components/dropdown`: `options` {value,label}, `value`,
+  `label` accesible, `(changed)`; lista fija con teclado, se cierra al tocar fuera o hacer scroll).
   Cualquier elemento con `data-tier` recibe `--tier` (color) y `--tier-fill` (relleno): úsalos en vez de repetir
   un selector por rareza. Clases globales: `.btn(--primary|--ghost|--danger)`, `.chip(.active, __dot)`,
   `.chip-row`, `.badge(--new|--complete|--active)`, `.eyebrow`, `.display`, `.num`, `.skeleton`, `.empty-state`.
@@ -342,7 +344,7 @@ del dorso.
 En los slots de rara y de hit los pesos son **% por sobre** sacados de tasas públicas de cada era
 (p. ej. SV: doble 1/6, IR 1/13, SIR 1/32, hiper 1/54). No subirlos "para que salgan más": el ritmo de
 completado se mide con `npm run sim:completion` (tablas en `docs/completion-*.md`).
-Decisión de producto (01-12-2026): **máximo 1.000 sobres al día** por persona (ver Economía). Lo que hace que completar
+Decisión de producto (01-12-2026): **máximo 3.000 sobres al día** (antes 1.000; 02-12-2026) por persona (ver Economía). Lo que hace que completar
 cueste es la cola larga (mitad en ~10-20 sobres, completa en cientos-miles); las comunes siguen el ritmo real.
 **Ajuste global** encima del JSON: `TIER_RATE_SCALE` en `pack-opener.ts` (especial ×0,6, hiper ×0,5; se renormaliza en
 el slot) se aplica al abrir, en la simulación y en `slotProbabilities(slot, cards, tierOf)`. Ej. 151: completar pasa de
@@ -372,7 +374,7 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
 
 ### Economía (`core/economy`)
 
-- **Límite diario: 1.000 sobres por persona** (`DAILY_PACK_LIMIT` en `economy/limits.ts`, duplicado en SQL
+- **Límite diario: 3.000 sobres por persona** (barra "Hoy te quedan N de 3.000" en la portada) (`DAILY_PACK_LIMIT` en `economy/limits.ts`, duplicado en SQL
   `daily_pack_limit()`, migración `*_daily_pack_limit.sql`). Había quien abría 8.000+ al día con cajas. El servidor
   lleva un contador aparte (`pack_daily_counts`, día de Madrid; borrar sobres no lo baja) que sube con un trigger
   antes de insertar en `pack_openings` y falla con `daily_pack_limit` al pasarse. El sobre del día no cuenta.

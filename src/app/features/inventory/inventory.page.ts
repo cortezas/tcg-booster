@@ -1,3 +1,4 @@
+import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
@@ -45,7 +46,7 @@ const PAGE = 60;
  */
 @Component({
   selector: 'app-inventory-page',
-  imports: [RouterLink, CardDetailComponent],
+  imports: [DropdownComponent, RouterLink, CardDetailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory.page.html',
   styleUrl: './inventory.page.scss',
@@ -180,6 +181,13 @@ export class InventoryPage {
       .map(([id, n]) => ({ id, n, name: this.catalog.game(id)?.name ?? id, color: this.catalog.game(id)?.accentColor ?? '#888' }))
       .sort((a, b) => b.n - a.n);
   });
+  /** Desplegable de juego (móvil): "Todos los juegos" + los tuyos con su número de cartas. */
+  protected readonly gameDropdown = computed((): DropdownOption[] => [
+    { value: '', label: 'Todos los juegos' },
+    ...this.gameOptions().map((g) => ({ value: g.id, label: g.name, hint: g.n.toLocaleString('es-ES') })),
+  ]);
+  protected readonly gameDropdownValue = computed(() => (this.filter().games.size === 1 ? [...this.filter().games][0] : ''));
+  protected readonly sortDropdown: DropdownOption[] = (Object.keys(SORT_LABELS) as InvSort[]).map((s) => ({ value: s, label: SORT_LABELS[s] }));
   protected readonly tierOptions = computed(() => {
     const counts = new Map<RarityTier, number>();
     for (const i of this.items()) counts.set(i.tier, (counts.get(i.tier) ?? 0) + 1);

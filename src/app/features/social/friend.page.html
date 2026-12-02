@@ -44,11 +44,7 @@
       } @else {
         <label class="duel-box__pick">
           <span class="muted small">Expansión del duelo (del juego elegido arriba)</span>
-          <select [value]="duelExpansion() || duelOptions()[0]?.id" (change)="duelExpansion.set($any($event.target).value)">
-            @for (e of duelOptions(); track e.id) {
-              <option [value]="e.id">{{ e.name }}</option>
-            }
-          </select>
+          <app-dropdown label="Expansión del duelo" [options]="duelDropdown()" [value]="duelExpansion() || duelOptions()[0]?.id || null" (changed)="duelExpansion.set($event)" />
         </label>
         <div class="duel-box__actions">
           <button type="button" class="btn btn--primary" [disabled]="duelBusy() || !duelOptions().length" (click)="challenge()">Retar y abrir mi sobre</button>

@@ -1,3 +1,4 @@
+import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -100,7 +101,7 @@ export interface BoardRow {
 
 @Component({
   selector: 'app-social-page',
-  imports: [RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent],
+  imports: [DropdownComponent, RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './social.page.html',
   styleUrl: './social.page.scss',
@@ -168,6 +169,13 @@ export class SocialPage {
     this.game.set(id);
     storeSocialGame(id);
   }
+  protected readonly gameDropdown: DropdownOption[] = SOCIAL_GAMES.map((g) => ({ value: g.id, label: g.name }));
+  protected readonly metricDropdown: DropdownOption[] = [
+    { value: 'points', label: 'Puntos' },
+    { value: 'unique', label: 'Cartas distintas' },
+    { value: 'completed', label: 'Expansiones completas' },
+    { value: 'best', label: 'Mejor carta' },
+  ];
   protected setMetric(value: string): void {
     this.metric.set(value as Metric);
   }

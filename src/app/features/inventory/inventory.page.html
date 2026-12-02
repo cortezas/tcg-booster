@@ -104,15 +104,7 @@
 
           <!-- Móvil: juego y estados como chips rápidos. -->
           <div class="quick" role="toolbar" aria-label="Filtros rápidos">
-            <label class="game-select">
-              <span class="sr-only">Juego</span>
-              <select (change)="setGame($any($event.target).value)">
-                <option value="" [selected]="!filter().games.size">Todos los juegos</option>
-                @for (g of gameOptions(); track g.id) {
-                  <option [value]="g.id" [selected]="filter().games.size === 1 && filter().games.has(g.id)">{{ g.name }}</option>
-                }
-              </select>
-            </label>
+            <app-dropdown class="game-select" label="Juego" [options]="gameDropdown()" [value]="gameDropdownValue()" (changed)="setGame($event)" />
             @for (s of states; track s) {
               <button type="button" class="chip" [class.active]="filter().states.has(s)" [attr.aria-pressed]="filter().states.has(s)" (click)="toggleState(s)">
                 {{ stateLabels[s] }} <span class="num chip__n">{{ stateCounts()[s] }}</span>
@@ -135,12 +127,7 @@
           <div class="row">
             <label class="sort">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" /></svg>
-              <span class="sr-only">Ordenar por</span>
-              <select (change)="sort.set($any($event.target).value)">
-                @for (s of sorts; track s) {
-                  <option [value]="s" [selected]="sort() === s">{{ sortLabels[s] }}</option>
-                }
-              </select>
+              <app-dropdown label="Ordenar por" [options]="sortDropdown" [value]="sort()" (changed)="sort.set($any($event))" />
             </label>
             <span class="row__count num">{{ filtered().length.toLocaleString('es-ES') }}</span>
             <button type="button" class="btn btn--ghost select-btn" (click)="startSelecting()">Seleccionar</button>
@@ -229,13 +216,12 @@
     <!-- Por expansión: cuántas cartas tienes de cada una. -->
     <div class="sets-tools">
       <label class="sort">
-        <span class="sr-only">Ordenar expansiones por</span>
-        <select (change)="setSort.set($any($event.target).value)">
-          <option value="recent" [selected]="setSort() === 'recent'">Más nuevas</option>
-          <option value="pct" [selected]="setSort() === 'pct'">Más completas</option>
-          <option value="cards" [selected]="setSort() === 'cards'">Más cartas</option>
-          <option value="value" [selected]="setSort() === 'value'">Más valor</option>
-        </select>
+        <app-dropdown
+          label="Ordenar expansiones por"
+          [options]="[{ value: 'recent', label: 'Más nuevas' }, { value: 'pct', label: 'Más completas' }, { value: 'cards', label: 'Más cartas' }, { value: 'value', label: 'Más valor' }]"
+          [value]="setSort()"
+          (changed)="setSort.set($any($event))"
+        />
       </label>
     </div>
     @for (g of sets(); track g.gameId) {

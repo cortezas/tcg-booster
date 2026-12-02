@@ -1,3 +1,4 @@
+import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -38,7 +39,7 @@ interface Sheet {
  */
 @Component({
   selector: 'app-shop-page',
-  imports: [PackThumbComponent],
+  imports: [DropdownComponent, PackThumbComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shop.page.html',
   styleUrl: './shop.page.scss',
@@ -61,6 +62,9 @@ export class ShopPage {
   protected readonly games = computed(() =>
     this.catalog.games.filter((g) => g.enabled && (!g.adminOnly || this.auth.isAdmin())),
   );
+  protected readonly gameOpts = computed((): DropdownOption[] => this.games().map((g) => ({ value: g.id, label: g.name })));
+  protected readonly expOpts = computed((): DropdownOption[] => (this.expansions.value() ?? []).map((e) => ({ value: e.id, label: e.name })));
+
   protected gameName(id: GameId): string {
     return this.catalog.game(id)?.name ?? '';
   }
@@ -286,6 +290,11 @@ export class ShopPage {
     if (!exp || this.shop.count(p.kind) < 1) return;
     this.remember();
     void this.router.navigate(['/', this.gameId(), exp.id, 'open'], { queryParams: { modo: 'tienda', sobre: p.kind } });
+  }
+
+  /** Sobres apilados en la foto (Jumbo 2, Mega 3). */
+  protected stackOf(n: number): number[] {
+    return Array.from({ length: n }, (_, i) => i);
   }
 
   protected fmt(n: number): string {

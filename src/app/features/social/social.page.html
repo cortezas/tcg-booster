@@ -312,22 +312,9 @@
           @case ('season') { <p class="muted small note">Cartas distintas nuevas en la temporada «{{ seasonName }}».</p> }
           @case ('all') {
             <div class="all-controls">
-              <label class="select">
-                <span class="sr-only">Ordenar por</span>
-                <select [value]="metric()" (change)="setMetric($any($event.target).value)">
-                  <option value="points">Puntos</option>
-                  <option value="unique">Cartas distintas</option>
-                  <option value="completed">Expansiones completas</option>
-                  <option value="best">Mejor carta</option>
-                </select>
-              </label>
+              <app-dropdown label="Ordenar por" [options]="metricDropdown" [value]="metric()" (changed)="setMetric($event)" />
               @if (metric() !== 'points') {
-                <label class="select">
-                  <span class="sr-only">Juego</span>
-                  <select [value]="game()" (change)="setGame($any($event.target).value)">
-                    @for (g of games; track g.id) { <option [value]="g.id">{{ g.name }}</option> }
-                  </select>
-                </label>
+                <app-dropdown label="Juego" [options]="gameDropdown" [value]="game()" (changed)="setGame($any($event))" />
               }
             </div>
           }
