@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Social · Duelos · ordenador</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/95225a8cbc34b3e1b96b16d823d25dba">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Unbounded:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#0a0c12}
+a{color:#5bc8f5}a:hover{color:#9fdcf8}
+.kpi{display:flex;flex-direction:column;gap:2px;padding:0 24px;border-left:1px solid #1f2433}
+.kpi b{font:700 34px/1.1 'JetBrains Mono',monospace}
+.kpi span{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8b92a8}
+.vsc{display:flex;flex-direction:column;gap:14px;padding:16px 18px;border-radius:20px;background:#12151e;border:1px solid #1f2433;box-shadow:inset 0 1px 0 rgb(255 255 255/.05)}
+.vside{display:flex;align-items:center;gap:12px;min-width:0}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);align-items:center;gap:16px;padding:10px 14px;border-radius:14px;background:#1a1e2a;border:1px solid #1f2433}
+.prow.best{border-color:#3a4158;background:#232838}
+.toast{position:absolute;left:50%;bottom:28px;z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:14px;background:#232838;border:1px solid #2c3245;box-shadow:0 20px 50px rgb(0 0 0/.5);font-size:13.5px;font-weight:500;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px; display: flex">
+  <aside class="side">
+    <div class="side-logo"><i>TB</i>TCG Booster</div>
+    <div class="side-g">Jugar</div>
+    <a class="side-a" href="#"><span class="ic i-cards"></span>Juegos</a>
+    <a class="side-a" href="#"><span class="ic i-layers"></span>Inventario</a>
+    <a class="side-a" href="BuscarEscritorio.dc.html"><span class="ic i-search"></span>Buscar cartas</a>
+    <div class="side-g">Comunidad</div>
+    <a class="side-a" href="#"><span class="ic i-users"></span>Social</a>
+    <a class="side-a" href="CambiosEscritorio.dc.html"><span class="ic i-swap"></span>Cambios<span class="cnt">2</span></a>
+    <a class="side-a on" href="#" aria-current="page"><span class="ic i-duel"></span>Duelos<sc-if value="{{ hasRetos }}" hint-placeholder-val="{{ true }}"><span class="cnt">{{ nRetos }}</span></sc-if></a>
+    <a class="side-a" href="#"><span class="ic i-store"></span>Mercadillo</a>
+    <div class="side-g">Progreso</div>
+    <a class="side-a" href="#"><span class="ic i-star"></span>Pase de temporada</a>
+    <a class="side-a" href="#"><span class="ic i-bag"></span>Tienda</a>
+    <a class="side-a" href="#"><span class="ic i-user"></span>Perfil</a>
+    <div class="side-g">Más</div>
+    <a class="side-a" href="#"><span class="ic i-gear"></span>Ajustes</a>
+    <div class="side-me"><span class="avr"><span class="av sm">R</span></span><span style="display: flex; flex-direction: column"><b style="font-size: 13px">tú</b><span class="mono faint" style="font-size: 11px">112.641 polvo</span></span></div>
+  </aside>
+
+  <main class="scroll" style="flex: 1; min-width: 0">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 28px 0 48px; display: flex; flex-direction: column; gap: 22px">
+      <header style="display: flex; align-items: center; gap: 16px">
+        <h1 class="tt" style="font-size: 32px; flex: 1">Social</h1>
+        <nav class="seg" aria-label="Secciones de Social">
+          <a class="seg-b" href="#" style="text-decoration: none">Muro</a>
+          <a class="seg-b" href="#" style="text-decoration: none">Ranking</a>
+          <a class="seg-b" href="CambiosEscritorio.dc.html" style="text-decoration: none">Cambios<span class="cnt">2</span></a>
+          <a class="seg-b on" href="#" aria-current="page" style="text-decoration: none">Duelos<sc-if value="{{ hasRetos }}" hint-placeholder-val="{{ true }}"><span class="cnt">{{ nRetos }}</span></sc-if></a>
+        </nav>
+        <a class="btn btn-g btn-s" href="#"><span class="ic s i-store"></span>Mercadillo</a>
+      </header>
+
+      <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+        <div class="sk" style="height: 128px; border-radius: 20px"></div>
+        <div class="sk" style="height: 150px; border-radius: 20px"></div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px"><div class="sk" style="height: 230px; border-radius: 20px"></div><div class="sk" style="height: 230px; border-radius: 20px"></div></div>
+      </sc-if>
+
+      <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+        <section class="panel" style="padding: 32px; display: flex; gap: 18px; align-items: center">
+          <span class="ic l i-alert" style="color: #ff9c9c"></span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 16px">No hemos podido cargar tus duelos</b><span class="dim" style="font-size: 13.5px">Los sobres de los duelos no se abren hasta que pulses tú, así que no te pierdes nada.</span></div>
+          <button class="btn btn-p" onClick="{{ retry }}"><span class="ic s i-refresh"></span>Reintentar</button>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+        <!-- marcador -->
+        <section class="panel" style="padding: 22px 26px; display: flex; align-items: center; gap: 0; background: radial-gradient(60% 120% at 100% 0, rgb(201 206 219 / .08), transparent 60%), #12151e">
+          <div style="display: flex; flex-direction: column; gap: 4px; padding-right: 26px">
+            <span class="eyebrow">Tus duelos · temporada 4</span>
+            <b class="tt" style="font-size: 22px">Marcador</b>
+          </div>
+          <div class="kpi"><b>{{ rec.v }}</b><span>Victorias</span></div>
+          <div class="kpi"><b class="dim">{{ rec.d }}</b><span>Derrotas</span></div>
+          <div class="kpi"><b style="display: flex; align-items: center; gap: 6px">{{ rec.racha }}<span class="ic l i-flame" style="color: #eef0f6"></span></b><span>Racha</span></div>
+          <div class="kpi" style="flex-direction: row; align-items: center; gap: 12px">
+            <span style="width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; {{ ring }}"><span class="mono" style="width: 42px; height: 42px; border-radius: 50%; background: #12151e; display: grid; place-items: center; font-size: 12px; font-weight: 700">{{ pct }}</span></span>
+            <span style="font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #8b92a8">Ganados</span>
+          </div>
+          <div style="margin-left: auto; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; background: #1a1e2a; border: 1px solid #1f2433">
+            <span class="medal" style="width: 56px; height: 56px; background: linear-gradient(135deg, #8a90a0, #c9cedb 45%, #f4f6fb 55%, #9aa0b0); color: #1a1e2a"><span class="ic l i-duel"></span></span>
+            <div style="display: flex; flex-direction: column; gap: 6px; width: 190px">
+              <b style="font-size: 14px">Duelista · Plata</b>
+              <div class="bar thin"><i style="width: {{ medalPct }}; background: #c9cedb"></i></div>
+              <span class="faint" style="font-size: 12px">{{ medalTxt }}</span>
+            </div>
+          </div>
+        </section>
+
+        <div style="display: flex; align-items: center; gap: 16px">
+          <p class="dim" style="flex: 1; font-size: 14px">Cada uno abre un sobre de la misma expansión. Gana la mejor carta; si empatan, decide la suma. Las victorias dan XP del pase.</p>
+          <button class="btn btn-p" onClick="{{ openHoja }}"><span class="ic s i-duel"></span>Retar a un amigo</button>
+        </div>
+
+        <!-- retos -->
+        <sc-if value="{{ hasRetos }}" hint-placeholder-val="{{ true }}">
+          <h2 class="eyebrow" style="display: flex; gap: 8px; align-items: center; color: #eef0f6">Te retan <span class="cnt">{{ nRetos }}</span></h2>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <sc-for list="{{ retos }}" as="r" hint-placeholder-count="2">
+              <article class="panel hl" style="padding: 20px; display: flex; gap: 18px; align-items: center; background: radial-gradient(70% 120% at 0 0, rgb(244 241 234 / .06), transparent 60%), #12151e">
+                <div class="fan fan-3" style="width: 120px; height: 120px; flex: none" role="img" aria-label="Sobre de {{ r.who }} sin revelar">
+                  <div class="tc" style="width: 58px"><div class="tc-back"></div></div><div class="tc" style="width: 58px"><div class="tc-back"></div></div><div class="tc" style="width: 58px"><div class="tc-back"></div></div>
+                </div>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px"><span class="av sm">{{ r.ini }}</span><span class="faint" style="font-size: 12.5px">{{ r.when }}</span></div>
+                  <b class="tt" style="font-size: 19px">¡{{ r.who }} te reta en {{ r.exp }}!</b>
+                  <span class="dim" style="font-size: 13px">{{ r.sub }}</span>
+                  <div style="display: flex; gap: 8px; margin-top: 6px">
+                    <button class="btn btn-p btn-s" onClick="{{ r.play }}"><span class="ic s i-pack"></span>Abrir mi sobre</button>
+                    <button class="btn btn-g btn-s" onClick="{{ r.reject }}">Rechazar</button>
+                  </div>
+                </div>
+              </article>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- en curso -->
+        <h2 class="eyebrow">En curso</h2>
+        <article class="vsc" style="flex-direction: row; align-items: center; gap: 20px">
+          <div class="vside" style="flex: 1; justify-content: flex-end">
+            <div style="display: flex; flex-direction: column; align-items: flex-end"><b>Tú</b><span class="rp ra-ultra" style="font-size: 12px">Espeon ex</span></div>
+            <div class="tc r-ultra" style="width: 54px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: radial-gradient(circle at 30% 35%, hsl(300 90% 72% / .9), transparent 42%), linear-gradient(140deg, hsl(300 55% 34%), hsl(10 60% 18%))"></div></div><div class="tc-holo"></div></div>
+            <span class="avr"><span class="av">R</span></span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 170px"><span class="vs">VS</span><span class="faint" style="font-size: 12px">Prismatic Evolutions</span></div>
+          <div class="vside" style="flex: 1">
+            <span class="av">D</span>
+            <div class="tc" style="width: 54px"><div class="tc-back"></div></div>
+            <div style="display: flex; flex-direction: column"><b>iker</b><span class="faint" style="font-size: 12px; display: flex; gap: 6px; align-items: center"><span class="pulse" style="width: 6px; height: 6px"></span>Aún no ha abierto</span></div>
+          </div>
+        </article>
+
+        <!-- terminados -->
+        <h2 class="eyebrow">Terminados</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <sc-for list="{{ finished }}" as="f" hint-placeholder-count="4">
+            <article class="vsc">
+              <header style="display: flex; align-items: center; gap: 10px">
+                <span class="badge {{ f.resCls }}">{{ f.res }}</span>
+                <span class="dim" style="font-size: 12.5px; flex: 1">{{ f.exp }} · {{ f.when }}</span>
+                <span class="mono dustc" style="font-size: 12px">{{ f.xp }}</span>
+              </header>
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px">
+                <div class="vside">
+                  <div class="tc {{ f.me.cls }} {{ f.meWin }}" style="width: 70px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ f.me.n }}</b><span></span></div><div class="tc-art" style="background: {{ f.me.art }}"></div><div class="tc-tx"><i></i><i></i><i></i></div></div><div class="tc-holo"></div></div>
+                  <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="display: flex; gap: 6px; align-items: center"><span class="av sm">R</span><b style="font-size: 13px">Tú</b></span><span class="rp ra-{{ f.me.ra }}" style="font-size: 12px; white-space: normal">{{ f.me.n }}</span><b class="mono" style="font-size: 18px">{{ f.aTxt }}</b></div>
+                </div>
+                <span class="vs" style="font-size: 16px; color: #8b92a8">VS</span>
+                <div class="vside" style="justify-content: flex-end; text-align: right">
+                  <div style="display: flex; flex-direction: column; gap: 3px; align-items: flex-end; min-width: 0"><span style="display: flex; gap: 6px; align-items: center"><b style="font-size: 13px">{{ f.rival }}</b><span class="av sm">{{ f.ini }}</span></span><span class="rp ra-{{ f.them.ra }}" style="font-size: 12px; white-space: normal">{{ f.them.n }}</span><b class="mono" style="font-size: 18px">{{ f.bTxt }}</b></div>
+                  <div class="tc {{ f.them.cls }} {{ f.themWin }}" style="width: 70px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ f.them.n }}</b><span></span></div><div class="tc-art" style="background: {{ f.them.art }}"></div><div class="tc-tx"><i></i><i></i><i></i></div></div><div class="tc-holo"></div></div>
+                </div>
+              </div>
+            </article>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <section class="panel" style="padding: 56px 40px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+          <div style="display: flex; align-items: center; gap: 22px" aria-hidden="true">
+            <span class="avr" style="background: conic-gradient(#f2c14e 0 68%, #232838 0)"><span class="av lg">R</span></span>
+            <span class="vs" style="font-size: 30px">VS</span>
+            <span class="av lg" style="border-style: dashed; background: none"><span class="ic l i-plus faint"></span></span>
+          </div>
+          <h2 class="tt" style="font-size: 24px; margin-top: 8px">Todavía no te has batido con nadie</h2>
+          <p class="dim" style="font-size: 14px; max-width: 480px">Reta a un amigo: abrís un sobre cada uno de la misma expansión y gana la mejor carta. La primera victoria te da la medalla Duelista.</p>
+          <button class="btn btn-p" onClick="{{ openHoja }}"><span class="ic s i-duel"></span>Retar a un amigo</button>
+        </section>
+      </sc-if>
+    </div>
+  </main>
+
+  <!-- cara a cara -->
+  <sc-if value="{{ vs }}" hint-placeholder-val="{{ false }}">
+    <div class="scrim"></div>
+    <section class="dialog" role="dialog" aria-modal="true" aria-label="Duelo cara a cara con nora" style="left: 50%; top: 32px; bottom: 32px; width: 820px; margin-left: -410px; padding: 26px 30px; display: flex; flex-direction: column; gap: 14px; background: radial-gradient(50% 40% at 50% 0, rgb(244 241 234 / .07), transparent 70%), #12151e">
+      <header style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px">
+        <div class="slideL" style="display: flex; align-items: center; gap: 12px"><span class="avr"><span class="av lg">R</span></span><div style="display: flex; flex-direction: column"><b style="font-size: 16px">Tú</b><b class="mono" style="font-size: 28px">{{ runA }}</b></div></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span class="vsbig">VS</span><span class="faint" style="font-size: 12px">151 · un sobre cada uno</span></div>
+        <div class="slideR" style="display: flex; align-items: center; gap: 12px; justify-content: flex-end; text-align: right"><div style="display: flex; flex-direction: column"><b style="font-size: 16px">nora</b><b class="mono" style="font-size: 28px">{{ runB }}</b></div><span class="av lg">M</span></div>
+      </header>
+      <span class="eyebrow" style="text-align: center">De peor a mejor carta</span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ pairs }}" as="p" hint-placeholder-count="5">
+          <sc-if value="{{ p.vis }}" hint-placeholder-val="{{ true }}">
+            <div class="prow pairIn {{ p.bestCls }}">
+              <div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+                <div class="tc {{ p.m.cls }}" style="width: 44px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ p.m.art }}"></div></div><div class="tc-holo"></div></div>
+                <div style="display: flex; flex-direction: column; min-width: 0"><b style="font-size: 14px">{{ p.m.n }}</b><span class="rp ra-{{ p.m.ra }}" style="font-size: 12px">{{ p.m.raTxt }}</span></div>
+              </div>
+              <span class="res {{ p.rc }}" style="justify-self: center">{{ p.res }}</span>
+              <div style="display: flex; align-items: center; gap: 12px; justify-content: flex-end; text-align: right; min-width: 0">
+                <div style="display: flex; flex-direction: column; align-items: flex-end; min-width: 0"><b style="font-size: 14px">{{ p.o.n }}</b><span class="rp ra-{{ p.o.ra }}" style="font-size: 12px">{{ p.o.raTxt }}</span></div>
+                <div class="tc {{ p.o.cls }}" style="width: 44px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ p.o.art }}"></div></div><div class="tc-holo"></div></div>
+              </div>
+            </div>
+          </sc-if>
+        </sc-for>
+      </div>
+      <sc-if value="{{ fin }}" hint-placeholder-val="{{ false }}">
+        <div class="pairIn" style="display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 16px; border: 1px solid #f4f1ea; background: rgb(244 241 234 / .05)">
+          <span class="ic l i-crown" style="color: #f4f1ea"></span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><b class="tt" style="font-size: 20px">¡Ganas el duelo! <span class="mono">{{ finA }} – {{ finB }}</span></b><span class="dim" style="font-size: 12.5px">Tu mejor carta pesa ×3 (+{{ bonusA }}) · <span class="dustc mono">+60 XP</span> del pase · Duelista 24/30</span></div>
+          <button class="btn btn-p" onClick="{{ closeVs }}">Seguir</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ notFin }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; justify-content: center"><button class="btn btn-g btn-s" onClick="{{ skip }}">Ver resultado</button></div>
+      </sc-if>
+    </section>
+  </sc-if>
+
+  <!-- retar -->
+  <sc-if value="{{ hoja }}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{ closeHoja }}"></div>
+    <section class="dialog" role="dialog" aria-modal="true" aria-label="Retar a un amigo" style="left: 50%; top: 50%; width: 560px; margin: -310px 0 0 -280px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: flex-start; gap: 12px">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><h2 class="tt" style="font-size: 22px">Retar a un amigo</h2><p class="dim" style="font-size: 13.5px">Un sobre gratis para cada uno. Tienes 48 h para abrirlo.</p></div>
+        <button class="btn btn-g btn-i round" aria-label="Cerrar" onClick="{{ closeHoja }}"><span class="ic i-x"></span></button>
+      </div>
+      <span class="eyebrow">Amigo</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ friends }}" as="f" hint-placeholder-count="4"><button class="opt {{ f.cls }}" onClick="{{ f.pick }}" style="flex-direction: column; justify-content: center; gap: 6px; min-height: 92px; text-align: center"><span class="av lg">{{ f.ini }}</span><b style="font-size: 13px">{{ f.n }}</b></button></sc-for>
+      </div>
+      <span class="eyebrow">Expansión</span>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 14px; border: 1px solid #2c3245; background: #0a0c12">
+        <sc-for list="{{ exps }}" as="e" hint-placeholder-count="4"><button class="opt {{ e.cls }}" onClick="{{ e.pick }}" style="min-height: 52px"><span class="ic i-pack faint"></span><span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 14px">{{ e.n }}</b><span class="faint" style="font-size: 12px">{{ e.d }}</span></span></button></sc-for>
+      </div>
+      <button class="btn btn-p" style="min-height: 52px"><span class="ic s i-duel"></span>Retar a {{ friend }} en {{ exp }}</button>
+    </section>
+  </sc-if>
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span class="ic s i-crown"></span>{{ s.toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["lista","vacio","cargando","error"],"default":"lista"},"hoja":{"editor":"boolean","default":false},"caraACara":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearInterval(this._iv); clearTimeout(this._tt); }
+  componentDidMount() { if (this.props.caraACara) this.openVs(); }
+  openVs() {
+    clearInterval(this._iv);
+    this.setState({ vs: true, step: 0 });
+    this._iv = setInterval(() => {
+      const st = (this.state && this.state.step) || 0;
+      if (st >= 6) { clearInterval(this._iv); return; }
+      this.setState({ step: st + 1 });
+    }, 750);
+  }
+  art(h) { return `radial-gradient(circle at 30% 35%, hsl(${h} 90% 72% / .9), transparent 42%), radial-gradient(circle at 72% 70%, hsl(${(h + 50) % 360} 85% 58% / .85), transparent 46%), linear-gradient(140deg, hsl(${h} 55% 34%), hsl(${(h + 70) % 360} 60% 18%))`; }
+  renderVals() {
+    const RA = { comun: 'Común', poco: 'Poco común', rara: 'Rara', holo: 'Holo', ultra: 'Ultra', ilus: 'Ilustración', esp: 'Especial', hiper: 'Hiper' };
+    const PTS = { comun: 12, poco: 25, rara: 60, holo: 110, ultra: 260, ilus: 420, esp: 700, hiper: 1200 };
+    const ORD = ['comun', 'poco', 'rara', 'holo', 'ultra', 'ilus', 'esp', 'hiper'];
+    const card = (n, ra, h) => ({ n, ra, raTxt: RA[ra], cls: `r-${ra}${['ilus', 'esp', 'hiper'].includes(ra) ? ' full' : ''}`, art: this.art(h) });
+    const fmt = (n) => n.toLocaleString('es-ES').replace(/,/g, '.');
+    const s = Object.assign({ est: null, hoja: null, vs: false, step: 0, played: false, rejected: [], friend: 'nora', exp: '151', toast: '' }, this.state);
+    const est = s.est || (this.props.estado ?? 'lista');
+    const hoja = s.hoja === null ? !!this.props.hoja : s.hoja;
+    const set = (o) => this.setState(o);
+    const mine = [card('Pidgey', 'comun', 35), card('Ivysaur', 'poco', 120), card('Kadabra', 'rara', 50), card('Ninetales', 'holo', 25), card('Alakazam ex', 'ultra', 45)];
+    const hers = [card('Caterpie', 'comun', 95), card('Weedle', 'comun', 60), card('Dugtrio', 'rara', 30), card('Raichu', 'rara', 52), card('Gyarados', 'holo', 210)];
+    const score = (a) => a.reduce((x, c) => x + PTS[c.ra], 0) + PTS[a[a.length - 1].ra] * 3;
+    const pairs = mine.map((m, i) => { const o = hers[i]; const d = ORD.indexOf(m.ra) - ORD.indexOf(o.ra); return { m, o, n: i + 1, res: d > 0 ? 'GANAS' : (d < 0 ? 'PIERDES' : 'EMPATE'), rc: d > 0 ? 'w' : (d < 0 ? 'l' : 't'), vis: s.step > i, bestCls: i === 4 ? 'best' : '' }; });
+    let runA = 0, runB = 0; pairs.forEach((p) => { if (p.vis) { runA += PTS[p.m.ra]; runB += PTS[p.o.ra]; } });
+    const finalA = score(mine), finalB = score(hers);
+    const fin = s.step >= 6;
+    const record = { v: 23 + (s.played ? 1 : 0), d: 11, racha: 4 + (s.played ? 1 : 0) };
+    const retos0 = [
+      { id: 'nora', who: 'nora', ini: 'N', exp: '151', when: 'caduca en 23 h', open: true },
+      { id: 'teo', who: 'teo', ini: 'T', exp: 'Ascended Heroes', when: 'caduca en 2 días', open: false }
+    ];
+    const retos = est === 'lista' ? retos0.filter((r) => !s.rejected.includes(r.id) && !(r.id === 'nora' && s.played)).map((r) => Object.assign(r, {
+      sub: r.open ? `${r.who} ya ha abierto su sobre` : `${r.who} aún no ha abierto el suyo`,
+      play: () => this.openVs(), reject: () => set({ rejected: s.rejected.concat(r.id) })
+    })) : [];
+    const fin0 = [
+      { rival: 'iker', ini: 'I', exp: 'Ascended Heroes', when: 'hace 2 h', a: 1227, b: 820, me: card('Mega Froslass ex', 'ultra', 195), them: card('Kirlia', 'rara', 300), xp: '+60 XP' },
+      { rival: 'teo', ini: 'T', exp: 'Surging Sparks', when: 'ayer', a: 412, b: 1023, me: card('Latias ex', 'holo', 0), them: card('Pikachu ex', 'esp', 48), xp: '+10 XP' },
+      { rival: 'nora', ini: 'N', exp: 'Prismatic Evolutions', when: 'hace 3 días', a: 610, b: 610, me: card('Leafeon ex', 'ultra', 110), them: card('Glaceon ex', 'ultra', 190), xp: '+25 XP' },
+      { rival: 'iker', ini: 'I', exp: 'Obsidian Flames', when: 'hace 5 días', a: 980, b: 455, me: card('Charizard ex', 'ilus', 20), them: card('Tyranitar', 'holo', 90), xp: '+60 XP' }
+    ];
+    if (s.played) fin0.unshift({ rival: 'nora', ini: 'N', exp: '151', when: 'ahora', a: finalA, b: finalB, me: mine[4], them: hers[4], xp: '+60 XP' });
+    const finished = est === 'lista' ? fin0.map((f) => Object.assign(f, {
+      won: f.a > f.b, lost: f.a < f.b, tie: f.a === f.b,
+      res: f.a > f.b ? 'Victoria' : (f.a < f.b ? 'Derrota' : 'Empate'), resCls: f.a > f.b ? 'badge-ok' : (f.a < f.b ? 'badge-ko' : ''),
+      aTxt: fmt(f.a), bTxt: fmt(f.b), meWin: f.a > f.b ? 'winner' : '', themWin: f.b > f.a ? 'winner' : ''
+    })) : [];
+    const friends = [{ n: 'nora', ini: 'N' }, { n: 'iker', ini: 'I' }, { n: 'teo', ini: 'T' }, { n: 'lucia', ini: 'L' }].map((f) => Object.assign(f, { cls: s.friend === f.n ? 'on' : '', pick: () => set({ friend: f.n }) }));
+    const exps = [{ n: '151', d: 'Pokémon TCG · 207 cartas' }, { n: 'Ascended Heroes', d: 'Pokémon TCG · 295 cartas' }, { n: 'Surging Sparks', d: 'Pokémon TCG · 252 cartas' }, { n: 'Dominaria United', d: 'Magic · 281 cartas' }].map((e) => Object.assign(e, { cls: s.exp === e.n ? 'on' : '', pick: () => set({ exp: e.n }) }));
+    return {
+      s, isList: est === 'lista', isEmpty: est === 'vacio', isLoading: est === 'cargando', isError: est === 'error',
+      rec: record, pct: `${Math.round(record.v / (record.v + record.d) * 100)}%`, ring: `background: conic-gradient(#eef0f6 0 ${Math.round(record.v / (record.v + record.d) * 100)}%, #232838 0)`,
+      medalPct: `${Math.round(record.v / 30 * 100)}%`, medalTxt: `${record.v}/30 victorias para Oro`,
+      retos, hasRetos: retos.length > 0, nRetos: retos.length,
+      enCurso: est === 'lista', finished,
+      vs: s.vs, pairs, runA: fmt(runA), runB: fmt(runB), fin, notFin: !fin, finA: fmt(finalA), finB: fmt(finalB), bonusA: fmt(PTS.ultra * 3), bonusB: fmt(PTS.holo * 3),
+      closeVs: () => { clearInterval(this._iv); const was = s.step >= 6; set({ vs: false, step: 0, played: s.played || was }); if (was) { clearTimeout(this._tt); this.setState({ toast: '¡Victoria! +60 XP del pase · Duelista 24/30' }); this._tt = setTimeout(() => this.setState({ toast: '' }), 2800); } },
+      skip: () => { clearInterval(this._iv); set({ step: 6 }); },
+      hoja, openHoja: () => set({ hoja: true }), closeHoja: () => set({ hoja: false }), friends, exps, friend: s.friend, exp: s.exp,
+      retry: () => set({ est: 'lista' }), hasToast: !!s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

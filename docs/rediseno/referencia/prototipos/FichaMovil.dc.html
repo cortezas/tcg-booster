@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha de carta · móvil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/95225a8cbc34b3e1b96b16d823d25dba">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Unbounded:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#0a0c12}
+a{color:#5bc8f5}a:hover{color:#9fdcf8}
+.live .tc-holo{animation:none}
+.en{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:#232838;border:1px solid #2c3245;font:700 10px 'JetBrains Mono',monospace;color:#a3aabd}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);row-gap:9px;column-gap:12px;font-size:13.5px}
+.kv dt{color:#8b92a8}.kv dd{margin:0;color:#eef0f6;font-weight:500}
+.msheet{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;background:#12151e;border-top:1px solid #2c3245;border-radius:24px 24px 0 0;box-shadow:0 -20px 60px rgb(0 0 0/.55),inset 0 1px 0 rgb(255 255 255/.05);transition:top .42s cubic-bezier(.2,.8,.2,1)}
+.stat{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:#1a1e2a;border:1px solid #1f2433;min-width:0}
+.stat b{font-size:16px}.stat span{font-size:11px;color:#8b92a8;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.abar{display:flex;gap:8px;padding:12px 16px 22px;border-top:1px solid #1f2433;background:#12151e;flex:none}
+.abar .btn-i{background:#1a1e2a;border:1px solid #2c3245}
+.toast{position:absolute;left:16px;right:16px;top:70px;z-index:60;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:#232838;border:1px solid #2c3245;box-shadow:0 20px 50px rgb(0 0 0/.5);font-size:13.5px;font-weight:500;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+</style>
+</helmet>
+<div class="app stage ra-{{ c.ra }} {{ stageCls }}" style="width: 390px; height: 844px" onPointerMove="{{ onMove }}" onPointerLeave="{{ onLeave }}" onPointerDown="{{ onDown }}" onPointerUp="{{ onUp }}">
+  <div style="position: absolute; left: 12px; right: 12px; top: 12px; z-index: 10; display: flex; align-items: center; gap: 8px">
+    <button class="btn btn-i round" aria-label="Cerrar ficha" style="background: rgb(18 21 30/.8); border: 1px solid #2c3245"><span class="ic i-x"></span></button>
+    <span class="mono faint" style="flex: 1; text-align: center; font-size: 12px">{{ c.pos }} / {{ c.total }}</span>
+    <button class="btn btn-i round" aria-label="Girar carta" onClick="{{ toggleFlip }}" style="background: rgb(18 21 30/.8); border: 1px solid #2c3245"><span class="ic i-flip"></span></button>
+    <button class="btn btn-i round" aria-label="Ampliar" onClick="{{ openZoom }}" style="background: rgb(18 21 30/.8); border: 1px solid #2c3245"><span class="ic i-expand"></span></button>
+  </div>
+
+  <div class="persp" style="position: absolute; left: 0; right: 0; top: 70px; height: 400px; display: grid; place-items: center">
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="sk" style="width: 272px; aspect-ratio: 63/88; border-radius: 12px"></div></sc-if>
+    <sc-if value="{{ notLoading }}" hint-placeholder-val="{{ true }}">
+      <div class="tilt {{ tiltCls }}" style="width: 272px; aspect-ratio: 63/88; transform: {{ tf }}">
+        <div class="flip {{ flipCls }}">
+          <div class="face">
+            <div class="tc {{ cardCls }}" style="width: 272px">
+              <div class="tc-fr"></div>
+              <div class="tc-in"><div class="tc-hd"><b>{{ c.nombre }}</b><span>{{ c.hp }}</span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i><i></i></div><div class="tc-ft"><span>{{ c.num }}</span><span>{{ c.ab }}</span></div></div>
+              <div class="tc-holo" style="background-position: {{ hp }}"></div>
+              <div class="tc-glare" style="background: {{ glare }}"></div>
+              <sc-if value="{{ fund }}" hint-placeholder-val="{{ false }}"><i class="tc-fil"></i><span class="tc-seal">{{ stars }}</span></sc-if>
+            </div>
+          </div>
+          <div class="face back"><div class="tc" style="width: 272px"><div class="tc-back"></div></div></div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ falta }}" hint-placeholder-val="{{ false }}"><span class="badge" style="position: absolute; top: 6px; height: 28px; padding: 0 12px; background: #232838; color: #eef0f6; border: 1px solid #2c3245"><span class="ic s i-lock"></span>Te falta</span></sc-if>
+    <sc-if value="{{ fusing }}" hint-placeholder-val="{{ false }}">
+      <div class="fuse-flash"></div><div class="fuse-ring" style="width: 340px; height: 340px; margin: -170px 0 0 -170px"></div>
+      <div class="fuse-ghosts"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="fuse-stamp"><b>★★★</b><span>¡Ascendida!</span></div>
+    </sc-if>
+    <button class="btn btn-i round" aria-label="Carta anterior" onClick="{{ prev }}" style="position: absolute; left: 6px; top: 50%; margin-top: -22px; background: rgb(18 21 30/.6); border: 1px solid #1f2433"><span class="ic i-chl"></span></button>
+    <button class="btn btn-i round" aria-label="Carta siguiente" onClick="{{ next }}" style="position: absolute; right: 6px; top: 50%; margin-top: -22px; background: rgb(18 21 30/.6); border: 1px solid #1f2433"><span class="ic i-chr"></span></button>
+  </div>
+
+  <section class="msheet" aria-label="Detalles de {{ c.nombre }}" style="top: {{ sheetTop }}">
+    <button class="handle" aria-label="{{ handleLbl }}" onClick="{{ toggleSheet }}" style="width: 44px; margin-top: 8px"></button>
+    <div class="{{ bodyCls }}" style="flex: 1; min-height: 0; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+      <header style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <h1 class="tt" style="font-size: 22px; flex: 1">{{ c.nombre }}</h1>
+          <sc-if value="{{ c.nueva }}" hint-placeholder-val="{{ false }}"><span class="badge badge-new">¡NUEVA!</span></sc-if>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px">
+          <span class="rp ra-{{ c.ra }}">{{ c.raTxt }}</span><span class="mono dim">{{ c.num }}</span><span class="faint">{{ c.set }}</span>
+        </div>
+      </header>
+
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><div class="sk" style="height: 58px"></div><div class="sk" style="height: 58px"></div><div class="sk" style="height: 58px"></div></div>
+        <div class="sk" style="height: 40px"></div>
+      </sc-if>
+      <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+        <div class="stat" style="flex-direction: row; align-items: center; gap: 12px; padding: 14px">
+          <span class="ic i-alert" style="color: #ff9c9c"></span>
+          <span style="flex: 1; font-size: 13.5px">No han llegado el precio ni la ficha técnica.</span>
+          <button class="btn btn-g btn-s" onClick="{{ retry }}">Reintentar</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div class="stat"><span>{{ st1k }}</span><b class="mono">{{ st1v }}</b></div>
+          <div class="stat"><span>Mercado</span><b class="mono {{ priceCls }}">{{ st2v }}</b></div>
+          <div class="stat"><span>{{ st3k }}</span><b class="{{ st3c }}">{{ st3v }}</b></div>
+        </div>
+        <sc-if value="{{ canForge }}" hint-placeholder-val="{{ true }}">
+          <button class="forge {{ justCls }}" onClick="{{ openSheet }}" style="border: 0; text-align: left; cursor: pointer">
+            <span class="forge-in" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px">
+              <span class="medal {{ medalCls }}" style="width: 40px; height: 40px; font-size: 11px">{{ medalTxt }}</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+                <span style="display: flex; justify-content: space-between; font-size: 12.5px"><b>{{ forgeTitle }}</b><span class="mono dim">{{ progLine }}</span></span>
+                <span class="bar gold thin" style="display: block"><i style="width: {{ progPct }}"></i></span>
+              </span>
+            </span>
+          </button>
+        </sc-if>
+        <sc-if value="{{ falta }}" hint-placeholder-val="{{ false }}">
+          <div class="stat" style="flex-direction: row; align-items: center; gap: 10px; padding: 12px 14px">
+            <span class="av sm">m</span><span class="av sm" style="margin-left: -16px">s</span>
+            <span style="flex: 1; font-size: 13px; text-transform: none; letter-spacing: 0; color: #a3aabd; font-weight: 500">La tienen <b style="color: #eef0f6">nora</b> y <b style="color: #eef0f6">teo</b> repetida</span>
+            <button class="btn btn-g btn-s">Pedir</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ expanded }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ owned }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <span class="eyebrow">Tus copias</span>
+              <div class="seg" style="display: flex">
+                <button class="seg-b {{ segN }}" style="flex: 1; height: 40px" onClick="{{ pickN }}">Normal <span class="mono">×{{ copN }}</span></button>
+                <sc-if value="{{ hasInv }}" hint-placeholder-val="{{ true }}"><button class="seg-b {{ segI }}" style="flex: 1; height: 40px" onClick="{{ pickI }}">Holo inverso <span class="mono">×{{ c.inv }}</span></button></sc-if>
+              </div>
+              <sc-if value="{{ hasPrice }}" hint-placeholder-val="{{ true }}"><span class="faint" style="font-size: 12.5px">{{ c.media }} · tus copias valen <b class="mono price">{{ c.valor }}</b></span></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
+            <div class="ladder">
+              <sc-for list="{{ ladder }}" as="l" hint-placeholder-count="3"><div class="step {{ l.cls }}" style="padding: 8px"><b>{{ l.st }}</b><span style="font-size: 11.5px">{{ l.n }} · {{ l.d }}</span></div></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasRep }}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <button class="btn btn-g" style="flex-direction: column; gap: 0; min-height: 56px"><span style="display: inline-flex; gap: 6px; align-items: center"><span class="ic s i-tag"></span>Vender</span><span class="sub mono">sugerido {{ c.venta }}</span></button>
+              <button class="btn btn-g" onClick="{{ convert }}" style="flex-direction: column; gap: 0; min-height: 56px"><span style="display: inline-flex; gap: 6px; align-items: center"><span class="ic s i-dust"></span>A polvo</span><span class="sub mono dustc">{{ c.polvo }}</span></button>
+            </div>
+          </sc-if>
+          <details class="fold" open="{{ true }}" style="border-top: 1px solid #1f2433">
+            <summary><b>Ficha técnica</b><span class="ic i-chd faint"></span></summary>
+            <div style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 6px">
+              <dl class="kv" style="margin: 0"><sc-for list="{{ c.tec }}" as="t" hint-placeholder-count="5"><dt>{{ t.k }}</dt><dd>{{ t.v }}</dd></sc-for><dt>Ilustración</dt><dd>{{ c.ilus }}</dd></dl>
+              <sc-for list="{{ c.atk }}" as="a" hint-placeholder-count="2">
+                <div class="stat" style="gap: 4px">
+                  <div style="display: flex; align-items: center; gap: 8px"><span style="display: inline-flex; gap: 3px"><sc-for list="{{ a.e }}" as="e"><span class="en">{{ e }}</span></sc-for></span><b style="flex: 1; font-size: 14px">{{ a.n }}</b><b class="mono" style="font-size: 14px">{{ a.d }}</b></div>
+                  <p class="dim" style="font-size: 12.5px">{{ a.t }}</p>
+                </div>
+              </sc-for>
+            </div>
+          </details>
+          <p class="faint" style="font-size: 11.5px; line-height: 1.5; display: flex; gap: 6px"><span class="ic s i-info"></span>{{ c.atrib }}</p>
+        </sc-if>
+      </sc-if>
+    </div>
+    <div class="abar">
+      <button class="btn btn-i {{ favCls }}" aria-label="Favorita" aria-pressed="{{ s.fav }}" onClick="{{ toggleFav }}"><span class="ic {{ favIcon }}"></span></button>
+      <button class="btn btn-i {{ wishCls }}" aria-label="Deseo" aria-pressed="{{ s.wish }}" onClick="{{ toggleWish }}"><span class="ic {{ wishIcon }}"></span></button>
+      <button class="btn btn-i {{ topCls }}" aria-label="{{ topLbl }}" onClick="{{ toggleTop }}"><span class="ic i-grid"></span></button>
+      <button class="btn {{ priCls }}" style="flex: 1; padding: 0 12px" onClick="{{ primary }}" disabled="{{ priOff }}">{{ priTxt }}</button>
+    </div>
+  </section>
+
+  <sc-if value="{{ s.zoom }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 70; background: rgb(5 6 10/.95); display: grid; place-items: center; animation: fade .2s" onClick="{{ closeZoom }}">
+      <div class="persp"><div class="tilt {{ tiltCls }}" style="transform: {{ tf }}">
+        <div class="tc {{ cardCls }}" style="width: 358px">
+          <div class="tc-fr"></div>
+          <div class="tc-in"><div class="tc-hd"><b>{{ c.nombre }}</b><span>{{ c.hp }}</span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i><i></i></div><div class="tc-ft"><span>{{ c.num }}</span><span>{{ c.ab }}</span></div></div>
+          <div class="tc-holo" style="background-position: {{ hp }}"></div><div class="tc-glare" style="background: {{ glare }}"></div>
+          <sc-if value="{{ fund }}" hint-placeholder-val="{{ false }}"><i class="tc-fil"></i><span class="tc-seal">{{ stars }}</span></sc-if>
+        </div>
+      </div></div>
+      <span class="faint" style="position: absolute; bottom: 30px; font-size: 12px">Inclina el móvil · toca para cerrar</span>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span class="ic s {{ s.toastIcon }}"></span>{{ s.toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["ultra","hiper","comun","falta"],"default":"ultra"},"estado":{"editor":"enum","options":["ok","cargando","error"],"default":"ok"},"hoja":{"editor":"enum","options":["media","alta"],"default":"media"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._tt); }
+  art(h) { return `radial-gradient(circle at 30% 35%, hsl(${h} 90% 72% / .9), transparent 42%), radial-gradient(circle at 72% 70%, hsl(${(h + 50) % 360} 85% 58% / .85), transparent 46%), linear-gradient(140deg, hsl(${h} 55% 34%), hsl(${(h + 70) % 360} 60% 18%))`; }
+  data() {
+    const P = 'Datos: pokemontcg.io · Precios: Cardmarket · Pokémon © Nintendo / Creatures / GAME FREAK. Sin afiliación.';
+    return {
+      ultra: { set: 'Ascended Heroes', ab: 'ASC', nombre: 'Mega Froslass ex', num: '047/217', ra: 'ultra', raTxt: 'Ultra rara', nueva: true, hp: 'PS 310', h: 195, full: false, normal: 27, inv: 1, precio: '2,40 €', precioInv: '6,90 €', media: 'Media 30 d 2,50 €', valor: '71,70 €', nivel: 2, venta: '✦ 140', polvo: '+✦ 1.300', ilus: '5ban Graphics', pos: '3', total: '2.881', atrib: P,
+        tec: [{ k: 'PS', v: '310' }, { k: 'Tipo', v: 'Agua' }, { k: 'Fase', v: 'Fase 1' }, { k: 'Debilidad', v: 'Metálico ×2' }, { k: 'Retirada', v: '1' }],
+        atk: [{ e: ['A'], n: 'Resentful Refrain', d: '50×', t: 'Hace 50 de daño por cada carta en la mano de tu rival.' }, { e: ['A', 'I', 'I'], n: 'Absolute Snow', d: '150', t: 'El Pokémon Activo de tu rival pasa a estar Dormido.' }] },
+      hiper: { set: 'Obsidian Flames', ab: 'OBF', nombre: 'Charizard ex', num: '223/197', ra: 'hiper', raTxt: 'Hiper rara', nueva: false, hp: 'PS 330', h: 28, full: true, normal: 1, inv: 0, precio: '389,90 €', media: 'Media 30 d 372,10 €', valor: '389,90 €', nivel: 0, venta: '', polvo: '', ilus: '[ilustrador según la API]', pos: '1', total: '2.881', atrib: P,
+        tec: [{ k: 'PS', v: '330' }, { k: 'Tipo', v: 'Oscuro (Teracristal)' }, { k: 'Fase', v: 'Fase 2' }, { k: 'Debilidad', v: 'Planta ×2' }],
+        atk: [{ e: ['F', 'F'], n: 'Burning Darkness', d: '180+', t: 'Hace 30 más por cada Premio que haya cogido tu rival.' }] },
+      comun: { set: 'Dominaria United', ab: 'DMU', nombre: 'Llanowar Elves', num: '168/281', ra: 'comun', raTxt: 'Común', nueva: false, hp: '1/1', h: 110, full: false, normal: 3, inv: 0, precio: '', nivel: -1, venta: '✦ 4', polvo: '+✦ 10', ilus: '[ilustrador según Scryfall]', pos: '168', total: '281', atrib: 'Datos e imágenes: Scryfall · Magic: The Gathering © Wizards of the Coast. Sin afiliación.',
+        tec: [{ k: 'Tipo', v: 'Criatura — Elfo druida' }, { k: 'Coste', v: '1 · verde' }, { k: 'F / R', v: '1/1' }, { k: 'Texto', v: 'T: Añade un maná verde.' }], atk: [] },
+      falta: { set: 'Surging Sparks', ab: 'SSP', nombre: 'Pikachu ex', num: '238/191', ra: 'esp', raTxt: 'Ilustración especial', nueva: false, hp: 'PS 200', h: 48, full: true, normal: 0, inv: 0, precio: '82,50 €', nivel: -1, comprar: '✦ 12.000', ilus: '[ilustrador según la API]', pos: '4', total: '61', atrib: P,
+        tec: [{ k: 'PS', v: '200' }, { k: 'Tipo', v: 'Rayo' }, { k: 'Fase', v: 'Básico' }, { k: 'Debilidad', v: 'Lucha ×2' }],
+        atk: [{ e: ['R', 'R', 'R'], n: 'Topaz Bolt', d: '300', t: 'Descarta 3 Energías de este Pokémon.' }] }
+    };
+  }
+  renderVals() {
+    const order = ['ultra', 'hiper', 'comun', 'falta'];
+    const s = Object.assign({ off: 0, fav: false, wish: false, top: false, flip: false, inv: false, zoom: false, fusing: false, fusedTo: 0, act: false, px: .5, py: .5, toast: '', toastIcon: 'i-check', est: null, hoja: null, x0: null }, this.state);
+    const D = this.data();
+    const start = Math.max(0, order.indexOf(this.props.variante ?? 'ultra'));
+    const key = order[(start + s.off + 400) % 4];
+    const c = Object.assign({}, D[key]); c.art = this.art(c.h);
+    const est = s.est || (this.props.estado ?? 'ok');
+    const loading = est === 'cargando', error = est === 'error', ok = est === 'ok';
+    const falta = key === 'falta', comun = key === 'comun';
+    const hoja = s.hoja || (this.props.hoja ?? 'media');
+    const expanded = hoja === 'alta';
+    const names = ['', 'Fundida', 'Forjada', 'Ascendida'], st = ['', '★', '★★', '★★★'], req = [0, 10, 16, 26];
+    const nivel = s.fusedTo || c.nivel, normal = s.fusedTo ? 1 : c.normal;
+    const forgeable = c.nivel >= 0, nx = nivel + 1, hasNext = forgeable && nx <= 3;
+    const avail = Math.max(0, normal - (nivel === 0 ? 0 : 1));
+    const prog = hasNext ? Math.min(avail, req[nx]) : 0, ready = hasNext && prog >= req[nx];
+    const rep = Math.max(0, normal - 1);
+    const set = (o) => this.setState(o);
+    const toast = (t, icon) => { clearTimeout(this._tt); set({ toast: t, toastIcon: icon || 'i-check' }); this._tt = setTimeout(() => set({ toast: '' }), 2200); };
+    const go = (d) => set({ off: s.off + d, flip: false, fusedTo: 0, fusing: false, inv: false });
+    const fuse = () => { set({ fusing: true, hoja: 'media', flip: false, act: false }); clearTimeout(this._t); this._t = setTimeout(() => { set({ fusing: false, fusedTo: Math.min(3, nx) }); toast(`¡${names[Math.min(3, nx)]}! Ya brilla en tu perfil`, 'i-star'); }, 2300); };
+    let priTxt = 'Ver todo', priCls = 'btn-p', primary = () => set({ hoja: 'alta' }), priOff = false;
+    if (falta) { priTxt = `Comprar por ${c.comprar}`; primary = () => toast('Compra con polvo: confirma en la hoja', 'i-dust'); }
+    else if (ready && !s.fusing) { priTxt = `Fundir ${req[nx]} para ${st[nx]}`; priCls = 'btn-gold'; primary = fuse; }
+    else if (comun) { priTxt = `Convertir ${rep} en polvo · ${c.polvo}`; primary = () => toast(`${rep} repetidas convertidas`, 'i-dust'); }
+    else if (key === 'hiper') { priTxt = s.top ? 'En tu Top 9' : 'Poner en mi Top 9'; primary = () => set({ top: !s.top }); }
+    if (loading) { priOff = true; priTxt = 'Cargando…'; priCls = 'btn-g'; }
+    const tf = s.act ? `rotateX(${((.5 - s.py) * 18).toFixed(1)}deg) rotateY(${((s.px - .5) * 24).toFixed(1)}deg)` : 'none';
+    return {
+      s, c, loading, notLoading: !loading, error, ok, falta, expanded, owned: !falta,
+      stageCls: s.fusing ? 'fusing' : '',
+      onMove: (e) => { if (expanded) return; const r = e.currentTarget.getBoundingClientRect(); const py = (e.clientY - r.top) / r.height; if (py > .56) return set({ act: false }); set({ act: true, px: (e.clientX - r.left) / r.width, py: py / .56 }); },
+      onLeave: () => set({ act: false }),
+      onDown: (e) => set({ x0: e.clientX }),
+      onUp: (e) => { if (s.x0 == null) return; const dx = e.clientX - s.x0; set({ x0: null }); if (Math.abs(dx) > 70 && !expanded) go(dx < 0 ? 1 : -1); },
+      prev: () => go(-1), next: () => go(1),
+      tiltCls: s.act ? 'live' : 'idle', tf,
+      hp: `${(s.px * 100).toFixed(0)}% ${(s.py * 100).toFixed(0)}%`,
+      glare: s.act ? `radial-gradient(circle at ${(s.px * 100).toFixed(0)}% ${(s.py * 100).toFixed(0)}%, rgb(255 255 255 / .38), transparent 55%)` : 'none',
+      flipCls: s.flip ? 'on' : '', toggleFlip: () => set({ flip: !s.flip }),
+      openZoom: () => set({ zoom: true }), closeZoom: () => set({ zoom: false }),
+      cardCls: `r-${c.ra}${c.full ? ' full' : ''}${s.inv ? ' inv' : ''}${nivel > 0 ? ' fund' : ''}${falta ? ' falta' : ''}`,
+      fund: nivel > 0, stars: st[Math.max(0, nivel)],
+      fusing: s.fusing,
+      sheetTop: expanded ? '92px' : '478px', bodyCls: expanded ? 'scroll' : '',
+      handleLbl: expanded ? 'Bajar la hoja' : 'Subir la hoja', toggleSheet: () => set({ hoja: expanded ? 'media' : 'alta' }), openSheet: () => set({ hoja: 'alta' }),
+      st1k: falta ? 'Tienes' : 'Copias', st1v: falta ? '0' : `×${normal + c.inv}`,
+      st2v: c.precio ? (s.inv && c.precioInv ? c.precioInv : c.precio) : 'Sin precio', priceCls: c.precio ? 'price' : 'faint',
+      st3k: forgeable ? 'Nivel' : (falta ? 'Polvo' : 'Repetidas'), st3v: forgeable ? (nivel > 0 ? `${st[nivel]} ${names[nivel]}` : 'Sin fundir') : (falta ? '112.641' : `${rep}`), st3c: forgeable && nivel > 0 ? 'dustc' : 'mono',
+      canForge: forgeable, justCls: s.fusedTo ? 'just' : '',
+      medalCls: nivel > 0 ? '' : 'off', medalTxt: nivel > 0 ? st[nivel] : '★',
+      forgeTitle: hasNext ? `Para ${st[nx]} ${names[nx]}` : `${st[nivel]} ${names[nivel]} · máximo`,
+      progLine: hasNext ? `${prog}/${req[nx]}` : '¡Hecho!', progPct: `${hasNext ? Math.round(prog / req[nx] * 100) : 100}%`, hasNext,
+      ladder: [1, 2, 3].map((n) => ({ n: names[n], st: st[n], d: n <= nivel ? 'hecho' : `${req[n]}`, cls: n <= nivel ? 'done' : (n === nx ? 'cur' : '') })),
+      copN: normal, hasInv: c.inv > 0, segN: s.inv ? '' : 'on', segI: s.inv ? 'on' : '', pickN: () => set({ inv: false }), pickI: () => set({ inv: true }),
+      hasPrice: !!c.precio, hasRep: rep > 0 && !!c.venta,
+      convert: () => toast(`${rep} repetidas convertidas · ${c.polvo}`, 'i-dust'),
+      favCls: s.fav ? 'on' : '', favIcon: s.fav ? 'i-heartf' : 'i-heart', toggleFav: () => { set({ fav: !s.fav }); if (!s.fav) toast('Guardada en favoritas', 'i-heartf'); },
+      wishCls: s.wish ? 'on' : '', wishIcon: s.wish ? 'i-wishf' : 'i-wish', toggleWish: () => { set({ wish: !s.wish }); if (!s.wish) toast('Tus amigos verán que la buscas', 'i-wishf'); },
+      topCls: s.top ? 'on' : '', topLbl: s.top ? 'Quitar de mi Top 9' : 'Poner en mi Top 9', toggleTop: () => { set({ top: !s.top }); if (!s.top) toast('En tu vitrina · 2 de 9', 'i-grid'); },
+      priTxt, priCls, primary, priOff,
+      retry: () => set({ est: 'ok' }),
+      hasToast: !!s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

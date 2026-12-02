@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Social · Cambios · móvil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/95225a8cbc34b3e1b96b16d823d25dba">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Unbounded:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#0a0c12}
+a{color:#5bc8f5}a:hover{color:#9fdcf8}
+.lbl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#a3aabd}
+.lbl .mono{margin-left:auto;color:#eef0f6}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;z-index:60;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:#232838;border:1px solid #2c3245;box-shadow:0 20px 50px rgb(0 0 0/.5);font-size:13.5px;font-weight:500;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+</style>
+</helmet>
+<div class="app" style="width: 390px; height: 844px; display: flex; flex-direction: column">
+  <div class="mtop">
+    <button class="btn btn-i" aria-label="Menú"><span class="ic i-menu"></span></button>
+    <b class="tt" style="font-size: 20px; flex: 1">Social</b>
+    <span class="dustp"><span class="ic s i-dust"></span>112.641</span>
+  </div>
+  <main class="scroll" style="flex: 1; min-height: 0; padding: 14px 16px 150px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; gap: 8px">
+      <nav class="seg" aria-label="Secciones de Social" style="flex: 1; display: flex">
+        <a class="seg-b" href="#" style="flex: 1; padding: 0 6px; text-decoration: none; height: 40px">Muro</a>
+        <a class="seg-b" href="#" style="flex: 1; padding: 0 6px; text-decoration: none; height: 40px">Ranking</a>
+        <a class="seg-b on" href="#" aria-current="page" style="flex: 1.3; padding: 0 6px; text-decoration: none; height: 40px">Cambios<sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ true }}"><span class="cnt">{{ nIn }}</span></sc-if></a>
+        <a class="seg-b" href="DuelosMovil.dc.html" style="flex: 1.2; padding: 0 6px; text-decoration: none; height: 40px">Duelos<span class="cnt">2</span></a>
+      </nav>
+      <a class="btn btn-i" href="#" aria-label="Mercadillo" style="background: #12151e; border: 1px solid #1f2433; min-height: 50px; width: 50px; border-radius: 14px"><span class="ic i-store"></span></a>
+    </div>
+
+    <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><div class="sk" style="height: 14px; width: 160px"></div><div class="sk" style="height: 420px; border-radius: 20px"></div><div class="sk" style="height: 90px; border-radius: 20px"></div></sc-if>
+    <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+      <section class="panel" style="padding: 22px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+        <span class="ic l i-alert" style="color: #ff9c9c"></span><b style="font-size: 16px">No hemos podido cargar tus cambios</b>
+        <span class="dim" style="font-size: 13.5px">Ningún cambio se acepta sin que pulses «Aceptar».</span>
+        <button class="btn btn-p" style="width: 100%" onClick="{{ retry }}"><span class="ic s i-refresh"></span>Reintentar</button>
+      </section>
+    </sc-if>
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <section style="padding: 40px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+        <div style="display: flex; align-items: center; gap: 14px" aria-hidden="true">
+          <div class="tc" style="width: 84px; transform: rotate(-8deg)"><div class="tc-fr" style="background: #232838; box-shadow: none"></div><div class="tc-in" style="background: #12151e; border: 1.5px dashed #2c3245"></div></div>
+          <span class="av" style="background: #1a1e2a"><span class="ic i-swap"></span></span>
+          <div class="tc" style="width: 84px; transform: rotate(8deg)"><div class="tc-fr" style="background: #232838; box-shadow: none"></div><div class="tc-in" style="background: #12151e; border: 1.5px dashed #2c3245"></div></div>
+        </div>
+        <h2 class="tt" style="font-size: 21px; margin-top: 6px">Aún no tienes cambios</h2>
+        <p class="dim" style="font-size: 13.5px">Tienes <b class="mono" style="color: #eef0f6">4.923</b> repetidas. Seguro que a alguien le falta una.</p>
+      </section>
+    </sc-if>
+    <sc-if value="{{ noPending }}" hint-placeholder-val="{{ false }}"><div class="tile" style="padding: 16px; display: flex; gap: 10px; align-items: center"><span class="ic i-check" style="color: #4cc38a"></span>Nada pendiente. ¡Todo al día!</div></sc-if>
+
+    <sc-if value="{{ hasIn }}" hint-placeholder-val="{{ true }}"><h2 class="eyebrow" style="display: flex; gap: 8px; align-items: center; color: #eef0f6">Esperan tu respuesta <span class="cnt">{{ nIn }}</span></h2></sc-if>
+    <sc-for list="{{ incoming }}" as="t" hint-placeholder-count="2">
+      <article class="panel hl trade v {{ t.dealCls }}" style="position: relative; padding: 14px 14px 14px; display: flex; flex-direction: column; gap: 10px">
+        <header style="display: flex; align-items: center; gap: 10px">
+          <span class="av">{{ t.ini }}</span>
+          <div style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 14px">{{ t.title }}</b><span class="faint" style="font-size: 12px">{{ t.when }}</span></div>
+          <span class="badge" style="background: rgb(91 200 245 / .12); color: #5bc8f5">Te toca</span>
+        </header>
+        <div class="lbl"><span class="av sm">R</span>Tú das<span class="mono">{{ t.daTxt }}</span></div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div class="fan {{ t.fanG }} give" style="width: 150px; height: 118px; flex: none">
+            <sc-for list="{{ t.give }}" as="c"><div class="tc {{ c.cls }}" style="width: 74px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ c.n }}</b><span></span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i></div></div><div class="tc-holo"></div></div></sc-for>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0"><sc-for list="{{ t.give }}" as="c"><div style="display: flex; flex-direction: column"><b style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.n }}</b><span class="rp ra-{{ c.ra }}" style="font-size: 11.5px">{{ c.raTxt }} <span class="mono faint" style="font-weight: 500">· {{ c.v }}</span></span></div></sc-for></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; padding: 4px 0">
+          <span class="av sm" style="background: #1a1e2a; width: 32px; height: 32px"><span class="ic s i-swap" style="transform: rotate(90deg)"></span></span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><div class="bal" role="img" aria-label="{{ t.balTxt }}"><i style="{{ t.markStyle }}"></i><s></s></div><span class="faint" style="font-size: 11px">{{ t.balTxt }}</span></div>
+        </div>
+        <div class="lbl"><span class="av sm">{{ t.ini }}</span>{{ t.getLbl }}<span class="mono">{{ t.reTxt }}</span></div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div class="fan {{ t.fanR }} get" style="width: 150px; height: 118px; flex: none">
+            <sc-for list="{{ t.get }}" as="c"><div class="tc {{ c.cls }}" style="width: 74px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ c.n }}</b><span></span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i></div></div><div class="tc-holo"></div></div></sc-for>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0"><sc-for list="{{ t.get }}" as="c"><div style="display: flex; flex-direction: column"><b style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.n }}</b><span class="rp ra-{{ c.ra }}" style="font-size: 11.5px">{{ c.raTxt }} <span class="mono faint" style="font-weight: 500">· {{ c.v }}</span></span></div></sc-for></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 4px">
+          <button class="btn btn-g" onClick="{{ t.reject }}">Rechazar</button>
+          <button class="btn btn-p" onClick="{{ t.accept }}"><span class="ic s i-check"></span>Aceptar</button>
+        </div>
+        <div class="deal-burst" style="width: 300px; height: 300px; margin: -150px 0 0 -150px"></div>
+        <div class="deal-stamp" style="font-size: 22px">¡Trato hecho!</div>
+      </article>
+    </sc-for>
+
+    <sc-if value="{{ hasOut }}" hint-placeholder-val="{{ true }}"><h2 class="eyebrow" style="margin-top: 4px">Esperando a tus amigos</h2></sc-if>
+    <sc-for list="{{ outgoing }}" as="t" hint-placeholder-count="1">
+      <article class="panel" style="padding: 14px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 10px"><span class="av">{{ t.ini }}</span><div style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 14px">{{ t.title }}</b><span class="faint" style="font-size: 12px; display: flex; gap: 6px; align-items: center"><span class="pulse" style="width: 6px; height: 6px"></span>Esperando · {{ t.when }}</span></div></div>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <sc-for list="{{ t.give }}" as="c"><div class="tc {{ c.cls }}" style="width: 40px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ c.art }}"></div></div></div></sc-for>
+          <span class="ic s i-swap faint" style="margin: 0 6px"></span>
+          <sc-for list="{{ t.get }}" as="c"><div class="tc {{ c.cls }}" style="width: 40px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ c.art }}"></div></div></div></sc-for>
+          <button class="btn btn-d btn-s" style="margin-left: auto; min-height: 44px" onClick="{{ t.cancel }}">Cancelar</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div class="bal"><i style="{{ t.markStyle }}"></i><s></s></div><span class="faint" style="font-size: 11px">{{ t.balTxt }}</span></div>
+      </article>
+    </sc-for>
+
+    <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+      <section class="panel" style="padding: 2px 14px">
+        <button onClick="{{ toggleHist }}" aria-expanded="{{ histOpen }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 52px; background: none; border: 0; padding: 0; cursor: pointer"><b>Historial <span class="mono faint" style="font-weight: 500">· {{ nHist }}</span></b><span class="ic {{ histIcon }} faint"></span></button>
+        <sc-if value="{{ histOpen }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ hist }}" as="h" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 10px; min-height: 56px; border-top: 1px solid #1f2433">
+              <span class="av sm">{{ h.ini }}</span>
+              <span style="flex: 1; display: flex; flex-direction: column; font-size: 13px; min-width: 0"><b>{{ h.who }}</b><span class="dim" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ h.txt }} · {{ h.when }}</span></span>
+              <span class="badge {{ h.cls }}">{{ h.st }}</span>
+            </div>
+          </sc-for>
+        </sc-if>
+      </section>
+    </sc-if>
+  </main>
+  <button class="btn btn-p" onClick="{{ openHoja }}" style="position: absolute; left: 16px; right: 16px; bottom: 92px; z-index: 15; min-height: 52px"><span class="ic s i-plus"></span>Proponer un cambio</button>
+  <nav class="mtabs" aria-label="Principal">
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-cards"></span></span>Juegos</a>
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-layers"></span></span>Inventario</a>
+    <a class="mtab on" href="#" aria-current="page"><span class="pill"><span class="ic i-users"></span></span>Social<sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ true }}"><span class="cnt">{{ nIn }}</span></sc-if></a>
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-user"></span></span>Perfil</a>
+  </nav>
+
+  <sc-if value="{{ hoja }}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{ closeHoja }}"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Proponer un cambio" style="padding: 0 16px 24px; display: flex; flex-direction: column; gap: 12px">
+      <button class="handle" aria-label="Cerrar" onClick="{{ closeHoja }}"></button>
+      <h2 class="tt" style="font-size: 20px">Proponer un cambio</h2>
+      <p class="dim" style="font-size: 13px; margin-top: -4px">Elige amigo; luego eliges cartas en su perfil.</p>
+      <label class="field" style="height: 48px"><span class="ic s i-search faint"></span><span class="sr">Buscar amigo</span><input placeholder="Buscar amigo"></label>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{ friends }}" as="f" hint-placeholder-count="4"><button class="opt {{ f.cls }}" onClick="{{ f.pick }}"><span class="av">{{ f.ini }}</span><span style="flex: 1; display: flex; flex-direction: column; min-width: 0"><b>{{ f.n }}</b><span class="faint" style="font-size: 12.5px">{{ f.d }}</span></span></button></sc-for>
+      </div>
+      <button class="btn btn-p" style="min-height: 52px">Elegir cartas con {{ friend }}</button>
+    </section>
+  </sc-if>
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span class="ic s i-check" style="color: #4cc38a"></span>{{ s.toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["lista","vacio","cargando","error"],"default":"lista"},"hoja":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._tt); }
+  art(h) { return `radial-gradient(circle at 30% 35%, hsl(${h} 90% 72% / .9), transparent 42%), radial-gradient(circle at 72% 70%, hsl(${(h + 50) % 360} 85% 58% / .85), transparent 46%), linear-gradient(140deg, hsl(${h} 55% 34%), hsl(${(h + 70) % 360} 60% 18%))`; }
+  renderVals() {
+    const RA = { comun: 'Común', poco: 'Poco común', rara: 'Rara', holo: 'Holo', ultra: 'Ultra', ilus: 'Ilustración', esp: 'Especial', hiper: 'Hiper' };
+    const card = (n, ra, v, h, extra) => ({ n, ra, raTxt: RA[ra], v: v.toFixed(2).replace('.', ',') + ' €', val: v, cls: `r-${ra}${['ilus', 'esp', 'hiper'].includes(ra) ? ' full' : ''}`, art: this.art(h), hp: extra || '' });
+    const T0 = [
+      { id: 'iker', who: 'iker', ini: 'I', kind: 'in', when: 'hace 12 min', give: [card('Mew ex', 'ultra', 3.8, 320, 'PS 180')], get: [card('Pikachu ex', 'ultra', 4.2, 50, 'PS 200'), card('Caterpie', 'comun', .05, 95, 'PS 50'), card('Pidgey', 'comun', .05, 35, 'PS 50')] },
+      { id: 'nora', who: 'nora', ini: 'N', kind: 'in', when: 'hace 2 h', give: [card('Iono', 'ilus', 9.1, 300), card('Rare Candy', 'poco', .3, 200)], get: [card('Gardevoir ex', 'esp', 12.4, 280, 'PS 310')] },
+      { id: 'teo', who: 'teo', ini: 'T', kind: 'out', when: 'hace 1 día', give: [card('Snorlax', 'holo', 1.1, 210, 'PS 150'), card('Eevee', 'comun', .1, 30, 'PS 60')], get: [card('Lugia V', 'ultra', 2.3, 190, 'PS 220')] }
+    ];
+    const H0 = [
+      { who: 'lucia', ini: 'L', txt: 'Mega Gengar ex por Kai\'Sa', st: 'Aceptado', cls: 'badge-ok', when: 'hace 15 h' },
+      { who: 'nora', ini: 'N', txt: '2 cartas por Iono', st: 'Rechazado', cls: '', when: 'hace 20 h' },
+      { who: 'tú → teo', ini: 'T', txt: 'Charmander por Squirtle', st: 'Cancelado', cls: '', when: 'hace 3 días' },
+      { who: 'iker', ini: 'I', txt: '3 cartas por Mewtwo ex', st: 'Aceptado', cls: 'badge-ok', when: 'hace 5 días' }
+    ];
+    const s = Object.assign({ done: [], dealing: null, hist: false, hoja: null, est: null, friend: 'nora', extraHist: [], toast: '' }, this.state);
+    const est = s.est || (this.props.estado ?? 'lista');
+    const hoja = s.hoja === null ? !!this.props.hoja : s.hoja;
+    const set = (o) => this.setState(o);
+    const sum = (a) => a.reduce((x, c) => x + c.val, 0);
+    const fmt = (v) => v.toFixed(2).replace('.', ',') + ' €';
+    const finish = (t, st, cls) => {
+      const resumen = `${t.get.length === 1 ? t.get[0].n : t.get.length + ' cartas'} por ${t.give.length === 1 ? t.give[0].n : t.give.length + ' cartas'}`;
+      set({ done: s.done.concat(t.id), dealing: null, extraHist: [{ who: t.who, ini: t.ini, txt: resumen, st, cls, when: 'ahora' }].concat(s.extraHist) });
+    };
+    const list = est === 'lista' ? T0.filter((t) => !s.done.includes(t.id)) : [];
+    const view = list.map((t) => {
+      const da = sum(t.give), re = sum(t.get);
+      const pide = t.kind === 'in' ? da : re, ofrece = t.kind === 'in' ? re : da;
+      const ratio = pide / Math.max(.01, ofrece);
+      const pos = Math.min(98, ratio / 3 * 100);
+      const near = ratio > 1.6;
+      return Object.assign({}, t, {
+        isIn: t.kind === 'in', isOut: t.kind === 'out',
+        title: t.kind === 'in' ? `${t.who} te propone un cambio` : `Propuesta a ${t.who}`,
+        getLbl: t.kind === 'in' ? `${t.who} te da` : `Pides a ${t.who}`,
+        daTxt: fmt(da), reTxt: fmt(re), fanG: `fan-${Math.min(3, t.give.length)}`, fanR: `fan-${Math.min(3, t.get.length)}`,
+        markStyle: `left: ${pos.toFixed(0)}%`,
+        balTxt: near ? `Cerca del límite · pide ${ratio.toFixed(1).replace('.', ',')}× lo que da` : `Cambio justo · ${t.kind === 'in' ? t.who + ' pide' : 'pides'} ${ratio.toFixed(1).replace('.', ',')}× lo que ${t.kind === 'in' ? 'da' : 'das'}`,
+        balCls: near ? 'dim' : 'dim',
+        dealCls: s.dealing === t.id ? 'deal' : '',
+        accept: () => { set({ dealing: t.id }); clearTimeout(this._t); this._t = setTimeout(() => { finish(t, 'Aceptado', 'badge-ok'); clearTimeout(this._tt); this.setState({ toast: `¡Trato hecho! ${t.get[0].n} ya está en tu colección` }); this._tt = setTimeout(() => this.setState({ toast: '' }), 2600); }, 3100); },
+        reject: () => finish(t, 'Rechazado', ''),
+        cancel: () => finish(t, 'Cancelado', '')
+      });
+    });
+    const incoming = view.filter((t) => t.isIn), outgoing = view.filter((t) => t.isOut);
+    const friends = [
+      { n: 'nora', ini: 'N', d: '312 repetidas que te faltan' },
+      { n: 'iker', ini: 'I', d: '208 repetidas que te faltan' },
+      { n: 'teo', ini: 'T', d: '97 repetidas que te faltan' },
+      { n: 'lucia', ini: 'L', d: '41 repetidas que te faltan' }
+    ].map((f) => Object.assign(f, { cls: s.friend === f.n ? 'on' : '', pick: () => set({ friend: f.n }) }));
+    return {
+      s, isList: est === 'lista', isEmpty: est === 'vacio' || (est === 'lista' && view.length === 0 && false), isLoading: est === 'cargando', isError: est === 'error',
+      incoming, outgoing, hasIn: incoming.length > 0, hasOut: outgoing.length > 0, nIn: incoming.length, hasBadge: incoming.length > 0,
+      noPending: est === 'lista' && view.length === 0,
+      hist: s.extraHist.concat(H0), histOpen: s.hist, histIcon: s.hist ? 'i-chu' : 'i-chd', toggleHist: () => set({ hist: !s.hist }), nHist: 12 + s.extraHist.length,
+      hoja, openHoja: () => set({ hoja: true }), closeHoja: () => set({ hoja: false }), friends, friend: s.friend,
+      retry: () => set({ est: 'lista' }),
+      hasToast: !!s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

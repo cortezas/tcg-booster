@@ -23,7 +23,7 @@
         <span class="holo__plate-sub">{{ plate.sub }}</span>
       </div>
     }
-    @if (hasFoil()) {
+    @if (hasFoil() && !missing()) {
       <div class="holo__shine" aria-hidden="true"></div>
     }
     <div class="holo__glare" aria-hidden="true"></div>
@@ -31,7 +31,13 @@
       <!-- Rarezas altas: marco animado propio de cada nivel (y purpurina / destello en las mejores). -->
       <div class="holo__frame" aria-hidden="true"></div>
     }
-    @if (golden()) {
+    @if (golden() && goldStyle() === 'boveda') {
+      <!-- Fundida (rediseño fase 12): marco de oro que barre, tinte dorado, filigrana con 4 remaches y sello con estrellas. -->
+      <div class="holo__gold-tint" aria-hidden="true"></div>
+      <div class="holo__gold-frame" aria-hidden="true"></div>
+      <div class="holo__fil" aria-hidden="true"></div>
+      <div class="holo__stars" aria-hidden="true">{{ '★'.repeat(golden()) }}</div>
+    } @else if (golden()) {
       <!-- Dorada: diseño propio (tinte de oro, marco grabado con esquinas y sello). -->
       <div class="holo__gold-tint" aria-hidden="true"></div>
       <div class="holo__gold-sheen" aria-hidden="true"></div>
@@ -61,10 +67,10 @@
         }
       </div>
     }
-    @if (tier() === 'special' || tier() === 'hyper' || golden()) {
+    @if (!missing() && (tier() === 'special' || tier() === 'hyper' || (golden() && goldStyle() !== 'boveda'))) {
       <div class="holo__sparkles" aria-hidden="true"></div>
     }
-    @if (tier() === 'hyper') {
+    @if (tier() === 'hyper' && !missing()) {
       <div class="holo__streak" aria-hidden="true"></div>
     }
   </div>

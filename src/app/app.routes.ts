@@ -46,6 +46,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/golden-preview/golden-preview.page').then((m) => m.GoldenPreviewPage),
       },
       {
+        path: 'piezas',
+        title: 'Piezas del rediseño · TCG Booster',
+        loadComponent: () => import('./features/pieces-preview/pieces-preview.page').then((m) => m.PiecesPreviewPage),
+      },
+      {
         path: 'efectos',
         title: 'Efectos por rareza · TCG Booster',
         loadComponent: () => import('./features/pack-opening/fx-preview.page').then((m) => m.FxPreviewPage),

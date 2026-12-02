@@ -40,7 +40,7 @@ export function goldenStars(v: unknown): number {
   return Number.isFinite(n) ? Math.max(0, Math.min(3, Math.round(n))) : 0;
 }
 
-export type GoldStyle = 'gold' | 'noir' | 'chrome' | 'smoke';
+export type GoldStyle = 'boveda' | 'gold' | 'noir' | 'chrome' | 'smoke';
 
 @Component({
   selector: 'app-holo-card',
@@ -51,6 +51,7 @@ export type GoldStyle = 'gold' | 'noir' | 'chrome' | 'smoke';
     '[attr.data-tier]': 'tier()',
     '[class.is-reverse]': 'reverse()',
     '[class.is-golden]': 'golden()',
+    '[class.is-missing]': 'missing()',
     '[attr.data-gold]': "golden() ? goldStyle() : null",
     '[attr.data-stars]': 'golden() || null',
     '[class.is-foil]': 'hasFoil()',
@@ -80,8 +81,10 @@ export class HoloCardComponent {
    * halo; ★★★ además toda la carta teñida, cresta con estrella arriba y chispas que suben.
    */
   readonly golden = input(0, { transform: goldenStars });
-  /** Diseño de la versión fundida (en pruebas: se comparan en /doradas). */
-  readonly goldStyle = input<GoldStyle>('gold');
+  /** Diseño de la versión fundida: `boveda` (rediseño fase 12, el de siempre); el resto se comparan en /doradas. */
+  readonly goldStyle = input<GoldStyle>('boveda');
+  /** Te falta: gris y apagada (el texto «Te falta» lo pone quien la usa). */
+  readonly missing = input(false, { transform: booleanAttribute });
 
   /** Estrellas del emblema y chispas de ★★★ (fijas). */
   protected readonly starList = computed(() => Array.from({ length: this.golden() }, (_, i) => i));
@@ -100,7 +103,7 @@ export class HoloCardComponent {
     this.highRes() ? (this.card().imageLarge ?? this.card().imageSmall) : this.card().imageSmall,
   );
   /** Marco animado: ultra, ilustración, especial e hiper. */
-  protected readonly hasFrame = computed(() => !this.golden() && ['ultra', 'illustration', 'special', 'hyper'].includes(this.tier()));
+  protected readonly hasFrame = computed(() => !this.golden() && !this.missing() && ['ultra', 'illustration', 'special', 'hyper'].includes(this.tier()));
   protected readonly hasFoil = computed(
     () => this.reverse() || !['common', 'uncommon', 'rare'].includes(this.tier()),
   );

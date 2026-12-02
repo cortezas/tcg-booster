@@ -1,3 +1,4 @@
+import { ToastHostComponent } from './shared/components/toast/toast-host.component';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -72,7 +73,7 @@ const ICONS = {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, ToastHostComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.immersive]': 'immersive()', '(document:keydown.escape)': 'closeMenu()' },
   template: `
@@ -102,6 +103,7 @@ const ICONS = {
         <button type="button" class="btn btn--primary notice__action" (click)="updates.apply()">Actualizar</button>
       </div>
     }
+    <app-toast-host />
     @if (season.notice(); as n) {
       @if (!immersive()) {
         <!-- Aviso de subida de nivel: tarjeta flotante (abajo en el móvil, arriba a la derecha en el ordenador). -->

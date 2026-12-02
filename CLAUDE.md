@@ -552,6 +552,20 @@ guardados en el dispositivo.
 - Diseño propio en holo-card (`golden` → `.holo__gold-tint`, `.holo__gold-frame` con esquinas de filigrana, sello con
   estrella; sustituye al marco de su rareza) y en la colección (`.cell.golden` + `.cell__gold`). Barra "Dorada N/10" en la ficha.
 
+### Rediseño fase 12 (ficha, buscador, Cambios y Duelos; `docs/rediseno/`)
+
+Diseño de Claude Design en `docs/rediseno/` (`IMPLEMENTACION.md` con fases y especificación, `referencia/` con los
+prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan). Piezas compartidas (fase 1):
+- Fundida «Bóveda» (`goldStyle = 'boveda'`, la de por defecto en holo-card): marco de oro que barre, tinte `color`,
+  filigrana `.holo__fil` con 4 remaches y sello con estrellas. Las otras (`gold`, `noir`…) siguen en `/doradas`.
+- holo-card `missing` (te falta: gris, sin foil ni marco); marcas globales `.own-mark`, `.qty-tag`, `.missing-tag`.
+- `ToastService.show(texto, icono)` + `<app-toast-host>` en `app.ts` (2,2 s, encima de las pestañas).
+- `app-card-spread` (abanico de 1/2/3/5, `cardWidth`, `faceDown`), `app-trade-balance` (pista 0–3×, tope en 2×,
+  `balanceText` puro), directiva `appStageTilt` (puntero/giroscopio, `--px`/`--py`/`--glare`, `sway` en reposo).
+- Clases globales: `.rarity-pill`, `.btn--gold`, `.btn--line-danger`, `.badge--ok|ko|gold`, `.cnt`, `.segment`/
+  `.segment__b` (con `.n`), `.stat-kpi`, `.progress-ring` (`--p`), `.medal(--silver|--off)`, `.meter(--gold|--dust)`,
+  `.hl`, `.pulse-dot`, `.res--w|l|t`, `.pair-in` (`--d`). Página de pruebas: `/piezas` (sin menú, no guarda nada).
+
 ### Holo inverso
 
 Versión aparte de una carta: `CollectionEntry.reverseCount` / `collections.reverse_count` (0..count). Los sobres la

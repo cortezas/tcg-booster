@@ -11,7 +11,8 @@ const SAMPLES = [
 ];
 
 const FINISHES: { id: GoldStyle; name: string }[] = [
-  { id: 'gold', name: 'Oro' },
+  { id: 'boveda', name: 'Bóveda (la de ahora)' },
+  { id: 'gold', name: 'Oro (antes)' },
   { id: 'noir', name: 'Obsidiana' },
   { id: 'chrome', name: 'Cromo' },
   { id: 'smoke', name: 'Humo' },
@@ -115,7 +116,7 @@ export class GoldenPreviewPage {
   protected readonly samples = SAMPLES;
   protected readonly finishes = FINISHES;
   protected readonly levels = LEVELS;
-  protected readonly finish = signal<GoldStyle>('gold');
+  protected readonly finish = signal<GoldStyle>('boveda');
   protected readonly sample = signal(0);
 
   protected readonly card = resource({

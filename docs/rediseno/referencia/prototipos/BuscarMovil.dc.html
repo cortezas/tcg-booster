@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Buscar cartas · móvil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/95225a8cbc34b3e1b96b16d823d25dba">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Unbounded:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#0a0c12}
+a{color:#5bc8f5}a:hover{color:#9fdcf8}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 8px;border-radius:14px;background:none;border:0;width:100%;text-align:left;color:#eef0f6}
+.rk{width:18px;font:700 12px 'JetBrains Mono',monospace;color:#8b92a8;text-align:center}
+.goal{flex:none;width:248px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:#12151e;border:1px solid #1f2433;box-shadow:inset 0 1px 0 rgb(255 255 255/.05);text-align:left;color:#eef0f6}
+.res-c{display:flex;flex-direction:column;gap:6px;animation:pairIn .4s cubic-bezier(.2,.8,.2,1) both}
+</style>
+</helmet>
+<div class="app" style="width: 390px; height: 844px; display: flex; flex-direction: column">
+  <div class="mtop">
+    <button class="btn btn-i" aria-label="Menú"><span class="ic i-menu"></span></button>
+    <b class="tt" style="font-size: 20px; flex: 1">Buscar</b>
+    <span class="dustp"><span class="ic s i-dust"></span>112.641</span>
+  </div>
+  <main class="scroll" style="flex: 1; min-height: 0; padding: 16px 16px 100px; display: flex; flex-direction: column; gap: 16px">
+    <div class="hscroll" role="tablist" aria-label="Juego" style="margin: 0 -16px; padding: 0 16px">
+      <sc-for list="{{ juegos }}" as="j" hint-placeholder-count="5"><button class="chip {{ j.cls }}" style="height: 40px" role="tab" aria-selected="{{ j.on }}" onClick="{{ j.pick }}">{{ j.n }}</button></sc-for>
+    </div>
+
+    <sc-if value="{{ isInicio }}" hint-placeholder-val="{{ true }}">
+      <section style="position: relative; border-radius: 20px; border: 1px solid #1f2433; overflow: hidden; padding: 0 16px 18px; display: flex; flex-direction: column; gap: 12px; background: radial-gradient(80% 60% at 50% 30%, rgb(167 123 255 / .14), transparent 70%), radial-gradient(50% 40% at 80% 10%, rgb(240 111 200 / .08), transparent 70%), #12151e">
+        <div class="fan fan-5" style="width: 300px; height: 176px; margin: 18px auto 4px">
+          <sc-for list="{{ top5 }}" as="c" hint-placeholder-count="5">
+            <div class="tc {{ c.cls }}" style="width: 92px">
+              <div class="tc-fr"></div>
+              <div class="tc-in"><div class="tc-hd"><b>{{ c.n }}</b><span></span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i><i></i></div></div>
+              <div class="tc-holo"></div>
+            </div>
+          </sc-for>
+        </div>
+        <h2 class="tt" style="font-size: 21px; text-align: center">¿Qué carta persigues hoy?</h2>
+        <p class="dim" style="font-size: 13px; text-align: center; margin-top: -6px">En las {{ nExp }} expansiones de {{ juego }}</p>
+      </section>
+    </sc-if>
+
+    <form style="display: flex; gap: 8px" onSubmit="{{ submit }}">
+      <label class="field" style="flex: 1">
+        <span class="ic i-search faint"></span><span class="sr">Nombre de la carta</span>
+        <input value="{{ s.q }}" onChange="{{ onQ }}" placeholder="Charizard, Pikachu…" enterKeyHint="search">
+        <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-i" aria-label="Borrar" onClick="{{ clear }}"><span class="ic s i-x"></span></button></sc-if>
+      </label>
+      <button class="btn btn-p btn-i" type="submit" aria-label="Buscar" style="width: 52px; min-height: 52px"><span class="ic i-arrow"></span></button>
+    </form>
+
+    <sc-if value="{{ isInicio }}" hint-placeholder-val="{{ true }}">
+      <div class="hscroll" style="margin: -4px -16px 0; padding: 0 16px"><sc-for list="{{ quick }}" as="k" hint-placeholder-count="5"><button class="chip" style="height: 40px" onClick="{{ k.go }}">{{ k.n }}</button></sc-for></div>
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="tt" style="font-size: 16px">Tus objetivos</h2><a href="#" style="font-size: 13px; font-weight: 600">Ver los 5</a></div>
+        <div class="hscroll" style="gap: 10px; margin: 0 -16px; padding: 0 16px">
+          <sc-for list="{{ goals }}" as="g" hint-placeholder-count="2">
+            <button class="goal" onClick="{{ g.go }}">
+              <span style="display: flex; justify-content: space-between; gap: 6px"><b style="font-size: 13.5px">{{ g.t }}</b><span class="mono faint" style="font-size: 12px">{{ g.f }}</span></span>
+              <span style="display: flex; align-items: baseline; gap: 8px"><b class="tt mono" style="font-size: 26px">{{ g.pct }}</b><span class="faint" style="font-size: 12px">te faltan {{ g.miss }}</span></span>
+              <span class="bar" style="display: block"><i style="width: {{ g.pct }}"></i></span>
+              <span style="display: flex; gap: 6px; align-items: center">
+                <sc-for list="{{ g.cards }}" as="c" hint-placeholder-count="3"><span class="tc falta {{ c.cls }}" style="width: 40px"><span class="tc-fr"></span><span class="tc-in"><span class="tc-art" style="background: {{ c.art }}"></span></span></span></sc-for>
+                <span class="mono faint" style="font-size: 12px; margin-left: 4px">+{{ g.more }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+      <section class="panel" style="padding: 14px 8px 6px">
+        <h2 class="tt" style="font-size: 15px; padding: 0 8px 4px">Lo más buscado esta semana</h2>
+        <sc-for list="{{ hot }}" as="h" hint-placeholder-count="5">
+          <button class="row" onClick="{{ h.go }}">
+            <span class="rk">{{ h.r }}</span>
+            <span class="tc {{ h.cls }}" style="width: 32px"><span class="tc-fr"></span><span class="tc-in"><span class="tc-art" style="background: {{ h.art }}"></span></span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; min-width: 0"><b style="font-size: 14px">{{ h.n }}</b><span class="faint" style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ h.d }}</span></span>
+            <span class="mono dim" style="font-size: 12px">{{ h.mine }}</span>
+          </button>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+      <div class="sk" style="height: 220px; border-radius: 20px"></div>
+      <div style="display: flex; gap: 10px"><div class="sk" style="height: 150px; flex: 1; border-radius: 20px"></div><div class="sk" style="height: 150px; width: 80px; border-radius: 20px"></div></div>
+      <div class="sk" style="height: 16px; width: 50%"></div><div class="sk" style="height: 52px"></div><div class="sk" style="height: 52px"></div>
+    </sc-if>
+
+    <sc-if value="{{ showResults }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <p style="font-size: 14px; flex: 1"><b class="mono">{{ total }}</b> cartas · tienes <b class="mono">{{ owned }}</b></p>
+        <sc-if value="{{ goalNotSaved }}" hint-placeholder-val="{{ true }}"><button class="btn btn-g btn-s" style="min-height: 44px" onClick="{{ saveGoal }}"><span class="ic s i-target"></span>Objetivo</button></sc-if>
+        <sc-if value="{{ goalSaved }}" hint-placeholder-val="{{ false }}"><span class="badge badge-ok" style="height: 30px"><span class="ic s i-check"></span>Guardado</span></sc-if>
+      </div>
+      <sc-if value="{{ isSearching }}" hint-placeholder-val="{{ false }}">
+        <div class="tile" style="padding: 10px 12px; display: flex; flex-direction: column; gap: 8px" role="status">
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 13px"><span class="pulse"></span><span style="flex: 1">Buscando en {{ nExp }} expansiones…</span><span class="mono dim">{{ s.prog }}/{{ nExp }}</span></div>
+          <div class="bar thin"><i style="width: {{ progPct }}; background: #5bc8f5"></i></div>
+        </div>
+      </sc-if>
+      <div class="seg" style="display: flex">
+        <button class="seg-b {{ fT }}" style="flex: 1; height: 40px" onClick="{{ fTodas }}">Todas</button>
+        <button class="seg-b {{ fH }}" style="flex: 1; height: 40px" onClick="{{ fTengo }}">Las tengo</button>
+        <button class="seg-b {{ fF }}" style="flex: 1; height: 40px" onClick="{{ fFaltan }}">Me faltan</button>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button class="dd" style="height: 44px; flex: 1"><span class="ic s i-filter"></span>Rareza<span class="ic s i-chd" style="margin-left: auto"></span></button>
+        <button class="dd" style="height: 44px; flex: 1.4" onClick="{{ cycleSort }}"><span class="ic s i-sort"></span><span style="overflow: hidden; text-overflow: ellipsis">{{ sortTxt }}</span></button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px">
+        <sc-for list="{{ results }}" as="c" hint-placeholder-count="9">
+          <div class="res-c" style="animation-delay: {{ c.delay }}">
+            <div class="tc {{ c.cls }}" style="width: 100%">
+              <div class="tc-fr"></div>
+              <div class="tc-in"><div class="tc-hd"><b>{{ c.n }}</b><span></span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i><i></i></div></div>
+              <div class="tc-holo"></div>
+              <sc-if value="{{ c.have }}" hint-placeholder-val="{{ true }}"><span class="tc-own" aria-label="La tienes"><span class="ic i-check"></span></span></sc-if>
+            </div>
+            <b style="font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.n }}</b>
+            <span style="display: flex; justify-content: space-between; gap: 4px; margin-top: -4px"><span class="rp ra-{{ c.ra }}" style="font-size: 11px">{{ c.raTxt }}</span><span class="mono price" style="font-size: 11px">{{ c.p }}</span></span>
+          </div>
+        </sc-for>
+        <sc-for list="{{ ghosts }}" as="g" hint-placeholder-count="0"><div style="display: flex; flex-direction: column; gap: 6px"><div class="sk" style="aspect-ratio: 63/88; border-radius: 8px"></div><div class="sk" style="height: 11px; width: 80%"></div></div></sc-for>
+      </div>
+      <sc-if value="{{ moreBtn }}" hint-placeholder-val="{{ true }}"><button class="btn btn-g">Ver {{ rest }} más</button></sc-if>
+    </sc-if>
+
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <section style="padding: 28px 8px; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center">
+        <div class="fan fan-3" style="width: 170px; height: 140px" aria-hidden="true">
+          <div class="tc" style="width: 80px; opacity: .5"><div class="tc-fr" style="background: #232838; box-shadow: none"></div><div class="tc-in" style="background: #12151e"></div></div>
+          <div class="tc" style="width: 80px"><div class="tc-fr" style="background: #2c3245; box-shadow: none"></div><div class="tc-in" style="background: #12151e; display: grid; place-items: center"><span class="ic l i-search faint"></span></div></div>
+          <div class="tc" style="width: 80px; opacity: .5"><div class="tc-fr" style="background: #232838; box-shadow: none"></div><div class="tc-in" style="background: #12151e"></div></div>
+        </div>
+        <h2 class="tt" style="font-size: 21px">Nada con «{{ qShow }}»</h2>
+        <p class="dim" style="font-size: 13.5px">Ninguna carta de {{ juego }} se llama así.</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center"><span class="faint" style="font-size: 12.5px; width: 100%">¿Querías decir…?</span><button class="chip" style="height: 44px" onClick="{{ q1 }}">Xatu</button><button class="chip" style="height: 44px" onClick="{{ q2 }}">Charizard</button><button class="chip" style="height: 44px">En Magic <span class="n">2</span></button></div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+      <section class="panel" style="padding: 22px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start">
+        <span class="ic l i-alert" style="color: #ff9c9c"></span>
+        <b style="font-size: 16px">No hemos podido terminar la búsqueda</b>
+        <span class="dim" style="font-size: 13.5px">Se cortó en la expansión 42 de 87. Lo encontrado no se pierde.</span>
+        <button class="btn btn-p" style="width: 100%" onClick="{{ retry }}"><span class="ic s i-refresh"></span>Reintentar</button>
+      </section>
+    </sc-if>
+  </main>
+  <nav class="mtabs" aria-label="Principal">
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-cards"></span></span>Juegos</a>
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-layers"></span></span>Inventario</a>
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-users"></span></span>Social<span class="cnt">4</span></a>
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-user"></span></span>Perfil</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["inicio","resultados","buscando","vacio","cargando","error"],"default":"inicio"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearInterval(this._iv); }
+  run(q, from) {
+    clearInterval(this._iv);
+    this.setState({ est: 'buscando', q, prog: from || 0, filt: 'todas' });
+    this._iv = setInterval(() => {
+      const p = (this.state && this.state.prog) || 0;
+      if (p >= 87) { clearInterval(this._iv); this.setState({ est: 'resultados' }); return; }
+      this.setState({ prog: Math.min(87, p + 1) });
+    }, 30);
+  }
+  art(h) { return `radial-gradient(circle at 30% 35%, hsl(${h} 90% 72% / .9), transparent 42%), radial-gradient(circle at 72% 70%, hsl(${(h + 50) % 360} 85% 58% / .85), transparent 46%), linear-gradient(140deg, hsl(${h} 55% 34%), hsl(${(h + 70) % 360} 60% 18%))`; }
+  renderVals() {
+    const pe = this.props.estado ?? 'inicio';
+    const s = Object.assign({ est: null, q: pe === 'inicio' || pe === 'cargando' ? '' : (pe === 'vacio' ? 'xyz' : 'charizard'), prog: pe === 'buscando' ? 42 : 87, filt: 'todas', sort: 0, saved: false, juego: 0 }, this.state);
+    const est = s.est || pe;
+    const set = (o) => this.setState(o);
+    const RA = { comun: 'Común', poco: 'Poco común', rara: 'Rara', holo: 'Holo', ultra: 'Ultra', ilus: 'Ilustración', esp: 'Especial', hiper: 'Hiper' };
+    const J = ['Pokémon TCG', 'Magic: The Gathering', 'One Piece', 'Yu-Gi-Oh!', 'Riftbound', 'Star Wars Unlimited', 'Lorcana', 'Dragon Ball', 'Digimon'];
+    const NE = [151, 139, 23, 147, 5, 9, 14, 35, 38];
+    const known = ['charizard', 'pikachu', 'mewtwo', 'umbreon', 'gengar', 'mew', 'lugia', 'xatu'];
+    const go = (q) => { const k = (q || '').trim().toLowerCase(); if (!k) return; if (known.some((x) => k.includes(x))) this.run(k); else { clearInterval(this._iv); set({ est: 'vacio', q: k }); } };
+    const qq = (s.q || 'charizard').toLowerCase();
+    const base = qq.charAt(0).toUpperCase() + qq.slice(1);
+    const vars = [`${base} ex`, `Mega ${base} X ex`, `Mega ${base} Y ex`, `${base} V`, `${base} VSTAR`, base, `Radiant ${base}`, `${base} GX`];
+    const sets = ['Obsidian Flames', '151', 'Paldean Fates', 'Phantasmal Flames', 'Ascended Heroes', 'Crown Zenith', 'Base Set', 'Evolutions', 'Burning Shadows', 'Hidden Fates'];
+    const ras = ['ultra', 'hiper', 'ilus', 'esp', 'rara', 'holo', 'ultra', 'poco', 'esp', 'comun'];
+    const prices = [389.9, 182.5, 96.4, 74, 41.2, 28.9, 19.5, 12.8, 8.4, 6.1, 4.9, 3.2, 2.4, 1.6];
+    const all = Array.from({ length: 37 }, (_, i) => {
+      const ra = ras[i % ras.length];
+      const p = prices[i % prices.length] * (1 + (i % 3) * .07);
+      return { i, n: vars[i % vars.length], set: sets[(i * 3) % sets.length], num: `${String(10 + i * 7).padStart(3, '0')}/197`, hp: `PS ${180 + (i % 6) * 30}`, ra, raTxt: RA[ra], pv: p, p: p.toFixed(2).replace('.', ',') + ' €', have: [0, 3, 5, 6, 9, 12, 14, 17, 20, 22, 25, 28, 31, 34].includes(i), art: this.art((15 + i * 37) % 360) };
+    });
+    const owned = all.filter((c) => c.have).length;
+    let list = all.filter((c) => s.filt === 'todas' || (s.filt === 'tengo' ? c.have : !c.have));
+    const sorts = ['Precio: de mayor a menor', 'Rareza: de mejor a peor', 'Expansión: más reciente'];
+    const rOrder = ['hiper', 'esp', 'ilus', 'ultra', 'holo', 'rara', 'poco', 'comun'];
+    if (s.sort === 0) list = list.slice().sort((a, b) => b.pv - a.pv);
+    if (s.sort === 1) list = list.slice().sort((a, b) => rOrder.indexOf(a.ra) - rOrder.indexOf(b.ra));
+    const searching = est === 'buscando';
+    const shown = searching ? Math.round(list.length * s.prog / 87) : list.length;
+    const visible = list.slice(0, Math.min(15, shown)).map((c, k) => Object.assign({}, c, { cls: `r-${c.ra}${['ilus', 'esp', 'hiper'].includes(c.ra) ? ' full' : ''}${c.have ? '' : ' falta'}`, delay: searching ? '0ms' : `${k * 25}ms` }));
+    const ghostN = searching ? Math.max(0, Math.min(15, list.length) - visible.length) : 0;
+    const t5 = [
+      { n: 'Charizard ex', hp: 'PS 330', num: '223/197', set: 'Obsidian Flames', ra: 'hiper', p: '389,90 €', own: '', ownTxt: 'la tienes' },
+      { n: 'Umbreon ex', hp: 'PS 280', num: '161/131', set: 'Prismatic Evolutions', ra: 'esp', p: '312,00 €', own: 'falta', ownTxt: 'te falta' },
+      { n: 'Pikachu ex', hp: 'PS 200', num: '238/191', set: 'Surging Sparks', ra: 'esp', p: '82,50 €', own: 'falta', ownTxt: 'te falta' },
+      { n: 'Mew ex', hp: 'PS 180', num: '205/165', set: '151', ra: 'hiper', p: '71,20 €', own: '', ownTxt: 'la tienes' },
+      { n: 'Mega Gengar ex', hp: 'PS 350', num: '284/217', set: 'Ascended Heroes', ra: 'ilus', p: '64,80 €', own: 'falta', ownTxt: 'te falta' }
+    ].map((c, k) => Object.assign(c, { r: k + 1, raTxt: RA[c.ra], cls: `r-${c.ra} full`, art: this.art([28, 250, 48, 320, 275][k]) }));
+    const mini = (h, ra) => ({ art: this.art(h), cls: `r-${ra}` });
+    return {
+      s, juego: J[s.juego], nExp: NE[s.juego],
+      juegos: J.map((n, k) => ({ n, on: k === s.juego, cls: k === s.juego ? 'on' : '', pick: () => set({ juego: k }) })),
+      isInicio: est === 'inicio', isLoading: est === 'cargando', isEmpty: est === 'vacio', isError: est === 'error', isSearching: searching,
+      showResults: est === 'resultados' || searching,
+      heroCls: '', heroRight: est === 'inicio' ? '440px' : '0px', heroPad: est === 'inicio' ? '36px 0 36px 40px' : '20px',
+      hasQ: !!s.q, onQ: (e) => set({ q: e.target.value }), clear: () => { clearInterval(this._iv); set({ q: '', est: 'inicio' }); },
+      submit: (e) => { e.preventDefault(); go(s.q); },
+      quick: ['Charizard', 'Pikachu', 'Mewtwo', 'Umbreon', 'Gengar', 'Mew', 'Lugia'].map((n) => ({ n, go: () => go(n) })),
+      top5: t5,
+      goals: [
+        { t: 'Todos los «Charizard»', f: '14 / 37', pct: '38%', miss: 23, more: 20, cards: [mini(20, 'hiper'), mini(40, 'esp'), mini(5, 'ilus')], go: () => go('charizard') },
+        { t: 'Eeveelutions', f: '22 / 48', pct: '46%', miss: 26, more: 23, cards: [mini(250, 'esp'), mini(190, 'ultra'), mini(300, 'ilus')], go: () => go('umbreon') },
+        { t: 'Todos los «Mew»', f: '9 / 12', pct: '75%', miss: 3, more: 0, cards: [mini(320, 'hiper'), mini(330, 'ultra'), mini(300, 'rara')], go: () => go('mew') }
+      ],
+      newGoal: () => go('pikachu'),
+      hot: [
+        { r: 1, n: 'Charizard', d: 'en 41 expansiones · 128 búsquedas', mine: '14/37', ...mini(20, 'hiper') },
+        { r: 2, n: 'Pikachu', d: 'en 63 expansiones · 96 búsquedas', mine: '22/61', ...mini(48, 'esp') },
+        { r: 3, n: 'Umbreon', d: 'en 18 expansiones · 71 búsquedas', mine: '5/19', ...mini(250, 'ilus') },
+        { r: 4, n: 'Gengar', d: 'en 22 expansiones · 54 búsquedas', mine: '8/24', ...mini(275, 'ultra') },
+        { r: 5, n: 'Mewtwo', d: 'en 27 expansiones · 40 búsquedas', mine: '11/30', ...mini(300, 'holo') }
+      ].map((h) => Object.assign(h, { go: () => go(h.n) })),
+      total: all.length, owned, missing: all.length - owned, qShow: s.q || 'charizard',
+      progPct: `${Math.round(s.prog / 87 * 100)}%`,
+      fT: s.filt === 'todas' ? 'on' : '', fH: s.filt === 'tengo' ? 'on' : '', fF: s.filt === 'faltan' ? 'on' : '',
+      fTodas: () => set({ filt: 'todas' }), fTengo: () => set({ filt: 'tengo' }), fFaltan: () => set({ filt: 'faltan' }),
+      sortTxt: sorts[s.sort], cycleSort: () => set({ sort: (s.sort + 1) % 3 }),
+      results: visible, ghosts: Array.from({ length: ghostN }, (_, i) => ({ i })),
+      moreBtn: !searching && list.length > 15, rest: list.length - 15,
+      goalSaved: s.saved, goalNotSaved: !s.saved, saveGoal: () => set({ saved: true }),
+      q1: () => go('xatu'), q2: () => go('charizard'),
+      retry: () => this.run(s.q || 'charizard', 42)
+    };
+  }
+}
+</script>
+</body>
+</html>

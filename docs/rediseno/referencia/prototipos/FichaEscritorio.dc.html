@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha de carta · ordenador</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/95225a8cbc34b3e1b96b16d823d25dba">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Unbounded:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#0a0c12}
+a{color:#5bc8f5}a:hover{color:#9fdcf8}
+.live .tc-holo{animation:none}
+.en{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:#232838;border:1px solid #2c3245;font:700 10px 'JetBrains Mono',monospace;color:#a3aabd}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);row-gap:10px;column-gap:16px;font-size:13.5px}
+.kv dt{color:#8b92a8}.kv dd{margin:0;color:#eef0f6;font-weight:500}
+.navb{position:absolute;top:50%;z-index:45;width:48px;height:48px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;background:rgb(26 30 42/.9);border:1px solid #2c3245;color:#eef0f6;cursor:pointer}
+.navb:hover{background:#232838}
+.toast{position:absolute;left:50%;bottom:28px;z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:14px;background:#232838;border:1px solid #2c3245;box-shadow:0 20px 50px rgb(0 0 0/.5);font-size:13.5px;font-weight:500;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+</style>
+</helmet>
+<div class="app" style="width: 1440px; height: 900px; display: flex">
+  <!-- fondo: la colección de donde vienes -->
+  <aside class="side" aria-hidden="true">
+    <div class="side-logo"><i>TB</i>TCG Booster</div>
+    <div class="side-g">Jugar</div>
+    <span class="side-a"><span class="ic i-cards"></span>Juegos</span>
+    <span class="side-a on"><span class="ic i-layers"></span>Inventario</span>
+    <span class="side-a"><span class="ic i-search"></span>Buscar cartas</span>
+    <div class="side-g">Comunidad</div>
+    <span class="side-a"><span class="ic i-users"></span>Social</span>
+    <span class="side-a"><span class="ic i-swap"></span>Cambios</span>
+    <span class="side-a"><span class="ic i-duel"></span>Duelos</span>
+    <span class="side-a"><span class="ic i-store"></span>Mercadillo</span>
+    <div class="side-g">Progreso</div>
+    <span class="side-a"><span class="ic i-star"></span>Pase</span>
+    <span class="side-a"><span class="ic i-bag"></span>Tienda</span>
+    <span class="side-a"><span class="ic i-user"></span>Perfil</span>
+    <div class="side-me"><span class="avr"><span class="av sm">R</span></span><span style="display: flex; flex-direction: column"><b style="font-size: 13px">tú</b><span class="mono faint" style="font-size: 11px">112.641 polvo</span></span></div>
+  </aside>
+  <main aria-hidden="true" style="flex: 1; padding: 32px 40px; display: flex; flex-direction: column; gap: 20px">
+    <h2 class="tt" style="font-size: 30px">Inventario</h2>
+    <div style="display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 14px">
+      <sc-for list="{{ bg }}" as="c" hint-placeholder-count="18">
+        <div class="tc {{ c.cls }}" style="width: 100%">
+          <div class="tc-fr"></div>
+          <div class="tc-in"><div class="tc-hd"><b>{{ c.n }}</b><span></span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i><i></i></div></div>
+        </div>
+      </sc-for>
+    </div>
+  </main>
+
+  <!-- la ficha -->
+  <div class="scrim"></div>
+  <button class="navb" style="left: 14px" aria-label="Carta anterior: {{ prevName }}" onClick="{{ prev }}"><span class="ic i-chl"></span></button>
+  <button class="navb" style="right: 14px" aria-label="Carta siguiente: {{ nextName }}" onClick="{{ next }}"><span class="ic i-chr"></span></button>
+  <section class="dialog" role="dialog" aria-modal="true" aria-label="Ficha de {{ c.nombre }}" tabIndex="0" onKeyDown="{{ onKey }}" style="left: 72px; right: 72px; top: 36px; bottom: 36px; display: grid; grid-template-columns: 600px minmax(0, 1fr); overflow: hidden">
+
+    <!-- escenario -->
+    <div class="stage ra-{{ c.ra }} {{ stageCls }}" onPointerMove="{{ onMove }}" onPointerLeave="{{ onLeave }}" style="display: flex; flex-direction: column; align-items: center; padding: 24px 28px 22px; border-right: 1px solid #1f2433">
+      <div style="align-self: stretch; display: flex; justify-content: space-between; align-items: center">
+        <span class="eyebrow">Vienes de {{ c.from }}</span>
+        <span class="mono faint" style="font-size: 12px">{{ c.pos }} / {{ c.total }}</span>
+      </div>
+      <div class="persp" style="flex: 1; display: grid; place-items: center; width: 100%; position: relative">
+        <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+          <div class="sk" style="width: 372px; aspect-ratio: 63/88; border-radius: 14px"></div>
+        </sc-if>
+        <sc-if value="{{ notLoading }}" hint-placeholder-val="{{ true }}">
+          <div class="tilt {{ tiltCls }}" style="width: 372px; aspect-ratio: 63/88; transform: {{ tf }}">
+            <div class="flip {{ flipCls }}">
+              <div class="face">
+                <div class="tc {{ cardCls }}" style="width: 372px">
+                  <div class="tc-fr"></div>
+                  <div class="tc-in">
+                    <div class="tc-hd"><b>{{ c.nombre }}</b><span>{{ c.hp }}</span></div>
+                    <div class="tc-art" style="background: {{ c.art }}"></div>
+                    <div class="tc-tx"><i></i><i></i><i></i><i></i></div>
+                    <div class="tc-ft"><span>{{ c.num }}</span><span>{{ c.ab }}</span></div>
+                  </div>
+                  <div class="tc-holo" style="background-position: {{ hp }}"></div>
+                  <div class="tc-glare" style="background: {{ glare }}"></div>
+                  <sc-if value="{{ fund }}" hint-placeholder-val="{{ false }}"><i class="tc-fil"></i><span class="tc-seal">{{ stars }}</span></sc-if>
+                </div>
+              </div>
+              <div class="face back"><div class="tc" style="width: 372px"><div class="tc-back"></div></div></div>
+            </div>
+            <div class="shadowfloor"></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ fusing }}" hint-placeholder-val="{{ false }}">
+          <div class="fuse-flash"></div>
+          <div class="fuse-ring"></div>
+          <div class="fuse-ghosts"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="fuse-stamp"><b>★★★</b><span>¡Ascendida!</span></div>
+        </sc-if>
+        <sc-if value="{{ falta }}" hint-placeholder-val="{{ false }}">
+          <span class="badge" style="position: absolute; top: 18px; left: 50%; transform: translateX(-50%); height: 30px; padding: 0 14px; font-size: 12px; background: #232838; color: #eef0f6; border: 1px solid #2c3245"><span class="ic s i-lock"></span>Te falta</span>
+        </sc-if>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <button class="btn btn-g btn-s" onClick="{{ toggleFlip }}"><span class="ic s i-flip"></span>Girar</button>
+        <button class="btn btn-g btn-s" onClick="{{ openZoom }}"><span class="ic s i-expand"></span>Ampliar</button>
+        <span class="faint" style="font-size: 12px; margin-left: 10px; display: inline-flex; gap: 6px; align-items: center"><span class="kbd">←</span><span class="kbd">→</span> cambiar · <span class="kbd">F</span> girar · <span class="kbd">Esc</span></span>
+      </div>
+    </div>
+
+    <!-- información -->
+    <div class="scroll" style="position: relative; padding: 32px 40px 28px; display: flex; flex-direction: column; gap: 22px">
+      <button class="btn btn-g btn-i round" aria-label="Cerrar ficha" style="position: absolute; top: 20px; right: 20px; background: #12151e"><span class="ic i-x"></span></button>
+
+      <header style="display: flex; flex-direction: column; gap: 12px; padding-right: 56px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span class="mono" style="width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #232838; border: 1px solid #2c3245; font-size: 10px; font-weight: 700">{{ c.ab }}</span>
+          <span class="dim" style="font-size: 13px; font-weight: 500">{{ c.juego }} · {{ c.set }}</span>
+        </div>
+        <h1 class="tt" style="font-size: 36px">{{ c.nombre }}</h1>
+        <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+          <span class="rp ra-{{ c.ra }}">{{ c.raTxt }}</span>
+          <span class="mono dim" style="font-size: 13px">{{ c.num }}</span>
+          <sc-if value="{{ c.nueva }}" hint-placeholder-val="{{ false }}"><span class="badge badge-new">¡NUEVA!</span></sc-if>
+          <sc-if value="{{ fund }}" hint-placeholder-val="{{ false }}"><span class="badge badge-gold">{{ stars }} {{ lvlName }}</span></sc-if>
+        </div>
+      </header>
+
+      <div style="display: flex; gap: 8px">
+        <button class="btn btn-g btn-s {{ favCls }}" aria-pressed="{{ s.fav }}" onClick="{{ toggleFav }}"><span class="ic s {{ favIcon }}"></span>Favorita</button>
+        <button class="btn btn-g btn-s {{ wishCls }}" aria-pressed="{{ s.wish }}" onClick="{{ toggleWish }}"><span class="ic s {{ wishIcon }}"></span>Deseo</button>
+        <button class="btn btn-g btn-s {{ topCls }}" aria-pressed="{{ s.top }}" onClick="{{ toggleTop }}"><span class="ic s i-grid"></span>{{ topTxt }}</button>
+      </div>
+
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div class="sk" style="height: 150px; border-radius: 14px"></div><div class="sk" style="height: 150px; border-radius: 14px"></div></div>
+        <div class="sk" style="height: 190px; border-radius: 20px"></div>
+        <div class="sk" style="height: 16px; width: 60%"></div><div class="sk" style="height: 16px; width: 40%"></div>
+      </sc-if>
+
+      <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+        <div class="tile" style="padding: 22px; display: flex; gap: 16px; align-items: flex-start">
+          <span class="ic l i-alert" style="color: #ff9c9c"></span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+            <b style="font-size: 15px">No hemos podido cargar los detalles</b>
+            <span class="dim" style="font-size: 13.5px">Tienes la carta, pero el precio y la ficha técnica no han llegado. Suele ser la conexión.</span>
+          </div>
+          <button class="btn btn-g btn-s" onClick="{{ retry }}"><span class="ic s i-refresh"></span>Reintentar</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showOwned }}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <div class="tile" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+            <span class="eyebrow">Tus copias</span>
+            <div class="seg" style="align-self: flex-start">
+              <button class="seg-b {{ segN }}" onClick="{{ pickN }}">Normal <span class="mono">×{{ copN }}</span></button>
+              <sc-if value="{{ hasInv }}" hint-placeholder-val="{{ true }}"><button class="seg-b {{ segI }}" onClick="{{ pickI }}">Holo inverso <span class="mono">×{{ c.inv }}</span></button></sc-if>
+            </div>
+            <span class="faint" style="font-size: 12.5px">{{ c.desde }} · <b class="dim">{{ repTxt }}</b></span>
+          </div>
+          <div class="tile" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between"><span class="eyebrow">Cardmarket</span><sc-if value="{{ hasPrice }}" hint-placeholder-val="{{ true }}"><span class="mono price" style="font-size: 12px">{{ c.tend }}</span></sc-if></div>
+            <sc-if value="{{ hasPrice }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px">
+                <b class="mono price" style="font-size: 28px; line-height: 1.1">{{ priceNow }}</b>
+                <svg aria-hidden="true" width="110" height="34" viewBox="0 0 110 34"><polyline points="{{ c.spark }}" fill="none" stroke="#6fd6a3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+              </div>
+              <span class="faint" style="font-size: 12px">{{ c.media }}</span>
+              <span class="dim" style="font-size: 12.5px">Tus copias valen <b class="mono price">{{ c.valor }}</b></span>
+            </sc-if>
+            <sc-if value="{{ noPrice }}" hint-placeholder-val="{{ false }}">
+              <b style="font-size: 16px; margin-top: 4px">Sin precio de mercado</b>
+              <span class="faint" style="font-size: 12.5px">Cardmarket no tiene ventas recientes de esta versión.</span>
+            </sc-if>
+          </div>
+        </div>
+
+        <sc-if value="{{ canForge }}" hint-placeholder-val="{{ true }}">
+          <div class="forge {{ justCls }}">
+            <div class="forge-in" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 16px">
+              <div style="display: flex; gap: 18px; align-items: center">
+                <span class="medal {{ medalCls }}">{{ medalTxt }}</span>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+                  <span class="eyebrow" style="color: #f2c14e">Fundición</span>
+                  <b class="tt" style="font-size: 20px">{{ forgeTitle }}</b>
+                  <span class="dim" style="font-size: 13px">{{ forgeSub }}</span>
+                </div>
+              </div>
+              <div class="ladder">
+                <sc-for list="{{ ladder }}" as="l" hint-placeholder-count="3">
+                  <div class="step {{ l.cls }}"><b>{{ l.st }} {{ l.n }}</b><span>{{ l.d }}</span></div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; align-items: center; gap: 16px">
+                  <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+                    <div style="display: flex; justify-content: space-between; font-size: 12.5px"><span class="dim">Copias para {{ nextStars }}</span><b class="mono">{{ progTxt }}</b></div>
+                    <div class="bar gold"><i style="width: {{ progPct }}"></i></div>
+                  </div>
+                  <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}"><button class="btn btn-gold" onClick="{{ fuse }}">Fundir {{ nextReq }} para {{ nextStars }}</button></sc-if>
+                  <sc-if value="{{ notReady }}" hint-placeholder-val="{{ false }}"><button class="btn btn-g" disabled="{{ true }}">Te faltan {{ missing }}</button></sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasRep }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; gap: 10px">
+              <button class="btn btn-g" style="flex: 1" onClick="{{ toggleSell }}"><span class="ic s i-tag"></span>Vender en el mercadillo <span class="sub mono">sugerido {{ c.venta }}</span></button>
+              <button class="btn btn-g" style="flex: 1" onClick="{{ convert }}"><span class="ic s i-dust"></span>Convertir repetidas <span class="sub mono dustc">{{ c.polvo }}</span></button>
+            </div>
+            <sc-if value="{{ s.sell }}" hint-placeholder-val="{{ false }}">
+              <div class="tile" style="padding: 14px 16px; display: flex; align-items: center; gap: 12px; animation: pop .3s">
+                <span class="dim" style="font-size: 13px; flex: 1">Pones <b class="mono" style="color: #eef0f6">1</b> repetida a la venta. Precio en polvo:</span>
+                <div class="field" style="height: 44px; width: 150px; padding: 0 10px"><span class="ic s i-dust"></span><input aria-label="Precio en polvo" value="140" inputMode="numeric"></div>
+                <button class="btn btn-p btn-s">Publicar</button>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ falta }}" hint-placeholder-val="{{ false }}">
+        <div class="tile" style="padding: 20px; display: flex; flex-direction: column; gap: 16px; border-style: dashed; border-color: #2c3245">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <b class="tt" style="font-size: 20px">Te falta</b>
+              <span class="dim" style="font-size: 13px">La tienen <b style="color: #eef0f6">nora</b> y <b style="color: #eef0f6">teo</b> repetida.</span>
+            </div>
+            <div style="text-align: right"><span class="eyebrow">Cardmarket</span><div class="mono price" style="font-size: 22px; font-weight: 700">{{ c.precio }}</div></div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <button class="btn btn-p" style="min-height: 52px"><span class="ic s i-dust" style="color: #0a0c12"></span>Comprar por <span class="mono">{{ c.comprar }}</span></button>
+            <button class="btn btn-g" style="min-height: 52px"><span class="ic s i-gift"></span>Canjear comodín <span class="sub">tienes 2</span></button>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center">
+            <button class="btn btn-g btn-s {{ wishCls }}" onClick="{{ toggleWish }}"><span class="ic s {{ wishIcon }}"></span>{{ wishTxt }}</button>
+            <button class="btn btn-g btn-s"><span class="ic s i-swap"></span>Proponer un cambio a nora</button>
+            <span class="faint mono" style="margin-left: auto; font-size: 12px">Tu polvo: 112.641</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showTech }}" hint-placeholder-val="{{ true }}">
+        <details class="fold" open="{{ true }}" style="border-top: 1px solid #1f2433; padding-top: 6px">
+          <summary><b style="font-size: 15px">Ficha técnica</b><span class="ic i-chd faint"></span></summary>
+          <div style="display: flex; flex-direction: column; gap: 16px; padding: 8px 0 4px">
+            <dl class="kv" style="margin: 0">
+              <sc-for list="{{ c.tec }}" as="t" hint-placeholder-count="5"><dt>{{ t.k }}</dt><dd>{{ t.v }}</dd></sc-for>
+              <dt>Ilustración</dt><dd>{{ c.ilus }}</dd>
+            </dl>
+            <sc-for list="{{ c.atk }}" as="a" hint-placeholder-count="2">
+              <div class="tile" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <span style="display: inline-flex; gap: 3px"><sc-for list="{{ a.e }}" as="e"><span class="en">{{ e }}</span></sc-for></span>
+                  <b style="flex: 1">{{ a.n }}</b><b class="mono">{{ a.d }}</b>
+                </div>
+                <span class="dim" style="font-size: 13px">{{ a.t }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </details>
+      </sc-if>
+
+      <footer style="margin-top: auto; display: flex; gap: 8px; align-items: flex-start; padding-top: 14px; border-top: 1px solid #1f2433">
+        <span class="ic s i-info faint" style="margin-top: 1px"></span>
+        <span class="faint" style="font-size: 12px; line-height: 1.5">{{ c.atrib }}</span>
+      </footer>
+    </div>
+  </section>
+
+  <sc-if value="{{ s.zoom }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 70; background: rgb(5 6 10/.94); display: grid; place-items: center; animation: fade .2s" onClick="{{ closeZoom }}" onPointerMove="{{ onMove }}">
+      <div class="persp"><div class="tilt {{ tiltCls }}" style="transform: {{ tf }}">
+        <div class="tc {{ cardCls }}" style="width: 580px">
+          <div class="tc-fr"></div>
+          <div class="tc-in"><div class="tc-hd"><b>{{ c.nombre }}</b><span>{{ c.hp }}</span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i><i></i></div><div class="tc-ft"><span>{{ c.num }}</span><span>{{ c.ab }}</span></div></div>
+          <div class="tc-holo" style="background-position: {{ hp }}"></div>
+          <div class="tc-glare" style="background: {{ glare }}"></div>
+          <sc-if value="{{ fund }}" hint-placeholder-val="{{ false }}"><i class="tc-fil"></i><span class="tc-seal">{{ stars }}</span></sc-if>
+        </div>
+      </div></div>
+      <button class="btn btn-g btn-i round" aria-label="Cerrar ampliación" style="position: absolute; top: 24px; right: 24px; background: #12151e"><span class="ic i-x"></span></button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status"><span class="ic s {{ toastIcon }}"></span>{{ s.toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variante":{"editor":"enum","options":["ultra","hiper","comun","falta"],"default":"ultra"},"estado":{"editor":"enum","options":["ok","cargando","error"],"default":"ok"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._tt); }
+  art(h) { return `radial-gradient(circle at 30% 35%, hsl(${h} 90% 72% / .9), transparent 42%), radial-gradient(circle at 72% 70%, hsl(${(h + 50) % 360} 85% 58% / .85), transparent 46%), linear-gradient(140deg, hsl(${h} 55% 34%), hsl(${(h + 70) % 360} 60% 18%))`; }
+  data() {
+    const P = 'Datos: pokemontcg.io · Precios: Cardmarket · Pokémon © Nintendo / Creatures / GAME FREAK. Imágenes con fines de colección, sin afiliación.';
+    return {
+      ultra: { juego: 'Pokémon TCG', set: 'Ascended Heroes', ab: 'ASC', nombre: 'Mega Froslass ex', num: '047/217', ra: 'ultra', raTxt: 'Ultra rara', nueva: true, hp: 'PS 310', h: 195, full: false, normal: 27, inv: 1, precio: '2,40 €', precioInv: '6,90 €', media: 'Media 30 días 2,50 € · mín. 0,20 €', tend: '+4 % · 7 d', valor: '71,70 €', spark: '2,26 16,24 30,27 44,20 58,22 72,15 86,17 100,9 108,10', nivel: 2, venta: '✦ 140', polvo: '+✦ 1.300', ilus: '5ban Graphics', desde: 'Desde el 1 dic 2026', from: 'Inventario · más valiosas', pos: '3', total: '2.881', atrib: P,
+        tec: [{ k: 'PS', v: '310' }, { k: 'Tipo', v: 'Agua' }, { k: 'Fase', v: 'Fase 1 · evoluciona de Snorunt' }, { k: 'Debilidad', v: 'Metálico ×2' }, { k: 'Retirada', v: '1' }],
+        atk: [{ e: ['A'], n: 'Resentful Refrain', d: '50×', t: 'Hace 50 de daño por cada carta en la mano de tu rival.' }, { e: ['A', 'I', 'I'], n: 'Absolute Snow', d: '150', t: 'El Pokémon Activo de tu rival pasa a estar Dormido.' }] },
+      hiper: { juego: 'Pokémon TCG', set: 'Obsidian Flames', ab: 'OBF', nombre: 'Charizard ex', num: '223/197', ra: 'hiper', raTxt: 'Hiper rara', nueva: false, hp: 'PS 330', h: 28, full: true, normal: 1, inv: 0, precio: '389,90 €', media: 'Media 30 días 372,10 € · mín. 349,00 €', tend: '+6 % · 7 d', valor: '389,90 €', spark: '2,24 16,25 30,22 44,23 58,18 72,19 86,14 100,11 108,8', nivel: 0, venta: '', polvo: '', ilus: '[ilustrador según la API]', desde: 'Desde el 14 nov 2026', from: 'Inventario · más valiosas', pos: '1', total: '2.881', atrib: P,
+        tec: [{ k: 'PS', v: '330' }, { k: 'Tipo', v: 'Oscuro (Teracristal)' }, { k: 'Fase', v: 'Fase 2' }, { k: 'Debilidad', v: 'Planta ×2' }, { k: 'Retirada', v: '2' }],
+        atk: [{ e: ['F', 'F'], n: 'Burning Darkness', d: '180+', t: 'Hace 30 de daño más por cada carta de Premio que haya cogido tu rival.' }] },
+      comun: { juego: 'Magic: The Gathering', set: 'Dominaria United', ab: 'DMU', nombre: 'Llanowar Elves', num: '168/281', ra: 'comun', raTxt: 'Común', nueva: false, hp: '1/1', h: 110, full: false, normal: 3, inv: 0, precio: '', media: '', tend: '', valor: '', spark: '', nivel: -1, venta: '✦ 4', polvo: '+✦ 10', ilus: '[ilustrador según Scryfall]', desde: 'Desde el 20 oct 2026', from: 'Colección · Dominaria United', pos: '168', total: '281', atrib: 'Datos e imágenes: Scryfall · Magic: The Gathering © Wizards of the Coast. Contenido de fans, sin afiliación.',
+        tec: [{ k: 'Tipo', v: 'Criatura — Elfo druida' }, { k: 'Coste', v: '1 · verde' }, { k: 'Fuerza / Resist.', v: '1/1' }, { k: 'Texto', v: 'T: Añade un maná verde.' }], atk: [] },
+      falta: { juego: 'Pokémon TCG', set: 'Surging Sparks', ab: 'SSP', nombre: 'Pikachu ex', num: '238/191', ra: 'esp', raTxt: 'Ilustración especial', nueva: false, hp: 'PS 200', h: 48, full: true, normal: 0, inv: 0, precio: '82,50 €', media: '', tend: '', valor: '', spark: '', nivel: -1, comprar: '✦ 12.000', ilus: '[ilustrador según la API]', desde: '', from: 'Buscar · «pikachu»', pos: '4', total: '61', atrib: P,
+        tec: [{ k: 'PS', v: '200' }, { k: 'Tipo', v: 'Rayo' }, { k: 'Fase', v: 'Básico' }, { k: 'Debilidad', v: 'Lucha ×2' }, { k: 'Retirada', v: '1' }],
+        atk: [{ e: ['R', 'R', 'R'], n: 'Topaz Bolt', d: '300', t: 'Descarta 3 Energías de este Pokémon.' }] }
+    };
+  }
+  renderVals() {
+    const order = ['ultra', 'hiper', 'comun', 'falta'];
+    const s = Object.assign({ off: 0, fav: false, wish: false, top: false, flip: false, inv: false, zoom: false, sell: false, fusing: false, fusedTo: 0, act: false, px: .5, py: .5, toast: '', toastIcon: 'i-check', est: null }, this.state);
+    const D = this.data();
+    const start = Math.max(0, order.indexOf(this.props.variante ?? 'ultra'));
+    const key = order[(start + s.off + 400) % 4];
+    const c = Object.assign({}, D[key]);
+    c.art = this.art(c.h);
+    const est = s.est || (this.props.estado ?? 'ok');
+    const loading = est === 'cargando', error = est === 'error';
+    const falta = key === 'falta';
+    const names = ['', 'Fundida', 'Forjada', 'Ascendida'], st = ['', '★', '★★', '★★★'], req = [0, 10, 16, 26];
+    const nivel = s.fusedTo || c.nivel;
+    const normal = s.fusedTo ? 1 : c.normal;
+    const forgeable = c.nivel >= 0;
+    const nx = nivel + 1, hasNext = forgeable && nx <= 3;
+    const avail = Math.max(0, normal - (nivel === 0 ? 0 : 1));
+    const prog = hasNext ? Math.min(avail, req[nx]) : 0;
+    const ready = hasNext && prog >= req[nx];
+    const set = (o) => this.setState(o);
+    const toast = (t, icon) => { clearTimeout(this._tt); set({ toast: t, toastIcon: icon || 'i-check' }); this._tt = setTimeout(() => set({ toast: '' }), 2400); };
+    const tf = s.act ? `rotateX(${((.5 - s.py) * 18).toFixed(1)}deg) rotateY(${((s.px - .5) * 24).toFixed(1)}deg)` : 'none';
+    const go = (d) => set({ off: s.off + d, flip: false, fusedTo: 0, fusing: false, sell: false, inv: false });
+    const rep = Math.max(0, normal - 1);
+    return {
+      s, c, loading, notLoading: !loading, error, falta,
+      showOwned: !loading && !error && !falta,
+      showTech: !loading && !error,
+      bg: Array.from({ length: 27 }, (_, i) => ({ n: ['Ahri', 'Kai\'Sa', 'Son Goku', 'Jinx', 'Teemo', 'Gengar ex', 'Sett', 'Victini', 'Venusaur'][i % 9], art: this.art((i * 47) % 360), cls: ['r-esp full', 'r-ultra', 'r-hiper full', 'r-ilus full', 'r-holo', 'r-rara', 'r-ultra', 'r-poco', 'r-comun'][i % 9] })),
+      prevName: D[order[(start + s.off + 399) % 4]].nombre, nextName: D[order[(start + s.off + 401) % 4]].nombre,
+      prev: () => go(-1), next: () => go(1),
+      onKey: (e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); if (e.key === 'f' || e.key === 'F') set({ flip: !s.flip }); if (e.key === 'Escape') set({ zoom: false }); },
+      stageCls: s.fusing ? 'fusing' : '',
+      onMove: (e) => { const r = e.currentTarget.getBoundingClientRect(); set({ act: true, px: (e.clientX - r.left) / r.width, py: (e.clientY - r.top) / r.height }); },
+      onLeave: () => set({ act: false }),
+      tiltCls: s.act ? 'live' : 'idle', tf,
+      hp: `${(s.px * 100).toFixed(0)}% ${(s.py * 100).toFixed(0)}%`,
+      glare: s.act ? `radial-gradient(circle at ${(s.px * 100).toFixed(0)}% ${(s.py * 100).toFixed(0)}%, rgb(255 255 255 / .38), transparent 55%)` : 'none',
+      flipCls: s.flip ? 'on' : '', toggleFlip: () => set({ flip: !s.flip }),
+      openZoom: () => set({ zoom: true }), closeZoom: () => set({ zoom: false }),
+      cardCls: `r-${c.ra}${c.full ? ' full' : ''}${s.inv ? ' inv' : ''}${nivel > 0 ? ' fund' : ''}${falta ? ' falta' : ''}`,
+      fund: nivel > 0, stars: st[Math.max(0, nivel)], lvlName: names[Math.max(0, nivel)],
+      favCls: s.fav ? 'on' : '', favIcon: s.fav ? 'i-heartf' : 'i-heart', toggleFav: () => { set({ fav: !s.fav }); if (!s.fav) toast('Guardada en favoritas', 'i-heartf'); },
+      wishCls: s.wish ? 'on' : '', wishIcon: s.wish ? 'i-wishf' : 'i-wish', wishTxt: s.wish ? 'En tus deseos' : 'Añadir a deseos',
+      toggleWish: () => { set({ wish: !s.wish }); if (!s.wish) toast('Tus amigos verán que la buscas', 'i-wishf'); },
+      topCls: s.top ? 'on' : '', topTxt: s.top ? 'En tu Top 9' : 'Top 9', toggleTop: () => { set({ top: !s.top }); if (!s.top) toast('En tu vitrina · 2 de 9 huecos', 'i-grid'); },
+      copN: normal, hasInv: c.inv > 0, segN: s.inv ? '' : 'on', segI: s.inv ? 'on' : '', pickN: () => set({ inv: false }), pickI: () => set({ inv: true }),
+      repTxt: rep > 0 ? `${rep} repetidas` : 'sin repetidas',
+      hasPrice: !!c.precio, noPrice: !c.precio, priceNow: s.inv && c.precioInv ? c.precioInv : c.precio,
+      canForge: forgeable, justCls: s.fusedTo ? 'just' : '',
+      medalCls: nivel > 0 ? '' : 'off', medalTxt: nivel > 0 ? st[nivel] : '★',
+      forgeTitle: nivel > 0 ? `${st[nivel]} ${names[nivel]}` : 'Aún sin fundir',
+      forgeSub: nivel === 3 ? 'Nivel máximo. Brilla así en tu perfil, tu Top 9 y el muro.' : (nivel > 0 ? 'Marco de filigrana y tinte dorado en toda la app.' : 'Junta 10 copias y se vuelve dorada en toda la app.'),
+      ladder: [1, 2, 3].map((n) => ({ n: names[n], st: st[n], d: n <= nivel ? 'Conseguido' : `${req[n]} copias`, cls: n <= nivel ? 'done' : (n === nx ? 'cur' : '') })),
+      hasNext, nextStars: st[Math.min(3, nx)], nextReq: req[Math.min(3, nx)], progTxt: `${prog}/${req[Math.min(3, nx)]}`, progPct: `${hasNext ? Math.round(prog / req[nx] * 100) : 100}%`,
+      ready: ready && !s.fusing, notReady: hasNext && !ready, missing: hasNext ? `${req[nx] - prog} copias` : '',
+      fusing: s.fusing,
+      fuse: () => { set({ fusing: true, flip: false, act: false }); clearTimeout(this._t); this._t = setTimeout(() => { set({ fusing: false, fusedTo: Math.min(3, nx) }); toast(`¡${names[Math.min(3, nx)]}! Ya brilla en tu perfil`, 'i-star'); }, 2300); },
+      hasRep: rep > 0 && !!c.venta, toggleSell: () => set({ sell: !s.sell }),
+      convert: () => toast(`${rep} repetidas convertidas · ${c.polvo} polvo`, 'i-dust'),
+      retry: () => set({ est: 'ok' }),
+      hasToast: !!s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
