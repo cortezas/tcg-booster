@@ -540,6 +540,9 @@
     padding: 8px 8px 8px 2px;
   }
 }
+.pgrid__more {
+  grid-column: 1 / -1;
+}
 .sk-pick {
   aspect-ratio: 63 / 88;
   border-radius: 6px;

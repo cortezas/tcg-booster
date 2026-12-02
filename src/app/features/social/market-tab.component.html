@@ -218,10 +218,15 @@
               <div class="pgrid" aria-busy="true">@for (i of skeleton; track i) { <span class="skeleton sk-pick"></span> }</div>
             } @else {
               <div class="pgrid">
-                @for (d of sellList(); track d.gameId + d.id) {
+                @for (d of sellShown(); track d.gameId + d.id) {
                   <app-pick-card [item]="d" [selected]="sellPick()?.id === d.id" (toggle)="pickDupe(d)" />
                 } @empty {
                   <p class="faint small">{{ (dupes.value() ?? []).length ? 'Nada con ese nombre.' : 'Todavía no tienes repetidas.' }}</p>
+                }
+                @if (sellList().length > sellShown().length) {
+                  <button type="button" class="btn btn--ghost pgrid__more" (click)="sellLimit.set(sellLimit() + 60)">
+                    Ver más ({{ sellList().length - sellShown().length }})
+                  </button>
                 }
               </div>
             }

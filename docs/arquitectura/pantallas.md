@@ -177,5 +177,7 @@ que decide— resaltada), el marcador sube con la suma y al final enseña la pun
   filas que la ocultan (`scrollbar-width: none`) siguen igual.
 - `WheelScrollService` (arrancado en `app.ts`): con ratón, la rueda vertical mueve en horizontal las filas que solo se
   desplazan a lo ancho (chips, estantes, pestañas) mientras les quede recorrido.
-- Listas de juegos (son muchos y crecen): siempre `<app-dropdown>`, nunca una fila de chips. Tienda → sobres premium
+- Listas de juegos (son muchos y crecen): siempre `<app-dropdown>`, nunca una fila de chips, y con **todos** los juegos
+  (también los de «Más juegos»); nunca recortar listas de juegos, expansiones o cartas con un `slice` sin «Ver más».
+  Social (ranking, perfiles, duelos) usa `SOCIAL_GAMES` = `POINT_GAMES` (todos los activos salvo los de pruebas). Tienda → sobres premium
   («Tus expansiones recientes» + todos los juegos) y Mercadillo → «Vender una repetida» (Juego + Más valiosas / Ultra).

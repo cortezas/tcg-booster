@@ -3,8 +3,8 @@ import { GameId } from '../../core/models';
 
 /** Juegos que cuentan para los puntos (todos los activos salvo los de pruebas). */
 export const POINT_GAMES = GAMES.filter((g) => g.enabled && !g.adminOnly);
-/** Juegos del selector de ranking y perfiles (los principales). El elegido se recuerda en el dispositivo. */
-export const SOCIAL_GAMES = POINT_GAMES.filter((g) => !g.auto);
+/** Juegos del selector de ranking, perfiles y duelos: todos los que cuentan (también «Más juegos»). El elegido se recuerda. */
+export const SOCIAL_GAMES = POINT_GAMES;
 const KEY = 'tb-social-game';
 
 export function storedSocialGame(): GameId {

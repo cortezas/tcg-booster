@@ -448,9 +448,11 @@ export class MarketTabComponent {
     const ultra = this.sellMode() === 'ultra';
     return (this.dupes.value() ?? [])
       .filter((d) => (!game || d.gameId === game) && (!ultra || tierScore(d.tier) >= tierScore('ultra')))
-      .filter((d) => !q || d.name.toLocaleLowerCase('es').includes(q))
-      .slice(0, 60);
+      .filter((d) => !q || d.name.toLocaleLowerCase('es').includes(q));
   });
+  /** Se pintan de 60 en 60 («Ver más») para no cargar cientos de cartas de golpe; nunca se esconden. */
+  protected readonly sellLimit = linkedSignal({ source: () => [this.sellQ(), this.sellGame(), this.sellMode()], computation: () => 60 });
+  protected readonly sellShown = computed(() => this.sellList().slice(0, this.sellLimit()));
   protected readonly sellPick = signal<Dupe | null>(null);
   protected readonly sellPrice = signal(0);
   protected readonly suggested = computed(() => {
