@@ -1,0 +1,98 @@
+# Economía, pase, tienda y doradas
+
+Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
+
+### Economía (`core/economy`)
+
+- **Límite diario: 3.000 sobres por persona** (barra "Hoy te quedan N de 3.000" en la portada) (`DAILY_PACK_LIMIT` en `economy/limits.ts`, duplicado en SQL
+  `daily_pack_limit()`, migración `*_daily_pack_limit.sql`). Había quien abría 8.000+ al día con cajas. El servidor
+  lleva un contador aparte (`pack_daily_counts`, día de Madrid; borrar sobres no lo baja) que sube con un trigger
+  antes de insertar en `pack_openings` y falla con `daily_pack_limit` al pasarse. El sobre del día no cuenta.
+  `registerPack` guarda primero el sobre y luego las cartas (si el límite salta, no se suma nada).
+  `CollectionService.packsLeftToday()` lee el contador una vez al día y luego lo lleva en memoria; la apertura
+  apaga las tandas más grandes que lo que queda, avisa con ≤100 y al llegar enseña el mensaje (`PACK_LIMIT_MESSAGE`).
+  En local/demo cuenta desde la medianoche local.
+- **Sobre dios** (`godPack` en el JSON de configs, 1/2000, a la mitad por `GOD_PACK_SCALE` = 0,5 → 1/4000): todas las cartas holo o mejor. Se decide con
+  `isGodPack(seed)` (RNG derivado de la semilla: reproducible y sin alterar los sobres normales). Se guarda
+  `PackOpening.god` / `pack_openings.god`.
+- **Polvo**: "Convertir repetidas" en cada expansión y comprar con polvo una carta que falta (tocando su hueco en
+  la colección). Al convertir se elige quedarse con 1 o 2 copias y "Guardar las buenas" (por defecto: no convierte
+  ultra o mejor) → `duplicatesOf(entries, tierOf, { keep, maxTier })`. El SQL solo exige dejar ≥1 copia. Precios en `dust.ts` (`DUST_VALUE`, `CRAFT_COST`) **duplicados en SQL**
+  (`dust_value`, `craft_cost`): cambia los dos. En Supabase solo se escribe vía `dust_duplicates` / `craft_card`
+  (security definer, atómicas); la tabla `wallets` no tiene permisos de escritura. En local, `meta.wallet` en Dexie.
+  Límite conocido: el nivel de rareza lo manda el cliente (los datos de cartas no están en la BD).
+  Precios de compra (29-11-2026, `*_craft_rebalance.sql`): común 40, poco común 80, rara 250, holo 600, ultra 4.000,
+  ilustración 8.000, especial 60.000, hiper 100.000. Las rarezas altas tienen que costar MUCHO más que abrir sobres hasta
+  que salgan (≈50-70 de polvo por sobre): si no, se compran y abrir no tiene gracia. No bajarlos sin pensarlo.
+- **Rachas y logros**: se calculan del histórico (`achievements.ts`), no se guardan. Rachas por día local.
+  Logros por niveles con 8 medallas (bronce, plata, oro, platino, diamante, maestro, leyenda, mítica: `TRACKS`; escalan hasta 500.000 sobres), "Maestro de <juego>" (oro al completar una
+  expansión de ese juego) y logros sueltos (primera holo…, sobre dios). `medalCount()` = medallas totales.
+- **Puntos** (`points.ts`, en Estadísticas y ranking de Social por defecto): 1 por carta distinta + extra por rareza
+  sacada de sobres (rara 2 … hiper 50) + 250 por expansión completa + 25 por expansión a ≥50 % + 50 por juego.
+  Mismo cálculo para todos: amigos con `social_expansion_counts` + `social_tier_counts` (SQL, desde
+  `pack_openings`) y los totales de las expansiones. Si cambias los valores de `POINTS`, cambian para todos a la vez.
+
+### Pase de temporada (`core/economy/season.ts`, `season.service.ts`, `features/season`, migración `*_season_pass.sql`)
+
+- Temporada 1 "Bóveda Estelar" (`SEASON`, 6 semanas). 50 niveles, `levelCost(n) = 600 + 30·(n-1)`: ~5.000 sobres para el 50
+  (ritmo real: los que más juegan abren 600-750 sobres al día). XP (`XP`): sobre 10, carta nueva 1, ultra/ilustración
+  25, especial/hiper 60, sobre del día 150, reto semanal 600, duelo ganado 100. **Tope diario**: más de 3.000 XP de sobres
+  en un día cuenta un 25 % (`cappedDay`). La XP no se guarda: sale de los sobres de la temporada (`getOpeningsSince`) y
+  `CollectionService.lastOpening` la suma al momento.
+- Premios (`REWARDS`): pista normal y élite (élite = 5 retos semanales en la temporada). Polvo, comodines
+  (`wild_rare|ultra|special|star`: canjear por una carta que falte, botón en la ficha de la carta que falta), sobres con
+  hit / dorados (chips al abrir un sobre: fuerzan ultra+ / especial+ con `minTier`), dorsos exclusivos (`season-*.jpg`,
+  `activeSeasonBack` en `season-cosmetics.ts` sustituye el dorso de todos los juegos), títulos (`profiles.title`, se ven en
+  Social) y en el 50 la carta exclusiva "Guardiana Estelar" (diseño propio en CSS) o un Comodín estelar.
+- Con cuenta: `season_claims` (lo reclamado), `season_uses` (lo gastado) y funciones `season_claim`, `season_use_pack`,
+  `season_redeem_wildcard`. Sin cuenta (demo): localStorage `tb-season-s1`.
+- Aviso al subir de nivel (`SeasonService.notice`): tarjeta flotante (`.lvl-toast` en `app.ts`: abajo en el móvil, arriba a
+  la derecha en el ordenador), "Recoger"/"Ver" y cerrar; se va sola a los 9 s y no sale abriendo sobres. Ruta `/temporada`.
+- **Rediseño v2 (fase 10)**: cabecera (insignia de nivel, temporada, días, XP y "+XP hoy" = `todayXp`), **Pase Élite con
+  polvo** (`ELITE_PRICE` 4.000, duplicado en SQL `season_elite_price()`, tabla `season_elite` + `season_buy_elite`, migración
+  `*_season_elite.sql` aún sin aplicar; en local, meta `season-elite-<id>` en Dexie). Incluye lo ya alcanzado; los 5 retos
+  semanales siguen desbloqueándolo. Recompensas: móvil = línea vertical Gratis | nivel | Élite (solo niveles con premio y
+  el tuyo) con pestañas Recompensas/Retos; ordenador (≥1024) = carril de 10 niveles con flechas (abre en la página del
+  primer premio por recoger) y "Recoger todo". Estados: recogido/bloqueado atenuados, listo = borde del polvo que brilla,
+  Élite sin pase = candado; cada 5 niveles premio grande (`isBigLevel`). Los premios de sobres se llaman "sobres premium
+  con hit / dorados" (los de siempre, se abren sellados).
+- **Retos de hoy** (`core/economy/daily-challenges.ts`, puro y con tests): 3 al día, deterministas, se cumplen solos con los
+  sobres del día (`DayStats` por día en `SeasonService`) y dan 50-120 XP cada uno (fuera del tope diario). Los semanales se
+  reclaman también en el pase (+600 XP y puntos).
+
+### Tienda de sobres (`core/economy/shop.ts`, `shop.service.ts`, `features/shop`, migración `*_shop_golden.sql`)
+
+- Pestaña "Tienda" (`/tienda`). Sobres que se pagan con polvo (`SHOP_PACKS`, precios **duplicados** en SQL `shop_price`):
+  Jumbo 2.500 (×2 cartas), Potenciado 4.000 (doble de hit), con Hit 10.000 (ultra+), Mega 15.000 (×3 + hit + doble),
+  Dorado 30.000 (especial+) y Leyenda 60.000 (la rareza más alta de la expansión, `minTier: 'top'`).
+- Se compran (inventario: tabla `shop_packs`, `shop_buy` descuenta el polvo con el precio del SERVIDOR; en local, meta
+  `shop` en Dexie) y se abren eligiendo juego y expansión (recordados en localStorage `tb-shop-target`) →
+  `/:game/:exp/open?modo=tienda&sobre=<tipo>`. Se gasta al primer gesto de rasgar (`shop_use`).
+- `PackService.open(..., { packs, minTier })`: `packs` = varios sobres en uno (semillas `<seed>#2`…); si la rareza
+  mínima no sale nunca en esa expansión se baja un nivel hasta ultra (pagado es pagado). `boostedPack` prueba 4.000 semillas.
+- Diseño: lista de ofertas (1 columna en el móvil, 2 en el ordenador), cada una con sus sobres pintados en CSS (la carta
+  de portada de la expansión elegida a sangre —`coverCard`—, foil del color de su rareza, abanico de 2 o 3 en Jumbo/Mega),
+  qué trae y su botón "Comprar" con confirmación ("¿Seguro?", se cancela a los 4 s) + "Abrir ×N" si tienes. En modo demo
+  hay un botón "+50.000 de polvo de prueba" (solo demo).
+
+- **Rediseño v2 (fase 9)**: la página es "Tienda". Oferta del día (caja de 10 premium de la expansión del día, `dailyGame`
+  + `dailyExpansion`, con cuenta atrás a medianoche), "Cómo conseguir polvo" (ordenador), **sobres premium** por expansión
+  (chips "Las tuyas" = las últimas abiertas, o un juego tuyo; 2 columnas móvil / 6 ordenador; el sobre real en pequeño
+  `shared/components/pack-thumb`), sobres especiales en filas y "Tus sobres" (sin abrir, se abren en la expansión elegida).
+  **Hoja de compra** (móvil desde abajo, ordenador diálogo): cantidad 1-20 con −6 % desde 5 y −10 % desde 10 (`shopTotal`,
+  duplicado en SQL `shop_total`), "Te quedarán", "Comprar y abrir N" (`/open?modo=tienda&sobre=<tipo>&sobres=N`: se abren
+  seguidos, sellados si traen algo asegurado) o "Guardar en el inventario"; sin polvo, "Te falta polvo".
+  **Sobre premium** (`premium`, 1.500, mínimo holo): en expansiones SIN cartas de nivel holo (Escarlata y Púrpura…) no
+  asegura nada y lleva doble de hit (`OpenedPack.premiumBoost`): asegurar "holo o mejor" ahí era asegurar una ultra (el
+  Sobre con Hit de 10.000). Compra de varios: `shop_buy_many` (migración `*_shop_premium_qty.sql`, va DESPUÉS de
+  `*_shop_golden.sql`; aún sin aplicar). "Para tu perfil" (dorsos/marcos/títulos a la venta): pendiente, necesita tablas.
+
+### Cartas doradas (`GOLDEN_COPIES` = 10)
+
+- Con 10 copias de una carta **especial o hiper** (`GOLDEN_MIN_TIER`; la rareza «blanca» para arriba, usuario 02-12-2026; antes ultra o mejor), en su ficha: "Fundir 10 en una dorada" → se gastan 9 (normales primero) y la
+  carta pasa a dorada para siempre (una por carta). Tabla `golden_cards` + `fuse_golden` (atómica); en local, meta `golden`.
+  `CollectionService.golden()` / `fuseGolden()`.
+- En pruebas: varios diseños de la versión fundida (`goldStyle`: `gold` oro, `noir` blanco y negro, `chrome` cromada,
+  `smoke` humo) para elegir uno; se comparan en `/doradas` (página de pruebas, sin entrada en el menú). Ahora se usa `gold`.
+- Diseño propio en holo-card (`golden` → `.holo__gold-tint`, `.holo__gold-frame` con esquinas de filigrana, sello con
+  estrella; sustituye al marco de su rareza) y en la colección (`.cell.golden` + `.cell__gold`). Barra "Dorada N/10" en la ficha.

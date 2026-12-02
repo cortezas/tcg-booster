@@ -1,0 +1,142 @@
+# Pantallas (rediseño v2 y fase 12)
+
+Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
+
+### Navegación y Perfil (rediseño v2)
+
+- Navegación (rediseño v2, `app.ts`, `navItems`): una lista de secciones, cada una con `group` (Jugar / Comunidad /
+  Progreso / Más), `tab` (pestaña del móvil y su orden), `badge`/`tag` (contadores: cambios por responder, "Nivel" si
+  hay premios del pase) y `action` (Cerrar sesión / Salir de la demo). Para añadir una sección basta con añadirla ahí.
+  - Móvil: 4 pestañas abajo (Juegos · Inventario · Social · Perfil; sin cuenta, Pase en lugar de Social). En las
+    pantallas principales (rutas con `data.main`, que es el título) sale una barra arriba (`.topbar`: botón de menú,
+    sección y polvo). El menú (`.drawer`, 304 px, desde la izquierda; Esc o tocar fuera lo cierra) lleva cabecera con
+    avatar y anillo del progreso del pase, título · nivel, polvo y racha (días seguidos de la temporada,
+    `SeasonService.activeDays`) y los grupos.
+  - Escritorio (≥1024 px): carril FIJO de 240 px (`--rail-w`) con los grupos y el usuario abajo; sin barra ni menú.
+  - El carril y las barras se ocultan en `/…/open` y en el login (`immersive`).
+  - Rutas nuevas: `/perfil` (antes `/stats`, que redirige), `/inventario` (ver Inventario) y `/ajustes` (el mismo
+    `StatsPage` con `data.section = 'ajustes'`: baja a su bloque de ajustes). Cambios y Duelos son `/social?tab=cambios|duelos`.
+  - **Perfil (fase 11, `features/stats`)**: ficha de jugador (avatar con el anillo del pase y su nivel, título del pase,
+    puesto por cartas distintas —`social_leaderboard`, solo con cuenta—, medallas, racha y polvo, barra del pase), Mi
+    vitrina (el top 9 de `profiles.binder`, fundidas en dorado, "Editar" quita), cifras (sobres, distintas, valor, fundidas,
+    % nuevas, puntos con su desglose plegado), retos de la semana, logros (8 hexágonos por medalla; "N de M" despliega
+    todos), por juego (distintas / total de sus expansiones) y por rareza (tramos con raíz cuadrada), y ajustes.
+    Ordenador: 2 columnas (ficha y cifras a la izquierda, fija con `sticky`).
+  - Tokens nuevos: `--dust` (#F7D774, polvo y progreso del pase) y `--elite` (#F2C14E).
+- Login (solo con Supabase configurado): usuario + contraseña creados por el admin; `AuthService` convierte
+  `raul` en `raul@<auth.usernameDomain>`. `authGuard` protege todas las rutas salvo `/login`. Sin Supabase la app
+  funciona en local sin login. Guía: `docs/supabase.md`.
+
+### Búsqueda global y objetivos (`features/search`)
+
+Busca por nombre (sin tildes ni mayúsculas) en TODAS las expansiones de un juego (6 descargas a la vez; luego en
+caché) y marca las que tienes. "Guardar como objetivo" ("Todos los «charizard»") → localStorage `tb-goals` con el
+último progreso y las 3 mejores que faltan (`miss`); tocar un objetivo repite la búsqueda.
+
+**Rediseño fase 12 (fase 3)**: `search.page.{ts,html,scss}` + lógica pura en `search.ts` (con tests: filtros, orden,
+`didYouMean` con distancia Damerau, `quickPicks`). Sin búsqueda: héroe «¿Qué carta persigues hoy?» con campo (atajo «/»),
+chips «Prueba con» (escaparate + las más caras) y abanico de las 5 más caras (`prices/top.json`, generado por
+`build-top-prices.ts`; sin precios —One Piece, fútbol…— no hay abanico ni lista), tarjetas de objetivo y «Las más caras».
+Al buscar, los resultados salen según llegan las expansiones (barra «Buscando en N expansiones… x/N» y huecos de
+carta); si alguna falla, «Reintentar» solo baja esas y lo encontrado se queda. Segmento Todas / Las tengo / Me faltan,
+rareza y orden (precio con los `prices/` de las expansiones con resultados, rareza, expansión). Tocar una carta abre la
+ficha (con `missing` si te falta y anterior/siguiente). Vacío: «¿Querías decir…?» con los nombres ya descargados y
+coincidencias en otros juegos ya cargados en la visita. «Lo más buscado entre amigos» no existe (no se guardan búsquedas).
+En el ordenador ocupa todo el ancho (sin el máximo de `.page`; rejilla `auto-fill` de ≥140 px).
+Ojo: `.res` es global (resultado del duelo); en el buscador las cartas son `.hit`.
+
+**Cambios (rediseño fase 12, fase 4)**: `features/social/trades-inbox.component.{ts,html,scss}`. Cada cambio es una
+**mesa**: Tú das | balance (`app-trade-balance`, valor en polvo = `CRAFT_COST` × copias, `linesValue`) | Te da, con
+abanicos (`spreadOf`: 1/2/3 o 5 cartas) y lista nombre · rareza · valor; en el móvil apilada (Das → balance → Recibes).
+Orden: Esperan tu respuesta (mesas con borde `hl` y «Te toca») → Esperando a tus amigos (filas con miniaturas y
+Cancelar) → Historial plegado (Aceptado / Rechazado / Cancelado). Aceptar = **«¡Trato hecho!»** (3,1 s: los abanicos
+cruzan a la posición del otro —`--dx/--dy` medidos al pulsar—, rayos y sello a los 0,9 s, la mesa se va a los 2,6 s) mientras
+`respond_trade` trabaja; la mesa se queda en su sitio hasta acabar (`deal` + `dealIndex`) y sale un toast con lo recibido.
+Vacío con tus repetidas, skeletons y error con Reintentar. «Proponer un cambio» arriba (ordenador) o flotante (móvil)
+emite `(propose)` y Social abre su hoja de amigos. `sample` + `me` pintan cambios inventados sin servidor: se ven y se
+prueban en `/piezas` («Ver vacío», «Reiniciar»).
+El abanico (`app-card-spread`) de 2, 3 y 5 sube las cartas para que queden dentro de su caja (antes se salían por abajo).
+
+### Colección (`features/collection`)
+
+- **Rediseño v2 (dentro de una expansión)**: panel del sobre con `SobreArt` (`shared/components/sobre-art`: color, abreviatura,
+  nombre, nº de cartas; variantes `premium` y `flat`; escala con `width`, todo en `cqw`), anillo de progreso (móvil) o barra
+  por rarezas (ordenador), probabilidades por sobre (`core/pack/pack-odds.ts`: `packOdds` con los mismos pesos que la apertura,
+  "1 de cada N"; la hoja "Ver todas las probabilidades" da por nivel y por rareza) y "¿Cuántos sobres?" 1/5/10 → `open?sobres=5`
+  (también "Caja" = 36; la apertura lo usa y NO vuelve a enseñar su selector; las tandas que no caben en el límite de hoy salen desactivadas). Pestañas Todas /
+  Tengo / Faltan / Repetidas con contador; Favoritas, Deseos y rarezas como chips. Móvil: barra fija abajo; ordenador: panel
+  de 340 px a la izquierda. El color del sobre es el dominante de la carta de portada (`coverCard` + `dominantColor`).
+  Ojo: `data.value()` LANZA si el resource está en error; en la plantilla usa `exp()` (o `hasValue()` antes).
+
+- Vistas **Cuadrícula** (con filtros, incl. Favoritas/Deseos) y **Carpeta** 3×3 por número (páginas con
+  botones o deslizando). La vista elegida se recuerda en localStorage (`tb-collection-view`).
+- **Detalle de carta**: girar, inclinar, Ampliar (pantalla completa, doble toque acerca), Favorita, y ficha en
+  vivo de TCGdex (`core/data/card-info.service.ts`: ilustrador, PS, tipo, debilidad, ataques en inglés, precio de
+  Cardmarket). El SW cachea `api.tcgdex.net` (freshness, 7 días) para verla sin red.
+- **Valor**: copias × tendencia de Cardmarket con los JSON de `prices/` (por expansión en la colección y total en
+  Estadísticas). TCGdex solo da precios por carta (ni sets ni GraphQL), por eso se pre-descargan.
+- **Favoritas / Deseos**: tabla `card_marks` (los amigos pueden ver tus deseos) o `marks` en Dexie (v3).
+  Deseos se marcan en la ficha (también la de una carta que falta).
+
+### Rediseño fase 12 (ficha, buscador, Cambios y Duelos; `docs/rediseno/`)
+
+Diseño de Claude Design en `docs/rediseno/` (`IMPLEMENTACION.md` con fases y especificación, `referencia/` con los
+prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan). Piezas compartidas (fase 1):
+- Fundida «Bóveda» (`goldStyle = 'boveda'`, la de por defecto en holo-card): marco de oro que barre, tinte `color`,
+  filigrana `.holo__fil` con 4 remaches y sello con estrellas. Las otras (`gold`, `noir`…) siguen en `/doradas`.
+- holo-card `missing` (te falta: gris, sin foil ni marco); marcas globales `.own-mark`, `.qty-tag`, `.missing-tag`.
+- `ToastService.show(texto, icono)` + `<app-toast-host>` en `app.ts` (2,2 s, encima de las pestañas).
+- `app-card-spread` (abanico de 1/2/3/5, `cardWidth`, `faceDown`), `app-trade-balance` (pista 0–3×, tope en 2×,
+  `balanceText` puro), directiva `appStageTilt` (puntero/giroscopio, `--px`/`--py`/`--glare`, `sway` en reposo).
+- Clases globales: `.rarity-pill`, `.btn--gold`, `.btn--line-danger`, `.badge--ok|ko|gold`, `.cnt`, `.segment`/
+  `.segment__b` (con `.n`), `.stat-kpi`, `.progress-ring` (`--p`), `.medal(--silver|--off)`, `.meter(--gold|--dust)`,
+  `.hl`, `.pulse-dot`, `.res--w|l|t`, `.pair-in` (`--d`). Página de pruebas: `/piezas` (sin menú, no guarda nada).
+- **Ficha de carta (fase 2)**, `card-detail.component.{ts,html,scss}`: diálogo 600 | 1fr en el ordenador (flechas a los
+  lados, ← → cambian, F gira, Esc cierra, foco atrapado) y hoja de DOS alturas en el móvil (asa: media con 3 cifras,
+  alta con todo; barra de acciones abajo con un botón principal: comprar / fundir / convertir / Top 9). Escenario con
+  `appStageTilt`, deslizar cambia de carta. `nav: CardNav` (posición, «Vienes de…», precarga de la siguiente) y `(step)`:
+  colección (lo que se ve: rejilla filtrada o carpeta), inventario (lo filtrado) y resumen del sobre (lo mostrado); helpers
+  `cardNavOf` / `stepIn`. Fundir con animación (destello, anillo, 6 copias que convergen, sello; `fuseGolden` mientras
+  tanto). Convertir las repetidas de UNA carta (`dustDuplicates` con una entrada; ultra o mejor pide un segundo toque).
+  Precio de los `prices/` de todos los juegos. **`missing`**: la carta que te falta abre la misma ficha (comprar con polvo,
+  comodín, deseo y «La tienen nora y teo» → proponer cambio: `SocialService.holdersOf`, repetidas de otros, solo con
+  cuenta). `craft-sheet` ya no existe. Toasts en favorita, deseo, Top 9, convertir, comprar y fundir.
+
+### Inventario (`features/inventory`, rediseño v2, `/inventario`)
+
+- Todas tus cartas de todos los juegos sin entrar en cada expansión. Resumen arriba: cartas, distintas, valor (€) y
+  repetidas. Dos vistas: **Cartas** y **Por expansión** (por juego: distintas/total, %, copias, repetidas y valor de cada
+  expansión, con enlace a su colección; orden más nuevas / más completas / más cartas / más valor).
+- Carga: primero los `sets.json` de cada juego (sale "Por expansión" al momento) y luego cartas + precios de cada
+  expansión con 6 a la vez (`mapLimit`), pintando según llegan (barra "Cargando tus cartas… N/M"). Los ítems se
+  recalculan de `CollectionService.entries()` (polvo, favoritas y fundidas se ven al momento).
+- Filtros (`inventory.ts`, puro y con tests): juego, rareza, estado (Repetidas, Fundidas, Nuevas = 7 días, Favoritas),
+  texto (carta o expansión) y precio por carta. Ordenar: más valiosas (sin precio al final), rareza, recientes, copias,
+  nombre. Ordenador: panel lateral fijo de 268 px + chips de filtros activos. Móvil: chips rápidos (juego y estados) y
+  "Filtros" abre una hoja desde abajo (Esc o tocar fuera la cierra; "Ver N cartas"). Rejilla de 60 en 60 ("Ver más").
+- Tocar una carta abre `card-detail` (la ficha de la colección). Imágenes que no cargan: carta de reserva
+  (`useCardPlaceholder`) en la rejilla y la abreviatura del juego en lugar del logo de la expansión (`brokenLogos`).
+- Casillas y desplegables con estilo propio GLOBAL (`styles.scss`: `input[type='checkbox']` oscura con borde y, marcada,
+  azul de foco con el visto; `select option` en oscuro). Los `fieldset` con texto largo llevan `min-width: 0`.
+- **Modo selección**: solo repetidas y nunca fundidas (las demás salen atenuadas). "Todas las repetidas" coge las de
+  lo filtrado SIN ultra o mejor (las buenas se marcan a mano). "Convertir en polvo" (dos toques) deja siempre 1 copia
+  (`dustPlan`, misma regla que el SQL). "Ofrecer en un cambio" (solo con cuenta): guarda lo elegido del juego con más
+  cartas en `TradeDraftService` y va a Social → Amigos (`?tab=amigos`); al abrir el perfil del amigo sale ya marcado en
+  "Le puedes dar".
+
+### Portada (`features/games`, rediseño v2)
+
+- En el móvil el título "Juegos" va en la barra de arriba; en el ordenador, título + buscador (filtra los juegos al
+  escribir, Intro busca cartas en `/buscar?q=`, atajo "/" para enfocarlo).
+- **Recompensa diaria**: de momento es el sobre del día (racha = `SeasonService.streak`); si ya está abierto se queda con
+  "el siguiente, mañana" y enlaza al ranking de hoy. Pasará a sobre premium cuando existan.
+- **Seguir**: las 4 últimas expansiones abiertas (de `getOpenings(120)`), con % y de foto la mejor carta que te salió en
+  esos sobres (`pullScore`); carrusel en el móvil, 4 columnas en el ordenador.
+- **Mis juegos**: los juegos con cartas tuyas (máx. 4, más cartas primero) con el primer trío del escaparate
+  (`core/data/showcase.ts`), nº de expansiones, cartas y %. En el móvil y la tableta 2 por fila con el abanico arriba lo más grande que cabe (`--fan-scale` 0,66 / 0,9; antes era una columna, como la
+  portada de antes); en el ordenador 4, con el abanico pequeño arriba a la derecha.
+- **Todos los juegos**: chips de categoría (`core/data/game-meta.ts`: `gameCategory` TCG/Deportes/Videojuegos/Lucha y
+  `gameAbbr` PK, OP, MTG…) y rejilla de fichas con la ilustración de su carta destacada (centro del primer trío del
+  escaparate) y la abreviatura encima (3 columnas móvil, 5 tableta; en el ordenador, las que quepan de ≥140 px).
+- En el ordenador la portada ocupa todo el ancho (sin el máximo de 1200 px de `.page`). Los juegos sin
+  datos salen como "Próximamente". Las cuentas (expansiones y cartas por juego) se cargan en paralelo.

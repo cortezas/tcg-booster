@@ -1,0 +1,89 @@
+# Social
+
+Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
+
+### Keep-alive de Supabase
+
+El plan gratis se pausa tras 7 días sin uso: `.github/workflows/keepalive.yml` llama a diario a `public.ping()`
+(migración `*_keepalive.sql`) con la clave publishable. Se puede lanzar a mano con `gh workflow run keepalive.yml`.
+
+### Social (solo con Supabase)
+
+`core/social/social.service.ts` lee perfiles, colecciones y sobres ajenos (RLS ya lo permite) y usa funciones
+SQL para los agregados (`social_leaderboard`, `social_best_pulls`, `social_expansion_counts`, `pull_score`).
+`/social` (rediseño v2, `?tab=muro|ranking|cambios|duelos|mercadillo|hoy|amigos`): pestañas Muro · Ranking · Cambios ·
+Duelos (+ Mercadillo con el botón de la cabecera y en el menú). **Muro** (`features/social/social-feed.ts`, puro y testeado):
+tiradas (ilustración o mejor —las ultra saturaban—, con precio; `activityMinScore`), fundidas (`golden_cards`; si la tabla no existe, nada), cambios que esperan tu
+respuesta y retos de duelo, con filtros Todo/Tiradas/Fundidas y reacciones Fuego/Envidia (`fire`/`cry`, iconos SVG).
+Amigos: fila en el móvil, columna con buscador en el ordenador; "en línea" = abrió un sobre hace <10 min (no hay
+presencia real). **Ranking**: Esta semana / Temporada = cartas distintas nuevas (`newCardsSince`: un `count` por usuario
+sobre `collections.first_obtained_at`), Siempre = puntos u otra métrica (desplegables), Sobre del día; podio de 3 y
+subidas/bajadas respecto al último día que entraste (localStorage `tb-social-rank`, sin histórico en servidor).
+Ordenador (≥1024): 3 columnas (amigos · muro · ranking semanal, cambio pendiente y duelos). "Proponer un cambio" /
+"Retar a un amigo" abren una hoja para elegir amigo (`/social/:u?retar=1` abre el reto).
+**Rendimiento (02-12-2026)**: `social_tier_counts`, `social_best_pulls` y `social_top_pulls` recorrían el jsonb de todos
+los sobres (1-2 s de media, hasta 8 s → errores). Migración `*_social_speed.sql`, `20261202001000`, aplicable sola): tabla `pulled_cards` (una fila por
+usuario y carta sacada de sobres, mantenida por trigger al insertar en `pack_openings`) y las tres funciones leen de ahí;
+más el índice `(user_id, opened_at desc, id)` del historial. Lo que falta en la BD (migraciones sin aplicar) se recuerda en
+`core/social/db-missing.ts` para no repetir llamadas que siempre fallan. `tierCounts` nunca tumba el ranking (sin él, los
+puntos van sin el extra por rareza).
+Ojo: `social_best_pulls` supera el tiempo máximo del servidor (8 s) con tantos sobres: va en su propio `resource` y
+solo se pide en Siempre · Mejor carta; nunca meterla en el `Promise.all` del ranking (lo tumbaba entero).
+`/social/:username`: comparar repetidas ("te puede dar" / "le puedes dar") y sus
+expansiones; la colección de un amigo es la página normal con `?de=usuario` (solo lectura, marca "Te falta").
+PostgREST devuelve máx. 1000 filas: `collectionOf` pagina, y TAMBIÉN el repositorio (`getAll`, `getOpenings`,
+`getMarks` con `fetchAllPages`): sin paginar, a partir de 1000 cartas distintas "desaparecían" de la colección.
+
+**Intercambios** (`core/social/trade.service.ts`, migración `*_trades.sql`): en el perfil de un amigo se tocan
+repetidas suyas y tuyas → "Proponer cambio"; en Social → Cambios (`/social?tab=cambios`) se aceptan, rechazan o
+cancelan. Solo repetidas (quien da conserva ≥1 copia). `propose_trade`, `respond_trade`, `cancel_trade` son
+security definer y atómicas; al aceptar se revalida todo con bloqueo de filas y `game_id`/`expansion_id` se copian
+de la fila del que da (los datos de carta del JSON son solo para mostrar). La tabla `trades` no admite escrituras.
+Cambio justo (`core/social/trade-balance.ts`, solo en el cliente): lo que pides no puede valer más del doble de lo
+que das (valor = `CRAFT_COST` por nivel); regalar sí se puede. La barra de proponer avisa y desactiva el botón.
+
+Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/perfil` (`/stats` redirige) · `/ajustes` · `/temporada` · `/tienda` · `/inventario` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
+
+### Social en tiempo real (`SocialService.live`)
+
+Canal de Supabase Realtime (`postgres_changes`, respeta RLS) sobre `pack_openings`, `golden_cards`, `trades`, `duels` y
+`market_listings` (migración `*_social_realtime.sql`, publicación `supabase_realtime`). No pinta filas sueltas: recarga
+el resource que toque, como mucho una vez cada 4 s (8 s en el perfil del amigo, filtrado por `user_id`) y solo con la
+pestaña visible. Se da de baja al salir (`DestroyRef`).
+
+### Avisos push (`core/social/push.service.ts`)
+
+SwPush + `push_subscriptions` + Edge Function `notify` (`test`, `trade` tras proponer/responder, `market` al vender
+en el mercadillo, `duel` al retar y al terminar un duelo, `streak` diaria
+por pg_cron con cabecera `x-cron-secret`). Claves VAPID: pública en `environment.push.vapidPublicKey`, privada solo
+en secretos de Supabase. Sin clave pública el interruptor no aparece. Activación: `docs/supabase.md → Avisos push`.
+
+### Sobre del día, retos, reacciones, top 9, mercadillo y duelos (migración `*_social_plus.sql`)
+
+Rankings "Mejor carta" y "Hoy" por **valor**: `core/social/card-value.ts` (`bestByValue`, `valueKey`): primero las cartas
+con precio de mercado (por precio, el del holo inverso si salió así), después por rareza; se enseña el precio. Para el
+ranking se usan las 12 mejores por rareza de cada uno (`social_top_pulls`, migración `*_top_pulls.sql`); si la función
+falla, se cae a `social_best_pulls` (por rareza).
+
+Ojo PostgREST: `reactions` y `duels` enlazan `pack_openings` con `profiles`, así que unir un sobre con su dueño es ambiguo:
+usa siempre `profiles!pack_openings_user_id_fkey(...)` (si no, el muro falla).
+
+Servicio `core/social/extras.service.ts` (`SocialExtrasService`). Sin Supabase (local/demo) solo hay retos y top 9,
+guardados en el dispositivo.
+- **Sobre del día** (`core/economy/daily.ts`): juego y expansión rotan por día (iguales para todos; `dailyGame`,
+  `dailyExpansion`), semilla por usuario y día (`dailySeed`: no se puede recargar). Portada → `/:game/:exp/open?modo=diario`.
+  Se guarda con `kind='daily'` y `daily_day` (índice único por usuario y día). Ranking en Social → Hoy (mejor carta).
+  Para saber si ya está abierto se usa `CollectionService.hasDaily(día)` (consulta directa): NO mirar los últimos N sobres
+  (con muchos sobres el del día quedaba fuera, la app dejaba repetirlo y la BD lo rechazaba).
+- **Retos semanales** (`core/economy/challenges.ts`): 3 por semana (lunes a domingo), deterministas; progreso con los
+  sobres de la semana; al completarlos, "Reclamar" → tabla `challenge_claims` (+100 puntos al ranking: 4.º
+  parámetro de `computePoints`) y medalla "Retador". En Estadísticas.
+- **Reacciones** 🔥😱😭👏 en el muro (tabla `reactions`, una de cada tipo por usuario y sobre).
+- **Top 9** (`profiles.binder`, máx. 9): botón "Top 9" en la ficha de carta; se ve en Estadísticas y en el perfil del amigo.
+- **Mercadillo** (`market_listings` + `list_card` / `buy_listing` / `cancel_listing`, atómicas): "Vender" en la ficha
+  de una repetida (precio en polvo, sugerido CRAFT_COST/2); la copia sale de la colección al ponerla a la venta y
+  vuelve si se retira. Social → Mercadillo.
+- **Duelos** (`duels` + `create_duel` / `submit_duel` / `decline_duel`): desde el perfil del amigo se elige expansión,
+  se crea y se abre el propio sobre (`?modo=duelo&duelo=<id>`, `kind='duel'`); `submit_duel` puntúa en SQL
+  (mejor `pull_score` ×100 + suma). Social → Duelos; medalla "Duelista" por victorias.
+- `CollectionService.registerPack(game, pack, { kind, dailyDay })` y `lastOpeningId` (para enlazar el sobre al duelo).

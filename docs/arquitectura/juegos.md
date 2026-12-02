@@ -1,0 +1,218 @@
+# Juegos y datos
+
+Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
+
+### Dorsos (`shared/components/card-back`)
+
+```
+  shared/
+    components/holo-card     Efecto holográfico CSS por tier (vars CSS escritas fuera de Angular)
+    components/card-back     Dorso por juego: public/backs/<gameId>.jpg, y por tipo <gameId>-<variante>.jpg
+                             (`backVariant`: líderes de One Piece → one-piece-leader.jpg, dorso rojo);
+                             si no existe, dorso propio generado con el color y nombre del juego. Dorsos
+                             oficiales: pokemon, one-piece(-leader), magic, yugioh, dragon-ball-fw, star-wars-unlimited, gundam;
+                             diseño propio: football y nba (campo y pista, sin logos) y riftbound (azul marino y oro, al estilo del
+                             oficial, sin el logo de LoL).
+                             Resto (lorcana, digimon, wwe, topps-nba y los 18 automáticos): dorsos propios generados (colores del
+                             juego, marco metálico y un motivo por juego), sin logos. Pasa `gameId` a <app-card-back>. Tras añadir un PNG
+```
+
+## Comandos de datos
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run ingest:pokemon` | Ingesta reanudable desde TCGdex (`--only=a,b`, `--force`, `--source=pokemontcg` para la fuente antigua) |
+| `npm run sim:completion` | Simula cuántos sobres hacen falta para completar cada expansión (`--trials`, `--only`, `--out`) → `docs/completion-*.md` |
+| `npm run ingest:one-piece` | Ingesta de One Piece desde optcgapi.com (23 expansiones, ~3.700 cartas; `--only`, `--force`) |
+| `npm run prices:pokemon` | Precios de Cardmarket (EUR) desde TCGdex → `assets/data/pokemon/prices/<set>.json` (reanudable, `--only`, `--max-age=7`; ~40 min completo) |
+| `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
+| `npx tsx scripts/ingest-sports.ts --sport=football\|nba` | Fútbol (6 ligas) y NBA por temporada desde Wikidata + fotos libres de Commons |
+| `npx tsx scripts/prices-tcgcsv.ts` | Precios de mercado (TCGplayer, en € aprox. ×0,9) de todos los juegos de TCGCSV → `assets/data/<juego>/prices/` (`--game=`) |
+| `npx tsx scripts/build-top-prices.ts` | Las 20 más caras de cada juego (sin promos ni trofeos) → `assets/data/<juego>/prices/top.json` (buscador). Sin red: relánzalo tras cualquier script de precios |
+| `npx tsx scripts/ingest-lol.ts` | League of Legends · Skins desde Data Dragon (Riot) + CommunityDragon (rareza y línea) → `assets/data/lol/` |
+| `npx tsx scripts/ingest-auto.ts` | Los 18 juegos automáticos de "Más juegos" (TCGCSV) + `auto-games.generated.ts` |
+| `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
+| `npx tsx scripts/ingest-riftbound.ts` | Riftbound (LoL) desde TCGCSV → `assets/data/riftbound/` |
+| `npx tsx scripts/ingest-yugioh.ts` | Yu-Gi-Oh! (expansiones principales desde 2023) desde TCGCSV → `assets/data/yugioh/` |
+| `npx tsx scripts/ingest-digimon.ts` | Digimon desde TCGCSV → `assets/data/digimon/` |
+| `npx tsx scripts/ingest-dragon-ball.ts` | Dragon Ball Fusion World desde TCGCSV → `assets/data/dragon-ball-fw/` |
+| `npx tsx scripts/ingest-magic.ts` | Magic desde Scryfall → `assets/data/magic/` (`--only`, `--since`) |
+| `npm run i18n:pokemon` | Nombres, imágenes y logos en español desde TCGdex → `assets/data/pokemon/es/` (1 petición por expansión) |
+| `npm run data:sample` | Regenera los datos de ejemplo (Base, Jungle, 151) |
+
+### Datos
+
+- `src/assets/data/<gameId>/sets.json` → `Expansion[]`; `cards/<setId>.json` → `Card[]`.
+- `Card.rarity` guarda la rareza **original** de la fuente; los `PackConfig` usan esos nombres.
+  Cada adaptador traduce rareza → `RarityTier` (`common…hyper`) para la UI y el dramatismo.
+- `Expansion.era` lo calcula el ingest (`pokemon-eras.ts`) y selecciona el PackConfig.
+- Fuente de datos de Pokémon: **TCGdex** (`scripts/ingest/sources/tcgdex.source.ts`, gratis y sin key). pokemontcg.io
+  está deprecada (sin altas; keys válidas hasta el 1-3-2027). Las rarezas de TCGdex se traducen a los nombres de
+  pokemontcg.io (`canonicalRarity`) para que PackConfig, tiers y etiquetas no cambien. Se excluye TCG Pocket (`tcgp`).
+- **Español**: `assets/data/pokemon/es/` (sets.json + cards/<set>.json) se aplica encima del inglés en el adaptador
+  (`core/data/card-language.ts`) si el idioma de las cartas es ES (por defecto; Estadísticas → Ajustes, por
+  dispositivo). TCGdex lo tiene casi todo desde BW (81/151 expansiones, 13,7k cartas); WOTC/EX/DP siguen en inglés.
+  La ficha de carta se pide en español y, si no existe, en inglés. Los ids de carta son los mismos en ambos idiomas.
+- Checkpoint por fuente: `scripts/.cache/<checkpointName>-ingest.json`.
+- Imágenes por URL a la CDN de la fuente (TODO: alojarlas nosotros).
+
+### One Piece
+
+- Fuente: optcgapi.com (`scripts/ingest/sources/one-piece.source.ts`). `Card.id` = `card_image_id` (único: los
+  artes alternativos comparten número `card_set_id` y van con sufijo `_p1`, `_p2`…). La rareza canónica sale de la
+  rareza base + etiquetas del nombre ("(Manga)", "(SPR)", "(SP)", "(TR)", "(Parallel)"…): ver `onePieceRarity`.
+  Rarezas → tiers y etiquetas en `adapters/one-piece/one-piece-rarities.ts`.
+- Eras: `OP` (booster 12 cartas), `EB` (extra), `PRB` (premium, casi todo foil/alt). Config en
+  `one-piece.pack-configs.json`; números de completado en `docs/completion-one-piece.md`
+  (`npm run sim:completion -- --game=one-piece`).
+- Sin fechas en la API: `RELEASE` en la fuente (las de 2026 son aproximadas). Sin precios ni ficha ni español.
+- Varios juegos activos: cada tarjeta de la portada es un `GameHeroComponent` con sus datos. Ranking y perfil de
+  amigo tienen selector de juego (`features/social/social-game.ts`, recordado en localStorage `tb-social-game`);
+  `social_best_pulls` da la mejor carta por usuario **y juego**. Los logros cuentan expansiones de todos los juegos.
+
+### Fútbol y NBA (`adapters/football`, `adapters/nba`)
+
+- Sin cromos con copyright (Panini/Topps no tienen fuente abierta y TCDB prohíbe reutilizar):
+  `npx tsx scripts/ingest-sports.ts --sport=football|nba [--only=premier] [--from=2010] [--to=2026]`. Cada
+  temporada de cada liga es una expansión (`laliga-2015-16`, `nba-2023-24`), desde 2010-11. Fútbol: LaLiga, Premier,
+  Serie A, Bundesliga, Ligue 1 y Primeira (agrupadas por liga en `series`); NBA agrupada por década.
+- Equipos: participantes de la temporada en Wikidata (P1923); si faltan, en la actual los clubes P118, en la NBA las
+  30 franquicias (`NBA_TEAMS`, con sus colores) y si no la temporada se salta (Premier 2025-26, Serie A 2023-26 y casi
+  toda la Primeira no tienen equipos en Wikidata; Serie A 2011-12 falla por un dato roto). Jugadores: club (P54) con alta ≤ año y baja ≥ año+1 (temporada
+  actual: sin baja), masculinos, 16-40 años, con foto; máx. 26 por club (NBA 15), los más conocidos.
+- Ids de carta: temporada actual `fb-<Qid>` / `nba-<Qid>`; pasadas `fb-<año>-<Qid>` (cada temporada colecciona aparte).
+  La foto es la de Wikidata (la más reciente), no la de esa temporada. Caché de Commons en `node_modules/.cache/`.
+- La carta es la foto LIBRE de Wikimedia Commons con una placa propia (`Card.plate` → `.holo__plate` en holo-card:
+  nombre, club · posición y franja con sus colores); autor y licencia en `Card.artist` (se muestran en el detalle:
+  atribución obligatoria). Rareza por fama (nº de Wikipedias) dentro de cada temporada: Icono, Estrella, Crack,
+  Destacado, Titular, Base. Sobre de 8 (fútbol) y 6 (NBA). Imágenes de thumb/upload.wikimedia.org (CORS sí; en `sw.js`).
+
+### League of Legends · Skins (`adapters/lol`)
+
+- `npx tsx scripts/ingest-lol.ts`: una carta por skin (~2.100) con el arte de pantalla de carga de **Data Dragon** (Riot;
+  CORS sí, en `sw.js`). Rareza y línea de **CommunityDragon** (datos del cliente de Riot en español): Clásica (skin
+  base), Normal, Épica, Legendaria, Mítica (incluye prestigio) y Definitiva / Trascendente / Exaltada (hiper).
+- Expansiones: líneas con ≥12 skins (PROYECTO, K/DA, Guardianas…), "Campeones clásicos" y "Colección variada" en
+  grupos iguales por orden alfabético. Cofre de 6 (`lol.pack-configs.json`). Dorso: el de Riftbound (`lol.jpg`).
+- **Permitido por Riot** para proyectos de fans gratuitos ("Legal Jibber Jabber"): el aviso legal sale en la ficha.
+- El arte de carga es más alargado que una carta: `Card.fit = 'contain'` lo enseña entero sobre la misma imagen
+  difuminada (holo-card `.holo__backdrop`, celda `.cell.contain`) con `Card.plate` (nombre de la skin y línea).
+
+### Juegos automáticos (`scripts/ingest-auto.ts`, sección "Más juegos")
+
+- 18 juegos de TCGCSV sin reglas a mano: Union Arena, Pokémon (Japón), Flesh and Blood, Final Fantasy, Dragon Ball
+  Super: Masters, Weiss Schwarz, hololive, Godzilla, Palworld, Cyberpunk, Transformers, Bakugan, Shadowverse: Evolve,
+  CookieRun, Grand Archive, Sorcery, Force of Will y Vanguard. `npx tsx scripts/ingest-auto.ts [--only=palworld]`.
+- El script elige solo las expansiones (descarta promos, mazos, bundles…; máx. 20 más nuevas), ordena las rarezas
+  (palabras clave → `keywordLevel`, si no por frecuencia; `levels`/`skip` por juego para corregir) y genera
+  `adapters/auto/auto-games.generated.ts` (niveles, sobre de 12 y escaparate; NO editar a mano) + los datos.
+- `AutoGameAdapter` (sin DI) se registra en `CatalogService`; `GameId` incluye `AutoGameId`; en `games.ts` llevan
+  `auto: true` → portada en "Más juegos" (tarjetas compactas), sin selector en Social ni "Maestro de…", pero sí
+  cuentan para los puntos (`POINT_GAMES`). Naruto (categoría 93) aún sin cartas en el catálogo.
+- Rarezas en inglés salvo las que ya traduce el pipe. Dorso propio por juego.
+
+### Star Wars: Unlimited, Disney Lorcana y Gundam (ingesta genérica de TCGCSV)
+
+- `npx tsx scripts/ingest-tcgcsv.ts --game=star-wars-unlimited|lorcana|gundam|all` (`--only=SOR`). Cada juego es una
+  entrada de `GAMES` en el script (categoría, expansiones, rareza canónica, limpieza del nombre, portada).
+  Adaptadores: `adapters/tcgcsv-game.adapter.ts` (base común) + uno mínimo por juego; rarezas y etiquetas en
+  `adapters/<juego>/<juego>-rarities.ts`; sobres en `configs/<juego>.pack-configs.json`.
+- Star Wars: Hyperspace como versión de cada rareza, Showcase y Prestige arriba; los foil de TCGplayer se descartan
+  (el foil es la versión inversa) y las Serialized (numeradas) también. Sobre de 15 con 2 huecos de hiperespacio.
+- Lorcana: Common…Legendary, Epic, Enchanted, Iconic. Gundam: Common…Legend Rare y paralelas (C+, U+, R+, LR+, LR++).
+- Dorsos oficiales: star-wars-unlimited.jpg y gundam.jpg; Lorcana usa el dorso propio (no hay uno oficial fiable).
+- Para añadir otro juego de TCGCSV: entrada en `GAMES`, adaptador, rarezas, sobre, `games.ts`, `GameId`, pipe de
+  rarezas y escaparate.
+
+### Riftbound: League of Legends (`adapters/riftbound`)
+
+- Fuente: TCGCSV (categoría 89): `npx tsx scripts/ingest-riftbound.ts` (`--only=OGN`). Expansiones principales
+  (`MAIN_SETS`: OGN, SFD, UNL, VEN, RAD; sin mazos de inicio, bundles ni promos). Rarezas Common/Uncommon/Rare/Epic,
+  "Rune" (runas básicas, con su hueco) y Showcase por etiqueta: "Alternate Art", "Overnumbered", "Signature".
+- Sobre de 14 cartas (`riftbound.pack-configs.json`): 7 comunes, 3 poco comunes, 2 raras/épicas, 1 foil (se llama
+  "foil" en la UI) y 1 runa. Dorso: `public/backs/riftbound.jpg` (diseño propio al estilo del oficial).
+
+### Yu-Gi-Oh! (`adapters/yugioh`)
+
+- Fuente: TCGCSV (categoría 2): `npx tsx scripts/ingest-yugioh.ts` (`--only=INFO`). Principales desde 2002 (`CORE_SETS`,
+  de LOB a LVAL las clásicas; se descartan "Special Edition" y reimpresiones con la misma abreviatura)
+  y secundarias (`SIDE_SETS`: Maze, sets de 60…); añade ahí las nuevas. YGOPRODeck pide no enlazar sus imágenes.
+- Cada rareza es un producto aparte (Common, Super, Ultra, Secret, Quarter Century Secret, Starlight…) → tiers en
+  `yugioh-rarities.ts`. Sobre de 9 cartas (`yugioh.pack-configs.json`: 7 comunes, 1 súper y 1 foil; aproximado).
+  Imágenes por `/tcgp-img/`. Dorso oficial: `public/backs/yugioh.jpg`.
+
+### Digimon Card Game (`adapters/digimon`)
+
+- Fuente: TCGCSV (categoría 63): `npx tsx scripts/ingest-digimon.ts` (`--only=BT-24`). BT, EX, Release Special y
+  Advanced Boosters publicados (sin starters, promos, eventos ni Limited Packs). Rarezas Common…Secret Rare y
+  "<base> Alternate Art" (etiquetas del nombre: Alternate Art, Textured…; "(X Antibody)" es parte del nombre).
+  Sobre de 12 cartas (`digimon.pack-configs.json`, tasas aproximadas). Imágenes por el proxy `/tcgp-img/`.
+- Sin dorso oficial descargable: usa el dorso propio por juego (`card-back.component.ts`, color `accentColor`).
+
+### Imágenes que no existen
+
+`shared/card-placeholder.ts`: si una imagen falla (p. ej. TCGplayer aún no tiene la foto de las Signature de
+Riftbound Radiant), holo-card y la colección ponen una carta de reserva (nombre, rareza, "Imagen aún no disponible").
+
+### Cartas de doble cara
+
+`Card.imageBack`: Magic que se transforman (`card_faces[1]` de Scryfall, también en español `ub`) y líderes de
+Dragon Ball (segunda imagen de TCGplayer `<id>_1_…jpg`). En el detalle, al girar la carta se ve esa cara en vez
+del dorso.
+
+### Dragon Ball Super Fusion World (`adapters/dragon-ball-fw`)
+
+- Fuente: TCGCSV (espejo público del catálogo de TCGplayer, categoría 80): `npx tsx scripts/ingest-dragon-ball.ts`
+  (`--only=FB01`). Boosters FBxx y Manga Boosters SBxx publicados (sin starters, promos ni reimpresiones _AR).
+- Rarezas: C, UC, R, L (líder), SR, SCR y "<base> Alternate Art" / "Super Alternate Art" (por el nombre del
+  producto) → tiers en `dragon-ball-rarities.ts`. Sobre de 12 cartas (`dragon-ball-fw.pack-configs.json`,
+  tasas aproximadas). Textos en inglés, sin precios.
+- Imágenes de `tcgplayer-cdn.tcgplayer.com` sin CORS: proxy `/tcgp-img/*` (vercel.json, proxy.conf.json) y `sw.js`
+  las reescribe para cachearlas; `proxiedImage()` en pack-art para el color del sobre.
+
+### Magic: The Gathering (`adapters/magic`)
+
+- Fuente: Scryfall (`npx tsx scripts/ingest-magic.ts`, `--only=blb`, `--since=2020-01-01`): expansiones y básicos
+  (`expansion`/`core`) desde 1993 (el valor por defecto de `--since` es 2023: pasa `--since=1993-01-01`), sin colecciones digitales ni complementos (`SKIP`). Imágenes enlazadas a
+  `cards.scryfall.io` (CORS sí; las cachea `sw.js`). Condiciones: citar Scryfall (lo hace el detalle de carta),
+  no recortar artista/copyright, uso gratuito.
+- Rarezas: Common/Uncommon/Rare/Mythic, "Basic Land", "Special" y "<Rareza> Variant" (sin borde, showcase, arte
+  extendido…) → tiers en `magic-rarities.ts`. `supertype` = tipo (Creature, Instant, Land…).
+- Sobre: Play Booster de 14 cartas (`magic.pack-configs.json`): mítica ~1/7 en el hueco de rara, comodín, foil
+  (se guarda como holo inverso; en la UI se llama "foil": `reverseName()` en `core/data/reverse-name.ts`) y tierra.
+- La ingesta también escribe `prices/<set>.json` (Cardmarket EUR de Scryfall: `t` normal, `r` foil) y
+  `es/cards/<set>.json` (nombre, tipo e imagen de la impresión en español: campos `n`, `t`, `u`, `ul`; ~80 %).
+  `Card.typeLine` y `Card.artist` se muestran en el detalle con la cita a Scryfall. Dorso: `public/backs/magic.jpg`.
+
+### WWE (`adapters/wwe`)
+
+- **En pruebas: solo el admin** (`adminOnly` en `games.ts` + `gameGuard` en las rutas `:gameId`). Sin API ni imágenes con permiso (TCDB lo prohíbe). Datos copiados a mano de la lista de 2026 Topps Chrome WWE
+  (`scripts/data/wwe-2026-chrome.ts` → `npx tsx scripts/build-wwe.ts` → `assets/data/wwe/`): base 1-200 + 301
+  (`Base` común, `Legend` rara), Iconic Imprints 226-300 (ultra), Alternate Persona 201-225 (especial).
+  `supertype` = marca (Raw, SmackDown, NXT, Legend). Refractor = holo inverso (reverseFor Base/Legend).
+- Sobre de 6 cartas (`wwe.pack-configs.json`); probabilidades de hits **ajustadas** (la caja real es 1:230 / 1:689).
+- Imagen: la foto subida por el admin o, si no hay, diseño propio en SVG (`wweCardArt`, data URL por marca y rareza).
+- Fotos: Admin → Imágenes (`/admin/imagenes`, subida en lote por número "12.jpg") o "Subir imagen" en el detalle.
+  `CardImagesService`: bucket PRIVADO `card-images` + tabla `card_images` (migración `*_card_images.sql`; leer con
+  cuenta, escribir admin), URL firmadas de 30 días reutilizadas desde localStorage para que el SW las cachee.
+  Nunca subir esas imágenes al repo (es público).
+
+### Topps NBA (`adapters/topps-nba`)
+
+- **En pruebas: solo el admin** (`adminOnly` + `gameGuard`), igual que la WWE. Listado público de Topps Chrome
+  Basketball 2025-26 (`scripts/data/topps-chrome-nba-2025-26.json`: número, jugador, rookie, equipo, serie) →
+  `npx tsx scripts/build-topps-nba.ts` → `assets/data/topps-nba/` (924 cartas: base, rookies, inserts, variaciones,
+  case hits y autógrafos de rookies; sin reliquias ni el resto de autógrafos). Sin imágenes: foto subida por el
+  admin (Admin → Imágenes tiene selector WWE / NBA · Topps, `PHOTO_GAMES`) o diseño propio `toppsNbaCardArt`
+  (colores del equipo). Refractor = holo inverso. Sobre de 8 con hits ajustados (`topps-nba.pack-configs.json`).
+
+### Holo inverso
+
+Versión aparte de una carta: `CollectionEntry.reverseCount` / `collections.reverse_count` (0..count). Los sobres la
+suman (`add_cards` con `reverse`), el polvo y los cambios gastan primero copias normales y conservan una inversa
+(`dustPlan` en `dust.ts` = mismas reglas que `dust_duplicates` / `trade_move` en SQL); una inversa convertida da ×1,5.
+Precios: `prices/<set>.json` (`v: 3`) guarda `r` (precio del holo inverso) y `noReverse` (cartas sin esa versión según
+TCGdex `variants.reverse`). En XY/SM TCGdex trae variantes `"generated"` que siempre dicen "sin inverso": ahí no se
+guarda `noReverse` y se usan los `reverseFor` del PackConfig. `reverseCheck(file)` lo resume (null = no se sabe). Con él: el sobre no saca inversos de cartas que no
+lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colección muestra el **set maestro**
+(cartas + inversos existentes). En la colección: marca "INV ×N" con brillo; en el detalle, Normal / Holo inverso.
