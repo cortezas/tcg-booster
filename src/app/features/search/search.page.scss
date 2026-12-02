@@ -9,8 +9,9 @@
   gap: 16px;
   padding-bottom: 100px;
 
+  // Ordenador: todo el ancho (sin el máximo de 1.200 px de `.page`), como la portada.
   @media (min-width: 1024px) {
-    max-width: 1120px;
+    max-width: none;
     gap: 22px;
     padding-bottom: 48px;
   }
@@ -161,9 +162,9 @@
 
   @media (min-width: 1024px) {
     order: 2;
-    height: 300px;
-    justify-content: flex-end;
-    padding: 0 0 16px;
+    justify-content: center;
+    gap: 0;
+    padding: 34px 0 22px;
   }
 }
 .hero__best {
@@ -779,7 +780,7 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   @media (min-width: 1024px) {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 22px 16px;
   }
 }

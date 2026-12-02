@@ -105,7 +105,10 @@ export interface SpreadCard {
     :host([data-n='3']) .spread__card:nth-child(3) {
       transform: translateX(-5%) rotate(13deg) translateY(4px);
     }
+    /* Las de los lados giran y bajan: se sube todo para que el abanico quede dentro de su caja (ni hueco arriba ni
+       cartas que se salen por abajo). */
     :host([data-n='5']) .spread__card {
+      bottom: calc(var(--cw) * 0.3);
       transform-origin: 50% 160%;
     }
     :host([data-n='5']) .spread__card:nth-child(1) {

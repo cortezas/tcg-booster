@@ -431,6 +431,7 @@ carta); si alguna falla, «Reintentar» solo baja esas y lo encontrado se queda.
 rareza y orden (precio con los `prices/` de las expansiones con resultados, rareza, expansión). Tocar una carta abre la
 ficha (con `missing` si te falta y anterior/siguiente). Vacío: «¿Querías decir…?» con los nombres ya descargados y
 coincidencias en otros juegos ya cargados en la visita. «Lo más buscado entre amigos» no existe (no se guardan búsquedas).
+En el ordenador ocupa todo el ancho (sin el máximo de `.page`; rejilla `auto-fill` de ≥140 px).
 Ojo: `.res` es global (resultado del duelo); en el buscador las cartas son `.hit`.
 
 ### Colección (`features/collection`)
