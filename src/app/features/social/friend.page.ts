@@ -1,5 +1,5 @@
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
@@ -58,6 +58,19 @@ export class FriendPage {
     this.offerIds.set(new Set());
     this.proposeMsg.set(null);
   }
+
+  /** Tiempo real: si el amigo abre sobres mientras miras su perfil, sus cartas nuevas aparecen solas (cada 8 s como mucho). */
+  private readonly _live = (() => {
+    const destroy = inject(DestroyRef);
+    let stop: (() => void) | null = null;
+    const friendId = computed(() => this.data.value()?.profile.id ?? null);
+    effect(() => {
+      const id = friendId();
+      stop?.();
+      stop = id ? this.social.live([{ table: 'pack_openings', filter: `user_id=eq.${id}` }], () => this.data.reload(), 8000) : null;
+    });
+    destroy.onDestroy(() => stop?.());
+  })();
 
   protected readonly data = resource({
     params: () => this.username(),

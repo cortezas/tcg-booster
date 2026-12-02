@@ -33,6 +33,8 @@ interface NavItem {
   path?: string;
   query?: Record<string, string>;
   exact?: boolean;
+  /** Pestañas (`?tab=`) que tienen su propia entrada: con ellas esta NO sale marcada (Social con Cambios/Duelos). */
+  notTabs?: string[];
   /** Botón en vez de enlace (cerrar sesión, salir de la demo). */
   action?: NavAction;
   /** Va en la barra de abajo del móvil (orden de la pestaña). */
@@ -153,7 +155,8 @@ const ICONS = {
                 class="nav-link"
                 [routerLink]="item.path"
                 [queryParams]="item.query ?? null"
-                routerLinkActive="active"
+                [routerLinkActive]="item.notTabs ? '' : 'active'"
+                [class.active]="!!item.notTabs && activeExcept(item)"
                 [routerLinkActiveOptions]="item.query ? exactWithQuery : item.exact ? exactPath : subsetPath"
                 ariaCurrentWhenActive="page"
                 (click)="inDrawer && closeMenu()"
@@ -205,7 +208,7 @@ const ICONS = {
     <!-- Ordenador: carril lateral con todos los grupos y tu usuario abajo. -->
     <aside class="rail" aria-label="Navegación">
       <a class="rail__brand" routerLink="/" aria-label="TCG Booster, inicio">
-        <span class="brand-logo" aria-hidden="true">TB</span><span class="brand-name" aria-hidden="true">TCG Booster</span>
+        <img class="brand-logo" src="icons/icon-96x96.png" alt="" width="34" height="34" /><span class="brand-name" aria-hidden="true">TCG Booster</span>
       </a>
       <ng-container *ngTemplateOutlet="groupsTpl; context: { inDrawer: false }" />
       <a class="rail__user" routerLink="/perfil">
@@ -635,17 +638,13 @@ const ICONS = {
       inset: 2px;
       font-size: 0.85rem;
     }
+    /* El icono de la app (el mismo de la PWA instalada). */
     .brand-logo {
       width: 34px;
       height: 34px;
+      flex: none;
       border-radius: 10px;
-      display: grid;
-      place-items: center;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 0.75rem;
+      object-fit: cover;
     }
     .brand-name {
       font-family: var(--font-display);
@@ -904,7 +903,7 @@ export class App {
     ];
     if (social) {
       items.push(
-        { label: 'Social', icon: ICONS.social, group: 'community', path: '/social', tab: 3, badge: pending },
+        { label: 'Social', icon: ICONS.social, group: 'community', path: '/social', tab: 3, badge: pending, notTabs: ['cambios', 'duelos', 'mercadillo'] },
         {
           label: 'Cambios',
           icon: ICONS.trade,
@@ -950,6 +949,21 @@ export class App {
       .sort((a, b) => a.tab! - b.tab!)
       .map((i) => (i.path === '/temporada' ? { ...i, label: 'Pase' } : i)),
   );
+
+  /** URL actual (para las entradas con `notTabs`). */
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => (e as NavigationEnd).urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** Social: marcada en /social salvo con una pestaña que tiene su propia entrada (Cambios, Duelos, Mercadillo). */
+  protected activeExcept(item: NavItem): boolean {
+    const url = new URL(this.currentUrl(), 'http://x');
+    if (url.pathname !== item.path) return false;
+    return !item.notTabs?.includes(url.searchParams.get('tab') ?? '');
+  }
 
   /** Enlaces con query (Cambios, Duelos): activos solo con esa misma query. */
   protected readonly exactWithQuery: IsActiveMatchOptions = {

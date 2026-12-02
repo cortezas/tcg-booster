@@ -289,7 +289,8 @@ export class PackOpeningPage {
    * Sobre premium sellado (fase 8): los que traen una carta buena asegurada — de la tienda con mínimo (con Hit, Mega,
    * Dorado, Leyenda) o los del pase (con hit, dorado). Se abre manteniendo el sello y la asegurada sale la primera.
    */
-  private readonly sealed = computed(() => !!this.shopKind()?.min || (this.batchSize() === 1 && !this.modo() && !!this.special()));
+  // Quitado por decisión del usuario (02-12-2026): todos los sobres se rasgan (`app-pack-seal` ya no se usa).
+  private readonly sealed = computed(() => false);
   /** Se fija al preparar el sobre: el especial del pase se gasta al primer gesto y el sello no debe desaparecer. */
   protected readonly sealedPack = signal(false);
 

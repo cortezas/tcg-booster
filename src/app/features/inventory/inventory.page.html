@@ -9,6 +9,18 @@
         <span class="num value">{{ euros(totalValue()) }}</span>
         <span><span class="num strong">{{ dupes().toLocaleString('es-ES') }}</span> repetidas</span>
       </p>
+      <!-- Lo que llevas de TODO el juego: para picar a seguir. -->
+      @if (catalogTotal.value(); as total) {
+        <div class="world" role="img" [attr.aria-label]="'Tienes ' + uniqueCards() + ' de ' + total + ' cartas de todo el juego, el ' + catalogPctText() + ' %'">
+          <div class="world__top">
+            <span>Todo el juego</span>
+            <span class="num"><strong>{{ uniqueCards().toLocaleString('es-ES') }}</strong> de {{ total.toLocaleString('es-ES') }} · {{ catalogPctText() }} %</span>
+          </div>
+          <span class="world__bar" aria-hidden="true"><span [style.width.%]="Math.max(catalogPct(), 0.6)"></span></span>
+        </div>
+      } @else if (catalogTotal.isLoading()) {
+        <div class="world world--sk skeleton" aria-hidden="true"></div>
+      }
     </div>
     <div class="tabs" role="tablist" aria-label="Vista">
       <button type="button" role="tab" [attr.aria-selected]="view() === 'cards'" [class.active]="view() === 'cards'" (click)="view.set('cards')">Cartas</button>
@@ -36,28 +48,15 @@
           <h2>Filtros</h2>
           @if (filterCount()) { <button type="button" class="link" (click)="clearFilters()">Limpiar</button> }
         </div>
-        <fieldset>
-          <legend>Juego</legend>
-          @for (g of gameOptions(); track g.id) {
-            <label class="check">
-              <input type="checkbox" [checked]="filter().games.has(g.id)" (change)="toggleGame(g.id)" />
-              <span class="dot" [style.background]="g.color" aria-hidden="true"></span>
-              <span class="check__label">{{ g.name }}</span>
-              <span class="num count">{{ g.n }}</span>
-            </label>
-          }
-        </fieldset>
-        <fieldset>
-          <legend>Rareza</legend>
-          @for (t of tierOptions(); track t.id) {
-            <label class="check" [attr.data-tier]="t.id">
-              <input type="checkbox" [checked]="filter().tiers.has(t.id)" (change)="toggleTier(t.id)" />
-              <span class="dot dot--tier" aria-hidden="true"></span>
-              <span class="check__label">{{ tierLabels[t.id] }}</span>
-              <span class="num count">{{ t.n }}</span>
-            </label>
-          }
-        </fieldset>
+        <!-- Juego y rareza en desplegables (antes eran listas de casillas larguísimas). -->
+        <div class="facet-select">
+          <span class="facet-select__label">Juego</span>
+          <app-dropdown label="Juego" [options]="gameDropdown()" [value]="gameDropdownValue()" (changed)="setGame($event)" />
+        </div>
+        <div class="facet-select">
+          <span class="facet-select__label">Rareza</span>
+          <app-dropdown label="Rareza" [options]="tierDropdown()" [value]="tierDropdownValue()" (changed)="setTier($event)" />
+        </div>
         <fieldset>
           <legend>Estado</legend>
           @for (s of states; track s) {
@@ -150,8 +149,9 @@
                   [attr.aria-label]="ariaFor(i)"
                   (click)="tap(i)"
                 >
-                  <span class="item__card card-fx" [attr.data-tier]="i.tier" [class.has-reverse]="(i.entry.reverseCount ?? 0) > 0">
-                    <img [src]="i.card.imageSmall" alt="" loading="lazy" decoding="async" [class.contain]="i.card.fit === 'contain'" (error)="cardImageFailed($event, i)" />
+                  <!-- La carta con sus efectos (foil que se mueve, marco y purpurina de su rareza, fundida), como en el buscador. -->
+                  <span class="item__card">
+                    <app-holo-card [card]="i.card" [tier]="i.tier" [reverse]="(i.entry.reverseCount ?? 0) > 0" [golden]="i.stars" [gyro]="false" />
                     @if (i.golden) { <span class="item__gold" aria-hidden="true">{{ '★'.repeat(i.stars) }}</span> }
                     @if (i.entry.count > 1) { <span class="item__qty num" aria-hidden="true">×{{ i.entry.count }}</span> }
                     @if (i.isNew && !selecting()) { <span class="item__new" aria-hidden="true"></span> }

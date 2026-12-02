@@ -25,7 +25,7 @@ type CardsByRarity = ReadonlyMap<string, readonly Card[]>;
  * (se renormaliza dentro del slot, así que lo que se quita va a las rarezas de abajo de ese slot). Con miles de sobres
  * al día las colecciones se completaban en nada. 1 = tasa del JSON de configs.
  */
-export const TIER_RATE_SCALE: Partial<Record<RarityTier, number>> = { special: 0.6, hyper: 0.5 };
+export const TIER_RATE_SCALE: Partial<Record<RarityTier, number>> = { special: 0.6, hyper: 0.65 };
 
 export function groupByRarity(cards: readonly Card[]): Map<string, Card[]> {
   const map = new Map<string, Card[]>();

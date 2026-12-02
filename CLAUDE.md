@@ -152,7 +152,7 @@ El plan gratis se pausa tras 7 días sin uso: `.github/workflows/keepalive.yml` 
 SQL para los agregados (`social_leaderboard`, `social_best_pulls`, `social_expansion_counts`, `pull_score`).
 `/social` (rediseño v2, `?tab=muro|ranking|cambios|duelos|mercadillo|hoy|amigos`): pestañas Muro · Ranking · Cambios ·
 Duelos (+ Mercadillo con el botón de la cabecera y en el menú). **Muro** (`features/social/social-feed.ts`, puro y testeado):
-tiradas (holo o mejor, con precio), fundidas (`golden_cards`; si la tabla no existe, nada), cambios que esperan tu
+tiradas (ilustración o mejor —las ultra saturaban—, con precio; `activityMinScore`), fundidas (`golden_cards`; si la tabla no existe, nada), cambios que esperan tu
 respuesta y retos de duelo, con filtros Todo/Tiradas/Fundidas y reacciones Fuego/Envidia (`fire`/`cry`, iconos SVG).
 Amigos: fila en el móvil, columna con buscador en el ordenador; "en línea" = abrió un sobre hace <10 min (no hay
 presencia real). **Ranking**: Esta semana / Temporada = cartas distintas nuevas (`newCardsSince`: un `count` por usuario
@@ -352,7 +352,7 @@ En los slots de rara y de hit los pesos son **% por sobre** sacados de tasas pú
 completado se mide con `npm run sim:completion` (tablas en `docs/completion-*.md`).
 Decisión de producto (01-12-2026): **máximo 3.000 sobres al día** (antes 1.000; 02-12-2026) por persona (ver Economía). Lo que hace que completar
 cueste es la cola larga (mitad en ~10-20 sobres, completa en cientos-miles); las comunes siguen el ritmo real.
-**Ajuste global** encima del JSON: `TIER_RATE_SCALE` en `pack-opener.ts` (especial ×0,6, hiper ×0,5; se renormaliza en
+**Ajuste global** encima del JSON: `TIER_RATE_SCALE` en `pack-opener.ts` (especial ×0,6, hiper ×0,65 —antes 0,5, 02-12-2026—; se renormaliza en
 el slot) se aplica al abrir, en la simulación y en `slotProbabilities(slot, cards, tierOf)`. Ej. 151: completar pasa de
 ~900 a ~1.100 sobres (mediana), especiales de ~500 a ~865 e hiper de ~240 a ~490.
 Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda ninguna se usa
@@ -370,6 +370,13 @@ El SW registrado es `sw.js`: un listener de fetch propio para las imágenes de c
 ("primero caché", máx. 4000, se recorta por antigüedad). optcgapi.com no da CORS ni caché: se sirve por
 `/op-img/*` (rewrite-proxy en `vercel.json` con caché inmutable; `proxy.conf.json` en `ng serve`) y el SW reescribe
 también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio de imágenes, añádelo en `sw.js`.
+
+### Social en tiempo real (`SocialService.live`)
+
+Canal de Supabase Realtime (`postgres_changes`, respeta RLS) sobre `pack_openings`, `golden_cards`, `trades`, `duels` y
+`market_listings` (migración `*_social_realtime.sql`, publicación `supabase_realtime`). No pinta filas sueltas: recarga
+el resource que toque, como mucho una vez cada 4 s (8 s en el perfil del amigo, filtrado por `user_id`) y solo con la
+pestaña visible. Se da de baja al salir (`DestroyRef`).
 
 ### Avisos push (`core/social/push.service.ts`)
 
@@ -401,7 +408,7 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
   ilustración 8.000, especial 60.000, hiper 100.000. Las rarezas altas tienen que costar MUCHO más que abrir sobres hasta
   que salgan (≈50-70 de polvo por sobre): si no, se compran y abrir no tiene gracia. No bajarlos sin pensarlo.
 - **Rachas y logros**: se calculan del histórico (`achievements.ts`), no se guardan. Rachas por día local.
-  Logros por niveles con medallas (bronce/plata/oro/platino: `TRACKS`), "Maestro de <juego>" (oro al completar una
+  Logros por niveles con 8 medallas (bronce, plata, oro, platino, diamante, maestro, leyenda, mítica: `TRACKS`; escalan hasta 500.000 sobres), "Maestro de <juego>" (oro al completar una
   expansión de ese juego) y logros sueltos (primera holo…, sobre dios). `medalCount()` = medallas totales.
 - **Puntos** (`points.ts`, en Estadísticas y ranking de Social por defecto): 1 por carta distinta + extra por rareza
   sacada de sobres (rara 2 … hiper 50) + 250 por expansión completa + 25 por expansión a ≥50 % + 50 por juego.
@@ -650,7 +657,7 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
      ~9° entre cartas; las de ultra o mejor con su borde) y se recogen antes de la pila (`opened` a 1.450 ms).
    - **Abanico** (Perfil → Ajustes → "Elegir el orden", `OpeningPrefsService`, localStorage `tb-open-fan`; no en duelos):
      `fan-reveal`, boca abajo en arco, tocas la que quieras y se ve en grande con su firma; "Revelar el resto".
-   - **Sellado** (premium = carta buena asegurada: tienda con `min` —con Hit, Mega, Dorado, Leyenda— y los sobres con hit
+   - **Sellado** — QUITADO (usuario, 02-12-2026: `sealed` = false en `pack-opening.page.ts`; los premium se rasgan). Era: (premium = carta buena asegurada: tienda con `min` —con Hit, Mega, Dorado, Leyenda— y los sobres con hit
      o dorados del pase): `pack-seal` encima del sobre real; mantener ~1,2 s (o Espacio), se recompone si sueltas, se
      parte en dos y la asegurada (la mejor) sale la primera. `sealedPack` se fija al preparar (el del pase se gasta al
      primer gesto). Jumbo/Potenciado no aseguran nada: rasgar.

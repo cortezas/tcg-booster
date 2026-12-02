@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   HostListener,
   inject,
@@ -135,6 +136,24 @@ export class SocialPage {
   constructor() {
     // Carga los cambios en segundo plano para el contador de pendientes.
     void this.trades.load().catch(() => undefined);
+    // Tiempo real: lo que pasa (sobres, fundidas, cambios, duelos, mercadillo) aparece solo, sin recargar.
+    const stop = this.social.live(
+      [
+        { table: 'pack_openings' },
+        { table: 'golden_cards', event: '*' },
+        { table: 'trades', event: '*' },
+        { table: 'duels', event: '*' },
+        { table: 'market_listings', event: '*' },
+      ],
+      () => {
+        this.activity.reload();
+        this.golden.reload();
+        this.duels.reload();
+        if (this.tab() === 'mercadillo') this.market.reload();
+        void this.trades.load().catch(() => undefined);
+      },
+    );
+    inject(DestroyRef).onDestroy(stop);
     // Guarda el orden visto para calcular subidas y bajadas otro día.
     effect(() => {
       const writes = [this.boardDeltas(), this.weekDeltas()].filter((w) => w !== null);
@@ -157,6 +176,8 @@ export class SocialPage {
   protected setTab(t: Tab): void {
     this.tab.set(t);
     this.pick.set(null);
+    // La pestaña va en la URL: así el menú marca Cambios / Duelos / Mercadillo y se puede volver atrás.
+    void this.router.navigate([], { queryParams: { tab: t === 'muro' ? null : t }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   // ── Ranking: juego y métrica (vista "Siempre") ──

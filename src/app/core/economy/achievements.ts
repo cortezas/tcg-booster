@@ -50,11 +50,33 @@ export function computeStreak(openedAt: readonly number[], now = Date.now()): St
 
 // ───────────── Logros y medallas ─────────────
 
-export type Medal = 'bronze' | 'silver' | 'gold' | 'platinum';
-export const MEDALS: readonly Medal[] = ['bronze', 'silver', 'gold', 'platinum'];
-export const MEDAL_LABEL: Record<Medal, string> = { bronze: 'Bronce', silver: 'Plata', gold: 'Oro', platinum: 'Platino' };
+/**
+ * 8 medallas por logro (usuario, 02-12-2026: con 4 se acababan enseguida; p. ej. 2.000 sobres son pocos). Los
+ * niveles de cada logro llegan muy lejos (cientos de miles) para que siempre haya un siguiente objetivo.
+ */
+export type Medal = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'master' | 'legend' | 'mythic';
+export const MEDALS: readonly Medal[] = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master', 'legend', 'mythic'];
+export const MEDAL_LABEL: Record<Medal, string> = {
+  bronze: 'Bronce',
+  silver: 'Plata',
+  gold: 'Oro',
+  platinum: 'Platino',
+  diamond: 'Diamante',
+  master: 'Maestro',
+  legend: 'Leyenda',
+  mythic: 'Mítico',
+};
 /** Color de cada medalla con los tokens de rareza (data-tier). */
-const MEDAL_TIER: Record<Medal, RarityTier> = { bronze: 'illustration', silver: 'common', gold: 'hyper', platinum: 'special' };
+const MEDAL_TIER: Record<Medal, RarityTier> = {
+  bronze: 'illustration',
+  silver: 'common',
+  gold: 'hyper',
+  platinum: 'special',
+  diamond: 'rare',
+  master: 'holo',
+  legend: 'ultra',
+  mythic: 'hyper',
+};
 
 export interface Achievement {
   id: string;
@@ -69,8 +91,10 @@ export interface Achievement {
   done: boolean;
   /** Medalla más alta conseguida (null = ninguna aún). Los logros de un solo paso no llevan medalla. */
   medal: Medal | null;
-  /** Medallas conseguidas en este logro (0..4). */
+  /** Medallas conseguidas en este logro (0..levels). */
   medals: number;
+  /** Niveles (medallas) que tiene el logro. */
+  levels: number;
 }
 
 export interface AchievementInput {
@@ -111,7 +135,7 @@ interface Track {
   title: string;
   /** Descripción con {n} = objetivo del nivel. */
   description: string;
-  levels: readonly [number, number, number, number];
+  levels: readonly number[];
   value: (s: Stats) => number;
 }
 
@@ -128,17 +152,17 @@ interface Single {
 const fmt = (n: number) => n.toLocaleString('es-ES');
 
 const TRACKS: readonly Track[] = [
-  { id: 'packs', title: 'Rasgador', description: 'Abre {n} sobres', levels: [10, 100, 500, 2000], value: (s) => s.packs },
-  { id: 'unique', title: 'Coleccionista', description: 'Consigue {n} cartas distintas', levels: [100, 500, 2000, 5000], value: (s) => s.unique },
-  { id: 'complete', title: 'Completista', description: 'Completa {n} expansiones', levels: [1, 3, 10, 25], value: (s) => s.completed },
-  { id: 'half', title: 'Medio álbum', description: 'Llega a la mitad de {n} expansiones', levels: [1, 5, 15, 40], value: (s) => s.half + s.completed },
-  { id: 'games', title: 'Multiverso', description: 'Ten cartas de {n} juegos', levels: [2, 3, 4, 5], value: (s) => s.games },
-  { id: 'streak', title: 'Constancia', description: 'Abre sobres {n} días seguidos', levels: [3, 7, 30, 100], value: (s) => s.bestStreak },
-  { id: 'dust', title: 'Alquimista', description: 'Convierte {n} repetidas en polvo', levels: [50, 250, 1000, 5000], value: (s) => s.dusted },
-  { id: 'craft', title: 'A medida', description: 'Compra {n} cartas con polvo', levels: [1, 10, 50, 200], value: (s) => s.crafted },
-  { id: 'points', title: 'Puntuación', description: 'Llega a {n} puntos', levels: [1000, 5000, 20000, 100000], value: (s) => s.points },
-  { id: 'challenges', title: 'Retador', description: 'Completa {n} retos semanales', levels: [1, 6, 20, 50], value: (s) => s.challenges },
-  { id: 'duels', title: 'Duelista', description: 'Gana {n} duelos de sobres', levels: [1, 5, 20, 50], value: (s) => s.duelWins },
+  { id: 'packs', title: 'Rasgador', description: 'Abre {n} sobres', levels: [10, 100, 500, 2000, 10000, 50000, 150000, 500000], value: (s) => s.packs },
+  { id: 'unique', title: 'Coleccionista', description: 'Consigue {n} cartas distintas', levels: [100, 500, 2000, 5000, 10000, 25000, 50000, 100000], value: (s) => s.unique },
+  { id: 'complete', title: 'Completista', description: 'Completa {n} expansiones', levels: [1, 3, 10, 25, 50, 100, 200, 400], value: (s) => s.completed },
+  { id: 'half', title: 'Medio álbum', description: 'Llega a la mitad de {n} expansiones', levels: [1, 5, 15, 40, 80, 150, 300, 500], value: (s) => s.half + s.completed },
+  { id: 'games', title: 'Multiverso', description: 'Ten cartas de {n} juegos', levels: [2, 3, 4, 5, 8, 12, 16, 20], value: (s) => s.games },
+  { id: 'streak', title: 'Constancia', description: 'Abre sobres {n} días seguidos', levels: [3, 7, 30, 100, 180, 365, 500, 1000], value: (s) => s.bestStreak },
+  { id: 'dust', title: 'Alquimista', description: 'Convierte {n} repetidas en polvo', levels: [50, 250, 1000, 5000, 25000, 100000, 250000, 1000000], value: (s) => s.dusted },
+  { id: 'craft', title: 'A medida', description: 'Compra {n} cartas con polvo', levels: [1, 10, 50, 200, 500, 1000, 2500, 5000], value: (s) => s.crafted },
+  { id: 'points', title: 'Puntuación', description: 'Llega a {n} puntos', levels: [1000, 5000, 20000, 100000, 250000, 500000, 1000000, 2500000], value: (s) => s.points },
+  { id: 'challenges', title: 'Retador', description: 'Completa {n} retos semanales', levels: [1, 6, 20, 50, 100, 150, 200, 300], value: (s) => s.challenges },
+  { id: 'duels', title: 'Duelista', description: 'Gana {n} duelos de sobres', levels: [1, 5, 20, 50, 100, 250, 500, 1000], value: (s) => s.duelWins },
 ];
 
 const firstOf = (tier: RarityTier, title: string, description: string): Single => ({
@@ -204,7 +228,8 @@ export function computeAchievements(input: AchievementInput): Achievement[] {
   const tracks = TRACKS.map((t): Achievement => {
     const value = t.value(stats);
     const medals = t.levels.filter((l) => value >= l).length;
-    const next = t.levels[Math.min(medals, 3)];
+    const last = t.levels.length - 1;
+    const next = t.levels[Math.min(medals, last)];
     const medal = medals ? MEDALS[medals - 1] : null;
     return {
       id: t.id,
@@ -213,9 +238,10 @@ export function computeAchievements(input: AchievementInput): Achievement[] {
       tier: medal ? MEDAL_TIER[medal] : 'common',
       progress: Math.min(value, next),
       target: next,
-      done: medals === 4,
+      done: medals === t.levels.length,
       medal,
       medals,
+      levels: t.levels.length,
     };
   });
 
@@ -232,13 +258,14 @@ export function computeAchievements(input: AchievementInput): Achievement[] {
       done,
       medal: done ? 'gold' : null,
       medals: done ? 1 : 0,
+      levels: 1,
     };
   });
 
   const singles = SINGLES.map((d): Achievement => {
     const progress = Math.min(d.target, d.value(stats));
     const done = progress >= d.target;
-    return { id: d.id, title: d.title, description: d.description, tier: d.tier, progress, target: d.target, done, medal: null, medals: 0 };
+    return { id: d.id, title: d.title, description: d.description, tier: d.tier, progress, target: d.target, done, medal: null, medals: 0, levels: 1 };
   });
 
   return [...tracks, ...masters, ...singles];

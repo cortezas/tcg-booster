@@ -1,10 +1,11 @@
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, resource, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { SupabaseClientProvider } from '../../core/auth/supabase-client';
 import { CardInfoService, PriceFile, euros } from '../../core/data/card-info.service';
 import { CatalogService } from '../../core/data/catalog.service';
+import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
 import { GameIconComponent } from '../../shared/components/game-icon/game-icon.component';
 import { gameAbbr } from '../../core/data/game-meta';
 import { CollectionService } from '../../core/collection/collection.service';
@@ -47,7 +48,7 @@ const PAGE = 60;
  */
 @Component({
   selector: 'app-inventory-page',
-  imports: [DropdownComponent, RouterLink, CardDetailComponent, GameIconComponent],
+  imports: [DropdownComponent, RouterLink, CardDetailComponent, GameIconComponent, HoloCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory.page.html',
   styleUrl: './inventory.page.scss',
@@ -162,7 +163,25 @@ export class InventoryPage {
   });
 
   // ── Resumen ──
+  protected readonly Math = Math;
   protected readonly totalCards = this.collection.totalCards;
+  /** Cartas distintas que existen en TODO el juego (todas las expansiones de los juegos activos): "2.000 de 210.000". */
+  protected readonly catalogTotal = resource({
+    loader: async () => {
+      const games = this.catalog.games.filter((g) => g.enabled && !g.adminOnly);
+      const lists = await Promise.all(games.map((g) => this.catalog.expansions(g.id).catch(() => [] as Expansion[])));
+      return lists.flat().reduce((n, e) => n + (e.totalCards ?? 0), 0);
+    },
+  });
+  protected readonly catalogPct = computed(() => {
+    const total = this.catalogTotal.value();
+    if (!total) return 0;
+    return Math.min(100, (this.uniqueCards() / total) * 100);
+  });
+  protected readonly catalogPctText = computed(() => {
+    const p = this.catalogPct();
+    return p > 0 && p < 0.1 ? '<0,1' : p.toLocaleString('es-ES', { maximumFractionDigits: p < 10 ? 1 : 0 });
+  });
   protected readonly uniqueCards = this.collection.uniqueCards;
   protected readonly dupes = computed(() => {
     let n = 0;
@@ -195,6 +214,12 @@ export class InventoryPage {
     for (const i of this.items()) counts.set(i.tier, (counts.get(i.tier) ?? 0) + 1);
     return [...RARITY_TIER_ORDER].reverse().filter((t) => counts.has(t)).map((t) => ({ id: t, n: counts.get(t)! }));
   });
+  /** Desplegable de rareza: "Todas" + las que tienes, de mejor a peor, con su número de cartas. */
+  protected readonly tierDropdown = computed((): DropdownOption[] => [
+    { value: '', label: 'Todas las rarezas' },
+    ...this.tierOptions().map((t) => ({ value: t.id, label: TIER_LABELS[t.id], hint: t.n.toLocaleString('es-ES') })),
+  ]);
+  protected readonly tierDropdownValue = computed(() => (this.filter().tiers.size === 1 ? [...this.filter().tiers][0] : ''));
   protected readonly stateCounts = computed(() => {
     const out = {} as Record<InvState, number>;
     for (const s of this.states) out[s] = this.items().filter((i) => matchesState(i, s)).length;
@@ -230,6 +255,9 @@ export class InventoryPage {
   }
   protected setGame(g: string): void {
     this.filter.update((f) => ({ ...f, games: g ? new Set([g as GameId]) : new Set() }));
+  }
+  protected setTier(t: string): void {
+    this.filter.update((f) => ({ ...f, tiers: t ? new Set([t as RarityTier]) : new Set() }));
   }
   protected toggleTier(t: RarityTier): void {
     this.filter.update((f) => ({ ...f, tiers: this.toggle(f.tiers, t) }));

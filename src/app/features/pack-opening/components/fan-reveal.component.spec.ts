@@ -22,11 +22,11 @@ describe('FanRevealComponent (elegir el orden)', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('todas boca abajo; las buenas laten y las raras tienen el borde más claro, sin decir la rareza en el texto', () => {
+  it('todas boca abajo e iguales: sin pista de color ni de rareza (sin spoiler)', () => {
     const { el } = render([item(1, 'common'), item(2, 'rare'), item(3, 'hyper')]);
     const cards = [...el.querySelectorAll<HTMLButtonElement>('.fan__card')];
     expect(cards.length).toBe(3);
-    expect(cards.map((c) => c.dataset['omen'])).toEqual(['none', 'warm', 'hit']);
+    expect(cards.map((c) => c.dataset['omen'] ?? c.dataset['tier'])).toEqual([undefined, undefined, undefined]);
     expect(cards[2].getAttribute('aria-label')).toBe('Carta 3, boca abajo. Toca para revelarla');
   });
 

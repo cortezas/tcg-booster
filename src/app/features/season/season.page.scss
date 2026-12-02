@@ -1140,3 +1140,29 @@
     transition: none;
   }
 }
+
+// ── Cargando (antes de saber tu XP): skeleton en vez de saltar del nivel 1 al tuyo ──
+.season.is-loading {
+  .hero__meta .num,
+  .xp,
+  .rewards,
+  .chal,
+  .grid2 {
+    pointer-events: none;
+  }
+  .xp,
+  .rewards > :not(:first-child),
+  .chal > :not(:first-child) {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      border-radius: 12px;
+      background: linear-gradient(100deg, #141824 30%, #1d2232 50%, #141824 70%);
+      background-size: 300% 100%;
+      animation: skeleton 1.4s linear infinite;
+    }
+  }
+}

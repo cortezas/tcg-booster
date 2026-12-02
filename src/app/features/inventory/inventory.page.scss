@@ -488,7 +488,6 @@ input:focus-visible {
   border-radius: 7px;
   overflow: hidden;
   background: var(--silhouette);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tier) 30%, transparent);
 
   img {
     width: 100%;
@@ -500,21 +499,7 @@ input:focus-visible {
     object-fit: contain;
   }
 }
-// Ultra o mejor: borde y brillo del color de su rareza.
-.item[data-tier='ultra'] .item__card,
-.item[data-tier='illustration'] .item__card,
-.item[data-tier='special'] .item__card,
-.item[data-tier='hyper'] .item__card {
-  box-shadow:
-    0 0 0 1.5px var(--tier),
-    0 0 14px -2px color-mix(in srgb, var(--tier) 70%, transparent);
-}
-// Fundida: marco de oro y estrella.
-.item.golden .item__card {
-  box-shadow:
-    0 0 0 2px #f2c14e,
-    0 0 18px -2px rgb(242 193 78 / 0.7);
-}
+// Rarezas y fundidas: el marco, el foil y el halo los pone app-holo-card.
 .item__gold {
   position: absolute;
   left: 5px;
@@ -528,16 +513,6 @@ input:focus-visible {
   color: #ffd45c;
   background: rgb(6 7 11 / 0.85);
   box-shadow: 0 0 0 1px rgb(247 215 116 / 0.7);
-}
-.item.golden[data-stars='2'] .item__card {
-  box-shadow:
-    0 0 0 2px #e2b24a,
-    0 0 22px -2px rgb(242 193 78 / 0.8);
-}
-.item.golden[data-stars='3'] .item__card {
-  box-shadow:
-    0 0 0 3px #ffd86b,
-    0 0 30px -2px rgb(242 193 78 / 0.9);
 }
 .item__qty {
   position: absolute;
@@ -888,10 +863,73 @@ span.abbr {
 
 // Los efectos de rareza (`.card-fx`, globales) van en ::before/::after: las marcas, por encima.
 .item__card > span {
-  z-index: 3;
+  z-index: 8;
+}
+.item__card {
+  overflow: visible;
+  background: none;
+
+  app-holo-card {
+    display: block;
+    width: 100%;
+  }
 }
 
 app-game-icon.abbr {
   width: 36px;
   height: 36px;
+}
+
+.facet-select {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+
+  &__label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  app-dropdown {
+    width: 100%;
+  }
+}
+
+// "Todo el juego": distintas que tienes de todas las cartas que existen.
+.world {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  max-width: 460px;
+
+  &--sk {
+    height: 30px;
+    border-radius: 10px;
+  }
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+
+    strong {
+      color: var(--text);
+    }
+  }
+  &__bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-elev-3, var(--bg-elev-2));
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-2), var(--dust));
+    }
+  }
 }

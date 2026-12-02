@@ -1,9 +1,9 @@
-<section class="page season">
+<section class="page season" [class.is-loading]="!s.loaded()" [attr.aria-busy]="!s.loaded()">
   <!-- Cabecera: nivel, temporada, días, XP y (ordenador) el botón del Pase Élite. -->
   <header class="hero" aria-labelledby="season-title">
     <div class="badge" aria-hidden="true">
       <span>NIVEL</span>
-      <strong class="num">{{ s.info().level }}</strong>
+      <strong class="num" [class.sk-text]="!s.loaded()">{{ s.info().level }}</strong>
     </div>
     <div class="hero__main">
       <span class="hero__eyebrow">Temporada 1</span>

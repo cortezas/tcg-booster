@@ -73,6 +73,8 @@
         </span>
         <span class="reward__go">{{ d.done ? (socialEnabled ? 'Ranking' : 'Ver') : 'Abrir' }}</span>
       </a>
+    } @else if (daily.isLoading()) {
+      <div class="reward reward--sk skeleton" aria-hidden="true"></div>
     }
 
     <!-- Seguir: las últimas expansiones que abriste. -->
@@ -95,6 +97,13 @@
               <span class="bar" aria-hidden="true"><span [style.width.%]="recentPct(r) ?? 0"></span></span>
             </a>
           }
+        </div>
+      </section>
+    } @else if (recentLoading()) {
+      <section class="follow" aria-hidden="true">
+        <div class="sec-head"><span class="skeleton sk-title"></span></div>
+        <div class="follow__list">
+          @for (k of [0, 1, 2, 3]; track k) { <span class="follow__card follow__card--sk skeleton"></span> }
         </div>
       </section>
     }
@@ -120,6 +129,13 @@
             </span>
           </a>
         }
+      </div>
+    </section>
+  } @else if (!collectionLoaded()) {
+    <section class="mine" aria-hidden="true">
+      <span class="skeleton sk-title"></span>
+      <div class="mine__grid">
+        @for (k of [0, 1, 2, 3]; track k) { <span class="mine__card mine__card--sk skeleton"></span> }
       </div>
     </section>
   }

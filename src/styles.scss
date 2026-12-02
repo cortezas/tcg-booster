@@ -398,6 +398,19 @@ h3 {
   animation: skeleton 1.4s linear infinite;
 }
 
+// Texto que aún no ha llegado (número, nombre…): mantiene el hueco y brilla como un skeleton.
+.sk-text {
+  color: transparent !important;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #141824 30%, #1d2232 50%, #141824 70%);
+  background-size: 300% 100%;
+  animation: skeleton 1.4s linear infinite;
+  -webkit-text-fill-color: transparent;
+  * {
+    visibility: hidden;
+  }
+}
+
 @keyframes skeleton {
   from {
     background-position: 120% 0;

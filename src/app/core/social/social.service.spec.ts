@@ -34,10 +34,10 @@ describe('social', () => {
     expect(r.shared).toBe(1);
   });
 
-  it('el muro solo enseña sobres con holo o mejor, con la mejor carta', () => {
+  it('el muro solo enseña sobres con ilustración o mejor, con la mejor carta', () => {
     const rows: ActivityRow[] = [
       { id: 1, game_id: 'pokemon', expansion_id: 'x', expansion_name: 'X', opened_at: '2026-11-28T10:00:00Z', cards: [card('c', 'common'), card('r', 'rare', true)], profiles: { id: 'u', username: 'dani' } },
-      { id: 2, game_id: 'pokemon', expansion_id: 'x', expansion_name: 'X', opened_at: '2026-11-28T09:00:00Z', cards: [card('h', 'holo'), card('s', 'special')], profiles: [{ id: 'u', username: 'dani' }] },
+      { id: 2, game_id: 'pokemon', expansion_id: 'x', expansion_name: 'X', opened_at: '2026-11-28T09:00:00Z', cards: [card('h', 'ultra'), card('i', 'illustration'), card('s', 'special')], profiles: [{ id: 'u', username: 'dani' }] },
     ];
     const items = toActivity(rows);
     expect(items.length).toBe(1);

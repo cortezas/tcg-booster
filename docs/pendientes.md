@@ -81,7 +81,20 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
         `/ajustes` abre el perfil en sus ajustes. Quitados de la página: "Mejores cartas" y "Sobres por expansión" (no
         están en el diseño; la vitrina y el inventario los sustituyen) y la tira de 7 días de la racha.
         El puesto es por cartas distintas entre todos los jugadores (falta verlo con cuenta real).
-  - [ ] Al subir (el finde): el límite ya es 3.000 (hotfix 02-12, migración en main) y subir tienda + doradas.
+  - [x] Repaso 02-12-2026 (pedido por el usuario): iconos de juego y de logros; inventario con el efecto holo de cada
+        carta, filtros en desplegables y "Todo el juego · X de Y · %"; fundidas con estrellas (★/★★/★★★); sobre real en el
+        panel de la expansión según 1/5/10/caja; rasgado como el diseño; **quitados los sobres sellados** (los premium se
+        rasgan); sin spoiler de color al rasgar ni en el abanico (la firma sale al abrirlo); Ajustes es su propia página
+        (`/ajustes`) y el perfil ya no los lleva; el carril marca Cambios/Duelos/Mercadillo; logo de la app en el carril;
+        muro desde ilustración (sin las ultra); **Social en tiempo real** (Supabase Realtime, con límite de una recarga
+        cada 4-8 s y solo con la pestaña visible); logros con 8 medallas (hasta mítica: 500.000 sobres); hiper ×0,65;
+        skeletons en portada, perfil (vitrina) y pase. Prompt de Claude Design para ficha de carta, buscador, Cambios y
+        Duelos: `docs/prompt-claude-design-fase-12.md`.
+  - [ ] Al subir (el finde), migraciones EN ESTE ORDEN y pidiendo permiso cada vez:
+        `20261201010000_shop_golden.sql` → `20261202010000_shop_premium_qty.sql` → `20261202020000_season_elite.sql` →
+        `20261202030000_golden_stars.sql` → `20261202040000_social_realtime.sql` (si alguna tabla ya está en la
+        publicación `supabase_realtime`, falla: quitar esa línea).
+  - [ ] Fase 12 (cuando llegue el diseño): ficha de carta, buscador, Social → Cambios y Duelos.
 
 ## Para después de las fases del rediseño (repaso final)
 
@@ -98,18 +111,18 @@ Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de l
       600-3.000 sobres al día) y cambiar precios en cliente Y SQL a la vez (`dust_value`, `craft_cost`, `shop_price`,
       `season_elite_price`). Revisar los textos de "Cómo conseguir polvo" (tienda) y de precios en las pantallas.
 
-- [ ] **Expansión: el sobre del panel tiene que ser el sobre real** (`booster-pack`, con la ilustración de la carta de
+- [x] **Expansión: el sobre del panel tiene que ser el sobre real** (`booster-pack`, con la ilustración de la carta de
       portada, logo y bordes dentados, como al entrar en la apertura), no el `SobreArt` genérico. Pedido por el usuario
       (01-12-2026). `SobreArt` queda para listas pequeñas (tienda, juegos) si encaja.
 - [ ] Expansión: al quitar el límite de 1.000/día, el aviso pasa a "Los sobres de las expansiones son gratis. Ábrelos sin
       límite." y se quita "Te quedan N hoy" y los 5/10 desactivados.
 - [ ] Social: comentarios en el muro (tabla nueva, pedir permiso); filtro "Colecciones" (no hay fecha de expansión
-      completada); fundidas con estrellas en el muro (con la migración de estrellas).
+      completada). Fundidas con estrellas en el muro: hecho (falta aplicar la migración).
 - [ ] Social: reescribir o indexar `social_best_pulls` (>8 s, la corta el servidor). Migración con permiso.
 - [ ] Social: comprobar con cuentas reales aceptar/rechazar cambios y duelos desde el muro y la columna derecha.
 - [ ] Inventario: probar "Ofrecer en un cambio" con una cuenta real.
 - [x] Apertura (ordenador): la cola de la izquierda ya es el sobre real en pequeño (`.qpack`).
-- [ ] Expansión: igual que la cola, cambiar el `SobreArt` del panel por el sobre real.
+- [x] Expansión: igual que la cola, cambiar el `SobreArt` del panel por el sobre real.
 - [ ] "Compartir en el muro" es "Ver en el muro" (las tiradas buenas ya salen solas): decidir si
       hace falta compartir a mano otras.
 - [x] **Fase 10 (Pase)**: aviso "¡Has subido al nivel N!" rehecho: tarjeta flotante (abajo en el móvil, arriba a la

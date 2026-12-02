@@ -1,3 +1,72 @@
+@if (section() === 'ajustes') {
+<!-- Ajustes: página propia (antes era un bloque al final del perfil). -->
+<section class="page settings-page">
+  <header class="head head--settings">
+    <div>
+      <span class="eyebrow">Este dispositivo y tu cuenta</span>
+      <h1 class="head__title">Ajustes</h1>
+    </div>
+  </header>
+      <!-- ── Ajustes ── -->
+  <section class="settings" id="ajustes" aria-labelledby="settings-title">
+    <h2 id="settings-title" class="block__title">Ajustes</h2>
+    <div class="settings__list">
+      <div class="toggle">
+        <span class="toggle__text">
+          <strong>Idioma de las cartas</strong>
+          <span>Español donde exista; las más antiguas, en inglés</span>
+        </span>
+        <span class="seg" role="radiogroup" aria-label="Idioma de las cartas">
+          <button type="button" role="radio" [class.on]="cardLang.language() === 'es'" [attr.aria-checked]="cardLang.language() === 'es'" (click)="cardLang.set('es')">ES</button>
+          <button type="button" role="radio" [class.on]="cardLang.language() === 'en'" [attr.aria-checked]="cardLang.language() === 'en'" (click)="cardLang.set('en')">EN</button>
+        </span>
+      </div>
+      @if (push.available) {
+        <label class="toggle" [class.toggle--off]="push.permission() === 'denied'">
+          <span class="toggle__text">
+            <strong>Avisos</strong>
+            <span>
+              @if (push.permission() === 'denied') { Bloqueados en el navegador: permítelos en los ajustes del sitio } @else { Cambios, duelos y tu racha a las 20:00 }
+            </span>
+            @if (pushError(); as err) { <span class="push-error">{{ err }}</span> }
+          </span>
+          <input type="checkbox" role="switch" [disabled]="push.busy() || push.permission() === 'denied'" [checked]="!!push.subscription()" (change)="togglePush($any($event.target).checked)" />
+        </label>
+      }
+      <label class="toggle">
+        <span class="toggle__text"><strong>Sonido</strong><span>Al rasgar el sobre y revelar cartas</span></span>
+        <input type="checkbox" role="switch" [checked]="feedback.sound()" (change)="feedback.setSound($any($event.target).checked)" />
+      </label>
+      <label class="toggle" [class.toggle--off]="!feedback.canVibrate">
+        <span class="toggle__text">
+          <strong>Vibración</strong>
+          <span>@if (feedback.canVibrate) { Más fuerte cuanto mejor la carta } @else { Este navegador no permite vibrar }</span>
+        </span>
+        <input type="checkbox" role="switch" [disabled]="!feedback.canVibrate" [checked]="feedback.vibration() && feedback.canVibrate" (change)="feedback.setVibration($any($event.target).checked)" />
+      </label>
+      <label class="toggle">
+        <span class="toggle__text"><strong>Elegir el orden</strong><span>Las cartas salen boca abajo en abanico y eliges cuál revelar</span></span>
+        <input type="checkbox" role="switch" [checked]="openingPrefs.fan()" (change)="openingPrefs.setFan($any($event.target).checked)" />
+      </label>
+    </div>
+
+    @if (auth.enabled) {
+      <button type="button" class="btn-out" (click)="signOut()">Cerrar sesión</button>
+    }
+    <div class="danger-zone">
+      @if (!confirmReset()) {
+        <button type="button" class="link-danger" (click)="confirmReset.set(true)">Borrar mi colección…</button>
+      } @else {
+        <p>¿Seguro? Se borran todas tus cartas y el historial de sobres{{ auth.enabled ? ' de tu cuenta' : ' de este dispositivo' }}.</p>
+        <div class="row">
+          <button type="button" class="btn btn--danger" (click)="reset()">Sí, borrar todo</button>
+          <button type="button" class="btn" (click)="confirmReset.set(false)">Cancelar</button>
+        </div>
+      }
+    </div>
+  </section>
+</section>
+} @else {
 <section class="page profile">
   <!-- Cabecera (ordenador; en el móvil el título va en la barra de arriba). -->
   <header class="head">
@@ -6,7 +75,7 @@
       <h1 class="head__title">Perfil</h1>
     </div>
     <div class="head__actions">
-      <a class="btn btn--ghost" href="#ajustes">Ajustes</a>
+      <a class="btn btn--ghost" routerLink="/ajustes">Ajustes</a>
       @if (auth.enabled && auth.username()) {
         <button type="button" class="btn btn--primary" (click)="share()">{{ shareMsg() ?? 'Compartir perfil' }}</button>
       }
@@ -82,9 +151,6 @@
         </dl>
       </details>
 
-      @if (auth.enabled) {
-        <button type="button" class="btn-out btn-out--side" (click)="signOut()">Cerrar sesión</button>
-      }
     </div>
 
     <!-- ── Columna derecha ── -->
@@ -110,7 +176,7 @@
             </li>
           }
           @for (i of emptySlots(); track i) {
-            <li class="showcase__slot showcase__slot--empty" aria-hidden="true"><span>+</span></li>
+            <li class="showcase__slot showcase__slot--empty" [class.skeleton]="binderCards.isLoading()" aria-hidden="true">@if (!binderCards.isLoading()) { <span>+</span> }</li>
           }
         </ul>
         <p class="hint">Elige cartas desde su ficha («Top 9»). Tus amigos las ven en tu perfil; las fundidas salen doradas.</p>
@@ -171,7 +237,7 @@
                 <span class="ach__text">
                   <strong>{{ a.title }}</strong>
                   @if (a.medal) {
-                    <span class="ach__medal">{{ medalLabel[a.medal] }}{{ a.medals > 1 && !a.id.startsWith('master') ? ' · ' + a.medals + '/4' : '' }}</span>
+                    <span class="ach__medal">{{ medalLabel[a.medal] }}{{ a.medals > 1 && !a.id.startsWith('master') ? ' · ' + a.medals + '/' + a.levels : '' }}</span>
                   }
                   <span class="ach__desc">{{ a.description }}</span>
                   @if (!a.done && a.target > 1) {
@@ -232,72 +298,7 @@
         </section>
       </div>
 
-      <!-- ── Ajustes ── -->
-      <section class="settings" id="ajustes" aria-labelledby="settings-title">
-        <h2 id="settings-title" class="block__title">Ajustes</h2>
-        <div class="settings__list">
-          <div class="toggle">
-            <span class="toggle__text">
-              <strong>Idioma de las cartas</strong>
-              <span>Español donde exista; las más antiguas, en inglés</span>
-            </span>
-            <span class="seg" role="radiogroup" aria-label="Idioma de las cartas">
-              <button type="button" role="radio" [class.on]="cardLang.language() === 'es'" [attr.aria-checked]="cardLang.language() === 'es'" (click)="cardLang.set('es')">ES</button>
-              <button type="button" role="radio" [class.on]="cardLang.language() === 'en'" [attr.aria-checked]="cardLang.language() === 'en'" (click)="cardLang.set('en')">EN</button>
-            </span>
-          </div>
-          @if (push.available) {
-            <label class="toggle" [class.toggle--off]="push.permission() === 'denied'">
-              <span class="toggle__text">
-                <strong>Avisos</strong>
-                <span>
-                  @if (push.permission() === 'denied') { Bloqueados en el navegador: permítelos en los ajustes del sitio } @else { Cambios, duelos y tu racha a las 20:00 }
-                </span>
-                @if (pushError(); as err) { <span class="push-error">{{ err }}</span> }
-              </span>
-              <input type="checkbox" role="switch" [disabled]="push.busy() || push.permission() === 'denied'" [checked]="!!push.subscription()" (change)="togglePush($any($event.target).checked)" />
-            </label>
-          }
-          <label class="toggle">
-            <span class="toggle__text"><strong>Sonido</strong><span>Al rasgar el sobre y revelar cartas</span></span>
-            <input type="checkbox" role="switch" [checked]="feedback.sound()" (change)="feedback.setSound($any($event.target).checked)" />
-          </label>
-          <label class="toggle" [class.toggle--off]="!feedback.canVibrate">
-            <span class="toggle__text">
-              <strong>Vibración</strong>
-              <span>@if (feedback.canVibrate) { Más fuerte cuanto mejor la carta } @else { Este navegador no permite vibrar }</span>
-            </span>
-            <input type="checkbox" role="switch" [disabled]="!feedback.canVibrate" [checked]="feedback.vibration() && feedback.canVibrate" (change)="feedback.setVibration($any($event.target).checked)" />
-          </label>
-          <label class="toggle">
-            <span class="toggle__text"><strong>Elegir el orden</strong><span>Las cartas salen boca abajo en abanico y eliges cuál revelar</span></span>
-            <input type="checkbox" role="switch" [checked]="openingPrefs.fan()" (change)="openingPrefs.setFan($any($event.target).checked)" />
-          </label>
-        </div>
-
-        @if (auth.isAdmin()) {
-          <div class="admin">
-            <span>Admin</span>
-            <a class="btn btn--ghost" routerLink="/admin">Usuarios</a>
-            <a class="btn btn--ghost" routerLink="/admin/imagenes">Imágenes</a>
-          </div>
-        }
-
-        @if (auth.enabled) {
-          <button type="button" class="btn-out btn-out--main" (click)="signOut()">Cerrar sesión</button>
-        }
-        <div class="danger-zone">
-          @if (!confirmReset()) {
-            <button type="button" class="link-danger" (click)="confirmReset.set(true)">Borrar mi colección…</button>
-          } @else {
-            <p>¿Seguro? Se borran todas tus cartas y el historial de sobres{{ auth.enabled ? ' de tu cuenta' : ' de este dispositivo' }}.</p>
-            <div class="row">
-              <button type="button" class="btn btn--danger" (click)="reset()">Sí, borrar todo</button>
-              <button type="button" class="btn" (click)="confirmReset.set(false)">Cancelar</button>
-            </div>
-          }
-        </div>
-      </section>
     </div>
   </div>
 </section>
+}

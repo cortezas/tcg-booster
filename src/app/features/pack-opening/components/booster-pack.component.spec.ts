@@ -16,14 +16,16 @@ describe('BoosterPackComponent (firma al rasgar)', () => {
     fixture.componentRef.setInput('hint', hint);
     fixture.componentRef.setInput('hintTier', hintTier);
     fixture.detectChanges();
-    const cmp = fixture.componentInstance as unknown as { progress: { set(n: number): void } };
-    return { fixture, el: fixture.nativeElement as HTMLElement, tearTo: (p: number) => (cmp.progress.set(p), fixture.detectChanges()) };
+    const cmp = fixture.componentInstance as unknown as { progress: { set(n: number): void }; torn: { set(v: boolean): void } };
+    return { fixture, el: fixture.nativeElement as HTMLElement, tearTo: (p: number) => (cmp.progress.set(p), p >= 1 && cmp.torn.set(true), fixture.detectChanges()) };
   }
 
-  it('sin spoiler: con el sobre cerrado no hay firma; al rasgar sale la de su rareza', () => {
+  it('sin spoiler: ni cerrado ni rasgando hay firma; al abrirlo sale la de su rareza', () => {
     const { el, tearTo } = render('hyper');
     expect(el.querySelector('app-rarity-fx')).toBeNull();
     tearTo(0.3);
+    expect(el.querySelector('app-rarity-fx')).toBeNull();
+    tearTo(1);
     expect(el.querySelectorAll('app-rarity-fx').length).toBe(2);
     expect(el.classList).toContain('is-fx');
   });
@@ -36,10 +38,10 @@ describe('BoosterPackComponent (firma al rasgar)', () => {
 
   it('la numerada lleva su sello y el sobre dios oscurece la pantalla', () => {
     const serial = render('serial', 'special');
-    serial.tearTo(0.3);
+    serial.tearTo(1);
     expect(serial.el.querySelector('.pack__serial')?.textContent).toContain('/10');
     const god = render('god');
-    god.tearTo(0.3);
+    god.tearTo(1);
     expect(god.el.querySelector('.pack__god-dim')).not.toBeNull();
   });
 });

@@ -38,7 +38,7 @@ import { FeedbackService } from '../../../shared/services/feedback.service';
     '[class.is-tearing]': 'progress() > 0 && !torn()',
     '[class.from-right]': "direction() === 'left'",
     '[attr.data-hint]': 'hint()',
-    '[style.--hint-c]': "fxTier() ? 'var(--tier-' + fxTier() + ')' : null",
+    '[style.--hint-c]': "fxTier() && torn() ? 'var(--tier-' + fxTier() + ')' : null",
     '[class.is-fx]': 'showFx()',
     '[class.is-sealed]': 'sealed()',
     '[class.is-split]': 'split()',
@@ -116,9 +116,12 @@ export class BoosterPackComponent {
     if (hint === 'serial') return this.hintTier() ?? 'ultra';
     return hint;
   });
-  /** Sin spoiler: la firma sale al empezar a rasgar (con el sobre cerrado no se ve nada) y se apaga al poco de abrirlo. */
+  /**
+   * Sin spoiler (usuario, 02-12-2026): mientras se rasga todo es neutro (luz perla); la firma de la rareza (la estela de
+   * fondo) sale solo AL ABRIR el sobre y se apaga al poco.
+   */
   protected readonly fxDone = signal(false);
-  protected readonly showFx = computed(() => !!this.fxTier() && (this.progress() > 0 || this.torn()) && !this.fxDone());
+  protected readonly showFx = computed(() => !!this.fxTier() && this.torn() && !this.fxDone());
 
   /** Se emite al empezar a rasgar (gesto del usuario: sirve para pedir permisos). */
   readonly interacted = output<void>();

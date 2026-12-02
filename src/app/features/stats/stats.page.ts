@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -85,14 +85,10 @@ export class StatsPage {
   protected readonly MAX_LEVEL = MAX_LEVEL;
   protected readonly XP = XP;
 
-  /** `/ajustes` abre el perfil en su bloque de ajustes (dato de la ruta). */
+  /** `/ajustes`: la misma página enseña SOLO los ajustes (dato de la ruta); el perfil ya no los lleva. */
   readonly section = input<string>();
 
   constructor() {
-    afterNextRender(() => {
-      if (this.section() !== 'ajustes') return;
-      setTimeout(() => document.getElementById('ajustes')?.scrollIntoView({ block: 'start' }), 250);
-    });
     void this.season.load();
     void this.extras.loadClaims().catch(() => undefined);
     void this.extras.loadBinder().catch(() => undefined);

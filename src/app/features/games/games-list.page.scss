@@ -719,3 +719,25 @@ button:focus-visible {
     }
   }
 }
+
+// ── Skeletons de carga ──
+.sk-title {
+  display: block;
+  width: 140px;
+  height: 20px;
+  margin-bottom: 10px;
+}
+.reward--sk {
+  min-height: 84px;
+  border-radius: 18px;
+}
+.follow__card--sk {
+  min-height: 150px;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.mine__card--sk {
+  min-height: 200px;
+  border-radius: 18px;
+  box-shadow: none;
+}

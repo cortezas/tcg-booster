@@ -987,3 +987,50 @@
     color: #0a1420;
   }
 }
+
+// ───────────── Ajustes (página propia, /ajustes) ─────────────
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 720px;
+
+  .btn-out {
+    display: block;
+  }
+}
+@media (min-width: 1024px) {
+  .settings-page .head {
+    display: flex;
+
+    &__title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+  }
+}
+
+// Medallas altas (diamante, maestro, leyenda, mítico): en el hexágono y en la lista completa.
+.hex[data-medal='diamond'] .hex__shape,
+.ach__icon[data-medal='diamond'] {
+  background: linear-gradient(160deg, #e6fbff, #7fd6f5 45%, #3d7fd6);
+  color: #061a2e;
+}
+.hex[data-medal='master'] .hex__shape,
+.ach__icon[data-medal='master'] {
+  background: linear-gradient(160deg, #d9c4ff, #8b5cf6 55%, #3b1d8a);
+  color: #f4eeff;
+}
+.hex[data-medal='legend'] .hex__shape,
+.ach__icon[data-medal='legend'] {
+  background: linear-gradient(160deg, #ffb3a1, #f0446f 50%, #7a0f3a);
+  color: #fff1f4;
+}
+.hex[data-medal='mythic'] .hex__shape,
+.ach__icon[data-medal='mythic'] {
+  background: conic-gradient(from 200deg, #ff8a8a, #ffd86b, #8affc1, #8ad8ff, #c38aff, #ff8a8a);
+  color: #120a1e;
+}

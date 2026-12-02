@@ -60,6 +60,9 @@ interface GameTile {
 export class GamesListPage {
   private readonly catalog = inject(CatalogService);
   private readonly collection = inject(CollectionService);
+  /** Skeletons mientras llegan los datos (sin huecos que aparecen de golpe). */
+  protected readonly collectionLoaded = this.collection.loaded;
+  protected readonly recentLoading = computed(() => !this.collection.loaded() || this.recentOpenings.isLoading());
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
   private readonly auth = inject(AuthService);

@@ -134,8 +134,7 @@
       @for (f of fan(); track f.i) {
         <span
           class="pack__fan-card"
-          [class.is-hit]="f.hit"
-          [attr.data-tier]="f.hit ? f.tier : null"
+
           [style.--x]="f.x + '%'"
           [style.--y]="f.y + '%'"
           [style.--r]="f.r + 'deg'"

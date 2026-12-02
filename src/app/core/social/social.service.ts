@@ -56,8 +56,9 @@ export interface GoldenRow {
   stars: number;
 }
 
-/** Desde qué carta sale en el muro: holo o mejor (pullScore ≥ holo normal). */
-export const ACTIVITY_MIN_SCORE = pullScore({ tier: 'holo', reverse: false });
+/** Desde qué carta sale en el muro: ilustración o mejor (usuario, 02-12-2026: las ultra rosas saturaban el muro). */
+// Función (no constante): calculada al cargar el módulo podía quedar en NaN por el orden de los imports.
+export const activityMinScore = (): number => pullScore({ tier: 'illustration', reverse: false });
 
 /** PostgREST devuelve como mucho 1000 filas por petición: se pagina. */
 const PAGE = 1000;
@@ -233,6 +234,49 @@ export class SocialService {
   private db(): Promise<SupabaseClient> {
     return this.supabase.client();
   }
+
+  /**
+   * Tiempo real (Supabase Realtime): avisa cuando alguien inserta o cambia filas de esas tablas (p. ej. abre un sobre),
+   * para refrescar el muro o el perfil del amigo sin recargar. Las llamadas se agrupan (`throttleMs`) para no tumbar
+   * nada si hay muchos sobres a la vez. Las RLS se aplican igual que en las consultas. Necesita las tablas en la
+   * publicación `supabase_realtime` (migración *_social_realtime.sql); sin ella simplemente no llega nada.
+   * Devuelve la función para darse de baja.
+   */
+  live(
+    watch: readonly { table: string; event?: 'INSERT' | 'UPDATE' | '*'; filter?: string }[],
+    onChange: () => void,
+    throttleMs = 4000,
+  ): () => void {
+    if (!this.supabase.enabled) return () => undefined;
+    let closed = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let channel: { unsubscribe: () => unknown } | null = null;
+    const fire = () => {
+      if (timer || closed) return;
+      timer = setTimeout(() => {
+        timer = null;
+        // En segundo plano no se refresca nada: al volver a la pestaña llega el siguiente cambio.
+        if (!closed && document.visibilityState === 'visible') onChange();
+      }, throttleMs);
+    };
+    void this.db().then((db) => {
+      if (closed) return;
+      let ch = db.channel(`live-${Math.random().toString(36).slice(2)}`);
+      for (const w of watch) {
+        ch = ch.on(
+          'postgres_changes' as never,
+          { event: w.event ?? 'INSERT', schema: 'public', table: w.table, ...(w.filter ? { filter: w.filter } : {}) } as never,
+          fire as never,
+        );
+      }
+      channel = ch.subscribe();
+    });
+    return () => {
+      closed = true;
+      if (timer) clearTimeout(timer);
+      void channel?.unsubscribe();
+    };
+  }
 }
 
 export interface ActivityRow {
@@ -251,7 +295,8 @@ export function toActivity(rows: readonly ActivityRow[]): ActivityItem[] {
   for (const row of rows) {
     const user = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     if (!user || !row.cards?.length) continue;
-    const hits = row.cards.filter((c) => pullScore(c) >= ACTIVITY_MIN_SCORE).sort((a, b) => pullScore(b) - pullScore(a));
+    const min = activityMinScore();
+    const hits = row.cards.filter((c) => pullScore(c) >= min).sort((a, b) => pullScore(b) - pullScore(a));
     if (!hits.length) continue;
     items.push({
       id: row.id,
