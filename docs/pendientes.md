@@ -2,6 +2,29 @@
 
 Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al terminar cada cosa.
 
+## Prioridades (el usuario, 03-12-2026) — por este orden
+
+1. [ ] **Economía del polvo** (lo más importante: que el polvo sea el centro de la app y se use mucho):
+   - Medir en producción cómo se usa hoy (convertir repetidas, comprar en el mercadillo, tienda, fabricar, cambios).
+   - Auditar las rarezas por expansión: hay expansiones con 3-4 rarezas rosas o 2-3 naranjas y ninguna blanca o dorada;
+     reajustar el tier de cada rareza donde haga falta.
+   - Valor de cada carta según lo difícil que es sacarla **en su expansión** (no un precio fijo por tier: una God Rare de
+     Dragon Ball 1/23.083 no puede valer lo mismo que una dorada 1/800). Decidir si se tocan las probabilidades o los
+     precios (propuesta antes de tocar nada).
+   - Después: precio de los sobres de la tienda y polvo por convertir repetidas, en cliente y SQL a la vez.
+2. [ ] **Pase de temporada nuevo**: hasta el nivel 100, dura 2 semanas, premios en todos los niveles. La temporada
+   actual se queda bloqueada para los de producción (lo recogido se conserva).
+3. [ ] **Dorsos, marcos y títulos** para el perfil (tablas nuevas + "Para tu perfil" en la tienda), si no es muy largo.
+4. [ ] **Repetir una expansión ("loop")**: al completarla, volver a empezarla para conseguir más copias (y más doradas),
+   con algo que lo premie. Idea del usuario, por diseñar.
+5. [ ] Filtro **Colecciones** en el muro (opcional): la fecha de completar se puede sacar del `firstObtainedAt` más
+   reciente de las cartas de esa expansión.
+6. Luego, las ideas de "Peticiones de la gente".
+
+Descartado o cerrado (03-12-2026): comentarios en el muro (no se hacen); "Compartir en el muro" se queda como está;
+las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuario; el aviso de "sin límite" no aplica
+(el límite está en 3.000 al día).
+
 ## Peticiones de la gente (30-11-2026)
 
 - [ ] **Contratos (tragaperras)**: eliges una rareza y metes repetidas tuyas para subir la probabilidad de esa rareza en un sobre.
@@ -114,20 +137,20 @@ Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de l
 - [x] **Expansión: el sobre del panel tiene que ser el sobre real** (`booster-pack`, con la ilustración de la carta de
       portada, logo y bordes dentados, como al entrar en la apertura), no el `SobreArt` genérico. Pedido por el usuario
       (01-12-2026). `SobreArt` queda para listas pequeñas (tienda, juegos) si encaja.
-- [ ] Expansión: al quitar el límite de 1.000/día, el aviso pasa a "Los sobres de las expansiones son gratis. Ábrelos sin
+- [x] (No aplica: el límite está en 3.000) Expansión: al quitar el límite de 1.000/día, el aviso pasa a "Los sobres de las expansiones son gratis. Ábrelos sin
       límite." y se quita "Te quedan N hoy" y los 5/10 desactivados.
-- [ ] Social: comentarios en el muro (tabla nueva, pedir permiso); filtro "Colecciones" (no hay fecha de expansión
+- [x] ~~Social: comentarios en el muro~~ (descartado 03-12-2026); filtro "Colecciones" (no hay fecha de expansión
       completada). Fundidas con estrellas en el muro: hecho (falta aplicar la migración).
 - [ ] Social: reescribir o indexar `social_best_pulls` (>8 s, la corta el servidor). Migración con permiso.
-- [ ] Social: comprobar con cuentas reales aceptar/rechazar cambios y duelos desde el muro y la columna derecha.
-- [ ] Inventario: probar "Ofrecer en un cambio" con una cuenta real.
+- [x] Social: comprobar con cuentas reales aceptar/rechazar cambios y duelos desde el muro y la columna derecha.
+- [x] Inventario: probar "Ofrecer en un cambio" con una cuenta real (va bien, 03-12-2026).
 - [x] Apertura (ordenador): la cola de la izquierda ya es el sobre real en pequeño (`.qpack`).
 - [x] Expansión: igual que la cola, cambiar el `SobreArt` del panel por el sobre real.
-- [ ] "Compartir en el muro" es "Ver en el muro" (las tiradas buenas ya salen solas): decidir si
+- [x] "Compartir en el muro" es "Ver en el muro" (se queda así, 03-12-2026) (las tiradas buenas ya salen solas): decidir si
       hace falta compartir a mano otras.
 - [x] **Fase 10 (Pase)**: aviso "¡Has subido al nivel N!" rehecho: tarjeta flotante (abajo en el móvil, arriba a la
       derecha en el ordenador) con insignia, premios por recoger, "Recoger" y cerrar; se va sola a los 9 s.
-- [ ] Probar todo en un móvil de verdad (las pruebas de móvil han sido con marcos de 390 px en Chrome).
+- [x] (Lo prueba el usuario) Probar todo en un móvil de verdad (las pruebas de móvil han sido con marcos de 390 px en Chrome).
 
 ## Otros pendientes conocidos
 
