@@ -63,8 +63,8 @@
         @for (i of [1, 2, 3, 4, 5, 6]; track i) { <li><span class="skeleton sk-pack"></span></li> }
       </ul>
     } @else {
-      <ul class="grid">
-        @for (item of premiumList(); track item.expansion.id) {
+      <ul class="grid" #pgrid>
+        @for (item of premiumPageItems(); track item.expansion.id) {
           <li>
             <button type="button" class="ptile" [attr.aria-label]="'Sobre premium de ' + item.expansion.name + ', ' + item.gameName + ', ' + fmt(premium.price) + ' de polvo'" (click)="openPremium(item)">
               <app-pack-thumb [gameId]="item.gameId" [expansionId]="item.expansion.id" [premium]="true" />
@@ -80,6 +80,25 @@
           <li class="empty muted">Abre sobres de alguna expansión y aparecerán aquí. O elige un juego arriba.</li>
         }
       </ul>
+      @if (premiumPages() > 1) {
+        @let pg = premiumPage();
+        <nav class="pager" aria-label="Páginas de sobres premium">
+          <button type="button" class="pager__btn" aria-label="Página anterior" [disabled]="pg === 0" (click)="goPremiumPage(pg - 1)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+          </button>
+          @if (premiumPages() <= 9) {
+            @for (i of premiumPageList(); track i) {
+              <button type="button" class="pager__num num" [class.active]="i === pg" [attr.aria-current]="i === pg ? 'page' : null" [attr.aria-label]="'Página ' + (i + 1)" (click)="goPremiumPage(i)">{{ i + 1 }}</button>
+            }
+          } @else {
+            <span class="pager__of num">{{ pg + 1 }} / {{ premiumPages() }}</span>
+          }
+          <button type="button" class="pager__btn" aria-label="Página siguiente" [disabled]="pg >= premiumPages() - 1" (click)="goPremiumPage(pg + 1)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+          <span class="pager__count muted small"><span class="num">{{ fmt(premiumList().length) }}</span> expansiones</span>
+        </nav>
+      }
     }
   </section>
 

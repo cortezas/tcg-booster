@@ -22,9 +22,20 @@
         <div class="world world--sk skeleton" aria-hidden="true"></div>
       }
     </div>
+    <div class="head__side">
+    @if (view() === 'sets') {
+      <app-dropdown
+        class="set-sort"
+        label="Ordenar expansiones por"
+        [options]="[{ value: 'recent', label: 'Más nuevas' }, { value: 'pct', label: 'Más completas' }, { value: 'cards', label: 'Más cartas' }, { value: 'value', label: 'Más valor' }]"
+        [value]="setSort()"
+        (changed)="setSort.set($any($event))"
+      />
+    }
     <div class="tabs" role="tablist" aria-label="Vista">
       <button type="button" role="tab" [attr.aria-selected]="view() === 'cards'" [class.active]="view() === 'cards'" (click)="view.set('cards')">Cartas</button>
       <button type="button" role="tab" [attr.aria-selected]="view() === 'sets'" [class.active]="view() === 'sets'" (click)="view.set('sets')">Por expansión</button>
+    </div>
     </div>
   </header>
 
@@ -214,16 +225,6 @@
     }
   } @else {
     <!-- Por expansión: cuántas cartas tienes de cada una. -->
-    <div class="sets-tools">
-      <label class="sort">
-        <app-dropdown
-          label="Ordenar expansiones por"
-          [options]="[{ value: 'recent', label: 'Más nuevas' }, { value: 'pct', label: 'Más completas' }, { value: 'cards', label: 'Más cartas' }, { value: 'value', label: 'Más valor' }]"
-          [value]="setSort()"
-          (changed)="setSort.set($any($event))"
-        />
-      </label>
-    </div>
     @for (g of sets(); track g.gameId) {
       <section class="set-group" [style.--game]="g.color" [attr.aria-label]="g.name">
         <header class="set-group__head">

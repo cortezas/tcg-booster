@@ -1,5 +1,5 @@
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, linkedSignal, resource, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -131,7 +131,7 @@ export class ShopPage {
         return out;
       }
       const game = params.filter;
-      const list = [...(await this.catalog.expansions(game))].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)).slice(0, 12);
+      const list = [...(await this.catalog.expansions(game))].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
       return list.map((expansion) => ({ gameId: game, gameName: this.gameName(game), expansion }));
     },
   });
@@ -140,6 +140,31 @@ export class ShopPage {
     const owned = this.collection.uniqueByExpansion();
     return (this.premiumItems.value() ?? []).map((i) => ({ ...i, missing: Math.max(0, i.expansion.totalCards - (owned.get(i.expansion.id) ?? 0)) }));
   });
+  /** Paginador de los premium: tantas como quepan en 2 filas (3 en el móvil) de la rejilla. */
+  private readonly premiumGrid = viewChild<ElementRef<HTMLElement>>('pgrid');
+  private readonly gridCols = signal(2);
+  protected readonly premiumPage = linkedSignal({ source: this.filter, computation: () => 0 });
+  protected readonly premiumPageSize = computed(() => this.gridCols() * (this.gridCols() <= 2 ? 3 : 2));
+  protected readonly premiumPages = computed(() => Math.max(1, Math.ceil(this.premiumList().length / this.premiumPageSize())));
+  protected readonly premiumPageItems = computed(() => {
+    const size = this.premiumPageSize();
+    const page = Math.min(this.premiumPage(), this.premiumPages() - 1);
+    return this.premiumList().slice(page * size, page * size + size);
+  });
+  protected readonly premiumPageList = computed(() => Array.from({ length: this.premiumPages() }, (_, i) => i));
+  protected goPremiumPage(p: number): void {
+    this.premiumPage.set(Math.max(0, Math.min(this.premiumPages() - 1, p)));
+  }
+  private readonly watchGrid = effect((onCleanup) => {
+    const el = this.premiumGrid()?.nativeElement;
+    if (!el || typeof ResizeObserver !== 'function') return;
+    const measure = () => this.gridCols.set(Math.max(1, getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length));
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    measure();
+    onCleanup(() => ro.disconnect());
+  });
+
   protected missingOf(expansion: Expansion): number {
     return Math.max(0, expansion.totalCards - (this.collection.uniqueByExpansion().get(expansion.id) ?? 0));
   }

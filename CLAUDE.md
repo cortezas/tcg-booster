@@ -121,6 +121,8 @@ Al cambiar algo notable, apúntalo en el archivo de su zona (no aquí), salvo qu
 - `resource.value()` LANZA si está en error: usa `hasValue()` antes.
 - Clases globales que chocan: `.res` (resultado del duelo), `.progress-ring`.
 - No poner `filter` en elementos con `transform-style: preserve-3d` (rompe el giro de las cartas).
+- Hojas/diálogos con `<app-dropdown>` dentro: centrarlos con `inset: 0; margin: auto; height: fit-content`, nunca con
+  `transform` (un ancestro con transform descoloca la lista fija del desplegable).
 - Un sobre se guarda al primer gesto de rasgar: prueba aperturas solo en modo demo.
 
 ## Tests

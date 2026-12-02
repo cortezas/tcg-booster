@@ -7,6 +7,8 @@
     </div>
   </header>
 
+  <div class="admin__grid">
+  <div class="admin__side">
   @if (handoff(); as h) {
     <div class="handoff" role="status">
       <div class="handoff__head">
@@ -72,7 +74,9 @@
       {{ creating() ? 'Creando…' : 'Crear cuenta' }}
     </button>
   </form>
+  </div>
 
+  <div class="admin__main">
   <h2 class="section-title">Cuentas</h2>
 
   @if (users.isLoading() && !users.hasValue()) {
@@ -91,7 +95,7 @@
   } @else if (users.value()?.length === 0) {
     <div class="empty-state">
       <h2>Todavía no hay cuentas</h2>
-      <p>Crea la primera con el formulario de arriba.</p>
+      <p>Crea la primera con el formulario «Nuevo usuario».</p>
     </div>
   } @else {
     <ul class="users">
@@ -164,4 +168,6 @@
       }
     </ul>
   }
+  </div>
+  </div>
 </section>

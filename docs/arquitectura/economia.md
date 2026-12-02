@@ -86,6 +86,8 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   asegura nada y lleva doble de hit (`OpenedPack.premiumBoost`): asegurar "holo o mejor" ahí era asegurar una ultra (el
   Sobre con Hit de 10.000). Compra de varios: `shop_buy_many` (migración `*_shop_premium_qty.sql`, va DESPUÉS de
   `*_shop_golden.sql`; aún sin aplicar). "Para tu perfil" (dorsos/marcos/títulos a la venta): pendiente, necesita tablas.
+  Premium de un juego: TODAS sus expansiones (antes solo las 12 últimas) con paginador; cada página son 2 filas de la
+  rejilla (3 en el móvil), medidas con un `ResizeObserver` sobre `#pgrid`; vuelve a la 1.ª al cambiar de chip.
 
 ### Cartas doradas (`GOLDEN_COPIES` = 10)
 

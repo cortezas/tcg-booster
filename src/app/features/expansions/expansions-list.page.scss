@@ -225,3 +225,13 @@
   color: #1a1200;
   background: linear-gradient(90deg, #ffd56b, #ff9ad5);
 }
+
+// Ordenador: todo el ancho (como la portada), con tantas columnas como quepan.
+@media (min-width: 1024px) {
+  .exps-page {
+    max-width: none;
+  }
+  .list {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+}

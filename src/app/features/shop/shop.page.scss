@@ -208,6 +208,53 @@ select:focus-visible {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+
+  &__btn,
+  &__num {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    display: inline-grid;
+    place-items: center;
+    border: 0;
+    border-radius: 12px;
+    background: var(--bg-elev);
+    box-shadow: inset 0 0 0 1px var(--border-soft);
+    color: var(--text);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background var(--dur-1), box-shadow var(--dur-1);
+
+    &:hover:not(:disabled) {
+      background: var(--bg-elev-2);
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+  &__num.active {
+    background: var(--accent);
+    color: var(--bg);
+    box-shadow: none;
+  }
+  &__of {
+    min-width: 64px;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+  &__count {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
 .ptile {
   width: 100%;
   height: 100%;
@@ -593,14 +640,14 @@ select:focus-visible {
   .specials {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  // Centrada SIN transform: un transform convierte a la hoja en el marco de las listas fijas de los desplegables
+  // (la lista de expansiones salía descolocada y desbordaba la hoja).
   .sheet {
-    left: 50%;
-    right: auto;
-    top: 50%;
-    bottom: auto;
+    inset: 0;
+    margin: auto;
     width: 440px;
+    height: fit-content;
     border-radius: 22px;
-    transform: translate(-50%, -50%);
     animation: none;
   }
 }

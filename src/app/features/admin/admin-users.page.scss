@@ -5,6 +5,35 @@
 .admin {
   max-width: 640px;
 }
+.admin__side,
+.admin__main {
+  min-width: 0;
+}
+.admin__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Ordenador: todo el ancho; el alta (y los datos de la cuenta recién creada) a la izquierda y las cuentas a la derecha.
+@media (min-width: 1024px) {
+  .admin {
+    max-width: none;
+  }
+  .admin__grid {
+    display: grid;
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .admin__side {
+    position: sticky;
+    top: 24px;
+  }
+  .admin__main > .section-title:first-child {
+    margin-top: 0;
+  }
+}
 
 .titles {
   display: flex;

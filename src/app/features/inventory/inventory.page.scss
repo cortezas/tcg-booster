@@ -67,6 +67,22 @@ input:focus-visible {
   font-size: 0.78rem;
   color: var(--text-dim);
 }
+.head__side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .tabs {
+    flex: 1;
+    min-width: 0;
+  }
+  .tabs button {
+    white-space: nowrap;
+  }
+}
+.set-sort {
+  flex: none;
+}
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -606,10 +622,6 @@ input:focus-visible {
 }
 
 // ── Por expansión ──
-.sets-tools {
-  display: flex;
-  justify-content: flex-end;
-}
 .set-group {
   display: flex;
   flex-direction: column;
@@ -767,7 +779,8 @@ span.abbr {
   .summary {
     font-size: 0.8125rem;
   }
-  .tabs {
+  .head__side .tabs {
+    flex: none;
     width: 300px;
   }
   .layout {

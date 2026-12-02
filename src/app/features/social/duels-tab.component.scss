@@ -558,12 +558,11 @@
   animation: sheet-up var(--dur-base, 0.25s) ease-out;
 
   @media (min-width: 1024px) {
-    left: 50%;
-    right: auto;
-    top: 50%;
-    bottom: auto;
+    // Centrada sin transform (rompe las listas fijas de los desplegables).
+    inset: 0;
+    margin: auto;
     width: 560px;
-    transform: translate(-50%, -50%);
+    height: fit-content;
     border-radius: 22px;
     padding: 24px;
     animation: none;
