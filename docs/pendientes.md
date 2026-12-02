@@ -33,6 +33,7 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   - [ ] Comprobar que los sobres de tienda respetan el límite de 1.000 al día (cuentan como uno más).
   - [ ] Build + tests y commit (sin `now()`, `.claude/`, `.tmp-claude/` ni `Claude outputs/`).
   - [ ] Aplicar `20261201010000_shop_golden.sql` en Supabase (con tu OK) y push a main.
+  - [ ] Aplicar después `20261202000000_shop_premium_qty.sql` (premium + compra de varios).
   - [ ] Probar con una cuenta real: comprar, abrir y fundir.
   - Diseño de la dorada: se sube con `gold`; las estrellas y el diseño final llegan con el rediseño (`FundidaCard`).
 - [ ] Cajas de CS2 (Counter-Strike) con animación nueva de ruleta (previsto para el finde).
@@ -64,7 +65,11 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   - [x] 8 · Aperturas (rasgar mejorada, abanico en Ajustes, sellado para premium, duelo cara a cara; la caja igual).
         Probado en demo/probador; el duelo cara a cara falta verlo con dos cuentas reales. El sobre del día aún no es
         premium (no asegura holo): pendiente de decidir en la fase de la tienda/recompensa diaria.
-  - [ ] 9 · Tienda · [ ] 10 · Pase · [ ] 11 · Perfil.
+  - [x] 9 · Tienda (oferta del día, sobres premium por expansión a 1.500, especiales, hoja de compra con cantidad y
+        descuento, "Comprar y abrir N" seguidos y sellados). Al subir: aplicar también `20261202000000_shop_premium_qty.sql`
+        (después de `shop_golden`). Falta "Para tu perfil" (dorsos, marcos y títulos a la venta: tablas nuevas, preguntar).
+        Precio del premium (1.500) a confirmar con el usuario.
+  - [ ] 10 · Pase · [ ] 11 · Perfil.
   - [ ] Al subir (el finde): quitar el límite de 1.000 sobres al día (migración nueva) y subir tienda + doradas.
 
 ## Para después de las fases del rediseño (repaso final)

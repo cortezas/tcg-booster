@@ -17,6 +17,11 @@ export interface OpenedPack {
   cards: PulledCard[];
   /** Sobre dios (todas las cartas holo o mejor). */
   god: boolean;
+  /**
+   * Sobre premium (mínimo holo) en una expansión SIN cartas de nivel holo (p. ej. Escarlata y Púrpura): no se asegura
+   * nada (sería asegurar una ultra, que es el Sobre con Hit de 10.000) y lleva doble de probabilidad de hit.
+   */
+  premiumBoost?: boolean;
 }
 
 /** Fachada Angular sobre la lógica pura de apertura de sobres. */
@@ -60,6 +65,12 @@ export class PackService {
     const generate = (s: string) =>
       n === 1 ? generateOne(s) : Array.from({ length: n }, (_, k) => generateOne(k ? `${s}#${k + 1}` : s)).flat();
     let min: RarityTier | undefined;
+    let premiumBoost = false;
+    if (options.minTier === 'holo' && !cards.some((c) => adapter.rarityTier(c.rarity) === 'holo')) {
+      // Premium sin holos en la expansión: doble de hit en lugar de una ultra asegurada.
+      options = { ...options, minTier: undefined, boost: true };
+      premiumBoost = true;
+    }
     if (options.minTier === 'top') {
       const best = Math.max(...cards.map((c) => tierScore(adapter.rarityTier(c.rarity))));
       min = RARITY_TIER_ORDER.find((t) => tierScore(t) === best) ?? 'ultra';
@@ -85,7 +96,7 @@ export class PackService {
     // Sin versión holo inversa real (dato de TCGdex en los precios), sale normal.
     const noReverse = await this.cardsWithoutReverse(gameId, expansionId);
     const fixed = noReverse ? pulled.map((p) => (p.reverse && noReverse(p.card.id) ? { ...p, reverse: false } : p)) : pulled;
-    return { seed, expansion, config, cards: fixed, god };
+    return { seed, expansion, config, cards: fixed, god, ...(premiumBoost ? { premiumBoost } : {}) };
   }
 
   /**

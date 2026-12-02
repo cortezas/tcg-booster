@@ -1,97 +1,217 @@
 <section class="page shop">
-  <header class="top">
-    <div class="top__text">
-      <span class="eyebrow">Tienda</span>
-      <h1 class="top__title">Sobres especiales</h1>
-    </div>
-    <div class="wallet" aria-label="Tu polvo">
-      <span class="gem" aria-hidden="true"></span>
-      <strong class="num">{{ dust().toLocaleString('es-ES') }}</strong>
-    </div>
+  <!-- Cabecera: en el móvil el título va en la barra de arriba. -->
+  <header class="head">
+    <h1 class="head__title">Tienda</h1>
+    <span class="dust-pill" aria-label="Tu polvo">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
+      <span class="num">{{ fmt(dust()) }}</span> polvo
+    </span>
   </header>
-  <p class="intro">Gasta el polvo de tus repetidas. Lo que compres se guarda hasta que lo abras.</p>
   @if (demo) {
     <button type="button" class="test-dust" (click)="testDust()">+50.000 de polvo de prueba (solo demo)</button>
   }
-
-  <!-- Dónde se abre: portada de la expansión + selectores. -->
-  <section class="target" aria-label="Expansión en la que abrirlo">
-    <span class="target__thumb" aria-hidden="true">
-      @if (art(); as a) { <img [src]="a" alt="" decoding="async" /> }
-    </span>
-    <div class="target__fields">
-      <span class="target__label">Se abre en</span>
-      <label class="select">
-        <span class="sr-only">Juego</span>
-        <select (change)="setGame($any($event.target).value)">
-          @for (g of games(); track g.id) {
-            <option [value]="g.id" [selected]="g.id === gameId()">{{ g.name }}</option>
-          }
-        </select>
-      </label>
-      <label class="select">
-        <span class="sr-only">Expansión</span>
-        <select [disabled]="expansions.isLoading()" (change)="setExpansion($any($event.target).value)">
-          @for (e of expansions.value() ?? []; track e.id) {
-            <option [value]="e.id" [selected]="e.id === expansion()?.id">{{ e.name }}</option>
-          }
-        </select>
-      </label>
-    </div>
-  </section>
-
   @if (msg(); as m) {
     <p class="msg" [class.msg--ok]="m.ok" role="status">{{ m.text }}</p>
   }
 
-  <ul class="offers" role="list">
-    @for (p of packs; track p.kind) {
-      <li class="offer" [attr.data-tier]="p.tier" [attr.data-kind]="p.kind" [class.is-poor]="dust() < p.price">
-        @for (b of [bought()]; track b?.key) {
-          @if (b?.kind === p.kind) { <span class="offer__flash" aria-hidden="true"></span> }
-        }
-        <!-- Sobres pintados: la ilustración de la portada a sangre, foil del color de su rareza. -->
-        <div class="stack" [attr.data-n]="p.packs" aria-hidden="true">
-          @for (i of fan(p.packs); track i) {
-            <span class="booster" [style.--i]="i">
-              <span class="booster__art" [style.background-image]="art() ? 'url(' + art() + ')' : null"></span>
-              <span class="booster__foil"></span>
-              <span class="booster__crimp booster__crimp--top"></span>
-              <span class="booster__crimp booster__crimp--bottom"></span>
-              <span class="booster__band">{{ p.name }}</span>
-            </span>
-          }
-          <span class="stack__badge">
-            @if (p.packs > 1) { ×{{ p.packs }} } @else if (p.min === 'top') { MAX } @else if (p.min) { HIT } @else { HIT×2 }
-          </span>
-        </div>
-
-        <div class="offer__body">
-          <h2 class="offer__name">{{ p.name }}</h2>
-          <p class="offer__tag">{{ p.tagline }}</p>
-          <ul class="perks">
-            @for (perk of p.perks; track perk) {
-              <li>{{ perk }}</li>
-            }
-          </ul>
-        </div>
-
-        <div class="offer__buy">
-          <span class="price num"><span class="gem gem--s" aria-hidden="true"></span>{{ p.price.toLocaleString('es-ES') }}</span>
-          @if (confirming() === p.kind) {
-            <button type="button" class="btn btn--primary buy buy--confirm" [disabled]="busy()" (click)="buy(p)">
-              {{ busy() ? 'Comprando…' : '¿Seguro? Comprar' }}
-            </button>
-          } @else {
-            <button type="button" class="btn buy" [disabled]="dust() < p.price" (click)="ask(p)">Comprar</button>
-          }
-          @if (shop.count(p.kind) > 0) {
-            <button type="button" class="btn open" [disabled]="!expansion()" (click)="open(p)">
-              Abrir <span class="num">×{{ shop.count(p.kind) }}</span>
-            </button>
+  <!-- Oferta del día + cómo conseguir polvo (ordenador). -->
+  <div class="top">
+    @if (offer.value(); as o) {
+      <section class="offer" aria-labelledby="offer-h">
+        <div class="offer__packs" aria-hidden="true">
+          @for (i of [0, 1, 2]; track i) {
+            <app-pack-thumb class="offer__pack" [style.--i]="i" [gameId]="o.gameId" [expansionId]="o.expansion.id" [premium]="i === 2" />
           }
         </div>
-      </li>
+        <div class="offer__text">
+          <span class="eyebrow">Oferta del día · termina en {{ countdown() }}</span>
+          <h2 id="offer-h">Caja premium de {{ o.expansion.name }}</h2>
+          <p class="muted small">{{ offerQty }} sobres premium · cada uno con una holo o mejor asegurada · {{ gameName(o.gameId) }}</p>
+          <p class="offer__price">
+            <s class="num muted">{{ fmt(offerFull) }}</s>
+            <strong class="num">{{ fmt(offerPrice) }}</strong> <span class="muted small">polvo</span>
+            <span class="off">−10 %</span>
+          </p>
+          <button type="button" class="btn btn--primary" (click)="openPremium(o, offerQty)">Ver la oferta</button>
+        </div>
+      </section>
     }
-  </ul>
+    <aside class="earn" aria-labelledby="earn-h">
+      <h2 id="earn-h">Cómo conseguir polvo</h2>
+      <ul>
+        @for (e of earn; track e.l) {
+          <li><span>{{ e.l }}</span><span class="num">{{ e.v }}</span></li>
+        }
+      </ul>
+    </aside>
+  </div>
+
+  <!-- Sobres premium por expansión. -->
+  <section class="block" aria-labelledby="premium-h">
+    <div class="block__head">
+      <h2 id="premium-h">Sobres premium</h2>
+      <span class="muted small">Una holo o mejor asegurada en cada uno · <span class="num">{{ fmt(premium.price) }}</span> polvo</span>
+    </div>
+    <div class="chips" role="group" aria-label="Qué expansiones ver">
+      <button type="button" class="chip" [class.active]="filter() === 'recent'" [attr.aria-pressed]="filter() === 'recent'" (click)="filter.set('recent')">Las tuyas</button>
+      @for (g of filterGames(); track g.id) {
+        <button type="button" class="chip" [class.active]="filter() === g.id" [attr.aria-pressed]="filter() === g.id" (click)="filter.set(g.id)">{{ g.name }}</button>
+      }
+    </div>
+    @if (premiumItems.isLoading() && !premiumItems.hasValue()) {
+      <ul class="grid" aria-busy="true" aria-label="Cargando">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) { <li><span class="skeleton sk-pack"></span></li> }
+      </ul>
+    } @else {
+      <ul class="grid">
+        @for (item of premiumList(); track item.expansion.id) {
+          <li>
+            <button type="button" class="ptile" [attr.aria-label]="'Sobre premium de ' + item.expansion.name + ', ' + item.gameName + ', ' + fmt(premium.price) + ' de polvo'" (click)="openPremium(item)">
+              <app-pack-thumb [gameId]="item.gameId" [expansionId]="item.expansion.id" [premium]="true" />
+              <strong class="ptile__name">{{ item.expansion.name }}</strong>
+              <span class="ptile__game">{{ item.gameName }}</span>
+              <span class="ptile__miss">{{ item.missing ? 'Te faltan ' + fmt(item.missing) : '¡Completa!' }}</span>
+              <span class="ptile__price num">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>{{ fmt(premium.price) }}
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty muted">Abre sobres de alguna expansión y aparecerán aquí. O elige un juego arriba.</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <!-- Sobres especiales (Jumbo… Leyenda). -->
+  <section class="block" aria-labelledby="special-h">
+    <div class="block__head">
+      <h2 id="special-h">Sobres especiales</h2>
+      <span class="muted small">Más cartas, más hits o una rareza asegurada</span>
+    </div>
+    <ul class="specials">
+      @for (p of specials; track p.kind) {
+        <li>
+          <button type="button" class="special" [attr.data-tier]="p.tier" (click)="openSpecial(p)" [attr.aria-label]="p.name + ': ' + p.tagline + ', ' + fmt(p.price) + ' de polvo'">
+            <span class="special__icon" aria-hidden="true">
+              @if (p.packs > 1) { ×{{ p.packs }} } @else if (p.min === 'top') { MAX } @else if (p.min) { HIT } @else { ×2 }
+            </span>
+            <span class="special__text">
+              <strong>{{ p.name }}</strong>
+              <span class="muted small">
+            @if (p.kind === 'premium' && sheetHasHolo.value() === false) { Doble de probabilidad de hit (esta expansión no tiene holos) } @else { {{ p.tagline }} }
+          </span>
+            </span>
+            <span class="special__price num">{{ fmt(p.price) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- Tus sobres guardados. -->
+  @if (unopened().length) {
+    <section class="block saved" aria-labelledby="saved-h">
+      <div class="block__head">
+        <h2 id="saved-h">Tus sobres</h2>
+        <span class="muted small">Sin abrir</span>
+      </div>
+      <div class="saved__target">
+        <span class="muted small">Se abren en</span>
+        <label class="select">
+          <span class="sr-only">Juego</span>
+          <select (change)="setGame($any($event.target).value)">
+            @for (g of games(); track g.id) { <option [value]="g.id" [selected]="g.id === gameId()">{{ g.name }}</option> }
+          </select>
+        </label>
+        <label class="select">
+          <span class="sr-only">Expansión</span>
+          <select [disabled]="expansions.isLoading()" (change)="setExpansion($any($event.target).value)">
+            @for (e of expansions.value() ?? []; track e.id) { <option [value]="e.id" [selected]="e.id === target()?.id">{{ e.name }}</option> }
+          </select>
+        </label>
+      </div>
+      <ul class="saved__list">
+        @for (p of unopened(); track p.kind) {
+          <li>
+            <span><strong>{{ p.name }}</strong> <span class="num muted">×{{ shop.count(p.kind) }}</span></span>
+            <button type="button" class="btn btn--ghost btn--sm" [disabled]="!target()" (click)="openSaved(p)">Abrir</button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <p class="foot muted small">
+    Los sobres de las expansiones son gratis: aquí solo hay sobres con algo asegurado. Todo se paga con polvo; no hay dinero real.
+  </p>
 </section>
+
+<!-- Hoja de compra (móvil: desde abajo; ordenador: diálogo). -->
+@if (sheet(); as s) {
+  @if (sheetPack(); as p) {
+    <div class="sheet-backdrop" aria-hidden="true" (click)="closeSheet()"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="buy-h">
+      <div class="sheet__head">
+        <h2 id="buy-h">{{ p.name }}</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="closeSheet()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="sheet__pack">
+        @if (s.expansionId) {
+          <app-pack-thumb class="sheet__thumb" [gameId]="s.gameId" [expansionId]="s.expansionId" [premium]="p.kind === 'premium'" />
+        }
+        <div class="sheet__info">
+          <strong>{{ sheetExpansion.value()?.name ?? '' }}</strong>
+          <span class="muted small">{{ p.tagline }}</span>
+          @if (sheetExpansion.value(); as e) {
+            <span class="small">{{ missingOf(e) ? 'Te faltan ' + fmt(missingOf(e)) + ' de ' + fmt(e.totalCards) : '¡La tienes completa!' }}</span>
+          }
+        </div>
+      </div>
+      @if (p.kind !== 'premium') {
+        <!-- Los especiales se abren en la expansión que elijas. -->
+        <div class="sheet__target">
+          <label class="select">
+            <span class="sr-only">Juego</span>
+            <select (change)="sheetGame($any($event.target).value)">
+              @for (g of games(); track g.id) { <option [value]="g.id" [selected]="g.id === s.gameId">{{ g.name }}</option> }
+            </select>
+          </label>
+          <label class="select">
+            <span class="sr-only">Expansión</span>
+            <select [disabled]="expansions.isLoading()" (change)="sheetExpansionPick($any($event.target).value)">
+              @for (e of expansions.value() ?? []; track e.id) { <option [value]="e.id" [selected]="e.id === s.expansionId">{{ e.name }}</option> }
+            </select>
+          </label>
+        </div>
+      }
+      <div class="qty">
+        <span id="qty-l">Cantidad</span>
+        <div class="qty__ctrl" role="group" aria-labelledby="qty-l">
+          <button type="button" class="icon-btn" aria-label="Uno menos" [disabled]="qty() <= 1" (click)="step(-1)">−</button>
+          <span class="num qty__n" aria-live="polite">{{ qty() }}</span>
+          <button type="button" class="icon-btn" aria-label="Uno más" [disabled]="qty() >= maxQty" (click)="step(1)">+</button>
+        </div>
+      </div>
+      <div class="sum">
+        <div class="sum__row">
+          <span>Total@if (discount()) { <span class="off">−{{ discount() }} %</span> }</span>
+          <strong class="num">{{ fmt(total()) }} polvo</strong>
+        </div>
+        <div class="sum__row muted small">
+          <span>Te quedarán</span>
+          <span class="num" [class.neg]="left() < 0">{{ fmt(left()) }}</span>
+        </div>
+        @if (qty() < 5) { <p class="muted tiny">Con 5 o más, −6 %; con 10 o más, −10 %.</p> }
+      </div>
+      <div class="sheet__actions">
+        <button type="button" class="btn btn--primary" [disabled]="busy() || left() < 0 || !s.expansionId" (click)="buy(true)">
+          @if (left() < 0) { Te falta polvo } @else if (busy()) { Comprando… } @else { {{ qty() === 1 ? 'Comprar y abrir' : 'Comprar y abrir ' + qty() }} }
+        </button>
+        <button type="button" class="btn btn--ghost" [disabled]="busy() || left() < 0" (click)="buy(false)">Guardar en el inventario</button>
+      </div>
+    </div>
+  }
+}

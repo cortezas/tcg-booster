@@ -10,7 +10,7 @@ import { OpenedPack, PackService } from '../../core/pack/pack.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { SeasonService } from '../../core/economy/season.service';
 import { ShopService } from '../../core/economy/shop.service';
-import { shopPack } from '../../core/economy/shop';
+import { shopPack, SHOP_MAX_QTY } from '../../core/economy/shop';
 import { dailySeed, todayKey } from '../../core/economy/daily';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
@@ -136,7 +136,9 @@ export class PackOpeningPage {
         this.batchItems.set([]);
         this.batchGods.set(0);
         const asked = Number(this.sobres());
-        if (this.modo()) this.batchSize.set(1);
+        // Tienda: "Comprar y abrir N" abre N sobres comprados seguidos (cada uno se gasta al empezar a abrirlo).
+        if (this.modo() === 'tienda') this.batchSize.set(asked >= 1 && asked <= SHOP_MAX_QTY ? asked : 1);
+        else if (this.modo()) this.batchSize.set(1);
         else if ([1, 5, 10, BOX_SIZE].includes(asked)) this.batchSize.set(asked);
         void this.prepare(gameId, expansionId);
       });

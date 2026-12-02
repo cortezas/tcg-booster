@@ -162,6 +162,19 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     });
   }
 
+  buyShopPacks(kind: string, qty: number, cost: number): Promise<Wallet> {
+    return this.db.transaction('rw', this.db.meta, async () => {
+      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
+      if (wallet.dust < cost) throw new InsufficientDustError();
+      const inv = readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});
+      inv[kind] = (inv[kind] ?? 0) + qty;
+      wallet.dust -= cost;
+      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
+      await this.db.meta.put({ key: SHOP_KEY, value: JSON.stringify(inv) });
+      return wallet;
+    });
+  }
+
   useShopPack(kind: string): Promise<boolean> {
     return this.db.transaction('rw', this.db.meta, async () => {
       const inv = readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});

@@ -1,7 +1,7 @@
 import { RarityTier } from '../models';
 
 /** Tipos de sobre de la tienda. */
-export type ShopKind = 'jumbo' | 'boost' | 'hit' | 'mega' | 'gold' | 'legend';
+export type ShopKind = 'premium' | 'jumbo' | 'boost' | 'hit' | 'mega' | 'gold' | 'legend';
 
 export interface ShopPack {
   kind: ShopKind;
@@ -28,6 +28,17 @@ export interface ShopPack {
  * barato que comprar UNA hiper concreta (100.000), pero no sabes cuál te sale.
  */
 export const SHOP_PACKS: readonly ShopPack[] = [
+  {
+    // Rediseño v2 (fase 9): el sobre premium es el de la expansión con una holo o mejor asegurada (sellado al abrirlo).
+    kind: 'premium',
+    name: 'Sobre premium',
+    tagline: 'Holo o mejor asegurada',
+    perks: ['Las cartas de un sobre normal', 'Al menos una holo o mejor'],
+    price: 1500,
+    packs: 1,
+    min: 'holo',
+    tier: 'holo',
+  },
   {
     kind: 'jumbo',
     name: 'Sobre Jumbo',
@@ -92,4 +103,17 @@ export const SHOP_PACKS: readonly ShopPack[] = [
 
 export function shopPack(kind: string | null | undefined): ShopPack | undefined {
   return SHOP_PACKS.find((p) => p.kind === kind);
+}
+
+/** Máximo de sobres en una compra. OJO: duplicado en SQL (`shop_buy_many`). */
+export const SHOP_MAX_QTY = 20;
+
+/** Descuento por cantidad (−6 % desde 5, −10 % desde 10). OJO: duplicado en SQL (`shop_total`). */
+export function shopDiscount(qty: number): number {
+  return qty >= 10 ? 0.1 : qty >= 5 ? 0.06 : 0;
+}
+
+/** Total de una compra con el descuento, redondeado a decenas. Igual que `public.shop_total` en SQL. */
+export function shopTotal(price: number, qty: number): number {
+  return Math.round((price * qty * (1 - shopDiscount(qty))) / 10) * 10;
 }

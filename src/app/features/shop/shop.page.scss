@@ -1,454 +1,13 @@
-// Tienda de sobres. Lista de ofertas (una columna en el móvil, dos en el ordenador): a la izquierda los sobres pintados
-// con la ilustración de la portada de la expansión elegida, en medio qué traen y abajo precio y compra.
+// Tienda (rediseño v2, fase 9).
 :host {
   display: block;
-  --gem: #8fd8ff;
-  --gem-2: #c08bff;
 }
-
 .shop {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-width: 1100px;
+  gap: 20px;
+  padding-top: 14px;
 }
-
-// ── Cabecera ──
-.top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.top__title {
-  margin: 2px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.45rem, 6vw, 2.1rem);
-  letter-spacing: -0.02em;
-}
-
-.intro {
-  margin: -6px 0 0;
-  color: var(--text-dim);
-  font-size: 0.9rem;
-}
-
-.wallet {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--bg-elev);
-  box-shadow: inset 0 0 0 1px rgb(143 216 255 / 0.3);
-  font-size: 1.05rem;
-}
-
-.gem {
-  display: inline-block;
-  width: 16px;
-  height: 18px;
-  background: linear-gradient(135deg, var(--gem), var(--gem-2));
-  clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%);
-  filter: drop-shadow(0 0 6px rgb(143 216 255 / 0.6));
-
-  &--s {
-    width: 11px;
-    height: 13px;
-  }
-}
-
-.test-dust {
-  align-self: flex-start;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px dashed rgb(143 216 255 / 0.5);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--gem);
-  font: 600 0.8rem var(--font-body);
-  cursor: pointer;
-}
-
-// ── Dónde se abre ──
-.target {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border-radius: 18px;
-  background: var(--bg-elev);
-  box-shadow: inset 0 0 0 1px var(--border-soft);
-}
-
-.target__thumb {
-  flex: none;
-  width: 54px;
-  aspect-ratio: 63 / 88;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--bg-elev-3);
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
-.target__fields {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 6px;
-
-  @media (min-width: 700px) {
-    grid-template-columns: auto 1fr 1.4fr;
-    align-items: center;
-    gap: 10px;
-  }
-}
-
-.target__label {
-  color: var(--text-dim);
-  font-size: 0.78rem;
-}
-
-.select {
-  position: relative;
-  min-width: 0;
-
-  select {
-    width: 100%;
-    min-height: 40px;
-    padding: 0 32px 0 10px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg-elev-2);
-    color: var(--text);
-    font: 500 16px var(--font-body); // ≥16 px: sin zoom en iPhone
-    appearance: none;
-    text-overflow: ellipsis;
-
-    &:focus-visible {
-      outline: 2px solid var(--accent-2);
-      outline-offset: 2px;
-    }
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    right: 13px;
-    top: 50%;
-    width: 7px;
-    height: 7px;
-    border-right: 2px solid var(--text-dim);
-    border-bottom: 2px solid var(--text-dim);
-    transform: translateY(-70%) rotate(45deg);
-    pointer-events: none;
-  }
-}
-
-.msg {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: color-mix(in srgb, #ff6b6b 16%, transparent);
-  color: #ffb3b3;
-  font-size: 0.88rem;
-
-  &--ok {
-    background: color-mix(in srgb, var(--gem) 14%, transparent);
-    color: var(--gem);
-  }
-}
-
-// ── Ofertas ──
-.offers {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-
-  @media (min-width: 900px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-}
-
-.offer {
-  position: relative;
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  grid-template-areas: 'stack body' 'buy buy';
-  column-gap: 14px;
-  row-gap: 12px;
-  padding: 14px;
-  border-radius: 22px;
-  overflow: hidden;
-  background:
-    radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--tier) 20%, transparent), transparent 60%),
-    var(--bg-elev);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier) 25%, var(--border-soft));
-
-  @media (min-width: 900px) {
-    grid-template-columns: 128px minmax(0, 1fr);
-    padding: 18px;
-  }
-}
-
-.offer[data-kind='gold'] {
-  box-shadow: inset 0 0 0 1px rgb(255 216 107 / 0.5);
-}
-
-.offer[data-kind='legend'] {
-  box-shadow:
-    inset 0 0 0 1px rgb(192 139 255 / 0.55),
-    0 0 30px -14px rgb(192 139 255 / 0.8);
-}
-
-.offer__flash {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: radial-gradient(circle at 20% 40%, color-mix(in srgb, var(--tier) 75%, white), transparent 60%);
-  animation: flash 0.9s ease-out forwards;
-  pointer-events: none;
-}
-
-.offer__body {
-  grid-area: body;
-  min-width: 0;
-  align-self: center;
-}
-
-.offer__name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-}
-
-.offer__tag {
-  margin: 2px 0 8px;
-  color: color-mix(in srgb, var(--tier) 60%, var(--text));
-  font-weight: 600;
-  font-size: 0.88rem;
-}
-
-.perks {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-
-  li {
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--bg-elev-2);
-    color: var(--text-dim);
-    font-size: 0.74rem;
-  }
-}
-
-.offer__buy {
-  grid-area: buy;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-soft);
-
-  .btn {
-    min-height: 44px;
-    white-space: nowrap;
-  }
-}
-
-.price {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-right: auto;
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-.offer.is-poor .price {
-  color: var(--text-faint);
-}
-
-.buy--confirm {
-  animation: pulse 0.9s ease-in-out infinite alternate;
-}
-
-.open {
-  border: 0;
-  background: linear-gradient(135deg, var(--gem), var(--gem-2));
-  color: #0a0c12;
-  font-weight: 800;
-}
-
-// ── Sobres pintados ──
-.stack {
-  grid-area: stack;
-  position: relative;
-  align-self: center;
-  width: 100%;
-  aspect-ratio: 5 / 7;
-}
-
-.booster {
-  --rot: 0deg;
-  --dx: 0%;
-  position: absolute;
-  inset: 4% 12%;
-  border-radius: 7px;
-  overflow: hidden;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--tier) 70%, #fff), var(--tier) 45%, color-mix(in srgb, var(--tier) 40%, #000));
-  box-shadow:
-    0 10px 18px -8px rgb(0 0 0 / 0.85),
-    inset 0 0 0 1px rgb(255 255 255 / 0.35);
-  transform: translateX(var(--dx)) rotate(var(--rot));
-  transform-origin: 50% 90%;
-  transition: transform 0.35s ease;
-}
-
-// Varios sobres en abanico (Jumbo ×2, Mega ×3).
-.stack[data-n='2'] .booster {
-  &:nth-child(1) {
-    --rot: -8deg;
-    --dx: -7%;
-  }
-  &:nth-child(2) {
-    --rot: 7deg;
-    --dx: 8%;
-  }
-}
-
-.stack[data-n='3'] .booster {
-  &:nth-child(1) {
-    --rot: -12deg;
-    --dx: -11%;
-  }
-  &:nth-child(2) {
-    --rot: 0deg;
-    --dx: 0%;
-    z-index: 1;
-  }
-  &:nth-child(3) {
-    --rot: 12deg;
-    --dx: 11%;
-  }
-}
-
-.booster__art {
-  position: absolute;
-  inset: 0;
-  background-size: 210% auto;
-  background-position: 50% 24%;
-  opacity: 0.92;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--tier) 30%, #000) 100%);
-  }
-}
-
-// Foil del color de la rareza con un barrido de brillo.
-.booster__foil {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.45) 45%, transparent 58%) -150% 0 / 250% 100% no-repeat,
-    linear-gradient(160deg, color-mix(in srgb, var(--tier) 35%, transparent), transparent 60%);
-  mix-blend-mode: screen;
-  animation: sweep 4.5s ease-in-out infinite;
-}
-
-.booster__crimp {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 8%;
-  background:
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.3) 0 2px, rgb(255 255 255 / 0.2) 2px 4px),
-    linear-gradient(color-mix(in srgb, var(--tier) 75%, #fff), var(--tier));
-
-  &--top {
-    top: 0;
-  }
-
-  &--bottom {
-    bottom: 0;
-  }
-}
-
-.booster__band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 9%;
-  padding: 3px 4px;
-  background: color-mix(in srgb, var(--tier) 80%, #000);
-  color: #fff;
-  font: 800 0.5rem/1.1 var(--font-display);
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  overflow-wrap: anywhere;
-}
-
-.stack__badge {
-  position: absolute;
-  right: -2px;
-  top: 0;
-  z-index: 2;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #0a0c12;
-  color: #fff;
-  font: 800 0.7rem var(--font-mono);
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--tier) 80%, #fff);
-}
-
-// Dorado: oro de verdad. Leyenda: arcoíris que gira alrededor.
-.offer[data-kind='gold'] .booster {
-  background: linear-gradient(150deg, #fff3b0, #ffcf5a 30%, #b07a10 70%, #ffcf5a);
-}
-
-.offer[data-kind='gold'] .booster__crimp,
-.offer[data-kind='gold'] .booster__band {
-  background: linear-gradient(90deg, #b07a10, #ffe9a8, #b07a10);
-  color: #3d2400;
-}
-
-.offer[data-kind='legend'] .booster::before {
-  content: '';
-  position: absolute;
-  inset: -50%;
-  z-index: 3;
-  background: conic-gradient(from 0deg, #ff5fb4, #ffcf5a, #22d3ee, #7c5cff, #ff5fb4);
-  -webkit-mask: radial-gradient(closest-side, transparent 69%, #000 70%);
-  mask: radial-gradient(closest-side, transparent 69%, #000 70%);
-  animation: spin 5s linear infinite;
-  opacity: 0.9;
-  pointer-events: none;
-}
-
-.offer[data-kind='legend'] .booster__crimp,
-.offer[data-kind='legend'] .booster__band {
-  background: linear-gradient(90deg, #ff5fb4, #ffcf5a, #22d3ee, #7c5cff);
-  color: #fff;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -457,46 +16,579 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+.small {
+  font-size: 0.8125rem;
+}
+.tiny {
+  margin: 0;
+  font-size: 0.72rem;
+}
+h2 {
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
 
-@keyframes sweep {
-  0%,
-  50% {
-    background-position:
-      -150% 0,
-      0 0;
+// ── Cabecera (en el móvil, título y polvo ya van en la barra de arriba) ──
+.head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  &__title {
+    display: none;
+    margin: 0;
+    font: 700 1.9rem var(--font-display);
+    letter-spacing: -0.02em;
   }
-  100% {
-    background-position:
-      250% 0,
-      0 0;
+}
+.dust-pill {
+  margin-left: auto;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-elev);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+
+  svg {
+    color: var(--dust);
+  }
+  .num {
+    color: var(--text);
+  }
+}
+.test-dust {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: none;
+  color: var(--accent-2);
+  font: 600 0.78rem var(--font-body);
+  cursor: pointer;
+}
+.msg {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger-text);
+  font-size: 0.85rem;
+
+  &--ok {
+    background: color-mix(in srgb, var(--success) 14%, transparent);
+    color: var(--price);
+  }
+}
+.off {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 18%, transparent);
+  color: var(--price);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+// ── Oferta del día ──
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.offer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 15% 30%, color-mix(in srgb, var(--elite) 16%, transparent), transparent 60%),
+    var(--bg-elev);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--elite) 30%, transparent);
+
+  &__packs {
+    position: relative;
+    flex: none;
+    width: 96px;
+    height: 150px;
+  }
+  &__pack {
+    position: absolute;
+    left: calc(var(--i) * 10px);
+    top: calc(var(--i) * 6px);
+    width: 80px;
+    rotate: calc((var(--i) - 1) * 6deg);
+  }
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    h2 {
+      font: 700 1.05rem/1.2 var(--font-display);
+    }
+    .btn {
+      align-self: flex-start;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+  }
+  &__price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    strong {
+      font-size: 1.2rem;
+      color: var(--dust);
+    }
+  }
+}
+.earn {
+  display: none;
+}
+
+// ── Bloques ──
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    h2 {
+      font: 700 1.05rem var(--font-display);
+    }
+  }
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--page-pad));
+  padding: 0 var(--page-pad);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: none;
   }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+// Rejilla de sobres premium: 2 columnas en el móvil, 6 en el ordenador.
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ptile {
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg-elev);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--dur-2);
+
+  &:hover {
+    background: var(--bg-elev-2);
+  }
+  app-pack-thumb {
+    width: 64%;
+    margin-bottom: 6px;
+  }
+  &__name {
+    max-width: 100%;
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__game,
+  &__miss {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+  &__price {
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: var(--dust);
+  }
+}
+.empty {
+  grid-column: 1 / -1;
+  padding: 18px;
+  text-align: center;
+}
+.sk-pack {
+  display: block;
+  height: 220px;
+  border-radius: 16px;
+}
+
+// Especiales: filas.
+.specials {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.special {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg-elev);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--bg-elev-2);
+  }
+  &__icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--tier) 18%, var(--bg-elev-2));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier) 45%, transparent);
+    color: var(--tier);
+    font: 700 0.72rem var(--font-display);
+  }
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  &__price {
+    color: var(--dust);
+    font-size: 0.9rem;
   }
 }
 
-@keyframes pulse {
-  to {
-    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.15);
+// Tus sobres.
+.saved {
+  &__target {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+    }
   }
 }
+.btn--sm {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+.select select {
+  appearance: none;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 36px 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-elev-2)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3aabd' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 10px center / 16px;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+.foot {
+  padding-bottom: 12px;
+  text-align: center;
+}
 
-@keyframes flash {
+// ── Hoja de compra ──
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: rgb(4 5 8 / 0.62);
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 18px var(--page-pad) calc(18px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: sheet-up var(--dur-3) var(--ease-out);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h2 {
+      font: 700 1.1rem var(--font-display);
+    }
+  }
+  &__pack {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  &__thumb {
+    flex: none;
+    width: 76px;
+  }
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  &__target {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .btn {
+      min-height: 50px;
+      border-radius: 14px;
+    }
+  }
+}
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-elev-2);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+.qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  &__ctrl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  &__n {
+    min-width: 32px;
+    text-align: center;
+    font-size: 1.1rem;
+  }
+}
+.sum {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  strong {
+    color: var(--dust);
+  }
+  .neg {
+    color: var(--danger-text);
+  }
+}
+@keyframes sheet-up {
   from {
-    opacity: 1;
-  }
-  to {
+    transform: translateY(40px);
     opacity: 0;
   }
 }
 
+// ───────────── Ordenador ─────────────
+@media (min-width: 1024px) {
+  .shop {
+    gap: 26px;
+  }
+  .head {
+    display: flex;
+  }
+  .head__title {
+    display: block;
+  }
+  .dust-pill {
+    margin-left: 0;
+    height: 38px;
+    font-size: 0.85rem;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .offer {
+    padding: 24px 28px;
+    gap: 28px;
+
+    &__packs {
+      width: 140px;
+      height: 200px;
+    }
+    &__pack {
+      width: 116px;
+      left: calc(var(--i) * 12px);
+    }
+    &__text h2 {
+      font-size: 1.5rem;
+    }
+  }
+  .earn {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border-radius: 22px;
+    background: var(--bg-elev);
+
+    h2 {
+      font-size: 0.95rem;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+    .num {
+      color: var(--dust);
+    }
+  }
+  .block__head {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .specials {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sheet {
+    left: 50%;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    width: 440px;
+    border-radius: 22px;
+    transform: translate(-50%, -50%);
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .booster__foil,
-  .offer[data-kind='legend'] .booster::before,
-  .buy--confirm {
+  .sheet {
     animation: none;
   }
 }

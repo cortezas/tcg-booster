@@ -64,7 +64,7 @@
           } @else if (isDuel()) {
             <p class="mode-banner mode-banner--duel" role="status"><strong>Duelo</strong> · gana quien saque la mejor carta</p>
           } @else if (shopKind(); as sk) {
-            <p class="mode-banner mode-banner--shop" role="status" [attr.data-tier]="sk.tier"><strong>{{ sk.name }}</strong> · {{ sk.tagline }}</p>
+            <p class="mode-banner mode-banner--shop" role="status" [attr.data-tier]="sk.tier"><strong>{{ sk.name }}</strong> · {{ p.premiumBoost ? 'Doble de probabilidad de hit (esta expansión no tiene holos)' : sk.tagline }}</p>
           }
           @if (batchIndex() === 0 && !modo()) {
             <!-- La cantidad se elige en la expansión (?sobres=): aquí solo si se entra de otra forma. -->

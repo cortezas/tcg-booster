@@ -504,6 +504,18 @@ guardados en el dispositivo.
   qué trae y su botón "Comprar" con confirmación ("¿Seguro?", se cancela a los 4 s) + "Abrir ×N" si tienes. En modo demo
   hay un botón "+50.000 de polvo de prueba" (solo demo).
 
+- **Rediseño v2 (fase 9)**: la página es "Tienda". Oferta del día (caja de 10 premium de la expansión del día, `dailyGame`
+  + `dailyExpansion`, con cuenta atrás a medianoche), "Cómo conseguir polvo" (ordenador), **sobres premium** por expansión
+  (chips "Las tuyas" = las últimas abiertas, o un juego tuyo; 2 columnas móvil / 6 ordenador; el sobre real en pequeño
+  `shared/components/pack-thumb`), sobres especiales en filas y "Tus sobres" (sin abrir, se abren en la expansión elegida).
+  **Hoja de compra** (móvil desde abajo, ordenador diálogo): cantidad 1-20 con −6 % desde 5 y −10 % desde 10 (`shopTotal`,
+  duplicado en SQL `shop_total`), "Te quedarán", "Comprar y abrir N" (`/open?modo=tienda&sobre=<tipo>&sobres=N`: se abren
+  seguidos, sellados si traen algo asegurado) o "Guardar en el inventario"; sin polvo, "Te falta polvo".
+  **Sobre premium** (`premium`, 1.500, mínimo holo): en expansiones SIN cartas de nivel holo (Escarlata y Púrpura…) no
+  asegura nada y lleva doble de hit (`OpenedPack.premiumBoost`): asegurar "holo o mejor" ahí era asegurar una ultra (el
+  Sobre con Hit de 10.000). Compra de varios: `shop_buy_many` (migración `*_shop_premium_qty.sql`, va DESPUÉS de
+  `*_shop_golden.sql`; aún sin aplicar). "Para tu perfil" (dorsos/marcos/títulos a la venta): pendiente, necesita tablas.
+
 ### Cartas doradas (`GOLDEN_COPIES` = 10)
 
 - Con 10 copias de una carta ultra o mejor, en su ficha: "Fundir 10 en una dorada" → se gastan 9 (normales primero) y la

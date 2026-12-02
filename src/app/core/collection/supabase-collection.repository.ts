@@ -272,6 +272,15 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return toWallet(data as WalletRow);
   }
 
+  async buyShopPacks(kind: string, qty: number): Promise<Wallet> {
+    const { data, error } = await (await this.client()).rpc('shop_buy_many', { p_kind: kind, p_qty: qty });
+    if (error) {
+      if (/insuficiente|insufficient/i.test(`${error.message} ${error.hint ?? ''}`)) throw new InsufficientDustError();
+      throw error;
+    }
+    return toWallet(data as WalletRow);
+  }
+
   async useShopPack(kind: string): Promise<boolean> {
     const { error } = await (await this.client()).rpc('shop_use', { p_kind: kind });
     return !error;

@@ -67,6 +67,8 @@ export abstract class CollectionRepository {
   abstract getShopInventory(): Promise<Record<string, number>>;
   /** Compra un sobre (descuenta el polvo). Lanza `InsufficientDustError` si no llega. */
   abstract buyShopPack(kind: string, cost: number): Promise<Wallet>;
+  /** Compra `qty` sobres del mismo tipo por `cost` en total (con descuento por cantidad; con cuenta, el precio es el del servidor). */
+  abstract buyShopPacks(kind: string, qty: number, cost: number): Promise<Wallet>;
   /** Gasta un sobre del inventario. false si no quedaba. */
   abstract useShopPack(kind: string): Promise<boolean>;
 
