@@ -194,13 +194,6 @@ select:focus-visible {
   &::-webkit-scrollbar {
     display: none;
   }
-  // En el ordenador caben todos: se reparten en varias líneas en vez de esconderse a la derecha.
-  @media (min-width: 1024px) {
-    flex-wrap: wrap;
-    overflow: visible;
-    margin: 0;
-    padding: 0;
-  }
   .chip {
     flex: none;
   }
@@ -662,5 +655,18 @@ select:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .sheet {
     animation: none;
+  }
+}
+
+// Filtro de los sobres premium: un desplegable (hay muchos juegos).
+.premium-filter {
+  display: flex;
+
+  app-dropdown {
+    width: 100%;
+
+    @media (min-width: 700px) {
+      width: 300px;
+    }
   }
 }

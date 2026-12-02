@@ -428,16 +428,26 @@ export class MarketTabComponent {
     },
   });
   protected readonly sellQ = signal('');
-  protected readonly sellChip = signal<'value' | 'ultra' | string>('value');
+  protected readonly sellGame = signal('');
+  protected readonly sellMode = signal<'value' | 'ultra'>('value');
+  protected readonly sellModeOpts: DropdownOption[] = [
+    { value: 'value', label: 'Más valiosas' },
+    { value: 'ultra', label: 'Ultra o mejor' },
+  ];
   protected readonly sellGames = computed(() => {
     const ids = new Set((this.dupes.value() ?? []).map((d) => d.gameId));
     return GAMES.filter((g) => ids.has(g.id));
   });
+  protected readonly sellGameOpts = computed<DropdownOption[]>(() => [
+    { value: '', label: 'Todos tus juegos' },
+    ...this.sellGames().map((g) => ({ value: g.id, label: g.name })),
+  ]);
   protected readonly sellList = computed(() => {
     const q = this.sellQ().trim().toLocaleLowerCase('es');
-    const chip = this.sellChip();
+    const game = this.sellGame();
+    const ultra = this.sellMode() === 'ultra';
     return (this.dupes.value() ?? [])
-      .filter((d) => (chip === 'value' ? true : chip === 'ultra' ? tierScore(d.tier) >= tierScore('ultra') : d.gameId === chip))
+      .filter((d) => (!game || d.gameId === game) && (!ultra || tierScore(d.tier) >= tierScore('ultra')))
       .filter((d) => !q || d.name.toLocaleLowerCase('es').includes(q))
       .slice(0, 60);
   });

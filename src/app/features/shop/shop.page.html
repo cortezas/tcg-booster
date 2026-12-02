@@ -52,11 +52,8 @@
       <h2 id="premium-h">Sobres premium</h2>
       <span class="muted small">Una holo o mejor asegurada en cada uno · <span class="num">{{ fmt(premium.price) }}</span> polvo</span>
     </div>
-    <div class="chips" role="group" aria-label="Qué expansiones ver">
-      <button type="button" class="chip" [class.active]="filter() === 'recent'" [attr.aria-pressed]="filter() === 'recent'" (click)="filter.set('recent')">Las tuyas</button>
-      @for (g of filterGames(); track g.id) {
-        <button type="button" class="chip" [class.active]="filter() === g.id" [attr.aria-pressed]="filter() === g.id" (click)="filter.set(g.id)">{{ g.name }}</button>
-      }
+    <div class="premium-filter">
+      <app-dropdown label="Qué expansiones ver" [options]="premiumFilterOpts()" [value]="filter()" (changed)="setPremiumFilter($event)" />
     </div>
     @if (premiumItems.isLoading() && !premiumItems.hasValue()) {
       <ul class="grid" aria-busy="true" aria-label="Cargando">

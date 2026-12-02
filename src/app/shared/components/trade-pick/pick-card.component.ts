@@ -121,23 +121,31 @@ import { TradeItem } from './trade-item';
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    // Rareza y valor en dos líneas: en 3-4 columnas no caben juntos sin cortar la rareza.
     .meta {
       display: flex;
-      justify-content: space-between;
-      gap: 4px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
       margin-top: -3px;
       min-width: 0;
 
       .rarity-pill {
         font-size: 11px;
         gap: 5px;
-        min-width: 0;
+        // En bloque (no flex) para que text-overflow ponga «…» en las rarezas largas.
+        display: block;
+        max-width: 100%;
+        white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
 
         &::before {
+          display: inline-block;
           width: 7px;
           height: 7px;
+          margin-right: 5px;
+          vertical-align: 1px;
         }
       }
     }

@@ -110,6 +110,13 @@ export class ShopPage {
     const rank = (g: { id: string; auto?: boolean }) => (g.auto ? 2 : mine.has(g.id as GameId) ? 0 : 1);
     return [...this.games()].sort((a, b) => rank(a) - rank(b));
   });
+  protected readonly premiumFilterOpts = computed((): DropdownOption[] => [
+    { value: 'recent', label: 'Tus expansiones recientes' },
+    ...this.filterGames().map((g) => ({ value: g.id, label: g.name })),
+  ]);
+  protected setPremiumFilter(v: string | null): void {
+    this.filter.set((v || 'recent') as 'recent' | GameId);
+  }
   private readonly recent = resource({
     loader: async () => {
       const openings = await this.collection.getOpenings(150).catch(() => []);

@@ -494,18 +494,11 @@
   .search {
     flex: none;
   }
-  .chip-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    @media (min-width: 1024px) {
-      flex-wrap: wrap;
-      overflow: visible;
-      margin: 0;
-      padding: 0;
-    }
-  }
+}
+.sell__filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
 }
 .pgrid {
   display: grid;

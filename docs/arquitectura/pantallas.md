@@ -177,5 +177,5 @@ que decide— resaltada), el marcador sube con la suma y al final enseña la pun
   filas que la ocultan (`scrollbar-width: none`) siguen igual.
 - `WheelScrollService` (arrancado en `app.ts`): con ratón, la rueda vertical mueve en horizontal las filas que solo se
   desplazan a lo ancho (chips, estantes, pestañas) mientras les quede recorrido.
-- En el ordenador, los chips de juegos de la Tienda (sobres premium, ahora con todos los juegos) y de «Vender una
-  repetida» se reparten en varias líneas.
+- Listas de juegos (son muchos y crecen): siempre `<app-dropdown>`, nunca una fila de chips. Tienda → sobres premium
+  («Tus expansiones recientes» + todos los juegos) y Mercadillo → «Vender una repetida» (Juego + Más valiosas / Ultra).
