@@ -13,6 +13,7 @@ import {
 import { PackHint } from '../../../core/pack/pack-art';
 import { RarityTier } from '../../../core/models';
 import { RarityFxComponent } from './rarity-fx.component';
+import { PackSealComponent } from './pack-seal.component';
 import { CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { FeedbackService } from '../../../shared/services/feedback.service';
 
@@ -27,7 +28,7 @@ import { FeedbackService } from '../../../shared/services/feedback.service';
  */
 @Component({
   selector: 'app-booster-pack',
-  imports: [CardBackComponent, RarityFxComponent],
+  imports: [CardBackComponent, RarityFxComponent, PackSealComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booster-pack.component.html',
   styleUrl: './booster-pack.component.scss',
@@ -39,6 +40,8 @@ import { FeedbackService } from '../../../shared/services/feedback.service';
     '[attr.data-hint]': 'hint()',
     '[style.--hint-c]': "fxTier() ? 'var(--tier-' + fxTier() + ')' : null",
     '[class.is-fx]': 'showFx()',
+    '[class.is-sealed]': 'sealed()',
+    '[class.is-split]': 'split()',
     '[attr.data-game]': 'gameId() || null',
     '[style.--tear]': 'progress()',
     '[style.--pack-color]': 'color()',
@@ -61,6 +64,19 @@ export class BoosterPackComponent {
   /** Imagen de la carta de portada (se recorta su ventana de ilustración). */
   readonly artUrl = input<string | null>(null);
   readonly hint = input<PackHint>('none');
+  /** Sobre premium (fase 8): sello de lacre que se mantiene pulsado; no se rasga. */
+  readonly sealed = input(false);
+  /** El sello se ha roto: el sobre (partido en dos) desaparece. */
+  protected readonly split = signal(false);
+
+  protected onSealStarted(): void {
+    this.notify();
+  }
+  protected onSealOpened(): void {
+    this.split.set(true);
+    this.opened.emit();
+  }
+
   /** Rarezas de las cartas en el orden en que se revelan: el abanico al abrir (las buenas llevan su color). */
   readonly fanTiers = input<readonly RarityTier[]>([]);
   /** Abanico de salida (arco de ~9° entre cartas) y vuelta a la pila; las de ultra o mejor con su borde. */
@@ -122,7 +138,7 @@ export class BoosterPackComponent {
   private notified = false;
 
   protected onPointerDown(e: PointerEvent): void {
-    if (this.torn()) return;
+    if (this.torn() || this.sealed()) return;
     this.startX = e.clientX;
     this.moved = false;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -165,7 +181,7 @@ export class BoosterPackComponent {
 
   /** Para teclado / lectores de pantalla. */
   protected onActivate(): void {
-    if (this.torn()) return;
+    if (this.torn() || this.sealed()) return;
     this.flipped.set(false);
     this.direction.set('right');
     this.notify();
@@ -178,7 +194,7 @@ export class BoosterPackComponent {
    */
   protected onDocKey(e: KeyboardEvent): void {
     if (e.key !== ' ' && e.key !== 'Enter') return;
-    if (e.repeat || e.defaultPrevented || this.torn()) return;
+    if (e.repeat || e.defaultPrevented || this.torn() || this.sealed()) return;
     const target = e.target as HTMLElement | null;
     if (target && (target === this.packEl().nativeElement || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName))) return;
     e.preventDefault();

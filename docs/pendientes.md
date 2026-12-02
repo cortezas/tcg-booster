@@ -83,6 +83,9 @@ Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de l
 - [ ] Expansión: igual que la cola, cambiar el `SobreArt` del panel por el sobre real.
 - [ ] "Compartir en el muro" es "Ver en el muro" (las tiradas buenas ya salen solas): decidir si
       hace falta compartir a mano otras.
+- [ ] **Fase 10 (Pase)**: rehacer el aviso "¡Has subido al nivel N del pase!" (banda de arriba de `SeasonService.notice`):
+      ahora es una píldora azul enorme estirada con el número y queda horrible (el usuario, 02-12-2026). Hacerlo con el
+      estilo del rediseño (insignia de nivel pequeña, texto, "Ver pase" y cerrar).
 - [ ] Probar todo en un móvil de verdad (las pruebas de móvil han sido con marcos de 390 px en Chrome).
 
 ## Otros pendientes conocidos

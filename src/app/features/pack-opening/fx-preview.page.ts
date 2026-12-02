@@ -41,6 +41,7 @@ const SOURCES = [
         <button type="button" class="chip" [class.active]="mode() === 'stack'" [attr.aria-pressed]="mode() === 'stack'" (click)="mode.set('stack')">Pila</button>
         <button type="button" class="chip" [class.active]="mode() === 'pack'" [attr.aria-pressed]="mode() === 'pack'" (click)="mode.set('pack')">Sobre (aviso al rasgar)</button>
         <button type="button" class="chip" [class.active]="mode() === 'fan'" [attr.aria-pressed]="mode() === 'fan'" (click)="mode.set('fan')">Abanico</button>
+        <button type="button" class="chip" [class.active]="mode() === 'sealed'" [attr.aria-pressed]="mode() === 'sealed'" (click)="mode.set('sealed'); round.set(round() + 1)">Sellado</button>
       </div>
       @if (mode() === 'pack') {
         <div class="chip-row" role="group" aria-label="Aviso del sobre">
@@ -50,6 +51,10 @@ const SOURCES = [
         </div>
         @for (r of [round()]; track r) {
           <app-booster-pack name="151" gameName="Pokémon TCG" gameId="pokemon" series="Escarlata y Púrpura" [hint]="hint()" [hintTier]="hint() === 'serial' ? 'ultra' : null" (opened)="later()" />
+        }
+      } @else if (mode() === 'sealed') {
+        @for (r of [round()]; track r) {
+          <app-booster-pack name="151" gameName="Pokémon TCG" gameId="pokemon" series="Escarlata y Púrpura" [sealed]="true" (opened)="later()" />
         }
       } @else if (mode() === 'fan' && items().length) {
         @for (r of [round()]; track r) {
@@ -119,7 +124,7 @@ export class FxPreviewPage {
   });
 
   // ── Sobre: aviso al rasgar ──
-  protected readonly mode = signal<'stack' | 'pack' | 'fan'>('stack');
+  protected readonly mode = signal<'stack' | 'pack' | 'fan' | 'sealed'>('stack');
   protected readonly hints: { id: PackHint; label: string }[] = [
     { id: 'none', label: 'Nada' },
     { id: 'ultra', label: 'Ultra' },

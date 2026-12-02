@@ -208,6 +208,7 @@ export class PackOpeningPage {
       // Precarga de imágenes para que el revelado sea instantáneo.
       for (const p of pack.cards) new Image().src = p.card.imageLarge;
       this.pack.set(pack);
+      this.sealedPack.set(this.sealed());
       this.round.update((r) => r + 1);
       this.stage.set('sealed');
       this.slow.set(false);
@@ -279,6 +280,14 @@ export class PackOpeningPage {
     }
     this.stage.set('summary');
   }
+
+  /**
+   * Sobre premium sellado (fase 8): los que traen una carta buena asegurada — de la tienda con mínimo (con Hit, Mega,
+   * Dorado, Leyenda) o los del pase (con hit, dorado). Se abre manteniendo el sello y la asegurada sale la primera.
+   */
+  private readonly sealed = computed(() => !!this.shopKind()?.min || (this.batchSize() === 1 && !this.modo() && !!this.special()));
+  /** Se fija al preparar el sobre: el especial del pase se gasta al primer gesto y el sello no debe desaparecer. */
+  protected readonly sealedPack = signal(false);
 
   // ── Abanico (Ajustes → "Elegir el orden"): las cartas boca abajo y tú eliges cuál revelar. No en duelos. ──
   private readonly prefs = inject(OpeningPrefsService);
@@ -404,6 +413,7 @@ export class PackOpeningPage {
           : {};
     const bought = this.shopKind();
     if (bought && !this.saving) void this.shop.use(bought.kind);
+    const sealedNow = this.sealedPack();
     const usedSpecial = this.batchSize() === 1 && !this.modo() ? this.special() : null;
     if (usedSpecial) {
       void this.season.usePack(usedSpecial);
@@ -414,10 +424,12 @@ export class PackOpeningPage {
       const hit = hasHit(pack.cards);
       this.pity.set(hit ? 0 : Math.min(PITY_LIMIT, this.pity() + 1));
       if (hit) this.boxHits++;
-      return revealOrder(
+      const ordered = revealOrder(
         pack.cards.map((pulled, i): RevealItem => ({ pulled, isNew: records[i].isNew })),
         (item) => item.pulled,
       );
+      // Sellado: la carta asegurada (la mejor) sale la primera, sola y en grande; luego el resto como siempre.
+      return sealedNow ? [ordered[ordered.length - 1], ...ordered.slice(0, -1)] : ordered;
     });
     return this.saving;
   }

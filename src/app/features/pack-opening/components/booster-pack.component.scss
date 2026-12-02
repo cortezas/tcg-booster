@@ -1289,3 +1289,20 @@ $teeth: 8px;
     animation: none;
   }
 }
+
+// Sobre sellado (premium): no se rasga; al romper el sello, el sobre se parte (las mitades van en app-pack-seal).
+:host(.is-sealed) .pack {
+  cursor: default;
+}
+:host(.is-sealed) .pack__tearline {
+  display: none;
+}
+:host(.is-split) .pack__flipper,
+:host(.is-split) .pack__shadow {
+  visibility: hidden;
+}
+.seal-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  text-align: center;
+}

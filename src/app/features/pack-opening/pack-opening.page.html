@@ -125,7 +125,8 @@
               [artUrl]="coverArt()"
               [hint]="hint()"
               [hintTier]="bestTier()"
-              [fanTiers]="fanTiers()"
+              [fanTiers]="sealedPack() ? [] : fanTiers()"
+              [sealed]="sealedPack()"
               (interacted)="onInteracted()"
               (opened)="onOpened()"
             />
