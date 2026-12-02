@@ -185,6 +185,23 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     });
   }
 
+  async getSeasonElite(season: string): Promise<boolean> {
+    return readJson<boolean>(await this.db.meta.get(`season-elite-${season}`), false);
+  }
+
+  buySeasonElite(season: string, price: number): Promise<Wallet> {
+    return this.db.transaction('rw', this.db.meta, async () => {
+      const key = `season-elite-${season}`;
+      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
+      if (readJson<boolean>(await this.db.meta.get(key), false)) return wallet;
+      if (wallet.dust < price) throw new InsufficientDustError();
+      wallet.dust -= price;
+      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
+      await this.db.meta.put({ key, value: JSON.stringify(true) });
+      return wallet;
+    });
+  }
+
   async getGolden(): Promise<string[]> {
     return readJson<string[]>(await this.db.meta.get(GOLDEN_KEY), []);
   }

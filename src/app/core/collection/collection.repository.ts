@@ -72,6 +72,12 @@ export abstract class CollectionRepository {
   /** Gasta un sobre del inventario. false si no quedaba. */
   abstract useShopPack(kind: string): Promise<boolean>;
 
+  // ── Pase Élite ──
+  /** Si has comprado el Pase Élite de esa temporada. */
+  abstract getSeasonElite(season: string): Promise<boolean>;
+  /** Compra el Pase Élite (descuenta el polvo; con cuenta, el precio es el del servidor). Lanza `InsufficientDustError`. */
+  abstract buySeasonElite(season: string, price: number): Promise<Wallet>;
+
   // ── Cartas doradas ──
   /** Ids de las cartas que tienes en dorada. */
   abstract getGolden(): Promise<string[]>;

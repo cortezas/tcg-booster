@@ -69,7 +69,13 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
         descuento, "Comprar y abrir N" seguidos y sellados). Al subir: aplicar también `20261202010000_shop_premium_qty.sql`
         (después de `shop_golden`). Falta "Para tu perfil" (dorsos, marcos y títulos a la venta: tablas nuevas, preguntar).
         Precio del premium (1.500) a confirmar con el usuario.
-  - [ ] 10 · Pase · [ ] 11 · Perfil.
+  - [x] 10 · Pase (cabecera con nivel/XP/+XP hoy, Pase Élite con polvo a 4.000 que incluye lo alcanzado, recompensas en
+        línea vertical en el móvil y carril de 10 niveles en el ordenador con "Recoger todo", retos de hoy —nuevos, dan
+        XP solos— y de la semana, aviso de nivel nuevo). Al subir: aplicar `20261202020000_season_elite.sql` (con tu OK).
+        Premios de sobres = los "sobres premium con hit / dorados" de siempre (ya se abren sellados). Los premios no
+        llenan los 50 niveles en las dos columnas (los de la temporada en curso; cambiarlos movería lo ya recogido).
+        A confirmar con el usuario: precio del Élite (4.000) y la XP de los retos diarios (50-120 cada uno).
+  - [ ] 11 · Perfil.
   - [ ] Al subir (el finde): el límite ya es 3.000 (hotfix 02-12, migración en main) y subir tienda + doradas.
 
 ## Para después de las fases del rediseño (repaso final)
@@ -90,9 +96,8 @@ Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de l
 - [ ] Expansión: igual que la cola, cambiar el `SobreArt` del panel por el sobre real.
 - [ ] "Compartir en el muro" es "Ver en el muro" (las tiradas buenas ya salen solas): decidir si
       hace falta compartir a mano otras.
-- [ ] **Fase 10 (Pase)**: rehacer el aviso "¡Has subido al nivel N del pase!" (banda de arriba de `SeasonService.notice`):
-      ahora es una píldora azul enorme estirada con el número y queda horrible (el usuario, 02-12-2026). Hacerlo con el
-      estilo del rediseño (insignia de nivel pequeña, texto, "Ver pase" y cerrar).
+- [x] **Fase 10 (Pase)**: aviso "¡Has subido al nivel N!" rehecho: tarjeta flotante (abajo en el móvil, arriba a la
+      derecha en el ordenador) con insignia, premios por recoger, "Recoger" y cerrar; se va sola a los 9 s.
 - [ ] Probar todo en un móvil de verdad (las pruebas de móvil han sido con marcos de 390 px en Chrome).
 
 ## Otros pendientes conocidos

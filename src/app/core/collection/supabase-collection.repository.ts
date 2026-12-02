@@ -286,6 +286,22 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return !error;
   }
 
+  async getSeasonElite(season: string): Promise<boolean> {
+    const db = await this.client();
+    const { data, error } = await db.from('season_elite').select('season').eq('user_id', await this.userId()).eq('season', season).maybeSingle();
+    if (error) throw error;
+    return !!data;
+  }
+
+  async buySeasonElite(season: string): Promise<Wallet> {
+    const { data, error } = await (await this.client()).rpc('season_buy_elite', { p_season: season });
+    if (error) {
+      if (/insuficiente|insufficient/i.test(`${error.message} ${error.hint ?? ''}`)) throw new InsufficientDustError();
+      throw error;
+    }
+    return toWallet(data as WalletRow);
+  }
+
   async getGolden(): Promise<string[]> {
     const db = await this.client();
     const uid = await this.userId();

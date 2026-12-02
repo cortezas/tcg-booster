@@ -488,8 +488,19 @@ guardados en el dispositivo.
   Social) y en el 50 la carta exclusiva "Guardiana Estelar" (diseño propio en CSS) o un Comodín estelar.
 - Con cuenta: `season_claims` (lo reclamado), `season_uses` (lo gastado) y funciones `season_claim`, `season_use_pack`,
   `season_redeem_wildcard`. Sin cuenta (demo): localStorage `tb-season-s1`.
-- Aviso en la app al subir de nivel (`SeasonService.notice`, banda arriba con "Ver pase", no sale abriendo sobres) y punto
-  en la pestaña "Pase" si hay premios por reclamar. Ruta `/temporada`.
+- Aviso al subir de nivel (`SeasonService.notice`): tarjeta flotante (`.lvl-toast` en `app.ts`: abajo en el móvil, arriba a
+  la derecha en el ordenador), "Recoger"/"Ver" y cerrar; se va sola a los 9 s y no sale abriendo sobres. Ruta `/temporada`.
+- **Rediseño v2 (fase 10)**: cabecera (insignia de nivel, temporada, días, XP y "+XP hoy" = `todayXp`), **Pase Élite con
+  polvo** (`ELITE_PRICE` 4.000, duplicado en SQL `season_elite_price()`, tabla `season_elite` + `season_buy_elite`, migración
+  `*_season_elite.sql` aún sin aplicar; en local, meta `season-elite-<id>` en Dexie). Incluye lo ya alcanzado; los 5 retos
+  semanales siguen desbloqueándolo. Recompensas: móvil = línea vertical Gratis | nivel | Élite (solo niveles con premio y
+  el tuyo) con pestañas Recompensas/Retos; ordenador (≥1024) = carril de 10 niveles con flechas (abre en la página del
+  primer premio por recoger) y "Recoger todo". Estados: recogido/bloqueado atenuados, listo = borde del polvo que brilla,
+  Élite sin pase = candado; cada 5 niveles premio grande (`isBigLevel`). Los premios de sobres se llaman "sobres premium
+  con hit / dorados" (los de siempre, se abren sellados).
+- **Retos de hoy** (`core/economy/daily-challenges.ts`, puro y con tests): 3 al día, deterministas, se cumplen solos con los
+  sobres del día (`DayStats` por día en `SeasonService`) y dan 50-120 XP cada uno (fuera del tope diario). Los semanales se
+  reclaman también en el pase (+600 XP y puntos).
 
 ### Tienda de sobres (`core/economy/shop.ts`, `shop.service.ts`, `features/shop`, migración `*_shop_golden.sql`)
 

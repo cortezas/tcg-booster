@@ -102,15 +102,22 @@ const ICONS = {
     }
     @if (season.notice(); as n) {
       @if (!immersive()) {
-        <div class="notice notice--season" role="status">
-          <span class="season-badge num" aria-hidden="true">{{ n.level }}</span>
-          <span>
-            <strong>¡Has subido al nivel {{ n.level }} del pase!</strong>
-            @if (n.claimable > 0) { Tienes {{ n.claimable }} {{ n.claimable === 1 ? 'premio' : 'premios' }} por reclamar. }
+        <!-- Aviso de subida de nivel: tarjeta flotante (abajo en el móvil, arriba a la derecha en el ordenador). -->
+        <div class="lvl-toast" role="status">
+          <span class="lvl-toast__badge" aria-hidden="true"><small>NIVEL</small><b class="num">{{ n.level }}</b></span>
+          <span class="lvl-toast__text">
+            <strong>¡Has subido al nivel {{ n.level }}!</strong>
+            <span>
+              @if (n.claimable > 0) {
+                <span class="num">{{ n.claimable }}</span> {{ n.claimable === 1 ? 'premio' : 'premios' }} por recoger en el pase
+              } @else {
+                Pase de temporada
+              }
+            </span>
           </span>
-          <a class="btn btn--primary notice__action" routerLink="/temporada" (click)="season.dismissNotice()">Ver pase</a>
-          <button type="button" class="notice__close" aria-label="Cerrar aviso" (click)="season.dismissNotice()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <a class="lvl-toast__go" routerLink="/temporada" (click)="season.dismissNotice()">{{ n.claimable > 0 ? 'Recoger' : 'Ver' }}</a>
+          <button type="button" class="lvl-toast__close" aria-label="Cerrar aviso" (click)="season.dismissNotice()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
       }
@@ -242,48 +249,116 @@ const ICONS = {
     </main>
   `,
   styles: `
-    .notice--season {
-      background: linear-gradient(90deg, color-mix(in srgb, #7c5cff 30%, var(--bg-elev)), color-mix(in srgb, #22d3ee 22%, var(--bg-elev)));
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, #22d3ee 50%, transparent);
-      animation: season-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+    .lvl-toast {
+      position: fixed;
+      z-index: 90;
+      left: 12px;
+      right: 12px;
+      bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 8px 10px 10px;
+      border-radius: 18px;
+      background: var(--bg-elev);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--dust) 35%, var(--border)),
+        0 18px 40px rgb(0 0 0 / 0.55);
+      animation: lvl-in 0.45s var(--ease-out);
     }
-    .season-badge {
+    .lvl-toast__badge {
       flex: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      box-shadow:
+        inset 0 0 0 1.5px var(--dust),
+        0 0 18px color-mix(in srgb, var(--dust) 30%, transparent);
+    }
+    .lvl-toast__badge small {
+      font-size: 0.5rem;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: var(--dust);
+    }
+    .lvl-toast__badge b {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      line-height: 1.1;
+    }
+    .lvl-toast__text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    .lvl-toast__text strong {
+      font-size: 0.875rem;
+      color: var(--text);
+    }
+    .lvl-toast__go {
+      flex: none;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      background: var(--dust);
+      color: #2a1e00;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .lvl-toast__go:focus-visible,
+    .lvl-toast__close:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+    .lvl-toast__close {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-dim);
       display: grid;
       place-items: center;
-      font-weight: 800;
-      color: #04121a;
-      background: #22d3ee;
-      box-shadow: 0 0 16px #22d3ee;
+      cursor: pointer;
     }
-    .tabbar__icon {
-      position: relative;
+    .lvl-toast__close:hover {
+      background: var(--bg-elev-2);
+      color: var(--text);
     }
-    .tabbar__dot {
-      position: absolute;
-      top: -2px;
-      right: -4px;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22d3ee;
-      box-shadow: 0 0 8px #22d3ee;
+    @media (min-width: 1024px) {
+      .lvl-toast {
+        left: auto;
+        right: 24px;
+        top: 20px;
+        bottom: auto;
+        width: 380px;
+      }
     }
-    @keyframes season-in {
+    @keyframes lvl-in {
       from {
-        transform: translateY(-12px);
+        transform: translateY(16px);
         opacity: 0;
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .notice--season {
+      .lvl-toast {
         animation: none;
       }
     }
-  
+
     :host {
       display: flex;
       flex-direction: column;

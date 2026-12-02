@@ -1,115 +1,164 @@
 <section class="page season">
-  <section class="hero" aria-labelledby="season-title">
+  <!-- Cabecera: nivel, temporada, días, XP y (ordenador) el botón del Pase Élite. -->
+  <header class="hero" aria-labelledby="season-title">
+    <div class="badge" aria-hidden="true">
+      <span>NIVEL</span>
+      <strong class="num">{{ s.info().level }}</strong>
+    </div>
     <div class="hero__main">
-      <span class="eyebrow-s">Temporada 1 · Pase de coleccionista</span>
-      <h1 class="season-name" id="season-title">{{ s.season.name }}</h1>
-      <p class="season-copy">
-        Cada sobre, reto y sacadón te da experiencia. Sube los 50 niveles antes de que acabe la temporada y llévate
-        dorsos, comodines para elegir cartas, sobres especiales y la carta exclusiva del final.
+      <span class="hero__eyebrow">Temporada 1</span>
+      <h1 class="hero__title" id="season-title">
+        <span class="hero__season">Temporada 1 · </span>{{ s.season.name }}
+        <span class="visually-hidden">, nivel {{ s.info().level }}</span>
+      </h1>
+      <p class="hero__meta">
+        quedan <span class="num">{{ days }} {{ days === 1 ? 'día' : 'días' }}</span> · {{ MAX_LEVEL }} niveles · hoy
+        <span class="num">+{{ fmt(s.todayXp()) }} XP</span>
       </p>
-      <div class="chips">
-        <span class="chip">Quedan <strong class="num">{{ days }} días</strong></span>
-        @if (s.claimable().length) {
-          <button type="button" class="chip chip--go" (click)="claimAll()">Reclamar {{ s.claimable().length }} {{ s.claimable().length === 1 ? 'premio' : 'premios' }}</button>
-        }
-        <span class="chip" [class.chip--ok]="s.eliteUnlocked()">
-          Élite: <strong class="num">{{ s.seasonChallenges() }}/{{ ELITE_CHALLENGES }}</strong> retos
-          @if (s.eliteUnlocked()) { · desbloqueada }
-        </span>
-      </div>
-
-      <div class="level-box">
-        <div class="ring" [style.--p]="pct() / 100">
-          <div class="ring__in"><span>Nivel</span><strong class="num">{{ s.info().level }}</strong></div>
+      <div class="xp">
+        <div class="xp__top">
+          @if (s.info().level < MAX_LEVEL) {
+            <span>Al nivel {{ s.info().level + 1 }}</span>
+            <span class="num">{{ fmt(s.info().into) }} / {{ fmt(s.info().need) }} XP</span>
+          } @else {
+            <span>¡Nivel máximo!</span>
+            <span class="num">{{ fmt(s.info().total) }} XP</span>
+          }
         </div>
-        <div class="xp">
-          <div class="xp__top">
-            @if (s.info().level < MAX_LEVEL) {
-              <span>Al nivel {{ s.info().level + 1 }}</span>
-              <strong class="num">{{ s.info().into.toLocaleString('es-ES') }} / {{ s.info().need.toLocaleString('es-ES') }} XP</strong>
-            } @else {
-              <span>¡Nivel máximo!</span>
-              <strong class="num">{{ s.info().total.toLocaleString('es-ES') }} XP</strong>
-            }
-          </div>
-          <div class="bar"><div class="bar__fill" [style.width.%]="pct()"></div></div>
-          <p class="xp__note">
-            Hoy: <span class="num">{{ s.todayRaw().toLocaleString('es-ES') }}</span> XP de sobres
-            @if (s.todayRaw() > DAILY_CAP) { · ya pasas el tope diario (cuenta un 25 %) } @else { · tope diario {{ DAILY_CAP.toLocaleString('es-ES') }} }
-          </p>
+        <div
+          class="xp__bar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="pctInt()"
+          [attr.aria-label]="s.info().level < MAX_LEVEL ? 'Progreso al nivel ' + (s.info().level + 1) : 'Nivel máximo'"
+        >
+          <span [style.width.%]="pct()"></span>
         </div>
       </div>
     </div>
-
-    <div class="prize">
-      <span class="prize__label">Premio del nivel 50</span>
-      <div class="prize__card" [class.owned]="s.hasSeasonCard()" aria-label="Guardiana Estelar, carta exclusiva de la temporada">
-        <div class="prize__face"><span class="prize__serial">S1</span><div class="prize__star"></div><span class="prize__name">Guardiana Estelar</span></div>
-      </div>
-      <p class="prize__note">
-        @if (s.hasSeasonCard()) { ¡Es tuya! } @else { Carta exclusiva: no sale en ningún sobre. O cámbiala por un Comodín estelar. }
-      </p>
+    <div class="hero__elite">
+      @if (s.eliteUnlocked()) {
+        <span class="elite-on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z" /></svg>Pase Élite activo</span>
+      } @else {
+        <button type="button" class="elite-btn" [class.is-confirm]="eliteConfirm()" [disabled]="busy() === 'elite'" (click)="buyElite()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z" /></svg>
+          @if (eliteConfirm()) { ¿Seguro? · <span class="num">{{ fmt(s.elitePrice) }}</span> } @else { Pase Élite · <span class="num">{{ fmt(s.elitePrice) }}</span> }
+        </button>
+        <span class="hero__elite-note">incluye lo ya alcanzado</span>
+      }
     </div>
-  </section>
+  </header>
+
+  <!-- Pase Élite en el móvil: tarjeta. -->
+  @if (!s.eliteUnlocked()) {
+    <div class="elite-card">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z" /></svg>
+      <div class="elite-card__text">
+        <strong>Pase Élite</strong>
+        <span>Desbloquea la columna derecha, también lo ya alcanzado</span>
+      </div>
+      <button type="button" class="elite-card__buy" [class.is-confirm]="eliteConfirm()" [disabled]="busy() === 'elite'" (click)="buyElite()" [attr.aria-label]="eliteConfirm() ? 'Confirmar compra del Pase Élite por ' + fmt(s.elitePrice) + ' de polvo' : 'Comprar el Pase Élite por ' + fmt(s.elitePrice) + ' de polvo'">
+        @if (eliteConfirm()) { ¿Seguro? } @else { <span class="num">{{ fmt(s.elitePrice) }}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg> }
+      </button>
+    </div>
+  }
 
   @if (msg(); as m) {
     <p class="msg" role="status">{{ m }}</p>
   }
 
-  <section aria-labelledby="track-title">
-    <div class="track-head">
-      <h2 id="track-title">Recompensas por nivel</h2>
-      <div class="legend">
-        <span><i class="dot dot--free"></i>Normal</span>
-        <span><i class="dot dot--elite"></i>Élite ({{ ELITE_CHALLENGES }} retos)</span>
-        <span><i class="dot dot--gold"></i>Hitos</span>
-      </div>
-    </div>
-    <div class="track-scroll">
-      <div class="track">
-        @for (n of levels; track n) {
-          @let fr = free.get(n);
-          @let el = elite.get(n);
-          <div class="cell" [style.grid-column]="n" style="grid-row: 1">
-            @if (fr) {
-              <button
-                type="button"
-                class="node"
-                [class]="'node node--' + state(fr) + (fr.big ? ' node--big' : '')"
-                [disabled]="state(fr) !== 'ready' || !!busy()"
-                [attr.aria-label]="'Nivel ' + n + ': ' + fr.name"
-                (click)="tap(fr)"
-              >
-                <span class="ico" [attr.data-ico]="icon(fr)"></span>
-                <span class="node__name">{{ fr.name }}</span>
-                @if (sparkKey()?.id === fr.id) { <span class="burst" aria-hidden="true"></span> }
-              </button>
-            }
-          </div>
-          <div class="lvl" [class.done]="n < s.info().level" [class.current]="n === s.info().level" [style.grid-column]="n" style="grid-row: 2">
-            <span class="num">{{ n }}</span>
-          </div>
-          <div class="cell" [style.grid-column]="n" style="grid-row: 3">
-            @if (el) {
-              <button
-                type="button"
-                [class]="'node node--elite node--' + state(el) + (el.big ? ' node--big' : '')"
-                [disabled]="state(el) !== 'ready' || !!busy()"
-                [attr.aria-label]="'Nivel ' + n + ' élite: ' + el.name"
-                (click)="tap(el)"
-              >
-                <span class="ico" [attr.data-ico]="icon(el)"></span>
-                <span class="node__name">{{ el.name }}</span>
-                @if (sparkKey()?.id === el.id) { <span class="burst" aria-hidden="true"></span> }
-              </button>
-            }
-          </div>
+  <!-- Pestañas (solo móvil; en el ordenador se ve todo). -->
+  <div class="tabs" role="tablist" aria-label="Pase">
+    <button type="button" role="tab" id="tab-premios" aria-controls="panel-premios" [attr.aria-selected]="tab() === 'premios'" (click)="tab.set('premios')">
+      Recompensas
+      @if (readyCount()) { <span class="tabs__n num">{{ readyCount() }}</span> }
+    </button>
+    <button type="button" role="tab" id="tab-retos" aria-controls="panel-retos" [attr.aria-selected]="tab() === 'retos'" (click)="tab.set('retos')">Retos</button>
+  </div>
+
+  <div class="body" [attr.data-tab]="tab()">
+    <!-- ── Recompensas ── -->
+    <section class="rewards" id="panel-premios" role="tabpanel" aria-labelledby="rewards-title">
+      <div class="rewards__head">
+        <h2 id="rewards-title">
+          Recompensas
+          @if (readyCount()) { <span class="rewards__ready">{{ readyCount() }} por recoger</span> }
+        </h2>
+        <div class="rail-nav">
+          <button type="button" class="arrow" aria-label="Niveles anteriores" [disabled]="page() === 0" (click)="prev()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <span class="rail-nav__range num">{{ page() * 10 + 1 }}–{{ page() * 10 + 10 }}</span>
+          <button type="button" class="arrow" aria-label="Niveles siguientes" [disabled]="page() === pages - 1" (click)="next()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+        @if (readyCount() > 1) {
+          <button type="button" class="claim-all" [disabled]="!!busy()" (click)="claimAll()">Recoger todo</button>
         }
       </div>
-    </div>
-  </section>
 
-  <section class="grid2">
+      <!-- Móvil: línea vertical, Gratis | nivel | Élite. -->
+      <div class="vhead" aria-hidden="true"><span>Gratis</span><span></span><span class="is-elite">Élite</span></div>
+      <ol class="vlist">
+        @for (l of mobileLevels(); track l.n) {
+          <li class="vrow" [class.vrow--big]="l.big">
+            <div class="vrow__side"><ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: l.free, big: l.big }" /></div>
+            <div class="axis" [class.is-reached]="l.n <= s.info().level">
+              <span class="dot num" [class.dot--cur]="l.n === s.info().level" [class.dot--done]="l.n < s.info().level">{{ l.n }}</span>
+            </div>
+            <div class="vrow__side"><ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: l.elite, big: l.big }" /></div>
+          </li>
+        }
+      </ol>
+
+      <!-- Ordenador: carril de 10 niveles. -->
+      <div class="rail">
+        <span class="rail__lane">Gratis</span>
+        @for (l of railLevels(); track l.n) {
+          <ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: l.free, big: l.big }" />
+        }
+        <span></span>
+        @for (l of railLevels(); track l.n) {
+          <div class="rail__axis" [class.is-reached]="l.n <= s.info().level">
+            <span class="dot num" [class.dot--cur]="l.n === s.info().level" [class.dot--done]="l.n < s.info().level">{{ l.n }}</span>
+          </div>
+        }
+        <span class="rail__lane rail__lane--elite">Élite</span>
+        @for (l of railLevels(); track l.n) {
+          <ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: l.elite, big: l.big }" />
+        }
+      </div>
+    </section>
+
+    <!-- ── Retos ── -->
+    <section class="chal" id="panel-retos" role="tabpanel" aria-label="Retos">
+      <div class="chal__group">
+        <div class="chal__head">
+          <h2>Retos<span class="chal__when"> · hoy</span></h2>
+          <span>se renuevan en <span class="num">{{ hoursLeft }} h</span></span>
+        </div>
+        @for (c of today(); track c.id) {
+          <ng-container *ngTemplateOutlet="chalTpl; context: { $implicit: c }" />
+        }
+        <p class="hint">Se cumplen solos al abrir sobres: la XP se suma sin reclamar.</p>
+      </div>
+      <div class="chal__group">
+        <div class="chal__head">
+          <h2>Retos<span class="chal__when"> · esta semana</span></h2>
+          <span>quedan <span class="num">{{ weekDaysLeft }} {{ weekDaysLeft === 1 ? 'día' : 'días' }}</span></span>
+        </div>
+        @for (c of weekly(); track c.id) {
+          <ng-container *ngTemplateOutlet="chalTpl; context: { $implicit: c }" />
+        }
+        <p class="hint">Al reclamarlos: +{{ XP.challenge }} XP y puntos para el ranking.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── Inventario, dorsos y títulos, premio final y cómo se gana XP ── -->
+  <section class="grid2" aria-label="Tu pase">
     <div class="panel">
       <h3>Tu inventario</h3>
       @if (wildcards().length || (s.items()['hit_pack'] ?? 0) > 0 || (s.items()['gold_pack'] ?? 0) > 0) {
@@ -117,12 +166,12 @@
           @for (w of wildcards(); track w.kind) {
             <li><span>{{ w.name }}</span><b class="num">×{{ w.n }}</b></li>
           }
-          @if ((s.items()['hit_pack'] ?? 0) > 0) { <li><span>Sobres con hit</span><b class="num">×{{ s.items()['hit_pack'] }}</b></li> }
-          @if ((s.items()['gold_pack'] ?? 0) > 0) { <li><span>Sobres dorados</span><b class="num">×{{ s.items()['gold_pack'] }}</b></li> }
+          @if ((s.items()['hit_pack'] ?? 0) > 0) { <li><span>Sobres premium con hit</span><b class="num">×{{ s.items()['hit_pack'] }}</b></li> }
+          @if ((s.items()['gold_pack'] ?? 0) > 0) { <li><span>Sobres premium dorados</span><b class="num">×{{ s.items()['gold_pack'] }}</b></li> }
         </ul>
-        <p class="hint">Los comodines se usan tocando una carta que te falte en cualquier colección. Los sobres especiales salen al abrir un sobre.</p>
+        <p class="hint">Los comodines se usan tocando una carta que te falte en cualquier colección. Los sobres premium salen al abrir un sobre (se abren sellados).</p>
       } @else {
-        <p class="hint">Aquí aparecerán tus comodines y sobres especiales cuando los reclames.</p>
+        <p class="hint">Aquí aparecerán tus comodines y sobres premium cuando los recojas.</p>
       }
     </div>
 
@@ -131,16 +180,16 @@
       @if (s.ownedBacks().length || s.ownedTitles().length) {
         <div class="cosmetics">
           @for (b of s.ownedBacks(); track b) {
-            <button type="button" class="cos" [class.on]="s.activeBack() === b" (click)="s.useBack(s.activeBack() === b ? null : b)">
+            <button type="button" class="cos" [class.on]="s.activeBack() === b" [attr.aria-pressed]="s.activeBack() === b" (click)="s.useBack(s.activeBack() === b ? null : b)">
               <img [src]="'backs/' + b + '.jpg'" alt="" />
               <span>{{ s.activeBack() === b ? 'En uso' : 'Usar dorso' }}</span>
             </button>
           }
         </div>
         @if (s.ownedTitles().length) {
-          <div class="titles">
+          <div class="chip-row titles">
             @for (t of s.ownedTitles(); track t) {
-              <button type="button" class="chip" [class.chip--ok]="s.title() === t" (click)="s.useTitle(s.title() === t ? null : t)">{{ t }}</button>
+              <button type="button" class="chip" [class.active]="s.title() === t" [attr.aria-pressed]="s.title() === t" (click)="s.useTitle(s.title() === t ? null : t)">{{ t }}</button>
             }
           </div>
           <p class="hint">El título sale junto a tu nombre en Social.</p>
@@ -150,23 +199,84 @@
       }
     </div>
 
+    <div class="panel panel--prize">
+      <div class="prize__card" [class.owned]="s.hasSeasonCard()" aria-hidden="true">
+        <div class="prize__face"><span class="prize__serial">S1</span><div class="prize__star"></div><span class="prize__name">Guardiana Estelar</span></div>
+      </div>
+      <div>
+        <h3>Premio del nivel 50</h3>
+        <p class="hint">
+          @if (s.hasSeasonCard()) { ¡La Guardiana Estelar es tuya! } @else { Guardiana Estelar: carta exclusiva que no sale en ningún sobre. O cámbiala por un Comodín estelar. }
+        </p>
+      </div>
+    </div>
+
     <div class="panel">
-      <h3>Cómo se gana experiencia</h3>
+      <h3>Cómo se gana XP</h3>
       <ul class="inv">
         <li><span>Abrir un sobre</span><b class="num">+{{ XP.pack }}</b></li>
         <li><span>Carta nueva</span><b class="num">+{{ XP.newCard }}</b></li>
-        <li><span>Ultra o mejor</span><b class="num">+{{ XP.hit }}</b></li>
-        <li><span>Secreta, especial o dorada</span><b class="num">+{{ XP.bigHit }}</b></li>
+        <li><span>Ultra o ilustración</span><b class="num">+{{ XP.hit }}</b></li>
+        <li><span>Especial o hiper</span><b class="num">+{{ XP.bigHit }}</b></li>
         <li><span>Sobre del día</span><b class="num">+{{ XP.daily }}</b></li>
-        <li><span>Reto semanal (en Estadísticas)</span><b class="num">+{{ XP.challenge }}</b></li>
+        <li><span>Retos de hoy</span><b class="num">+50 a +120</b></li>
+        <li><span>Reto semanal</span><b class="num">+{{ XP.challenge }}</b></li>
         <li><span>Ganar un duelo</span><b class="num">+{{ XP.duelWin }}</b></li>
       </ul>
-      <p class="hint">A partir de {{ DAILY_CAP.toLocaleString('es-ES') }} XP de sobres en un día, el resto cuenta un 25 %. La pista élite se desbloquea con {{ ELITE_CHALLENGES }} retos semanales en la temporada.</p>
+      <p class="hint">
+        A partir de {{ fmt(DAILY_CAP) }} XP de sobres en un día, el resto cuenta un 25 %. La columna Élite se desbloquea con el
+        Pase Élite o con {{ ELITE_CHALLENGES }} retos semanales en la temporada.
+      </p>
     </div>
   </section>
 
   <a class="back-home" routerLink="/">Volver a los juegos</a>
 </section>
+
+<!-- Premio de un nivel (gratis o élite). -->
+<ng-template #cellTpl let-r let-big="big">
+  @if (r) {
+    @let st = state(r);
+    <button
+      type="button"
+      class="cell"
+      [class.cell--elite]="r.lane === 'elite'"
+      [class.cell--big]="big"
+      [attr.data-state]="st"
+      [disabled]="st !== 'ready' || !!busy()"
+      [attr.aria-label]="aria(r)"
+      (click)="tap(r)"
+    >
+      <svg class="cell__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="icon(r.kind)" /></svg>
+      <span class="cell__name">{{ r.name }}</span>
+      @if (stateText(st); as t) { <span class="cell__state">{{ t }}</span> }
+      @if (r.lane === 'elite' && !s.eliteUnlocked()) {
+        <svg class="cell__lock" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+      }
+      @if (sparkKey()?.id === r.id) { <span class="burst" aria-hidden="true"></span> }
+    </button>
+  } @else {
+    <span class="cell cell--empty" aria-hidden="true"></span>
+  }
+</ng-template>
+
+<!-- Un reto (de hoy o de la semana). -->
+<ng-template #chalTpl let-c>
+  <div class="ch" [class.ch--done]="c.done && !c.claimable">
+    <div class="ch__main">
+      <span class="ch__title">{{ c.title }}</span>
+      <div class="ch__prog">
+        <span class="ch__bar" aria-hidden="true"><span [style.width.%]="(c.value / c.target) * 100"></span></span>
+        <span class="ch__val num">{{ c.done ? 'Hecho' : c.value + '/' + c.target }}</span>
+      </div>
+    </div>
+    @if (c.claimable) {
+      <button type="button" class="ch__claim" [disabled]="!!busy()" (click)="claimWeekly(c)">Reclamar <span class="num">+{{ c.xp }}</span></button>
+    } @else {
+      <span class="ch__xp num">+{{ c.xp }}</span>
+    }
+  </div>
+</ng-template>
 
 @if (choosing(); as r) {
   <div class="choice" role="dialog" aria-modal="true" aria-labelledby="choice-title">
@@ -179,7 +289,7 @@
           <span>Carta exclusiva de la temporada</span>
         </button>
         <button type="button" class="choice__opt" [disabled]="!!busy()" (click)="doClaim(r, 'wild_star')">
-          <span class="ico big" data-ico="wild"></span>
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--dust)" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" /></svg>
           <strong>Comodín estelar</strong>
           <span>La carta que quieras de cualquier expansión</span>
         </button>

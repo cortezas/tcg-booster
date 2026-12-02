@@ -2,14 +2,17 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { SupabaseClientProvider } from '../auth/supabase-client';
+import { CollectionRepository } from '../collection/collection.repository';
 import { CollectionService } from '../collection/collection.service';
 import { GameId, PackOpening } from '../models';
 import { SocialExtrasService } from '../social/extras.service';
 import { weekStart } from './challenges';
+import { addToDay, DailyChallenge, dailyChallengeXp, dailyChallenges, DayStats, EMPTY_DAY } from './daily-challenges';
 import { activeSeasonBack, setSeasonBack } from './season-cosmetics';
 import {
   cappedDay,
   ELITE_CHALLENGES,
+  ELITE_PRICE,
   levelFromXp,
   localDay,
   packXp,
@@ -57,11 +60,16 @@ export class SeasonService {
   private readonly supabase = inject(SupabaseClientProvider);
   private readonly collection = inject(CollectionService);
   private readonly extras = inject(SocialExtrasService);
+  private readonly repo = inject(CollectionRepository);
   readonly season = SEASON;
   readonly rewards = REWARDS;
 
   /** XP en bruto de sobres por día local. */
   private readonly dayRaw = signal<ReadonlyMap<string, number>>(new Map());
+  /** Cuentas de cada día (para los retos diarios). */
+  private readonly dayStats = signal<ReadonlyMap<string, DayStats>>(new Map());
+  /** Pase Élite comprado con polvo. */
+  readonly eliteBought = signal(false);
   private readonly duelWins = signal(0);
   private readonly seenIds = new Set<number>();
   readonly loaded = signal(false);
@@ -80,12 +88,25 @@ export class SeasonService {
     }
     return n;
   });
-  readonly eliteUnlocked = computed(() => this.seasonChallenges() >= ELITE_CHALLENGES);
+  readonly eliteUnlocked = computed(() => this.eliteBought() || this.seasonChallenges() >= ELITE_CHALLENGES);
+  readonly elitePrice = ELITE_PRICE;
+
+  /** XP de los retos diarios cumplidos en la temporada (no cuentan para el tope diario). */
+  readonly dailyChallengesXp = computed(() => {
+    let xp = 0;
+    for (const [day, st] of this.dayStats()) xp += dailyChallengeXp(day, st);
+    return xp;
+  });
+  /** Retos de hoy con su progreso. */
+  readonly todayChallenges = computed<DailyChallenge[]>(() => {
+    const day = localDay(Date.now());
+    return dailyChallenges(day, this.dayStats().get(day) ?? EMPTY_DAY);
+  });
 
   readonly totalXp = computed(() => {
     let xp = 0;
     for (const raw of this.dayRaw().values()) xp += cappedDay(raw);
-    return xp + this.seasonChallenges() * XP.challenge + this.duelWins() * XP.duelWin;
+    return xp + this.dailyChallengesXp() + this.seasonChallenges() * XP.challenge + this.duelWins() * XP.duelWin;
   });
   readonly info = computed(() => levelFromXp(this.totalXp()));
   /** XP de sobres hoy (para enseñar el tope diario). */
@@ -104,6 +125,8 @@ export class SeasonService {
     return n;
   });
   readonly todayRaw = computed(() => this.dayRaw().get(localDay(Date.now())) ?? 0);
+  /** XP ganada hoy (sobres con el tope + retos de hoy). */
+  readonly todayXp = computed(() => cappedDay(this.todayRaw()) + this.todayChallenges().reduce((s, c) => s + (c.done ? c.xp : 0), 0));
 
   readonly claimed = computed(() => new Set(this.claims().map((c) => c.rewardId)));
   readonly claimable = computed(() =>
@@ -142,7 +165,14 @@ export class SeasonService {
       if (!this.loaded()) return;
       untracked(() => {
         const seen = readLocal<number>(SEEN_KEY, 0);
-        if (seen && level > seen) this.notice.set({ level, claimable: this.claimable().length, key: Date.now() });
+        if (seen && level > seen) {
+          const key = Date.now();
+          this.notice.set({ level, claimable: this.claimable().length, key });
+          // Se va sola a los 9 s (si no la ha cerrado nadie ni ha llegado otra).
+          setTimeout(() => {
+            if (this.notice()?.key === key) this.notice.set(null);
+          }, 9000);
+        }
         if (level !== seen) writeLocal(SEEN_KEY, level);
       });
     });
@@ -154,6 +184,8 @@ export class SeasonService {
     const openings = await this.collection.getOpeningsSince(seasonStartMs()).catch(() => []);
     for (const o of openings) this.addOpening(o, false);
     this.dayRaw.set(new Map(this.dayRaw()));
+    this.dayStats.set(new Map(this.dayStats()));
+    this.eliteBought.set(await this.repo.getSeasonElite(SEASON.id).catch(() => false));
     await this.extras.loadClaims().catch(() => undefined);
     await this.loadClaims().catch(() => undefined);
     if (this.supabase.enabled) {
@@ -165,7 +197,7 @@ export class SeasonService {
     this.loaded.set(true);
   }
 
-  private addOpening(o: Pick<PackOpening, 'id' | 'openedAt' | 'cards' | 'kind'>, publish = true): void {
+  private addOpening(o: Pick<PackOpening, 'id' | 'openedAt' | 'cards' | 'kind' | 'gameId'>, publish = true): void {
     if (o.openedAt < seasonStartMs() || o.openedAt >= seasonEndMs()) return;
     if (o.id !== undefined) {
       if (this.seenIds.has(o.id)) return;
@@ -174,7 +206,12 @@ export class SeasonService {
     const day = localDay(o.openedAt);
     const map = publish ? new Map(this.dayRaw()) : (this.dayRaw() as Map<string, number>);
     map.set(day, (map.get(day) ?? 0) + packXp(o));
-    if (publish) this.dayRaw.set(map);
+    const stats = publish ? new Map(this.dayStats()) : (this.dayStats() as Map<string, DayStats>);
+    stats.set(day, addToDay(stats.get(day) ?? EMPTY_DAY, o));
+    if (publish) {
+      this.dayRaw.set(map);
+      this.dayStats.set(stats);
+    }
   }
 
   private async loadDuelWins(): Promise<void> {
@@ -256,6 +293,14 @@ export class SeasonService {
     }
     this.uses.update((u) => [...u, kind]);
     this.saveLocal();
+  }
+
+  /** Compra el Pase Élite con polvo (incluye lo ya alcanzado). Lanza `InsufficientDustError` si no llega. */
+  async buyElite(): Promise<void> {
+    if (this.eliteUnlocked()) return;
+    const wallet = await this.repo.buySeasonElite(SEASON.id, ELITE_PRICE);
+    this.collection.setWallet(wallet);
+    this.eliteBought.set(true);
   }
 
   useBack(back: string | null): void {

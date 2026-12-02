@@ -118,43 +118,54 @@ const r = (lane: Reward['lane'], level: number, kind: RewardKind, name: string, 
 
 export const REWARDS: readonly Reward[] = [
   r('free', 1, 'dust', '100 de polvo', 100),
-  r('free', 3, 'hit_pack', 'Sobre con hit'),
+  r('free', 3, 'hit_pack', 'Sobre premium con hit'),
   r('free', 5, 'back', 'Dorso Nebulosa', 1, { value: 'season-nebulosa' }),
   r('free', 8, 'dust', '250 de polvo', 250),
-  r('free', 10, 'hit_pack', 'Sobre con hit'),
+  r('free', 10, 'hit_pack', 'Sobre premium con hit'),
   r('free', 12, 'wild_rare', 'Comodín de rara'),
   r('free', 15, 'dust', '300 de polvo', 300),
-  r('free', 18, 'hit_pack', '2 sobres con hit', 2),
+  r('free', 18, 'hit_pack', '2 sobres premium con hit', 2),
   r('free', 20, 'title', 'Título: Explorador', 1, { value: 'Explorador' }),
   r('free', 23, 'wild_rare', 'Comodín de rara'),
   r('free', 25, 'back', 'Dorso Cometa', 1, { value: 'season-cometa', big: true }),
   r('free', 28, 'dust', '500 de polvo', 500),
-  r('free', 30, 'gold_pack', 'Sobre dorado'),
+  r('free', 30, 'gold_pack', 'Sobre premium dorado'),
   r('free', 33, 'wild_ultra', 'Comodín de ultra'),
-  r('free', 36, 'hit_pack', '2 sobres con hit', 2),
+  r('free', 36, 'hit_pack', '2 sobres premium con hit', 2),
   r('free', 40, 'wild_special', 'Comodín de especial', 1, { big: true }),
   r('free', 43, 'dust', '800 de polvo', 800),
-  r('free', 45, 'gold_pack', 'Sobre dorado'),
+  r('free', 45, 'gold_pack', 'Sobre premium dorado'),
   r('free', 48, 'title', 'Título: Astronauta', 1, { value: 'Astronauta' }),
   r('free', 50, 'choice', 'Guardiana Estelar o Comodín estelar', 1, { big: true }),
   r('elite', 2, 'dust', '400 de polvo', 400),
-  r('elite', 6, 'gold_pack', 'Sobre dorado'),
+  r('elite', 6, 'gold_pack', 'Sobre premium dorado'),
   r('elite', 9, 'wild_rare', 'Comodín de rara'),
   r('elite', 13, 'back', 'Dorso Supernova', 1, { value: 'season-supernova' }),
-  r('elite', 16, 'hit_pack', '3 sobres con hit', 3),
+  r('elite', 16, 'hit_pack', '3 sobres premium con hit', 3),
   r('elite', 19, 'title', 'Título: Cazaestrellas', 1, { value: 'Cazaestrellas' }),
   r('elite', 22, 'wild_ultra', 'Comodín de ultra'),
-  r('elite', 26, 'gold_pack', '2 sobres dorados', 2),
+  r('elite', 26, 'gold_pack', '2 sobres premium dorados', 2),
   r('elite', 31, 'dust', '1.000 de polvo', 1000),
   r('elite', 35, 'back', 'Dorso Galaxia', 1, { value: 'season-galaxia', big: true }),
   r('elite', 38, 'wild_special', 'Comodín de especial'),
-  r('elite', 42, 'gold_pack', '2 sobres dorados', 2),
+  r('elite', 42, 'gold_pack', '2 sobres premium dorados', 2),
   r('elite', 46, 'wild_ultra', '2 comodines de ultra', 2),
   r('elite', 50, 'wild_star', 'Comodín estelar', 1, { big: true }),
 ];
 
-/** Retos semanales que hay que completar en la temporada para la pista élite. */
+/**
+ * Pase Élite (rediseño v2): se compra con polvo e incluye lo ya alcanzado. Precio DUPLICADO en SQL
+ * (`season_elite_price()`, migración `*_season_elite.sql`): cambia los dos. También se desbloquea, como antes, con
+ * `ELITE_CHALLENGES` retos semanales en la temporada (quien ya lo tenía no lo pierde).
+ */
+export const ELITE_PRICE = 4000;
+/** Retos semanales que hay que completar en la temporada para la pista élite (sin pagarla). */
 export const ELITE_CHALLENGES = 5;
+
+/** Cada 5 niveles, premio grande. */
+export function isBigLevel(level: number): boolean {
+  return level % 5 === 0;
+}
 
 /** Comodines: hasta qué nivel de rareza cubren. */
 export const WILDCARD_MAX: Record<'wild_rare' | 'wild_ultra' | 'wild_special' | 'wild_star', RarityTier> = {
