@@ -87,3 +87,16 @@ guardados en el dispositivo.
   se crea y se abre el propio sobre (`?modo=duelo&duelo=<id>`, `kind='duel'`); `submit_duel` puntúa en SQL
   (mejor `pull_score` ×100 + suma). Social → Duelos; medalla "Duelista" por victorias.
 - `CollectionService.registerPack(game, pack, { kind, dailyDay })` y `lastOpeningId` (para enlazar el sobre al duelo).
+
+### Piezas de la fase 13 (Mercadillo y perfil del amigo; `docs/rediseno-fase13/`)
+
+- `shared/components/market/`: `market.ts` (tipo `ListingView`, `listingFlag`, `priceMode`, `dealIds` = chollo si el
+  precio ≤ 60 % de la mediana de su rareza con 3+ anuncios, si no del sugerido `CRAFT_COST/2`; con tests),
+  `app-listing-card` (carta + `.flag` Te falta / La tienes ×N / Tu anuncio + Chollo, `flying` = «¡Comprada!» que vuela,
+  `gone` = llegas tarde), `app-price-button` (comprar / te faltan N / editar), `app-dust-box`, `app-market-shelf`.
+- `shared/components/trade-pick/`: `TradeItem`, `trade-values.ts` (suma, tope 2×, posición del marcador; con tests),
+  `app-pick-card` (`aria-pressed`, anillo perla + ✓), `app-group-header` (plegable), `app-mesa-row`, `app-trade-mesa`
+  (Recibes → balance → Das → botón; huecos vacíos; enviada con abanicos y «Cancelar propuesta»), `app-trade-tray` (móvil,
+  fija sobre las pestañas; oculta ≥ 1024 px).
+- Globales en `styles.scss`: `.flag(--need|--have|--mine|--deal)`, `.fly` (950 ms hacia Inventario), `.stamp-in`,
+  `.gone`, `.btn--sm`. Todas con muestra en `/piezas`.

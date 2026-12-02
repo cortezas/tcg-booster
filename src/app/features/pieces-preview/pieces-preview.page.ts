@@ -16,6 +16,16 @@ import { DuelCard } from '../pack-opening/duel-pairs';
 import { Duel } from '../../core/social/extras.service';
 import { PulledCardRecord } from '../../core/models';
 import { duelScore } from '../social/duels';
+import { CRAFT_COST } from '../../core/economy/dust';
+import { DustBoxComponent } from '../../shared/components/market/dust-box.component';
+import { ListingCardComponent } from '../../shared/components/market/listing-card.component';
+import { MarketShelfComponent, ShelfTab } from '../../shared/components/market/market-shelf.component';
+import { ListingView, dealIds } from '../../shared/components/market/market';
+import { GroupHeaderComponent } from '../../shared/components/trade-pick/group-header.component';
+import { PickCardComponent } from '../../shared/components/trade-pick/pick-card.component';
+import { TradeItem } from '../../shared/components/trade-pick/trade-item';
+import { MesaSide, TradeMesaComponent } from '../../shared/components/trade-pick/trade-mesa.component';
+import { TradeTrayComponent } from '../../shared/components/trade-pick/trade-tray.component';
 
 /**
  * Página de pruebas (rediseño fase 12, sin entrada en el menú): todas las piezas compartidas de la ficha, el buscador,
@@ -23,7 +33,7 @@ import { duelScore } from '../social/duels';
  */
 @Component({
   selector: 'app-pieces-preview-page',
-  imports: [HoloCardComponent, CardSpreadComponent, TradeBalanceComponent, StageTiltDirective, RarityLabelPipe, TradesInboxComponent, DuelsTabComponent, DuelRevealComponent],
+  imports: [HoloCardComponent, CardSpreadComponent, TradeBalanceComponent, StageTiltDirective, RarityLabelPipe, TradesInboxComponent, DuelsTabComponent, DuelRevealComponent, DustBoxComponent, ListingCardComponent, MarketShelfComponent, GroupHeaderComponent, PickCardComponent, TradeMesaComponent, TradeTrayComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page pieces">
@@ -180,6 +190,45 @@ import { duelScore } from '../social/duels';
         }
       }
 
+      <h2 class="eyebrow">Mercadillo · piezas de la fase 13 (de prueba: no toca nada)</h2>
+      <div class="row center">
+        <app-dust-box [amount]="sampleDust()" />
+        <app-dust-box compact [amount]="sampleDust()" />
+        <button type="button" class="btn btn--ghost btn--sm" (click)="sampleDust.set(sampleDust() > 5000 ? 600 : 194022)">Cambiar polvo</button>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="goneId.set(listings()[1]?.id ?? null)">Llegas tarde</button>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="resetMarket()">Reiniciar</button>
+      </div>
+      <app-market-shelf [tabs]="shelfTabs()" (open)="toast.show('Aquí se abre la compra de ' + $event.name, 'dust')" />
+      <div class="lgrid">
+        @for (l of listings(); track l.id) {
+          <app-listing-card [listing]="l" [dust]="sampleDust()" [flying]="flyId() === l.id" [gone]="goneId() === l.id" (open)="toast.show('Ficha de ' + l.name, 'grid')" (buy)="sampleBuy(l)" />
+        }
+      </div>
+
+      <h2 class="eyebrow">Modo cambio · piezas de la fase 13</h2>
+      <div class="tgrid">
+        <div class="tlist">
+          <app-group-header title="Te puede dar · 151" [count]="pickGet().length" meta="Pokémon TCG · tú 80 %" [open]="grpGet()" (toggle)="grpGet.set(!grpGet())" />
+          @if (grpGet()) {
+            <div class="pgrid">
+              @for (c of pickGet(); track c.id) { <app-pick-card [item]="c" [selected]="selGet().has(c.id)" (toggle)="togglePick('get', c.id)" /> }
+            </div>
+          }
+          <app-group-header title="Le puedes dar · 151" [count]="pickGive().length" meta="Pokémon TCG · nora 45 %" [open]="grpGive()" (toggle)="grpGive.set(!grpGive())" />
+          @if (grpGive()) {
+            <div class="pgrid">
+              @for (c of pickGive(); track c.id) { <app-pick-card [item]="c" [selected]="selGive().has(c.id)" (toggle)="togglePick('give', c.id)" /> }
+            </div>
+          }
+        </div>
+        <aside class="mesa-panel" aria-label="Tu propuesta a nora">
+          <app-trade-mesa friend="nora" [get]="mesaGet()" [give]="mesaGive()" [sent]="mesaSent()" (remove)="togglePick($event.side, $event.id)" (pick)="pickFrom($event)" (clear)="clearMesa()" (send)="mesaSent.set(true)" (cancel)="mesaSent.set(false)" />
+        </aside>
+      </div>
+      @if (mesaGet().length || mesaGive().length || mesaSent()) {
+        <app-trade-tray friend="nora" [get]="mesaGet()" [give]="mesaGive()" [sent]="mesaSent()" (openMesa)="toast.show('Aquí se abre la mesa en una hoja', 'grid')" (cancel)="mesaSent.set(false)" />
+      }
+
       <h2 class="eyebrow">Avisos</h2>
       <div class="row center">
         @for (t of toastSamples; track t.text) {
@@ -189,6 +238,52 @@ import { duelScore } from '../social/duels';
     </section>
   `,
   styles: `
+    .lgrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 14px;
+
+      @media (min-width: 1024px) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 26px 18px;
+      }
+    }
+    .tgrid {
+      display: grid;
+      gap: 18px;
+      align-items: start;
+
+      @media (min-width: 1024px) {
+        grid-template-columns: minmax(0, 1fr) 360px;
+      }
+    }
+    .tlist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .pgrid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 12px;
+
+      @media (min-width: 1024px) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 18px 14px;
+      }
+    }
+    .mesa-panel {
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elev);
+
+      @media (min-width: 1024px) {
+        position: sticky;
+        top: 16px;
+      }
+    }
     .pieces {
       display: grid;
       gap: 14px;
@@ -429,4 +524,102 @@ export class PiecesPreviewPage {
     [...(this.cards.value() ?? [])].reverse().map((c) => ({ key: c.card.id, card: c.card, tier: c.tier })),
   );
   protected readonly faceDown = computed<SpreadCard[]>(() => this.spread().slice(0, 3).map((c) => ({ ...c, faceDown: true })));
+
+  // ── Fase 13: Mercadillo y modo cambio (de prueba) ──
+  protected readonly sampleDust = signal(194022);
+  protected readonly flyId = signal<number | null>(null);
+  protected readonly goneId = signal<number | null>(null);
+  private readonly sold = signal<ReadonlySet<number>>(new Set());
+  private readonly allListings = computed<ListingView[]>(() => {
+    const list = this.cards.value() ?? [];
+    const sellers = ['nora', 'iker', 'teo', 'lucia'];
+    const prices = [1200, 30, 900, 15000, 40, 2600, 60, 7000];
+    const base = list.slice(0, 8).map((x, i) => ({
+      id: i + 1,
+      name: x.card.name,
+      imageSmall: x.card.imageSmall,
+      tier: x.tier,
+      rarity: x.card.rarity,
+      reverse: i === 4,
+      expansionName: '151',
+      seller: sellers[i % 4],
+      createdAt: Date.now() - (i + 1) * 47 * 60_000,
+      price: prices[i % prices.length],
+      mine: i === 2,
+      owned: i % 3 === 0 ? 0 : i % 3,
+      deal: false,
+    }));
+    const deals = dealIds(base);
+    return base.map((l) => ({ ...l, deal: deals.has(l.id) }));
+  });
+  protected readonly listings = computed(() => this.allListings().filter((l) => !this.sold().has(l.id)));
+  protected readonly shelfTabs = computed<ShelfTab[]>(() => {
+    const ls = this.listings().filter((l) => !l.mine);
+    return [
+      { key: 'need', label: 'Te faltan y están a la venta', items: ls.filter((l) => l.owned === 0) },
+      { key: 'deal', label: 'Chollos', items: ls.filter((l) => l.deal) },
+      { key: 'new', label: 'Recién puestas', items: [...ls].sort((a, b) => b.createdAt - a.createdAt).slice(0, 8) },
+    ];
+  });
+  protected sampleBuy(l: ListingView): void {
+    if (l.mine) {
+      this.toast.show('Aquí se edita el precio', 'dust');
+      return;
+    }
+    if (this.sampleDust() < l.price) {
+      this.toast.show(`Te faltan ${(l.price - this.sampleDust()).toLocaleString('es-ES')} de polvo`, 'dust');
+      return;
+    }
+    this.flyId.set(l.id);
+    setTimeout(() => {
+      this.flyId.set(null);
+      this.sold.update((s) => new Set([...s, l.id]));
+      this.sampleDust.update((d) => d - l.price);
+      this.toast.show(`¡Comprada! ${l.name} ya está en tu inventario`, 'check');
+    }, 1700);
+  }
+  protected resetMarket(): void {
+    this.sold.set(new Set());
+    this.goneId.set(null);
+    this.flyId.set(null);
+    this.sampleDust.set(194022);
+  }
+
+  protected readonly grpGet = signal(true);
+  protected readonly grpGive = signal(true);
+  protected readonly selGet = signal<ReadonlySet<string>>(new Set());
+  protected readonly selGive = signal<ReadonlySet<string>>(new Set());
+  protected readonly mesaSent = signal(false);
+  private toItems(prefix: string, from: number, n: number): TradeItem[] {
+    return (this.cards.value() ?? []).slice(from, from + n).map((x, i) => ({
+      id: `${prefix}${x.card.id}`,
+      name: x.card.name,
+      imageSmall: x.card.imageSmall,
+      tier: x.tier,
+      rarity: x.card.rarity,
+      value: CRAFT_COST[x.tier],
+      count: 2 + (i % 3),
+    }));
+  }
+  protected readonly pickGet = computed(() => this.toItems('g', 0, 6));
+  protected readonly pickGive = computed(() => this.toItems('d', 1, 4));
+  protected readonly mesaGet = computed(() => this.pickGet().filter((c) => this.selGet().has(c.id)));
+  protected readonly mesaGive = computed(() => this.pickGive().filter((c) => this.selGive().has(c.id)));
+  protected togglePick(side: MesaSide, id: string): void {
+    const sig = side === 'get' ? this.selGet : this.selGive;
+    sig.update((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  }
+  protected pickFrom(side: MesaSide): void {
+    (side === 'get' ? this.grpGet : this.grpGive).set(true);
+    this.toast.show(side === 'get' ? 'Elige en «Te puede dar»' : 'Elige en «Le puedes dar»', 'grid');
+  }
+  protected clearMesa(): void {
+    this.selGet.set(new Set());
+    this.selGive.set(new Set());
+  }
 }

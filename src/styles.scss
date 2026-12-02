@@ -1103,3 +1103,105 @@ select option {
   color: var(--text);
   white-space: nowrap;
 }
+
+// ── Rediseño fase 13 (Mercadillo y perfil del amigo) ──
+// Etiqueta sobre una carta: `.flag--need` (Te falta, lo más visible), `--have` (La tienes ×N), `--mine` (Tu anuncio)
+// arriba a la izquierda; `--deal` (Chollo) arriba a la derecha.
+.flag {
+  position: absolute;
+  left: -4px;
+  top: 8px;
+  z-index: 8;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 11px/1 var(--font-body);
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+
+  &--need {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  &--have {
+    background: rgb(10 12 18 / 0.88);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  &--mine {
+    background: rgb(10 12 18 / 0.88);
+    color: var(--text);
+    border: 1px solid var(--accent);
+  }
+  &--deal {
+    left: auto;
+    right: -4px;
+    background: #17150c;
+    color: var(--dust);
+    border: 1px solid rgb(247 215 116 / 0.45);
+  }
+}
+// La carta comprada salta y vuela a Inventario (950 ms). `--fx/--fy`: hacia dónde (el móvil, abajo).
+.fly {
+  --fx: -640px;
+  --fy: -300px;
+  animation: fly 0.95s var(--ease-out) forwards;
+
+  @media (max-width: 1023px) {
+    --fx: -60px;
+    --fy: 340px;
+  }
+}
+@keyframes fly {
+  30% {
+    transform: translateY(-28px) scale(1.08) rotate(-4deg);
+  }
+  100% {
+    transform: translate(var(--fx), var(--fy)) scale(0.14) rotate(-14deg);
+    opacity: 0.15;
+  }
+}
+// Sello que aparece a los 0,5 s («¡Comprada!»).
+.stamp-in {
+  opacity: 0;
+  animation: stamp-in 0.5s 0.5s var(--ease-out) forwards;
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(2) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+// Ya no está (llegas tarde): apagada. Sin `filter` en elementos 3D (ver CLAUDE.md): va en la imagen.
+.gone img {
+  filter: grayscale(1) brightness(0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fly {
+    animation: none;
+    opacity: 0;
+  }
+  .stamp-in {
+    animation: none;
+    opacity: 1;
+  }
+}
+// Botón pequeño (44 px en el móvil para el dedo; 38 en el ordenador).
+.btn--sm {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+
+  @media (min-width: 1024px) {
+    min-height: 38px;
+  }
+}
