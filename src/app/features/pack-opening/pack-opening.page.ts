@@ -25,6 +25,8 @@ import { PackSummaryComponent } from './components/pack-summary.component';
 import { RevealItem } from './components/reveal-item';
 import { RevealStackComponent } from './components/reveal-stack.component';
 import { FanRevealComponent } from './components/fan-reveal.component';
+import { DuelRevealComponent } from './components/duel-reveal.component';
+import { DuelCard } from './duel-pairs';
 import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
@@ -37,7 +39,7 @@ type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, PackSummaryComponent, SeriesLabelPipe, RarityLabelPipe],
+  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, SeriesLabelPipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
@@ -292,6 +294,40 @@ export class PackOpeningPage {
   // ── Abanico (Ajustes → "Elegir el orden"): las cartas boca abajo y tú eliges cuál revelar. No en duelos. ──
   private readonly prefs = inject(OpeningPrefsService);
   protected readonly useFan = computed(() => this.prefs.fan() && !this.isDuel());
+
+  // ── Duelo cara a cara (fase 8): si el rival ya abrió su sobre, se ven por parejas en vez de la pila ──
+  protected readonly duelData = resource({
+    params: () => (this.isDuel() ? Number(this.duelo()) : undefined),
+    loader: ({ params }) => this.extras.duelFaceOff(params).catch(() => null),
+  });
+  protected readonly duelView = computed(() => {
+    const data = this.duelData.value();
+    const items = this.items();
+    if (!this.isDuel() || !data?.rivalCards?.length || !items.length) return null;
+    const prices = this.prices.value()?.prices;
+    const price = (id: string, reverse: boolean) => {
+      const p = prices?.[id];
+      return p ? (reverse && p.r ? p.r : p.t) || null : null;
+    };
+    const mine: DuelCard[] = items.map((it) => ({
+      cardId: it.pulled.card.id,
+      name: it.pulled.card.name,
+      imageSmall: it.pulled.card.imageSmall,
+      tier: it.pulled.tier,
+      reverse: it.pulled.reverse,
+      price: price(it.pulled.card.id, it.pulled.reverse),
+    }));
+    const theirs: DuelCard[] = data.rivalCards.map((c) => ({
+      cardId: c.cardId,
+      name: c.name,
+      imageSmall: c.imageSmall,
+      tier: c.tier,
+      reverse: c.reverse,
+      price: price(c.cardId, c.reverse),
+    }));
+    return { mine, theirs, rival: data.rival.username };
+  });
+  protected readonly myName = computed(() => this.auth.username() ?? 'Tú');
 
   // ── Rediseño v2: apertura de escritorio ──
   /** Puntos de progreso de la tanda (hasta 10). */

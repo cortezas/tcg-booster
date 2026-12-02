@@ -240,6 +240,26 @@ export class SocialExtrasService {
     return (data as Record<string, unknown>[]).map(toDuel);
   }
 
+  /**
+   * Duelo cara a cara (fase 8): el duelo y, si el rival ya abrió su sobre, sus cartas. Si aún no lo ha abierto, `rival`
+   * va sin cartas y la apertura es la normal (el resultado sale cuando abra el suyo).
+   */
+  async duelFaceOff(
+    duelId: number,
+  ): Promise<{ duel: Duel; rival: { id: string; username: string }; rivalCards: PulledCardRecord[] | null } | null> {
+    if (!this.enabled) return null;
+    const duel = (await this.duels()).find((d) => d.id === duelId);
+    if (!duel) return null;
+    const me = await this.uid();
+    const iAmChallenger = duel.challenger.id === me;
+    const rival = iAmChallenger ? duel.opponent : duel.challenger;
+    const openingId = iAmChallenger ? duel.opponentOpening : duel.challengerOpening;
+    if (!openingId) return { duel, rival, rivalCards: null };
+    const { data, error } = await (await this.db()).from('pack_openings').select('cards').eq('id', openingId).maybeSingle();
+    if (error) throw error;
+    return { duel, rival, rivalCards: ((data as { cards?: PulledCardRecord[] } | null)?.cards ?? null) };
+  }
+
   async createDuel(opponent: string, gameId: GameId, expansionId: string, expansionName: string): Promise<Duel> {
     const { data, error } = await (await this.db()).rpc('create_duel', {
       p_opponent: opponent,

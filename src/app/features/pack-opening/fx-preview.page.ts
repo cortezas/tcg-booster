@@ -6,6 +6,8 @@ import { RevealItem } from './components/reveal-item';
 import { RevealStackComponent } from './components/reveal-stack.component';
 import { BoosterPackComponent } from './components/booster-pack.component';
 import { FanRevealComponent } from './components/fan-reveal.component';
+import { DuelRevealComponent } from './components/duel-reveal.component';
+import { DuelCard } from './duel-pairs';
 import { PackHint } from '../../core/pack/pack-art';
 
 /** De dónde sacar una carta real de cada rareza (151 no tiene holo: la saca de Base). */
@@ -20,7 +22,7 @@ const SOURCES = [
  */
 @Component({
   selector: 'app-fx-preview-page',
-  imports: [RevealStackComponent, BoosterPackComponent, FanRevealComponent],
+  imports: [RevealStackComponent, BoosterPackComponent, FanRevealComponent, DuelRevealComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page fxp">
@@ -41,6 +43,7 @@ const SOURCES = [
         <button type="button" class="chip" [class.active]="mode() === 'stack'" [attr.aria-pressed]="mode() === 'stack'" (click)="mode.set('stack')">Pila</button>
         <button type="button" class="chip" [class.active]="mode() === 'pack'" [attr.aria-pressed]="mode() === 'pack'" (click)="mode.set('pack')">Sobre (aviso al rasgar)</button>
         <button type="button" class="chip" [class.active]="mode() === 'fan'" [attr.aria-pressed]="mode() === 'fan'" (click)="mode.set('fan')">Abanico</button>
+        <button type="button" class="chip" [class.active]="mode() === 'duel'" [attr.aria-pressed]="mode() === 'duel'" (click)="mode.set('duel'); round.set(round() + 1)">Duelo</button>
         <button type="button" class="chip" [class.active]="mode() === 'sealed'" [attr.aria-pressed]="mode() === 'sealed'" (click)="mode.set('sealed'); round.set(round() + 1)">Sellado</button>
       </div>
       @if (mode() === 'pack') {
@@ -51,6 +54,10 @@ const SOURCES = [
         </div>
         @for (r of [round()]; track r) {
           <app-booster-pack name="151" gameName="Pokémon TCG" gameId="pokemon" series="Escarlata y Púrpura" [hint]="hint()" [hintTier]="hint() === 'serial' ? 'ultra' : null" (opened)="later()" />
+        }
+      } @else if (mode() === 'duel' && duel(); as d) {
+        @for (r of [round()]; track r) {
+          <app-duel-reveal [mine]="d.mine" [theirs]="d.theirs" rival="marta" (finished)="round.set(round() + 1)" />
         }
       } @else if (mode() === 'sealed') {
         @for (r of [round()]; track r) {
@@ -124,7 +131,7 @@ export class FxPreviewPage {
   });
 
   // ── Sobre: aviso al rasgar ──
-  protected readonly mode = signal<'stack' | 'pack' | 'fan' | 'sealed'>('stack');
+  protected readonly mode = signal<'stack' | 'pack' | 'fan' | 'sealed' | 'duel'>('stack');
   protected readonly hints: { id: PackHint; label: string }[] = [
     { id: 'none', label: 'Nada' },
     { id: 'ultra', label: 'Ultra' },
@@ -143,6 +150,20 @@ export class FxPreviewPage {
   protected later(): void {
     setTimeout(() => this.round.update((r) => r + 1), 1500);
   }
+
+  /** Duelo de muestra: tú sin la especial (y una poco común de más), el rival sin la hiper (y una común de más). */
+  protected readonly duel = computed(() => {
+    const map = this.byTier.value();
+    if (!map) return null;
+    const card = (t: RarityTier, price: number): DuelCard | null => {
+      const it = map.get(t);
+      return it ? { cardId: it.pulled.card.id, name: it.pulled.card.name, imageSmall: it.pulled.card.imageSmall, tier: t, reverse: false, price } : null;
+    };
+    const ok = (x: DuelCard | null): x is DuelCard => !!x;
+    const mine = (['common', 'uncommon', 'uncommon', 'rare', 'holo', 'ultra', 'illustration', 'hyper'] as RarityTier[]).map((t, i) => card(t, 0.1 + i * 2)).filter(ok);
+    const theirs = (['common', 'common', 'uncommon', 'rare', 'holo', 'ultra', 'illustration', 'special'] as RarityTier[]).map((t, i) => card(t, 0.1 + i * 1.5)).filter(ok);
+    return { mine, theirs };
+  });
 
   protected pick(t: RarityTier | null): void {
     this.only.set(t);

@@ -61,8 +61,10 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
         completa con cola, qué puede salir, anterior, ficha, tira y panel del resumen). La caja de 36 sigue igual.
   - [x] 7 · Efectos por rareza (firmas en la pila y en el sobre al rasgar, sonido por firma; probador `/efectos`). Medido
         en el ordenador sin tirones; falta medir en un móvil de verdad (CPU ×4) y que el usuario lo vea en `/efectos`.
-  - [ ] 8 · Aperturas
-        (la caja se queda como está) · [ ] 9 · Tienda · [ ] 10 · Pase · [ ] 11 · Perfil.
+  - [x] 8 · Aperturas (rasgar mejorada, abanico en Ajustes, sellado para premium, duelo cara a cara; la caja igual).
+        Probado en demo/probador; el duelo cara a cara falta verlo con dos cuentas reales. El sobre del día aún no es
+        premium (no asegura holo): pendiente de decidir en la fase de la tienda/recompensa diaria.
+  - [ ] 9 · Tienda · [ ] 10 · Pase · [ ] 11 · Perfil.
   - [ ] Al subir (el finde): quitar el límite de 1.000 sobres al día (migración nueva) y subir tienda + doradas.
 
 ## Para después de las fases del rediseño (repaso final)

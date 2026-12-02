@@ -613,6 +613,20 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
    Ordenador: Espacio / Intro rasgan el sobre sin tener el foco (`onDocKey`, `document:keydown`; no con la tecla mantenida
    ni sobre botones/campos) y debajo del aviso sale "o pulsa Espacio" (`.key-hint`, solo con ratón).
    En el revelado, ultra o mejor tiñen el fondo (`.tint`) e ilustración/especial/hiper lanzan partículas.
+   **Aperturas (fase 8)**, las decide el tipo de sobre o el modo, nunca un menú:
+   - **Rasgar** (normal): la tira se curva (−16° con `--tear`), luz por el corte (`.pack__cutlight`: perla si no hay
+     nada; del color del aviso si lo hay), 6 chispas en la punta y, al abrir, las cartas salen en abanico (`fanTiers`,
+     ~9° entre cartas; las de ultra o mejor con su borde) y se recogen antes de la pila (`opened` a 1.450 ms).
+   - **Abanico** (Perfil → Ajustes → "Elegir el orden", `OpeningPrefsService`, localStorage `tb-open-fan`; no en duelos):
+     `fan-reveal`, boca abajo en arco, tocas la que quieras y se ve en grande con su firma; "Revelar el resto".
+   - **Sellado** (premium = carta buena asegurada: tienda con `min` —con Hit, Mega, Dorado, Leyenda— y los sobres con hit
+     o dorados del pase): `pack-seal` encima del sobre real; mantener ~1,2 s (o Espacio), se recompone si sueltas, se
+     parte en dos y la asegurada (la mejor) sale la primera. `sealedPack` se fija al preparar (el del pase se gasta al
+     primer gesto). Jumbo/Potenciado no aseguran nada: rasgar.
+   - **Duelo cara a cara**: si el rival ya abrió su sobre (`SocialExtrasService.duelFaceOff`), `duel-reveal` en vez de la
+     pila: parejas de peor a mejor (`duel-pairs.ts`), GANAS/PIERDES/EMPATE, marcador y valor; gana la mejor carta (el
+     resultado oficial sigue siendo `submit_duel`). Si el rival no ha abierto, apertura normal.
+   - **Caja de 36**: no cambia (decisión del usuario).
 4. Sonido y vibración: `shared/services/feedback.service.ts` (Web Audio sintetizado, sin archivos; en ultra o mejor
    un "golpe" de hit: bombo, barrido de brillo con eco y acorde en especial/hiper — `impact()`; patrones de
    vibración por tier). Preferencias por dispositivo en localStorage (`tb-feedback`), en Estadísticas → Ajustes;
