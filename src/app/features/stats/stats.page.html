@@ -1,313 +1,306 @@
-<section class="page">
-  <header class="intro">
+<section class="page profile">
+  <!-- Cabecera (ordenador; en el móvil el título va en la barra de arriba). -->
+  <header class="head">
     <div>
       <span class="eyebrow">Tu bóveda</span>
-      <h1 class="display">Estadísticas</h1>
+      <h1 class="head__title">Perfil</h1>
     </div>
-    @if (auth.enabled && auth.username(); as name) {
-      <div class="account">
-        <span class="account__avatar" aria-hidden="true">{{ name.slice(0, 1).toUpperCase() }}</span>
-        <span class="account__name">{{ name }}</span>
-        @if (auth.isAdmin()) {
-          <a class="btn btn--ghost account__out" routerLink="/admin">Usuarios</a>
-          <a class="btn btn--ghost account__out" routerLink="/admin/imagenes">Imágenes</a>
-        }
-        <button type="button" class="btn btn--ghost account__out" (click)="signOut()">Salir</button>
-      </div>
-    }
+    <div class="head__actions">
+      <a class="btn btn--ghost" href="#ajustes">Ajustes</a>
+      @if (auth.enabled && auth.username()) {
+        <button type="button" class="btn btn--primary" (click)="share()">{{ shareMsg() ?? 'Compartir perfil' }}</button>
+      }
+    </div>
   </header>
 
-  <section class="points" aria-labelledby="points-title">
-    <div class="points__head">
-      <span id="points-title" class="eyebrow">Puntos para el ranking</span>
-      <span class="points__total num">{{ points().total.toLocaleString('es-ES') }}</span>
-      <span class="muted small"><span class="num">{{ medals() }}</span> medallas</span>
-    </div>
-    <dl class="points__list">
-      <div><dt>Cartas distintas</dt><dd class="num">{{ points().cards.toLocaleString('es-ES') }}</dd></div>
-      <div><dt>Rarezas conseguidas</dt><dd class="num">{{ points().rarity.toLocaleString('es-ES') }}</dd></div>
-      <div><dt>Expansiones completas ({{ points().completedCount }})</dt><dd class="num">{{ points().completed.toLocaleString('es-ES') }}</dd></div>
-      <div><dt>A medias, ≥50 % ({{ points().halfCount }})</dt><dd class="num">{{ points().half.toLocaleString('es-ES') }}</dd></div>
-      <div><dt>Juegos ({{ points().gameCount }})</dt><dd class="num">{{ points().games.toLocaleString('es-ES') }}</dd></div>
-    </dl>
-  </section>
-
-  <div class="kpis">
-    <div class="kpi">
-      <span class="kpi__value num">{{ collection.packsOpened() }}</span>
-      <span class="kpi__label">sobres abiertos</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi__value num">{{ collection.uniqueCards() }}</span>
-      <span class="kpi__label">cartas distintas</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi__value num">{{ collection.totalCards() }}</span>
-      <span class="kpi__label">cartas en total</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi__value num">{{ newCardsRate() }}%</span>
-      <span class="kpi__label">eran nuevas</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi__value num kpi__value--dust">{{ collection.wallet().dust.toLocaleString('es-ES') }}</span>
-      <span class="kpi__label">de polvo</span>
-    </div>
-    <div class="kpi">
-      <span class="kpi__value num">{{ collection.wallet().crafted }}</span>
-      <span class="kpi__label">compradas con polvo</span>
-    </div>
-    <div class="kpi kpi--wide">
-      @if (value.value(); as v) {
-        <span class="kpi__value num kpi__value--money">{{ eur(v.total) }}</span>
-        <span class="kpi__label">
-          valor de mercado (Cardmarket)
-          @if (v.priced < v.cards) { · {{ v.priced }} de {{ v.cards }} cartas con precio }
-        </span>
-      } @else {
-        <span class="skeleton sk-kpi"></span>
-        <span class="kpi__label">valor de mercado</span>
-      }
-    </div>
-  </div>
-
-  <section class="streak" aria-labelledby="streak-title">
-    <div class="streak__head">
-      <div>
-        <h2 id="streak-title" class="eyebrow">Racha</h2>
-        <p class="streak__value">
-          <strong class="num">{{ streak().current }}</strong> {{ streak().current === 1 ? 'día' : 'días' }}
-        </p>
-      </div>
-      <p class="muted small streak__note">
-        Récord: <span class="num">{{ streak().best }}</span><br />
-        @if (streak().today) { Hoy ya has abierto } @else if (streak().current > 0) { Abre un sobre hoy para seguir } @else { Abre un sobre para empezar }
-      </p>
-    </div>
-    <ol class="streak__week" aria-label="Últimos 7 días">
-      @for (on of streak().week; track $index; let i = $index) {
-        <li [class.on]="on" [attr.aria-label]="weekLabels()[i] + (on ? ': abriste' : ': sin sobres')">
-          <span class="streak__dot"></span><span class="tiny muted">{{ weekLabels()[i] }}</span>
-        </li>
-      }
-    </ol>
-  </section>
-
-  <section class="challenges" aria-labelledby="ch-title">
-    <div class="section-head">
-      <h2 id="ch-title" class="section-title">Retos de la semana</h2>
-      <span class="muted small">+{{ CHALLENGE_POINTS }} puntos cada uno · se renuevan el lunes</span>
-    </div>
-    <ul>
-      @for (c of challenges(); track c.id) {
-        <li class="challenge" [class.is-done]="c.done">
-          <div class="challenge__text">
-            <strong>{{ c.title }}</strong>
-            <span class="challenge__bar" aria-hidden="true"><span [style.width.%]="(c.value / c.target) * 100"></span></span>
-            <span class="muted tiny num">{{ c.value }}/{{ c.target }}</span>
+  <div class="cols">
+    <!-- ── Columna izquierda: ficha y cifras ── -->
+    <div class="col col--side">
+      <section class="card-player" aria-label="Tu ficha de jugador">
+        <div class="card-player__top">
+          <div class="avatar" role="img" [attr.aria-label]="'Pase nivel ' + season.info().level + ' de ' + MAX_LEVEL" [style.--p]="passPct()">
+            <span class="avatar__in">{{ initial() }}</span>
+            <span class="avatar__lvl num">{{ season.info().level }}</span>
           </div>
-          @if (isClaimed(c)) {
-            <span class="badge badge--complete">Hecho</span>
-          } @else if (c.done) {
-            <button type="button" class="btn btn--primary challenge__claim" (click)="claim(c)">Reclamar +{{ CHALLENGE_POINTS }}</button>
-          }
-        </li>
-      }
-    </ul>
-    @if (claimError(); as e) { <p class="muted small" role="alert">{{ e }}</p> }
-  </section>
-
-  <section class="binder" aria-labelledby="binder-title">
-    <div class="section-head">
-      <h2 id="binder-title" class="section-title">Mi top 9</h2>
-      <span class="muted small">{{ extras.binder().length }}/9 · elige cartas desde su ficha</span>
-    </div>
-    @if (binderCards.value()?.length) {
-      <ul class="binder__grid">
-        @for (b of binderCards.value(); track b.card.id) {
-          <li>
-            <a [routerLink]="['/', b.gameId, b.expansionId]"><app-holo-card [card]="b.card" [tier]="b.tier" /></a>
-          </li>
-        }
-      </ul>
-    } @else {
-      <p class="muted small">Abre la ficha de una carta tuya y toca «Top 9» para enseñarla aquí (y a tus amigos en tu perfil).</p>
-    }
-  </section>
-
-  <section class="achievements" aria-labelledby="ach-title">
-    <div class="section-head">
-      <h2 id="ach-title" class="section-title">Logros</h2>
-      <span class="muted small num">{{ medals() }} medallas</span>
-    </div>
-    <ul class="ach-grid">
-      @for (a of achievements(); track a.id) {
-        <li class="ach" [class.done]="a.done || a.medals > 0" [attr.data-tier]="a.tier">
-          <span class="ach__icon" aria-hidden="true">
-            @if (a.medal) {
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6" /><path d="M8.5 9L6 3h4l2 4 2-4h4l-2.5 6" /></svg>
-            } @else if (a.done) {
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-            } @else {
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-            }
-          </span>
-          <span class="ach__text">
-            <strong>{{ a.title }}</strong>
-            @if (a.medal) {
-              <span class="ach__medal tiny">{{ medalLabel[a.medal] }}{{ a.medals > 1 && !a.id.startsWith('master') ? ' · ' + a.medals + '/4' : '' }}</span>
-            }
-            <span class="muted tiny">{{ a.description }}</span>
-            @if (!a.done && a.target > 1) {
-              <span class="ach__bar" role="progressbar" [attr.aria-valuenow]="a.progress" aria-valuemin="0" [attr.aria-valuemax]="a.target" [attr.aria-label]="a.title">
-                <span [style.width.%]="(a.progress / a.target) * 100"></span>
+          <div class="card-player__id">
+            <strong class="card-player__name">{{ name() }}</strong>
+            @if (season.title(); as t) {
+              <span class="title-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="currentColor" /></svg>
+                {{ t }}
               </span>
-              <span class="tiny muted num">{{ a.progress.toLocaleString('es-ES') }}/{{ a.target.toLocaleString('es-ES') }}</span>
             }
-          </span>
-        </li>
-      }
-    </ul>
-  </section>
-
-  @if (openings.isLoading() && !openings.hasValue()) {
-    <div class="pulls" aria-busy="true" aria-label="Cargando estadísticas">
-      @for (i of [1, 2, 3, 4]; track i) {
-        <span class="skeleton pull-sk"></span>
-      }
-    </div>
-  } @else if (bestPulls().length) {
-    <div class="columns">
-      <section>
-        <div class="section-head">
-          <h2>Mejores cartas</h2>
-          <span class="muted small">de mejor a peor</span>
+            <span class="card-player__meta">
+              @if (rank.value(); as r) { <b>#{{ r.pos }}</b> de {{ r.of }} jugadores · }
+              <span class="num">{{ medals() }}</span> {{ medals() === 1 ? 'medalla' : 'medallas' }}
+            </span>
+          </div>
         </div>
-        <ul class="pulls">
-          @for (p of bestPulls(); track p.cardId) {
-            <li class="pull" [attr.data-tier]="p.tier">
-              <div class="pull__card">
-                <img [src]="p.imageSmall" [alt]="p.name" loading="lazy" />
-              </div>
-              <strong class="pull__name">{{ p.name }}</strong>
-              <span class="pull__rarity"><span class="dot"></span>{{ p.rarity | rarityLabel }}@if (p.reverse) { · Holo inverso }</span>
-              <span class="muted tiny">{{ p.expansionName }} · {{ p.openedAt | date: 'd MMM y' }}</span>
-            </li>
-          }
-        </ul>
+        <div class="card-player__stats">
+          <div class="mini mini--streak">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z" /></svg>
+            <div><span class="num">{{ streak().current }} {{ streak().current === 1 ? 'día' : 'días' }}</span><span>de racha · récord {{ streak().best }}</span></div>
+          </div>
+          <div class="mini mini--dust">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
+            <div><span class="num">{{ fmt(collection.wallet().dust) }}</span><span>de polvo</span></div>
+          </div>
+        </div>
+        <a class="pass" routerLink="/temporada">
+          <span class="pass__top">
+            <span>Pase · {{ season.season.name }}</span>
+            <span class="num">nivel {{ season.info().level }}/{{ MAX_LEVEL }} · {{ fmt(season.info().into) }}/{{ fmt(season.info().need) }} XP</span>
+          </span>
+          <span class="pass__bar" aria-hidden="true"><span [style.width.%]="passPct()"></span></span>
+        </a>
       </section>
 
-      <aside class="aside">
-        <section>
-          <div class="section-head">
-            <h2>Por rareza</h2>
-            <span class="num muted small">{{ pulledTotal() }} cartas</span>
-          </div>
-          <div class="stack" aria-hidden="true">
-            @for (t of byTier(); track t.tier) {
-              @if (t.count) {
-                <span [attr.data-tier]="t.tier" [style.flex-grow]="t.count"></span>
+      <section class="kpis" aria-label="Resumen">
+        <div class="kpi"><span class="num">{{ fmt(collection.packsOpened()) }}</span><span>sobres abiertos</span></div>
+        <div class="kpi"><span class="num">{{ fmt(collection.uniqueCards()) }}</span><span>cartas distintas</span></div>
+        <div class="kpi">
+          @if (value.value(); as v) {
+            <span class="num kpi--money">{{ eur(v.total) }}</span>
+          } @else {
+            <span class="skeleton sk-kpi"></span>
+          }
+          <span>valor de mercado</span>
+        </div>
+        <div class="kpi"><span class="num kpi--gold">{{ collection.golden().size }}</span><span>fundidas</span></div>
+        <div class="kpi"><span class="num">{{ newCardsRate() }} %</span><span>eran nuevas</span></div>
+        <div class="kpi"><span class="num">{{ fmt(points().total) }}</span><span>puntos de ranking</span></div>
+      </section>
+      <details class="points">
+        <summary>Cómo se calculan los puntos</summary>
+        <dl>
+          <div><dt>Cartas distintas</dt><dd class="num">{{ fmt(points().cards) }}</dd></div>
+          <div><dt>Rarezas conseguidas</dt><dd class="num">{{ fmt(points().rarity) }}</dd></div>
+          <div><dt>Expansiones completas ({{ points().completedCount }})</dt><dd class="num">{{ fmt(points().completed) }}</dd></div>
+          <div><dt>A medias, ≥50 % ({{ points().halfCount }})</dt><dd class="num">{{ fmt(points().half) }}</dd></div>
+          <div><dt>Juegos ({{ points().gameCount }})</dt><dd class="num">{{ fmt(points().games) }}</dd></div>
+          <div><dt>Retos semanales</dt><dd class="num">{{ fmt(extras.claims().size * CHALLENGE_POINTS) }}</dd></div>
+        </dl>
+      </details>
+
+      @if (auth.enabled) {
+        <button type="button" class="btn-out btn-out--side" (click)="signOut()">Cerrar sesión</button>
+      }
+    </div>
+
+    <!-- ── Columna derecha ── -->
+    <div class="col col--main">
+      <section class="showcase" aria-labelledby="vit-title">
+        <div class="sec-head">
+          <h2 id="vit-title">Mi vitrina</h2>
+          @if (binderCards.value()?.length) {
+            <button type="button" class="link-btn" [attr.aria-pressed]="editing()" (click)="editing.set(!editing())">{{ editing() ? 'Hecho' : 'Editar' }}</button>
+          }
+        </div>
+        <ul class="showcase__grid">
+          @for (b of binderCards.value() ?? []; track b.card.id) {
+            <li class="showcase__slot">
+              <a [routerLink]="['/', b.ref.gameId, b.ref.expansionId]" [attr.aria-label]="b.card.name + (collection.isGolden(b.card.id) ? ', fundida' : '')">
+                <app-holo-card [card]="b.card" [tier]="b.tier" [golden]="collection.isGolden(b.card.id)" [interactive]="false" />
+              </a>
+              @if (editing()) {
+                <button type="button" class="showcase__remove" [attr.aria-label]="'Quitar ' + b.card.name + ' de la vitrina'" (click)="removeFromBinder(b.card.id)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
               }
-            }
+            </li>
+          }
+          @for (i of emptySlots(); track i) {
+            <li class="showcase__slot showcase__slot--empty" aria-hidden="true"><span>+</span></li>
+          }
+        </ul>
+        <p class="hint">Elige cartas desde su ficha («Top 9»). Tus amigos las ven en tu perfil; las fundidas salen doradas.</p>
+      </section>
+
+      <div class="pair">
+        <section class="block" aria-labelledby="ch-title">
+          <div class="sec-head">
+            <h2 id="ch-title">Retos de la semana</h2>
+            <span class="sec-head__note">quedan <span class="num">{{ weekDaysLeft }} {{ weekDaysLeft === 1 ? 'día' : 'días' }}</span></span>
           </div>
-          <ul class="legend">
-            @for (t of byTier(); track t.tier) {
-              <li [attr.data-tier]="t.tier" [class.zero]="!t.count">
-                <span class="dot"></span><span class="legend__label">{{ t.label }}</span><span class="num">{{ t.count }}</span>
+          @for (c of challenges(); track c.id) {
+            <div class="ch" [class.ch--done]="isClaimed(c)">
+              <div class="ch__main">
+                <div class="ch__top"><span class="ch__title">{{ c.title }}</span><span class="num">{{ c.value }}/{{ c.target }}</span></div>
+                <span class="ch__bar" aria-hidden="true"><span [class.is-full]="c.done" [style.width.%]="(c.value / c.target) * 100"></span></span>
+              </div>
+              @if (isClaimed(c)) {
+                <span class="ch__prize ch__prize--ok">Hecho</span>
+              } @else if (c.done) {
+                <button type="button" class="ch__claim" (click)="claim(c)">Reclamar</button>
+              } @else {
+                <span class="ch__prize num">+{{ XP.challenge }} XP</span>
+              }
+            </div>
+          }
+          @if (claimError(); as e) { <p class="hint" role="alert">{{ e }}</p> }
+        </section>
+
+        <section class="block" aria-labelledby="ach-title">
+          <div class="sec-head">
+            <h2 id="ach-title">Logros</h2>
+            <button type="button" class="link-btn" [attr.aria-expanded]="showAllAch()" aria-controls="ach-all" (click)="showAllAch.set(!showAllAch())">
+              {{ achDone() }} de {{ achievements().length }}
+            </button>
+          </div>
+          <ul class="hexes">
+            @for (a of achSummary(); track a.id) {
+              <li class="hex" [attr.data-medal]="medalOf(a)" [attr.data-tier]="a.tier" role="img" [attr.aria-label]="achLabel(a)">
+                <span class="hex__shape">
+                  @if (a.medal) {
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="6" /><path d="M8.5 9L6 3h4l2 4 2-4h4l-2.5 6" /></svg>
+                  } @else if (a.done) {
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  } @else {
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                  }
+                </span>
+                <span class="hex__label">{{ a.title }}</span>
               </li>
             }
           </ul>
         </section>
+      </div>
 
-        @if (byExpansion().length) {
-          <section>
-            <div class="section-head"><h2>Sobres por expansión</h2></div>
-            <ul class="by-exp">
-              @for (e of byExpansion(); track e.name) {
-                <li><span>{{ e.name }}</span><strong class="num">{{ e.packs }}</strong></li>
+      @if (showAllAch()) {
+        <section class="block" id="ach-all" aria-label="Todos los logros">
+          <ul class="ach-grid">
+            @for (a of achievements(); track a.id) {
+              <li class="ach" [class.done]="a.done || a.medals > 0" [attr.data-tier]="a.tier">
+                <span class="ach__text">
+                  <strong>{{ a.title }}</strong>
+                  @if (a.medal) {
+                    <span class="ach__medal">{{ medalLabel[a.medal] }}{{ a.medals > 1 && !a.id.startsWith('master') ? ' · ' + a.medals + '/4' : '' }}</span>
+                  }
+                  <span class="ach__desc">{{ a.description }}</span>
+                  @if (!a.done && a.target > 1) {
+                    <span class="ach__bar" role="progressbar" [attr.aria-valuenow]="a.progress" aria-valuemin="0" [attr.aria-valuemax]="a.target" [attr.aria-label]="a.title">
+                      <span [style.width.%]="(a.progress / a.target) * 100"></span>
+                    </span>
+                    <span class="ach__desc num">{{ fmt(a.progress) }}/{{ fmt(a.target) }}</span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <div class="pair">
+        <section class="block" aria-labelledby="game-title">
+          <h2 id="game-title" class="block__title">Por juego</h2>
+          @if (byGame().length) {
+            <ul class="games">
+              @for (g of byGame(); track g.game.id) {
+                <li>
+                  <a class="game" [routerLink]="['/', g.game.id]" [style.--game]="g.game.accentColor">
+                    <span class="game__abbr">{{ g.abbr }}</span>
+                    <span class="game__main">
+                      <span class="game__top"><span class="game__name">{{ g.game.name }}</span><span class="num">{{ g.pctText }} %</span></span>
+                      <span class="game__bar" aria-hidden="true"><span [style.width.%]="g.pct"></span></span>
+                      <span class="game__count num">{{ fmt(g.owned) }} / {{ fmt(g.total) }} cartas</span>
+                    </span>
+                  </a>
+                </li>
               }
             </ul>
-          </section>
-        }
-      </aside>
-    </div>
-  } @else {
-    <div class="empty-state">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
-      <h2>Aún no hay nada que contar</h2>
-      <p>Abre tu primer sobre y aquí aparecerán tus mejores cartas.</p>
-      <a class="btn btn--primary" routerLink="/">Elegir expansión</a>
-    </div>
-  }
+          } @else {
+            <p class="hint">Abre tu primer sobre y aquí verás cuánto llevas de cada juego.</p>
+          }
+        </section>
 
-  <section class="settings" aria-labelledby="settings-title">
-    <h2 id="settings-title" class="section-title">Ajustes de este dispositivo</h2>
-    <div class="toggle toggle--select">
-      <span class="toggle__text">
-        <strong>Idioma de las cartas</strong>
-        <span class="muted tiny">Español donde exista (desde Blanco y Negro); las más antiguas, en inglés</span>
-      </span>
-      <span class="seg" role="radiogroup" aria-label="Idioma de las cartas">
-        <button type="button" role="radio" [class.on]="cardLang.language() === 'es'" [attr.aria-checked]="cardLang.language() === 'es'" (click)="cardLang.set('es')">ES</button>
-        <button type="button" role="radio" [class.on]="cardLang.language() === 'en'" [attr.aria-checked]="cardLang.language() === 'en'" (click)="cardLang.set('en')">EN</button>
-      </span>
-    </div>
-    @if (push.available) {
-      <label class="toggle" [class.toggle--off]="push.permission() === 'denied'">
-        <span class="toggle__text">
-          <strong>Avisos</strong>
-          <span class="muted tiny">
-            @if (push.permission() === 'denied') {
-              Bloqueados en el navegador: permítelos en los ajustes del sitio
-            } @else {
-              Cambios recibidos y aceptados, y tu racha a las 20:00
-            }
-          </span>
-          @if (pushError(); as err) { <span class="tiny push-error">{{ err }}</span> }
-        </span>
-        <input
-          type="checkbox"
-          role="switch"
-          [disabled]="push.busy() || push.permission() === 'denied'"
-          [checked]="!!push.subscription()"
-          (change)="togglePush($any($event.target).checked)"
-        />
-      </label>
-    }
-    <label class="toggle">
-      <span class="toggle__text">
-        <strong>Sonido</strong>
-        <span class="muted tiny">Al rasgar el sobre y revelar cartas</span>
-      </span>
-      <input type="checkbox" role="switch" [checked]="feedback.sound()" (change)="feedback.setSound($any($event.target).checked)" />
-    </label>
-    <label class="toggle" [class.toggle--off]="!feedback.canVibrate">
-      <span class="toggle__text">
-        <strong>Vibración</strong>
-        <span class="muted tiny">
-          @if (feedback.canVibrate) { Más intensa cuanto más rara la carta } @else { Este navegador no permite vibrar }
-        </span>
-      </span>
-      <input type="checkbox" role="switch" [disabled]="!feedback.canVibrate" [checked]="feedback.vibration() && feedback.canVibrate" (change)="feedback.setVibration($any($event.target).checked)" />
-    </label>
-    <label class="toggle">
-      <span class="toggle__text">
-        <strong>Elegir el orden</strong>
-        <span class="muted tiny">Las cartas salen boca abajo en abanico y eliges cuál revelar</span>
-      </span>
-      <input type="checkbox" role="switch" [checked]="openingPrefs.fan()" (change)="openingPrefs.setFan($any($event.target).checked)" />
-    </label>
-  </section>
-
-  <div class="danger-zone">
-    @if (!confirmReset()) {
-      <button type="button" class="btn btn--ghost" (click)="confirmReset.set(true)">Borrar mi colección…</button>
-    } @else {
-      <p>¿Seguro? Se borran todas tus cartas y el historial de sobres{{ auth.enabled ? ' de tu cuenta' : ' de este dispositivo' }}.</p>
-      <div class="row">
-        <button type="button" class="btn btn--danger" (click)="reset()">Sí, borrar todo</button>
-        <button type="button" class="btn" (click)="confirmReset.set(false)">Cancelar</button>
+        <section class="block" aria-labelledby="rar-title">
+          <div class="sec-head">
+            <h2 id="rar-title">Por rareza</h2>
+            <span class="sec-head__note num">{{ fmt(pulledTotal()) }} sacadas</span>
+          </div>
+          @if (pulledTotal()) {
+            <div class="stack" aria-hidden="true">
+              @for (t of byTier(); track t.tier) {
+                @if (t.count) { <span [attr.data-tier]="t.tier" [style.flex-grow]="t.w"></span> }
+              }
+            </div>
+            <ul class="legend">
+              @for (t of byTier(); track t.tier) {
+                <li [attr.data-tier]="t.tier" [class.zero]="!t.count"><span class="dot"></span><span class="legend__label">{{ t.label }}</span><span class="num">{{ fmt(t.count) }}</span></li>
+              }
+            </ul>
+          } @else {
+            <p class="hint">Aún no has sacado ninguna carta.</p>
+          }
+        </section>
       </div>
-    }
+
+      <!-- ── Ajustes ── -->
+      <section class="settings" id="ajustes" aria-labelledby="settings-title">
+        <h2 id="settings-title" class="block__title">Ajustes</h2>
+        <div class="settings__list">
+          <div class="toggle">
+            <span class="toggle__text">
+              <strong>Idioma de las cartas</strong>
+              <span>Español donde exista; las más antiguas, en inglés</span>
+            </span>
+            <span class="seg" role="radiogroup" aria-label="Idioma de las cartas">
+              <button type="button" role="radio" [class.on]="cardLang.language() === 'es'" [attr.aria-checked]="cardLang.language() === 'es'" (click)="cardLang.set('es')">ES</button>
+              <button type="button" role="radio" [class.on]="cardLang.language() === 'en'" [attr.aria-checked]="cardLang.language() === 'en'" (click)="cardLang.set('en')">EN</button>
+            </span>
+          </div>
+          @if (push.available) {
+            <label class="toggle" [class.toggle--off]="push.permission() === 'denied'">
+              <span class="toggle__text">
+                <strong>Avisos</strong>
+                <span>
+                  @if (push.permission() === 'denied') { Bloqueados en el navegador: permítelos en los ajustes del sitio } @else { Cambios, duelos y tu racha a las 20:00 }
+                </span>
+                @if (pushError(); as err) { <span class="push-error">{{ err }}</span> }
+              </span>
+              <input type="checkbox" role="switch" [disabled]="push.busy() || push.permission() === 'denied'" [checked]="!!push.subscription()" (change)="togglePush($any($event.target).checked)" />
+            </label>
+          }
+          <label class="toggle">
+            <span class="toggle__text"><strong>Sonido</strong><span>Al rasgar el sobre y revelar cartas</span></span>
+            <input type="checkbox" role="switch" [checked]="feedback.sound()" (change)="feedback.setSound($any($event.target).checked)" />
+          </label>
+          <label class="toggle" [class.toggle--off]="!feedback.canVibrate">
+            <span class="toggle__text">
+              <strong>Vibración</strong>
+              <span>@if (feedback.canVibrate) { Más fuerte cuanto mejor la carta } @else { Este navegador no permite vibrar }</span>
+            </span>
+            <input type="checkbox" role="switch" [disabled]="!feedback.canVibrate" [checked]="feedback.vibration() && feedback.canVibrate" (change)="feedback.setVibration($any($event.target).checked)" />
+          </label>
+          <label class="toggle">
+            <span class="toggle__text"><strong>Elegir el orden</strong><span>Las cartas salen boca abajo en abanico y eliges cuál revelar</span></span>
+            <input type="checkbox" role="switch" [checked]="openingPrefs.fan()" (change)="openingPrefs.setFan($any($event.target).checked)" />
+          </label>
+        </div>
+
+        @if (auth.isAdmin()) {
+          <div class="admin">
+            <span>Admin</span>
+            <a class="btn btn--ghost" routerLink="/admin">Usuarios</a>
+            <a class="btn btn--ghost" routerLink="/admin/imagenes">Imágenes</a>
+          </div>
+        }
+
+        @if (auth.enabled) {
+          <button type="button" class="btn-out btn-out--main" (click)="signOut()">Cerrar sesión</button>
+        }
+        <div class="danger-zone">
+          @if (!confirmReset()) {
+            <button type="button" class="link-danger" (click)="confirmReset.set(true)">Borrar mi colección…</button>
+          } @else {
+            <p>¿Seguro? Se borran todas tus cartas y el historial de sobres{{ auth.enabled ? ' de tu cuenta' : ' de este dispositivo' }}.</p>
+            <div class="row">
+              <button type="button" class="btn btn--danger" (click)="reset()">Sí, borrar todo</button>
+              <button type="button" class="btn" (click)="confirmReset.set(false)">Cancelar</button>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
   </div>
 </section>

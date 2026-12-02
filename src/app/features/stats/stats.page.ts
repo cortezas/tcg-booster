@@ -1,33 +1,47 @@
-import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
-import { DatePipe } from '@angular/common';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CollectionService } from '../../core/collection/collection.service';
-import { GAMES } from '../../core/data/games';
-import { CatalogService } from '../../core/data/catalog.service';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { CardLanguageService } from '../../core/data/card-language';
-import { PushService } from '../../core/social/push.service';
-import { computeAchievements, computeStreak, MEDAL_LABEL, medalCount } from '../../core/economy/achievements';
+import { CatalogService } from '../../core/data/catalog.service';
+import { gameAbbr } from '../../core/data/game-meta';
+import { GAMES } from '../../core/data/games';
+import { Achievement, computeAchievements, computeStreak, Medal, MEDAL_LABEL, medalCount } from '../../core/economy/achievements';
+import { Challenge, CHALLENGE_POINTS, weekKey, weekStart, weeklyChallenges } from '../../core/economy/challenges';
 import { computePoints, countsFromEntries, tierCardsFromOpenings, totalsOf } from '../../core/economy/points';
-import { Card, GameId, PulledCardRecord, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
-import { Challenge, CHALLENGE_POINTS, weekKey, weeklyChallenges } from '../../core/economy/challenges';
-import { SocialExtrasService } from '../../core/social/extras.service';
+import { MAX_LEVEL, XP } from '../../core/economy/season';
+import { SeasonService } from '../../core/economy/season.service';
+import { Card, Game, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
+import { BinderCard, SocialExtrasService } from '../../core/social/extras.service';
+import { PushService } from '../../core/social/push.service';
+import { SocialService } from '../../core/social/social.service';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
-import { pullScore } from '../../core/pack/pack-opener';
-import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { FeedbackService } from '../../shared/services/feedback.service';
+import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
 
-interface BestPull extends PulledCardRecord {
-  openedAt: number;
-  expansionName: string;
+/** Juego con tu progreso (cartas distintas / total de sus expansiones). */
+interface GameProgress {
+  game: Game;
+  abbr: string;
+  owned: number;
+  total: number;
+  pct: number;
+  pctText: string;
 }
 
+/** Logros que se enseñan en el resumen (hexágonos). */
+const SUMMARY_ACH = 8;
+
+/**
+ * Perfil (rediseño v2, fase 11; antes Estadísticas): ficha de jugador (nivel y anillo del pase, título, posición,
+ * medallas, racha y polvo), Mi vitrina (top 9, con las fundidas), resumen en cifras, retos de la semana, logros, progreso
+ * por juego y por rareza, y ajustes. Ordenador: 2 columnas (ficha y cifras a la izquierda, fija).
+ */
 @Component({
   selector: 'app-stats-page',
-  imports: [DatePipe, RouterLink, RarityLabelPipe, HoloCardComponent],
+  imports: [RouterLink, HoloCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './stats.page.html',
   styleUrl: './stats.page.scss',
@@ -41,20 +55,50 @@ export class StatsPage {
   private readonly cardInfo = inject(CardInfoService);
   protected readonly cardLang = inject(CardLanguageService);
   protected readonly push = inject(PushService);
-  protected readonly pushError = signal<string | null>(null);
   protected readonly extras = inject(SocialExtrasService);
+  private readonly social = inject(SocialService);
+  protected readonly season = inject(SeasonService);
+  protected readonly pushError = signal<string | null>(null);
+  protected readonly MAX_LEVEL = MAX_LEVEL;
+  protected readonly XP = XP;
+
+  /** `/ajustes` abre el perfil en su bloque de ajustes (dato de la ruta). */
+  readonly section = input<string>();
 
   constructor() {
+    afterNextRender(() => {
+      if (this.section() !== 'ajustes') return;
+      setTimeout(() => document.getElementById('ajustes')?.scrollIntoView({ block: 'start' }), 250);
+    });
+    void this.season.load();
     void this.extras.loadClaims().catch(() => undefined);
     void this.extras.loadBinder().catch(() => undefined);
   }
 
+  // ── Ficha de jugador ──
+  protected readonly name = computed(() => (this.auth.enabled ? this.auth.username() : null) ?? 'Invitado');
+  protected readonly initial = computed(() => this.name().slice(0, 1).toUpperCase());
+  protected readonly passPct = computed(() => {
+    const i = this.season.info();
+    return i.level >= MAX_LEVEL ? 100 : Math.min(100, (i.into / i.need) * 100);
+  });
+  /** Tu puesto entre los jugadores (por cartas distintas, como el ranking por defecto de antes). Solo con cuenta. */
+  protected readonly rank = resource({
+    loader: async () => {
+      if (!this.social.enabled) return null;
+      const [rows, me] = await Promise.all([this.social.leaderboard(), this.extras.uid()]);
+      const sorted = [...rows].sort((a, b) => b.uniqueCards - a.uniqueCards);
+      const pos = sorted.findIndex((r) => r.id === me);
+      return pos < 0 ? null : { pos: pos + 1, of: sorted.length };
+    },
+  });
+  protected readonly shareMsg = signal<string | null>(null);
+
   // ── Retos de la semana ──
   protected readonly week = weekKey();
   protected readonly CHALLENGE_POINTS = CHALLENGE_POINTS;
-  protected readonly challenges = computed<Challenge[]>(() =>
-    weeklyChallenges(this.openings.hasValue() ? this.openings.value() : []),
-  );
+  protected readonly weekDaysLeft = Math.max(1, Math.ceil((weekStart().getTime() + 7 * 86_400_000 - Date.now()) / 86_400_000));
+  protected readonly challenges = computed<Challenge[]>(() => weeklyChallenges(this.openings.hasValue() ? this.openings.value() : []));
   protected readonly claimError = signal<string | null>(null);
   protected isClaimed(c: Challenge): boolean {
     return this.extras.claims().has(`${this.week}/${c.id}`);
@@ -82,19 +126,26 @@ export class StatsPage {
     },
   });
 
-  // ── Mi top 9 (binder) ──
+  // ── Mi vitrina (top 9) ──
+  protected readonly editing = signal(false);
   protected readonly binderCards = resource({
     params: () => this.extras.binder(),
     loader: async ({ params }) => {
-      const out: { card: Card; tier: RarityTier; gameId: GameId; expansionId: string }[] = [];
+      const out: { ref: BinderCard; card: Card; tier: RarityTier }[] = [];
       for (const b of params) {
         const cards = await this.catalog.cards(b.gameId, b.expansionId).catch(() => [] as Card[]);
         const card = cards.find((c) => c.id === b.cardId);
-        if (card) out.push({ card, tier: this.catalog.adapter(b.gameId).rarityTier(card.rarity), gameId: b.gameId, expansionId: b.expansionId });
+        if (card) out.push({ ref: b, card, tier: this.catalog.adapter(b.gameId).rarityTier(card.rarity) });
       }
       return out;
     },
   });
+  /** Huecos vacíos hasta 9. */
+  protected readonly emptySlots = computed(() => Array.from({ length: Math.max(0, 9 - (this.binderCards.value()?.length ?? 0)) }, (_, i) => i));
+
+  protected async removeFromBinder(cardId: string): Promise<void> {
+    await this.extras.setBinder(this.extras.binder().filter((b) => b.cardId !== cardId)).catch(() => undefined);
+  }
 
   protected async togglePush(on: boolean): Promise<void> {
     this.pushError.set(null);
@@ -102,11 +153,7 @@ export class StatsPage {
       if (on) await this.push.enable();
       else await this.push.disable();
     } catch {
-      this.pushError.set(
-        this.push.permission() === 'denied'
-          ? 'Has bloqueado los avisos en el navegador.'
-          : 'No se pudieron activar. Inténtalo otra vez.',
-      );
+      this.pushError.set(this.push.permission() === 'denied' ? 'Has bloqueado los avisos en el navegador.' : 'No se pudieron activar. Inténtalo otra vez.');
     }
   }
 
@@ -119,6 +166,9 @@ export class StatsPage {
   protected eur(n: number): string {
     return euros(n);
   }
+  protected fmt(n: number): string {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
   protected readonly confirmReset = signal(false);
 
   /** Se recarga cuando cambia el nº de sobres abiertos. */
@@ -127,37 +177,18 @@ export class StatsPage {
     loader: () => this.collection.getOpenings(),
   });
 
-  protected readonly bestPulls = computed<BestPull[]>(() => {
-    if (!this.openings.hasValue()) return [];
-    const all: BestPull[] = [];
-    for (const o of this.openings.value()) {
-      for (const c of o.cards) all.push({ ...c, openedAt: o.openedAt, expansionName: o.expansionName });
-    }
-    // Mejores primero; a igualdad, la más reciente. Sin repetir carta.
-    all.sort((a, b) => pullScore(b) - pullScore(a) || b.openedAt - a.openedAt);
-    const seen = new Set<string>();
-    return all.filter((c) => !seen.has(c.cardId) && seen.add(c.cardId)).slice(0, 12);
-  });
-
-  protected readonly byExpansion = computed(() => {
-    if (!this.openings.hasValue()) return [];
-    const map = new Map<string, { name: string; packs: number }>();
-    for (const o of this.openings.value()) {
-      const e = map.get(o.expansionId) ?? { name: o.expansionName, packs: 0 };
-      e.packs++;
-      map.set(o.expansionId, e);
-    }
-    return [...map.values()].sort((a, b) => b.packs - a.packs);
-  });
-
-  /** Cartas obtenidas por nivel de rareza (todas las aperturas). */
+  /** Cartas sacadas por nivel de rareza (todas las aperturas). */
   protected readonly byTier = computed(() => {
     if (!this.openings.hasValue()) return [];
     const counts = new Map<RarityTier, number>();
     for (const o of this.openings.value()) for (const c of o.cards) counts.set(c.tier, (counts.get(c.tier) ?? 0) + 1);
-    return RARITY_TIER_ORDER.map((tier) => ({ tier, label: TIER_LABELS[tier], count: counts.get(tier) ?? 0 }));
+    const max = Math.max(1, ...counts.values());
+    // Ancho de cada tramo con raíz cuadrada: si no, las comunes se lo comen todo y las altas no se ven.
+    return RARITY_TIER_ORDER.map((tier) => {
+      const count = counts.get(tier) ?? 0;
+      return { tier, label: TIER_LABELS[tier], count, w: count ? Math.max(1, Math.round(Math.sqrt(count / max) * 100)) : 0 };
+    });
   });
-
   protected readonly pulledTotal = computed(() => this.byTier().reduce((n, t) => n + t.count, 0));
 
   protected readonly newCardsRate = computed(() => {
@@ -171,16 +202,30 @@ export class StatsPage {
     return total ? Math.round((fresh / total) * 100) : 0;
   });
 
-  // ── Rachas y logros (se calculan del histórico; no se guardan) ──
-  /** Expansiones de todos los juegos activos (para logros de expansiones completas). */
+  // ── Rachas, logros y progreso por juego ──
+  private readonly games = GAMES.filter((g) => g.enabled && (!g.adminOnly || this.auth.isAdmin()));
+  /** Expansiones de todos los juegos activos (logros, puntos y progreso por juego). */
   private readonly expansions = resource({
-    loader: async () =>
-      (await Promise.all(GAMES.filter((g) => g.enabled).map((g) => this.catalog.expansions(g.id).catch(() => [])))).flat(),
+    loader: async () => (await Promise.all(GAMES.filter((g) => g.enabled).map((g) => this.catalog.expansions(g.id).catch(() => [])))).flat(),
   });
 
-  protected readonly streak = computed(() =>
-    computeStreak(this.openings.hasValue() ? this.openings.value().map((o) => o.openedAt) : []),
-  );
+  protected readonly byGame = computed<GameProgress[]>(() => {
+    const owned = new Map<GameId, number>();
+    for (const e of this.collection.entries().values()) owned.set(e.gameId, (owned.get(e.gameId) ?? 0) + 1);
+    const totals = new Map<GameId, number>();
+    for (const x of this.expansions.value() ?? []) totals.set(x.gameId, (totals.get(x.gameId) ?? 0) + x.totalCards);
+    return this.games
+      .filter((g) => (owned.get(g.id) ?? 0) > 0)
+      .map((game) => {
+        const total = totals.get(game.id) ?? 0;
+        const n = owned.get(game.id) ?? 0;
+        const pct = total ? Math.min(100, (n / total) * 100) : 0;
+        return { game, abbr: gameAbbr(game), owned: n, total, pct, pctText: pct > 0 && pct < 1 ? '<1' : String(Math.round(pct)) };
+      })
+      .sort((a, b) => b.owned - a.owned);
+  });
+
+  protected readonly streak = computed(() => computeStreak(this.openings.hasValue() ? this.openings.value().map((o) => o.openedAt) : []));
 
   /** Puntos para el ranking (mismo cálculo que el de los amigos en Social). */
   protected readonly points = computed(() =>
@@ -207,15 +252,40 @@ export class StatsPage {
         })
       : [],
   );
-
   protected readonly medals = computed(() => medalCount(this.achievements()));
   protected readonly medalLabel = MEDAL_LABEL;
+  protected readonly achDone = computed(() => this.achievements().filter((a) => a.done || a.medals > 0).length);
+  protected readonly showAllAch = signal(false);
+  /** Resumen: primero los de más medallas, luego los hechos y al final los que faltan. */
+  protected readonly achSummary = computed(() =>
+    [...this.achievements()]
+      .sort((a, b) => b.medals - a.medals || Number(b.done) - Number(a.done) || b.progress / b.target - a.progress / a.target)
+      .slice(0, SUMMARY_ACH),
+  );
+  protected achLabel(a: Achievement): string {
+    const got = a.done || a.medals > 0;
+    return `${got ? 'Logro conseguido' : 'Logro bloqueado'}: ${a.title}${a.medal ? ', medalla de ' + MEDAL_LABEL[a.medal].toLowerCase() : ''}`;
+  }
+  protected medalOf(a: Achievement): Medal | 'done' | 'locked' {
+    return a.medal ?? (a.done ? 'done' : 'locked');
+  }
 
-  /** Etiquetas de los 7 días de la racha (L M X J V S D), terminando hoy. */
-  protected readonly weekLabels = computed(() => {
-    const letters = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
-    return Array.from({ length: 7 }, (_, i) => letters[new Date(Date.now() - (6 - i) * 86_400_000).getDay()]);
-  });
+  // ── Acciones ──
+  protected async share(): Promise<void> {
+    const name = this.auth.username();
+    if (!name) return;
+    const url = `${location.origin}/social/${encodeURIComponent(name)}`;
+    try {
+      if (navigator.share) await navigator.share({ title: `${name} en TCG Booster`, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        this.shareMsg.set('Enlace copiado');
+        setTimeout(() => this.shareMsg.set(null), 2500);
+      }
+    } catch {
+      /* cancelado */
+    }
+  }
 
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
@@ -228,5 +298,3 @@ export class StatsPage {
     this.confirmReset.set(false);
   }
 }
-
-

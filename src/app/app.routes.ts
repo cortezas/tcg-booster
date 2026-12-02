@@ -34,16 +34,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/inventory/inventory.page').then((m) => m.InventoryPage),
       },
       {
+        // Ajustes = el perfil colocado en su bloque de ajustes (idioma, sonido, vibración, avisos…).
         path: 'ajustes',
         title: 'Ajustes · TCG Booster',
-        data: {
-          main: 'Ajustes',
-          heading: 'Ajustes',
-          text: 'De momento los ajustes (idioma, sonido, vibración…) están al final de tu perfil.',
-          link: '/perfil',
-          linkText: 'Ir al perfil',
-        },
-        loadComponent: () => import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
+        data: { main: 'Ajustes', section: 'ajustes' },
+        loadComponent: () => import('./features/stats/stats.page').then((m) => m.StatsPage),
       },
       {
         path: 'doradas',

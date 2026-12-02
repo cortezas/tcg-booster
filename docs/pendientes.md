@@ -75,12 +75,28 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
         Premios de sobres = los "sobres premium con hit / dorados" de siempre (ya se abren sellados). Los premios no
         llenan los 50 niveles en las dos columnas (los de la temporada en curso; cambiarlos movería lo ya recogido).
         A confirmar con el usuario: precio del Élite (4.000) y la XP de los retos diarios (50-120 cada uno).
-  - [ ] 11 · Perfil.
+  - [x] 11 · Perfil (ficha de jugador con anillo del pase, título, puesto, medallas, racha y polvo; Mi vitrina de 9 con
+        las fundidas y "Editar" para quitar; cifras; retos de la semana; logros en hexágonos con "N de M" que despliega
+        todos; por juego y por rareza; ajustes, cerrar sesión y borrar colección. Ordenador: 2 columnas, la ficha fija).
+        `/ajustes` abre el perfil en sus ajustes. Quitados de la página: "Mejores cartas" y "Sobres por expansión" (no
+        están en el diseño; la vitrina y el inventario los sustituyen) y la tira de 7 días de la racha.
+        El puesto es por cartas distintas entre todos los jugadores (falta verlo con cuenta real).
   - [ ] Al subir (el finde): el límite ya es 3.000 (hotfix 02-12, migración en main) y subir tienda + doradas.
 
 ## Para después de las fases del rediseño (repaso final)
 
 Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de la subida del finde.
+
+- [ ] **Reiniciar el pase de temporada con la actualización** (el usuario, 02-12-2026): temporada nueva (`SEASON` con id
+      nuevo, p. ej. `s2`, fechas y nombre) que empiece al subir el rediseño, con premios en TODOS los niveles y en las dos
+      columnas (como el diseño: sobres premium, polvo, dorsos, marcos, títulos, caja premium a elegir, "fundir gratis"…),
+      premio grande cada 5. Así no se mueve lo ya recogido de la temporada 1. Decidir qué pasa con lo de la S1 (comodines y
+      sobres sin gastar se conservan: van por temporada en `season_uses`/`season_claims`).
+- [ ] **Evaluar la economía del polvo** (el usuario, 02-12-2026) y ajustar las pantallas: cuánto polvo entra (convertir
+      repetidas, premios del pase, mercadillo, prueba de la demo) frente a lo que cuesta todo (cartas `CRAFT_COST`, tienda
+      `SHOP_PACKS` y premium 1.500, Pase Élite 4.000, oferta del día). Hacer números con jugadores reales (los que abren
+      600-3.000 sobres al día) y cambiar precios en cliente Y SQL a la vez (`dust_value`, `craft_cost`, `shop_price`,
+      `season_elite_price`). Revisar los textos de "Cómo conseguir polvo" (tienda) y de precios en las pantallas.
 
 - [ ] **Expansión: el sobre del panel tiene que ser el sobre real** (`booster-pack`, con la ilustración de la carta de
       portada, logo y bordes dentados, como al entrar en la apertura), no el `SobreArt` genérico. Pedido por el usuario

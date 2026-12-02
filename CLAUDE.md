@@ -54,8 +54,14 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
     `SeasonService.activeDays`) y los grupos.
   - Escritorio (≥1024 px): carril FIJO de 240 px (`--rail-w`) con los grupos y el usuario abajo; sin barra ni menú.
   - El carril y las barras se ocultan en `/…/open` y en el login (`immersive`).
-  - Rutas nuevas: `/perfil` (antes `/stats`, que redirige), `/inventario` (ver Inventario) y `/ajustes` (de momento
-    `PlaceholderPage` con `.empty-state`, datos en la ruta). Cambios y Duelos son `/social?tab=cambios|duelos`.
+  - Rutas nuevas: `/perfil` (antes `/stats`, que redirige), `/inventario` (ver Inventario) y `/ajustes` (el mismo
+    `StatsPage` con `data.section = 'ajustes'`: baja a su bloque de ajustes). Cambios y Duelos son `/social?tab=cambios|duelos`.
+  - **Perfil (fase 11, `features/stats`)**: ficha de jugador (avatar con el anillo del pase y su nivel, título del pase,
+    puesto por cartas distintas —`social_leaderboard`, solo con cuenta—, medallas, racha y polvo, barra del pase), Mi
+    vitrina (el top 9 de `profiles.binder`, fundidas en dorado, "Editar" quita), cifras (sobres, distintas, valor, fundidas,
+    % nuevas, puntos con su desglose plegado), retos de la semana, logros (8 hexágonos por medalla; "N de M" despliega
+    todos), por juego (distintas / total de sus expansiones) y por rareza (tramos con raíz cuadrada), y ajustes.
+    Ordenador: 2 columnas (ficha y cifras a la izquierda, fija con `sticky`).
   - Tokens nuevos: `--dust` (#F7D774, polvo y progreso del pase) y `--elite` (#F2C14E).
 - Login (solo con Supabase configurado): usuario + contraseña creados por el admin; `AuthService` convierte
   `raul` en `raul@<auth.usernameDomain>`. `authGuard` protege todas las rutas salvo `/login`. Sin Supabase la app
@@ -169,7 +175,7 @@ de la fila del que da (los datos de carta del JSON son solo para mostrar). La ta
 Cambio justo (`core/social/trade-balance.ts`, solo en el cliente): lo que pides no puede valer más del doble de lo
 que das (valor = `CRAFT_COST` por nivel); regalar sí se puede. La barra de proponer avisa y desactiva el botón.
 
-Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/stats` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
+Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/perfil` (`/stats` redirige) · `/ajustes` · `/temporada` · `/tienda` · `/inventario` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
 
 ### Datos
 
