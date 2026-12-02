@@ -170,3 +170,12 @@ que decide— resaltada), el marcador sube con la suma y al final enseña la pun
   el foil y los marcos animados fuera de la pantalla (rejillas largas en el móvil).
 - **Teclado y lectores**: la hoja «Retar a un amigo» atrapa el foco (Tab), se cierra con Esc y devuelve el foco al botón;
   el marcador del cara a cara ya no es `aria-live` (cantaba cada pareja); el resultado final va en `role="status"`.
+
+### Desplazamiento (todas las pantallas)
+
+- Barras de scroll finas y oscuras en toda la app (`scrollbar-width: thin` + `scrollbar-color` en `styles.scss`); las
+  filas que la ocultan (`scrollbar-width: none`) siguen igual.
+- `WheelScrollService` (arrancado en `app.ts`): con ratón, la rueda vertical mueve en horizontal las filas que solo se
+  desplazan a lo ancho (chips, estantes, pestañas) mientras les quede recorrido.
+- En el ordenador, los chips de juegos de la Tienda (sobres premium, ahora con todos los juegos) y de «Vender una
+  repetida» se reparten en varias líneas.

@@ -194,6 +194,13 @@ select:focus-visible {
   &::-webkit-scrollbar {
     display: none;
   }
+  // En el ordenador caben todos: se reparten en varias líneas en vez de esconderse a la derecha.
+  @media (min-width: 1024px) {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
   .chip {
     flex: none;
   }

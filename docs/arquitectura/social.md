@@ -116,3 +116,5 @@ guardados en el dispositivo.
 - `listings()` baja hasta 500 anuncios abiertos (el chollo se calcula en el cliente).
 - Migración `20261203000000_market_price.sql` (`update_listing_price`): **sin aplicar en producción**, va con las demás
   el día del lanzamiento.
+- Filtros: «Juego» lista todos los juegos (no solo los que tienen anuncios); con un juego elegido, «Expansión» lista
+  todas las suyas. Los anuncios antiguos sin `expansionName` en el jsonb toman el nombre del catálogo.

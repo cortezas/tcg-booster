@@ -104,9 +104,11 @@ export class ShopPage {
 
   // ── Sobres premium: tus expansiones recientes o las más nuevas de un juego ──
   protected readonly filter = signal<'recent' | GameId>('recent');
+  /** Todos los juegos: primero en los que tienes cartas, luego el resto (los de la ingesta automática al final). */
   protected readonly filterGames = computed(() => {
     const mine = new Set([...this.collection.entries().values()].map((e) => e.gameId));
-    return this.games().filter((g) => mine.has(g.id) && !g.auto);
+    const rank = (g: { id: string; auto?: boolean }) => (g.auto ? 2 : mine.has(g.id as GameId) ? 0 : 1);
+    return [...this.games()].sort((a, b) => rank(a) - rank(b));
   });
   private readonly recent = resource({
     loader: async () => {

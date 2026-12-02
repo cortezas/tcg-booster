@@ -14,6 +14,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { CollectionService } from '../../core/collection/collection.service';
 import { CardInfoService } from '../../core/data/card-info.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { GAMES } from '../../core/data/games';
 import { CRAFT_COST } from '../../core/economy/dust';
@@ -51,7 +52,7 @@ interface Dupe extends TradeItem {
 }
 
 /** Los anuncios llegan con la carta en jsonb; esto la pinta sin cargar el catálogo. */
-function toView(l: MarketListing, me: string, owned: number, deal: boolean): ListingView {
+function toView(l: MarketListing, me: string, owned: number, deal: boolean, expName: string): ListingView {
   return {
     id: l.id,
     name: l.card.name,
@@ -59,7 +60,7 @@ function toView(l: MarketListing, me: string, owned: number, deal: boolean): Lis
     tier: l.card.tier,
     rarity: l.card.rarity,
     reverse: l.reverse,
-    expansionName: l.card.expansionName,
+    expansionName: expName,
     seller: l.seller.username,
     createdAt: l.createdAt,
     price: l.price,
@@ -93,6 +94,7 @@ export class MarketTabComponent {
   private readonly extras = inject(SocialExtrasService);
   protected readonly collection = inject(CollectionService);
   private readonly catalog = inject(CatalogService);
+  private readonly auth = inject(AuthService);
   private readonly cardInfo = inject(CardInfoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -120,7 +122,30 @@ export class MarketTabComponent {
     if (!this.list.hasValue()) return [];
     const open = this.list.value().filter((l) => !this.boughtHere().has(l.id));
     const deals = dealIds(open.map((l) => ({ id: l.id, tier: l.card.tier, price: l.price })));
-    return open.map((raw) => ({ raw, v: toView(raw, this.me(), this.owned().get(raw.cardId) ?? 0, deals.has(raw.id)) }));
+    const names = this.expNames.value() ?? new Map<string, string>();
+    return open.map((raw) => ({
+      raw,
+      v: toView(raw, this.me(), this.owned().get(raw.cardId) ?? 0, deals.has(raw.id), this.expName(raw, names)),
+    }));
+  });
+  /** Nombres de expansión del catálogo: los anuncios antiguos no guardaban `expansionName` en el jsonb. */
+  private readonly expNames = resource({
+    params: () => (this.list.hasValue() ? [...new Set(this.list.value().map((l) => l.gameId))].sort().join(',') : undefined),
+    loader: async ({ params }) => {
+      const m = new Map<string, string>();
+      for (const g of params.split(',').filter(Boolean)) {
+        for (const e of await this.catalog.expansions(g as GameId).catch(() => [])) m.set(`${g}|${e.id}`, e.name);
+      }
+      return m;
+    },
+  });
+  private expName(l: MarketListing, names: Map<string, string>): string {
+    return l.card.expansionName || names.get(`${l.gameId}|${l.expansionId}`) || l.expansionId;
+  }
+  /** Expansiones del juego elegido en el filtro (todas, no solo las que tienen anuncios). */
+  private readonly gameExps = resource({
+    params: () => this.fGame() || undefined,
+    loader: ({ params }) => this.catalog.expansions(params as GameId).catch(() => []),
   });
   protected readonly myRows = computed(() => this.rows().filter((r) => r.v.mine));
 
@@ -156,14 +181,23 @@ export class MarketTabComponent {
     });
   }
 
-  protected readonly gameOpts = computed<DropdownOption[]>(() => {
-    const ids = new Set(this.rows().map((r) => r.raw.gameId));
-    return [{ value: '', label: 'Todos los juegos' }, ...GAMES.filter((g) => ids.has(g.id)).map((g) => ({ value: g.id, label: g.name }))];
-  });
+  /** Todos los juegos que se pueden jugar (no solo los que tienen anuncios ahora). */
+  protected readonly gameOpts = computed<DropdownOption[]>(() => [
+    { value: '', label: 'Todos los juegos' },
+    ...GAMES.filter((g) => g.enabled && (!g.adminOnly || this.auth.isAdmin())).map((g) => ({ value: g.id, label: g.name })),
+  ]);
+  /** Con un juego elegido, todas sus expansiones; sin juego, las que tienen algo a la venta. */
   protected readonly expOpts = computed<DropdownOption[]>(() => {
     const m = new Map<string, string>();
-    for (const r of this.rows()) if (!this.fGame() || r.raw.gameId === this.fGame()) m.set(r.raw.expansionId, r.raw.card.expansionName);
-    return [{ value: '', label: 'Todas las expansiones' }, ...[...m].sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label }))];
+    if (this.fGame()) {
+      for (const e of this.gameExps.value() ?? []) m.set(e.id, e.name);
+    } else {
+      for (const r of this.rows()) m.set(r.raw.expansionId, r.v.expansionName);
+    }
+    return [
+      { value: '', label: 'Todas las expansiones' },
+      ...[...m].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([value, label]) => ({ value, label })),
+    ];
   });
   protected readonly tierOpts: DropdownOption[] = [
     { value: '', label: 'Todas las rarezas' },
@@ -397,7 +431,7 @@ export class MarketTabComponent {
   protected readonly sellChip = signal<'value' | 'ultra' | string>('value');
   protected readonly sellGames = computed(() => {
     const ids = new Set((this.dupes.value() ?? []).map((d) => d.gameId));
-    return GAMES.filter((g) => ids.has(g.id)).slice(0, 6);
+    return GAMES.filter((g) => ids.has(g.id));
   });
   protected readonly sellList = computed(() => {
     const q = this.sellQ().trim().toLocaleLowerCase('es');

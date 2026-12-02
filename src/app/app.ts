@@ -15,6 +15,7 @@ import { filter, map } from 'rxjs';
 
 import { SupabaseClientProvider } from './core/auth/supabase-client';
 import { ZoomGuardService } from './shared/services/zoom-guard.service';
+import { WheelScrollService } from './shared/services/wheel-scroll.service';
 import { AppUpdateService } from './shared/services/app-update.service';
 import { exitDemoMode, isDemoMode } from './core/config/demo-mode';
 import { ImportNotice } from './core/collection/collection.service';
@@ -1043,6 +1044,7 @@ export class App {
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.menuOpen.set(false));
     this.updates.start();
     inject(ZoomGuardService).start();
+    inject(WheelScrollService).start();
     const win = this.doc.defaultView;
     if (!win) return;
     const update = () => this.online.set(win.navigator.onLine);

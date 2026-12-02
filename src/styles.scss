@@ -100,6 +100,14 @@
   touch-action: manipulation;
 }
 
+// Barras de desplazamiento finas y oscuras en toda la app (scrollbar-color se hereda; las filas que la ocultan siguen igual).
+html {
+  scrollbar-color: var(--border) transparent;
+}
+* {
+  scrollbar-width: thin;
+}
+
 html,
 body {
   margin: 0;
