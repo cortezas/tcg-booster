@@ -54,7 +54,7 @@
               <p class="batch-note muted small">Una caja: 36 sobres seguidos con al menos 4 cartas ultra o mejor.</p>
             }
             @if (packsLeft() !== null && packsLeft()! <= 100) {
-              <p class="batch-note muted small num" role="status">Te quedan {{ packsLeft() }} sobres hoy (máximo 1.000 al día).</p>
+              <p class="batch-note muted small num" role="status">Te quedan {{ packsLeft() }} sobres hoy (máximo 3.000 al día).</p>
             }
           } @else {
             <p class="batch-progress num" role="status">Sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</p>

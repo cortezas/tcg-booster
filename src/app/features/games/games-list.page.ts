@@ -10,6 +10,7 @@ import { CollectionService } from '../../core/collection/collection.service';
 import { GameId } from '../../core/models';
 import { activeEvent, upcomingHitsHour } from '../../core/economy/events';
 import { dailyExpansion, dailyGame, todayKey } from '../../core/economy/daily';
+import { DAILY_PACK_LIMIT } from '../../core/economy/limits';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
 import { TiltService } from '../../shared/services/tilt.service';
 import { GameHeroComponent } from './game-hero.component';
@@ -59,6 +60,22 @@ export class GamesListPage {
 
   protected readonly packsOpened = this.collection.packsOpened;
 
+  /**
+   * Sobres que quedan hoy (límite diario). Al entrar en la portada se lee el contador (una vez al día; luego
+   * CollectionService lo lleva en memoria y lo sube con cada sobre), así que al volver tras abrir ya sale bajado.
+   * null = aún sin leer o sin poder leerlo: la barra no se enseña.
+   */
+  protected readonly packLimit = DAILY_PACK_LIMIT;
+  protected readonly packsLeft = computed(() => {
+    const n = this.collection.packsToday();
+    return n === null ? null : Math.max(0, DAILY_PACK_LIMIT - n);
+  });
+  protected readonly packsLeftPct = computed(() => ((this.packsLeft() ?? 0) / DAILY_PACK_LIMIT) * 100);
+  /** Miles con punto siempre (es-ES no agrupa los números de 4 cifras: "2340"). */
+  protected fmt(n: number): string {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
   /** Histórico completo: da el último sobre y las mejores cartas de cada juego. */
   protected readonly openings = resource({
     params: () => this.collection.packsOpened(),
@@ -87,6 +104,7 @@ export class GamesListPage {
   }
 
   constructor() {
+    void this.collection.packsLeftToday();
     afterNextRender(() => {
       if (!this.still) this.enableGyro();
     });

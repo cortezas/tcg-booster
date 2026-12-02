@@ -318,7 +318,7 @@ del dorso.
 En los slots de rara y de hit los pesos son **% por sobre** sacados de tasas públicas de cada era
 (p. ej. SV: doble 1/6, IR 1/13, SIR 1/32, hiper 1/54). No subirlos "para que salgan más": el ritmo de
 completado se mide con `npm run sim:completion` (tablas en `docs/completion-*.md`).
-Decisión de producto (01-12-2026): **máximo 1.000 sobres al día** por persona (ver Economía). Lo que hace que completar
+Decisión de producto (01-12-2026, subido el 02-12-2026): **máximo 3.000 sobres al día** por persona (ver Economía). Lo que hace que completar
 cueste es la cola larga (mitad en ~10-20 sobres, completa en cientos-miles); las comunes siguen el ritmo real.
 **Ajuste global** encima del JSON: `TIER_RATE_SCALE` en `pack-opener.ts` (especial ×0,6, hiper ×0,5; se renormaliza en
 el slot) se aplica al abrir, en la simulación y en `slotProbabilities(slot, cards, tierOf)`. Ej. 151: completar pasa de
@@ -348,14 +348,18 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
 
 ### Economía (`core/economy`)
 
-- **Límite diario: 1.000 sobres por persona** (`DAILY_PACK_LIMIT` en `economy/limits.ts`, duplicado en SQL
-  `daily_pack_limit()`, migración `*_daily_pack_limit.sql`). Había quien abría 8.000+ al día con cajas. El servidor
+- **Límite diario: 3.000 sobres por persona** (1.000 el 01-12-2026, 3.000 desde el 02-12-2026; `DAILY_PACK_LIMIT` en
+  `economy/limits.ts`, duplicado en SQL `daily_pack_limit()`, migraciones `*_daily_pack_limit*.sql`: para cambiarlo,
+  migración nueva que redefina la función). Había quien abría 8.000+ al día con cajas. El servidor
   lleva un contador aparte (`pack_daily_counts`, día de Madrid; borrar sobres no lo baja) que sube con un trigger
   antes de insertar en `pack_openings` y falla con `daily_pack_limit` al pasarse. El sobre del día no cuenta.
   `registerPack` guarda primero el sobre y luego las cartas (si el límite salta, no se suma nada).
   `CollectionService.packsLeftToday()` lee el contador una vez al día y luego lo lleva en memoria; la apertura
   apaga las tandas más grandes que lo que queda, avisa con ≤100 y al llegar enseña el mensaje (`PACK_LIMIT_MESSAGE`).
   En local/demo cuenta desde la medianoche local.
+  **Barra en la portada** (`.limit` en `games-list.page`): "Hoy te quedan N de 3.000 sobres" con `role="progressbar"`;
+  la portada llama a `packsLeftToday()` al entrar y pinta `CollectionService.packsToday` (sube con cada sobre), así que
+  al volver tras abrir sale ya bajada. Dorada con ≤100; si no se puede leer el contador, no sale.
 - **Sobre dios** (`godPack` en el JSON de configs, 1/2000, a la mitad por `GOD_PACK_SCALE` = 0,5 → 1/4000): todas las cartas holo o mejor. Se decide con
   `isGodPack(seed)` (RNG derivado de la semilla: reproducible y sin alterar los sobres normales). Se guarda
   `PackOpening.god` / `pack_openings.god`.

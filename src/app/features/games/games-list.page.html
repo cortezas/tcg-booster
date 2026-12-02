@@ -34,6 +34,29 @@
     <p class="event event--soon" role="status">{{ text }}</p>
   }
 
+  @if (packsLeft() !== null) {
+    <div class="limit" [class.is-low]="packsLeft()! <= 100" [class.is-empty]="packsLeft() === 0">
+      <p class="limit__text" id="limit-text">
+        @if (packsLeft() === 0) {
+          Has abierto los <strong class="num">{{ fmt(packLimit) }}</strong> sobres de hoy. Mañana más (a medianoche).
+        } @else {
+          Hoy te quedan <strong class="num">{{ fmt(packsLeft()!) }}</strong> de <span class="num">{{ fmt(packLimit) }}</span> sobres
+        }
+      </p>
+      <div
+        class="limit__bar"
+        role="progressbar"
+        aria-labelledby="limit-text"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="packLimit"
+        [attr.aria-valuenow]="packsLeft()"
+        [attr.aria-valuetext]="fmt(packsLeft()!) + ' sobres de ' + fmt(packLimit)"
+      >
+        <span class="limit__fill" [style.width.%]="packsLeftPct()"></span>
+      </div>
+    </div>
+  }
+
   @if (daily.value(); as d) {
     <!-- Una vez abierto, desaparece hasta mañana. -->
     @if (!d.done) {
