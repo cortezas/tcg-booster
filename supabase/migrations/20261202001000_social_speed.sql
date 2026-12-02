@@ -3,6 +3,7 @@
 -- (≈37.000 sobres × 10 cartas en jsonb) en cada llamada: 1-2 s de media y hasta el tiempo máximo (8 s), así que el
 -- ranking y los amigos fallaban. Ahora leen `pulled_cards`: una fila por usuario y carta sacada de sobres (la mejor
 -- copia: más rara/inversa y, a igualdad, la más reciente), que mantiene un trigger al guardar cada sobre.
+-- Va sola (antes que las de la tienda, que esperan al lanzamiento): no cambia nada a la vista, solo la velocidad.
 -- Borrar un sobre no la quita (igual que el contador diario): son "cartas que te han salido alguna vez".
 
 -- ───────────── Historial ordenado ─────────────
@@ -64,6 +65,10 @@ begin
         card = excluded.card,
         opened_at = excluded.opened_at
     where (excluded.score, excluded.opened_at) >= (public.pulled_cards.score, public.pulled_cards.opened_at);
+  return null;
+exception when others then
+  -- Nunca impedir que se guarde un sobre por esto: como mucho, el ranking no ve esa carta.
+  raise warning 'pulled_cards_track: %', sqlerrm;
   return null;
 end;
 $$;

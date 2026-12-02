@@ -162,7 +162,7 @@ subidas/bajadas respecto al último día que entraste (localStorage `tb-social-r
 Ordenador (≥1024): 3 columnas (amigos · muro · ranking semanal, cambio pendiente y duelos). "Proponer un cambio" /
 "Retar a un amigo" abren una hoja para elegir amigo (`/social/:u?retar=1` abre el reto).
 **Rendimiento (02-12-2026)**: `social_tier_counts`, `social_best_pulls` y `social_top_pulls` recorrían el jsonb de todos
-los sobres (1-2 s de media, hasta 8 s → errores). Migración `*_social_speed.sql`: tabla `pulled_cards` (una fila por
+los sobres (1-2 s de media, hasta 8 s → errores). Migración `*_social_speed.sql`, `20261202001000`, aplicable sola): tabla `pulled_cards` (una fila por
 usuario y carta sacada de sobres, mantenida por trigger al insertar en `pack_openings`) y las tres funciones leen de ahí;
 más el índice `(user_id, opened_at desc, id)` del historial. Lo que falta en la BD (migraciones sin aplicar) se recuerda en
 `core/social/db-missing.ts` para no repetir llamadas que siempre fallan. `tierCounts` nunca tumba el ranking (sin él, los
