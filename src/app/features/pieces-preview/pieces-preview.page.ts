@@ -8,6 +8,8 @@ import { TradeBalanceComponent } from '../../shared/components/trade-balance/tra
 import { StageTiltDirective } from '../../shared/directives/stage-tilt.directive';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { ToastIcon, ToastService } from '../../shared/services/toast.service';
+import { Trade, lineFrom } from '../../core/social/trade.service';
+import { TradesInboxComponent } from '../social/trades-inbox.component';
 
 /**
  * Página de pruebas (rediseño fase 12, sin entrada en el menú): todas las piezas compartidas de la ficha, el buscador,
@@ -15,7 +17,7 @@ import { ToastIcon, ToastService } from '../../shared/services/toast.service';
  */
 @Component({
   selector: 'app-pieces-preview-page',
-  imports: [HoloCardComponent, CardSpreadComponent, TradeBalanceComponent, StageTiltDirective, RarityLabelPipe],
+  imports: [HoloCardComponent, CardSpreadComponent, TradeBalanceComponent, StageTiltDirective, RarityLabelPipe, TradesInboxComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page pieces">
@@ -139,6 +141,17 @@ import { ToastIcon, ToastService } from '../../shared/services/toast.service';
         <div class="meter meter--dust meter--thin"><i style="width: 40%"></i></div>
         <div class="meter"><i style="width: 55%"></i></div>
       </div>
+
+      <h2 class="eyebrow">Cambios (de prueba: no toca nada)</h2>
+      <div class="row center">
+        <button type="button" class="btn btn--ghost btn--sm" (click)="tradesEmpty.set(!tradesEmpty())">{{ tradesEmpty() ? 'Ver con cambios' : 'Ver vacío' }}</button>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="tradesKey.set(tradesKey() + 1)">Reiniciar</button>
+      </div>
+      @if (sampleTrades(); as list) {
+        @for (k of [tradesKey()]; track k) {
+          <app-trades-inbox [sample]="tradesEmpty() ? [] : list" me="me" (propose)="toast.show('Aquí se abre la hoja para elegir amigo', 'swap')" />
+        }
+      }
 
       <h2 class="eyebrow">Avisos</h2>
       <div class="row center">
@@ -296,6 +309,31 @@ export class PiecesPreviewPage {
       }
       return RARITY_TIER_ORDER.filter((t) => byTier.has(t)).map((tier) => ({ card: byTier.get(tier)!, tier }));
     },
+  });
+
+  protected readonly tradesEmpty = signal(false);
+  protected readonly tradesKey = signal(0);
+  /** Cambios inventados con cartas de 151 (nombres de amigos inventados). */
+  protected readonly sampleTrades = computed<Trade[] | null>(() => {
+    const list = this.cards.value();
+    if (!list?.length) return null;
+    const by = (t: RarityTier) => list.find((c) => c.tier === t) ?? list[0];
+    const line = (t: RarityTier, qty = 1) => lineFrom(by(t).card, by(t).tier, qty);
+    const me = { id: 'me', username: 'tú' };
+    const nora = { id: 'nora', username: 'nora' };
+    const iker = { id: 'iker', username: 'iker' };
+    const teo = { id: 'teo', username: 'teo' };
+    const lucia = { id: 'lucia', username: 'lucia' };
+    const now = Date.now();
+    const h = 3_600_000;
+    return [
+      { id: 1, from: iker, to: me, status: 'pending', offer: [line('special'), line('holo')], request: [line('ultra'), line('rare', 2)], createdAt: now - 2 * h, resolvedAt: null },
+      { id: 2, from: nora, to: me, status: 'pending', offer: [line('rare')], request: [line('common', 3)], createdAt: now - 26 * h, resolvedAt: null },
+      { id: 3, from: me, to: teo, status: 'pending', offer: [line('holo')], request: [line('ultra')], createdAt: now - 5 * h, resolvedAt: null },
+      { id: 4, from: lucia, to: me, status: 'accepted', offer: [line('illustration')], request: [line('ultra')], createdAt: now - 80 * h, resolvedAt: now - 72 * h },
+      { id: 5, from: me, to: nora, status: 'rejected', offer: [line('uncommon')], request: [line('holo')], createdAt: now - 100 * h, resolvedAt: now - 96 * h },
+      { id: 6, from: me, to: iker, status: 'cancelled', offer: [line('rare')], request: [line('rare')], createdAt: now - 150 * h, resolvedAt: now - 149 * h },
+    ];
   });
 
   protected readonly best = computed(() => {

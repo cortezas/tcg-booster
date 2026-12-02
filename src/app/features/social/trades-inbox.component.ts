@@ -1,273 +1,122 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  resource,
+  signal,
+} from '@angular/core';
+
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { CollectionService } from '../../core/collection/collection.service';
+import { CRAFT_COST } from '../../core/economy/dust';
 import { Profile } from '../../core/social/social.service';
 import { Trade, TradeLine, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
+import { CardSpreadComponent, SpreadCard } from '../../shared/components/card-spread/card-spread.component';
+import { TradeBalanceComponent } from '../../shared/components/trade-balance/trade-balance.component';
+import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { timeAgo } from '../../shared/pipes/time-ago.pipe';
+import { ToastService } from '../../shared/services/toast.service';
 
-const STATUS_ES: Record<Trade['status'], string> = {
-  pending: 'Pendiente',
-  accepted: 'Hecho',
-  rejected: 'Rechazado',
-  cancelled: 'Cancelado',
-};
+/** Duración de «¡Trato hecho!» (el diseño: 3,1 s; la mesa se va a los 2,6 s). */
+const DEAL_MS = 3100;
+
+/** Valor de un lado del cambio, en polvo (lo que usa la regla del doble). */
+export function linesValue(lines: readonly TradeLine[]): number {
+  return lines.reduce((n, l) => n + CRAFT_COST[l.tier] * l.qty, 0);
+}
+
+/** Cartas para el abanico: hasta 3 (o 5 si hay 5 o más), repitiendo las que van ×N. */
+export function spreadOf(lines: readonly TradeLine[]): SpreadCard[] {
+  const all = lines.flatMap((l) =>
+    Array.from({ length: Math.min(l.qty, 5) }, (_, i) => ({
+      key: `${l.cardId}#${i}`,
+      card: { name: l.name, imageSmall: l.imageSmall },
+      tier: l.tier,
+    })),
+  );
+  return all.slice(0, all.length >= 5 ? 5 : 3);
+}
 
 /**
- * Bandeja de cambios (rediseño v2): una fila por cambio con su estado (Pendiente, Enviado, Completado…); los
- * pendientes salen abiertos con las cartas y los botones, el historial se despliega al tocarlo.
+ * Social → Cambios (rediseño fase 12). Cada cambio es una «mesa»: lo que das, lo que recibes y el balance en medio.
+ * Arriba lo que espera tu respuesta (mesas completas), luego lo que espera a tus amigos (filas) y el historial plegado.
+ * Aceptar lanza «¡Trato hecho!» mientras el servidor hace el cambio (`respond_trade`, atómico).
+ * `sample` + `me` pintan cambios de prueba sin servidor (página /piezas).
  */
 @Component({
   selector: 'app-trades-inbox',
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [NgTemplateOutlet, CardSpreadComponent, TradeBalanceComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (list.isLoading() && !list.hasValue()) {
-      <ul class="trades" aria-busy="true" aria-label="Cargando cambios">
-        @for (i of [1, 2]; track i) { <li class="trade"><span class="skeleton sk"></span></li> }
-      </ul>
-    } @else if (list.error()) {
-      <div class="empty-state">
-        <h2>No se pudieron cargar los cambios</h2>
-        <p>{{ errorText(list.error()) }}</p>
-        <button type="button" class="btn btn--ghost" (click)="list.reload()">Reintentar</button>
-      </div>
-    } @else {
-      <ul class="trades">
-        @for (t of sorted(); track t.id) {
-          <li class="trade" [class.trade--pending]="t.status === 'pending'">
-            <details [open]="t.status === 'pending'">
-              <summary class="trade__head">
-                <span class="avatar" aria-hidden="true">{{ other(t).username.slice(0, 1).toUpperCase() }}</span>
-                <span class="trade__text">
-                  <strong>{{ other(t).username }} · {{ count(give(t)) }} por {{ count(get(t)) }}</strong>
-                  <span class="muted tiny">{{ subtitle(t) }}</span>
-                </span>
-                <span class="status" [attr.data-kind]="badge(t).kind">{{ badge(t).text }}</span>
-              </summary>
-              <div class="trade__body">
-                <div class="trade__sides">
-                  <div class="side">
-                    <span class="eyebrow">Das</span>
-                    <ng-container *ngTemplateOutlet="lines; context: { $implicit: give(t) }" />
-                  </div>
-                  <div class="side">
-                    <span class="eyebrow">Recibes</span>
-                    <ng-container *ngTemplateOutlet="lines; context: { $implicit: get(t) }" />
-                  </div>
-                </div>
-                @if (errors()[t.id]; as err) {
-                  <p class="error" role="alert">{{ err }}</p>
-                }
-                @if (t.status === 'pending') {
-                  <div class="trade__actions">
-                    @if (isIncoming(t)) {
-                      <button type="button" class="btn btn--primary" [disabled]="busy() === t.id" (click)="respond(t, true)">
-                        {{ busy() === t.id ? 'Cambiando…' : 'Aceptar' }}
-                      </button>
-                      <a class="btn btn--ghost" [routerLink]="['/social', t.from.username]">Contraoferta</a>
-                      <button type="button" class="btn btn--ghost" [disabled]="busy() === t.id" (click)="respond(t, false)">Rechazar</button>
-                    } @else {
-                      <button type="button" class="btn btn--ghost" [disabled]="busy() === t.id" (click)="cancel(t)">Cancelar propuesta</button>
-                    }
-                  </div>
-                }
-              </div>
-            </details>
-          </li>
-        } @empty {
-          <li class="empty-state">
-            <h2>Sin cambios todavía</h2>
-            <p>Elige a un amigo, marca repetidas suyas y tuyas y propón un cambio.</p>
-          </li>
-        }
-      </ul>
-    }
-
-    <ng-template #lines let-items>
-      @if (items.length) {
-        <ul class="lines">
-          @for (l of items; track l.cardId) {
-            <li class="line" [attr.data-tier]="l.tier" [attr.aria-label]="l.name + (l.qty > 1 ? ' ×' + l.qty : '')">
-              <img [src]="l.imageSmall" alt="" loading="lazy" draggable="false" />
-              @if (l.qty > 1) { <span class="line__qty num">×{{ l.qty }}</span> }
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="muted tiny nothing">Nada</p>
-      }
-    </ng-template>
-  `,
-  styles: `
-    :host {
-      display: block;
-    }
-    .trades {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .trade {
-      border-radius: 16px;
-      background: var(--bg-elev);
-    }
-    .trade--pending {
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
-    }
-    .trade__head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 44px;
-      padding: 14px;
-      list-style: none;
-      cursor: pointer;
-      border-radius: 16px;
-    }
-    .trade__head::-webkit-details-marker {
-      display: none;
-    }
-    .trade__head:focus-visible {
-      outline: 2px solid var(--accent-2);
-      outline-offset: 2px;
-    }
-    .avatar {
-      flex: none;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: var(--bg-elev-3);
-      font-weight: 700;
-    }
-    .trade__text {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 0.875rem;
-    }
-    .status {
-      flex: none;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      background: var(--bg-elev-3);
-      color: var(--text-dim);
-    }
-    .status[data-kind='alert'] {
-      background: color-mix(in srgb, var(--danger) 15%, transparent);
-      color: var(--danger-text);
-    }
-    .status[data-kind='ok'] {
-      background: color-mix(in srgb, var(--success) 15%, transparent);
-      color: var(--price);
-    }
-    .trade__body {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 0 14px 14px;
-    }
-    .trade__sides {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .side {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .lines {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .line {
-      position: relative;
-      width: 48px;
-      aspect-ratio: 63 / 88;
-      border-radius: 4.6% / 3.4%;
-      overflow: hidden;
-      background: var(--silhouette);
-      box-shadow: 0 0 0 1.5px var(--tier, var(--border));
-    }
-    .line img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .line__qty {
-      position: absolute;
-      right: 1px;
-      bottom: 1px;
-      padding: 0 3px;
-      border-radius: 4px;
-      font-size: 0.6rem;
-      background: rgb(10 12 18 / 0.85);
-    }
-    .nothing,
-    .tiny {
-      margin: 0;
-      font-size: 0.75rem;
-    }
-    .error {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--danger-text);
-    }
-    .trade__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .trade__actions .btn {
-      flex: 1;
-      min-height: 44px;
-      padding: 0 12px;
-      border-radius: 12px;
-      font-size: 0.875rem;
-    }
-    .sk {
-      display: block;
-      height: 72px;
-      border-radius: 16px;
-    }
-  `,
+  templateUrl: './trades-inbox.component.html',
+  styleUrl: './trades-inbox.component.scss',
 })
 export class TradesInboxComponent {
   private readonly trades = inject(TradeService);
   private readonly auth = inject(AuthService);
+  private readonly collection = inject(CollectionService);
+  private readonly toast = inject(ToastService);
 
-  protected readonly list = resource({ loader: () => this.trades.load() });
+  /** Cambios de prueba (sin servidor). */
+  readonly sample = input<Trade[] | null>(null);
+  /** Tu id en los cambios de prueba. */
+  readonly me = input<string | null>(null);
+  /** «Proponer un cambio» (el padre abre la hoja para elegir amigo). */
+  readonly propose = output<void>();
+
+  protected readonly list = resource({
+    params: () => ({ sample: this.sample() }),
+    loader: ({ params }) => (params.sample ? Promise.resolve(params.sample) : this.trades.load()),
+  });
+  /** Cambios de prueba ya resueltos (id → estado). */
+  private readonly sampleDone = signal<ReadonlyMap<number, Trade['status']>>(new Map());
+
   protected readonly busy = signal<number | null>(null);
   protected readonly errors = signal<Record<number, string>>({});
+  /** Mesa que está haciendo «¡Trato hecho!» (se pinta aunque el servidor ya la haya pasado al historial). */
+  protected readonly deal = signal<Trade | null>(null);
+  protected readonly histOpen = signal(false);
 
-  /** Pendientes recibidos primero, luego pendientes enviados, luego el historial. */
-  protected readonly sorted = computed(() => {
-    const all = this.list.hasValue() ? this.trades.trades() : [];
-    const rank = (t: Trade) => (t.status !== 'pending' ? 2 : this.isIncoming(t) ? 0 : 1);
-    return [...all].sort((a, b) => rank(a) - rank(b) || b.createdAt - a.createdAt);
+  private readonly all = computed<Trade[]>(() => {
+    const sample = this.sample();
+    if (sample) {
+      const done = this.sampleDone();
+      return sample.map((t) => (done.has(t.id) ? { ...t, status: done.get(t.id)!, resolvedAt: Date.now() } : t));
+    }
+    return this.list.hasValue() ? this.trades.trades() : [];
+  });
+
+  /** Posición de la mesa que se está aceptando (para que no salte mientras se anima). */
+  private dealIndex = 0;
+  protected readonly incoming = computed(() => {
+    const d = this.deal();
+    const list = this.all().filter((t) => t.status === 'pending' && this.isIncoming(t) && t.id !== d?.id);
+    if (d) list.splice(Math.min(this.dealIndex, list.length), 0, d);
+    return list;
+  });
+  protected readonly outgoing = computed(() => this.all().filter((t) => t.status === 'pending' && !this.isIncoming(t)));
+  protected readonly history = computed(() =>
+    this.all()
+      .filter((t) => t.status !== 'pending' && t.id !== this.deal()?.id)
+      .sort((a, b) => (b.resolvedAt ?? b.createdAt) - (a.resolvedAt ?? a.createdAt)),
+  );
+  protected readonly loading = computed(() => !this.sample() && this.list.isLoading() && !this.list.hasValue());
+  protected readonly failed = computed(() => !this.sample() && !!this.list.error() && !this.list.hasValue());
+  protected readonly empty = computed(() => !this.loading() && !this.failed() && !this.all().length);
+  /** Copias que te sobran (cada carta que tienes más de una vez). */
+  protected readonly duplicates = computed(() => {
+    let n = 0;
+    for (const e of this.collection.entries().values()) n += Math.max(0, e.count - 1);
+    return n;
   });
 
   protected isIncoming(t: Trade): boolean {
-    return t.to.id === this.auth.user()?.id;
+    return t.to.id === (this.me() ?? this.auth.user()?.id);
   }
-
   /** Desde mi punto de vista: lo que doy y lo que recibo. */
   protected give(t: Trade): TradeLine[] {
     return this.isIncoming(t) ? t.request : t.offer;
@@ -275,46 +124,124 @@ export class TradesInboxComponent {
   protected get(t: Trade): TradeLine[] {
     return this.isIncoming(t) ? t.offer : t.request;
   }
-
   protected other(t: Trade): Profile {
     return this.isIncoming(t) ? t.from : t.to;
   }
-  protected count(lines: readonly TradeLine[]): string {
-    const n = lines.reduce((s, l) => s + l.qty, 0);
+  protected initial(p: Profile): string {
+    return p.username.slice(0, 1).toUpperCase();
+  }
+  protected value(lines: readonly TradeLine[]): number {
+    return linesValue(lines);
+  }
+  protected cardValue(l: TradeLine): number {
+    return CRAFT_COST[l.tier] * l.qty;
+  }
+  protected spread(lines: readonly TradeLine[]): SpreadCard[] {
+    return spreadOf(lines);
+  }
+  protected num(n: number): string {
+    return n.toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
+  }
+  protected count(lines: readonly TradeLine[]): number {
+    return lines.reduce((s, l) => s + l.qty, 0);
+  }
+  protected cards(n: number): string {
     return `${n} ${n === 1 ? 'carta' : 'cartas'}`;
   }
-  protected subtitle(t: Trade): string {
-    if (t.status === 'pending') return this.isIncoming(t) ? `Te lo propuso ${timeAgo(t.createdAt)}` : `Esperando a ${t.to.username}`;
-    return `${STATUS_ES[t.status]} ${timeAgo(t.resolvedAt ?? t.createdAt)}`;
+  protected ago(ms: number): string {
+    return timeAgo(ms);
   }
-  /** Pastilla de estado: Pendiente (te toca), Enviado, Completado, Rechazado o Cancelado. */
-  protected badge(t: Trade): { text: string; kind: 'alert' | 'ok' | 'muted' } {
-    if (t.status === 'pending') return this.isIncoming(t) ? { text: 'Pendiente', kind: 'alert' } : { text: 'Enviado', kind: 'muted' };
-    if (t.status === 'accepted') return { text: 'Completado', kind: 'ok' };
-    return { text: t.status === 'rejected' ? 'Rechazado' : 'Cancelado', kind: 'muted' };
+  /** Balance desde quien PIDE: en un cambio que te llega pide tu amigo (lo que te pide frente a lo que te da). */
+  protected balance(t: Trade): { give: number; get: number; asker: string | null } {
+    return { give: linesValue(t.offer), get: linesValue(t.request), asker: this.isIncoming(t) ? t.from.username : null };
+  }
+  protected historyText(t: Trade): string {
+    const give = this.count(this.give(t));
+    const get = this.count(this.get(t));
+    if (t.status === 'accepted') return `diste ${this.cards(give)} y recibiste ${this.cards(get)}`;
+    return `${this.cards(give)} por ${this.cards(get)}`;
+  }
+  protected historyBadge(t: Trade): { text: string; cls: string } {
+    if (t.status === 'accepted') return { text: 'Aceptado', cls: 'badge--ok' };
+    return { text: t.status === 'rejected' ? 'Rechazado' : 'Cancelado', cls: '' };
   }
 
-  protected async respond(t: Trade, accept: boolean): Promise<void> {
-    await this.run(t, () => this.trades.respond(t.id, accept));
-  }
-
-  protected async cancel(t: Trade): Promise<void> {
-    await this.run(t, () => this.trades.cancel(t.id));
-  }
-
-  private async run(t: Trade, action: () => Promise<void>): Promise<void> {
+  protected async accept(t: Trade, ev: Event): Promise<void> {
+    if (this.busy() !== null) return;
+    const table = (ev.target as HTMLElement).closest<HTMLElement>('.table');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.busy.set(t.id);
-    this.errors.update((e) => ({ ...e, [t.id]: '' }));
+    this.setError(t.id, '');
+    // Hace el cambio mientras la animación empieza; si falla, se para y se queda la mesa.
+    const work = this.sample()
+      ? new Promise<void>((r) => setTimeout(r, 400))
+      : this.trades.respond(t.id, true);
+    if (table && !reduced) this.measureDeal(table);
+    this.dealIndex = Math.max(0, this.incoming().findIndex((x) => x.id === t.id));
+    this.deal.set(t);
     try {
-      await action();
+      await work;
     } catch (err) {
-      this.errors.update((e) => ({ ...e, [t.id]: tradeErrorMessage(err) }));
+      this.deal.set(null);
+      this.busy.set(null);
+      this.setError(t.id, tradeErrorMessage(err));
+      return;
+    }
+    // Sin movimiento: sin cruce, el sello se ve un momento y sale el aviso.
+    await new Promise((r) => setTimeout(r, reduced ? 1200 : DEAL_MS));
+    if (this.sample()) this.sampleDone.update((m) => new Map(m).set(t.id, 'accepted'));
+    this.deal.set(null);
+    this.busy.set(null);
+    const got = this.get(t);
+    const first = got[0];
+    this.toast.show(
+      first ? `Trato hecho · recibes ${first.name}${this.count(got) > 1 ? ` y ${this.count(got) - 1} más` : ''}` : 'Trato hecho',
+      'swap',
+    );
+  }
+
+  protected async reject(t: Trade): Promise<void> {
+    await this.run(t, () => this.trades.respond(t.id, false), 'rejected', 'Cambio rechazado');
+  }
+  protected async cancel(t: Trade): Promise<void> {
+    await this.run(t, () => this.trades.cancel(t.id), 'cancelled', 'Propuesta cancelada');
+  }
+
+  private async run(t: Trade, action: () => Promise<void>, status: Trade['status'], done: string): Promise<void> {
+    this.busy.set(t.id);
+    this.setError(t.id, '');
+    try {
+      if (this.sample()) this.sampleDone.update((m) => new Map(m).set(t.id, status));
+      else await action();
+      this.toast.show(done, 'check');
+    } catch (err) {
+      this.setError(t.id, tradeErrorMessage(err));
     } finally {
       this.busy.set(null);
     }
   }
 
-  protected errorText(err: unknown): string {
-    return tradeErrorMessage(err);
+  private setError(id: number, text: string): void {
+    this.errors.update((e) => ({ ...e, [id]: text }));
   }
+
+  /** Distancia entre los dos abanicos para que crucen de lado (en el móvil van uno encima del otro). */
+  private measureDeal(table: HTMLElement): void {
+    const give = table.querySelector<HTMLElement>('.side--give app-card-spread');
+    const get = table.querySelector<HTMLElement>('.side--get app-card-spread');
+    if (!give || !get) return;
+    const a = give.getBoundingClientRect();
+    const b = get.getBoundingClientRect();
+    table.style.setProperty('--dx', `${b.left + b.width / 2 - (a.left + a.width / 2)}px`);
+    table.style.setProperty('--dy', `${b.top + b.height / 2 - (a.top + a.height / 2)}px`);
+  }
+
+  protected retry(): void {
+    this.list.reload();
+  }
+  protected errorText(): string {
+    return tradeErrorMessage(this.list.error());
+  }
+  /** Ordenador: cartas de 104 px; móvil: 74 px (mesa apilada). */
+  protected readonly cardW = signal(typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches ? 104 : 74);
 }

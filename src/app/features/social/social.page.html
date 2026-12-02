@@ -418,9 +418,8 @@
     }
 
     @case ('cambios') {
-      <div class="list-tab">
-        <app-trades-inbox />
-        <button type="button" class="btn btn--primary btn--block" (click)="pick.set('trade')">Proponer un cambio</button>
+      <div class="list-tab list-tab--wide">
+        <app-trades-inbox (propose)="pick.set('trade')" />
       </div>
     }
 

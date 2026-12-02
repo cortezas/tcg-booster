@@ -809,6 +809,9 @@ input:focus-visible {
   gap: 12px;
   max-width: 760px;
 }
+.list-tab--wide {
+  max-width: none;
+}
 .rows {
   list-style: none;
   margin: 0;

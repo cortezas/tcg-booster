@@ -434,6 +434,18 @@ coincidencias en otros juegos ya cargados en la visita. «Lo más buscado entre 
 En el ordenador ocupa todo el ancho (sin el máximo de `.page`; rejilla `auto-fill` de ≥140 px).
 Ojo: `.res` es global (resultado del duelo); en el buscador las cartas son `.hit`.
 
+**Cambios (rediseño fase 12, fase 4)**: `features/social/trades-inbox.component.{ts,html,scss}`. Cada cambio es una
+**mesa**: Tú das | balance (`app-trade-balance`, valor en polvo = `CRAFT_COST` × copias, `linesValue`) | Te da, con
+abanicos (`spreadOf`: 1/2/3 o 5 cartas) y lista nombre · rareza · valor; en el móvil apilada (Das → balance → Recibes).
+Orden: Esperan tu respuesta (mesas con borde `hl` y «Te toca») → Esperando a tus amigos (filas con miniaturas y
+Cancelar) → Historial plegado (Aceptado / Rechazado / Cancelado). Aceptar = **«¡Trato hecho!»** (3,1 s: los abanicos
+cruzan a la posición del otro —`--dx/--dy` medidos al pulsar—, rayos y sello a los 0,9 s, la mesa se va a los 2,6 s) mientras
+`respond_trade` trabaja; la mesa se queda en su sitio hasta acabar (`deal` + `dealIndex`) y sale un toast con lo recibido.
+Vacío con tus repetidas, skeletons y error con Reintentar. «Proponer un cambio» arriba (ordenador) o flotante (móvil)
+emite `(propose)` y Social abre su hoja de amigos. `sample` + `me` pintan cambios inventados sin servidor: se ven y se
+prueban en `/piezas` («Ver vacío», «Reiniciar»).
+El abanico (`app-card-spread`) de 2, 3 y 5 sube las cartas para que queden dentro de su caja (antes se salían por abajo).
+
 ### Colección (`features/collection`)
 
 - **Rediseño v2 (dentro de una expansión)**: panel del sobre con `SobreArt` (`shared/components/sobre-art`: color, abreviatura,

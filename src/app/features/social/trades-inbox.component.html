@@ -1,0 +1,173 @@
+<div class="intro">
+  <p class="intro__t">
+    Cambia tus repetidas con amigos. Quien da siempre se queda con una copia, y lo que se pide no puede valer más del
+    doble de lo que se da.
+  </p>
+  <button type="button" class="btn btn--primary intro__cta" (click)="propose.emit()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    Proponer un cambio
+  </button>
+</div>
+
+@if (loading()) {
+  <div class="sk-wrap" aria-busy="true" aria-label="Cargando cambios">
+    <span class="skeleton sk-line"></span>
+    <span class="skeleton sk-table"></span>
+    <span class="skeleton sk-table"></span>
+  </div>
+} @else if (failed()) {
+  <section class="panel error" role="alert">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4M12 17.5v.01" /></svg>
+    <div class="error__t">
+      <b>No hemos podido cargar tus cambios</b>
+      <span class="dim">Tus cartas están a salvo: ningún cambio se acepta sin que pulses «Aceptar». {{ errorText() }}</span>
+    </div>
+    <button type="button" class="btn btn--primary" (click)="retry()">Reintentar</button>
+  </section>
+} @else if (empty()) {
+  <section class="panel empty">
+    <div class="empty__art" aria-hidden="true">
+      <span class="ghost ghost--l"></span>
+      <span class="swap swap--lg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8" /></svg>
+      </span>
+      <span class="ghost ghost--r"></span>
+    </div>
+    <h2>Aún no tienes cambios</h2>
+    <p class="dim">
+      Tienes <b class="num">{{ num(duplicates()) }}</b> {{ duplicates() === 1 ? 'repetida' : 'repetidas' }}. Seguro que a
+      alguien le falta una y a ti alguna suya.
+    </p>
+    <button type="button" class="btn btn--primary" (click)="propose.emit()">Proponer un cambio</button>
+  </section>
+} @else {
+  @if (!incoming().length) {
+    <div class="all-done">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+      <span>Nada pendiente. ¡Todo al día!</span>
+    </div>
+  } @else {
+    <h2 class="eyebrow sect sect--on">Esperan tu respuesta <span class="cnt">{{ incoming().length }}</span></h2>
+    @for (t of incoming(); track t.id) {
+      <article class="table panel hl" [class.is-deal]="deal()?.id === t.id" [attr.aria-label]="'Cambio con ' + other(t).username">
+        <header class="table__head">
+          <span class="avatar" aria-hidden="true">{{ initial(other(t)) }}</span>
+          <div class="table__who">
+            <b>{{ other(t).username }} te propone un cambio</b>
+            <span class="faint">{{ ago(t.createdAt) }}</span>
+          </div>
+          <span class="badge badge--turn"><span class="pulse-dot" aria-hidden="true"></span>Te toca</span>
+        </header>
+
+        <div class="table__body">
+          <ng-container *ngTemplateOutlet="side; context: { lines: give(t), who: 'Tú das', ini: 'T', cls: 'side--give' }" />
+          <div class="table__mid">
+            <span class="swap swap--lg" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8" /></svg>
+            </span>
+            <div class="totals num"><span>{{ num(value(give(t))) }}</span><span>{{ num(value(get(t))) }}</span></div>
+            @let b = balance(t);
+            <app-trade-balance [give]="b.give" [get]="b.get" [asker]="b.asker" />
+          </div>
+          <ng-container *ngTemplateOutlet="side; context: { lines: get(t), who: other(t).username + ' te da', ini: initial(other(t)), cls: 'side--get' }" />
+        </div>
+
+        @if (errors()[t.id]; as err) { <p class="msg-err" role="alert">{{ err }}</p> }
+        <footer class="table__foot">
+          <button type="button" class="btn btn--ghost" [disabled]="busy() !== null" (click)="reject(t)">Rechazar</button>
+          <button type="button" class="btn btn--primary accept" [disabled]="busy() !== null" (click)="accept(t, $event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+            @if (busy() === t.id && deal()?.id !== t.id) { Cambiando… } @else { Aceptar<span class="accept__more">&nbsp;cambio</span> }
+          </button>
+        </footer>
+        @if (deal()?.id === t.id) {
+          <div class="deal-burst" aria-hidden="true"></div>
+          <div class="deal-stamp" role="status">¡Trato hecho!</div>
+        }
+      </article>
+    }
+  }
+
+  @if (outgoing().length) {
+    <h2 class="eyebrow sect">Esperando a tus amigos</h2>
+    @for (t of outgoing(); track t.id) {
+      <article class="out panel">
+        <div class="out__who">
+          <span class="avatar" aria-hidden="true">{{ initial(other(t)) }}</span>
+          <div class="out__t">
+            <b>Con {{ other(t).username }} · {{ cards(count(give(t))) }} por {{ cards(count(get(t))) }}</b>
+            <span class="faint"><span class="pulse-dot" aria-hidden="true"></span>Esperando · {{ ago(t.createdAt) }}</span>
+          </div>
+        </div>
+        <div class="out__cards out__cards--give">
+          <span class="dim">Das</span>
+          @for (l of give(t); track l.cardId) {
+            <img class="mini" [attr.data-tier]="l.tier" [src]="l.imageSmall" [alt]="l.name" [title]="l.name" loading="lazy" />
+          }
+        </div>
+        <div class="out__bal">
+          @let b = balance(t);
+          <app-trade-balance [give]="b.give" [get]="b.get" [asker]="b.asker" />
+        </div>
+        <div class="out__cards">
+          @for (l of get(t); track l.cardId) {
+            <img class="mini" [attr.data-tier]="l.tier" [src]="l.imageSmall" [alt]="l.name" [title]="l.name" loading="lazy" />
+          }
+          <span class="dim">Pides</span>
+        </div>
+        <button type="button" class="btn btn--line-danger btn--sm" [disabled]="busy() === t.id" (click)="cancel(t)">Cancelar</button>
+        @if (errors()[t.id]; as err) { <p class="msg-err out__err" role="alert">{{ err }}</p> }
+      </article>
+    }
+  }
+
+  @if (history().length) {
+    <section class="panel hist">
+      <button type="button" class="hist__toggle" [attr.aria-expanded]="histOpen()" (click)="histOpen.set(!histOpen())">
+        <b>Historial <span class="num faint">· {{ history().length }}</span></b>
+        <svg [class.open]="histOpen()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      @if (histOpen()) {
+        <ul class="hist__list">
+          @for (t of history(); track t.id) {
+            <li class="hist__row">
+              <span class="avatar avatar--sm" aria-hidden="true">{{ initial(other(t)) }}</span>
+              <span class="hist__txt"><b>{{ other(t).username }}</b> <span class="dim">· {{ historyText(t) }}</span></span>
+              <span class="faint hist__when">{{ ago(t.resolvedAt ?? t.createdAt) }}</span>
+              @let hb = historyBadge(t);
+              <span class="badge" [class]="'badge ' + hb.cls">{{ hb.text }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+}
+
+<!-- Móvil: botón flotante sobre la barra de pestañas (en el vacío ya está en el centro) -->
+@if (!empty()) {
+<button type="button" class="btn btn--primary fab" (click)="propose.emit()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+  Proponer un cambio
+</button>
+}
+
+<ng-template #side let-lines="lines" let-who="who" let-ini="ini" let-cls="cls">
+  <div class="side" [class]="'side ' + cls">
+    <span class="eyebrow side__who"><span class="avatar avatar--xs" aria-hidden="true">{{ ini }}</span>{{ who }}</span>
+    <div class="side__body">
+      <app-card-spread class="side__fan" [cards]="spread(lines)" [cardWidth]="cardW()" />
+      <ul class="clist">
+        @for (l of lines; track l.cardId) {
+          <li>
+            <b>{{ l.name }}@if (l.qty > 1) { <span class="num faint"> ×{{ l.qty }}</span> }</b>
+            <span class="rarity-pill" [attr.data-tier]="l.tier">{{ l.rarity | rarityLabel }}</span>
+            <span class="num dim">{{ num(cardValue(l)) }}</span>
+          </li>
+        } @empty {
+          <li class="faint">Nada: es un regalo</li>
+        }
+      </ul>
+    </div>
+  </div>
+</ng-template>
