@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Social · Mercadillo · móvil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/5ec644eb5e9d1b260c2945c55a504983">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Unbounded:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#0a0c12}
+a{color:#5bc8f5}a:hover{color:#9fdcf8}
+.kv2{display:flex;justify-content:space-between;align-items:center;min-height:40px;font-size:14px;border-top:1px solid #1f2433}
+.kv2 span:first-child{color:#a3aabd}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;z-index:60;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:#232838;border:1px solid #2c3245;box-shadow:0 20px 50px rgb(0 0 0/.5);font-size:13px;font-weight:500;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+</style>
+</helmet>
+<div class="app" style="width: 390px; height: 844px; display: flex; flex-direction: column">
+  <div class="mtop">
+    <button class="btn btn-i" aria-label="Menú"><span class="ic i-menu"></span></button>
+    <b class="tt" style="font-size: 20px; flex: 1">Social</b>
+    <span class="dustp"><span class="ic s i-dust"></span>{{ polvoTxt }}</span>
+  </div>
+  <main class="scroll" style="flex: 1; min-height: 0; padding: 14px 16px 100px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; gap: 8px">
+      <nav class="seg" aria-label="Secciones de Social" style="flex: 1; display: flex">
+        <a class="seg-b" href="#" style="flex: 1; padding: 0 6px; text-decoration: none; height: 40px">Muro</a>
+        <a class="seg-b" href="#" style="flex: 1; padding: 0 6px; text-decoration: none; height: 40px">Ranking</a>
+        <a class="seg-b" href="CambiosMovil.dc.html" style="flex: 1.2; padding: 0 6px; text-decoration: none; height: 40px">Cambios</a>
+        <a class="seg-b" href="DuelosMovil.dc.html" style="flex: 1.1; padding: 0 6px; text-decoration: none; height: 40px">Duelos</a>
+      </nav>
+      <a class="btn btn-i" href="#" aria-label="Mercadillo" aria-current="page" style="background: #232838; border: 1px solid #3a4158; min-height: 50px; width: 50px; border-radius: 14px"><span class="ic i-store"></span></a>
+    </div>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h1 class="tt" style="font-size: 24px">Mercadillo</h1><span class="dustbox" style="padding: 6px 12px 6px 10px"><span class="ic i-dust"></span><b style="font-size: 17px">{{ polvoTxt }}</b></span></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+        <button class="btn btn-g" onClick="{{ openMis }}"><span class="ic s i-tag"></span>Mis anuncios <span class="cnt">{{ nMine }}</span></button>
+        <button class="btn btn-p" onClick="{{ openVender }}"><span class="ic s i-plus"></span>Vender</button>
+      </div>
+    </section>
+
+    <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><div class="sk" style="height: 200px; border-radius: 20px"></div><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px"><div class="sk" style="aspect-ratio: 63/88"></div><div class="sk" style="aspect-ratio: 63/88"></div></div></sc-if>
+    <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+      <section class="panel" style="padding: 22px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start"><span class="ic l i-alert" style="color: #ff9c9c"></span><b style="font-size: 16px">No hemos podido cargar el mercadillo</b><span class="dim" style="font-size: 13.5px">Tu polvo y tus anuncios no se han tocado.</span><button class="btn btn-p" style="width: 100%" onClick="{{ retry }}"><span class="ic s i-refresh"></span>Reintentar</button></section>
+    </sc-if>
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <section style="padding: 28px 8px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+        <div class="fan fan-3" style="width: 180px; height: 140px" aria-hidden="true"><div class="tc" style="width: 78px"><div class="tc-back"></div></div><div class="tc" style="width: 78px"><div class="tc-fr" style="background: #2c3245; box-shadow: none"></div><div class="tc-in" style="background: #12151e; display: grid; place-items: center"><span class="ic l i-store faint"></span></div></div><div class="tc" style="width: 78px"><div class="tc-back"></div></div></div>
+        <h2 class="tt" style="font-size: 20px">Nadie vende nada ahora mismo</h2>
+        <p class="dim" style="font-size: 13.5px">Pon tú la primera: tus amigos la verán aquí.</p>
+        <button class="btn btn-p" style="width: 100%" onClick="{{ openVender }}">Vender una repetida</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ showTop }}" hint-placeholder-val="{{ true }}">
+      <section class="shelf" style="padding: 12px 0 14px; display: flex; flex-direction: column; gap: 10px">
+        <div class="hscroll" style="padding: 0 12px"><sc-for list="{{ shelfTabs }}" as="t" hint-placeholder-count="3"><button class="chip {{ t.cls }}" style="height: 40px" onClick="{{ t.pick }}">{{ t.t }} <span class="n">{{ t.n }}</span></button></sc-for></div>
+        <div class="hscroll" style="gap: 14px; padding: 8px 14px 2px">
+          <sc-for list="{{ shelfItems }}" as="l" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 6px; width: 98px; flex: none">
+              <button class="lst" onClick="{{ l.open }}" aria-label="{{ l.n }}, {{ l.priceTxt }} de polvo"><div class="tc {{ l.cls }}" style="width: 98px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ l.n }}</b><span></span></div><div class="tc-art" style="background: {{ l.art }}"></div><div class="tc-tx"><i></i><i></i><i></i></div></div><div class="tc-holo"></div></div></button>
+              <b class="mono dustc" style="font-size: 12.5px; display: inline-flex; gap: 4px; align-items: center"><span class="ic s i-dust"></span>{{ l.priceTxt }}</b>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      <div style="display: flex; gap: 8px">
+        <label class="field" style="flex: 1; height: 48px"><span class="ic s i-search faint"></span><span class="sr">Buscar por nombre</span><input value="{{ s.q }}" onChange="{{ onQ }}" placeholder="Buscar carta"></label>
+        <button class="btn btn-g" onClick="{{ openFiltros }}" style="min-height: 48px; padding: 0 12px"><span class="ic s i-filter"></span>Filtros<sc-if value="{{ hasNf }}" hint-placeholder-val="{{ false }}"><span class="cnt">{{ nf }}</span></sc-if></button>
+      </div>
+      <div class="hscroll" style="margin: -4px -16px 0; padding: 0 16px">
+        <button class="chip {{ soloCls }}" style="height: 40px" onClick="{{ toggleSolo }}">Me faltan <span class="n">{{ nNeed }}</span></button>
+        <button class="chip {{ invCls }}" style="height: 40px" onClick="{{ toggleInv }}">Holo inverso</button>
+        <button class="chip" style="height: 40px" onClick="{{ cycleSort }}"><span class="ic s i-sort"></span>{{ sortTxt }}</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isNoRes }}" hint-placeholder-val="{{ false }}">
+      <section style="padding: 24px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center"><span class="ic l i-filter faint"></span><h2 class="tt" style="font-size: 18px">Nada con estos filtros</h2><p class="dim" style="font-size: 13px">Prueba quitando «Holo inverso» o el nombre.</p><button class="btn btn-g" onClick="{{ clearF }}">Quitar filtros</button></section>
+    </sc-if>
+
+    <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px">
+        <sc-for list="{{ listings }}" as="l" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; gap: 7px; min-width: 0">
+            <button class="lst" onClick="{{ l.open }}" aria-label="Ver {{ l.n }}">
+              <div class="tc {{ l.cls }}" style="width: 100%"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ l.n }}</b><span></span></div><div class="tc-art" style="background: {{ l.art }}"></div><div class="tc-tx"><i></i><i></i><i></i><i></i></div><div class="tc-ft"><span>{{ l.num }}</span></div></div><div class="tc-holo"></div></div>
+              <sc-if value="{{ l.flagNeed }}" hint-placeholder-val="{{ true }}"><span class="flag need">Te falta</span></sc-if>
+              <sc-if value="{{ l.flagHave }}" hint-placeholder-val="{{ false }}"><span class="flag have">{{ l.haveTxt }}</span></sc-if>
+              <sc-if value="{{ l.flagMine }}" hint-placeholder-val="{{ false }}"><span class="flag mine">Tu anuncio</span></sc-if>
+              <sc-if value="{{ l.deal }}" hint-placeholder-val="{{ false }}"><span class="flag deal">Chollo</span></sc-if>
+            </button>
+            <b style="font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ l.n }}</b>
+            <span class="rp ra-{{ l.ra }}" style="font-size: 11.5px; margin-top: -4px">{{ l.raTxt }}</span>
+            <span class="faint" style="font-size: 11.5px; display: flex; align-items: center; gap: 6px; margin-top: -2px"><span class="av sm" style="width: 20px; height: 20px; font-size: 9px">{{ l.ini }}</span>{{ l.who }} · {{ l.t }}</span>
+            <sc-if value="{{ l.can }}" hint-placeholder-val="{{ true }}"><button class="pbtn buy" style="min-height: 44px" onClick="{{ l.buy }}" aria-label="Comprar {{ l.n }} por {{ l.priceTxt }} de polvo"><span class="ic s i-dust"></span>{{ l.priceTxt }}</button></sc-if>
+            <sc-if value="{{ l.short }}" hint-placeholder-val="{{ false }}"><button class="pbtn short" style="min-height: 44px" onClick="{{ l.buy }}">{{ l.shortTxt }}</button></sc-if>
+            <sc-if value="{{ l.mine }}" hint-placeholder-val="{{ false }}"><button class="pbtn own" style="min-height: 44px" onClick="{{ l.open }}"><span class="mono dustc">{{ l.priceTxt }}</span> · Editar</button></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </main>
+  <nav class="mtabs" aria-label="Principal">
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-cards"></span></span>Juegos</a>
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-layers"></span></span>Inventario</a>
+    <a class="mtab on" href="#" aria-current="page"><span class="pill"><span class="ic i-users"></span></span>Social<span class="cnt">4</span></a>
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-user"></span></span>Perfil</a>
+  </nav>
+
+  <sc-if value="{{ anyModal }}" hint-placeholder-val="{{ false }}"><div class="scrim" onClick="{{ close }}"></div></sc-if>
+
+  <sc-if value="{{ mComprar }}" hint-placeholder-val="{{ false }}">
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Comprar {{ sel.n }}" style="padding: 0 16px 24px; display: flex; flex-direction: column; gap: 10px">
+      <button class="handle" aria-label="Cerrar" onClick="{{ close }}"></button>
+      <div style="display: flex; gap: 14px; align-items: center">
+        <div class="tc {{ sel.cls }}" style="width: 96px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ sel.n }}</b><span></span></div><div class="tc-art" style="background: {{ sel.art }}"></div><div class="tc-tx"><i></i><i></i><i></i></div></div><div class="tc-holo"></div></div>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
+          <h2 class="tt" style="font-size: 19px">{{ sel.n }}</h2>
+          <span class="rp ra-{{ sel.ra }}" style="font-size: 12.5px">{{ sel.raTxt }} <span class="faint" style="font-weight: 500">· {{ sel.set }}</span></span>
+          <sc-if value="{{ sel.need }}" hint-placeholder-val="{{ true }}"><span class="badge badge-new" style="align-self: flex-start">Te falta</span></sc-if>
+          <span class="dim" style="font-size: 12.5px">La vende <b style="color: #eef0f6">{{ sel.who }}</b> · {{ sel.t }}</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <div class="kv2"><span>Precio</span><b class="mono dustc">✦ {{ sel.priceTxt }}</b></div>
+        <sc-if value="{{ selCan }}" hint-placeholder-val="{{ true }}"><div class="kv2"><span>Te quedan</span><b class="mono">✦ {{ selLeft }}</b></div></sc-if>
+        <div class="kv2"><span>Cardmarket</span><span class="mono price">{{ sel.eur }}</span></div>
+      </div>
+      <sc-if value="{{ selCan }}" hint-placeholder-val="{{ true }}"><button class="btn btn-p" style="min-height: 52px" onClick="{{ confirm }}">Comprar por <span class="mono">✦ {{ sel.priceTxt }}</span></button></sc-if>
+      <sc-if value="{{ selCant }}" hint-placeholder-val="{{ false }}"><button class="btn btn-g" style="min-height: 52px" disabled="{{ true }}">Te faltan {{ selShort }} de polvo</button><a href="#" style="font-size: 13px; text-align: center; padding: 8px">Convierte repetidas en polvo</a></sc-if>
+      <a class="btn btn-g" href="FichaMovil.dc.html">Ver ficha de la carta</a>
+    </section>
+  </sc-if>
+  <sc-if value="{{ mComprada }}" hint-placeholder-val="{{ false }}">
+    <section role="dialog" aria-modal="true" aria-label="Compra hecha" style="position: absolute; inset: 0; z-index: 45; display: grid; place-items: center; pointer-events: none">
+      <div class="fly m" style="position: absolute; left: 105px; top: 230px"><div class="tc {{ sel.cls }}" style="width: 180px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ sel.n }}</b><span></span></div><div class="tc-art" style="background: {{ sel.art }}"></div><div class="tc-tx"><i></i><i></i><i></i></div></div><div class="tc-holo"></div></div></div>
+      <div class="deal-stamp stamp-in" style="font-size: 22px; top: 44%">¡Comprada!</div>
+      <p class="dim" style="animation: fade .4s .9s both; position: absolute; top: 54%; left: 24px; right: 24px; text-align: center; font-size: 13.5px">Va a tu colección · te quedan <b class="mono" style="color: #eef0f6">✦ {{ selLeft }}</b></p>
+    </section>
+  </sc-if>
+  <sc-if value="{{ mTarde }}" hint-placeholder-val="{{ false }}">
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Llegas tarde" style="padding: 0 16px 24px; display: flex; flex-direction: column; gap: 12px">
+      <button class="handle" aria-label="Cerrar" onClick="{{ close }}"></button>
+      <div style="display: flex; gap: 14px; align-items: center">
+        <div class="tc {{ sel.cls }} gone" style="width: 80px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ sel.art }}"></div></div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><h2 class="tt" style="font-size: 20px">Llegas tarde</h2><p class="dim" style="font-size: 13px">nora se la ha llevado hace un momento. No se te ha cobrado nada.</p></div>
+      </div>
+      <p style="font-size: 13.5px">Hay <b>2</b> {{ sel.n }} más desde <b class="mono dustc">✦ 2.400</b>.</p>
+      <button class="btn btn-p">Verlas</button><button class="btn btn-g" onClick="{{ close }}">Cerrar</button>
+    </section>
+  </sc-if>
+  <sc-if value="{{ mMis }}" hint-placeholder-val="{{ false }}">
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Mis anuncios" style="padding: 0 16px 24px; display: flex; flex-direction: column; gap: 10px">
+      <button class="handle" aria-label="Cerrar" onClick="{{ close }}"></button>
+      <h2 class="tt" style="font-size: 20px">Mis anuncios</h2>
+      <p class="dim" style="font-size: 13px; margin-top: -4px"><b class="mono" style="color: #eef0f6">{{ nMine }}</b> en venta · suman <b class="mono dustc">✦ {{ mineSum }}</b></p>
+      <sc-for list="{{ mine }}" as="l" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: #1a1e2a; border: 1px solid #1f2433">
+          <div class="tc {{ l.cls }}" style="width: 40px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ l.art }}"></div></div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; min-width: 0"><b style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ l.n }}</b><span class="faint" style="font-size: 11.5px">{{ l.t }}</span></div>
+          <label class="field" style="height: 44px; width: 104px; padding: 0 8px"><span class="ic s i-dust"></span><span class="sr">Precio</span><input value="{{ l.priceTxt }}" inputMode="numeric" style="font-family: 'JetBrains Mono', monospace"></label>
+          <button class="btn btn-d btn-i" aria-label="Retirar {{ l.n }}" onClick="{{ l.pull }}"><span class="ic s i-x"></span></button>
+        </div>
+      </sc-for>
+      <button class="btn btn-g" onClick="{{ openVender }}"><span class="ic s i-plus"></span>Vender otra repetida</button>
+    </section>
+  </sc-if>
+  <sc-if value="{{ mVender }}" hint-placeholder-val="{{ false }}">
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Vender una repetida" style="top: 70px; padding: 0 16px 20px; display: flex; flex-direction: column; gap: 10px">
+      <button class="handle" aria-label="Cerrar" onClick="{{ close }}"></button>
+      <h2 class="tt" style="font-size: 20px">Vender una repetida</h2>
+      <div class="hscroll" style="gap: 12px; margin: 0 -16px; padding: 8px 16px 4px">
+        <sc-for list="{{ reps }}" as="r" hint-placeholder-count="4">
+          <button class="pick {{ r.selCls }}" style="width: 74px; flex: none" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}">
+            <div class="tc {{ r.cls }}" style="width: 74px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ r.art }}"></div></div><span class="tc-qty">×{{ r.x }}</span></div>
+            <sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><span class="selmark"><span class="ic s i-check"></span></span></sc-if>
+            <span style="font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.n }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <div class="kv2"><span>Sugerido (½ de fabricarla)</span><b class="mono dustc">✦ {{ vSugTxt }}</b></div>
+        <div class="kv2"><span>Cardmarket</span><span class="mono price">{{ vr.eur }}</span></div>
+        <div class="kv2"><span>En el mercadillo</span><span class="dim" style="font-size: 12.5px">{{ vr.from }}</span></div>
+      </div>
+      <span class="field" style="height: 56px"><span class="ic i-dust"></span><span class="sr">Tu precio</span><input value="{{ vpTxt }}" onChange="{{ onVP }}" inputMode="numeric" style="font: 700 20px 'JetBrains Mono', monospace"></span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><button class="chip" style="height: 44px; justify-content: center; padding: 0 6px" onClick="{{ setLow }}">Rápido {{ vQuick }}</button><button class="chip" style="height: 44px; justify-content: center" onClick="{{ setSug }}">Sugerido</button><button class="chip" style="height: 44px; justify-content: center" onClick="{{ setHigh }}">{{ vHigh }}</button></div>
+      <p class="faint" style="font-size: 11.5px">La copia sale de tu colección mientras esté a la venta.</p>
+      <button class="btn btn-p" style="min-height: 52px; margin-top: auto" onClick="{{ publish }}">Poner a la venta por <span class="mono">✦ {{ vpTxt }}</span></button>
+    </section>
+  </sc-if>
+  <sc-if value="{{ mFiltros }}" hint-placeholder-val="{{ false }}">
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Filtros" style="padding: 0 16px 24px; display: flex; flex-direction: column; gap: 12px">
+      <button class="handle" aria-label="Cerrar" onClick="{{ close }}"></button>
+      <h2 class="tt" style="font-size: 20px">Filtros y orden</h2>
+      <span class="eyebrow">Juego</span><div class="hscroll"><button class="chip on" style="height: 40px">Todos</button><button class="chip" style="height: 40px">Pokémon TCG</button><button class="chip" style="height: 40px">Magic</button><button class="chip" style="height: 40px">One Piece</button></div>
+      <span class="eyebrow">Expansión</span><button class="dd" style="height: 48px; justify-content: space-between">Todas las expansiones<span class="ic s i-chd"></span></button>
+      <span class="eyebrow">Rareza</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><button class="chip"><span class="rp ra-ultra">Ultra</span></button><button class="chip"><span class="rp ra-ilus">Ilustración</span></button><button class="chip"><span class="rp ra-esp">Especial</span></button><button class="chip"><span class="rp ra-hiper">Hiper</span></button></div>
+      <span class="eyebrow">Ordenar</span><button class="dd" style="height: 48px; justify-content: space-between" onClick="{{ cycleSort }}">{{ sortTxt }}<span class="ic s i-chd"></span></button>
+      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 4px"><button class="btn btn-g" onClick="{{ clearF }}">Limpiar</button><button class="btn btn-p" onClick="{{ close }}">Ver {{ nShown }} anuncios</button></div>
+    </section>
+  </sc-if>
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span class="ic s i-check" style="color: #4cc38a"></span>{{ s.toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["lista","vacio","sinres","cargando","error"],"default":"lista"},"modal":{"editor":"enum","options":["ninguno","comprar","comprada","tarde","mis","vender","filtros"],"default":"ninguno"},"polvo":{"editor":"int","default":116605},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._tt); }
+  art(h) { return `radial-gradient(circle at 30% 35%, hsl(${h} 90% 72% / .9), transparent 42%), radial-gradient(circle at 72% 70%, hsl(${(h + 50) % 360} 85% 58% / .85), transparent 46%), linear-gradient(140deg, hsl(${h} 55% 34%), hsl(${(h + 70) % 360} 60% 18%))`; }
+  renderVals() {
+    const RA = { comun: 'Común', poco: 'Poco común', rara: 'Rara', holo: 'Holo', ultra: 'Ultra', ilus: 'Ilustración', esp: 'Especial', hiper: 'Hiper' };
+    const ORD = ['comun', 'poco', 'rara', 'holo', 'ultra', 'ilus', 'esp', 'hiper'];
+    const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const pm = this.props.modal && this.props.modal !== 'ninguno' ? this.props.modal : '';
+    const s = Object.assign({ est: null, modal: pm, sel: pm === 'tarde' ? 'umbreon' : 'mew', bought: [], removed: [], polvo: this.props.polvo ?? 116605, q: '', solo: false, inv: false, sort: 0, shelf: 0, vend: 'froslass2', vprice: null, toast: '' }, this.state);
+    const est = s.est || (this.props.estado ?? 'lista');
+    const set = (o) => this.setState(o);
+    const raw = [
+      ['mew', 'Mew ex', 'ultra', '151', 'iker', 'I', 1200, 320, { need: true, eur: '3,80 €', t: 'hace 12 min', num: '151/165' }],
+      ['umbreon', 'Umbreon ex', 'esp', 'Prismatic Evolutions', 'lucia', 'L', 2600, 250, { need: true, eur: '312,00 €', t: 'hace 25 min', taken: true, num: '161/131' }],
+      ['charizard', 'Charizard ex', 'ilus', 'Obsidian Flames', 'teo', 'T', 1800, 20, { have: 1, eur: '41,20 €', t: 'hace 40 min', deal: true, num: '215/197' }],
+      ['pikachu', 'Pikachu ex', 'esp', 'Surging Sparks', 'nora', 'N', 3200, 48, { need: true, eur: '82,50 €', t: 'hace 1 h', num: '238/191' }],
+      ['sheoldred', 'Sheoldred, the Apocalypse', 'holo', 'Dominaria United', 'iker', 'I', 900, 285, { need: true, eur: '58,00 €', t: 'hace 1 h', deal: true, num: '107/281' }],
+      ['gengar', 'Mega Gengar ex', 'ultra', 'Ascended Heroes', 'nora', 'N', 1100, 275, { have: 2, eur: '4,10 €', t: 'hace 2 h', num: '104/217' }],
+      ['froslass', 'Mega Froslass ex', 'ultra', 'Ascended Heroes', 'tú', 'T', 1400, 195, { mine: true, eur: '2,40 €', t: 'hace 2 días', num: '047/217' }],
+      ['espeon', 'Espeon ex', 'ultra', 'Prismatic Evolutions', 'teo', 'T', 700, 300, { need: true, inv: true, eur: '5,60 €', t: 'hace 3 h', deal: true, num: '155/131' }],
+      ['kirlia', 'Kirlia', 'ilus', '151', 'lucia', 'L', 600, 330, { need: true, eur: '9,90 €', t: 'hace 3 h', num: '172/165' }],
+      ['bulbasaur', 'Bulbasaur', 'comun', '151', 'nora', 'N', 40, 110, { have: 3, inv: true, eur: '0,20 €', t: 'hace 4 h', num: '001/165' }],
+      ['yamato', 'Yamato', 'ilus', 'Heroines Edition', 'iker', 'I', 2000, 0, { need: true, eur: '24,00 €', t: 'hace 5 h', num: 'EB01-061' }],
+      ['kaisa', 'Kai\'Sa', 'ilus', 'Origins', 'tú', 'T', 1600, 280, { mine: true, eur: '17,30 €', t: 'hace 2 días', num: '043/298' }],
+      ['latias', 'Latias ex', 'holo', 'Surging Sparks', 'teo', 'T', 350, 0, { have: 1, inv: true, eur: '1,10 €', t: 'hace 6 h', num: '076/191' }],
+      ['nami', 'Nami', 'esp', 'Heroines Edition', 'lucia', 'L', 10000, 30, { need: true, eur: '96,00 €', t: 'hace 8 h', num: 'EB01-061' }],
+      ['venusaur', 'Venusaur ex', 'ultra', '151', 'tú', 'T', 1200, 100, { mine: true, eur: '3,20 €', t: 'hace 3 días', num: '003/165' }],
+      ['tarfful', 'Tarfful', 'rara', 'Homeworlds', 'nora', 'N', 250, 70, { need: true, eur: '0,90 €', t: 'ayer', num: '184/262' }],
+      ['raichu', 'Raichu', 'rara', '151', 'iker', 'I', 120, 52, { have: 1, eur: '0,40 €', t: 'ayer', num: '026/165' }],
+      ['gyarados', 'Gyarados', 'holo', '151', 'teo', 'T', 300, 210, { need: true, inv: true, eur: '1,50 €', t: 'ayer', deal: true, num: '130/165' }]
+    ];
+    const all = raw.map(([id, n, ra, set, who, ini, price, h, o], k) => Object.assign({ id, n, ra, set, who, ini, price, h, k, need: false, have: 0, mine: false, inv: false, deal: false, taken: false }, o)).filter((l) => !s.bought.includes(l.id) && !s.removed.includes(l.id));
+    const deco = (l) => Object.assign({}, l, {
+      raTxt: RA[l.ra], priceTxt: fmt(l.price), art: this.art(l.h),
+      cls: `r-${l.ra}${['ilus', 'esp', 'hiper'].includes(l.ra) ? ' full' : ''}${l.inv ? ' inv' : ''}`,
+      flagNeed: l.need, flagHave: !l.need && !l.mine && l.have > 0, flagMine: l.mine, haveTxt: `La tienes ×${l.have}`,
+      can: !l.mine && s.polvo >= l.price, short: !l.mine && s.polvo < l.price, shortTxt: `Te faltan ${fmt(l.price - s.polvo)}`,
+      open: () => set({ modal: l.mine ? 'mis' : (l.taken ? 'tarde' : 'comprar'), sel: l.id }),
+      buy: () => set({ modal: l.taken ? 'tarde' : 'comprar', sel: l.id }),
+      pull: () => set({ removed: s.removed.concat(l.id) })
+    });
+    const sorts = ['Recientes', 'Precio: más baratas', 'Precio: más caras', 'Rareza: mejores primero', 'Chollos primero'];
+    let list = all.filter((l) => (!s.solo || l.need) && (!s.inv || l.inv) && (!s.q || l.n.toLowerCase().includes(s.q.toLowerCase())));
+    if (s.sort === 1) list = list.slice().sort((a, b) => a.price - b.price);
+    if (s.sort === 2) list = list.slice().sort((a, b) => b.price - a.price);
+    if (s.sort === 3) list = list.slice().sort((a, b) => ORD.indexOf(b.ra) - ORD.indexOf(a.ra));
+    if (s.sort === 4) list = list.slice().sort((a, b) => (b.deal ? 1 : 0) - (a.deal ? 1 : 0));
+    const shelves = [all.filter((l) => l.need), all.filter((l) => l.deal), all.slice(0, 8)];
+    const sel = deco(all.find((l) => l.id === s.sel) || raw.map(([id, n, ra, set, who, ini, price, h, o]) => Object.assign({ id, n, ra, set, who, ini, price, h, need: false, have: 0, mine: false, inv: false }, o)).find((l) => l.id === s.sel));
+    const mine = all.filter((l) => l.mine).map(deco);
+    const reps = [
+      { id: 'froslass2', n: 'Mega Froslass ex', ra: 'ultra', h: 195, x: 26, sug: 600, fab: 1200, eur: '2,40 €', from: 'desde 550 · 2 anuncios' },
+      { id: 'gengar2', n: 'Mega Gengar ex', ra: 'ultra', h: 275, x: 2, sug: 600, fab: 1200, eur: '4,10 €', from: 'desde 1.100 · 1 anuncio' },
+      { id: 'charm', n: 'Charmander', ra: 'comun', h: 20, x: 4, sug: 20, fab: 40, eur: '0,10 €', from: 'nadie la vende' },
+      { id: 'beedrill', n: 'Beedrill', ra: 'rara', h: 60, x: 2, sug: 120, fab: 240, eur: '0,30 €', from: 'nadie la vende' },
+      { id: 'kaisa2', n: 'Kai\'Sa', ra: 'ilus', h: 280, x: 2, sug: 1500, fab: 3000, eur: '17,30 €', from: 'desde 1.600 · tuyo' },
+      { id: 'jinx', n: 'Jinx', ra: 'holo', h: 330, x: 3, sug: 300, fab: 600, eur: '1,20 €', from: 'nadie la vende' },
+      { id: 'pidgey', n: 'Pidgey', ra: 'comun', h: 35, x: 5, sug: 20, fab: 40, eur: '0,05 €', from: 'nadie la vende' },
+      { id: 'kadabra', n: 'Kadabra', ra: 'poco', h: 50, x: 2, sug: 50, fab: 100, eur: '0,15 €', from: 'nadie la vende' }
+    ].map((r) => Object.assign(r, { raTxt: RA[r.ra], art: this.art(r.h), cls: `r-${r.ra}${r.ra === 'ilus' ? ' full' : ''}`, on: s.vend === r.id, pick: () => set({ vend: r.id, vprice: r.sug }) }));
+    reps.forEach((r) => { r.selCls = r.on ? 'sel' : ''; });
+    const vr = reps.find((r) => r.on) || reps[0];
+    const vp = s.vprice == null ? vr.sug : s.vprice;
+    const confirm = () => { set({ modal: 'comprada' }); clearTimeout(this._t); this._t = setTimeout(() => { this.setState({ modal: '', bought: s.bought.concat(s.sel), polvo: s.polvo - sel.price, toast: `${sel.n} ya está en tu colección · te quedan ${fmt(s.polvo - sel.price)} de polvo` }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2800); }, 1700); };
+    const nf = (s.solo ? 1 : 0) + (s.inv ? 1 : 0) + (s.q ? 1 : 0);
+    const isList = est === 'lista' && list.length > 0;
+    return {
+      s, polvoTxt: fmt(s.polvo),
+      isList, isEmpty: est === 'vacio', isNoRes: est === 'sinres' || (est === 'lista' && list.length === 0), isLoading: est === 'cargando', isError: est === 'error',
+      showTop: est === 'lista' || est === 'sinres',
+      listings: list.map(deco), total: all.length, nNeed: all.filter((l) => l.need).length, nShown: list.length,
+      shelfTabs: ['Te faltan y están a la venta', 'Chollos', 'Recién puestas'].map((t, k) => ({ t, n: shelves[k].length, cls: s.shelf === k ? 'on' : '', pick: () => set({ shelf: k }) })),
+      shelfItems: shelves[s.shelf].slice(0, 8).map(deco),
+      onQ: (e) => set({ q: e.target.value }), solo: s.solo, soloCls: s.solo ? 'on' : '', toggleSolo: () => set({ solo: !s.solo }),
+      invCls: s.inv ? 'on' : '', toggleInv: () => set({ inv: !s.inv }),
+      sortTxt: sorts[s.sort], cycleSort: () => set({ sort: (s.sort + 1) % sorts.length }),
+      nf, hasNf: nf > 0, clearF: () => set({ solo: false, inv: false, q: '', est: est === 'sinres' ? 'lista' : s.est }),
+      sel, selLeft: fmt(s.polvo - sel.price), selShort: fmt(Math.max(0, sel.price - s.polvo)), selCan: s.polvo >= sel.price, selCant: s.polvo < sel.price,
+      mComprar: s.modal === 'comprar', mComprada: s.modal === 'comprada', mTarde: s.modal === 'tarde', mMis: s.modal === 'mis', mVender: s.modal === 'vender', mFiltros: s.modal === 'filtros',
+      anyModal: !!s.modal,
+      close: () => set({ modal: '' }), confirm,
+      openMis: () => set({ modal: 'mis' }), openVender: () => set({ modal: 'vender' }), openFiltros: () => set({ modal: 'filtros' }),
+      mine, nMine: mine.length, mineSum: fmt(mine.reduce((x, l) => x + l.price, 0)),
+      reps, vr, vpTxt: fmt(vp), vSugTxt: fmt(vr.sug), vFabTxt: fmt(vr.fab), vQuick: fmt(Math.round(vr.sug * .8)), vHigh: fmt(Math.round(vr.sug * 1.2)),
+      setLow: () => set({ vprice: Math.round(vr.sug * .8) }), setSug: () => set({ vprice: vr.sug }), setHigh: () => set({ vprice: Math.round(vr.sug * 1.2) }),
+      onVP: (e) => set({ vprice: parseInt(String(e.target.value).replace(/\D/g, ''), 10) || 0 }),
+      publish: () => { set({ modal: '', toast: `${vr.n} a la venta por ${fmt(vp)} de polvo` }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2600); },
+      retry: () => set({ est: 'lista' }), hasToast: !!s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

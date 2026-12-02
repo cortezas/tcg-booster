@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Perfil de nora · móvil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/5ec644eb5e9d1b260c2945c55a504983">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Unbounded:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#0a0c12}
+a{color:#5bc8f5}a:hover{color:#9fdcf8}
+.ptab{flex:1;height:44px;border:0;background:none;color:#a3aabd;font:600 14px 'Inter',sans-serif;cursor:pointer;border-bottom:2px solid transparent}
+.ptab.on{color:#eef0f6;border-bottom-color:#f4f1ea}
+.tray{position:absolute;left:10px;right:10px;bottom:86px;z-index:18;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:18px;background:rgb(35 40 56/.96);border:1px solid #3a4158;box-shadow:0 16px 40px rgb(0 0 0/.55);backdrop-filter:blur(12px)}
+.toast{position:absolute;left:16px;right:16px;bottom:160px;z-index:60;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:#232838;border:1px solid #2c3245;box-shadow:0 20px 50px rgb(0 0 0/.5);font-size:13.5px;font-weight:500;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+</style>
+</helmet>
+<div class="app" style="width: 390px; height: 844px; display: flex; flex-direction: column">
+  <div class="mtop">
+    <a class="btn btn-i" href="#" aria-label="Volver"><span class="ic i-chl"></span></a>
+    <b class="tt" style="font-size: 20px; flex: 1">nora</b>
+    <span class="dustp"><span class="ic s i-dust"></span>116.605</span>
+  </div>
+  <main class="scroll" style="flex: 1; min-height: 0; padding: 14px 16px 170px; display: flex; flex-direction: column; gap: 14px">
+    <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 12px; align-items: center"><div class="sk" style="width: 62px; height: 62px; border-radius: 50%"></div><div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><div class="sk" style="height: 20px; width: 50%"></div><div class="sk" style="height: 12px"></div></div></div><div class="sk" style="height: 44px"></div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><div class="sk" style="aspect-ratio: 63/88"></div><div class="sk" style="aspect-ratio: 63/88"></div><div class="sk" style="aspect-ratio: 63/88"></div></div></sc-if>
+    <sc-if value="{{ isNo }}" hint-placeholder-val="{{ false }}"><section style="padding: 60px 8px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center"><span class="av xl" style="border-style: dashed; background: none"><span class="ic l i-user faint"></span></span><h1 class="tt" style="font-size: 21px">No existe «nroa»</h1><p class="dim" style="font-size: 13.5px">Puede que haya cambiado de nombre o que el enlace esté mal.</p><a class="btn btn-p" href="#" style="width: 100%">Ver mis amigos</a></section></sc-if>
+    <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}"><section class="panel" style="padding: 22px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start"><span class="ic l i-alert" style="color: #ff9c9c"></span><b style="font-size: 16px">No hemos podido cargar el perfil</b><span class="dim" style="font-size: 13.5px">Tu mesa sigue guardada.</span><button class="btn btn-p" style="width: 100%" onClick="{{ retry }}">Reintentar</button></section></sc-if>
+
+    <sc-if value="{{ isOk }}" hint-placeholder-val="{{ true }}">
+      <header style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span class="avr" style="background: conic-gradient(#f2c14e 0 56%, #232838 0)"><span class="av lg">N</span></span>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <div style="display: flex; gap: 6px; align-items: center"><b class="tt" style="font-size: 20px">nora</b><span class="badge badge-gold">Nv. 28</span></div>
+            <span class="dim" style="font-size: 12.5px"><b class="mono" style="color: #eef0f6">19.785</b> pts · 22 completas · 31 medallas</span>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+          <button class="btn btn-g" onClick="{{ openHoja }}"><span class="ic s i-duel"></span>Retar</button>
+          <button class="btn btn-p" onClick="{{ goCambiar }}"><span class="ic s i-swap"></span>Proponer cambio</button>
+        </div>
+      </header>
+      <a href="CambiosMovil.dc.html" class="tile hl" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; text-decoration: none; color: #eef0f6"><span class="pulse"></span><span style="flex: 1; font-size: 13px"><b>Te ha propuesto un cambio</b><span class="dim"> · 3 por tu Mew ex</span></span><span class="ic s i-chr"></span></a>
+      <nav style="display: flex; border-bottom: 1px solid #1f2433" aria-label="Secciones del perfil"><button class="ptab {{ tCambiar }}" onClick="{{ goCambiar }}">Cambiar</button><button class="ptab {{ tCol }}" onClick="{{ goCol }}">Su colección</button></nav>
+
+      <sc-if value="{{ isCambiar }}" hint-placeholder-val="{{ true }}">
+        <div class="seg" style="display: flex">
+          <button class="seg-b {{ sGet }}" style="flex: 1; height: 40px" onClick="{{ pickGet }}">Te puede dar <span class="mono faint">{{ nGet }}</span></button>
+          <button class="seg-b {{ sGive }}" style="flex: 1; height: 40px" onClick="{{ pickGive }}">Le puedes dar <span class="mono faint">{{ nGive }}</span></button>
+        </div>
+        <div style="display: flex; gap: 8px"><label class="field" style="flex: 1; height: 46px"><span class="ic s i-search faint"></span><span class="sr">Buscar carta</span><input value="{{ s.q }}" onChange="{{ onQ }}" placeholder="Buscar carta"></label><button class="btn btn-g btn-i" aria-label="Filtros" style="min-height: 46px; width: 46px"><span class="ic s i-filter"></span></button></div>
+        <div class="hscroll" style="margin: -4px -16px 0; padding: 0 16px"><button class="chip" style="height: 40px">Expansión<span class="ic s i-chd"></span></button><button class="chip" style="height: 40px">Rareza<span class="ic s i-chd"></span></button><button class="chip" style="height: 40px" onClick="{{ cycleSort }}"><span class="ic s i-sort"></span>{{ sortTxt }}</button></div>
+        <sc-if value="{{ isSinrep }}" hint-placeholder-val="{{ false }}"><section style="padding: 24px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center"><span class="ic l i-swap faint"></span><h2 class="tt" style="font-size: 18px">nora no tiene repetidas que te falten</h2><p class="dim" style="font-size: 13px">Tú le puedes dar 12. Regalar también vale.</p><button class="btn btn-g" onClick="{{ pickGive }}">Ver lo que le puedo dar</button></section></sc-if>
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+          <section style="display: flex; flex-direction: column; gap: 8px">
+            <button class="grp-h" onClick="{{ g.toggle }}" aria-expanded="{{ g.isOpen }}"><span class="ic s {{ g.icon }} faint"></span><b style="font-size: 14px; flex: 1">{{ g.set }}</b><span class="mono faint" style="font-size: 12px">{{ g.n }}</span></button>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px">
+              <sc-for list="{{ g.cards }}" as="c" hint-placeholder-count="6">
+                <button class="pick {{ c.selCls }}" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" aria-label="{{ c.n }}, {{ c.raTxt }}">
+                  <div class="tc {{ c.cls }}" style="width: 100%"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ c.n }}</b><span></span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i></div></div><div class="tc-holo"></div><span class="tc-qty">×{{ c.x }}</span></div>
+                  <sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}"><span class="selmark"><span class="ic s i-check"></span></span></sc-if>
+                  <b style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.n }}</b>
+                  <span class="rp ra-{{ c.ra }}" style="font-size: 10.5px; margin-top: -3px">{{ c.raTxt }}</span>
+                </button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ g.more }}" hint-placeholder-val="{{ false }}"><button class="btn btn-g btn-s" style="min-height: 44px" onClick="{{ g.showMore }}">{{ g.moreTxt }}</button></sc-if>
+          </section>
+        </sc-for>
+      </sc-if>
+
+      <sc-if value="{{ isCol }}" hint-placeholder-val="{{ false }}">
+        <h2 class="tt" style="font-size: 16px">Su vitrina</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{ top9 }}" as="c" hint-placeholder-count="7"><div class="tc {{ c.cls }} {{ c.fundCls }}" style="width: 100%"><div class="tc-fr"></div><div class="tc-in"><div class="tc-hd"><b>{{ c.n }}</b><span></span></div><div class="tc-art" style="background: {{ c.art }}"></div><div class="tc-tx"><i></i><i></i><i></i></div></div><div class="tc-holo"></div></div></sc-for>
+          <sc-for list="{{ emptySlots }}" as="e"><div style="aspect-ratio: 63/88; border-radius: 8px; border: 1px dashed #2c3245"></div></sc-for>
+        </div>
+        <h2 class="tt" style="font-size: 16px; margin-top: 4px">Expansiones · tú y nora</h2>
+        <sc-for list="{{ comps }}" as="x" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; gap: 5px; padding: 8px 0; border-top: 1px solid #1f2433">
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><b style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ x.n }}</b><span class="mono dim" style="font-size: 11.5px; flex: none">tú {{ x.a }} · nora {{ x.b }}</span></div>
+            <div class="bar thin"><i style="{{ x.aw }}"></i></div><div class="bar thin"><i style="{{ x.bw }}; background: #8b92a8"></i></div>
+          </div>
+        </sc-for>
+        <h2 class="tt" style="font-size: 16px; margin-top: 4px">Sus mejores tiradas</h2>
+        <div class="hscroll" style="gap: 12px">
+          <sc-for list="{{ pulls }}" as="p" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; gap: 4px; width: 86px; flex: none"><div class="tc {{ p.cls }}" style="width: 86px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ p.art }}"></div></div><div class="tc-holo"></div></div><b style="font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.n }}</b><span class="faint" style="font-size: 11px">{{ p.t }}</span></div></sc-for>
+        </div>
+      </sc-if>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{ isOk }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}"><div class="tray"><span class="pulse"></span><span style="flex: 1; font-size: 13px"><b>Propuesta enviada</b><span class="dim"> · esperando a nora</span></span><button class="btn btn-d btn-s" style="min-height: 44px" onClick="{{ cancelSent }}">Cancelar</button></div></sc-if>
+    <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+      <button class="tray" onClick="{{ openMesa }}" style="cursor: pointer; text-align: left; color: #eef0f6" aria-label="Abrir la mesa de cambio">
+        <div class="fan {{ fanGet }}" style="width: 52px; height: 44px; flex: none"><sc-for list="{{ getSel }}" as="c"><div class="tc {{ c.cls }}" style="width: 26px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ c.art }}"></div></div></div></sc-for></div>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0"><b style="font-size: 13px">{{ trayTxt }}</b><span class="bal {{ balCls }}" style="display: block; height: 6px"><i style="{{ markStyle }}; width: 12px; height: 12px; margin: -6px 0 0 -6px"></i><s></s></span></span>
+        <span class="btn btn-p btn-s" style="min-height: 44px">Ver mesa<span class="ic s i-chu"></span></span>
+      </button>
+    </sc-if>
+  </sc-if>
+  <nav class="mtabs" aria-label="Principal">
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-cards"></span></span>Juegos</a>
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-layers"></span></span>Inventario</a>
+    <a class="mtab on" href="#" aria-current="page"><span class="pill"><span class="ic i-users"></span></span>Social<span class="cnt">4</span></a>
+    <a class="mtab" href="#"><span class="pill"><span class="ic i-user"></span></span>Perfil</a>
+  </nav>
+
+  <sc-if value="{{ mesaOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{ closeMesa }}"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Tu propuesta a nora" style="padding: 0 16px 22px; display: flex; flex-direction: column; gap: 10px">
+      <button class="handle" aria-label="Bajar la mesa" onClick="{{ closeMesa }}"></button>
+      <div style="display: flex; justify-content: space-between; align-items: center"><b class="tt" style="font-size: 18px">Tu propuesta a nora</b><button class="btn btn-g btn-s" style="min-height: 44px" onClick="{{ clearMesa }}">Vaciar</button></div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px"><span class="eyebrow">Recibes · {{ nGetSel }}</span><span class="mono dim">✦ {{ pideTxt }}</span></div>
+      <sc-for list="{{ getSel }}" as="c" hint-placeholder-count="2"><div class="mesa-row"><div class="tc {{ c.cls }}" style="width: 30px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ c.art }}"></div></div></div><span style="flex: 1; display: flex; flex-direction: column; min-width: 0"><b style="font-size: 13px">{{ c.n }}</b><span class="rp ra-{{ c.ra }}" style="font-size: 11px">{{ c.raTxt }}</span></span><span class="mono faint" style="font-size: 12px">{{ c.valTxt }}</span><button class="btn btn-i" aria-label="Quitar {{ c.n }}" onClick="{{ c.rm }}"><span class="ic s i-x"></span></button></div></sc-for>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0"><div class="bal {{ balCls }}" role="img" aria-label="{{ balTxt }}"><i style="{{ markStyle }}"></i><s></s></div><span class="{{ balTxtCls }}" style="font-size: 12px; text-align: center; {{ balColor }}">{{ balTxt }}</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px"><span class="eyebrow">Das · {{ nGiveSel }}</span><span class="mono dim">✦ {{ daTxt }}</span></div>
+      <sc-for list="{{ giveSel }}" as="c" hint-placeholder-count="1"><div class="mesa-row"><div class="tc {{ c.cls }}" style="width: 30px"><div class="tc-fr"></div><div class="tc-in"><div class="tc-art" style="background: {{ c.art }}"></div></div></div><span style="flex: 1; display: flex; flex-direction: column; min-width: 0"><b style="font-size: 13px">{{ c.n }}</b><span class="rp ra-{{ c.ra }}" style="font-size: 11px">{{ c.raTxt }}</span></span><span class="mono faint" style="font-size: 12px">{{ c.valTxt }}</span><button class="btn btn-i" aria-label="Quitar {{ c.n }}" onClick="{{ c.rm }}"><span class="ic s i-x"></span></button></div></sc-for>
+      <sc-if value="{{ noGive }}" hint-placeholder-val="{{ false }}"><button style="min-height: 48px; border-radius: 12px; border: 1px dashed #2c3245; background: none; color: #8b92a8; font-size: 12.5px" onClick="{{ pickGive }}">Elige en «Le puedes dar»</button></sc-if>
+      <sc-if value="{{ canSend }}" hint-placeholder-val="{{ true }}"><button class="btn btn-p" style="min-height: 52px" onClick="{{ send }}"><span class="ic s i-swap"></span>Proponer cambio</button></sc-if>
+      <sc-if value="{{ cantSend }}" hint-placeholder-val="{{ false }}"><button class="btn btn-g" style="min-height: 52px" disabled="{{ true }}">{{ sendTxt }}</button></sc-if>
+    </section>
+  </sc-if>
+  <sc-if value="{{ hoja }}" hint-placeholder-val="{{ false }}">
+    <div class="scrim" onClick="{{ closeHoja }}"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="Retar a nora" style="padding: 0 16px 24px; display: flex; flex-direction: column; gap: 12px">
+      <button class="handle" aria-label="Cerrar" onClick="{{ closeHoja }}"></button>
+      <h2 class="tt" style="font-size: 20px">Retar a nora</h2>
+      <div class="hscroll"><sc-for list="{{ juegos }}" as="j"><button class="chip {{ j.cls }}" style="height: 40px" onClick="{{ j.pick }}">{{ j.n }}</button></sc-for></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 14px; border: 1px solid #2c3245; background: #0a0c12"><sc-for list="{{ exps }}" as="e"><button class="opt {{ e.cls }}" onClick="{{ e.pick }}" style="min-height: 52px"><span class="ic i-pack faint"></span><span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 14px">{{ e.n }}</b><span class="faint" style="font-size: 12px">{{ e.d }}</span></span></button></sc-for></div>
+      <button class="btn btn-p" style="min-height: 52px">Retar a nora en {{ exp }}</button>
+    </section>
+  </sc-if>
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span class="ic s i-check" style="color: #4cc38a"></span>{{ s.toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado":{"editor":"enum","options":["ok","cargando","noexiste","sinrep","error"],"default":"ok"},"pestana":{"editor":"enum","options":["cambiar","coleccion"],"default":"cambiar"},"mesa":{"editor":"enum","options":["llena","vacia","desequilibrada","enviada"],"default":"llena"},"hoja":{"editor":"boolean","default":false},"mesaAbierta":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this._tt); }
+  art(h) { return `radial-gradient(circle at 30% 35%, hsl(${h} 90% 72% / .9), transparent 42%), radial-gradient(circle at 72% 70%, hsl(${(h + 50) % 360} 85% 58% / .85), transparent 46%), linear-gradient(140deg, hsl(${h} 55% 34%), hsl(${(h + 70) % 360} 60% 18%))`; }
+  renderVals() {
+    const RA = { comun: 'Común', poco: 'Poco común', rara: 'Rara', holo: 'Holo', ultra: 'Ultra', ilus: 'Ilustración', esp: 'Especial', hiper: 'Hiper' };
+    const ORD = ['comun', 'poco', 'rara', 'holo', 'ultra', 'ilus', 'esp', 'hiper'];
+    const VAL = { comun: 20, poco: 50, rara: 120, holo: 300, ultra: 1100, ilus: 1800, esp: 3000, hiper: 5000 };
+    const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const mk = (side, set, game, items) => ({ side, set, game, cards: items.map(([id, n, ra, x, h]) => ({ id, n, ra, x, h, val: VAL[ra] + (h % 7) * 10 })) });
+    const GET = [
+      mk('get', 'Escarlata y Púrpura 151', 'Pokémon TCG', [['mew', 'Mew ex', 'ultra', 2, 320], ['alakazam', 'Alakazam ex', 'ultra', 3, 45], ['kirlia', 'Kirlia', 'ilus', 2, 330], ['gyarados', 'Gyarados', 'holo', 4, 210], ['raichu', 'Raichu', 'rara', 2, 52], ['dugtrio', 'Dugtrio', 'rara', 3, 30]]),
+      mk('get', 'Ascended Heroes', 'Pokémon TCG', [['gengar', 'Mega Gengar ex', 'ultra', 2, 275], ['zoroark', 'N\'s Zoroark ex', 'ultra', 2, 290], ['clefairy', 'Lillie\'s Clefairy ex', 'ultra', 2, 340], ['hooh', 'Ethan\'s Ho-Oh ex', 'ultra', 3, 15], ['spidops', 'Team Rocket\'s Spidops', 'rara', 2, 100], ['vileplume', 'Erika\'s Vileplume', 'holo', 2, 120], ['emboar', 'Mega Emboar ex', 'ultra', 2, 10], ['darumaka', 'N\'s Darumaka', 'comun', 4, 5], ['bayleef', 'Bayleef', 'poco', 3, 95]]),
+      mk('get', 'Surging Sparks', 'Pokémon TCG', [['pikachu', 'Pikachu ex', 'esp', 2, 48], ['latias', 'Latias ex', 'holo', 2, 0], ['milotic', 'Milotic ex', 'ultra', 2, 200], ['durant', 'Durant ex', 'ultra', 2, 70], ['feebas', 'Feebas', 'comun', 5, 190], ['alolan', 'Alolan Exeggutor ex', 'ultra', 2, 130], ['tatsu', 'Tatsugiri', 'rara', 2, 25], ['jolteon', 'Jolteon', 'poco', 3, 55]]),
+      mk('get', 'Obsidian Flames', 'Pokémon TCG', [['tyranitar', 'Tyranitar ex', 'ultra', 2, 90], ['pidgeot', 'Pidgeot ex', 'ultra', 3, 40], ['charmander', 'Charmander', 'comun', 4, 20], ['eevee', 'Eevee', 'comun', 3, 35], ['vespiquen', 'Vespiquen ex', 'ultra', 2, 60], ['revavroom', 'Revavroom ex', 'ultra', 2, 220], ['houndstone', 'Houndstone', 'poco', 2, 260]]),
+      mk('get', 'Prismatic Evolutions', 'Pokémon TCG', [['umbreon', 'Umbreon ex', 'esp', 2, 250], ['leafeon', 'Leafeon ex', 'ultra', 2, 110], ['glaceon', 'Glaceon ex', 'ultra', 2, 190], ['flareon', 'Flareon', 'holo', 3, 15], ['vaporeon', 'Vaporeon', 'holo', 2, 200], ['sylveon', 'Sylveon', 'rara', 2, 330], ['espeon', 'Espeon ex', 'ultra', 2, 300]])
+    ];
+    const GIVE = [
+      mk('give', 'Escarlata y Púrpura 151', 'Pokémon TCG', [['g_char', 'Charizard ex', 'ilus', 3, 20], ['g_venu', 'Venusaur ex', 'ultra', 4, 100], ['g_blas', 'Blastoise ex', 'ultra', 2, 210], ['g_pidg', 'Pidgeotto', 'comun', 6, 35]]),
+      mk('give', 'Paldean Fates', 'Pokémon TCG', [['g_mew', 'Mew ex', 'hiper', 2, 320], ['g_iono', 'Iono', 'ilus', 3, 300], ['g_espa', 'Espathra ex', 'ultra', 2, 280], ['g_paw', 'Pawmot', 'rara', 3, 50], ['g_tink', 'Tinkatink', 'comun', 5, 330]]),
+      mk('give', 'Crown Zenith', 'Pokémon TCG', [['g_gira', 'Giratina VSTAR', 'esp', 2, 270], ['g_luc', 'Lucario VSTAR', 'ultra', 2, 210], ['g_zac', 'Zacian V', 'holo', 3, 200]])
+    ];
+    const pres = { llena: { get: ['mew', 'kirlia'], give: ['g_char'] }, vacia: { get: [], give: [] }, desequilibrada: { get: ['mew', 'alakazam', 'kirlia'], give: ['g_pidg'] }, enviada: { get: ['mew', 'kirlia'], give: ['g_char'] } };
+    const pm = this.props.mesa ?? 'llena';
+    const s = Object.assign({ est: null, tab: this.props.pestana ?? 'cambiar', side: 'get', get: pres[pm].get, give: pres[pm].give, sent: pm === 'enviada', open: {}, sort: 0, q: '', hoja: null, mesaOpen: null, toast: '', juego: 0, exp: '151' }, this.state);
+    const est = s.est || (this.props.estado ?? 'ok');
+    const set = (o) => this.setState(o);
+    const allCards = {}; GET.concat(GIVE).forEach((g) => g.cards.forEach((c) => { allCards[c.id] = Object.assign({ side: g.side, set: g.set }, c); }));
+    const deco = (c) => Object.assign({}, c, { raTxt: RA[c.ra], valTxt: fmt(c.val), art: this.art(c.h), cls: `r-${c.ra}${['ilus', 'esp', 'hiper'].includes(c.ra) ? ' full' : ''}` });
+    const toggle = (side, id) => { const arr = s[side]; if (s.sent) return; set({ [side]: arr.includes(id) ? arr.filter((x) => x !== id) : arr.concat(id) }); };
+    const sorts = ['Rareza', 'Valor', 'Nombre'];
+    const groupsRaw = (est === 'sinrep' && s.side === 'get') ? [] : (s.side === 'get' ? GET : GIVE);
+    const groups = groupsRaw.map((g, gi) => {
+      let cards = g.cards.filter((c) => !s.q || c.n.toLowerCase().includes(s.q.toLowerCase()));
+      if (s.sort === 0) cards = cards.slice().sort((a, b) => ORD.indexOf(b.ra) - ORD.indexOf(a.ra));
+      if (s.sort === 1) cards = cards.slice().sort((a, b) => b.val - a.val);
+      if (s.sort === 2) cards = cards.slice().sort((a, b) => a.n.localeCompare(b.n));
+      const key = g.side + gi; const isOpen = s.open[key] !== false; const full = s.open[key + 'all'];
+      const shown = isOpen ? (full ? cards : cards.slice(0, 6)) : [];
+      return { set: g.set, game: g.game, n: cards.length, isOpen, icon: isOpen ? 'i-chu' : 'i-chd', mine: ['80', '64', '37', '52', '21', '90', '45', '33'][gi + (g.side === 'give' ? 5 : 0)] + ' %',
+        toggle: () => set({ open: Object.assign({}, s.open, { [key]: !isOpen }) }), more: isOpen && !full && cards.length > 6, moreTxt: `Ver ${cards.length - 6} más`, showMore: () => set({ open: Object.assign({}, s.open, { [key + 'all']: true }) }),
+        cards: shown.map((c) => { const on = s[g.side].includes(c.id); return Object.assign(deco(c), { on, selCls: on ? 'sel' : '', pick: () => toggle(g.side, c.id) }); }) };
+    }).filter((g) => g.n > 0);
+    const getSel = s.get.map((id) => allCards[id]).filter(Boolean).map((c) => Object.assign(deco(c), { rm: () => toggle('get', c.id) }));
+    const giveSel = s.give.map((id) => allCards[id]).filter(Boolean).map((c) => Object.assign(deco(c), { rm: () => toggle('give', c.id) }));
+    const pide = getSel.reduce((x, c) => x + c.val, 0), da = giveSel.reduce((x, c) => x + c.val, 0);
+    const ratio = da > 0 ? pide / da : (pide > 0 ? 9 : 0);
+    const over = ratio > 2;
+    const empty = !getSel.length && !giveSel.length;
+    const gift = pide === 0 && da > 0;
+    let balTxt = 'Cambio justo · pides ' + ratio.toFixed(1).replace('.', ',') + '× lo que das';
+    if (over) balTxt = da > 0 ? 'Pides más del doble de lo que das' : 'Añade algo tuyo para pedir';
+    if (gift) balTxt = 'Es un regalo: también se puede';
+    if (empty) balTxt = 'Toca cartas para añadirlas a la mesa';
+    const nCount = getSel.length + giveSel.length;
+    const pmo = this.props.mesaAbierta;
+    const mesaOpen = s.mesaOpen === null ? !!pmo : s.mesaOpen;
+    return {
+      s, isOk: est === 'ok' || est === 'sinrep', isLoading: est === 'cargando', isNo: est === 'noexiste', isError: est === 'error', isSinrep: est === 'sinrep' && s.side === 'get',
+      tCambiar: s.tab === 'cambiar' ? 'on' : '', tCol: s.tab === 'coleccion' ? 'on' : '', isCambiar: s.tab === 'cambiar', isCol: s.tab === 'coleccion',
+      goCambiar: () => set({ tab: 'cambiar' }), goCol: () => set({ tab: 'coleccion' }),
+      sGet: s.side === 'get' ? 'on' : '', sGive: s.side === 'give' ? 'on' : '', pickGet: () => set({ side: 'get' }), pickGive: () => set({ side: 'give' }),
+      nGet: est === 'sinrep' ? 0 : 37, nGive: 12,
+      groups, onQ: (e) => set({ q: e.target.value }), sortTxt: 'Orden: ' + sorts[s.sort], cycleSort: () => set({ sort: (s.sort + 1) % 3 }),
+      getSel, giveSel, nGetSel: getSel.length, nGiveSel: giveSel.length, pideTxt: fmt(pide), daTxt: fmt(da),
+      hasGet: getSel.length > 0, noGet: getSel.length === 0, hasGive: giveSel.length > 0, noGive: giveSel.length === 0,
+      markStyle: `left: ${Math.min(98, ratio / 3 * 100).toFixed(0)}%`, balCls: over ? 'over' : '', balTxt, balTxtCls: over ? '' : 'faint', balColor: over ? 'color: #ff9c9c' : '',
+      canSend: !empty && !over && !s.sent, cantSend: (empty || over) && !s.sent, sendTxt: empty ? 'Añade cartas para proponer' : 'Equilibra el cambio para enviarlo',
+      sent: s.sent, notSent: !s.sent, fanGet: `fan-${Math.min(3, Math.max(1, getSel.length))}`, fanGive: `fan-${Math.min(3, Math.max(1, giveSel.length))}`,
+      send: () => { set({ sent: true, mesaOpen: false, toast: 'Propuesta enviada a nora' }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2400); },
+      cancelSent: () => set({ sent: false }),
+      clearMesa: () => set({ get: [], give: [] }),
+      nCount, trayTxt: `Recibes ${getSel.length} · Das ${giveSel.length}`,
+      mesaOpen, openMesa: () => set({ mesaOpen: true }), closeMesa: () => set({ mesaOpen: false }),
+      hoja: s.hoja === null ? !!this.props.hoja : s.hoja, openHoja: () => set({ hoja: true }), closeHoja: () => set({ hoja: false }),
+      juegos: ['Pokémon TCG', 'Magic', 'One Piece'].map((n, k) => ({ n, cls: s.juego === k ? 'on' : '', pick: () => set({ juego: k }) })),
+      exps: [{ n: '151', d: 'Tú 80 % · nora 45 %' }, { n: 'Ascended Heroes', d: 'Tú 89 % · nora 64 %' }, { n: 'Surging Sparks', d: 'Tú 37 % · nora 52 %' }].map((e) => Object.assign(e, { cls: s.exp === e.n ? 'on' : '', pick: () => set({ exp: e.n }) })), exp: s.exp,
+      top9: [['Umbreon ex', 'esp', 250, true], ['Charizard ex', 'hiper', 28, false], ['Pikachu ex', 'esp', 48, false], ['Mew ex', 'ultra', 320, true], ['Gardevoir ex', 'ilus', 280, false], ['Lugia V', 'ultra', 190, false], ['Iono', 'ilus', 300, false]].map(([n, ra, h, f]) => Object.assign(deco({ n, ra, h, val: 0 }), { fundCls: f ? 'fund' : '' })),
+      emptySlots: [1, 2],
+      comps: [['Escarlata y Púrpura 151', 80, 45], ['Ascended Heroes', 89, 64], ['Surging Sparks', 37, 52], ['Obsidian Flames', 52, 71], ['Prismatic Evolutions', 21, 33], ['Paldean Fates', 90, 12]].map(([n, a, b]) => ({ n, a: a + ' %', b: b + ' %', aw: `width: ${a}%`, bw: `width: ${b}%`, lead: b > a ? 'nora va por delante' : '' })),
+      pulls: [['Umbreon ex', 'esp', 250, 'hace 2 h', 'Prismatic Evolutions'], ['Mega Gengar ex', 'ultra', 275, 'ayer', 'Ascended Heroes'], ['Iono', 'ilus', 300, 'hace 2 días', 'Paldean Fates'], ['Milotic ex', 'ultra', 200, 'hace 3 días', 'Surging Sparks']].map(([n, ra, h, t, set]) => Object.assign(deco({ n, ra, h, val: 0 }), { t, set })),
+      hasToast: !!s.toast, retry: () => set({ est: 'ok' })
+    };
+  }
+}
+</script>
+</body>
+</html>
