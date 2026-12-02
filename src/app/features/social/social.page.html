@@ -430,40 +430,7 @@
     }
 
     @case ('mercadillo') {
-      <div class="list-tab">
-        <h2 class="section-title">Mercadillo</h2>
-        <p class="muted small note">Repetidas a la venta por polvo. Para vender una, ábrela en tu colección y toca «Vender». Tienes <strong class="num strong">{{ collection.wallet().dust.toLocaleString('es-ES') }}</strong> de polvo.</p>
-        @if (marketMsg(); as m) {
-          <p class="msg" [class.msg--error]="!m.ok" role="status">{{ m.text }}</p>
-        }
-        @if (market.isLoading() && !market.hasValue()) {
-          <p class="muted small" role="status">Cargando…</p>
-        } @else if (market.error()) {
-          <div class="empty-state"><p>{{ errorText(market.error()) }}</p><button type="button" class="btn btn--ghost" (click)="market.reload()">Reintentar</button></div>
-        } @else {
-          <ul class="rows">
-            @for (l of market.value() ?? []; track l.id) {
-              <li class="row">
-                <span class="thumb thumb--row" [attr.data-tier]="l.card.tier"><img [src]="l.card.imageSmall" alt="" loading="lazy" /></span>
-                <div class="row__text">
-                  <strong>{{ l.card.name }}</strong>
-                  <span class="rarity tiny" [attr.data-tier]="l.card.tier"><span class="dot" aria-hidden="true"></span>{{ l.card.rarity | rarityLabel }}@if (l.reverse) { · holo inverso }</span>
-                  <span class="muted tiny">{{ l.card.expansionName }} · {{ isMe(l.seller.id) ? 'tuya' : l.seller.username }}</span>
-                </div>
-                @if (isMe(l.seller.id)) {
-                  <button type="button" class="btn btn--ghost btn--sm" [disabled]="busyListing() === l.id" (click)="cancelListing(l)">Retirar</button>
-                } @else {
-                  <button type="button" class="btn btn--primary btn--sm" [disabled]="busyListing() === l.id || collection.wallet().dust < l.price" (click)="buy(l)">
-                    <span class="num">{{ l.price.toLocaleString('es-ES') }}</span> polvo
-                  </button>
-                }
-              </li>
-            } @empty {
-              <li class="empty-state"><h2>El mercadillo está vacío</h2><p>Pon a la venta una repetida desde su ficha.</p></li>
-            }
-          </ul>
-        }
-      </div>
+      <div class="list-tab list-tab--wide"><app-market-tab [me]="auth.user()?.id ?? ''" /></div>
     }
   }
 

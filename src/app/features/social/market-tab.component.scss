@@ -1,0 +1,550 @@
+// Social → Mercadillo (rediseño fase 13). Interfaz neutra; el polvo en --dust y el € de referencia en --price.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+.dim {
+  color: var(--text-dim);
+}
+.faint {
+  color: var(--text-faint);
+}
+.small {
+  font-size: 12.5px;
+  margin: 0;
+}
+.center {
+  text-align: center;
+}
+.dustc {
+  color: var(--dust);
+}
+.pricec {
+  color: var(--price);
+}
+.err {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: 13px;
+}
+
+// ── Cabecera ──
+.mhead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 't dust' 'btns btns';
+  align-items: center;
+  gap: 12px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 't dust btns';
+    gap: 16px;
+  }
+}
+.mhead__t {
+  grid-area: t;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .display {
+    margin: 0;
+    font-size: 24px;
+
+    @media (min-width: 1024px) {
+      font-size: 30px;
+    }
+  }
+}
+.mhead__dust {
+  grid-area: dust;
+}
+.mhead__btns {
+  grid-area: btns;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  .btn {
+    gap: 6px;
+  }
+  @media (min-width: 1024px) {
+    display: flex;
+  }
+}
+
+// ── Filtros ──
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-elev);
+  color: var(--text-faint);
+
+  &:focus-within {
+    border-color: var(--accent-2);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--text);
+    font: 16px var(--font-body);
+  }
+  @media (min-width: 1024px) {
+    flex: 0 0 280px;
+  }
+}
+.filters__wide {
+  display: none;
+}
+.filters__more {
+  gap: 6px;
+}
+.filters__chips {
+  flex-basis: 100%;
+}
+.filters__sort {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .filters__wide {
+    display: flex;
+    gap: 8px;
+  }
+  .filters__more {
+    display: none;
+  }
+  .filters__chips {
+    flex-basis: auto;
+  }
+  .filters__sort {
+    display: block;
+    margin-left: auto;
+  }
+}
+.count {
+  margin: -6px 0 0;
+  font-size: 12.5px;
+}
+
+// ── Escaparate ──
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 14px;
+
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 26px 18px;
+  }
+}
+.sk-shelf {
+  height: 200px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+}
+.sk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sk-img {
+  aspect-ratio: 63 / 88;
+  border-radius: 6px;
+}
+.sk-line {
+  height: 30px;
+  border-radius: 6px;
+}
+.sk-btn {
+  height: 40px;
+  border-radius: 10px;
+}
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 20px;
+  text-align: center;
+  border-radius: 20px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-elev);
+
+  .display {
+    font-size: 18px;
+  }
+}
+.late {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  font-size: 13.5px;
+
+  > span {
+    flex: 1 1 220px;
+  }
+}
+.icon-x {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+// ── Hojas ──
+.msheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: rgb(4 5 8 / 0.62);
+}
+.msheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  max-height: 90dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-2);
+  animation: msheet-up var(--dur-3) var(--ease-out);
+
+  // Centrada sin transform (rompe las listas fijas de los desplegables).
+  @media (min-width: 1024px) {
+    inset: 0;
+    margin: auto;
+    width: 480px;
+    height: fit-content;
+    max-height: 88dvh;
+    border-radius: 22px;
+    padding: 24px;
+    animation: none;
+  }
+}
+@keyframes msheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.msheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  .display {
+    margin: 0;
+    font-size: 19px;
+  }
+  p {
+    margin-top: 4px;
+  }
+}
+.msheet__x {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-elev-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.msheet__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.go {
+  min-height: 52px;
+}
+
+// Compra: escenario con el color de su rareza + datos.
+.msheet--buy {
+  @media (min-width: 1024px) {
+    width: 720px;
+    flex-direction: row;
+    gap: 24px;
+  }
+}
+.buy__stage {
+  align-self: center;
+  width: 150px;
+  padding: 18px;
+  border-radius: 18px;
+  background: radial-gradient(70% 60% at 50% 40%, color-mix(in srgb, var(--tier) 28%, transparent), transparent 75%);
+
+  @media (min-width: 1024px) {
+    width: 260px;
+    flex: none;
+    padding: 28px;
+  }
+}
+.buy__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.flag-in {
+  align-self: flex-start;
+  height: 24px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font: 700 12px var(--font-body);
+
+  &--have {
+    background: var(--bg-elev-3);
+    color: var(--text-dim);
+  }
+}
+.rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 14px;
+
+    & + div {
+      border-top: 1px solid var(--border-soft);
+    }
+  }
+  dt {
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  .neg {
+    color: var(--danger-text);
+  }
+}
+
+// Mis anuncios
+.msheet--wide {
+  @media (min-width: 1024px) {
+    width: 760px;
+  }
+}
+.mine {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mine__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border-soft);
+}
+.th {
+  flex: none;
+  width: 36px;
+  aspect-ratio: 63 / 88;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1.5px var(--tier, var(--border));
+}
+.mine__t {
+  flex: 1 1 140px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rarity-pill {
+    font-size: 11.5px;
+  }
+}
+.pricein,
+.bigprice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+
+  &:focus-within {
+    border-color: var(--accent-2);
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--text);
+    font: 700 16px var(--font-mono);
+  }
+}
+.pricein {
+  width: 120px;
+  min-height: 44px;
+}
+.bigprice {
+  min-height: 60px;
+  padding: 0 16px;
+
+  span {
+    font-size: 20px;
+  }
+  input {
+    font-size: 26px;
+    color: var(--dust);
+  }
+}
+
+// Vender
+.msheet--sell {
+  @media (min-width: 1024px) {
+    width: 980px;
+  }
+}
+.sell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  @media (min-width: 1024px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    align-items: start;
+  }
+}
+.sell__pick {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+
+  .search {
+    flex: none;
+  }
+  .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+.pgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: 52dvh;
+    overflow-y: auto;
+    padding: 8px 8px 8px 2px;
+  }
+}
+.sk-pick {
+  aspect-ratio: 63 / 88;
+  border-radius: 6px;
+}
+.sell__price {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-elev-2);
+
+  @media (max-width: 1023px) {
+    position: sticky;
+    bottom: calc(-20px - env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 30px rgb(0 0 0 / 0.45);
+  }
+}
+.sell__name {
+  font-size: 15px;
+}
+.sell__empty {
+  padding: 20px 0;
+}
+.quick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msheet {
+    animation: none;
+  }
+}

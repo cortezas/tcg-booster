@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { SupabaseClientProvider } from '../auth/supabase-client';
 import { PushService } from './push.service';
+import { isMissingObject, knownMissing, markMissing } from './db-missing';
 import { Wallet } from '../economy/dust';
 import { GameId, PulledCardRecord, RarityTier } from '../models';
 
@@ -202,7 +203,7 @@ export class SocialExtrasService {
       .select('*, profiles!market_listings_seller_fkey(id, username)')
       .eq('status', 'open')
       .order('created_at', { ascending: false })
-      .limit(200);
+      .limit(500);
     if (error) throw error;
     return (data as Record<string, unknown>[]).map(toListing);
   }
@@ -227,6 +228,49 @@ export class SocialExtrasService {
   async cancelListing(id: number): Promise<void> {
     const { error } = await (await this.db()).rpc('cancel_listing', { p_id: id });
     if (error) throw error;
+  }
+
+  /** Quién se llevó un anuncio que ya no está abierto («Llegas tarde»). */
+  async listingBuyer(id: number): Promise<string | null> {
+    const { data, error } = await (await this.db())
+      .from('market_listings')
+      .select('buyer, profiles!market_listings_buyer_fkey(username)')
+      .eq('id', id)
+      .maybeSingle();
+    if (error || !data) return null;
+    const p = (data as Record<string, unknown>)['profiles'] as { username: string } | { username: string }[] | null;
+    return (Array.isArray(p) ? p[0]?.username : p?.username) ?? null;
+  }
+
+  /** Mis ventas de este mes (nº y polvo cobrado). */
+  async soldThisMonth(): Promise<{ count: number; dust: number }> {
+    const uid = await this.uid();
+    const d = new Date();
+    const since = new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
+    const { data, error } = await (await this.db())
+      .from('market_listings')
+      .select('price')
+      .eq('seller', uid)
+      .eq('status', 'sold')
+      .gte('resolved_at', since);
+    if (error) throw error;
+    const rows = (data ?? []) as { price: number }[];
+    return { count: rows.length, dust: rows.reduce((n, r) => n + r.price, 0) };
+  }
+
+  /**
+   * Cambia el precio de mi anuncio. Si la función aún no está en el servidor (migración `*_market_price.sql`), lo
+   * retira y lo vuelve a poner con el precio nuevo.
+   */
+  async updateListingPrice(l: MarketListing, price: number): Promise<void> {
+    if (!knownMissing('update_listing_price')) {
+      const { error } = await (await this.db()).rpc('update_listing_price', { p_id: l.id, p_price: price });
+      if (!error) return;
+      if (!isMissingObject(error)) throw error;
+      markMissing('update_listing_price');
+    }
+    await this.cancelListing(l.id);
+    await this.listCard(l.cardId, price, l.card);
   }
 
   // ── Duelos ──

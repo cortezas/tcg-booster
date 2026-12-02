@@ -28,7 +28,7 @@ Léelo entero antes de tocar nada. `CLAUDE.md` es el índice (detalle en `docs/a
 - Siguiente: diseños nuevos en Claude Design del **Mercadillo** y del **perfil del amigo** (`/social/:username`, para
   proponer cambios con filtros y sin scroll infinito). Prompt listo en `docs/prompt-claude-design-fase-13.md`.
 - Subida prevista: jueves noche o viernes. Ese día, con permiso, aplicar en producción (`db push --include-all`):
-  `shop_golden`, `shop_premium_qty`, `season_elite`, `golden_stars`, `social_realtime`. Ya aplicada sola:
+  `shop_golden`, `shop_premium_qty`, `season_elite`, `golden_stars`, `social_realtime`, `market_price`. Ya aplicada sola:
   `20261202001000_social_speed.sql` (ranking rápido; la app de ahora la usa).
 - Sin probar con cuenta real: Social → Cambios y Duelos (en demo no hay Social; se ven en `/piezas`).
 - CLAUDE.md es solo índice: el detalle está en `docs/arquitectura/*.md`. Una sesión nueva por fase (gasta menos).

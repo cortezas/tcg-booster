@@ -92,7 +92,7 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
         Duelos: `docs/prompt-claude-design-fase-12.md`.
   - [ ] Al subir (el finde), migraciones EN ESTE ORDEN y pidiendo permiso cada vez:
         `20261201010000_shop_golden.sql` → `20261202010000_shop_premium_qty.sql` → `20261202020000_season_elite.sql` →
-        `20261202030000_golden_stars.sql` → `20261202040000_social_realtime.sql` (si alguna tabla ya está en la
+        `20261202030000_golden_stars.sql` → `20261202040000_social_realtime.sql` → `20261203000000_market_price.sql` (si alguna tabla ya está en la
         publicación `supabase_realtime`, falla: quitar esa línea).
   - [ ] Fase 12 (cuando llegue el diseño): ficha de carta, buscador, Social → Cambios y Duelos.
 

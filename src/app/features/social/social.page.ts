@@ -23,6 +23,7 @@ import { BestPull, ExpansionCount, LeaderboardRow, SocialService } from '../../c
 import { Trade, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { DuelsTabComponent } from './duels-tab.component';
+import { MarketTabComponent } from './market-tab.component';
 import { TradesInboxComponent } from './trades-inbox.component';
 import { computePoints, totalsOf } from '../../core/economy/points';
 import { POINT_GAMES, SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
@@ -38,7 +39,6 @@ import { SEASON, seasonStartMs } from '../../core/economy/season';
 import {
   Duel,
   extrasErrorMessage,
-  MarketListing,
   ReactionKind,
   ReactionSummary,
   SocialExtrasService,
@@ -104,7 +104,7 @@ export interface BoardRow {
 
 @Component({
   selector: 'app-social-page',
-  imports: [DropdownComponent, RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent, DuelsTabComponent],
+  imports: [DropdownComponent, RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent, DuelsTabComponent, MarketTabComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './social.page.html',
   styleUrl: './social.page.scss',
@@ -152,7 +152,7 @@ export class SocialPage {
         this.golden.reload();
         this.duels.reload();
         this.duelsTab()?.reload();
-        if (this.tab() === 'mercadillo') this.market.reload();
+        if (this.tab() === 'mercadillo') this.marketTab()?.reload();
         void this.trades.load().catch(() => undefined);
       },
     );
@@ -256,6 +256,7 @@ export class SocialPage {
   });
 
   private readonly duelsTab = viewChild(DuelsTabComponent);
+  private readonly marketTab = viewChild(MarketTabComponent);
   protected readonly duels = resource({
     params: () => (this.tab() === 'muro' || this.tab() === 'duelos' ? true : undefined),
     loader: () => this.extras.duels(),
@@ -417,42 +418,6 @@ export class SocialPage {
       return out;
     },
   });
-
-  // ── Mercadillo ──
-  protected readonly market = resource({
-    params: () => (this.tab() === 'mercadillo' ? true : undefined),
-    loader: () => this.extras.listings(),
-  });
-  protected readonly marketMsg = signal<{ ok: boolean; text: string } | null>(null);
-  protected readonly busyListing = signal<number | null>(null);
-
-  protected async buy(l: MarketListing): Promise<void> {
-    this.busyListing.set(l.id);
-    this.marketMsg.set(null);
-    try {
-      await this.extras.buy(l.id);
-      await this.collection.refresh();
-      this.marketMsg.set({ ok: true, text: `¡Comprada! ${l.card.name} ya está en tu colección.` });
-      this.market.reload();
-    } catch (err) {
-      this.marketMsg.set({ ok: false, text: extrasErrorMessage(err) });
-    } finally {
-      this.busyListing.set(null);
-    }
-  }
-
-  protected async cancelListing(l: MarketListing): Promise<void> {
-    this.busyListing.set(l.id);
-    try {
-      await this.extras.cancelListing(l.id);
-      await this.collection.refresh();
-      this.market.reload();
-    } catch (err) {
-      this.marketMsg.set({ ok: false, text: extrasErrorMessage(err) });
-    } finally {
-      this.busyListing.set(null);
-    }
-  }
 
   // ── Ranking ──
   /** Títulos del pase de temporada (junto al nombre). */

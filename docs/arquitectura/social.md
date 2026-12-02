@@ -100,3 +100,19 @@ guardados en el dispositivo.
   fija sobre las pestañas; oculta ≥ 1024 px).
 - Globales en `styles.scss`: `.flag(--need|--have|--mine|--deal)`, `.fly` (950 ms hacia Inventario), `.stamp-in`,
   `.gone`, `.btn--sm`. Todas con muestra en `/piezas`.
+
+### Mercadillo (fase 13.2, `features/social/market-tab.component.*`)
+
+- `app-market-tab` (input `me`, `reload()` público para el tiempo real): cabecera con polvo, «Mis anuncios» y
+  «Vender una repetida»; estante (Te faltan y están a la venta / Chollos / Recién puestas); filtros en la URL
+  (`juego`, `exp`, `rareza`, `faltan`, `inverso`, `orden`, `q`); en el móvil van en una hoja.
+- Comprar: hoja de confirmación (precio, tu polvo, te quedan, Cardmarket si hay). Al comprar, la carta vuela
+  («¡Comprada!») y se refresca la colección. Si `buy_listing` responde `not_open`, aviso «Llegas tarde» con quién se la
+  llevó (`listingBuyer`, lee `buyer → profiles`) y sin cobrar nada.
+- Mis anuncios: cambiar precio (`update_listing_price`; si la migración no está aplicada, retira y vuelve a poner con
+  `isMissingObject`), retirar y «vendido este mes» (`soldThisMonth`).
+- Vender: repetidas (count ≥ 2) con buscador y chips, panel de precio con sugerido (`CRAFT_COST/2`), coste de fabricar,
+  Cardmarket, quién la vende ya y atajos −20 % / Sugerido / +20 %.
+- `listings()` baja hasta 500 anuncios abiertos (el chollo se calcula en el cliente).
+- Migración `20261203000000_market_price.sql` (`update_listing_price`): **sin aplicar en producción**, va con las demás
+  el día del lanzamiento.

@@ -1,0 +1,266 @@
+<!-- Cabecera -->
+<header class="mhead">
+  <div class="mhead__t">
+    <span class="eyebrow">Social</span>
+    <h2 class="display">Mercadillo</h2>
+  </div>
+  <app-dust-box class="mhead__dust" [amount]="dust()" />
+  <div class="mhead__btns">
+    <button type="button" class="btn btn--ghost" (click)="openMine()">
+      Mis anuncios @if (myRows().length) { <span class="cnt">{{ myRows().length }}</span> }
+    </button>
+    <button type="button" class="btn btn--primary" (click)="openSell()">Vender una repetida</button>
+  </div>
+</header>
+
+@if (list.isLoading() && !list.hasValue()) {
+  <div aria-busy="true" aria-label="Cargando el mercadillo">
+    <div class="skeleton sk-shelf"></div>
+    <div class="grid">
+      @for (i of skeleton; track i) { <div class="sk-card"><span class="skeleton sk-img"></span><span class="skeleton sk-line"></span><span class="skeleton sk-btn"></span></div> }
+    </div>
+  </div>
+} @else if (list.error()) {
+  <section class="panel state" role="alert">
+    <b>No hemos podido cargar el mercadillo</b>
+    <span class="dim">Comprueba la conexión. Tu polvo y tus cartas no se tocan.</span>
+    <button type="button" class="btn btn--primary" (click)="reload()">Reintentar</button>
+  </section>
+} @else if (!rows().length) {
+  <section class="panel state">
+    <b class="display">Nadie vende nada ahora mismo</b>
+    <span class="dim">Pon tú la primera: elige una repetida y ponle precio en polvo.</span>
+    <button type="button" class="btn btn--primary" (click)="openSell()">Vender una repetida</button>
+  </section>
+} @else {
+  <app-market-shelf [tabs]="shelf()" (open)="openListingView($event)" />
+
+  <!-- Filtros -->
+  <div class="filters" role="search">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre" [value]="q()" (input)="setQuery($any($event.target).value)" />
+    </label>
+    <div class="filters__wide">
+      <app-dropdown label="Juego" [options]="gameOpts()" [value]="fGame()" (changed)="setParam('juego', $event)" />
+      <app-dropdown label="Expansión" [options]="expOpts()" [value]="fExp()" (changed)="setParam('exp', $event)" />
+      <app-dropdown label="Rareza" [options]="tierOpts" [value]="fTier()" (changed)="setParam('rareza', $event)" />
+    </div>
+    <button type="button" class="btn btn--ghost filters__more" (click)="openSheet('filters')">
+      Filtros @if (activeFilters()) { <span class="cnt">{{ activeFilters() }}</span> }
+    </button>
+    <div class="chip-row filters__chips">
+      <button type="button" class="chip" [class.active]="fMissing()" [attr.aria-pressed]="fMissing()" (click)="setParam('faltan', fMissing() ? null : '1')">Solo las que me faltan</button>
+      <button type="button" class="chip" [class.active]="fReverse()" [attr.aria-pressed]="fReverse()" (click)="setParam('inverso', fReverse() ? null : '1')">Holo inverso</button>
+    </div>
+    <app-dropdown class="filters__sort" label="Ordenar por" [options]="sorts" [value]="fSort()" (changed)="setParam('orden', $event === 'recent' ? null : $event)" />
+  </div>
+
+  @if (late(); as l) {
+    <div class="late" role="alert">
+      <span>
+        <b>Llegas tarde:</b>
+        @if (l.buyer) { {{ l.buyer }} se ha llevado {{ l.name }}. } @else { {{ l.name }} ya no está a la venta. }
+        No se te ha cobrado nada.
+      </span>
+      @if (otherCopies(l.id).length) {
+        <button type="button" class="btn btn--ghost btn--sm" (click)="seeOthers()">Ver otras copias ({{ otherCopies(l.id).length }})</button>
+      }
+      <button type="button" class="icon-x" aria-label="Cerrar aviso" (click)="late.set(null)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+  }
+
+  <p class="count dim"><span class="num">{{ filtered().length }}</span> {{ filtered().length === 1 ? 'carta' : 'cartas' }} a la venta</p>
+
+  @if (filtered().length) {
+    <div class="grid">
+      @for (r of filtered(); track r.v.id; let i = $index) {
+        <app-listing-card
+          class="pair-in"
+          [style.--d]="(i < 18 ? i * 25 : 0) + 'ms'"
+          [listing]="r.v"
+          [dust]="dust()"
+          [flying]="flyId() === r.v.id"
+          [gone]="gone().has(r.v.id)"
+          (open)="openListing(r)"
+          (buy)="openListing(r)"
+        />
+      }
+    </div>
+  } @else {
+    <section class="panel state">
+      <b>Nada con estos filtros</b>
+      <button type="button" class="btn btn--ghost" (click)="clearFilters()">Quitar filtros</button>
+    </section>
+  }
+}
+
+<!-- Hojas -->
+@if (sheet(); as s) {
+  <div class="msheet-backdrop" aria-hidden="true" (click)="closeSheet()"></div>
+
+  @switch (s) {
+    @case ('filters') {
+      <section class="msheet" role="dialog" aria-modal="true" aria-labelledby="mf-h">
+        <header class="msheet__head">
+          <h2 id="mf-h" class="display">Filtros</h2>
+          <button type="button" class="msheet__x" aria-label="Cerrar" (click)="closeSheet()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </header>
+        <app-dropdown label="Juego" [options]="gameOpts()" [value]="fGame()" (changed)="setParam('juego', $event)" />
+        <app-dropdown label="Expansión" [options]="expOpts()" [value]="fExp()" (changed)="setParam('exp', $event)" />
+        <app-dropdown label="Rareza" [options]="tierOpts" [value]="fTier()" (changed)="setParam('rareza', $event)" />
+        <app-dropdown label="Ordenar por" [options]="sorts" [value]="fSort()" (changed)="setParam('orden', $event === 'recent' ? null : $event)" />
+        <div class="msheet__row">
+          <button type="button" class="btn btn--ghost" (click)="clearFilters()">Quitar filtros</button>
+          <button type="button" class="btn btn--primary" (click)="closeSheet()">Ver {{ filtered().length }} cartas</button>
+        </div>
+      </section>
+    }
+
+    @case ('buy') {
+      @if (chosen(); as r) {
+        @let left = dust() - r.v.price;
+        <section class="msheet msheet--buy" role="dialog" aria-modal="true" aria-labelledby="mb-h" [attr.data-tier]="r.v.tier">
+          <div class="buy__stage" aria-hidden="true">
+            <app-holo-card [card]="r.v" [tier]="r.v.tier" [reverse]="r.v.reverse" [gyro]="false" />
+          </div>
+          <div class="buy__info">
+            <header class="msheet__head">
+              <div>
+                <h2 id="mb-h" class="display">{{ r.v.name }}</h2>
+                <span class="rarity-pill" [attr.data-tier]="r.v.tier">{{ r.v.rarity | rarityLabel }}@if (r.v.reverse) { · holo inverso }</span>
+                <p class="dim small">{{ r.v.expansionName }} · vende {{ r.v.seller }}</p>
+              </div>
+              <button type="button" class="msheet__x" aria-label="Cerrar" (click)="closeSheet()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            </header>
+            @if (r.v.owned === 0) { <span class="flag-in">Te falta</span> } @else { <span class="flag-in flag-in--have">La tienes ×{{ r.v.owned }}</span> }
+            <dl class="rows">
+              <div><dt>Precio</dt><dd class="num dustc">✦ {{ fmt(r.v.price) }}</dd></div>
+              <div><dt>Tu polvo</dt><dd class="num">{{ fmt(dust()) }}</dd></div>
+              <div><dt>Te quedan</dt><dd class="num" [class.neg]="left < 0">{{ left < 0 ? '—' : fmt(left) }}</dd></div>
+              @if (eur.value(); as e) { <div><dt>Cardmarket <span class="faint">(referencia)</span></dt><dd class="num pricec">{{ e }}</dd></div> }
+            </dl>
+            @if (buyErr(); as e) { <p class="err" role="alert">{{ e }}</p> }
+            @if (left >= 0) {
+              <button type="button" class="btn btn--primary go" autofocus [disabled]="busy()" (click)="confirmBuy()">
+                @if (busy()) { Comprando… } @else { Comprar por ✦ {{ fmt(r.v.price) }} }
+              </button>
+            } @else {
+              <button type="button" class="btn btn--ghost go" disabled>Te faltan {{ fmt(-left) }} de polvo</button>
+              <p class="faint small center">Convierte repetidas en polvo desde tu Inventario.</p>
+            }
+          </div>
+        </section>
+      }
+    }
+
+    @case ('mine') {
+      <section class="msheet msheet--wide" role="dialog" aria-modal="true" aria-labelledby="mm-h">
+        <header class="msheet__head">
+          <div>
+            <h2 id="mm-h" class="display">Mis anuncios</h2>
+            <p class="dim small">
+              <span class="num">{{ myRows().length }}</span> a la venta · <span class="num dustc">✦ {{ fmt(myTotal()) }}</span> en total
+              @if (sold.value(); as s) { · vendidas este mes <span class="num">{{ s.count }}</span> (<span class="num dustc">✦ {{ fmt(s.dust) }}</span>) }
+            </p>
+          </div>
+          <button type="button" class="msheet__x" aria-label="Cerrar" (click)="closeSheet()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </header>
+        @if (mineErr(); as e) { <p class="err" role="alert">{{ e }}</p> }
+        <ul class="mine">
+          @for (r of myRows(); track r.v.id) {
+            <li class="mine__row">
+              <img class="th" [attr.data-tier]="r.v.tier" [src]="r.v.imageSmall" alt="" loading="lazy" decoding="async" />
+              <span class="mine__t">
+                <b>{{ r.v.name }}</b>
+                <span class="rarity-pill" [attr.data-tier]="r.v.tier">{{ r.v.rarity | rarityLabel }}</span>
+              </span>
+              <label class="pricein">
+                <span class="dustc" aria-hidden="true">✦</span>
+                <input type="number" inputmode="numeric" min="1" max="100000" [attr.aria-label]="'Precio de ' + r.v.name" [value]="priceOf(r)" (input)="setPrice(r.v.id, $any($event.target).value)" (keydown.enter)="savePrice(r)" />
+              </label>
+              @if (priceOf(r) !== r.v.price) {
+                <button type="button" class="btn btn--primary btn--sm" [disabled]="mineBusy() === r.v.id" (click)="savePrice(r)">Guardar</button>
+              }
+              <button type="button" class="btn btn--line-danger btn--sm" [disabled]="mineBusy() === r.v.id" (click)="retire(r)">Retirar</button>
+            </li>
+          } @empty {
+            <li class="faint small">No tienes nada a la venta.</li>
+          }
+        </ul>
+        <p class="faint small">Al retirar una carta, la copia vuelve a tu colección.</p>
+        <button type="button" class="btn btn--primary" (click)="openSell()">Vender una repetida</button>
+      </section>
+    }
+
+    @case ('sell') {
+      <section class="msheet msheet--wide msheet--sell" role="dialog" aria-modal="true" aria-labelledby="ms-h">
+        <header class="msheet__head">
+          <div>
+            <h2 id="ms-h" class="display">Vender una repetida</h2>
+            <p class="dim small">Siempre te quedas con una copia.</p>
+          </div>
+          <button type="button" class="msheet__x" aria-label="Cerrar" (click)="closeSheet()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </header>
+        <div class="sell">
+          <div class="sell__pick">
+            <label class="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input type="search" placeholder="Buscar en tus repetidas" aria-label="Buscar en tus repetidas" [value]="sellQ()" (input)="sellQ.set($any($event.target).value)" />
+            </label>
+            <div class="chip-row">
+              <button type="button" class="chip" [class.active]="sellChip() === 'value'" (click)="sellChip.set('value')">Más valiosas</button>
+              <button type="button" class="chip" [class.active]="sellChip() === 'ultra'" (click)="sellChip.set('ultra')">Ultra o mejor</button>
+              @for (g of sellGames(); track g.id) {
+                <button type="button" class="chip" [class.active]="sellChip() === g.id" (click)="sellChip.set(g.id)">{{ g.name }}</button>
+              }
+            </div>
+            @if (dupes.isLoading() && !dupes.hasValue()) {
+              <div class="pgrid" aria-busy="true">@for (i of skeleton; track i) { <span class="skeleton sk-pick"></span> }</div>
+            } @else {
+              <div class="pgrid">
+                @for (d of sellList(); track d.gameId + d.id) {
+                  <app-pick-card [item]="d" [selected]="sellPick()?.id === d.id" (toggle)="pickDupe(d)" />
+                } @empty {
+                  <p class="faint small">{{ (dupes.value() ?? []).length ? 'Nada con ese nombre.' : 'Todavía no tienes repetidas.' }}</p>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="sell__price">
+            @if (sellPick(); as d) {
+              <b class="sell__name">{{ d.name }}</b>
+              <span class="dim small">{{ d.expansionName }} · tienes ×{{ d.count }}</span>
+              <dl class="rows">
+                <div><dt>Sugerido</dt><dd class="num dustc">✦ {{ fmt(suggested()) }}</dd></div>
+                <div><dt>Fabricarla cuesta</dt><dd class="num">✦ {{ fmt(d.value) }}</dd></div>
+                @if (eur.value(); as e) { <div><dt>Cardmarket</dt><dd class="num pricec">{{ e }}</dd></div> }
+                @if (alreadySelling().length) {
+                  <div><dt>Ya la venden</dt><dd class="small">{{ alreadySelling().length }} · desde <span class="num dustc">✦ {{ fmt(alreadySelling()[0].v.price) }}</span></dd></div>
+                }
+              </dl>
+              <label class="bigprice">
+                <span class="dustc" aria-hidden="true">✦</span>
+                <input type="number" inputmode="numeric" min="1" max="100000" aria-label="Precio en polvo" [value]="sellPrice()" (input)="setSellPrice($any($event.target).value)" />
+              </label>
+              <div class="quick">
+                <button type="button" class="chip" (click)="setSellPrice(suggested() * 0.8)">Rápido −20 %</button>
+                <button type="button" class="chip" [class.active]="sellPrice() === suggested()" (click)="setSellPrice(suggested())">Sugerido</button>
+                <button type="button" class="chip" (click)="setSellPrice(suggested() * 1.2)">+20 %</button>
+              </div>
+              @if (sellErr(); as e) { <p class="err" role="alert">{{ e }}</p> }
+              <button type="button" class="btn btn--primary go" [disabled]="sellBusy()" (click)="sell()">
+                @if (sellBusy()) { Poniéndola a la venta… } @else { Vender por ✦ {{ fmt(sellPrice()) }} }
+              </button>
+            } @else {
+              <p class="faint small center sell__empty">Elige una repetida para ponerle precio.</p>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  }
+}
