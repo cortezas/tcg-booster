@@ -1,4 +1,4 @@
-import { GameId } from '../../core/models';
+import { GameId, RarityTier } from '../../core/models';
 
 /** Objetivo de colección: "todas las cartas de <juego> cuyo nombre contiene <query>". Se guarda por dispositivo. */
 export interface Goal {
@@ -7,6 +7,8 @@ export interface Goal {
   /** Último progreso calculado (al buscar). */
   owned?: number;
   total?: number;
+  /** Las 3 mejores que faltan (imagen y rareza), para la tarjeta del objetivo. */
+  miss?: { img: string; tier: RarityTier }[];
 }
 
 const KEY = 'tb-goals';

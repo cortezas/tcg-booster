@@ -1,0 +1,295 @@
+<section class="page search">
+  <header class="intro">
+    <span class="eyebrow">Toda tu colección</span>
+    <h1 class="display">Buscar</h1>
+  </header>
+
+  <div class="chip-row games" role="group" aria-label="Juego">
+    @for (g of games(); track g.id) {
+      <button type="button" class="chip" [class.active]="game() === g.id" [attr.aria-pressed]="game() === g.id" (click)="pickGame(g.id)">
+        {{ g.name }}
+      </button>
+    }
+  </div>
+
+  <!-- Héroe: campo (siempre) + en el estado inicial título, «Prueba con» y el abanico de las más caras -->
+  <section class="hero" [class.hero--start]="isStart()" [class.hero--fan]="isStart() && topFan().length">
+    @if (isStart() && (top.isLoading() || topFan().length)) {
+      <div class="hero__fan" aria-hidden="true">
+        @if (top.isLoading()) {
+          <div class="fan-sk">
+            @for (i of [0, 1, 2, 3, 4]; track i) {
+              <span class="skeleton" [style.--i]="i - 2"></span>
+            }
+          </div>
+        } @else {
+          <app-card-spread [cards]="topFan()" [cardWidth]="wide() ? 118 : 92" />
+          @if (topList()[0]; as best) {
+            <span class="hero__best">Las joyas de {{ gameName() }} · la más cara, <b class="num price">{{ euros(best.price) }}</b></span>
+          }
+        }
+      </div>
+    }
+    <div class="hero__main">
+      @if (isStart()) {
+        <h2 class="hero__title">¿Qué carta persigues hoy?</h2>
+        <p class="hero__sub">
+          Buscamos en
+          @if (nExpansions.hasValue()) { las <b class="num">{{ nExpansions.value() }}</b> expansiones }
+          @else { todas las expansiones }
+          de {{ gameName() }} y te marcamos las que ya tienes.
+        </p>
+      }
+      <form class="field-row" role="search" (submit)="$event.preventDefault(); run()">
+        <label class="field">
+          <svg class="field__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <span class="sr-only">Nombre de la carta</span>
+          <input
+            #field
+            type="search"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+            placeholder="Nombre de la carta (Charizard, Pikachu…)"
+            enterkeyhint="search"
+            autocomplete="off"
+          />
+          @if (query()) {
+            <button type="button" class="field__x" aria-label="Borrar búsqueda" (click)="clear()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          }
+          <kbd class="field__kbd" aria-hidden="true">/</kbd>
+        </label>
+        <button type="submit" class="btn btn--primary field-go" [disabled]="query().trim().length < 2" aria-label="Buscar">
+          <span class="field-go__t">Buscar</span>
+          <svg class="field-go__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </form>
+      @if (isStart() && quick().length) {
+        <div class="quick">
+          <span class="quick__l">Prueba con</span>
+          @for (k of quick(); track k) {
+            <button type="button" class="chip" (click)="go(k)">{{ k }}</button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (isStart()) {
+    <!-- Tus objetivos -->
+    <section class="block" aria-labelledby="goals-t">
+      <h2 id="goals-t" class="block__t">Tus objetivos</h2>
+      <div class="goals">
+        @for (g of goals(); track g.gameId + g.query) {
+          <div class="goal-wrap">
+            <button type="button" class="goal" (click)="openGoal(g)">
+              <span class="goal__top">
+                <b>Todos los «{{ g.query }}»</b>
+                @if (g.total) { <span class="num faint">{{ g.owned }} / {{ g.total }}</span> }
+              </span>
+              @if (g.gameId !== game()) { <span class="goal__game faint">{{ nameOf(g.gameId) }}</span> }
+              <span class="goal__pct">
+                <b class="num">{{ pct(g) }}%</b>
+                @if (g.total) { <span class="faint">te faltan {{ g.total - (g.owned ?? 0) }}</span> }
+              </span>
+              <span class="meter meter--thin"><i [style.width.%]="pct(g)"></i></span>
+              @if (g.miss?.length) {
+                <span class="goal__miss">
+                  @for (m of g.miss; track $index) {
+                    <img class="mini" [attr.data-tier]="m.tier" [src]="m.img" alt="" loading="lazy" decoding="async" />
+                  }
+                  @if (g.total && g.total - (g.owned ?? 0) > g.miss!.length) {
+                    <span class="num faint">+{{ g.total - (g.owned ?? 0) - g.miss!.length }}</span>
+                  }
+                </span>
+              }
+            </button>
+            <button type="button" class="goal__x" (click)="removeGoal(g)" [attr.aria-label]="'Quitar objetivo ' + g.query">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+            </button>
+          </div>
+        }
+        <button type="button" class="goal goal--new" (click)="focusField()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></svg>
+          <b>Nuevo objetivo</b>
+          <span>Busca algo y pulsa «Guardar como objetivo»</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Las más caras -->
+    @if (topList().length) {
+      <section class="panel top" aria-labelledby="top-t">
+        <div class="panel__head">
+          <h2 id="top-t" class="block__t">Las más caras de {{ gameName() }}</h2>
+          <span class="faint small">{{ priceSource() }}</span>
+        </div>
+        @for (t of topList(); track t.card.id; let i = $index) {
+          <button type="button" class="row" (click)="openTop(t)">
+            <span class="row__rk num">{{ i + 1 }}</span>
+            <img class="mini" [class.mini--off]="!owns(t.card.id)" [attr.data-tier]="t.tier" [src]="t.card.imageSmall" alt="" loading="lazy" decoding="async" />
+            <span class="row__txt">
+              <b>{{ t.card.name }}</b>
+              <span class="small"><span class="rarity-pill" [attr.data-tier]="t.tier">{{ t.card.rarity | rarityLabel }}</span> · <span class="faint">{{ t.expansionName }}</span></span>
+            </span>
+            <span class="row__end">
+              <b class="num price">{{ euros(t.price) }}</b>
+              <span class="faint small">{{ owns(t.card.id) ? 'la tienes' : 'te falta' }}</span>
+            </span>
+          </button>
+        }
+      </section>
+    }
+  } @else {
+    <!-- Resultados -->
+    @if (!empty()) {
+    <div class="summary">
+      <p>
+        <b class="num">{{ hits().length }}</b> {{ hits().length === 1 ? 'carta' : 'cartas' }} con «{{ searched() }}»
+        · tienes <b class="num">{{ ownedCount() }}</b>
+      </p>
+      @if (isGoal()) {
+        <span class="badge badge--ok">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+          Objetivo guardado
+        </span>
+      } @else if (hits().length && !searching()) {
+        <button type="button" class="btn btn--ghost btn--sm" (click)="saveGoal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></svg>
+          Guardar como objetivo
+        </button>
+      }
+    </div>
+    }
+
+    @if (progress(); as p) {
+      <div class="progress" role="status">
+        <span class="pulse-dot"></span>
+        <span class="progress__t">Buscando en {{ p.total }} expansiones…</span>
+        <span class="meter meter--thin progress__bar"><i [style.width.%]="(p.done / p.total) * 100"></i></span>
+        <span class="num dim">{{ p.done }}/{{ p.total }}</span>
+      </div>
+    }
+
+    @if (failed()) {
+      <section class="panel error" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4M12 17.5v.01" /></svg>
+        <div class="error__t">
+          <b>No hemos podido terminar la búsqueda</b>
+          <span class="dim">
+            @if (nExpansions.hasValue()) { Faltan {{ failed() }} de {{ nExpansions.value() }} expansiones. }
+            Lo que ya habíamos encontrado no se pierde.
+          </span>
+        </div>
+        <button type="button" class="btn btn--primary" (click)="run()">Reintentar</button>
+      </section>
+    }
+
+    @if (empty()) {
+      <section class="panel nothing">
+        <div class="nothing__fan" aria-hidden="true">
+          <span class="ghost-card"></span>
+          <span class="ghost-card ghost-card--mid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          </span>
+          <span class="ghost-card"></span>
+        </div>
+        <div class="nothing__t">
+          <h2>Nada con «{{ searched() }}»</h2>
+          <p class="dim">No hay ninguna carta de {{ gameName() }} con ese nombre@if (nExpansions.hasValue()) { en las {{ nExpansions.value() }} expansiones}.</p>
+          @if (suggestions().length) {
+            <div class="sugg">
+              <span class="faint small">¿Querías decir…?</span>
+              @for (s of suggestions(); track s) {
+                <button type="button" class="chip" (click)="go(s)">{{ s }}</button>
+              }
+            </div>
+          }
+          @if (elsewhere().length) {
+            <div class="sugg">
+              <span class="faint small">En otros juegos:</span>
+              @for (o of elsewhere(); track o.id) {
+                <button type="button" class="chip" (click)="pickGame(o.id)">{{ o.name }} <span class="chip__n num">{{ o.n }}</span></button>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    } @else if (hits().length || searching()) {
+      <div class="filters">
+        <div class="segment" role="group" aria-label="Mostrar">
+          <button type="button" class="segment__b" [class.on]="own() === 'all'" [attr.aria-pressed]="own() === 'all'" (click)="setOwn('all')">
+            Todas <span class="n">{{ hits().length }}</span>
+          </button>
+          <button type="button" class="segment__b" [class.on]="own() === 'owned'" [attr.aria-pressed]="own() === 'owned'" (click)="setOwn('owned')">
+            Las tengo <span class="n">{{ ownedCount() }}</span>
+          </button>
+          <button type="button" class="segment__b" [class.on]="own() === 'missing'" [attr.aria-pressed]="own() === 'missing'" (click)="setOwn('missing')">
+            Me faltan <span class="n">{{ hits().length - ownedCount() }}</span>
+          </button>
+        </div>
+        <div class="filters__dd">
+          <app-dropdown label="Rareza" [options]="tierOptions()" [value]="tier()" (changed)="setTier($event)" />
+          <app-dropdown label="Ordenar" [options]="sortOptions" [value]="sort()" (changed)="sort.set($any($event)); resetPage()" />
+        </div>
+      </div>
+
+      <ul class="grid">
+        @for (h of page(); track h.card.id; let i = $index) {
+          <li class="hit pair-in" [style.--d.ms]="searching() ? 0 : (i < 24 ? i : 24) * 25">
+            <button
+              type="button"
+              class="hit__btn"
+              (click)="detail.set(h)"
+              [attr.aria-label]="h.card.name + ', ' + h.expansionName + ', ' + (h.card.rarity | rarityLabel) + (h.owned ? ', la tienes' : ', te falta')"
+            >
+              <span class="hit__card">
+                <app-holo-card [card]="h.card" [tier]="h.tier" [missing]="!h.owned" [interactive]="false" />
+                @if (h.owned) {
+                  <span class="own-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                  </span>
+                }
+              </span>
+              <b class="hit__name">{{ h.card.name }}</b>
+              <span class="hit__set faint">{{ h.expansionName }}</span>
+              <span class="hit__meta">
+                <span class="rarity-pill" [attr.data-tier]="h.tier"><span class="ell">{{ h.card.rarity | rarityLabel }}</span></span>
+                @if (h.price !== undefined) { <span class="num price">{{ euros(h.price) }}</span> }
+              </span>
+            </button>
+          </li>
+        }
+        @for (g of ghosts(); track g) {
+          <li class="hit hit--ghost" aria-hidden="true">
+            <span class="skeleton hit__sk"></span>
+            <span class="skeleton hit__sk-l"></span>
+            <span class="skeleton hit__sk-s"></span>
+          </li>
+        }
+      </ul>
+      @if (view().length > page().length) {
+        <button type="button" class="btn btn--ghost more" (click)="more()">
+          Ver {{ view().length - page().length }} más
+        </button>
+      } @else if (!view().length && !searching()) {
+        <p class="empty-state small">Ninguna con estos filtros.</p>
+      }
+    }
+  }
+</section>
+
+@if (detail(); as d) {
+  <app-card-detail
+    [card]="d.card"
+    [tier]="d.tier"
+    [entry]="collection.entries().get(d.card.id)"
+    [gameId]="game()"
+    [expansionName]="d.expansionName"
+    [missing]="!owns(d.card.id)"
+    [nav]="detailNav()"
+    (step)="stepDetail($event)"
+    (closed)="detail.set(null)"
+  />
+}

@@ -18,6 +18,7 @@ Guía para trabajar en **TCG Booster**: PWA Angular 20 para abrir sobres virtual
 | `npx tsx scripts/fix-pokemon-categories.ts` | Corrige `supertype` (Entrenador/Energía) en las cartas ya descargadas (2 peticiones) |
 | `npx tsx scripts/ingest-sports.ts --sport=football\|nba` | Fútbol (6 ligas) y NBA por temporada desde Wikidata + fotos libres de Commons |
 | `npx tsx scripts/prices-tcgcsv.ts` | Precios de mercado (TCGplayer, en € aprox. ×0,9) de todos los juegos de TCGCSV → `assets/data/<juego>/prices/` (`--game=`) |
+| `npx tsx scripts/build-top-prices.ts` | Las 20 más caras de cada juego (sin promos ni trofeos) → `assets/data/<juego>/prices/top.json` (buscador). Sin red: relánzalo tras cualquier script de precios |
 | `npx tsx scripts/ingest-lol.ts` | League of Legends · Skins desde Data Dragon (Riot) + CommunityDragon (rareza y línea) → `assets/data/lol/` |
 | `npx tsx scripts/ingest-auto.ts` | Los 18 juegos automáticos de "Más juegos" (TCGCSV) + `auto-games.generated.ts` |
 | `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
@@ -419,7 +420,18 @@ en secretos de Supabase. Sin clave pública el interruptor no aparece. Activaci�
 
 Busca por nombre (sin tildes ni mayúsculas) en TODAS las expansiones de un juego (6 descargas a la vez; luego en
 caché) y marca las que tienes. "Guardar como objetivo" ("Todos los «charizard»") → localStorage `tb-goals` con el
-último progreso; tocar un objetivo repite la búsqueda. Pestaña "Buscar" en la barra.
+último progreso y las 3 mejores que faltan (`miss`); tocar un objetivo repite la búsqueda.
+
+**Rediseño fase 12 (fase 3)**: `search.page.{ts,html,scss}` + lógica pura en `search.ts` (con tests: filtros, orden,
+`didYouMean` con distancia Damerau, `quickPicks`). Sin búsqueda: héroe «¿Qué carta persigues hoy?» con campo (atajo «/»),
+chips «Prueba con» (escaparate + las más caras) y abanico de las 5 más caras (`prices/top.json`, generado por
+`build-top-prices.ts`; sin precios —One Piece, fútbol…— no hay abanico ni lista), tarjetas de objetivo y «Las más caras».
+Al buscar, los resultados salen según llegan las expansiones (barra «Buscando en N expansiones… x/N» y huecos de
+carta); si alguna falla, «Reintentar» solo baja esas y lo encontrado se queda. Segmento Todas / Las tengo / Me faltan,
+rareza y orden (precio con los `prices/` de las expansiones con resultados, rareza, expansión). Tocar una carta abre la
+ficha (con `missing` si te falta y anterior/siguiente). Vacío: «¿Querías decir…?» con los nombres ya descargados y
+coincidencias en otros juegos ya cargados en la visita. «Lo más buscado entre amigos» no existe (no se guardan búsquedas).
+Ojo: `.res` es global (resultado del duelo); en el buscador las cartas son `.hit`.
 
 ### Colección (`features/collection`)
 
