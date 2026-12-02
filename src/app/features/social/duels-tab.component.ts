@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -6,18 +6,14 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { GameId, PulledCardRecord } from '../../core/models';
 import { Duel, extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { CardSpreadComponent, SpreadCard } from '../../shared/components/card-spread/card-spread.component';
-import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { timeAgo } from '../../shared/pipes/time-ago.pipe';
 import { ToastService } from '../../shared/services/toast.service';
 import { XP } from '../../core/economy/season';
 import { bestCard, duelGroups, duelistMedal, duelRecord, DuelView } from './duels';
-import { SOCIAL_GAMES, storedSocialGame } from './social-game';
+import { DuelFriend, DuelSheetComponent } from './duel-sheet.component';
 
-export interface DuelFriend {
-  id: string;
-  username: string;
-}
+export type { DuelFriend } from './duel-sheet.component';
 
 /**
  * Social → Duelos (rediseño fase 12, `DuelosEscritorio/Movil.dc.html`): marcador y medalla Duelista, retos que esperan
@@ -26,11 +22,10 @@ export interface DuelFriend {
  */
 @Component({
   selector: 'app-duels-tab',
-  imports: [CardSpreadComponent, DropdownComponent, RarityLabelPipe],
+  imports: [CardSpreadComponent, DuelSheetComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './duels-tab.component.html',
   styleUrl: './duels-tab.component.scss',
-  host: { '(document:keydown)': 'onSheetKey($event)' },
 })
 export class DuelsTabComponent {
   private readonly extras = inject(SocialExtrasService);
@@ -38,7 +33,6 @@ export class DuelsTabComponent {
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Amigos a los que se puede retar. */
   readonly friends = input<readonly DuelFriend[]>([]);
@@ -133,89 +127,11 @@ export class DuelsTabComponent {
     this.list.reload();
   }
 
-  // ── Hoja «Retar a un amigo» ──
-  protected readonly sheet = signal(false);
-  protected readonly friend = signal<DuelFriend | null>(null);
-  protected readonly game = signal<GameId>(storedSocialGame());
-  protected readonly expansion = signal<string | null>(null);
-  protected readonly creating = signal(false);
-  protected readonly gameOptions: DropdownOption[] = SOCIAL_GAMES.map((g) => ({ value: g.id, label: g.name }));
-  private readonly expansions = resource({
-    params: () => (this.sheet() ? this.game() : undefined),
-    loader: ({ params }) => this.catalog.expansions(params),
-  });
-  /** De la más nueva a la más vieja. */
-  protected readonly expOptions = computed((): DropdownOption[] =>
-    [...(this.expansions.value() ?? [])]
-      .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
-      .map((e) => ({ value: e.id, label: e.name })),
-  );
-  protected readonly expChosen = computed((): DropdownOption | null => {
-    const opts = this.expOptions();
-    return opts.find((o) => o.value === this.expansion()) ?? opts[0] ?? null;
-  });
-
-  /** Abre la hoja (con un amigo ya elegido si viene de su perfil). */
+  // ── Hoja «Retar a un amigo» (componente propio: también la usa el perfil del amigo) ──
+  private readonly duelSheet = viewChild(DuelSheetComponent);
+  /** Abre la hoja (con un amigo ya elegido si se pasa). */
   openSheet(friend: DuelFriend | null = null): void {
-    this.returnFocus = document.activeElement as HTMLElement | null;
-    this.friend.set(friend ?? this.friends()[0] ?? null);
-    this.msg.set(null);
-    this.sheet.set(true);
-    // Foco dentro de la hoja (primer amigo o cerrar).
-    setTimeout(() => this.el.nativeElement.querySelector<HTMLElement>('.rsheet .opt.on, .rsheet .icon-btn')?.focus());
-  }
-  protected closeSheet(): void {
-    this.sheet.set(false);
-    this.returnFocus?.focus();
-  }
-  private returnFocus: HTMLElement | null = null;
-
-  /** Esc cierra la hoja; Tab no sale de ella. */
-  protected onSheetKey(e: KeyboardEvent): void {
-    if (!this.sheet()) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      this.closeSheet();
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    const items = [...this.el.nativeElement.querySelectorAll<HTMLElement>('.rsheet button:not([disabled])')];
-    if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-  protected setGame(id: string): void {
-    this.game.set(id as GameId);
-    this.expansion.set(null);
-  }
-
-  protected async challenge(): Promise<void> {
-    const f = this.friend();
-    const exp = this.expChosen();
-    if (!f || !exp) return;
-    if (this.sample()) {
-      this.closeSheet();
-      this.toast.show(`Retarías a ${f.username} en ${exp.label}`, 'trophy');
-      return;
-    }
-    this.creating.set(true);
-    this.msg.set(null);
-    try {
-      const duel = await this.extras.createDuel(f.id, this.game(), exp.value, exp.label);
-      this.sheet.set(false);
-      void this.router.navigate(['/', this.game(), exp.value, 'open'], { queryParams: { modo: 'duelo', duelo: duel.id } });
-    } catch (err) {
-      this.msg.set(extrasErrorMessage(err));
-    } finally {
-      this.creating.set(false);
-    }
+    this.duelSheet()?.open(friend);
   }
 
   // ── Textos ──

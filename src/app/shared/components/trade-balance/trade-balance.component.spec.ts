@@ -3,6 +3,7 @@ import { balanceText } from './trade-balance.component';
 describe('balanceText', () => {
   it('regalar siempre vale', () => {
     expect(balanceText(250, 0, null)).toBe('Es un regalo: no se pide nada a cambio');
+    expect(balanceText(0, 0, null)).toBe('Elige cartas para ver si el cambio es justo');
   });
 
   it('cambio justo, cerca del límite y pasado del doble', () => {

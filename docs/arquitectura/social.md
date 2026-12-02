@@ -118,3 +118,22 @@ guardados en el dispositivo.
   el día del lanzamiento.
 - Filtros: «Juego» lista todos los juegos (no solo los que tienen anuncios); con un juego elegido, «Expansión» lista
   todas las suyas. Los anuncios antiguos sin `expansionName` en el jsonb toman el nombre del catálogo.
+
+### Perfil de un amigo (fase 13.3, `features/social/friend.page.*`)
+
+- Ruta `social/:username` (`?retar=1` abre la hoja de duelo al entrar). Ocupa todo el ancho (`max-width: none` sobre
+  el tope de `.page`). Cabecera: puntos · completas · juegos · puesto del ranking (calculado en el cliente con el
+  ranking y `expansionCounts`), «Retar a un duelo» y «Proponer cambio». Las medallas y el nivel de temporada del
+  diseño no se pintan (no hay datos públicos de otro usuario).
+- Aviso de cambio pendiente (`pendingWith`): suyo → «Responder» en Cambios; tuyo → «Esperando su respuesta» y la mesa
+  muestra la propuesta enviada (cancelable).
+- Pestaña Cambiar: desplegable con todos los juegos («Nombre · N cartas»; por defecto el último elegido o el que
+  más cartas tiene), «Te puede dar» / «Le puedes dar», buscador + expansión + rareza + orden, grupos por expansión
+  plegables (las 3 primeras abiertas) con la primera fila ajustada al ancho (ResizeObserver) y «Ver N más».
+- Mesa (`app-trade-mesa`) en una columna de 380 px en el ordenador; en el móvil, bandeja fija + hoja. Se guarda por
+  amigo en localStorage (`tb-mesa:<usuario>`, `friend-trade.ts`, con tests) y se descartan las cartas que ya no valen.
+- Pestaña Su colección: vitrina (o una línea si no tiene), comparativa tú/él por expansión del juego (10, +20) y sus
+  mejores tiradas recientes (`ExtrasService.recentPullsOf`: `pulled_cards` de 30 días por puntuación; si no hay, de
+  siempre).
+- `app-duel-sheet` (`duel-sheet.component.*`): la hoja de retar sale de la pestaña Duelos y se reutiliza aquí con
+  `fixed` (sin elegir amigo, cabecera «Retar a {nombre}»).

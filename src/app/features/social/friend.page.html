@@ -1,157 +1,262 @@
 <section class="page friend">
-  <header class="page-header">
-    <a class="back-link" routerLink="/social" aria-label="Volver a Social"></a>
-    <span class="avatar" aria-hidden="true">{{ username().slice(0, 1).toUpperCase() }}</span>
-    <div class="titles">
-      <span class="eyebrow">Colección de</span>
-      <h1>{{ username() }}</h1>
-    </div>
-  </header>
-
   @if (data.isLoading() && !data.hasValue()) {
-    <div class="kpis" aria-hidden="true">
-      @for (i of [1, 2, 3]; track i) { <span class="skeleton kpi kpi--sk"></span> }
+    <div class="sk-head" aria-busy="true" aria-label="Cargando el perfil">
+      <span class="skeleton sk-av"></span>
+      <div class="sk-lines"><span class="skeleton sk-l1"></span><span class="skeleton sk-l2"></span></div>
     </div>
-    <span class="skeleton sk-block"></span>
+    <div class="trade" aria-hidden="true">
+      <div class="sk-grid">@for (i of [1, 2, 3, 4, 5, 6]; track i) { <span class="skeleton sk-card"></span> }</div>
+      <span class="skeleton sk-mesa"></span>
+    </div>
   } @else if (data.error()) {
-    <div class="empty-state">
-      <h2>No se pudo cargar su colección</h2>
-      <p>{{ errorText() }}</p>
-      <button type="button" class="btn btn--ghost" (click)="data.reload()">Reintentar</button>
-    </div>
+    <section class="state state--row" role="alert">
+      <div>
+        <b>No hemos podido cargar el perfil de {{ username() }}</b>
+        <p class="dim small">{{ errorText() }}</p>
+      </div>
+      <button type="button" class="btn btn--primary" (click)="data.reload()">Reintentar</button>
+    </section>
   } @else if (data.value() === null) {
-    <div class="empty-state">
-      <h2>No existe "{{ username() }}"</h2>
-      <p>Puede que el admin haya borrado la cuenta.</p>
-      <a class="btn btn--ghost" routerLink="/social">Volver</a>
-    </div>
-  } @else if (stats(); as s) {
-    <div class="chip-row games" role="group" aria-label="Juego">
-      @for (g of games; track g.id) {
-        <button type="button" class="chip" [class.active]="game() === g.id" [attr.aria-pressed]="game() === g.id" (click)="setGame(g.id)">{{ g.name }}</button>
-      }
-    </div>
-    @if (data.value()?.points; as p) {
-      <p class="friend-points">
-        <span class="num">{{ p.total.toLocaleString('es-ES') }}</span> puntos
-        <span class="muted small">· {{ p.completedCount }} expansiones completas · {{ p.gameCount }} juegos</span>
-      </p>
-    }
-
-    <div class="duel-box">
-      @if (!duelOpen()) {
-        <button type="button" class="btn btn--ghost" (click)="duelOpen.set(true)">Retar a un duelo</button>
-      } @else {
-        <label class="duel-box__pick">
-          <span class="muted small">Expansión del duelo (del juego elegido arriba)</span>
-          <app-dropdown label="Expansión del duelo" [options]="duelDropdown()" [value]="duelExpansion() || duelOptions()[0]?.id || null" (changed)="duelExpansion.set($event)" />
-        </label>
-        <div class="duel-box__actions">
-          <button type="button" class="btn btn--primary" [disabled]="duelBusy() || !duelOptions().length" (click)="challenge()">Retar y abrir mi sobre</button>
-          <button type="button" class="btn btn--ghost" (click)="duelOpen.set(false)">Cancelar</button>
-        </div>
-      }
-      @if (duelMsg(); as m) { <p class="propose-msg propose-msg--error" role="alert">{{ m }}</p> }
-    </div>
-
-    @if (data.value()?.binderCards?.length) {
-      <h2 class="section-title">Su top 9</h2>
-      <ul class="binder-grid">
-        @for (b of data.value()!.binderCards; track b.card.id) {
-          <li><app-holo-card [card]="b.card" [tier]="b.tier" /></li>
-        }
-      </ul>
-    }
-    <div class="kpis">
-      <div class="kpi"><span class="kpi__value num">{{ s.unique }}</span><span class="kpi__label">cartas distintas</span></div>
-      <div class="kpi"><span class="kpi__value num">{{ s.pct }}%</span><span class="kpi__label">del juego</span></div>
-      <div class="kpi"><span class="kpi__value num">{{ s.dupes }}</span><span class="kpi__label">repetidas</span></div>
-    </div>
-
-    <h2 class="section-title">Para cambiar</h2>
-    <div class="chip-row" role="tablist" aria-label="Repetidas">
-      <button type="button" role="tab" class="chip" [class.active]="side() === 'get'" [attr.aria-selected]="side() === 'get'" (click)="side.set('get')">
-        Te puede dar <span class="num">{{ comparison()?.theyCanGive?.length ?? 0 }}</span>
-      </button>
-      <button type="button" role="tab" class="chip" [class.active]="side() === 'give'" [attr.aria-selected]="side() === 'give'" (click)="side.set('give')">
-        Le puedes dar <span class="num">{{ comparison()?.youCanGive?.length ?? 0 }}</span>
-      </button>
-    </div>
-    <p class="muted small hint">
-      {{ side() === 'get' ? 'Cartas que te faltan y ' + username() + ' tiene repetidas.' : 'Cartas que le faltan y tú tienes repetidas.' }}
-      Toca las que quieras cambiar.
-    </p>
-
-    @if (trades.isLoading() && !trades.hasValue()) {
-      <ul class="cards" aria-busy="true" aria-label="Cargando cartas">
-        @for (i of [1, 2, 3, 4]; track i) { <li><span class="skeleton cell cell--sk"></span></li> }
-      </ul>
-    } @else {
-      <ul class="cards">
-        @for (t of current(); track t.card.id) {
-          <li>
-            <button
-              type="button"
-              class="cell"
-              [class.is-selected]="isSelected(t.card.id)"
-              [attr.data-tier]="t.tier"
-              [attr.aria-pressed]="isSelected(t.card.id)"
-              [attr.aria-label]="t.card.name + ', ' + (t.card.rarity | rarityLabel) + ', ' + t.count + ' copias'"
-              (click)="toggle(t.card.id)"
-            >
-              <img [src]="t.card.imageSmall" alt="" loading="lazy" draggable="false" />
-              <span class="cell__count num">×{{ t.count }}</span>
-              @if (isSelected(t.card.id)) {
-                <span class="cell__check" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                </span>
-              }
-            </button>
-          </li>
-        } @empty {
-          <li class="empty muted">
-            {{ side() === 'get' ? 'No tiene repetidas que te falten.' : 'No tienes repetidas que le falten.' }}
-          </li>
-        }
-      </ul>
-    }
-
-    @if (proposeMsg(); as m) {
-      <p class="propose-msg" [class.propose-msg--error]="!m.ok" role="status">{{ m.text }}</p>
-    }
-
-    @if (selectionCount() > 0) {
-      <div class="propose-bar">
-        <span class="propose-bar__text">
-          Das <strong class="num">{{ offerIds().size }}</strong> · Recibes <strong class="num">{{ requestIds().size }}</strong>
-          @if (balance(); as b) {
-            @if (!b.ok) {
-              <span class="propose-bar__warn">Desequilibrado: lo que pides vale mucho más</span>
-            }
-          }
-        </span>
-        <button type="button" class="btn btn--primary" [disabled]="proposing() || balance()?.ok === false" (click)="propose()">
-          {{ proposing() ? 'Enviando…' : 'Proponer cambio' }}
+    <section class="state">
+      <span class="avatar avatar--ghost" aria-hidden="true">?</span>
+      <h1 class="display">No existe «{{ username() }}»</h1>
+      <p class="dim small">Puede que haya cambiado de nombre o que el enlace esté mal escrito.</p>
+      <div class="state__btns">
+        <a class="btn btn--primary" routerLink="/social" [queryParams]="{ tab: 'amigos' }">Ver mis amigos</a>
+        <a class="btn btn--ghost" routerLink="/social">Volver a Social</a>
+      </div>
+    </section>
+  } @else if (profileOk(); as d) {
+    <!-- Cabecera -->
+    <header class="fhead">
+      <a class="btn btn--ghost back" routerLink="/social" aria-label="Volver a Social">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+      </a>
+      <span class="avatar avatar--xl" aria-hidden="true">{{ initial(d.profile.username) }}</span>
+      <div class="fhead__t">
+        <h1 class="display">{{ d.profile.username }}</h1>
+        <p class="dim small">
+          <b class="num">{{ fmt(d.points.total) }}</b> puntos · <b class="num">{{ d.points.completedCount }}</b>
+          {{ d.points.completedCount === 1 ? 'expansión completa' : 'expansiones completas' }} · {{ d.games }} {{ d.games === 1 ? 'juego' : 'juegos' }}
+          @if (rank.hasValue() && rank.value(); as r) { · <b class="num">#{{ r }}</b> del ranking }
+        </p>
+      </div>
+      <div class="fhead__btns">
+        <button type="button" class="btn btn--ghost" (click)="challenge()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" /></svg>
+          <span>Retar<span class="lg"> a un duelo</span></span>
         </button>
+        <button type="button" class="btn btn--primary" (click)="goCambiar()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-4-4M17 17H4l4 4" /></svg>
+          Proponer cambio
+        </button>
+      </div>
+    </header>
+
+    <!-- Aviso de cambio pendiente -->
+    @if (pending().theirs; as t) {
+      <a class="pend pend--hl" routerLink="/social" [queryParams]="{ tab: 'cambios' }">
+        <span class="badge pend__badge"><span class="pulse-dot" aria-hidden="true"></span>Te toca</span>
+        <span class="pend__t"><b>{{ d.profile.username }} te ha propuesto un cambio:</b> <span class="dim">{{ theirsText() }} · {{ ago(t.createdAt) }}</span></span>
+        <span class="pend__go">Responder</span>
+      </a>
+    } @else if (pending().mine; as t) {
+      <div class="pend" role="status">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span class="pend__t"><b>Esperando su respuesta</b> <span class="dim">· propuesta enviada {{ ago(t.createdAt) }}</span></span>
       </div>
     }
 
-    <h2 class="section-title">Sus expansiones</h2>
-    <ul class="exps">
-      @for (p of progress(); track p.expansion.id) {
-        <li>
-          <a class="exp" [routerLink]="['/', p.expansion.gameId, p.expansion.id]" [queryParams]="{ de: username() }">
-            <span class="exp__text">
-              <strong>{{ p.expansion.name }}</strong>
-              <span class="muted tiny num">{{ p.owned }}/{{ p.expansion.totalCards }}</span>
-            </span>
-            <app-progress-bar [value]="p.owned" [max]="p.expansion.totalCards" [label]="'Progreso en ' + p.expansion.name" />
-            <span class="num small">{{ p.pct }}%</span>
-          </a>
-        </li>
-      } @empty {
-        <li class="empty muted">Todavía no ha abierto ningún sobre.</li>
+    <!-- Pestañas + juego -->
+    <div class="tabsbar">
+      <nav class="ptabs" role="tablist" aria-label="Secciones del perfil">
+        <button type="button" role="tab" class="ptab" [class.on]="tab() === 'cambiar'" [attr.aria-selected]="tab() === 'cambiar'" (click)="tab.set('cambiar')">Cambiar</button>
+        <button type="button" role="tab" class="ptab" [class.on]="tab() === 'coleccion'" [attr.aria-selected]="tab() === 'coleccion'" (click)="tab.set('coleccion')">Su colección</button>
+      </nav>
+      <app-dropdown class="tabsbar__game" label="Juego" [options]="gameOpts()" [value]="game()" (changed)="setGame($event)" />
+    </div>
+
+    @if (tab() === 'cambiar') {
+      <div class="trade" id="cambiar">
+        <div class="trade__list" #list>
+          <div class="bar">
+            <div class="segment" role="tablist" aria-label="Qué lista ver">
+              <button type="button" role="tab" class="segment__b" [class.on]="side() === 'get'" [attr.aria-selected]="side() === 'get'" (click)="side.set('get')">
+                Te puede dar <span class="n">{{ counts().get }}</span>
+              </button>
+              <button type="button" role="tab" class="segment__b" [class.on]="side() === 'give'" [attr.aria-selected]="side() === 'give'" (click)="side.set('give')">
+                Le puedes dar <span class="n">{{ counts().give }}</span>
+              </button>
+            </div>
+            <label class="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input type="search" placeholder="Buscar carta" aria-label="Buscar carta" [value]="q()" (input)="q.set($any($event.target).value)" />
+            </label>
+            <div class="bar__dd">
+              <app-dropdown label="Expansión" [options]="expOpts()" [value]="fExp()" (changed)="fExp.set($event)" />
+              <app-dropdown label="Rareza" [options]="tierOpts" [value]="fTier()" (changed)="fTier.set($event)" />
+              <app-dropdown label="Ordenar por" [options]="sorts" [value]="sort()" (changed)="sort.set($any($event))" />
+            </div>
+          </div>
+
+          @if (items.isLoading() && !items.hasValue()) {
+            <div class="sk-grid" aria-busy="true" aria-label="Cargando cartas">@for (i of [1, 2, 3, 4, 5, 6]; track i) { <span class="skeleton sk-card"></span> }</div>
+          } @else if (items.error()) {
+            <section class="state state--row" role="alert">
+              <div><b>No se han podido cargar las cartas</b><p class="dim small">La mesa sigue guardada.</p></div>
+              <button type="button" class="btn btn--primary" (click)="items.reload()">Reintentar</button>
+            </section>
+          } @else if (!groups().length) {
+            @if (filtering()) {
+              <section class="state">
+                <h2 class="display">Nada con estos filtros</h2>
+                <button type="button" class="btn btn--ghost" (click)="clearFilters()">Quitar filtros</button>
+              </section>
+            } @else if (side() === 'get') {
+              <section class="state">
+                <h2 class="display">{{ d.profile.username }} no tiene repetidas que te falten</h2>
+                <p class="dim small">
+                  @if (counts().give) { Pero tú le puedes dar {{ counts().give }}. Un regalo también vale. } @else { En {{ gameName() }} no hay nada que cambiar ahora mismo: prueba con otro juego. }
+                </p>
+                @if (counts().give) { <button type="button" class="btn btn--ghost" (click)="side.set('give')">Ver lo que le puedo dar</button> }
+              </section>
+            } @else {
+              <section class="state">
+                <h2 class="display">No tienes repetidas que le falten</h2>
+                <p class="dim small">En {{ gameName() }} no tienes nada repetido que no tenga ya.</p>
+                @if (counts().get) { <button type="button" class="btn btn--ghost" (click)="side.set('get')">Ver lo que me puede dar</button> }
+              </section>
+            }
+          } @else {
+            @for (g of groups(); track g.expansionId; let gi = $index) {
+              @let open = isOpen(g.expansionId, gi);
+              <section class="group">
+                <app-group-header [title]="g.name" [count]="g.items.length" [meta]="groupMeta(g.expansionId)" [open]="open" (toggle)="toggleGroup(g.expansionId, gi)" />
+                @if (open) {
+                  <div class="pgrid">
+                    @for (c of g.items.slice(0, shown(g.expansionId)); track c.id) {
+                      <app-pick-card [item]="c" [selected]="isSelected(c.id)" (toggle)="toggle(c)" />
+                    }
+                  </div>
+                  @if (g.items.length > shown(g.expansionId)) {
+                    <button type="button" class="btn btn--ghost btn--sm more" (click)="showMore(g.expansionId)">
+                      Ver {{ g.items.length - shown(g.expansionId) }} más
+                    </button>
+                  }
+                }
+              </section>
+            }
+          }
+        </div>
+
+        <!-- Mesa fija (ordenador) -->
+        <aside class="trade__mesa" [attr.aria-label]="'Tu propuesta a ' + d.profile.username">
+          <app-trade-mesa
+            [friend]="d.profile.username"
+            [get]="mesaGet()"
+            [give]="mesaGive()"
+            [sent]="sent()"
+            [busy]="busy()"
+            (remove)="removeFromMesa($event)"
+            (pick)="pickSide($event)"
+            (clear)="clearMesa()"
+            (send)="send()"
+            (cancel)="cancelSent()"
+          />
+          @if (msg(); as m) { <p class="msg" [class.msg--err]="!m.ok" role="alert">{{ m.text }}</p> }
+        </aside>
+      </div>
+
+      <!-- Bandeja (móvil) -->
+      @if (mesaCount() || sent()) {
+        <app-trade-tray class="tray" [friend]="d.profile.username" [get]="mesaGet()" [give]="mesaGive()" [sent]="sent()" [busy]="busy()" (openMesa)="openMesaSheet()" (cancel)="cancelSent()" />
       }
-    </ul>
+    } @else {
+      <!-- Su colección -->
+      <section class="panel">
+        <div class="panel__h">
+          <h2 class="display">Su vitrina</h2>
+          <span class="faint small">Top 9</span>
+        </div>
+        @if (d.binderCards.length) {
+          <div class="vitrina">
+            @for (b of d.binderCards; track b.card.id) {
+              <app-holo-card [card]="b.card" [tier]="b.tier" [gyro]="false" />
+            }
+            @for (e of emptySlots(); track e) { <span class="slot" aria-hidden="true"></span> }
+          </div>
+        } @else {
+          <p class="faint small">Todavía no ha elegido sus 9 mejores cartas.</p>
+        }
+      </section>
+
+      <div class="cols">
+        <section class="panel">
+          <div class="panel__h">
+            <h2 class="display">Expansiones · {{ gameName() }}</h2>
+            <span class="legend faint small"><span><i class="lg-a"></i>tú</span><span><i class="lg-b"></i>{{ d.profile.username }}</span></span>
+          </div>
+          @for (x of comps().slice(0, compsShown()); track x.id) {
+            <div class="comp">
+              <div class="comp__t"><b>{{ x.name }}</b><span class="num dim">tú {{ x.a }} % · {{ d.profile.username }} {{ x.b }} %</span></div>
+              <span class="cbar" aria-hidden="true"><i [style.width.%]="x.a"></i></span>
+              <span class="cbar cbar--b" aria-hidden="true"><i [style.width.%]="x.b"></i></span>
+            </div>
+          } @empty {
+            <p class="faint small">Ninguno de los dos tiene cartas de {{ gameName() }} todavía.</p>
+          }
+          @if (comps().length > compsShown()) {
+            <button type="button" class="btn btn--ghost btn--sm more" (click)="compsShown.set(compsShown() + 20)">Ver {{ comps().length - compsShown() }} más</button>
+          }
+        </section>
+
+        <section class="panel">
+          <h2 class="display">Sus mejores tiradas</h2>
+          @if (pulls.isLoading() && !pulls.hasValue()) {
+            <div class="pulls">@for (i of [1, 2, 3, 4]; track i) { <span class="skeleton sk-pull"></span> }</div>
+          } @else {
+            <div class="pulls">
+              @for (p of pulls.value() ?? []; track p.card.cardId) {
+                <div class="pull">
+                  <app-holo-card class="pull__c" [card]="p.card" [tier]="p.card.tier" [reverse]="p.card.reverse" [gyro]="false" [interactive]="false" />
+                  <span class="pull__t">
+                    <b>{{ p.card.name }}</b>
+                    <span class="rarity-pill" [attr.data-tier]="p.card.tier">{{ p.card.rarity | rarityLabel }}</span>
+                    <span class="faint">{{ ago(p.openedAt) }}</span>
+                  </span>
+                </div>
+              } @empty {
+                <p class="faint small">Todavía no ha abierto ningún sobre.</p>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    }
   }
 </section>
+
+<!-- Hoja de la mesa (móvil) -->
+@if (mesaSheet() && profileOk(); as d) {
+  <div class="msheet-backdrop" aria-hidden="true" (click)="closeMesaSheet()"></div>
+  <section class="msheet" role="dialog" aria-modal="true" [attr.aria-label]="'Tu propuesta a ' + d.profile.username">
+    <button type="button" class="msheet__x" aria-label="Cerrar" (click)="closeMesaSheet()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+    <app-trade-mesa
+      [friend]="d.profile.username"
+      [get]="mesaGet()"
+      [give]="mesaGive()"
+      [sent]="sent()"
+      [busy]="busy()"
+      (remove)="removeFromMesa($event)"
+      (pick)="pickSide($event)"
+      (clear)="clearMesa()"
+      (send)="send()"
+      (cancel)="cancelSent()"
+    />
+    @if (msg(); as m) { <p class="msg" [class.msg--err]="!m.ok" role="alert">{{ m.text }}</p> }
+  </section>
+}
+
+<app-duel-sheet [fixed]="true" />

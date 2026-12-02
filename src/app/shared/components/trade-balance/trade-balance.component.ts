@@ -9,6 +9,7 @@ const TRACK_MAX = 3;
 
 /** Texto del balance (puro, para los tests y el `aria-label`). */
 export function balanceText(give: number, get: number, asker: string | null): string {
+  if (give <= 0 && get <= 0) return 'Elige cartas para ver si el cambio es justo';
   if (get <= 0) return 'Es un regalo: no se pide nada a cambio';
   const ratio = give > 0 ? get / give : Infinity;
   if (ratio > MAX_TRADE_RATIO) return asker ? `${asker} pide más del doble de lo que da` : 'Pides más del doble de lo que das';

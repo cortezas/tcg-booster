@@ -1,63 +1,104 @@
-import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, linkedSignal, resource, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
-import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CatalogService } from '../../core/data/catalog.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { CollectionService } from '../../core/collection/collection.service';
-import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../core/models';
-import { tradeBalance } from '../../core/social/trade-balance';
-import { compareCollections, SocialService } from '../../core/social/social.service';
-import { lineFrom, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
-import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
-import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { CatalogService } from '../../core/data/catalog.service';
 import { computePoints, countsFromEntries, totalsOf } from '../../core/economy/points';
-import { POINT_GAMES, SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
+import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
+import { SocialExtrasService } from '../../core/social/extras.service';
+import { compareCollections, SocialService } from '../../core/social/social.service';
 import { TradeDraftService } from '../../core/social/trade-draft.service';
+import { tradeErrorMessage, TradeLine, TradeService } from '../../core/social/trade.service';
+import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
+import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
+import { GroupHeaderComponent } from '../../shared/components/trade-pick/group-header.component';
+import { PickCardComponent } from '../../shared/components/trade-pick/pick-card.component';
+import { MesaSide, TradeMesaComponent } from '../../shared/components/trade-pick/trade-mesa.component';
+import { TradeTrayComponent } from '../../shared/components/trade-pick/trade-tray.component';
+import { itemsValue, mesaOk } from '../../shared/components/trade-pick/trade-values';
+import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { timeAgo } from '../../shared/pipes/time-ago.pipe';
+import { ToastService } from '../../shared/services/toast.service';
+import { DuelSheetComponent } from './duel-sheet.component';
+import {
+  ExpansionInfo,
+  FRIEND_SORTS,
+  FriendItem,
+  FriendSort,
+  filterItems,
+  groupByExpansion,
+  itemFromLine,
+  itemValue,
+  pendingWith,
+  proposalSummary,
+  readMesa,
+  StoredMesa,
+  writeMesa,
+} from './friend-trade';
+import { POINT_GAMES, SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
 
-type Side = 'get' | 'give';
+type Tab = 'cambiar' | 'coleccion';
+/** Ancho mínimo de carta en la rejilla del ordenador (igual que `.pgrid` en el SCSS) y su hueco. */
+const CARD_MIN = 140;
+const CARD_GAP = 14;
+/** Grupos abiertos al entrar (el resto, plegados). */
+const GROUPS_OPEN = 3;
+const COMPS_FIRST = 10;
 
-interface TradeCard {
-  card: Card;
-  tier: RarityTier;
-  /** Copias que tiene quien la da. */
-  count: number;
-}
-
-/** Perfil de un amigo: comparar colecciones (para cambiar repetidas) y ver su colección. */
+/**
+ * Perfil de un amigo (rediseño fase 13.3, `PerfilEscritorio/Movil.dc.html`): cabecera con puntos y puesto, aviso de
+ * cambio pendiente, pestañas Cambiar (listas agrupadas por expansión + mesa fija en el ordenador / bandeja y hoja en
+ * el móvil, guardada en el dispositivo por amigo) y Su colección (vitrina, expansiones comparadas, mejores tiradas).
+ */
 @Component({
   selector: 'app-friend-page',
-  imports: [DropdownComponent, RouterLink, ProgressBarComponent, RarityLabelPipe, HoloCardComponent],
+  imports: [
+    DropdownComponent,
+    DuelSheetComponent,
+    GroupHeaderComponent,
+    HoloCardComponent,
+    PickCardComponent,
+    RarityLabelPipe,
+    RouterLink,
+    TradeMesaComponent,
+    TradeTrayComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './friend.page.html',
   styleUrl: './friend.page.scss',
+  host: { '(document:keydown)': 'onKey($event)' },
 })
 export class FriendPage {
   private readonly social = inject(SocialService);
   private readonly catalog = inject(CatalogService);
   private readonly collection = inject(CollectionService);
   private readonly tradesApi = inject(TradeService);
+  private readonly extras = inject(SocialExtrasService);
+  private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Parámetro de ruta */
   readonly username = input.required<string>();
   /** `?retar=1` (desde Social → Retar a un amigo): abre el reto al entrar. */
   readonly retar = input<string>();
 
-  protected readonly side = signal<Side>('get');
-  protected readonly games = SOCIAL_GAMES;
-  protected readonly game = signal<GameId>(storedSocialGame());
-
-  protected setGame(id: GameId): void {
-    if (id === this.game()) return;
-    this.game.set(id);
-    storeSocialGame(id);
-    // Lo elegido para cambiar era del otro juego.
-    this.requestIds.set(new Set());
-    this.offerIds.set(new Set());
-    this.proposeMsg.set(null);
-  }
+  protected readonly tab = signal<Tab>('cambiar');
+  private readonly duelSheet = viewChild(DuelSheetComponent);
 
   /** Tiempo real: si el amigo abre sobres mientras miras su perfil, sus cartas nuevas aparecen solas (cada 8 s como mucho). */
   private readonly _live = (() => {
@@ -85,173 +126,401 @@ export class FriendPage {
         this.extras.challengePoints().catch(() => new Map<string, number>()),
         this.extras.binderOf(profile.id).catch(() => []),
       ]);
-      const socialGames = new Set<string>(POINT_GAMES.map((g) => g.id));
+      const pointGames = new Set<string>(POINT_GAMES.map((g) => g.id));
+      const totals = totalsOf(allExpansions.flat());
       // Puntos totales (todos los juegos), igual que en el ranking.
       const points = computePoints(
-        countsFromEntries(entries.filter((e) => socialGames.has(e.gameId))),
-        totalsOf(allExpansions.flat()),
+        countsFromEntries(entries.filter((e) => pointGames.has(e.gameId))),
+        totals,
         tiers.get(profile.id) ?? {},
         challengePoints.get(profile.id) ?? 0,
       );
+      const games = new Set(entries.map((e) => e.gameId)).size;
       // Su top 9, con los datos de cada carta.
-      const binderCards: { card: Card; tier: RarityTier; gameId: GameId; expansionId: string }[] = [];
+      const binderCards: { card: Card; tier: RarityTier }[] = [];
       for (const b of binder) {
         const card = (await this.catalog.cards(b.gameId, b.expansionId).catch(() => [] as Card[])).find((c) => c.id === b.cardId);
-        if (card) binderCards.push({ card, tier: this.catalog.adapter(b.gameId).rarityTier(card.rarity), gameId: b.gameId, expansionId: b.expansionId });
+        if (card) binderCards.push({ card, tier: this.catalog.adapter(b.gameId).rarityTier(card.rarity) });
       }
-      return { profile, entries, points, binderCards };
+      return { profile, entries, points, games, binderCards, tiers, totals, challengePoints };
     },
   });
+  protected readonly profileOk = computed(() => (this.data.hasValue() ? this.data.value() : null));
+
+  /** Su puesto en el ranking por puntos (no bloquea: si falla, no sale). */
+  protected readonly rank = resource({
+    params: () => this.profileOk() ?? undefined,
+    loader: async ({ params: d }) => {
+      const [rows, counts] = await Promise.all([this.social.leaderboard(), this.social.expansionCounts()]);
+      const pointGames = new Set<string>(POINT_GAMES.map((g) => g.id));
+      const pts = rows.map((r) => ({
+        id: r.id,
+        total: computePoints(
+          counts.filter((c) => c.userId === r.id && pointGames.has(c.gameId)),
+          d.totals,
+          d.tiers.get(r.id) ?? {},
+          d.challengePoints.get(r.id) ?? 0,
+        ).total,
+      }));
+      pts.sort((a, b) => b.total - a.total);
+      const i = pts.findIndex((p) => p.id === d.profile.id);
+      return i >= 0 ? i + 1 : null;
+    },
+  });
+
+  /** Sus mejores tiradas recientes (Su colección). */
+  protected readonly pulls = resource({
+    params: () => (this.tab() === 'coleccion' ? this.profileOk()?.profile.id : undefined),
+    loader: ({ params }) => this.extras.recentPullsOf(params).catch(() => []),
+  });
+
+  // ── Cambio pendiente con este amigo ──
+  private readonly _loadTrades = (() => {
+    void this.tradesApi.load().catch(() => undefined);
+  })();
+  protected readonly pending = computed(() => {
+    const d = this.profileOk();
+    const me = this.auth.user()?.id;
+    return d && me ? pendingWith(this.tradesApi.trades(), me, d.profile.id) : { mine: null, theirs: null };
+  });
+  protected readonly theirsText = computed(() => {
+    const t = this.pending().theirs;
+    return t ? proposalSummary(t) : '';
+  });
+
+  // ── Juego (desplegable: son muchos) ──
+  /** Comparación con todos los juegos (para los contadores del desplegable y validar la mesa guardada). */
+  private readonly allCmp = computed(() => {
+    const d = this.profileOk();
+    return d ? compareCollections(this.collection.entries(), d.entries) : null;
+  });
+  private readonly perGame = computed(() => {
+    const m = new Map<string, number>();
+    const cmp = this.allCmp();
+    for (const e of [...(cmp?.theyCanGive ?? []), ...(cmp?.youCanGive ?? [])]) m.set(e.gameId, (m.get(e.gameId) ?? 0) + 1);
+    return m;
+  });
+  private readonly draft = inject(TradeDraftService).take();
+  protected readonly game = linkedSignal<ReturnType<FriendPage['allCmp']>, GameId>({
+    source: () => this.allCmp(),
+    computation: (cmp, prev) => {
+      if (prev && prev.source) return prev.value;
+      if (this.draft && SOCIAL_GAMES.some((g) => g.id === this.draft!.gameId)) return this.draft.gameId;
+      const stored = storedSocialGame();
+      if (!cmp || (this.perGame().get(stored) ?? 0) > 0) return stored;
+      // Si en tu juego de siempre no hay nada que cambiar, el que más tenga.
+      const best = [...this.perGame()].sort((a, b) => b[1] - a[1])[0];
+      return (best?.[0] as GameId | undefined) ?? stored;
+    },
+  });
+  protected readonly gameOpts = computed<DropdownOption[]>(() =>
+    SOCIAL_GAMES.map((g) => {
+      const n = this.perGame().get(g.id) ?? 0;
+      return { value: g.id, label: n ? `${g.name} · ${n}` : g.name };
+    }),
+  );
+  protected setGame(id: string | null): void {
+    if (!id || id === this.game()) return;
+    this.game.set(id as GameId);
+    storeSocialGame(id as GameId);
+  }
 
   private readonly expansions = resource({
     params: () => this.game(),
     loader: ({ params }) => this.catalog.expansions(params),
   });
+  private readonly expInfo = computed(() => {
+    const m = new Map<string, ExpansionInfo>();
+    for (const e of this.expansions.value() ?? []) m.set(e.id, { name: e.name, releaseDate: e.releaseDate, totalCards: e.totalCards });
+    return m;
+  });
 
-  // ── Duelo ──
-  protected readonly extras = inject(SocialExtrasService);
+  // ── Listas del modo cambio ──
+  protected readonly side = signal<MesaSide>(this.draft ? 'give' : 'get');
+  protected readonly q = signal('');
+  protected readonly fExp = linkedSignal({ source: this.game, computation: () => '' });
+  protected readonly fTier = signal('');
+  protected readonly sort = signal<FriendSort>('value');
+  protected readonly sorts: DropdownOption[] = FRIEND_SORTS.map((s) => ({ value: s.value, label: s.label }));
+  protected readonly tierOpts: DropdownOption[] = [
+    { value: '', label: 'Todas las rarezas' },
+    ...RARITY_TIER_ORDER.map((t) => ({ value: t, label: TIER_LABELS[t] })),
+  ];
 
-  private readonly router = inject(Router);
-  protected readonly duelOpen = linkedSignal(() => !!this.retar());
-  protected readonly duelExpansion = signal<string>('');
-  protected readonly duelBusy = signal(false);
-  protected readonly duelMsg = signal<string | null>(null);
-  /** Expansiones del juego elegido, de la más nueva a la más vieja (para elegir la del duelo). */
-  protected readonly duelDropdown = computed((): DropdownOption[] => this.duelOptions().map((e) => ({ value: e.id, label: e.name })));
-  protected readonly duelOptions = computed(() =>
-    [...(this.expansions.value() ?? [])].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)),
-  );
-
-  protected async challenge(): Promise<void> {
-    const d = this.data.value();
-    const exp = this.duelOptions().find((e) => e.id === (this.duelExpansion() || this.duelOptions()[0]?.id));
-    if (!d || !exp) return;
-    this.duelBusy.set(true);
-    this.duelMsg.set(null);
-    try {
-      const duel = await this.extras.createDuel(d.profile.id, this.game(), exp.id, exp.name);
-      void this.router.navigate(['/', this.game(), exp.id, 'open'], { queryParams: { modo: 'duelo', duelo: duel.id } });
-    } catch (err) {
-      this.duelMsg.set(extrasErrorMessage(err));
-    } finally {
-      this.duelBusy.set(false);
-    }
-  }
-
-  protected readonly comparison = computed(() =>
-    this.data.value() ? compareCollections(this.collection.entries(), this.data.value()!.entries, this.game()) : null,
-  );
-
-  /** Datos de carta de las repetidas a cambiar (carga solo las expansiones implicadas). */
-  protected readonly trades = resource({
-    params: () => ({ cmp: this.comparison(), game: this.game() }),
-    loader: async ({ params: { cmp, game } }) => {
-      if (!cmp) return { get: [], give: [] };
-      return {
-        get: await this.resolve(game, cmp.theyCanGive),
-        give: await this.resolve(game, cmp.youCanGive),
-      };
+  /** Cartas de las dos listas del juego elegido, con sus datos (carga solo las expansiones implicadas). */
+  protected readonly items = resource({
+    params: () => {
+      const cmp = this.allCmp();
+      const game = this.game();
+      return cmp ? { game, get: cmp.theyCanGive.filter((e) => e.gameId === game), give: cmp.youCanGive.filter((e) => e.gameId === game) } : undefined;
     },
+    loader: async ({ params: { game, get, give } }) => ({ get: await this.resolve(game, get), give: await this.resolve(game, give) }),
   });
-
-  protected readonly current = computed(() => {
-    const t = this.trades.value();
-    return t ? (this.side() === 'get' ? t.get : t.give) : [];
-  });
-
-  /** Expansiones que tiene empezadas, de más a menos completas. */
-  protected readonly progress = computed(() => {
-    const d = this.data.value();
-    if (!d) return [];
+  protected readonly counts = computed(() => {
+    const cmp = this.allCmp();
     const game = this.game();
-    const owned = new Map<string, number>();
-    for (const e of d.entries) if (e.gameId === game) owned.set(e.expansionId, (owned.get(e.expansionId) ?? 0) + 1);
-    return (this.expansions.value() ?? [])
-      .filter((e) => owned.has(e.id))
-      .map((e) => ({ expansion: e, owned: owned.get(e.id)!, pct: Math.floor((owned.get(e.id)! / e.totalCards) * 100) }))
-      .sort((a, b) => b.pct - a.pct || b.owned - a.owned);
+    return {
+      get: cmp?.theyCanGive.filter((e) => e.gameId === game).length ?? 0,
+      give: cmp?.youCanGive.filter((e) => e.gameId === game).length ?? 0,
+    };
   });
-
-  protected readonly stats = computed(() => {
-    const d = this.data.value();
-    if (!d) return null;
-    const total = (this.expansions.value() ?? []).reduce((n, e) => n + e.totalCards, 0);
-    const mine = d.entries.filter((e) => e.gameId === this.game());
-    const unique = mine.length;
-    const dupes = mine.reduce((n, e) => n + Math.max(0, e.count - 1), 0);
-    const pct = total ? Math.floor((unique / total) * 1000) / 10 : 0;
-    return { unique, dupes, pct: pct.toLocaleString('es-ES', { maximumFractionDigits: 1 }) };
+  protected readonly expOpts = computed<DropdownOption[]>(() => {
+    const ids = new Set([...(this.items.value()?.get ?? []), ...(this.items.value()?.give ?? [])].map((i) => i.expansionId));
+    const info = this.expInfo();
+    return [
+      { value: '', label: 'Todas las expansiones' },
+      ...[...ids]
+        .map((id) => ({ value: id, label: info.get(id)?.name ?? id, date: info.get(id)?.releaseDate ?? '' }))
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map(({ value, label }) => ({ value, label })),
+    ];
   });
-
-  // ── Proponer intercambio (1 copia de cada carta elegida) ──
-  /** Cartas suyas que pides (de "Te puede dar"). */
-  protected readonly requestIds = signal<ReadonlySet<string>>(new Set());
-  /** Repetidas tuyas que ofreces (de "Le puedes dar"). */
-  protected readonly offerIds = signal<ReadonlySet<string>>(new Set());
-  protected readonly proposing = signal(false);
-  protected readonly proposeMsg = signal<{ ok: boolean; text: string } | null>(null);
-
-  /** Repetidas elegidas en el inventario ("Ofrecer en un cambio"): salen ya marcadas en "Le puedes dar". */
-  private readonly draft = (() => {
-    const d = inject(TradeDraftService).take();
-    if (d && SOCIAL_GAMES.some((g) => g.id === d.gameId)) {
-      this.game.set(d.gameId);
-      this.offerIds.set(new Set(d.cardIds));
-      this.side.set('give');
-    }
-    return d;
-  })();
-
-  protected isSelected(id: string): boolean {
-    return (this.side() === 'get' ? this.requestIds() : this.offerIds()).has(id);
+  protected readonly filtering = computed(() => !!(this.q().trim() || this.fExp() || this.fTier()));
+  protected readonly groups = computed(() => {
+    const list = this.side() === 'get' ? this.items.value()?.get : this.items.value()?.give;
+    return groupByExpansion(filterItems(list ?? [], { q: this.q(), expansionId: this.fExp(), tier: this.fTier(), sort: this.sort() }), this.expInfo());
+  });
+  /** Tu % en cada expansión (cabecera de grupo). */
+  protected groupMeta(expansionId: string): string {
+    const total = this.expInfo().get(expansionId)?.totalCards ?? 0;
+    const mine = this.collection.uniqueByExpansion().get(expansionId) ?? 0;
+    return total ? `tú ${Math.floor((mine / total) * 100)} %` : '';
   }
-
-  protected toggle(id: string): void {
-    const target = this.side() === 'get' ? this.requestIds : this.offerIds;
-    target.update((s) => {
-      const next = new Set(s);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
+  private readonly openOverride = linkedSignal<GameId, ReadonlyMap<string, boolean>>({ source: this.game, computation: () => new Map() });
+  private readonly shownOverride = linkedSignal<GameId, ReadonlyMap<string, number>>({ source: this.game, computation: () => new Map() });
+  protected isOpen(id: string, index: number): boolean {
+    return this.openOverride().get(id) ?? (this.filtering() || index < GROUPS_OPEN);
+  }
+  protected toggleGroup(id: string, index: number): void {
+    const next = !this.isOpen(id, index);
+    this.openOverride.update((m) => new Map(m).set(id, next));
+  }
+  /** Columnas de la rejilla según el ancho de la lista: cada grupo enseña una fila (dos en el móvil) y «Ver más» añade 4. */
+  private readonly listWidth = signal(0);
+  private readonly cols = computed(() => {
+    const w = this.listWidth();
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024 && w) return Math.max(1, Math.floor((w + CARD_GAP) / (CARD_MIN + CARD_GAP)));
+    return typeof window !== 'undefined' && window.innerWidth >= 700 ? 6 : 3;
+  });
+  private readonly groupFirst = computed(() => (this.cols() <= 3 ? this.cols() * 2 : this.cols()));
+  private readonly _measure = (() => {
+    const destroy = inject(DestroyRef);
+    let ro: ResizeObserver | null = null;
+    effect(() => {
+      const el = this.listEl()?.nativeElement;
+      ro?.disconnect();
+      if (!el || typeof ResizeObserver === 'undefined') return;
+      ro = new ResizeObserver(() => this.listWidth.set(el.clientWidth));
+      ro.observe(el);
     });
-    this.proposeMsg.set(null);
+    destroy.onDestroy(() => ro?.disconnect());
+  })();
+  private readonly listEl = viewChild<ElementRef<HTMLElement>>('list');
+  protected shown(id: string): number {
+    return this.shownOverride().get(id) ?? this.groupFirst();
+  }
+  protected showMore(id: string): void {
+    this.shownOverride.update((m) => new Map(m).set(id, this.shown(id) + this.cols() * 4));
+  }
+  protected clearFilters(): void {
+    this.q.set('');
+    this.fExp.set('');
+    this.fTier.set('');
   }
 
-  protected readonly selectionCount = computed(() => this.requestIds().size + this.offerIds().size);
-
-  /** Equilibrio del cambio: lo que pides no puede valer más del doble de lo que das (ver trade-balance.ts). */
-  protected readonly balance = computed(() => {
-    const t = this.trades.value();
-    if (!t) return null;
-    const tiersOf = (list: TradeCard[], ids: ReadonlySet<string>) => list.filter((c) => ids.has(c.card.id)).map((c) => c.tier);
-    return tradeBalance(tiersOf(t.give, this.offerIds()), tiersOf(t.get, this.requestIds()));
+  // ── Mesa (guardada en el dispositivo por amigo) ──
+  protected readonly mesa = linkedSignal<string, StoredMesa>({ source: this.username, computation: (u) => readMesa(u) });
+  private readonly _persist = effect(() => writeMesa(this.username(), this.mesa()));
+  /** Lo guardado que sigue siendo posible (la otra persona aún la tiene repetida y a ti te falta, o al revés). */
+  private readonly validMesa = computed<StoredMesa>(() => {
+    const m = this.mesa();
+    const cmp = this.allCmp();
+    if (!cmp) return m;
+    const they = new Set(cmp.theyCanGive.map((e) => e.cardId));
+    const you = new Set(cmp.youCanGive.map((e) => e.cardId));
+    return { get: m.get.filter((i) => they.has(i.id)), give: m.give.filter((i) => you.has(i.id)) };
   });
-
-  protected async propose(): Promise<void> {
-    const d = this.data.value();
-    const t = this.trades.value();
-    if (!d || !t || this.proposing()) return;
-    if (this.balance()?.ok === false) {
-      this.proposeMsg.set({ ok: false, text: 'Cambio desequilibrado: pides cartas mucho mejores de las que das. Añade alguna de nivel parecido.' });
+  protected readonly mesaGet = computed(() => {
+    const t = this.pending().mine;
+    return t ? t.request.map(itemFromLine) : this.validMesa().get;
+  });
+  protected readonly mesaGive = computed(() => {
+    const t = this.pending().mine;
+    return t ? t.offer.map(itemFromLine) : this.validMesa().give;
+  });
+  protected readonly sent = computed(() => !!this.pending().mine);
+  protected readonly mesaCount = computed(() => this.mesaGet().length + this.mesaGive().length);
+  private readonly selectedIds = computed(() => new Set([...this.validMesa().get, ...this.validMesa().give].map((i) => i.id)));
+  protected isSelected(id: string): boolean {
+    return this.selectedIds().has(id);
+  }
+  protected toggle(item: FriendItem): void {
+    if (this.sent()) {
+      this.toast.show('Ya tienes una propuesta enviada a este amigo: cancélala para hacer otra.', 'swap', 3200);
       return;
     }
-    const pick = (list: TradeCard[], ids: ReadonlySet<string>) =>
-      list.filter((c) => ids.has(c.card.id)).map((c) => lineFrom(c.card, c.tier));
-    this.proposing.set(true);
-    this.proposeMsg.set(null);
+    const side = this.side();
+    this.mesa.update((m) => {
+      const list = m[side];
+      const next = list.some((i) => i.id === item.id) ? list.filter((i) => i.id !== item.id) : [...list, item];
+      return { ...m, [side]: next };
+    });
+    this.msg.set(null);
+  }
+  protected removeFromMesa(e: { side: MesaSide; id: string }): void {
+    this.mesa.update((m) => ({ ...m, [e.side]: m[e.side].filter((i) => i.id !== e.id) }));
+  }
+  protected clearMesa(): void {
+    this.mesa.set({ get: [], give: [] });
+  }
+  protected pickSide(side: MesaSide): void {
+    this.side.set(side);
+    this.mesaSheet.set(false);
+    this.tab.set('cambiar');
+  }
+
+  /** Repetidas elegidas en el Inventario («Ofrecer en un cambio»): entran en la mesa al cargar sus datos. */
+  private readonly _draftIn = effect(() => {
+    const d = this.draft;
+    const give = this.items.value()?.give;
+    if (!d || !give || this.game() !== d.gameId || this.draftDone) return;
+    this.draftDone = true;
+    const ids = new Set(d.cardIds);
+    const add = give.filter((i) => ids.has(i.id));
+    this.mesa.update((m) => ({ ...m, give: [...m.give.filter((i) => !ids.has(i.id)), ...add] }));
+  });
+  private draftDone = false;
+
+  // ── Enviar / cancelar ──
+  protected readonly busy = signal(false);
+  protected readonly msg = signal<{ ok: boolean; text: string } | null>(null);
+  protected async send(): Promise<void> {
+    const d = this.profileOk();
+    const get = this.validMesa().get;
+    const give = this.validMesa().give;
+    if (!d || this.busy() || !(get.length + give.length)) return;
+    if (!mesaOk(itemsValue(give), itemsValue(get))) {
+      this.msg.set({ ok: false, text: 'Pides más del doble de lo que das: añade alguna carta o quita otra.' });
+      return;
+    }
+    const line = (i: FriendItem): TradeLine => ({ cardId: i.id, qty: 1, name: i.name, rarity: i.rarity, tier: i.tier, imageSmall: i.imageSmall });
+    this.busy.set(true);
+    this.msg.set(null);
     try {
-      await this.tradesApi.propose(d.profile.id, pick(t.give, this.offerIds()), pick(t.get, this.requestIds()));
-      this.requestIds.set(new Set());
-      this.offerIds.set(new Set());
-      this.proposeMsg.set({ ok: true, text: `Propuesta enviada a ${d.profile.username}. La verás en Social → Cambios.` });
+      await this.tradesApi.propose(d.profile.id, give.map(line), get.map(line));
+      this.mesa.set({ get: [], give: [] });
+      this.toast.show(`Propuesta enviada a ${d.profile.username}`, 'swap');
     } catch (err) {
-      this.proposeMsg.set({ ok: false, text: tradeErrorMessage(err) });
+      this.msg.set({ ok: false, text: tradeErrorMessage(err) });
     } finally {
-      this.proposing.set(false);
+      this.busy.set(false);
+    }
+  }
+  protected async cancelSent(): Promise<void> {
+    const t = this.pending().mine;
+    if (!t || this.busy()) return;
+    this.busy.set(true);
+    this.msg.set(null);
+    try {
+      await this.tradesApi.cancel(t.id);
+      this.toast.show('Propuesta cancelada', 'check');
+    } catch (err) {
+      this.msg.set({ ok: false, text: tradeErrorMessage(err) });
+    } finally {
+      this.busy.set(false);
     }
   }
 
-  private async resolve(game: GameId, entries: readonly CollectionEntry[]): Promise<TradeCard[]> {
+  // ── Hoja de la mesa (móvil) ──
+  protected readonly mesaSheet = signal(false);
+  private returnFocus: HTMLElement | null = null;
+  protected openMesaSheet(): void {
+    this.returnFocus = document.activeElement as HTMLElement | null;
+    this.mesaSheet.set(true);
+    setTimeout(() => this.el.nativeElement.querySelector<HTMLElement>('.msheet .msheet__x')?.focus());
+  }
+  protected closeMesaSheet(): void {
+    this.mesaSheet.set(false);
+    this.returnFocus?.focus();
+  }
+  protected onKey(e: KeyboardEvent): void {
+    if (!this.mesaSheet()) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      this.closeMesaSheet();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = [...this.el.nativeElement.querySelectorAll<HTMLElement>('.msheet button:not([disabled])')];
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  // ── Cabecera ──
+  protected challenge(): void {
+    const d = this.profileOk();
+    if (d) this.duelSheet()?.open({ id: d.profile.id, username: d.profile.username }, this.game());
+  }
+  private readonly _retar = effect(() => {
+    if (this.retar() && this.profileOk() && !this.retarDone) {
+      this.retarDone = true;
+      setTimeout(() => this.challenge());
+    }
+  });
+  private retarDone = false;
+  protected goCambiar(): void {
+    this.tab.set('cambiar');
+    setTimeout(() => this.el.nativeElement.querySelector('#cambiar')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  // ── Su colección ──
+  /** Vitrina: 9 huecos (los que falten, rayados). */
+  protected readonly emptySlots = computed(() => Array.from({ length: Math.max(0, 9 - (this.profileOk()?.binderCards.length ?? 0)) }, (_, i) => i));
+  /** Expansiones del juego que tenéis empezadas alguno de los dos, comparadas. */
+  protected readonly comps = computed(() => {
+    const d = this.profileOk();
+    if (!d) return [];
+    const theirs = new Map<string, number>();
+    for (const e of d.entries) if (e.gameId === this.game()) theirs.set(e.expansionId, (theirs.get(e.expansionId) ?? 0) + 1);
+    const mine = this.collection.uniqueByExpansion();
+    return (this.expansions.value() ?? [])
+      .map((e) => {
+        const a = e.totalCards ? Math.floor(((mine.get(e.id) ?? 0) / e.totalCards) * 100) : 0;
+        const b = e.totalCards ? Math.floor(((theirs.get(e.id) ?? 0) / e.totalCards) * 100) : 0;
+        return { id: e.id, name: e.name, a, b, any: (mine.get(e.id) ?? 0) + (theirs.get(e.id) ?? 0) };
+      })
+      .filter((x) => x.any > 0)
+      .sort((x, y) => Math.max(y.a, y.b) - Math.max(x.a, x.b) || y.any - x.any);
+  });
+  protected readonly compsShown = signal(COMPS_FIRST);
+
+  // ── Utilidades ──
+  protected fmt(n: number): string {
+    return n.toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
+  }
+  protected ago(ms: number): string {
+    return timeAgo(ms);
+  }
+  protected initial(name: string): string {
+    return name.slice(0, 1).toUpperCase();
+  }
+  protected gameName(): string {
+    return SOCIAL_GAMES.find((g) => g.id === this.game())?.name ?? '';
+  }
+  protected errorText(): string {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return 'Sin conexión. Si tenías cartas en la mesa, siguen guardadas.';
+    return 'Si tenías cartas en la mesa, siguen guardadas.';
+  }
+
+  private async resolve(game: GameId, entries: readonly CollectionEntry[]): Promise<FriendItem[]> {
     const byExp = new Map<string, CollectionEntry[]>();
     for (const e of entries) byExp.set(e.expansionId, [...(byExp.get(e.expansionId) ?? []), e]);
     const adapter = this.catalog.adapter(game);
@@ -262,15 +531,22 @@ export class FriendPage {
         return es
           .map((e) => ({ e, card: byId.get(e.cardId) }))
           .filter((x): x is { e: CollectionEntry; card: Card } => !!x.card)
-          .map(({ e, card }) => ({ card, tier: adapter.rarityTier(card.rarity), count: e.count }));
+          .map(({ e, card }): FriendItem => {
+            const tier = adapter.rarityTier(card.rarity);
+            return {
+              id: card.id,
+              name: card.name,
+              imageSmall: card.imageSmall,
+              tier,
+              rarity: card.rarity,
+              value: itemValue(tier),
+              count: e.count,
+              gameId: game,
+              expansionId,
+            };
+          });
       }),
     );
-    // Las más valiosas primero.
-    return lists.flat().sort((a, b) => tierScore(b.tier) - tierScore(a.tier) || a.card.name.localeCompare(b.card.name));
-  }
-
-  protected errorText(): string {
-    if (typeof navigator !== 'undefined' && !navigator.onLine) return 'Sin conexión. Conéctate para ver su colección.';
-    return 'Inténtalo otra vez en un momento.';
+    return lists.flat();
   }
 }

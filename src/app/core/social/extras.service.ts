@@ -7,6 +7,14 @@ import { isMissingObject, knownMissing, markMissing } from './db-missing';
 import { Wallet } from '../economy/dust';
 import { GameId, PulledCardRecord, RarityTier } from '../models';
 
+/** Una tirada de un amigo (sus mejores cartas recientes). */
+export interface FriendPull {
+  gameId: GameId;
+  expansionName: string;
+  card: PulledCardRecord;
+  openedAt: number;
+}
+
 /** Carta del binder ("mi top 9"). */
 export interface BinderCard {
   gameId: GameId;
@@ -166,6 +174,31 @@ export class SocialExtrasService {
     const { data, error } = await (await this.db()).from('profiles').select('binder').eq('id', userId).single();
     if (error) throw error;
     return ((data as { binder: BinderCard[] | null }).binder ?? []).slice(0, 9);
+  }
+
+  /**
+   * Sus mejores tiradas recientes (perfil del amigo, fase 13.3): de `pulled_cards` (una fila por carta sacada), las de
+   * más puntuación de los últimos 30 días; si no abrió nada en ese tiempo, las mejores de siempre.
+   */
+  async recentPullsOf(userId: string, limit = 6): Promise<FriendPull[]> {
+    const db = await this.db();
+    const query = (since: string | null) => {
+      let q = db.from('pulled_cards').select('game_id, expansion_name, card, opened_at').eq('user_id', userId);
+      if (since) q = q.gte('opened_at', since);
+      return q.order('score', { ascending: false }).order('opened_at', { ascending: false }).limit(limit);
+    };
+    type Row = { game_id: GameId; expansion_name: string; card: PulledCardRecord; opened_at: string };
+    const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+    let { data, error } = await query(since);
+    if (error) throw error;
+    if (!data?.length) ({ data, error } = await query(null));
+    if (error) throw error;
+    return ((data ?? []) as Row[]).map((r) => ({
+      gameId: r.game_id,
+      expansionName: r.expansion_name,
+      card: r.card,
+      openedAt: new Date(r.opened_at).getTime(),
+    }));
   }
 
   async setBinder(list: readonly BinderCard[]): Promise<void> {
