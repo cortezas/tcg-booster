@@ -76,7 +76,7 @@
 
   @if (filtered().length) {
     <div class="grid">
-      @for (r of filtered(); track r.v.id; let i = $index) {
+      @for (r of gridShown(); track r.v.id; let i = $index) {
         <app-listing-card
           class="pair-in"
           [style.--d]="(i < 18 ? i * 25 : 0) + 'ms'"
@@ -87,6 +87,11 @@
           (open)="openListing(r)"
           (buy)="openListing(r)"
         />
+      }
+      @if (gridShown().length < filtered().length) {
+        <button type="button" class="btn btn--ghost pgrid__more" (click)="gridLimit.set(gridLimit() + 48)">
+          Ver más ({{ filtered().length - gridShown().length }})
+        </button>
       }
     </div>
   } @else {

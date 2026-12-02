@@ -137,3 +137,13 @@ guardados en el dispositivo.
   siempre).
 - `app-duel-sheet` (`duel-sheet.component.*`): la hoja de retar sale de la pestaña Duelos y se reutiliza aquí con
   `fixed` (sin elegir amigo, cabecera «Retar a {nombre}»).
+
+### Repaso de la fase 13 (13.4)
+
+- Teclado: todas las cartas elegibles (`app-pick-card`), anuncios, estante y cabeceras de grupo son `<button>` con
+  `aria-pressed`/`aria-expanded` y `:focus-visible`; las hojas del Mercadillo y del perfil atrapan el foco y se cierran con Esc.
+- Reducir movimiento: lo cubre la regla global de `styles.scss` (más `.fly`/`.stamp-in`/`.pair-in` sin animación); las
+  cartas holo pausan sus animaciones fuera de pantalla (`is-offscreen`).
+- Rejillas largas sin pintar todo de golpe: escaparate del Mercadillo de 48 en 48 y «Vender una repetida» de 60 en 60
+  (se reinician al cambiar filtros), y en el perfil del amigo grupos plegados con una fila y «Ver N más». Nunca se
+  esconde nada sin «Ver más».

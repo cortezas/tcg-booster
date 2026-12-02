@@ -199,6 +199,12 @@ export class MarketTabComponent {
       ...[...m].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([value, label]) => ({ value, label })),
     ];
   });
+  /** El escaparate se pinta de 48 en 48 («Ver más»): con cientos de anuncios no se cargan todas las cartas de golpe. */
+  protected readonly gridLimit = linkedSignal({
+    source: () => [this.q(), this.fGame(), this.fExp(), this.fTier(), this.fMissing(), this.fReverse(), this.fSort()],
+    computation: () => 48,
+  });
+  protected readonly gridShown = computed(() => this.filtered().slice(0, this.gridLimit()));
   protected readonly tierOpts: DropdownOption[] = [
     { value: '', label: 'Todas las rarezas' },
     ...RARITY_TIER_ORDER.map((t) => ({ value: t, label: TIER_LABELS[t] })),
