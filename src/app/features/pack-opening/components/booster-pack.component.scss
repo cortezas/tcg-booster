@@ -183,9 +183,35 @@ $teeth: 8px;
   }
 }
 
-:host(.from-right) .pack__top {
-  transform-origin: 100% 100%;
-  transform: rotate(calc(var(--tear) * 9deg)) translateY(calc(var(--tear) * -6px));
+// La tira se rasga por trozos (como en el diseño): lo que queda sin rasgar se queda quieto y el trozo rasgado
+// (`.pack__flap`) se levanta y se curva desde la punta del corte, con el borde de abajo dentado.
+.pack__top:not(.pack__flap) {
+  transform: none;
+  clip-path: inset(0 0 0 calc(var(--tear) * 100%));
+}
+:host(.from-right) .pack__top:not(.pack__flap) {
+  clip-path: inset(0 calc(var(--tear) * 100%) 0 0);
+}
+.pack__flap {
+  z-index: 4;
+  clip-path: inset(-40% calc(100% - var(--tear) * 100%) -40% 0);
+  transform-origin: calc(var(--tear) * 100%) 100%;
+  transform: rotate(calc(var(--tear) * -16deg)) translateY(calc(var(--tear) * -8px));
+  pointer-events: none;
+  // Dientes arriba (el sellado) y abajo (el desgarro).
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / #{$teeth} 100% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / #{$teeth} 100% repeat-x;
+  mask-composite: intersect;
+  box-shadow: none;
+}
+:host(:not(.is-tearing):not(.is-torn)) .pack__flap {
+  visibility: hidden;
+}
+:host(.from-right) .pack__flap {
+  clip-path: inset(-40% 0 -40% calc(100% - var(--tear) * 100%));
+  transform-origin: calc(100% - var(--tear) * 100%) 100%;
+  transform: rotate(calc(var(--tear) * 16deg)) translateY(calc(var(--tear) * -8px));
 }
 
 .pack__body {
@@ -429,16 +455,17 @@ $teeth: 8px;
   cursor: default;
 }
 
-:host(.is-torn) .pack__top {
+// Al completar, el trozo rasgado sale volando en diagonal.
+:host(.is-torn) .pack__flap {
   transition:
     transform 0.55s cubic-bezier(0.3, 0.6, 0.4, 1),
     opacity 0.55s ease;
-  transform: translate(85%, -170%) rotate(36deg);
+  transform: translate(85%, -260%) rotate(48deg);
   opacity: 0;
 }
 
-:host(.is-torn.from-right) .pack__top {
-  transform: translate(-85%, -170%) rotate(-36deg);
+:host(.is-torn.from-right) .pack__flap {
+  transform: translate(-85%, -260%) rotate(-48deg);
 }
 
 :host(.is-torn) .pack__tearline {
@@ -538,8 +565,9 @@ $teeth: 8px;
 }
 
 // Y el sobre se va hacia abajo para dar paso al revelado.
+// Y el envoltorio cae hacia abajo (como en el diseño) mientras las cartas salen en abanico.
 :host(.is-torn) .pack__flipper {
-  animation: pack-out 0.42s 0.66s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  animation: pack-out 0.6s 0.15s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
 }
 
 // ───────────── Dorso ─────────────
@@ -716,7 +744,7 @@ $teeth: 8px;
 
 @keyframes pack-out {
   to {
-    transform: translateY(70%) scale(0.92);
+    transform: translateY(95%) rotate(4deg);
     opacity: 0;
   }
 }

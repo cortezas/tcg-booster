@@ -641,18 +641,11 @@
     outline: 2px solid var(--accent-2);
     outline-offset: 2px;
   }
+  // Icono del juego (app-game-icon): ilustración de su carta destacada con la abreviatura.
   &__abbr {
-    flex: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    font-family: var(--font-display);
-    font-size: 0.66rem;
-    font-weight: 700;
-    color: color-mix(in srgb, var(--game, var(--accent)) 75%, white);
-    background: color-mix(in srgb, var(--game, var(--accent)) 18%, transparent);
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
   }
   &__main {
     flex: 1;
@@ -955,5 +948,42 @@
   }
   .hexes {
     gap: 12px 8px;
+  }
+}
+
+// Icono del logro en la lista completa: el mismo hexágono en pequeño, con el color de su medalla.
+.ach {
+  gap: 10px;
+  align-items: flex-start;
+}
+.ach__icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  display: grid;
+  place-items: center;
+  background: var(--bg-elev-2);
+  color: var(--text-faint);
+
+  &[data-medal='done'] {
+    background: linear-gradient(160deg, var(--tier-fill, var(--tier)), color-mix(in srgb, var(--tier) 45%, #000));
+    color: #0a0c12;
+  }
+  &[data-medal='bronze'] {
+    background: linear-gradient(160deg, #e0a476, #7a4524);
+    color: #1a0c03;
+  }
+  &[data-medal='silver'] {
+    background: linear-gradient(160deg, #dde6f2, #6f7f99);
+    color: #0e141e;
+  }
+  &[data-medal='gold'] {
+    background: linear-gradient(160deg, #f7d774, #b8862b);
+    color: #1a1203;
+  }
+  &[data-medal='platinum'] {
+    background: linear-gradient(160deg, #e9f7ff, #7fb4cc 60%, #c9b8ff);
+    color: #0a1420;
   }
 }

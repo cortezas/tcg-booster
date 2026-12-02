@@ -112,7 +112,7 @@ export class CollectionService {
       // Doradas: tampoco bloquean (sin la migración de la tienda, la tabla no existe).
       void this.repo
         .getGolden()
-        .then((ids) => this._golden.set(new Set(ids)))
+        .then((g) => this._golden.set(new Map(Object.entries(g))))
         .catch((err) => console.warn('No se pudieron leer las doradas', err));
       // Favoritas y deseos: no bloquean la carga de la colección.
       void this.repo
@@ -124,18 +124,23 @@ export class CollectionService {
   }
 
   // ── Cartas doradas ──
-  private readonly _golden = signal<ReadonlySet<string>>(new Set());
+  /** Cartas fundidas: id → estrellas (1-3). `.has(id)` = está fundida. */
+  private readonly _golden = signal<ReadonlyMap<string, number>>(new Map());
   readonly golden = this._golden.asReadonly();
 
   isGolden(cardId: string): boolean {
     return this._golden().has(cardId);
   }
+  /** Estrellas de la carta (0 = normal). */
+  goldenStars(cardId: string): number {
+    return this._golden().get(cardId) ?? 0;
+  }
 
-  /** Fusiona 10 copias en la dorada. */
+  /** Sube un nivel de estrellas (★ 10 copias, ★★ 16, ★★★ 26; se gastan todas menos una). */
   async fuseGolden(cardId: string): Promise<void> {
     const entry = await this.repo.fuseGolden(cardId);
     this._entries.update((map) => new Map(map).set(entry.cardId, entry));
-    this._golden.update((s) => new Set(s).add(cardId));
+    this._golden.update((s) => new Map(s).set(cardId, (s.get(cardId) ?? 0) + 1));
   }
 
   // ── Tienda: el polvo baja al comprar ──

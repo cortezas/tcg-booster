@@ -6,7 +6,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, re
 import { AuthService } from '../../../core/auth/auth.service';
 import { CardImagesService } from '../../../core/data/card-images.service';
 import { CatalogService } from '../../../core/data/catalog.service';
-import { GOLDEN_COPIES } from '../../../core/collection/collection.repository';
+import { GOLDEN_LEVEL_NAMES, nextStarCost } from '../../../core/collection/collection.repository';
 import { CollectionService } from '../../../core/collection/collection.service';
 import { CardInfoService, euros } from '../../../core/data/card-info.service';
 import { CardLanguageService } from '../../../core/data/card-language';
@@ -71,7 +71,7 @@ const TYPE_EN: Record<string, string> = {
           @if (f) { <span class="fuse-flash" aria-hidden="true"></span> }
         }
         <span class="card__flipper">
-          <app-holo-card class="card__face" [card]="shownCard()" [tier]="tier()" [reverse]="showReverse()" [golden]="isGolden()" highRes touchTilt />
+          <app-holo-card class="card__face" [card]="shownCard()" [tier]="tier()" [reverse]="showReverse()" [golden]="stars()" highRes touchTilt />
           @if (card().imageBack; as back) {
             <!-- Carta de doble cara: por detrás, su otra cara. -->
             <img class="card__face card__face--back card__other-face" [src]="back" [alt]="card().name + ' (otra cara)'" draggable="false" />
@@ -136,28 +136,36 @@ const TYPE_EN: Record<string, string> = {
             @if (reverseCount() > 0) { · <strong class="num">{{ reverseCount() }}</strong> en {{ revName() }} }
             · desde {{ e.firstObtainedAt | date: 'd MMM y' }}
           </p>
-          @if (isGolden()) {
-            <p class="golden-badge"><span aria-hidden="true">★</span> Versión dorada</p>
-          } @else if (canGolden()) {
-            <!-- Dorada: con 10 copias de una carta buena se funden en su versión dorada (se gastan 9). -->
+          @if (stars() > 0) {
+            <p class="golden-badge" [attr.aria-label]="'Versión fundida, ' + stars() + (stars() === 1 ? ' estrella' : ' estrellas') + ' (' + levelName(stars()).toLowerCase() + ')'">
+              <span aria-hidden="true">{{ '★'.repeat(stars()) }}</span> {{ levelName(stars()) }}
+            </p>
+          }
+          @if (canGolden() && nextCost(); as cost) {
+            <!-- Fundir: cada nivel pide más copias (★ 10, ★★ 16, ★★★ 26) y se gastan todas menos una. -->
             <div class="golden">
               <div class="golden__row">
-                <span class="golden__label">Dorada</span>
-                <span class="num golden__count">{{ Math.min(e.count, GOLDEN_COPIES) }}/{{ GOLDEN_COPIES }} copias</span>
+                <span class="golden__label">{{ '★'.repeat(stars() + 1) }} {{ levelName(stars() + 1) }}</span>
+                <span class="num golden__count">{{ Math.min(e.count, cost) }}/{{ cost }} copias</span>
               </div>
-              <span class="golden__bar" aria-hidden="true"><span [style.width.%]="(Math.min(e.count, GOLDEN_COPIES) / GOLDEN_COPIES) * 100"></span></span>
-              @if (e.count >= GOLDEN_COPIES) {
+              <span class="golden__bar" aria-hidden="true"><span [style.width.%]="(Math.min(e.count, cost) / cost) * 100"></span></span>
+              @if (e.count >= cost) {
                 @if (fuseConfirm()) {
-                  <p class="muted small">Se funden 10 copias: gastas 9 y la que queda pasa a ser dorada para siempre.</p>
+                  <p class="muted small">Se funden {{ cost }} copias: gastas {{ cost - 1 }} y la que queda sube a {{ levelName(stars() + 1).toLowerCase() }} para siempre.</p>
                   <div class="golden__actions">
-                    <button type="button" class="btn btn--primary golden__btn" [disabled]="fusing()" (click)="fuse()">{{ fusing() ? 'Fundiendo…' : 'Fundir en dorada' }}</button>
+                    <button type="button" class="btn btn--primary golden__btn" [disabled]="fusing()" (click)="fuse()">{{ fusing() ? 'Fundiendo…' : stars() === 0 ? 'Fundir' : 'Subir de nivel' }}</button>
                     <button type="button" class="btn btn--ghost" [disabled]="fusing()" (click)="fuseConfirm.set(false)">Cancelar</button>
                   </div>
                 } @else {
-                  <button type="button" class="btn golden__btn" (click)="fuseConfirm.set(true)">Fundir 10 en una dorada</button>
+                  <button type="button" class="btn golden__btn" (click)="fuseConfirm.set(true)">
+                    {{ stars() === 0 ? 'Fundir ' + cost + ' en una dorada' : 'Fundir ' + cost + ' para ' + '★'.repeat(stars() + 1) }}
+                  </button>
                 }
               } @else {
-                <p class="muted small">Junta {{ GOLDEN_COPIES }} copias para fundirlas en su versión dorada.</p>
+                <p class="muted small">
+                  @if (stars() === 0) { Junta {{ cost }} copias para fundirlas en su versión dorada. }
+                  @else { Junta {{ cost }} copias para subirla a {{ levelName(stars() + 1).toLowerCase() }}. }
+                </p>
               }
               @if (fuseMsg(); as m) { <p class="small golden__msg" role="status">{{ m }}</p> }
             </div>
@@ -494,6 +502,26 @@ const TYPE_EN: Record<string, string> = {
         repeating-conic-gradient(from 0deg, rgb(255 216 107 / 0.5) 0 6deg, transparent 6deg 18deg);
       animation: fuse-flash 1.3s ease-out forwards;
     }
+    .fuse-flash::after {
+      content: '';
+      position: absolute;
+      inset: 30%;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 3px rgb(255 240 190 / 0.9),
+        0 0 40px 12px rgb(242 193 78 / 0.6);
+      animation: fuse-ring 1.1s 0.15s ease-out both;
+    }
+    @keyframes fuse-ring {
+      from {
+        opacity: 1;
+        transform: scale(0.4);
+      }
+      to {
+        opacity: 0;
+        transform: scale(1.6);
+      }
+    }
     @keyframes fuse-flash {
       from {
         opacity: 1;
@@ -829,8 +857,12 @@ export class CardDetailComponent {
 
   // ── Versión dorada ──
   protected readonly Math = Math;
-  protected readonly GOLDEN_COPIES = GOLDEN_COPIES;
-  protected readonly isGolden = computed(() => this.owned() && this.collection.golden().has(this.card().id));
+  /** Estrellas de la versión fundida (0 = normal). */
+  protected readonly stars = computed(() => (this.owned() ? (this.collection.golden().get(this.card().id) ?? 0) : 0));
+  protected readonly nextCost = computed(() => nextStarCost(this.stars()));
+  protected levelName(stars: number): string {
+    return GOLDEN_LEVEL_NAMES[stars] ?? '';
+  }
   /** Solo las buenas (ultra o mejor) tienen versión dorada. */
   protected readonly canGolden = computed(() => this.owned() && tierScore(this.tier()) >= tierScore('ultra'));
   protected readonly fuseConfirm = signal(false);
@@ -849,7 +881,7 @@ export class CardDetailComponent {
       this.fuseFlash.set(Date.now());
       this.reverseView.set(false);
     } catch (err) {
-      this.fuseMsg.set(err instanceof Error && /copias|dorada/.test(err.message) ? err.message : 'No se pudo fundir. Prueba otra vez.');
+      this.fuseMsg.set(err instanceof Error && /copias|dorada|nivel/.test(err.message) ? err.message : 'No se pudo fundir. Prueba otra vez.');
     } finally {
       this.fusing.set(false);
     }

@@ -13,6 +13,8 @@ export interface GoldenPost {
   imageSmall: string;
   expansionName: string;
   createdAt: number;
+  /** Estrellas de la fundida (1-3). */
+  stars: number;
 }
 
 export type FeedItem =

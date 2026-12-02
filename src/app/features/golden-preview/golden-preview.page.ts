@@ -10,12 +10,17 @@ const SAMPLES = [
   { label: 'Charizard ex (151)', gameId: 'pokemon' as GameId, expansionId: 'sv03.5', cardId: 'sv03.5-199' },
 ];
 
-const STYLES: { id: GoldStyle | 'none'; name: string; desc: string }[] = [
-  { id: 'none', name: 'Normal', desc: 'La carta tal cual, para comparar.' },
-  { id: 'gold', name: 'Oro', desc: 'Tinte de oro viejo, marco grabado y sello con estrella.' },
-  { id: 'noir', name: 'Blanco y negro', desc: 'Grises con mucho contraste, laca negra y filo de plata.' },
-  { id: 'chrome', name: 'Cromada', desc: 'Espejo de cromo frío con reflejos rosa y cian.' },
-  { id: 'smoke', name: 'Humo', desc: 'Apagada, viñeta violeta y humo que sube.' },
+const FINISHES: { id: GoldStyle; name: string }[] = [
+  { id: 'gold', name: 'Oro' },
+  { id: 'noir', name: 'Obsidiana' },
+  { id: 'chrome', name: 'Cromo' },
+  { id: 'smoke', name: 'Humo' },
+];
+const LEVELS = [
+  { stars: 0, name: 'Normal', desc: 'La carta tal cual, para comparar.' },
+  { stars: 1, name: '★ Fundida', desc: 'Marco metálico fino, barrido de luz y emblema con la gema de su rareza.' },
+  { stars: 2, name: '★★ Forjada', desc: 'Además esquinas de filigrana, la ilustración teñida y más halo.' },
+  { stars: 3, name: '★★★ Ascendida', desc: 'Toda la carta teñida, cresta con estrella arriba y chispas que suben.' },
 ];
 
 /** Página de pruebas (`/doradas`): la versión fundida de una carta en cada diseño, para elegir uno. */
@@ -27,8 +32,8 @@ const STYLES: { id: GoldStyle | 'none'; name: string; desc: string }[] = [
     <section class="page preview">
       <header>
         <span class="eyebrow">Pruebas</span>
-        <h1>Versión fundida · diseños</h1>
-        <p class="muted">Así quedaría una carta al fundir 10 copias. Pasa el ratón o el dedo por encima para ver el brillo.</p>
+        <h1>Cartas fundidas · niveles y acabados</h1>
+        <p class="muted">Cada nivel cuesta más copias (10, 15 y 25). El acabado es aparte del nivel. Pasa el ratón o el dedo por encima para ver el brillo.</p>
       </header>
       <div class="chip-row" role="radiogroup" aria-label="Carta de muestra">
         @for (s of samples; track s.cardId; let i = $index) {
@@ -37,21 +42,20 @@ const STYLES: { id: GoldStyle | 'none'; name: string; desc: string }[] = [
           </button>
         }
       </div>
+      <div class="chip-row" role="radiogroup" aria-label="Acabado">
+        @for (f of finishes; track f.id) {
+          <button type="button" role="radio" class="chip" [class.active]="finish() === f.id" [attr.aria-checked]="finish() === f.id" (click)="finish.set(f.id)">
+            {{ f.name }}
+          </button>
+        }
+      </div>
       @if (card.value(); as c) {
         <ul class="grid">
-          @for (st of styles; track st.id) {
+          @for (l of levels; track l.stars) {
             <li class="item">
-              <app-holo-card
-                class="card"
-                [card]="c.card"
-                [tier]="c.tier"
-                [golden]="st.id !== 'none'"
-                [goldStyle]="st.id === 'none' ? 'gold' : st.id"
-                highRes
-                touchTilt
-              />
-              <h2>{{ st.name }}</h2>
-              <p class="muted small">{{ st.desc }}</p>
+              <app-holo-card class="card" [card]="c.card" [tier]="c.tier" [golden]="l.stars" [goldStyle]="finish()" highRes touchTilt />
+              <h2>{{ l.name }}</h2>
+              <p class="muted small">{{ l.desc }}</p>
             </li>
           }
         </ul>
@@ -109,7 +113,9 @@ const STYLES: { id: GoldStyle | 'none'; name: string; desc: string }[] = [
 export class GoldenPreviewPage {
   private readonly catalog = inject(CatalogService);
   protected readonly samples = SAMPLES;
-  protected readonly styles = STYLES;
+  protected readonly finishes = FINISHES;
+  protected readonly levels = LEVELS;
+  protected readonly finish = signal<GoldStyle>('gold');
   protected readonly sample = signal(0);
 
   protected readonly card = resource({

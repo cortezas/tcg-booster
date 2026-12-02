@@ -13,7 +13,7 @@ import { duplicatesOf } from '../../core/economy/dust';
 import { packSize, resolvePackConfig } from '../../core/pack/pack-config.resolver';
 import { expansionAbbr, oddsText, packOdds } from '../../core/pack/pack-odds';
 import { coverCard, dominantColor, proxiedImage } from '../../core/pack/pack-art';
-import { SobreArtComponent } from '../../shared/components/sobre-art/sobre-art.component';
+import { PackThumbComponent } from '../../shared/components/pack-thumb/pack-thumb.component';
 import { BOX_SIZE } from '../../core/pack/pack-boost';
 
 function readView(): ViewMode {
@@ -46,7 +46,7 @@ interface CardView {
 
 @Component({
   selector: 'app-collection-page',
-  imports: [RouterLink, CardDetailComponent, CraftSheetComponent, RarityLabelPipe, SeriesLabelPipe, SobreArtComponent],
+  imports: [RouterLink, CardDetailComponent, CraftSheetComponent, RarityLabelPipe, SeriesLabelPipe, PackThumbComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection.page.html',
   styleUrl: './collection.page.scss',
@@ -296,6 +296,11 @@ export class CollectionPage {
   protected readonly qtys = [1, 5, 10, BOX_SIZE] as const;
   protected readonly BOX_SIZE = BOX_SIZE;
   protected readonly qty = signal<1 | 5 | 10 | typeof BOX_SIZE>(1);
+  /** Sobres que se pintan en el panel: 1, un abanico de 3 (×5) o de 5 (×10). */
+  protected readonly packSlots = computed(() => {
+    const q = this.qty();
+    return q === 1 ? [0] : q === 5 ? [-1, 1, 0] : [-2, 2, -1, 1, 0];
+  });
   protected readonly packsLeft = resource({
     params: () => (this.de() ? undefined : this.expansionId()),
     loader: () => this.collection.packsLeftToday(),

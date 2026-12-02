@@ -79,14 +79,25 @@ export abstract class CollectionRepository {
   abstract buySeasonElite(season: string, price: number): Promise<Wallet>;
 
   // ── Cartas doradas ──
-  /** Ids de las cartas que tienes en dorada. */
-  abstract getGolden(): Promise<string[]>;
-  /** Fusiona GOLDEN_COPIES copias en la dorada (se gastan todas menos una, normales primero). */
+  /** Cartas fundidas: id → estrellas (1-3). */
+  abstract getGolden(): Promise<Record<string, number>>;
+  /** Sube un nivel de estrellas (se gastan todas las copias que pide el nivel menos una, normales primero). */
   abstract fuseGolden(cardId: string): Promise<CollectionEntry>;
 }
 
 /** Copias que hacen falta para la dorada (se gastan todas menos una: la carta sigue en la colección). */
 export const GOLDEN_COPIES = 10;
+/**
+ * Copias para cada nivel de estrellas (★ fundida, ★★ forjada, ★★★ ascendida); se gastan todas menos una.
+ * OJO: duplicado en SQL (`golden_star_cost`, migración *_golden_stars.sql): cambia los dos.
+ */
+export const GOLDEN_STAR_COSTS = [10, 16, 26] as const;
+export const GOLDEN_MAX_STARS = GOLDEN_STAR_COSTS.length;
+export const GOLDEN_LEVEL_NAMES = ['Normal', 'Fundida', 'Forjada', 'Ascendida'] as const;
+/** Copias que pide el siguiente nivel (null si ya está al máximo). */
+export function nextStarCost(stars: number): number | null {
+  return stars >= GOLDEN_MAX_STARS ? null : GOLDEN_STAR_COSTS[stars];
+}
 
 export class InsufficientDustError extends Error {
   constructor() {

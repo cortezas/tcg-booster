@@ -143,15 +143,16 @@
                   class="item"
                   [attr.data-tier]="i.tier"
                   [class.golden]="i.golden"
+                  [attr.data-stars]="i.stars || null"
                   [class.is-sel]="selected().has(i.entry.cardId)"
                   [class.is-blocked]="selecting() && !selectable(i)"
                   [attr.aria-pressed]="selecting() ? selected().has(i.entry.cardId) : null"
                   [attr.aria-label]="ariaFor(i)"
                   (click)="tap(i)"
                 >
-                  <span class="item__card">
+                  <span class="item__card card-fx" [attr.data-tier]="i.tier" [class.has-reverse]="(i.entry.reverseCount ?? 0) > 0">
                     <img [src]="i.card.imageSmall" alt="" loading="lazy" decoding="async" [class.contain]="i.card.fit === 'contain'" (error)="cardImageFailed($event, i)" />
-                    @if (i.golden) { <span class="item__gold" aria-hidden="true">★</span> }
+                    @if (i.golden) { <span class="item__gold" aria-hidden="true">{{ '★'.repeat(i.stars) }}</span> }
                     @if (i.entry.count > 1) { <span class="item__qty num" aria-hidden="true">×{{ i.entry.count }}</span> }
                     @if (i.isNew && !selecting()) { <span class="item__new" aria-hidden="true"></span> }
                     @if (selecting() && selectable(i)) {
@@ -227,7 +228,7 @@
     @for (g of sets(); track g.gameId) {
       <section class="set-group" [style.--game]="g.color" [attr.aria-label]="g.name">
         <header class="set-group__head">
-          <span class="abbr" aria-hidden="true">{{ g.abbr }}</span>
+          @if (g.game; as gm) { <app-game-icon class="abbr" [game]="gm" /> } @else { <span class="abbr" aria-hidden="true">{{ g.abbr }}</span> }
           <h2>{{ g.name }}</h2>
           <span class="set-group__meta"><span class="num">{{ g.owned.toLocaleString('es-ES') }}</span> distintas · <span class="num">{{ g.copies.toLocaleString('es-ES') }}</span> cartas · {{ g.rows.length }} exp.</span>
         </header>

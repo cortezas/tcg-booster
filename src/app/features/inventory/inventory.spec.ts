@@ -20,6 +20,7 @@ function item(id: string, tier: RarityTier, count: number, extra: Partial<InvIte
     price: null,
     value: 0,
     golden: false,
+    stars: 0,
     favorite: false,
     isNew: false,
     ...extra,

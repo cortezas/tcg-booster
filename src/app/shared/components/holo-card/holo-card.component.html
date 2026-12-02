@@ -34,13 +34,32 @@
     @if (golden()) {
       <!-- Dorada: diseño propio (tinte de oro, marco grabado con esquinas y sello). -->
       <div class="holo__gold-tint" aria-hidden="true"></div>
+      <div class="holo__gold-sheen" aria-hidden="true"></div>
+      @if (golden() >= 3) {
+        <div class="holo__gold-parts" aria-hidden="true">
+          @for (p of goldParts; track p.i) {
+            <span [style.left.%]="p.x" [style.bottom.%]="p.y" [style.animation-duration.s]="p.d" [style.animation-delay.s]="p.delay"></span>
+          }
+        </div>
+      }
       @if (goldStyle() === 'smoke') {
         <div class="holo__smoke" aria-hidden="true"><span></span><span></span><span></span></div>
       }
       <div class="holo__gold-frame" aria-hidden="true">
-        <span class="gc gc--tl"></span><span class="gc gc--tr"></span><span class="gc gc--bl"></span><span class="gc gc--br"></span>
+        @if (golden() >= 2) {
+          <span class="gc gc--tl"></span><span class="gc gc--tr"></span><span class="gc gc--bl"></span><span class="gc gc--br"></span>
+        }
       </div>
-      <div class="holo__gold-seal" aria-hidden="true"><span>★</span></div>
+      @if (golden() >= 3) {
+        <div class="holo__gold-seal" aria-hidden="true"><span>★</span></div>
+      }
+      <!-- Emblema: gema con el color de la rareza y las estrellas. -->
+      <div class="holo__gold-emblem" aria-hidden="true">
+        <i class="gem"></i>
+        @for (s of starList(); track s) {
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" /></svg>
+        }
+      </div>
     }
     @if (tier() === 'special' || tier() === 'hyper' || golden()) {
       <div class="holo__sparkles" aria-hidden="true"></div>

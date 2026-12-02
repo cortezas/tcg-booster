@@ -302,20 +302,23 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return toWallet(data as WalletRow);
   }
 
-  async getGolden(): Promise<string[]> {
+  async getGolden(): Promise<Record<string, number>> {
     const db = await this.client();
     const uid = await this.userId();
-    const rows = await fetchAllPages<{ card_id: string }>((from, to) =>
-      db.from('golden_cards').select('card_id').eq('user_id', uid).order('card_id').range(from, to),
-    );
-    return rows.map((r) => r.card_id);
+    const read = (cols: string) =>
+      fetchAllPages<{ card_id: string; stars?: number }>((from, to) =>
+        db.from('golden_cards').select(cols).eq('user_id', uid).order('card_id').range(from, to) as never,
+      );
+    // Sin la migración de estrellas (*_golden_stars.sql) la columna no existe: todas de 1 estrella.
+    const rows = await read('card_id, stars').catch(() => read('card_id'));
+    return Object.fromEntries(rows.map((r) => [r.card_id, r.stars ?? 1]));
   }
 
   async fuseGolden(cardId: string): Promise<CollectionEntry> {
     const { data, error } = await (await this.client()).rpc('fuse_golden', { p_card_id: cardId, p_game_id: '', p_expansion_id: '' });
     if (error) {
-      if (error.hint === 'already') throw new Error('Esta carta ya es dorada');
-      if (error.hint === 'not_enough') throw new Error('Hacen falta 10 copias');
+      if (error.hint === 'already') throw new Error('Esta carta ya tiene el nivel máximo');
+      if (error.hint === 'not_enough') throw new Error(error.message || 'Faltan copias');
       throw error;
     }
     return toEntry(data as CollectionRow);

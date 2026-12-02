@@ -52,6 +52,8 @@ export interface GoldenRow {
   gameId: GameId;
   expansionId: string;
   createdAt: number;
+  /** Estrellas (1-3; sin la migración de estrellas, 1). */
+  stars: number;
 }
 
 /** Desde qué carta sale en el muro: holo o mejor (pullScore ≥ holo normal). */
@@ -204,12 +206,13 @@ export class SocialService {
 
   /** Últimas cartas fundidas de todos (tabla `golden_cards`; si aún no existe, lista vacía). */
   async recentGolden(limit = 20): Promise<GoldenRow[]> {
-    const { data, error } = await (await this.db())
-      .from('golden_cards')
-      .select('card_id, game_id, expansion_id, created_at, profiles(id, username)')
-      .order('created_at', { ascending: false })
-      .limit(limit);
-    if (error) return [];
+    const db = await this.db();
+    const read = (cols: string) =>
+      db.from('golden_cards').select(`${cols}, profiles(id, username)`).order('created_at', { ascending: false }).limit(limit);
+    // Sin la migración de estrellas la columna no existe: se lee sin ella.
+    let { data, error } = await read('card_id, game_id, expansion_id, created_at, stars');
+    if (error) ({ data, error } = await read('card_id, game_id, expansion_id, created_at'));
+    if (error || !data) return [];
     return (data as unknown as Record<string, unknown>[]).flatMap((r) => {
       const p = r['profiles'] as Profile | Profile[] | null;
       const user = Array.isArray(p) ? p[0] : p;
@@ -221,6 +224,7 @@ export class SocialService {
           gameId: r['game_id'] as GameId,
           expansionId: r['expansion_id'] as string,
           createdAt: Date.parse(r['created_at'] as string),
+          stars: (r['stars'] as number | undefined) ?? 1,
         },
       ];
     });

@@ -12,6 +12,8 @@ export interface InvItem {
   /** Valor de todas tus copias (€). */
   value: number;
   golden: boolean;
+  /** Estrellas de la fundida (0 = normal). */
+  stars: number;
   favorite: boolean;
   /** Conseguida en los últimos 7 días. */
   isNew: boolean;

@@ -5,9 +5,10 @@ import { Router, RouterLink } from '@angular/router';
 import { SupabaseClientProvider } from '../../core/auth/supabase-client';
 import { CardInfoService, PriceFile, euros } from '../../core/data/card-info.service';
 import { CatalogService } from '../../core/data/catalog.service';
+import { GameIconComponent } from '../../shared/components/game-icon/game-icon.component';
 import { gameAbbr } from '../../core/data/game-meta';
 import { CollectionService } from '../../core/collection/collection.service';
-import { Card, Expansion, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
+import { Card, Expansion, Game, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
 import { TradeDraftService } from '../../core/social/trade-draft.service';
 import { CardDetailComponent } from '../collection/components/card-detail.component';
 import { useCardPlaceholder } from '../../shared/card-placeholder';
@@ -46,7 +47,7 @@ const PAGE = 60;
  */
 @Component({
   selector: 'app-inventory-page',
-  imports: [DropdownComponent, RouterLink, CardDetailComponent],
+  imports: [DropdownComponent, RouterLink, CardDetailComponent, GameIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory.page.html',
   styleUrl: './inventory.page.scss',
@@ -152,6 +153,7 @@ export class InventoryPage {
         price: unit === null ? null : rev > 0 ? Math.max(unit, revUnit ?? unit) : unit,
         value: unit === null ? 0 : unit * (entry.count - rev) + (revUnit ?? unit) * rev,
         golden: this.collection.isGolden(entry.cardId),
+        stars: this.collection.goldenStars(entry.cardId),
         favorite: favs.has(entry.cardId),
         isNew: isNewEntry(entry, now),
       });
@@ -347,7 +349,7 @@ export class InventoryPage {
     }
     return out;
   });
-  protected readonly sets = computed((): { gameId: GameId; name: string; color: string; abbr: string; rows: ExpansionSummary[]; owned: number; copies: number }[] => {
+  protected readonly sets = computed((): { gameId: GameId; game: Game | undefined; name: string; color: string; abbr: string; rows: ExpansionSummary[]; owned: number; copies: number }[] => {
     const meta = this.meta();
     const values = this.expansionValue();
     const loaded = this.data();
@@ -372,6 +374,7 @@ export class InventoryPage {
         const game = this.catalog.game(gameId);
         return {
           gameId,
+          game,
           name: game?.name ?? gameId,
           color: game?.accentColor ?? '#888',
           abbr: game ? gameAbbr(game) : gameId,

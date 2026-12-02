@@ -223,6 +223,7 @@ export class SocialPage {
             imageSmall: card.imageSmall,
             expansionName: exp?.name ?? '',
             createdAt: r.createdAt,
+            stars: r.stars,
           } satisfies GoldenPost;
         }),
       );

@@ -904,3 +904,211 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
     animation: none;
   }
 }
+
+// ═════════════ Fundidas con estrellas (rediseño v2, FundidaCard) ═════════════
+// Un mismo lenguaje que va a más: ★ marco metálico fino + barrido + emblema; ★★ esquinas, ilustración teñida y más halo;
+// ★★★ marco ancho, toda la carta teñida, cresta con estrella que sobresale arriba y chispas que suben.
+:host([data-stars='1']) .holo__gold-frame {
+  padding: 3.4%;
+}
+:host([data-stars='2']) .holo__gold-frame {
+  padding: 5%;
+}
+:host([data-stars='3']) .holo__gold-frame {
+  padding: 6.5%;
+}
+:host([data-stars='1']) .holo__gold-tint {
+  opacity: 0;
+}
+:host([data-stars='3']:not([data-gold='noir'])) .holo__gold-tint {
+  background:
+    radial-gradient(70% 55% at 50% 40%, transparent 40%, rgb(60 38 4 / 0.55) 100%),
+    linear-gradient(160deg, rgb(255 231 160 / 0.6), rgb(201 151 28 / 0.35) 45%, rgb(122 77 0 / 0.55));
+}
+
+// Barrido de luz que cruza la carta (más rápido cuantas más estrellas).
+.holo__gold-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: 0;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, rgb(255 240 190 / 0.5), transparent);
+    mix-blend-mode: screen;
+    animation: gold-sheen 6.5s ease-in-out infinite;
+  }
+}
+:host([data-stars='2']) .holo__gold-sheen::before {
+  animation-duration: 4.8s;
+}
+:host([data-stars='3']) .holo__gold-sheen::before {
+  animation-duration: 3.4s;
+}
+@keyframes gold-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(300%) skewX(-18deg);
+  }
+}
+
+// Emblema abajo: pastilla oscura con la gema del color de la rareza y las estrellas.
+.holo__gold-emblem {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5%;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 1.6cqw, 5px);
+  height: clamp(12px, 11cqw, 26px);
+  padding: 0 clamp(4px, 4.4cqw, 11px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2b1f08, #140d02);
+  box-shadow:
+    0 0 0 1.5px rgb(247 215 116 / 0.75),
+    0 4px 10px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+
+  .gem {
+    width: clamp(5px, 4.6cqw, 11px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--tier, #f06fc8);
+    box-shadow:
+      0 0 6px var(--tier, #f06fc8),
+      inset 0 0 0 1px rgb(255 255 255 / 0.5);
+  }
+  svg {
+    width: clamp(7px, 6.6cqw, 15px);
+    aspect-ratio: 1;
+    fill: #ffd45c;
+  }
+}
+
+// Cresta de ★★★: arriba en el centro, con rayos que giran (dentro de la carta: la cara recorta lo que sale).
+:host([data-stars='3']) .holo__gold-seal {
+  top: 1%;
+  z-index: 5;
+  width: 20%;
+  overflow: visible;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    border-radius: 50%;
+    background: conic-gradient(
+      transparent 0 10%,
+      rgb(255 214 110 / 0.6) 12% 14%,
+      transparent 16% 35%,
+      rgb(255 214 110 / 0.6) 37% 39%,
+      transparent 41% 60%,
+      rgb(255 214 110 / 0.6) 62% 64%,
+      transparent 66% 85%,
+      rgb(255 214 110 / 0.6) 87% 89%,
+      transparent 91%
+    );
+    animation: gold-crest 9s linear infinite;
+    z-index: -1;
+  }
+}
+@keyframes gold-crest {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Chispas que suben (★★★).
+.holo__gold-parts {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    width: clamp(2px, 1.8cqw, 4px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ffe7a1;
+    box-shadow: 0 0 6px #ffe7a1;
+    opacity: 0;
+    animation: gold-rise 3.5s linear infinite;
+  }
+}
+@keyframes gold-rise {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-3000%) scale(1);
+    opacity: 0;
+  }
+}
+
+// Halo que crece con las estrellas.
+:host([data-stars='1']) .holo__face {
+  box-shadow:
+    0 10px 24px -8px rgb(0 0 0 / 0.7),
+    0 0 0 1px #c9971c,
+    0 0 10px rgb(242 193 78 / 0.45);
+}
+:host([data-stars='3']) .holo__face {
+  box-shadow:
+    0 14px 34px -8px rgb(0 0 0 / 0.75),
+    0 0 0 1px #ffd86b,
+    0 0 40px rgb(242 193 78 / 0.7),
+    0 0 6px rgb(255 214 110 / 0.6);
+}
+
+// Acabados: el emblema y las chispas siguen al color del acabado.
+:host([data-gold='noir']) .holo__gold-emblem {
+  background: linear-gradient(180deg, #1c1c20, #050506);
+  box-shadow: 0 0 0 1.5px rgb(235 235 240 / 0.6);
+  svg {
+    fill: #f4f4f6;
+  }
+}
+:host([data-gold='chrome']) .holo__gold-emblem {
+  background: linear-gradient(180deg, #1c2638, #090d16);
+  box-shadow: 0 0 0 1.5px rgb(200 222 255 / 0.7);
+  svg {
+    fill: #e8f1ff;
+  }
+}
+:host([data-gold='smoke']) .holo__gold-emblem {
+  background: linear-gradient(180deg, #241a3a, #0d0918);
+  box-shadow: 0 0 0 1.5px rgb(200 180 255 / 0.7);
+  svg {
+    fill: #eadfff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo__gold-sheen::before,
+  :host([data-stars='3']) .holo__gold-seal::before {
+    animation: none;
+  }
+  .holo__gold-parts {
+    display: none;
+  }
+}

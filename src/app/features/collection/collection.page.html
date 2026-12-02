@@ -58,13 +58,33 @@
       <!-- Sobre, progreso, probabilidades y (en el ordenador) abrir. -->
       <section class="hero" [style.--pack]="color()" aria-label="Abrir sobres">
         <div class="hero__pack">
-          <app-sobre-art
-            [width]="180"
-            [color]="color()"
-            [name]="exp()?.name ?? ''"
-            [abbr]="pack()?.abbr ?? 'TB'"
-            [count]="pack()?.size ?? 10"
-          />
+          <!-- El sobre real de la expansión; cambia con "¿Cuántos sobres?": 1, un abanico de 5 o 10, o la caja. -->
+          <div class="packs" [attr.data-qty]="qty()" role="img" [attr.aria-label]="qty() === BOX_SIZE ? 'Caja de 36 sobres de ' + (exp()?.name ?? '') : qty() + (qty() === 1 ? ' sobre de ' : ' sobres de ') + (exp()?.name ?? '')">
+            @if (qty() === BOX_SIZE) {
+              <div class="box" aria-hidden="true">
+                <div class="box__back"></div>
+                <div class="box__row">
+                  @for (k of [0, 1, 2, 3, 4, 5]; track k) {
+                    <app-pack-thumb class="box__pack" [style.--k]="k" [gameId]="gameId()" [expansionId]="expansionId()" />
+                  }
+                </div>
+                <div class="box__front">
+                  <app-pack-thumb class="box__art" [gameId]="gameId()" [expansionId]="expansionId()" />
+                  <span class="box__label">
+                    <strong>Caja</strong>
+                    <span class="num">36 sobres</span>
+                  </span>
+                </div>
+              </div>
+            } @else {
+              @for (k of packSlots(); track k + '-' + qty()) {
+                <app-pack-thumb class="packs__one" [style.--k]="k" [style.--abs]="k < 0 ? -k : k" [gameId]="gameId()" [expansionId]="expansionId()" aria-hidden="true" />
+              }
+              @if (qty() > 1) {
+                <span class="packs__count num" aria-hidden="true">×{{ qty() }}</span>
+              }
+            }
+          </div>
         </div>
         <div class="hero__info">
           <div class="progress">
@@ -279,11 +299,12 @@
                 <li class="pocket">
                   <button
                     type="button"
-                    class="cell"
+                    class="cell card-fx"
                     [attr.data-tier]="v.tier"
                     [class.missing]="v.count === 0"
                     [class.has-reverse]="v.reverse > 0"
                     [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
+                    [attr.data-stars]="v.count > 0 && !de() ? collection.golden().get(v.card.id) ?? null : null"
                     [class.contain]="v.card.fit === 'contain'"
                     [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', sin conseguir'"
                     [attr.aria-disabled]="v.count === 0 && !!de()"
@@ -291,7 +312,7 @@
                   >
                     <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
                     @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
-                    @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">★</span> }
+                    @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">{{ '★'.repeat(collection.goldenStars(v.card.id)) }}</span> }
                     @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }
                     @if (v.count === 0) { <span class="cell__number num">{{ v.card.number }}</span> }
                   </button>
@@ -310,11 +331,12 @@
               <li class="slot" [class.slot--missing]="v.count === 0">
                 <button
                   type="button"
-                  class="cell"
+                  class="cell card-fx"
                   [attr.data-tier]="v.tier"
                   [class.missing]="v.count === 0"
                   [class.has-reverse]="v.reverse > 0"
                   [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
+                    [attr.data-stars]="v.count > 0 && !de() ? collection.golden().get(v.card.id) ?? null : null"
                   [class.contain]="v.card.fit === 'contain'"
                   [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', ' + (de() ? 'tiene ' : 'tienes ') + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir' + (de() ? '' : ', comprar con polvo')"
                   [attr.aria-disabled]="v.count === 0 && !!de()"
@@ -322,7 +344,7 @@
                 >
                   <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
                   @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
-                  @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">★</span> }
+                  @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">{{ '★'.repeat(collection.goldenStars(v.card.id)) }}</span> }
                   @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }
                   @if (v.forYou) { <span class="cell__for-you">Te falta</span> }
                 </button>

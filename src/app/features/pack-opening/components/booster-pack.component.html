@@ -51,6 +51,13 @@
         <div class="pack__crimp"></div>
         <span class="pack__brand">TCG BOOSTER</span>
       </div>
+      <!-- Trozo ya rasgado de la tira: se levanta y se curva desde la punta del corte (borde dentado) y luego sale volando. -->
+      <div class="pack__top pack__flap" aria-hidden="true">
+        @if (artUrl(); as art) {
+          <div class="pack__top-art" [style.background-image]="'url(' + art + ')'"></div>
+        }
+        <div class="pack__crimp"></div>
+      </div>
       <div class="pack__tearline" aria-hidden="true">
         <!-- Luz que sale por el corte: perla si no hay nada; del color del aviso si hay algo bueno. -->
         <span class="pack__cutlight"></span>

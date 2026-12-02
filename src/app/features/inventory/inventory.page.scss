@@ -519,14 +519,25 @@ input:focus-visible {
   position: absolute;
   left: 5px;
   top: 5px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 0.7rem;
-  color: #2a1c00;
-  background: linear-gradient(150deg, #ffe9a8, #f2c14e);
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: #ffd45c;
+  background: rgb(6 7 11 / 0.85);
+  box-shadow: 0 0 0 1px rgb(247 215 116 / 0.7);
+}
+.item.golden[data-stars='2'] .item__card {
+  box-shadow:
+    0 0 0 2px #e2b24a,
+    0 0 22px -2px rgb(242 193 78 / 0.8);
+}
+.item.golden[data-stars='3'] .item__card {
+  box-shadow:
+    0 0 0 3px #ffd86b,
+    0 0 30px -2px rgb(242 193 78 / 0.9);
 }
 .item__qty {
   position: absolute;
@@ -663,7 +674,7 @@ input:focus-visible {
   font-size: 0.75rem;
   color: var(--text-dim);
 }
-.abbr {
+span.abbr {
   width: 32px;
   height: 32px;
   border-radius: 9px;
@@ -873,4 +884,14 @@ input:focus-visible {
   .set {
     transition: none;
   }
+}
+
+// Los efectos de rareza (`.card-fx`, globales) van en ::before/::after: las marcas, por encima.
+.item__card > span {
+  z-index: 3;
+}
+
+app-game-icon.abbr {
+  width: 36px;
+  height: 36px;
 }

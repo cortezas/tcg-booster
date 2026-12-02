@@ -17,6 +17,7 @@ import { Card, Game, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '
 import { BinderCard, SocialExtrasService } from '../../core/social/extras.service';
 import { PushService } from '../../core/social/push.service';
 import { SocialService } from '../../core/social/social.service';
+import { GameIconComponent } from '../../shared/components/game-icon/game-icon.component';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
 import { FeedbackService } from '../../shared/services/feedback.service';
 import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
@@ -39,9 +40,31 @@ const SUMMARY_ACH = 8;
  * medallas, racha y polvo), Mi vitrina (top 9, con las fundidas), resumen en cifras, retos de la semana, logros, progreso
  * por juego y por rareza, y ajustes. Ordenador: 2 columnas (ficha y cifras a la izquierda, fija).
  */
+const CROWN = 'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z';
+const STAR = 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z';
+/** Trazos SVG (viewBox 24) de los iconos de los logros. */
+const ACH_ICONS: Record<string, string> = {
+  packs: 'M6 3h12l-1 4H7zM7 7v14h10V7',
+  unique: 'M9 3h10v15H9zM5 7v14h10',
+  complete: 'M5 13l4 4L19 7',
+  half: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18v18',
+  games: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18',
+  streak: 'M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z',
+  dust: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z',
+  craft: 'M4 20l10-10M13 5l6 6M15 3l6 6-3 3-6-6z',
+  points: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a4 4 0 0 0 4 4M16 6h4a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4v4h-4z',
+  challenges: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2',
+  duels: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 6.5L18 3h3v3l-3.5 8.5',
+  first: 'M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 6 3-6',
+  'first-hyper': CROWN,
+  'first-special': STAR,
+  'god-1': 'M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+  master: CROWN,
+};
+
 @Component({
   selector: 'app-stats-page',
-  imports: [RouterLink, HoloCardComponent],
+  imports: [RouterLink, HoloCardComponent, GameIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './stats.page.html',
   styleUrl: './stats.page.scss',
@@ -266,6 +289,12 @@ export class StatsPage {
     const got = a.done || a.medals > 0;
     return `${got ? 'Logro conseguido' : 'Logro bloqueado'}: ${a.title}${a.medal ? ', medalla de ' + MEDAL_LABEL[a.medal].toLowerCase() : ''}`;
   }
+  /** Icono propio de cada logro (como en el diseño): sobre, cartas, llama, corona… */
+  protected achIcon(a: Achievement): string {
+    const id = a.id.startsWith('master-') ? 'master' : a.id;
+    return ACH_ICONS[id] ?? ACH_ICONS['first'];
+  }
+
   protected medalOf(a: Achievement): Medal | 'done' | 'locked' {
     return a.medal ?? (a.done ? 'done' : 'locked');
   }

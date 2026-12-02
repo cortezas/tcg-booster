@@ -1,11 +1,17 @@
 import { CRAFT_COST, DustItem, dustFor, dustPlan, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, PackOpening, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, GOLDEN_COPIES, InsufficientDustError } from './collection.repository';
+import { CardToAdd, CollectionRepository, InsufficientDustError, nextStarCost } from './collection.repository';
 import { CardMark, MetaEntry, TcgDb } from './tcg-db';
 
 const WALLET_KEY = 'wallet';
 const SHOP_KEY = 'shop';
 const GOLDEN_KEY = 'golden';
+
+function readGolden(row: MetaEntry | undefined): Record<string, number> {
+  const raw = readJson<unknown>(row, {});
+  if (Array.isArray(raw)) return Object.fromEntries(raw.map((id) => [String(id), 1]));
+  return raw && typeof raw === 'object' ? (raw as Record<string, number>) : {};
+}
 
 function readJson<T>(entry: MetaEntry | undefined, fallback: T): T {
   try {
@@ -202,20 +208,23 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     });
   }
 
-  async getGolden(): Promise<string[]> {
-    return readJson<string[]>(await this.db.meta.get(GOLDEN_KEY), []);
+  /** Antes se guardaba una lista de ids (1 estrella); ahora id → estrellas. Lee los dos formatos. */
+  async getGolden(): Promise<Record<string, number>> {
+    return readGolden(await this.db.meta.get(GOLDEN_KEY));
   }
 
   fuseGolden(cardId: string): Promise<CollectionEntry> {
     return this.db.transaction('rw', this.db.collection, this.db.meta, async () => {
       const e = await this.db.collection.get(cardId);
-      if (!e || e.count < GOLDEN_COPIES) throw new Error(`Hacen falta ${GOLDEN_COPIES} copias`);
-      const golden = readJson<string[]>(await this.db.meta.get(GOLDEN_KEY), []);
-      if (golden.includes(cardId)) throw new Error('Esta carta ya es dorada');
-      const count = e.count - (GOLDEN_COPIES - 1);
+      const golden = readGolden(await this.db.meta.get(GOLDEN_KEY));
+      const stars = golden[cardId] ?? 0;
+      const cost = nextStarCost(stars);
+      if (cost === null) throw new Error('Esta carta ya tiene el nivel máximo');
+      if (!e || e.count < cost) throw new Error(`Hacen falta ${cost} copias`);
+      const count = e.count - (cost - 1);
       const updated: CollectionEntry = { ...e, count, reverseCount: Math.min(e.reverseCount ?? 0, count) };
       await this.db.collection.put(updated);
-      await this.db.meta.put({ key: GOLDEN_KEY, value: JSON.stringify([...golden, cardId]) });
+      await this.db.meta.put({ key: GOLDEN_KEY, value: JSON.stringify({ ...golden, [cardId]: stars + 1 }) });
       return updated;
     });
   }

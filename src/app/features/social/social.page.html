@@ -110,7 +110,7 @@
                         <span class="muted">
                           @switch (item.kind) {
                             @case ('pull') { {{ isMe(item.user.id) ? 'has sacado' : 'ha sacado' }} }
-                            @case ('golden') { {{ isMe(item.user.id) ? 'has fundido una carta' : 'ha fundido una carta' }} }
+                            @case ('golden') { {{ item.golden.stars > 1 ? (isMe(item.user.id) ? 'has subido una fundida a ' : 'ha subido una fundida a ') + '★'.repeat(item.golden.stars) : (isMe(item.user.id) ? 'has fundido una carta' : 'ha fundido una carta') }} }
                             @case ('trade') { te propone un cambio }
                             @case ('duel') { te reta a un duelo de sobres }
                           }
@@ -175,7 +175,7 @@
                             <strong class="post__name">{{ item.golden.name }}</strong>
                             <span class="muted small">{{ item.golden.expansionName }}</span>
                             <span class="rarity" [attr.data-tier]="item.golden.tier"><span class="dot" aria-hidden="true"></span>{{ item.golden.rarity | rarityLabel }}</span>
-                            <span class="golden-note">Fundida en oro · 10 copias</span>
+                            <span class="golden-note">{{ '★'.repeat(item.golden.stars) }} {{ item.golden.stars === 3 ? 'Ascendida' : item.golden.stars === 2 ? 'Forjada' : 'Fundida' }}</span>
                           </div>
                         </div>
                       }

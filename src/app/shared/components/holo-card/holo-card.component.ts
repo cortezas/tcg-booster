@@ -33,6 +33,13 @@ export interface HoloCardData {
  * Las variables CSS se escriben directamente en el DOM (sin change detection).
  */
 /** Diseños de la versión fundida: oro, blanco y negro, cromada o humo. */
+/** `[golden]` admite booleano (dorada de 1 estrella) o el nº de estrellas (0-3). */
+export function goldenStars(v: unknown): number {
+  if (v === true || v === '') return 1;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(0, Math.min(3, Math.round(n))) : 0;
+}
+
 export type GoldStyle = 'gold' | 'noir' | 'chrome' | 'smoke';
 
 @Component({
@@ -45,6 +52,7 @@ export type GoldStyle = 'gold' | 'noir' | 'chrome' | 'smoke';
     '[class.is-reverse]': 'reverse()',
     '[class.is-golden]': 'golden()',
     '[attr.data-gold]': "golden() ? goldStyle() : null",
+    '[attr.data-stars]': 'golden() || null',
     '[class.is-foil]': 'hasFoil()',
     '[class.is-interactive]': 'interactive()',
     '[class.touch-tilt]': 'touchTilt()',
@@ -66,11 +74,24 @@ export class HoloCardComponent {
   readonly touchTilt = input(false, { transform: booleanAttribute });
   readonly gyro = input(true, { transform: booleanAttribute });
   readonly highRes = input(false, { transform: booleanAttribute });
-  /** Versión dorada (fusión de 10 copias): marco de oro grabado propio, tinte dorado y sello. */
-  readonly golden = input(false, { transform: booleanAttribute });
+  /**
+   * Versión fundida: nº de estrellas (0 = normal; `true` = 1). Mismo lenguaje que va a más (FundidaCard del rediseño):
+   * ★ marco metálico, barrido de luz y emblema con la gema de la rareza; ★★ además esquinas, ilustración teñida y más
+   * halo; ★★★ además toda la carta teñida, cresta con estrella arriba y chispas que suben.
+   */
+  readonly golden = input(0, { transform: goldenStars });
   /** Diseño de la versión fundida (en pruebas: se comparan en /doradas). */
   readonly goldStyle = input<GoldStyle>('gold');
 
+  /** Estrellas del emblema y chispas de ★★★ (fijas). */
+  protected readonly starList = computed(() => Array.from({ length: this.golden() }, (_, i) => i));
+  protected readonly goldParts = Array.from({ length: 7 }, (_, i) => ({
+    i,
+    x: 10 + ((i * 83) % 80),
+    y: (i * 37) % 30,
+    d: 3.2 + (i % 4) * 0.6,
+    delay: i * 0.55,
+  }));
   protected readonly loaded = signal(false);
   protected readonly failed = signal(false);
   /** Carta de reserva si la imagen no existe. */
