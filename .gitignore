@@ -48,3 +48,4 @@ Thumbs.db
 
 # Ingest checkpoints
 scripts/.cache/
+docs/economia/auditoria.json
