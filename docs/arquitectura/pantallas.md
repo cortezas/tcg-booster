@@ -140,6 +140,11 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
   escaparate) y la abreviatura encima (3 columnas móvil, 5 tableta; en el ordenador, las que quepan de ≥140 px).
 - En el ordenador la portada ocupa todo el ancho (sin el máximo de 1200 px de `.page`). Los juegos sin
   datos salen como "Próximamente". Las cuentas (expansiones y cartas por juego) se cargan en paralelo.
+- **Sobres de hoy**: en el móvil, tarjeta bajo la barra de arriba; en el ordenador, compacta en la cabecera junto a
+  «Juegos» (texto + barra de 120 px). Es un `ng-template` pintado en los dos sitios y ocultado por CSS.
+- Skeletons con el tamaño medido de lo que sustituyen (recompensa 111/181 px, Seguir 150/153, Mis juegos 208/200 en
+  móvil/ordenador); repiten el fondo del skeleton porque las tarjetas llevan el suyo. El % de Seguir brilla
+  (`sk-text`) hasta que llegan los totales, en vez de mostrar un 0 % falso.
 
 ### Duelos (rediseño fase 12, fase 5)
 

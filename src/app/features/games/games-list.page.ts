@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, resource, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
@@ -51,7 +51,7 @@ interface GameTile {
  */
 @Component({
   selector: 'app-games-list-page',
-  imports: [RouterLink, CardFanComponent],
+  imports: [RouterLink, CardFanComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './games-list.page.html',
   styleUrl: './games-list.page.scss',
@@ -216,6 +216,8 @@ export class GamesListPage {
       return out;
     },
   });
+
+  protected readonly recentTotalsLoading = computed(() => this.recentTotals.isLoading() || !this.collection.loaded());
 
   protected recentPct(r: RecentExpansion): number | null {
     const total = this.recentTotals.value()?.get(r.expansionId);

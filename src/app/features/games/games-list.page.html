@@ -2,6 +2,9 @@
   <!-- Cabecera: en el móvil el título va en la barra de arriba; en el ordenador, título y buscador. -->
   <header class="head">
     <h1 class="head__title">Juegos</h1>
+    @if (packsLeft() !== null) {
+      <div class="limit-slot limit-slot--head"><ng-container [ngTemplateOutlet]="limitTpl" /></div>
+    }
     <label class="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
       <input
@@ -23,27 +26,9 @@
     <p class="event event--soon" role="status">{{ text }}</p>
   }
 
+  <!-- Móvil: los sobres de hoy bajo la cabecera (en el ordenador van en la cabecera, junto a «Juegos»). -->
   @if (packsLeft() !== null) {
-    <div class="limit" [class.is-low]="packsLeft()! <= 100" [class.is-empty]="packsLeft() === 0">
-      <p class="limit__text" id="limit-text">
-        @if (packsLeft() === 0) {
-          Has abierto los <strong class="num">{{ fmt(packLimit) }}</strong> sobres de hoy. Mañana más (a medianoche).
-        } @else {
-          Hoy te quedan <strong class="num">{{ fmt(packsLeft()!) }}</strong> de <span class="num">{{ fmt(packLimit) }}</span> sobres
-        }
-      </p>
-      <div
-        class="limit__bar"
-        role="progressbar"
-        aria-labelledby="limit-text"
-        aria-valuemin="0"
-        [attr.aria-valuemax]="packLimit"
-        [attr.aria-valuenow]="packsLeft()"
-        [attr.aria-valuetext]="fmt(packsLeft()!) + ' sobres de ' + fmt(packLimit)"
-      >
-        <span class="limit__fill" [style.width.%]="packsLeftPct()"></span>
-      </div>
-    </div>
+    <div class="limit-slot limit-slot--body"><ng-container [ngTemplateOutlet]="limitTpl" /></div>
   }
 
   <div class="top-row">
@@ -90,7 +75,7 @@
               <span class="follow__top" [class.has-art]="r.art">
                 @if (r.art) { <img class="follow__art" [src]="r.art" alt="" loading="lazy" decoding="async" /> }
                 <span class="abbr" aria-hidden="true">{{ r.abbr }}</span>
-                <span class="num small follow__pct">{{ recentPct(r) ?? 0 }}%</span>
+                <span class="num small follow__pct" [class.sk-text]="recentTotalsLoading()">{{ recentPct(r) ?? 0 }}%</span>
               </span>
               <strong class="follow__name">{{ r.name }}</strong>
               <span class="follow__game">{{ r.game.name }}</span>
@@ -186,3 +171,27 @@
     }
   </section>
 </section>
+
+<!-- Sobres que quedan hoy (se pinta en la cabecera del ordenador o bajo ella en el móvil). -->
+<ng-template #limitTpl>
+    <div class="limit" [class.is-low]="packsLeft()! <= 100" [class.is-empty]="packsLeft() === 0">
+      <p class="limit__text">
+        @if (packsLeft() === 0) {
+          Has abierto los <strong class="num">{{ fmt(packLimit) }}</strong> sobres de hoy. Mañana más (a medianoche).
+        } @else {
+          Hoy te quedan <strong class="num">{{ fmt(packsLeft()!) }}</strong> de <span class="num">{{ fmt(packLimit) }}</span> sobres
+        }
+      </p>
+      <div
+        class="limit__bar"
+        role="progressbar"
+        aria-label="Sobres que te quedan hoy"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="packLimit"
+        [attr.aria-valuenow]="packsLeft()"
+        [attr.aria-valuetext]="fmt(packsLeft()!) + ' sobres de ' + fmt(packLimit)"
+      >
+        <span class="limit__fill" [style.width.%]="packsLeftPct()"></span>
+      </div>
+    </div>
+</ng-template>

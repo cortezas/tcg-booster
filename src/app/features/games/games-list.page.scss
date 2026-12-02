@@ -721,23 +721,82 @@ button:focus-visible {
 }
 
 // ── Skeletons de carga ──
+// Con el tamaño de lo que sustituyen (medido a 390 y en el ordenador). Repiten el fondo del skeleton porque
+// `.reward`, `.follow__card` y `.mine__card` llevan su propio fondo y lo taparían.
+.reward.skeleton,
+.follow__card.skeleton,
+.mine__card.skeleton {
+  background: linear-gradient(100deg, #141824 30%, #1d2232 50%, #141824 70%);
+  background-size: 300% 100%;
+  box-shadow: none;
+}
 .sk-title {
   display: block;
   width: 140px;
   height: 20px;
-  margin-bottom: 10px;
 }
 .reward--sk {
-  min-height: 84px;
-  border-radius: 18px;
+  min-height: 111px;
+  border-radius: 20px;
 }
 .follow__card--sk {
-  min-height: 150px;
+  height: 150px;
   border-radius: 16px;
-  box-shadow: none;
 }
 .mine__card--sk {
-  min-height: 200px;
+  min-height: 208px;
   border-radius: 18px;
-  box-shadow: none;
+}
+@media (min-width: 1024px) {
+  .reward--sk {
+    min-height: 181px;
+    border-radius: 22px;
+  }
+  .follow__card--sk {
+    height: 153px;
+  }
+  .mine__card--sk {
+    min-height: 0;
+    height: 200px;
+    border-radius: 20px;
+  }
+}
+
+// ── Sobres de hoy: bajo la cabecera en el móvil; en el ordenador, compacto junto a «Juegos» ──
+.limit-slot--head {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .limit-slot--body {
+    display: none;
+  }
+  .head__title {
+    flex: none;
+  }
+  .limit-slot--head {
+    display: block;
+    min-width: 0;
+    margin-right: auto;
+
+    .limit {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 12px;
+    }
+    .limit__text {
+      min-width: 0;
+      margin: 0;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .limit__bar {
+      flex: none;
+      width: 120px;
+      height: 5px;
+    }
+  }
 }
