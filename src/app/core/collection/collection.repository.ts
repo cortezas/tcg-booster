@@ -87,6 +87,8 @@ export abstract class CollectionRepository {
 
 /** Copias que hacen falta para la dorada (se gastan todas menos una: la carta sigue en la colección). */
 export const GOLDEN_COPIES = 10;
+/** Rareza mínima para fundir una carta en dorada (especial = la «blanca»; y la hiper). Solo lo comprueba el cliente. */
+export const GOLDEN_MIN_TIER: RarityTier = 'special';
 /**
  * Copias para cada nivel de estrellas (★ fundida, ★★ forjada, ★★★ ascendida); se gastan todas menos una.
  * OJO: duplicado en SQL (`golden_star_cost`, migración *_golden_stars.sql): cambia los dos.

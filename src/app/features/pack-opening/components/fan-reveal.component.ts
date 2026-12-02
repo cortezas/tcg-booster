@@ -151,8 +151,10 @@ export class FanRevealComponent {
   protected onKey(e: KeyboardEvent): void {
     if (e.key !== ' ' && e.key !== 'Enter') return;
     const target = e.target as HTMLElement | null;
-    if (e.repeat || (target && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName))) return;
+    if (target && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName)) return;
+    // También con la tecla mantenida: si no, cada repetición de Espacio desplaza la pantalla.
     e.preventDefault();
+    if (e.repeat) return;
     const next = this.items().findIndex((_, i) => !this.up().has(i));
     if (next >= 0) this.tap(next);
     else this.finished.emit();

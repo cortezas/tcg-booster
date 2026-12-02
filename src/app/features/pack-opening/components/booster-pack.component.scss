@@ -30,6 +30,13 @@
   }
 }
 
+// El anillo de foco es para llegar con el tabulador. Rasgando (Espacio mantenido) salía como un recuadro azul
+// detrás del sobre: en cuanto se empieza a abrir, fuera.
+:host(.is-tearing) .pack:focus-visible,
+:host(.is-torn) .pack:focus-visible {
+  outline: none;
+}
+
 .pack__flipper {
   position: absolute;
   inset: 0;

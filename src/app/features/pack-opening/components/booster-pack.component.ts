@@ -193,13 +193,16 @@ export class BoosterPackComponent {
 
   /**
    * Ordenador: Espacio o Intro rasgan el sobre aunque no tenga el foco. No con la tecla mantenida (venía de pasar
-   * cartas y abriría el siguiente sin querer) ni escribiendo o pulsando un botón.
+   * cartas y abriría el siguiente sin querer) ni escribiendo o pulsando un botón. Espacio nunca desplaza la pantalla
+   * mientras está el sobre (mantenerlo hacía scroll con cada repetición).
    */
   protected onDocKey(e: KeyboardEvent): void {
     if (e.key !== ' ' && e.key !== 'Enter') return;
-    if (e.repeat || e.defaultPrevented || this.torn() || this.sealed()) return;
     const target = e.target as HTMLElement | null;
-    if (target && (target === this.packEl().nativeElement || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName))) return;
+    if (target && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName)) return;
+    const handled = e.defaultPrevented;
+    if (e.key === ' ') e.preventDefault();
+    if (e.repeat || handled || this.torn() || this.sealed() || target === this.packEl().nativeElement) return;
     e.preventDefault();
     this.onActivate();
   }

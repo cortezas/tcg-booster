@@ -1,3 +1,4 @@
+import { isMissingObject } from '../../../core/social/db-missing';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -17,7 +18,7 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
-import { GOLDEN_LEVEL_NAMES, GOLDEN_STAR_COSTS, InsufficientDustError, nextStarCost } from '../../../core/collection/collection.repository';
+import { GOLDEN_LEVEL_NAMES, GOLDEN_MIN_TIER, GOLDEN_STAR_COSTS, InsufficientDustError, nextStarCost } from '../../../core/collection/collection.repository';
 import { CollectionService } from '../../../core/collection/collection.service';
 import { CardImagesService } from '../../../core/data/card-images.service';
 import { CardInfoService, euros } from '../../../core/data/card-info.service';
@@ -327,8 +328,8 @@ export class CardDetailComponent {
   /** Durante la animación se enseñan las de antes hasta que sale el sello. */
   private readonly heldStars = signal<number | null>(null);
   protected readonly shownStars = computed(() => this.heldStars() ?? this.stars());
-  /** Solo las buenas (ultra o mejor) se funden. */
-  protected readonly canForge = computed(() => this.owned() && tierScore(this.tier()) >= tierScore('ultra'));
+  /** Solo se funden las de nivel especial (la rareza «blanca») o hiper (usuario, 02-12-2026; antes ultra o mejor). */
+  protected readonly canForge = computed(() => this.owned() && tierScore(this.tier()) >= tierScore(GOLDEN_MIN_TIER));
   protected readonly nextCost = computed(() => nextStarCost(this.stars()));
   protected readonly forgeProgress = computed(() => Math.min(this.count(), this.nextCost() ?? 0));
   protected readonly forgeReady = computed(() => !!this.nextCost() && this.count() >= this.nextCost()!);
@@ -380,7 +381,13 @@ export class CardDetailComponent {
       clearTimeout(this.fuseTimer);
       this.fusing.set(false);
       this.heldStars.set(null);
-      this.error.set(err instanceof Error && /copias|dorada|nivel/.test(err.message) ? err.message : 'No se pudo fundir. Prueba otra vez.');
+      this.error.set(
+        isMissingObject(err)
+          ? 'Fundir aún no está activado en el servidor. Tus copias siguen intactas.'
+          : err instanceof Error && /copias|dorada|nivel/.test(err.message)
+            ? err.message
+            : 'No se pudo fundir. Prueba otra vez.',
+      );
       return;
     }
     this.reverseView.set(false);

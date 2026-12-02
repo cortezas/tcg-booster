@@ -463,7 +463,9 @@ export class SocialPage {
       const [rows, counts, tiers, allExpansions, challengePoints] = await Promise.all([
         this.social.leaderboard(),
         this.social.expansionCounts(),
-        this.social.tierCounts(),
+        // Si tarda demasiado (sin la migración *_social_speed.sql), los puntos salen sin el extra por rareza en vez
+        // de tumbar el ranking y los amigos.
+        this.social.tierCounts().catch(() => new Map()),
         Promise.all(POINT_GAMES.map((g) => this.catalog.expansions(g.id).catch(() => []))),
         this.extras.challengePoints().catch(() => new Map<string, number>()),
       ]);

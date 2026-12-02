@@ -135,10 +135,11 @@ export class DuelRevealComponent {
   /** Teclado: Espacio / Intro, siguiente pareja. */
   @HostListener('document:keydown', ['$event'])
   protected onKey(e: KeyboardEvent): void {
-    if ((e.key !== ' ' && e.key !== 'Enter') || e.repeat) return;
+    if (e.key !== ' ' && e.key !== 'Enter') return;
     const t = e.target as HTMLElement | null;
     if (t && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName)) return;
+    // También con la tecla mantenida: si no, cada repetición de Espacio desplaza la pantalla.
     e.preventDefault();
-    this.next();
+    if (!e.repeat) this.next();
   }
 }

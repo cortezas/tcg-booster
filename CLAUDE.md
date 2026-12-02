@@ -161,6 +161,12 @@ sobre `collections.first_obtained_at`), Siempre = puntos u otra métrica (desple
 subidas/bajadas respecto al último día que entraste (localStorage `tb-social-rank`, sin histórico en servidor).
 Ordenador (≥1024): 3 columnas (amigos · muro · ranking semanal, cambio pendiente y duelos). "Proponer un cambio" /
 "Retar a un amigo" abren una hoja para elegir amigo (`/social/:u?retar=1` abre el reto).
+**Rendimiento (02-12-2026)**: `social_tier_counts`, `social_best_pulls` y `social_top_pulls` recorrían el jsonb de todos
+los sobres (1-2 s de media, hasta 8 s → errores). Migración `*_social_speed.sql`: tabla `pulled_cards` (una fila por
+usuario y carta sacada de sobres, mantenida por trigger al insertar en `pack_openings`) y las tres funciones leen de ahí;
+más el índice `(user_id, opened_at desc, id)` del historial. Lo que falta en la BD (migraciones sin aplicar) se recuerda en
+`core/social/db-missing.ts` para no repetir llamadas que siempre fallan. `tierCounts` nunca tumba el ranking (sin él, los
+puntos van sin el extra por rareza).
 Ojo: `social_best_pulls` supera el tiempo máximo del servidor (8 s) con tantos sobres: va en su propio `resource` y
 solo se pide en Siempre · Mejor carta; nunca meterla en el `Promise.all` del ranking (lo tumbaba entero).
 `/social/:username`: comparar repetidas ("te puede dar" / "le puedes dar") y sus
@@ -569,7 +575,7 @@ guardados en el dispositivo.
 
 ### Cartas doradas (`GOLDEN_COPIES` = 10)
 
-- Con 10 copias de una carta ultra o mejor, en su ficha: "Fundir 10 en una dorada" → se gastan 9 (normales primero) y la
+- Con 10 copias de una carta **especial o hiper** (`GOLDEN_MIN_TIER`; la rareza «blanca» para arriba, usuario 02-12-2026; antes ultra o mejor), en su ficha: "Fundir 10 en una dorada" → se gastan 9 (normales primero) y la
   carta pasa a dorada para siempre (una por carta). Tabla `golden_cards` + `fuse_golden` (atómica); en local, meta `golden`.
   `CollectionService.golden()` / `fuseGolden()`.
 - En pruebas: varios diseños de la versión fundida (`goldStyle`: `gold` oro, `noir` blanco y negro, `chrome` cromada,

@@ -1,3 +1,4 @@
+import { isMissingObject, knownMissing, markMissing } from './db-missing';
 import { Injectable, inject } from '@angular/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -228,9 +229,15 @@ export class SocialService {
     const db = await this.db();
     const read = (cols: string) =>
       db.from('golden_cards').select(`${cols}, profiles(id, username)`).order('created_at', { ascending: false }).limit(limit);
-    // Sin la migración de estrellas la columna no existe: se lee sin ella.
-    let { data, error } = await read('card_id, game_id, expansion_id, created_at, stars');
-    if (error) ({ data, error } = await read('card_id, game_id, expansion_id, created_at'));
+    if (knownMissing('golden_cards')) return [];
+    // Sin la migración de estrellas la columna no existe: se lee sin ella (y no se vuelve a probar).
+    const base = 'card_id, game_id, expansion_id, created_at';
+    let { data, error } = await read(knownMissing('golden_cards.stars') ? base : `${base}, stars`);
+    if (error && isMissingObject(error)) markMissing('golden_cards');
+    else if (error && !knownMissing('golden_cards.stars')) {
+      markMissing('golden_cards.stars');
+      ({ data, error } = await read(base));
+    }
     if (error || !data) return [];
     return (data as unknown as Record<string, unknown>[]).flatMap((r) => {
       const p = r['profiles'] as Profile | Profile[] | null;

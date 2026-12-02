@@ -12,8 +12,8 @@
   (pointermove)="onPointerMove($event)"
   (pointerup)="onPointerUp()"
   (pointercancel)="onPointerUp()"
-  (keydown.enter)="onActivate()"
-  (keydown.space)="onActivate(); $event.preventDefault()"
+  (keydown.enter)="!$any($event).repeat && onActivate()"
+  (keydown.space)="!$any($event).repeat && onActivate(); $event.preventDefault()"
 >
   <!-- Aura de "aquí hay algo bueno": no dice qué es. -->
   <div class="pack__aura" aria-hidden="true">

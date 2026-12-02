@@ -1,3 +1,4 @@
+import { isMissingObject, knownMissing, markMissing } from '../social/db-missing';
 import { madridDay } from '../economy/limits';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -252,11 +253,16 @@ export class SupabaseCollectionRepository extends CollectionRepository {
   }
 
   async getShopInventory(): Promise<Record<string, number>> {
+    if (knownMissing('shop_packs')) return {};
     const db = await this.client();
     const uid = await this.userId();
     const rows = await fetchAllPages<{ kind: string }>((from, to) =>
       db.from('shop_packs').select('kind').eq('user_id', uid).is('used_at', null).order('id').range(from, to),
-    );
+    ).catch((err: unknown) => {
+      if (!isMissingObject(err)) throw err;
+      markMissing('shop_packs');
+      return [];
+    });
     const inv: Record<string, number> = {};
     for (const r of rows) inv[r.kind] = (inv[r.kind] ?? 0) + 1;
     return inv;
@@ -287,8 +293,13 @@ export class SupabaseCollectionRepository extends CollectionRepository {
   }
 
   async getSeasonElite(season: string): Promise<boolean> {
+    if (knownMissing('season_elite')) return false;
     const db = await this.client();
     const { data, error } = await db.from('season_elite').select('season').eq('user_id', await this.userId()).eq('season', season).maybeSingle();
+    if (error && isMissingObject(error)) {
+      markMissing('season_elite');
+      return false;
+    }
     if (error) throw error;
     return !!data;
   }
@@ -309,8 +320,21 @@ export class SupabaseCollectionRepository extends CollectionRepository {
       fetchAllPages<{ card_id: string; stars?: number }>((from, to) =>
         db.from('golden_cards').select(cols).eq('user_id', uid).order('card_id').range(from, to) as never,
       );
+    if (knownMissing('golden_cards')) return {};
     // Sin la migración de estrellas (*_golden_stars.sql) la columna no existe: todas de 1 estrella.
-    const rows = await read('card_id, stars').catch(() => read('card_id'));
+    // Lo que falta se recuerda (db-missing) para no repetir llamadas que fallan siempre.
+    let rows: { card_id: string; stars?: number }[];
+    try {
+      rows = await read(knownMissing('golden_cards.stars') ? 'card_id' : 'card_id, stars');
+    } catch (err) {
+      if (isMissingObject(err)) {
+        markMissing('golden_cards');
+        return {};
+      }
+      if (knownMissing('golden_cards.stars')) throw err;
+      markMissing('golden_cards.stars');
+      rows = await read('card_id');
+    }
     return Object.fromEntries(rows.map((r) => [r.card_id, r.stars ?? 1]));
   }
 
