@@ -100,7 +100,8 @@
     border-color: var(--accent-2);
   }
   input {
-    flex: 1;
+    flex: 1 1 0;
+    width: 0;
     min-width: 0;
     border: 0;
     outline: none;
@@ -108,18 +109,44 @@
     color: var(--text);
     font: 16px var(--font-body);
   }
+  // Móvil: el buscador en su línea; debajo, Filtros y los dos chips en una sola fila.
+  @media (max-width: 1023px) {
+    flex-basis: 100%;
+  }
   @media (min-width: 1024px) {
-    flex: 0 0 280px;
+    flex: 1 1 160px;
+    min-width: 150px;
+    max-width: 280px;
   }
 }
 .filters__wide {
   display: none;
 }
 .filters__more {
+  flex: none;
   gap: 6px;
 }
 .filters__chips {
-  flex-basis: 100%;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0;
+
+  .chip {
+    flex: none;
+  }
+}
+.sm {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .filters__chips .lg {
+    display: none;
+  }
+  .filters__chips .sm {
+    display: inline;
+  }
 }
 .filters__sort {
   display: none;
@@ -133,7 +160,7 @@
     display: none;
   }
   .filters__chips {
-    flex-basis: auto;
+    flex: none;
   }
   .filters__sort {
     display: block;
@@ -493,6 +520,7 @@
 
   .search {
     flex: none;
+    max-width: none;
   }
 }
 .sell__filters {

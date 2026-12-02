@@ -6,6 +6,8 @@ import { ListingView, dustText } from './market';
 export interface ShelfTab {
   key: string;
   label: string;
+  /** Texto corto para el móvil (si no, el mismo `label`). */
+  short?: string;
   items: readonly ListingView[];
 }
 
@@ -25,7 +27,8 @@ export interface ShelfTab {
         <div class="segment" role="tablist" aria-label="Destacadas">
           @for (t of visible(); track t.key) {
             <button type="button" role="tab" class="segment__b" [class.on]="t.key === cur?.key" [attr.aria-selected]="t.key === cur?.key" (click)="active.set(t.key)">
-              {{ t.label }} <span class="n">{{ t.items.length }}</span>
+              <span class="lg">{{ t.label }}</span><span class="sm">{{ t.short ?? t.label }}</span>
+              <span class="n">{{ t.items.length }}</span>
             </button>
           }
         </div>
@@ -66,13 +69,32 @@ export interface ShelfTab {
         align-self: flex-start;
       }
 
+      // Móvil: todo dentro del marco (segmento a lo ancho y la fila con su margen interior).
       @media (max-width: 1023px) {
-        padding: 12px 0 14px;
-        gap: 10px;
+        padding: 12px;
+        gap: 12px;
+        border-radius: 18px;
 
         .segment {
-          margin: 0 12px;
+          align-self: stretch;
+          display: flex;
+
+          .segment__b {
+            flex: 1 1 auto;
+            padding: 0 10px;
+          }
         }
+      }
+    }
+    .sm {
+      display: none;
+    }
+    @media (max-width: 1023px) {
+      .lg {
+        display: none;
+      }
+      .sm {
+        display: inline;
       }
     }
     .row {
@@ -87,7 +109,7 @@ export interface ShelfTab {
 
       @media (max-width: 1023px) {
         gap: 10px;
-        padding: 4px 12px 6px;
+        padding: 4px 2px 2px;
         scrollbar-width: none;
       }
     }

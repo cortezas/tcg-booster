@@ -228,7 +228,7 @@ export class MarketTabComponent {
   protected readonly shelf = computed<ShelfTab[]>(() => {
     const others = this.rows().filter((r) => !r.v.mine).map((r) => r.v);
     return [
-      { key: 'need', label: 'Te faltan y están a la venta', items: others.filter((l) => l.owned === 0).slice(0, 16) },
+      { key: 'need', label: 'Te faltan y están a la venta', short: 'Te faltan', items: others.filter((l) => l.owned === 0).slice(0, 16) },
       { key: 'deal', label: 'Chollos', items: others.filter((l) => l.deal).slice(0, 16) },
       { key: 'new', label: 'Recién puestas', items: [...others].sort((a, b) => b.createdAt - a.createdAt).slice(0, 12) },
     ];

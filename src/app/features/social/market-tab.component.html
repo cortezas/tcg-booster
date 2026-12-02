@@ -39,7 +39,7 @@
   <div class="filters" role="search">
     <label class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-      <input type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre" [value]="q()" (input)="setQuery($any($event.target).value)" />
+      <input type="search" placeholder="Buscar carta" aria-label="Buscar por nombre" [value]="q()" (input)="setQuery($any($event.target).value)" />
     </label>
     <div class="filters__wide">
       <app-dropdown label="Juego" [options]="gameOpts()" [value]="fGame()" (changed)="setParam('juego', $event)" />
@@ -50,7 +50,7 @@
       Filtros @if (activeFilters()) { <span class="cnt">{{ activeFilters() }}</span> }
     </button>
     <div class="chip-row filters__chips">
-      <button type="button" class="chip" [class.active]="fMissing()" [attr.aria-pressed]="fMissing()" (click)="setParam('faltan', fMissing() ? null : '1')">Solo las que me faltan</button>
+      <button type="button" class="chip" [class.active]="fMissing()" [attr.aria-pressed]="fMissing()" (click)="setParam('faltan', fMissing() ? null : '1')"><span class="lg">Solo las que me faltan</span><span class="sm">Me faltan</span></button>
       <button type="button" class="chip" [class.active]="fReverse()" [attr.aria-pressed]="fReverse()" (click)="setParam('inverso', fReverse() ? null : '1')">Holo inverso</button>
     </div>
     <app-dropdown class="filters__sort" label="Ordenar por" [options]="sorts" [value]="fSort()" (changed)="setParam('orden', $event === 'recent' ? null : $event)" />
