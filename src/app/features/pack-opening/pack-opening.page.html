@@ -160,7 +160,7 @@
           <p class="god-banner" role="status">Sobre dios</p>
         }
         @if (duelView(); as d) {
-          <app-duel-reveal [mine]="d.mine" [theirs]="d.theirs" [rival]="d.rival" [me]="myName()" (finished)="onRevealFinished()" />
+          <app-duel-reveal [mine]="d.mine" [theirs]="d.theirs" [rival]="d.rival" [me]="myName()" [expansion]="d.expansion" (finished)="onRevealFinished()" />
         } @else if (useFan()) {
           @for (r of [round()]; track r) {
             <app-fan-reveal [items]="items()" [gameId]="gameId()" (finished)="onRevealFinished()" />

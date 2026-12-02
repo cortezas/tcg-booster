@@ -1,0 +1,225 @@
+@if (loading()) {
+  <div class="sk-wrap" aria-busy="true" aria-label="Cargando duelos">
+    <span class="skeleton sk-score"></span>
+    <span class="skeleton sk-row"></span>
+    <div class="grid2"><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span></div>
+  </div>
+} @else if (failed()) {
+  <section class="panel error" role="alert">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z" /><path d="M12 10v4M12 17.5v.01" /></svg>
+    <div class="error__t">
+      <b>No hemos podido cargar tus duelos</b>
+      <span class="dim">Los sobres de los duelos no se abren hasta que pulses tú, así que no te pierdes nada.</span>
+    </div>
+    <button type="button" class="btn btn--primary" (click)="retry()">Reintentar</button>
+  </section>
+} @else if (empty()) {
+  <section class="panel empty">
+    <div class="empty__art" aria-hidden="true">
+      <span class="avatar avatar--lg">T</span>
+      <span class="vs vs--lg">VS</span>
+      <span class="avatar avatar--lg avatar--ghost">+</span>
+    </div>
+    <h2>Todavía no te has batido con nadie</h2>
+    <p class="dim">
+      Reta a un amigo: abrís un sobre cada uno de la misma expansión y gana la mejor carta. La primera victoria te da la
+      medalla Duelista.
+    </p>
+    <button type="button" class="btn btn--primary" (click)="openSheet()">Retar a un amigo</button>
+  </section>
+} @else {
+  <!-- Marcador -->
+  @let r = record();
+  @let m = medal();
+  <section class="panel score" aria-label="Marcador de duelos">
+    <div class="score__title">
+      <span class="eyebrow">Tus duelos</span>
+      <b class="display">Marcador</b>
+    </div>
+    <div class="score__kpis">
+      <div class="stat-kpi"><b>{{ r.wins }}</b><span>Victorias</span></div>
+      <div class="stat-kpi dim"><b>{{ r.losses }}</b><span>Derrotas</span></div>
+      <div class="stat-kpi">
+        <b class="streak">{{ r.streak }}
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.6 1.3-4.2 2.6-5.4.3 1.8 1.2 2.9 2.4 3.4C11.4 8.4 11.3 5.2 12 2z" /></svg>
+        </b>
+        <span>Racha</span>
+      </div>
+      <div class="pct">
+        <span class="progress-ring" [style.--p]="r.pct" [style.--size]="'52px'"><span>{{ r.pct }}%</span></span>
+        <span class="pct__t">Ganados</span>
+      </div>
+    </div>
+    <div class="score__medal">
+      <span class="medal" [class.medal--silver]="m.medal === 'silver'" [class.medal--off]="!m.medal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 17.5 6-6M3 3l7.5 7.5M14.5 6.5 21 13M3 21l6-6M13 19l6-6M5 13l6 6" /></svg>
+      </span>
+      <div class="score__medal-t">
+        <b>{{ m.label }}</b>
+        <span class="meter"><i [style.width.%]="m.pct"></i></span>
+        <span class="faint">
+          @if (m.next !== null) { {{ r.wins }} / {{ m.next }} victorias para la siguiente } @else { Medalla máxima }
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <div class="intro">
+    <p class="dim">Cada uno abre un sobre de la misma expansión. Gana la mejor carta; si empatan, decide la suma. Las victorias dan XP del pase.</p>
+    <button type="button" class="btn btn--primary intro__cta" (click)="openSheet()">Retar a un amigo</button>
+  </div>
+  @if (msg(); as e) { <p class="msg-err" role="alert">{{ e }}</p> }
+
+  <!-- Te retan -->
+  @if (groups().challenges.length) {
+    <h2 class="eyebrow sect sect--on">Te retan <span class="cnt">{{ groups().challenges.length }}</span></h2>
+    <div class="grid2">
+      @for (v of groups().challenges; track v.duel.id) {
+        <article class="panel hl challenge">
+          <app-card-spread class="challenge__fan" [cards]="backs" [cardWidth]="fanW" still role="img" [attr.aria-label]="'Sobre de ' + v.rival.username + ' sin revelar'" />
+          <div class="challenge__t">
+            <span class="who"><span class="avatar avatar--sm" aria-hidden="true">{{ initial(v.rival.username) }}</span><span class="faint">{{ ago(v.duel.createdAt) }}</span></span>
+            <b class="display challenge__h">¡{{ v.rival.username }} te reta en {{ v.duel.expansionName }}!</b>
+            <span class="dim small">
+              @if (v.theirs !== null) { Ya ha abierto su sobre: ábrelo y lo veréis cara a cara. } @else { Aún no ha abierto el suyo. }
+            </span>
+            <div class="actions">
+              <button type="button" class="btn btn--primary btn--sm" [disabled]="busy() === v.duel.id" (click)="open(v)">Abrir mi sobre</button>
+              <button type="button" class="btn btn--ghost btn--sm" [disabled]="busy() === v.duel.id" (click)="decline(v)">Rechazar</button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- En curso -->
+  @if (groups().ongoing.length) {
+    <h2 class="eyebrow sect">En curso</h2>
+    @for (v of groups().ongoing; track v.duel.id) {
+      @let mc = myCard(v);
+      <article class="vsc vsc--row">
+        <div class="vside vside--me">
+          <div class="vside__t vside__t--end">
+            <b>Tú</b>
+            @if (mc) { <span class="rarity-pill" [attr.data-tier]="mc.tier">{{ mc.name }}</span> } @else { <span class="faint small">Sin abrir</span> }
+          </div>
+          @if (mc) {
+            <img class="vcard" [attr.data-tier]="mc.tier" [src]="mc.imageSmall" alt="" loading="lazy" decoding="async" />
+          } @else {
+            <span class="vcard vcard--back" aria-hidden="true"></span>
+          }
+          <span class="avatar avatar--me" aria-hidden="true">T</span>
+        </div>
+        <div class="vmid"><span class="vs">VS</span><span class="faint small">{{ v.duel.expansionName }}</span></div>
+        <div class="vside">
+          <span class="avatar" aria-hidden="true">{{ initial(v.rival.username) }}</span>
+          <span class="vcard vcard--back" aria-hidden="true"></span>
+          <div class="vside__t">
+            <b>{{ v.rival.username }}</b>
+            <span class="faint small">
+              @if (v.mine === null) { {{ ago(v.duel.createdAt) }} } @else { Aún no ha abierto }
+            </span>
+          </div>
+        </div>
+        <div class="vsc__end">
+          @if (v.mine === null) {
+            <button type="button" class="btn btn--primary btn--sm" (click)="open(v)">Abrir mi sobre</button>
+          } @else {
+            <span class="faint small">{{ ongoingText(v) }}</span>
+          }
+        </div>
+      </article>
+    }
+  }
+
+  <!-- Terminados -->
+  @if (groups().finished.length) {
+    <h2 class="eyebrow sect">Terminados</h2>
+    <div class="grid2">
+      @for (v of groups().finished; track v.duel.id) {
+        @let res = resultText(v);
+        @let mc = myCard(v);
+        @let tc = theirCard(v);
+        <article class="vsc" [attr.data-result]="v.result">
+          <header class="vsc__head">
+            <span class="badge" [class]="'badge ' + res.cls">{{ res.text }}</span>
+            <span class="dim small vsc__exp">{{ v.duel.expansionName }} · {{ ago(v.duel.createdAt) }}</span>
+            @if (v.result === 'win') { <span class="num dust small">+{{ duelXp }} XP</span> }
+          </header>
+          @if (v.duel.status === 'declined') {
+            <p class="faint small">{{ v.iChallenged ? v.rival.username + ' no aceptó el reto' : 'Rechazaste el reto' }}</p>
+          } @else {
+            <div class="vsc__body">
+              <div class="vside">
+                @if (mc) {
+                  <img class="vcard vcard--lg" [class.is-win]="v.result === 'win'" [attr.data-tier]="mc.tier" [src]="mc.imageSmall" alt="" loading="lazy" decoding="async" />
+                } @else { <span class="vcard vcard--lg vcard--back" aria-hidden="true"></span> }
+                <div class="vside__t">
+                  <span class="who"><span class="avatar avatar--sm avatar--me" aria-hidden="true">T</span><b>Tú</b></span>
+                  @if (mc) { <span class="rarity-pill" [attr.data-tier]="mc.tier">{{ mc.rarity | rarityLabel }}</span> }
+                  <b class="num big">{{ num(v.mine) }}</b>
+                </div>
+              </div>
+              <span class="vs vs--dim">VS</span>
+              <div class="vside vside--them">
+                <div class="vside__t vside__t--end">
+                  <span class="who"><b>{{ v.rival.username }}</b><span class="avatar avatar--sm" aria-hidden="true">{{ initial(v.rival.username) }}</span></span>
+                  @if (tc) { <span class="rarity-pill" [attr.data-tier]="tc.tier">{{ tc.rarity | rarityLabel }}</span> }
+                  <b class="num big">{{ num(v.theirs) }}</b>
+                </div>
+                @if (tc) {
+                  <img class="vcard vcard--lg" [class.is-win]="v.result === 'lose'" [attr.data-tier]="tc.tier" [src]="tc.imageSmall" alt="" loading="lazy" decoding="async" />
+                } @else { <span class="vcard vcard--lg vcard--back" aria-hidden="true"></span> }
+              </div>
+            </div>
+            <span class="sr-only">Tú {{ num(v.mine) }}, {{ v.rival.username }} {{ num(v.theirs) }}: {{ res.text }}</span>
+          }
+        </article>
+      }
+    </div>
+  }
+}
+
+<!-- Móvil: botón flotante -->
+@if (!empty() && !loading() && !failed()) {
+  <button type="button" class="btn btn--primary fab" (click)="openSheet()">Retar a un amigo</button>
+}
+
+<!-- Hoja: retar a un amigo -->
+@if (sheet()) {
+  <div class="sheet-backdrop" aria-hidden="true" (click)="sheet.set(false)"></div>
+  <section class="rsheet" role="dialog" aria-modal="true" aria-labelledby="retar-h" (keydown.escape)="sheet.set(false)">
+    <header class="rsheet__head">
+      <div>
+        <h2 id="retar-h" class="display">Retar a un amigo</h2>
+        <p class="dim small">Un sobre gratis para cada uno, de la misma expansión. Gana la mejor carta.</p>
+      </div>
+      <button type="button" class="icon-btn" aria-label="Cerrar" (click)="sheet.set(false)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </header>
+    <span class="eyebrow">Amigo</span>
+    @if (friends().length) {
+      <div class="friends" role="radiogroup" aria-label="Amigo">
+        @for (f of friends(); track f.id) {
+          <button type="button" class="opt" role="radio" [attr.aria-checked]="friend()?.id === f.id" [class.on]="friend()?.id === f.id" (click)="friend.set(f)">
+            <span class="avatar avatar--lg" aria-hidden="true">{{ initial(f.username) }}</span>
+            <b>{{ f.username }}</b>
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="faint small">Aún no hay más jugadores.</p>
+    }
+    <span class="eyebrow">Expansión</span>
+    <div class="pickers">
+      <app-dropdown label="Juego" [options]="gameOptions" [value]="game()" (changed)="setGame($event)" />
+      <app-dropdown label="Expansión" [options]="expOptions()" [value]="expChosen()?.value ?? null" (changed)="expansion.set($event)" />
+    </div>
+    @if (msg(); as e) { <p class="msg-err" role="alert">{{ e }}</p> }
+    <button type="button" class="btn btn--primary rsheet__go" [disabled]="!friend() || !expChosen() || creating()" (click)="challenge()">
+      @if (creating()) { Creando el duelo… } @else { Retar a {{ friend()?.username ?? '…' }}@if (expChosen(); as e) { en {{ e.label }} } }
+    </button>
+  </section>
+}

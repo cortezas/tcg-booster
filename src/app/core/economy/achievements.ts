@@ -151,6 +151,9 @@ interface Single {
 
 const fmt = (n: number) => n.toLocaleString('es-ES');
 
+/** Niveles de la medalla Duelista (victorias). */
+export const DUEL_LEVELS: readonly number[] = [1, 5, 20, 50, 100, 250, 500, 1000];
+
 const TRACKS: readonly Track[] = [
   { id: 'packs', title: 'Rasgador', description: 'Abre {n} sobres', levels: [10, 100, 500, 2000, 10000, 50000, 150000, 500000], value: (s) => s.packs },
   { id: 'unique', title: 'Coleccionista', description: 'Consigue {n} cartas distintas', levels: [100, 500, 2000, 5000, 10000, 25000, 50000, 100000], value: (s) => s.unique },
@@ -162,7 +165,7 @@ const TRACKS: readonly Track[] = [
   { id: 'craft', title: 'A medida', description: 'Compra {n} cartas con polvo', levels: [1, 10, 50, 200, 500, 1000, 2500, 5000], value: (s) => s.crafted },
   { id: 'points', title: 'Puntuación', description: 'Llega a {n} puntos', levels: [1000, 5000, 20000, 100000, 250000, 500000, 1000000, 2500000], value: (s) => s.points },
   { id: 'challenges', title: 'Retador', description: 'Completa {n} retos semanales', levels: [1, 6, 20, 50, 100, 150, 200, 300], value: (s) => s.challenges },
-  { id: 'duels', title: 'Duelista', description: 'Gana {n} duelos de sobres', levels: [1, 5, 20, 50, 100, 250, 500, 1000], value: (s) => s.duelWins },
+  { id: 'duels', title: 'Duelista', description: 'Gana {n} duelos de sobres', levels: DUEL_LEVELS, value: (s) => s.duelWins },
 ];
 
 const firstOf = (tier: RarityTier, title: string, description: string): Single => ({

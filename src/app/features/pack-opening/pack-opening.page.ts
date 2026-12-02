@@ -315,6 +315,7 @@ export class PackOpeningPage {
     const mine: DuelCard[] = items.map((it) => ({
       cardId: it.pulled.card.id,
       name: it.pulled.card.name,
+      rarity: it.pulled.card.rarity,
       imageSmall: it.pulled.card.imageSmall,
       tier: it.pulled.tier,
       reverse: it.pulled.reverse,
@@ -323,12 +324,13 @@ export class PackOpeningPage {
     const theirs: DuelCard[] = data.rivalCards.map((c) => ({
       cardId: c.cardId,
       name: c.name,
+      rarity: c.rarity,
       imageSmall: c.imageSmall,
       tier: c.tier,
       reverse: c.reverse,
       price: price(c.cardId, c.reverse),
     }));
-    return { mine, theirs, rival: data.rival.username };
+    return { mine, theirs, rival: data.rival.username, expansion: data.duel.expansionName };
   });
   protected readonly myName = computed(() => this.auth.username() ?? 'Tú');
 

@@ -1,0 +1,84 @@
+<section class="duel" [attr.aria-label]="'Duelo cara a cara con ' + rival()">
+  <header class="duel__head">
+    <div class="who">
+      <span class="avatar avatar--me" aria-hidden="true">{{ initial(me()) }}</span>
+      <div class="who__t">
+        <b>Tú</b>
+        <b class="num score" aria-live="polite">{{ num(running().mine) }}</b>
+      </div>
+    </div>
+    <div class="duel__vs">
+      <span class="vsbig">VS</span>
+      <span class="faint">@if (expansion()) { {{ expansion() }} · }un sobre cada uno</span>
+    </div>
+    <div class="who who--them">
+      <div class="who__t">
+        <b>{{ rival() }}</b>
+        <b class="num score">{{ num(running().theirs) }}</b>
+      </div>
+      <span class="avatar" aria-hidden="true">{{ initial(rival()) }}</span>
+    </div>
+  </header>
+
+  <span class="eyebrow duel__sub">De peor a mejor carta</span>
+
+  <ol class="pairs">
+    @for (p of pairs(); track $index; let i = $index) {
+      @if (i < step()) {
+        <li class="prow pair-in" [class.is-best]="i === lastIndex()">
+          <div class="pcard">
+            @if (p.mine; as c) {
+              <img class="pimg" [class.is-win]="p.result === 'win'" [attr.data-tier]="c.tier" [src]="c.imageSmall" alt="" />
+              <div class="pcard__t">
+                <b>{{ c.name }}</b>
+                <span class="rarity-pill" [attr.data-tier]="c.tier">@if (c.rarity) { {{ c.rarity | rarityLabel }} } @else { {{ c.tier }} }</span>
+              </div>
+            } @else {
+              <span class="faint">—</span>
+            }
+          </div>
+          <span class="res" [class.res--w]="p.result === 'win'" [class.res--l]="p.result === 'lose'" [class.res--t]="p.result === 'tie'">{{ resText(p.result) }}</span>
+          <div class="pcard pcard--them">
+            @if (p.theirs; as c) {
+              <div class="pcard__t">
+                <b>{{ c.name }}</b>
+                <span class="rarity-pill" [attr.data-tier]="c.tier">@if (c.rarity) { {{ c.rarity | rarityLabel }} } @else { {{ c.tier }} }</span>
+              </div>
+              <img class="pimg" [class.is-win]="p.result === 'lose'" [attr.data-tier]="c.tier" [src]="c.imageSmall" alt="" />
+            } @else {
+              <span class="faint">—</span>
+            }
+          </div>
+        </li>
+      }
+    }
+  </ol>
+
+  @if (done()) {
+    <div class="final pair-in" [attr.data-result]="winner()" role="status">
+      <svg class="final__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z" /></svg>
+      <div class="final__t">
+        <b class="display">
+          @switch (winner()) {
+            @case ('win') { ¡Ganas el duelo! }
+            @case ('lose') { Gana {{ rival() }} }
+            @default { Empate }
+          }
+          <span class="num">{{ num(running().mine) }} – {{ num(running().theirs) }}</span>
+        </b>
+        <span class="dim small">
+          Tu mejor carta suma +{{ num(bonus().mine) }}
+          @if (winner() === 'win') { · <span class="num dust">+{{ xp }} XP</span> del pase }
+        </span>
+      </div>
+      <div class="final__btns">
+        <a class="btn btn--ghost btn--sm" [routerLink]="['/social', rival()]" [queryParams]="{ retar: 1 }">Revancha</a>
+        <button type="button" class="btn btn--primary" (click)="finished.emit()">Seguir</button>
+      </div>
+    </div>
+  } @else {
+    <div class="skip">
+      <button type="button" class="btn btn--ghost btn--sm" (click)="skip()">Ver resultado</button>
+    </div>
+  }
+</section>

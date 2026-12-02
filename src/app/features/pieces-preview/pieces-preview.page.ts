@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
 
 import { CatalogService } from '../../core/data/catalog.service';
-import { Card, RARITY_TIER_ORDER, RarityTier } from '../../core/models';
+import { Card, RARITY_TIER_ORDER, RarityTier, tierScore } from '../../core/models';
 import { CardSpreadComponent, SpreadCard } from '../../shared/components/card-spread/card-spread.component';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
 import { TradeBalanceComponent } from '../../shared/components/trade-balance/trade-balance.component';
@@ -10,6 +10,12 @@ import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { ToastIcon, ToastService } from '../../shared/services/toast.service';
 import { Trade, lineFrom } from '../../core/social/trade.service';
 import { TradesInboxComponent } from '../social/trades-inbox.component';
+import { DuelsTabComponent } from '../social/duels-tab.component';
+import { DuelRevealComponent } from '../pack-opening/components/duel-reveal.component';
+import { DuelCard } from '../pack-opening/duel-pairs';
+import { Duel } from '../../core/social/extras.service';
+import { PulledCardRecord } from '../../core/models';
+import { duelScore } from '../social/duels';
 
 /**
  * Página de pruebas (rediseño fase 12, sin entrada en el menú): todas las piezas compartidas de la ficha, el buscador,
@@ -17,7 +23,7 @@ import { TradesInboxComponent } from '../social/trades-inbox.component';
  */
 @Component({
   selector: 'app-pieces-preview-page',
-  imports: [HoloCardComponent, CardSpreadComponent, TradeBalanceComponent, StageTiltDirective, RarityLabelPipe, TradesInboxComponent],
+  imports: [HoloCardComponent, CardSpreadComponent, TradeBalanceComponent, StageTiltDirective, RarityLabelPipe, TradesInboxComponent, DuelsTabComponent, DuelRevealComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page pieces">
@@ -150,6 +156,27 @@ import { TradesInboxComponent } from '../social/trades-inbox.component';
       @if (sampleTrades(); as list) {
         @for (k of [tradesKey()]; track k) {
           <app-trades-inbox [sample]="tradesEmpty() ? [] : list" me="me" (propose)="toast.show('Aquí se abre la hoja para elegir amigo', 'swap')" />
+        }
+      }
+
+      <h2 class="eyebrow">Duelos (de prueba: no toca nada)</h2>
+      <div class="row center">
+        <button type="button" class="btn btn--ghost btn--sm" (click)="duelsEmpty.set(!duelsEmpty())">{{ duelsEmpty() ? 'Ver con duelos' : 'Ver vacío' }}</button>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="duelsKey.set(duelsKey() + 1)">Reiniciar</button>
+      </div>
+      @if (sampleDuels(); as d) {
+        @for (k of [duelsKey()]; track k) {
+          <app-duels-tab [sample]="duelsEmpty() ? [] : d.duels" [sampleCards]="d.cards" me="me" [friends]="duelFriends" />
+        }
+      }
+
+      <h2 class="eyebrow">Cara a cara (de prueba)</h2>
+      <div class="row center">
+        <button type="button" class="btn btn--ghost btn--sm" (click)="faceKey.set(faceKey() + 1)">Repetir</button>
+      </div>
+      @if (faceOff(); as f) {
+        @for (k of [faceKey()]; track k) {
+          <div class="row center"><app-duel-reveal [mine]="f.mine" [theirs]="f.theirs" rival="nora" expansion="151" (finished)="toast.show('Aquí se ve el resumen de tu sobre', 'check')" /></div>
         }
       }
 
@@ -334,6 +361,63 @@ export class PiecesPreviewPage {
       { id: 5, from: me, to: nora, status: 'rejected', offer: [line('uncommon')], request: [line('holo')], createdAt: now - 100 * h, resolvedAt: now - 96 * h },
       { id: 6, from: me, to: iker, status: 'cancelled', offer: [line('rare')], request: [line('rare')], createdAt: now - 150 * h, resolvedAt: now - 149 * h },
     ];
+  });
+
+  protected readonly duelsEmpty = signal(false);
+  protected readonly duelsKey = signal(0);
+  protected readonly faceKey = signal(0);
+  protected readonly duelFriends = ['nora', 'iker', 'teo', 'lucia'].map((u) => ({ id: u, username: u }));
+  /** Sobres inventados con cartas de 151 (de peor a mejor según los niveles pedidos). */
+  private pack(tiers: RarityTier[]): PulledCardRecord[] {
+    const list = this.cards.value() ?? [];
+    return tiers.map((t, i) => {
+      // Si 151 no tiene ese nivel (holo), la de un nivel más abajo: el nivel siempre es el de la carta.
+      const x = list.filter((y) => tierScore(y.tier) <= tierScore(t)).pop() ?? list[0];
+      const c = x.card;
+      return { cardId: `${c.id}#${i}`, name: c.name, rarity: c.rarity, tier: x.tier, reverse: false, isNew: false, imageSmall: c.imageSmall };
+    });
+  }
+  protected readonly sampleDuels = computed<{ duels: Duel[]; cards: Map<number, PulledCardRecord[]> } | null>(() => {
+    if (!this.cards.value()?.length) return null;
+    const packs = new Map<number, PulledCardRecord[]>([
+      [101, this.pack(['common', 'uncommon', 'rare', 'ultra'])],
+      [102, this.pack(['common', 'rare', 'holo', 'illustration'])],
+      [103, this.pack(['common', 'uncommon', 'special'])],
+      [104, this.pack(['common', 'rare', 'holo'])],
+      [105, this.pack(['common', 'uncommon', 'rare'])],
+      [106, this.pack(['common', 'rare', 'ultra'])],
+      [107, this.pack(['common', 'uncommon', 'holo'])],
+    ]);
+    const sc = (id: number) => duelScore(packs.get(id)!);
+    const me = { id: 'me', username: 'tú' };
+    const u = (n: string) => ({ id: n, username: n });
+    const h = 3_600_000;
+    const now = Date.now();
+    const base = { gameId: 'pokemon' as const, expansionId: 'sv03.5', expansionName: '151' };
+    const d = (o: Partial<Duel> & Pick<Duel, 'id'>): Duel => ({
+      ...base, challenger: me, opponent: u('nora'), status: 'pending', challengerScore: null, opponentScore: null,
+      challengerOpening: null, opponentOpening: null, createdAt: now - o.id * h, ...o,
+    });
+    return {
+      cards: packs,
+      duels: [
+        d({ id: 1, challenger: u('iker'), opponent: me, challengerOpening: 102, challengerScore: sc(102) }),
+        d({ id: 2, challenger: u('lucia'), opponent: me }),
+        d({ id: 3, opponent: u('teo'), challengerOpening: 101, challengerScore: sc(101) }),
+        d({ id: 5, status: 'done', opponent: u('nora'), challengerOpening: 103, challengerScore: sc(103), opponentOpening: 104, opponentScore: sc(104) }),
+        d({ id: 8, status: 'done', challenger: u('iker'), opponent: me, challengerOpening: 106, challengerScore: sc(106), opponentOpening: 105, opponentScore: sc(105) }),
+        d({ id: 12, status: 'done', opponent: u('lucia'), challengerOpening: 107, challengerScore: sc(107), opponentOpening: 104, opponentScore: sc(104) }),
+        d({ id: 20, status: 'declined', opponent: u('teo') }),
+      ],
+    };
+  });
+  protected readonly faceOff = computed<{ mine: DuelCard[]; theirs: DuelCard[] } | null>(() => {
+    if (!this.cards.value()?.length) return null;
+    const dc = (cards: PulledCardRecord[]): DuelCard[] => cards.map((c) => ({ ...c, price: null }));
+    return {
+      mine: dc(this.pack(['common', 'common', 'uncommon', 'rare', 'holo', 'special'])),
+      theirs: dc(this.pack(['common', 'uncommon', 'uncommon', 'rare', 'rare', 'ultra'])),
+    };
   });
 
   protected readonly best = computed(() => {

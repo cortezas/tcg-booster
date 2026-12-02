@@ -1,149 +1,288 @@
-// Duelo cara a cara (fase 8): rival arriba, tú abajo, veredicto en medio.
+// Duelo cara a cara (rediseño fase 12): marcador arriba, parejas de peor a mejor y banda final.
 :host {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: min(100%, 460px);
+  display: block;
+  width: min(100%, 820px);
 }
-.side {
-  width: 100%;
+.faint {
+  color: var(--text-faint);
+}
+.dim {
+  color: var(--text-dim);
+}
+.small {
+  font-size: 12.5px;
+}
+.dust {
+  color: var(--dust);
+}
+
+.duel {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  padding: 18px 14px;
+  border-radius: 22px;
+  border: 1px solid var(--border-soft);
+  background:
+    radial-gradient(50% 40% at 50% 0, rgb(244 241 234 / 0.07), transparent 70%),
+    var(--bg-elev);
+
+  @media (min-width: 1024px) {
+    gap: 14px;
+    padding: 26px 30px;
+  }
+}
+.duel__head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 10px;
 }
 .who {
-  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
-  border-radius: 14px;
-  background: var(--bg-elev);
-  font-size: 0.9rem;
+  min-width: 0;
+  animation: slide-l 0.5s var(--ease-out) both;
 
-  strong {
-    flex: 1;
+  &--them {
+    justify-content: flex-end;
+    text-align: right;
+    animation-name: slide-r;
+  }
+}
+@keyframes slide-l {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes slide-r {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.who__t {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  b:first-child {
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.score {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+
+  @media (min-width: 1024px) {
+    font-size: 28px;
   }
 }
 .avatar {
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--tier-ultra) 30%, var(--bg-elev-2));
-  font-weight: 700;
+  background: var(--bg-elev-3);
+  color: var(--text);
+  font: 700 16px var(--font-display);
 
   &--me {
-    background: color-mix(in srgb, var(--accent-2) 30%, var(--bg-elev-2));
+    box-shadow: 0 0 0 2px var(--bg-elev), 0 0 0 4px var(--dust);
+  }
+  @media (min-width: 1024px) {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
   }
 }
-.value {
-  color: var(--price);
-  font-size: 0.8rem;
-}
-.score {
-  min-width: 28px;
-  padding: 2px 8px;
-  border-radius: 999px;
+.duel__vs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   text-align: center;
-  background: var(--bg-elev-3);
-  font-weight: 700;
+  font-size: 11.5px;
 }
-.slot {
-  height: min(30vh, 230px);
-  aspect-ratio: 63 / 88;
-  display: grid;
-  place-items: center;
-}
-.card {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  background: var(--silhouette);
-  box-shadow:
-    0 0 0 1.5px var(--tier, var(--border)),
-    0 10px 24px rgb(0 0 0 / 0.5);
-  animation: du-in 0.45s ease-out;
+.vsbig {
+  font: 800 30px/1 var(--font-display);
+  letter-spacing: 0.04em;
+  animation: vs-pop 0.6s var(--ease-out) both;
 
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  &--back {
-    background: repeating-conic-gradient(from 0deg at 50% 50%, var(--bg-elev-2) 0 6deg, var(--bg-elev) 6deg 12deg);
-    animation: none;
-  }
-  &.is-win {
-    animation:
-      du-in 0.45s ease-out,
-      du-win 1.2s ease-in-out 0.5s infinite;
+  @media (min-width: 1024px) {
+    font-size: 40px;
   }
 }
-@keyframes du-in {
+@keyframes vs-pop {
   from {
-    transform: translateY(18px) scale(0.9);
     opacity: 0;
+    transform: scale(1.8);
   }
 }
-@keyframes du-win {
-  50% {
-    transform: scale(1.04);
-    box-shadow:
-      0 0 0 2px var(--tier),
-      0 0 26px var(--tier),
-      0 10px 24px rgb(0 0 0 / 0.5);
+.duel__sub {
+  text-align: center;
+}
+
+.pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-elev-2);
+
+  &.is-best {
+    border-color: rgb(244 241 234 / 0.4);
+    background: rgb(244 241 234 / 0.05);
+  }
+  .res {
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+  @media (min-width: 1024px) {
+    gap: 14px;
+    padding: 8px 14px;
+
+    .res {
+      min-width: 86px;
+      font-size: 11px;
+    }
   }
 }
-.mid {
+.pcard {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 40px;
-}
-.verdict {
-  padding: 6px 16px;
-  border-radius: 999px;
-  font: 700 0.85rem var(--font-display);
-  letter-spacing: 0.14em;
-  color: var(--accent-ink);
-  background: var(--text-dim);
+  gap: 10px;
+  min-width: 0;
 
-  &[data-result='win'] {
-    background: var(--accent-2);
-  }
-  &[data-result='lose'] {
-    background: var(--tier-ultra);
+  &--them {
+    justify-content: flex-end;
+    text-align: right;
+
+    .pcard__t {
+      align-items: flex-end;
+    }
   }
 }
-.pairs {
-  font-size: 0.8rem;
-  color: var(--text-dim);
+.pcard__t {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+
+  b {
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rarity-pill {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 599px) {
+    .rarity-pill {
+      display: none;
+    }
+  }
 }
-.actions {
+.pimg {
+  flex: none;
+  width: 36px;
+  aspect-ratio: 63 / 88;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--bg-elev-3);
+  box-shadow: 0 0 0 1.5px var(--tier, var(--border));
+
+  &.is-win {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 14px rgb(244 241 234 / 0.35);
+  }
+  @media (min-width: 1024px) {
+    width: 44px;
+  }
+}
+
+.final {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 4px;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
 
-  .btn {
-    min-height: 48px;
+  &[data-result='win'] {
+    border-color: var(--accent);
+    background: rgb(244 241 234 / 0.05);
   }
 }
-.note {
-  margin: 0;
-  font-size: 0.75rem;
-  text-align: center;
+.final__ic {
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
 }
+.final__t {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .display {
+    font-size: 18px;
+
+    @media (min-width: 1024px) {
+      font-size: 20px;
+    }
+  }
+}
+.final__btns {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.skip {
+  display: flex;
+  justify-content: center;
+}
+
+// Móvil estrecho: sin avatares en la cabecera (no caben nombre y marcador) y el subtítulo en dos líneas.
+@media (max-width: 599px) {
+  .duel__head .avatar {
+    display: none;
+  }
+  .duel__vs {
+    max-width: 96px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .card.is-win {
+  .who,
+  .vsbig {
     animation: none;
   }
 }

@@ -140,3 +140,22 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
   escaparate) y la abreviatura encima (3 columnas móvil, 5 tableta; en el ordenador, las que quepan de ≥140 px).
 - En el ordenador la portada ocupa todo el ancho (sin el máximo de 1200 px de `.page`). Los juegos sin
   datos salen como "Próximamente". Las cuentas (expansiones y cartas por juego) se cargan en paralelo.
+
+### Duelos (rediseño fase 12, fase 5)
+
+`features/social/duels-tab.component.{ts,html,scss}` (Social → Duelos) + lógica pura en `features/social/duels.ts` (con
+tests: `duelGroups`, `duelRecord`, `duelistMedal`, `duelScore`, `bestCard`). Marcador (victorias, derrotas, racha desde el
+último, % ganados de los decididos con `.progress-ring`) y medalla Duelista con su progreso (`DUEL_LEVELS` de
+`achievements.ts`). Te retan (sobre del rival boca abajo, «Abrir mi sobre» / «Rechazar»), En curso (fila VS: tu mejor carta
+si ya abriste) y Terminados (tarjetas VS con la mejor carta de cada uno, puntuación y +XP si ganaste; rechazados aparte).
+Las mejores cartas salen de `SocialExtrasService.duelOpenings(ids)` (una consulta). «Retar a un amigo» abre una hoja
+propia (amigo + juego + expansión con `app-dropdown`) → `create_duel` y a abrir tu sobre. `sample` + `sampleCards` + `me`
+pintan duelos de prueba en `/piezas` (también el cara a cara). Social recarga la pestaña con el tiempo real
+(`duelsTab()?.reload()`).
+
+**Cara a cara** (`pack-opening/components/duel-reveal.component.{ts,html,scss}`): tras rasgar tu sobre, si el rival ya
+abrió el suyo, las parejas salen solas de peor a mejor cada 750 ms (GANAS / PIERDES / EMPATE con `.res`, la última —la
+que decide— resaltada), el marcador sube con la suma y al final enseña la puntuación OFICIAL (`duelScore` = mejor carta
+×100 + la suma, igual que `submit_duel`; `duelWinner` usa lo mismo) con banda «¡Ganas el duelo!», +XP y Revancha / Seguir.
+«Ver resultado» (o Espacio) salta al final. Con reducir movimiento sale todo de golpe.
+

@@ -1,6 +1,6 @@
 # Traspaso: cómo seguir con TCG Booster desde otra cuenta de Claude
 
-Léelo entero antes de tocar nada. `CLAUDE.md` tiene la arquitectura y `docs/pendientes.md` el estado del rediseño.
+Léelo entero antes de tocar nada. `CLAUDE.md` es el índice (detalle en `docs/arquitectura/`) y aquí abajo está el estado.
 
 ## Primer mensaje para la sesión nueva
 
@@ -10,7 +10,7 @@ Léelo entero antes de tocar nada. `CLAUDE.md` tiene la arquitectura y `docs/pen
 
 - Responder en **español** (de España), cercano y sin rollos.
 - Antes de cada commit: `npm.cmd run build` y `npm.cmd run test:ci` (Windows: `npm.cmd` / `npx.cmd`).
-- Actualizar `CLAUDE.md` con cada cambio que lo merezca.
+- Apuntar cada cambio notable en el archivo de su zona en `docs/arquitectura/` (CLAUDE.md solo para reglas generales).
 - Probar en **móvil y en ordenador**, en **modo demo** (`/?demo=1`): un sobre se guarda al primer gesto de rasgar, nunca
   probar aperturas en la cuenta real.
 - Navegador: el usuario prefiere **Claude in Chrome** (su Chrome) en vez del panel integrado.
@@ -21,18 +21,17 @@ Léelo entero antes de tocar nada. `CLAUDE.md` tiene la arquitectura y `docs/pen
 - Nunca subir secretos. No hacer scraping de TCDB ni publicar escaneos de cartas con copyright.
 - No gestionar contraseñas de los compañeros (las pone el usuario).
 
-## Estado (01-12-2026)
+## Estado (02-12-2026)
 
-- Rama local `claude/tcg-booster-pwa-9i2avw`, ~10 commits por delante de `origin/main` SIN subir (fases 1-3 + estilos).
-- Hecho en producción: hotfix de 1.000 sobres/día y bajada de rates top (migración `20261201000000_daily_pack_limit.sql`).
-- Pendiente para la subida del finde (ver `docs/pendientes.md`):
-  1. Quitar el límite de 1.000/día (migración nueva que borre el trigger + quitar `limits.ts` y su UI).
-  2. Aplicar `20261201010000_shop_golden.sql` (con permiso del usuario).
-  3. `git push origin HEAD:main`.
-- Fases del rediseño que faltan: 4 Social · 5 Expansión · 6 Apertura · 7 Efectos por rareza · 8 Aperturas (la caja de 36
-  se queda como está ahora, solo hereda estilos) · 9 Tienda (precios NUESTROS: Jumbo 2.500 … Leyenda 60.000) · 10 Pase ·
-  11 Perfil. Las fundidas con estrellas van en una migración nueva.
-- Sin probar: "Ofrecer en un cambio" desde el inventario (necesita cuenta real).
+- Worktree `.claude/worktrees/rediseno-v2-fase-4-social-ddc6a4`, rama `claude/rediseno-v2-fase-4-social-ddc6a4`, SIN subir.
+  Rediseño fase 12 (`docs/rediseno/IMPLEMENTACION.md`): fases 0-5 hechas (piezas, ficha, buscador, Cambios, Duelos).
+  Falta la **fase 6** (repaso final, incluidas las doradas «Bóveda» en las rejillas de colección e inventario).
+- Después: rediseñar el **perfil del amigo** (`/social/:username`) para proponer cambios (filtros, sin scroll infinito).
+- Subida prevista: jueves noche o viernes. Ese día, con permiso, aplicar en producción (`db push --include-all`):
+  `shop_golden`, `shop_premium_qty`, `season_elite`, `golden_stars`, `social_realtime`. Ya aplicada sola:
+  `20261202001000_social_speed.sql` (ranking rápido; la app de ahora la usa).
+- Sin probar con cuenta real: Social → Cambios y Duelos (en demo no hay Social; se ven en `/piezas`).
+- CLAUDE.md es solo índice: el detalle está en `docs/arquitectura/*.md`. Una sesión nueva por fase (gasta menos).
 
 ## Diseño (Claude Design)
 

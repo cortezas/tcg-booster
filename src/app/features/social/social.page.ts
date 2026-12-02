@@ -11,6 +11,7 @@ import {
   linkedSignal,
   resource,
   signal,
+  viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
@@ -21,6 +22,7 @@ import { pullScore } from '../../core/pack/pack-opener';
 import { BestPull, ExpansionCount, LeaderboardRow, SocialService } from '../../core/social/social.service';
 import { Trade, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { DuelsTabComponent } from './duels-tab.component';
 import { TradesInboxComponent } from './trades-inbox.component';
 import { computePoints, totalsOf } from '../../core/economy/points';
 import { POINT_GAMES, SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
@@ -102,7 +104,7 @@ export interface BoardRow {
 
 @Component({
   selector: 'app-social-page',
-  imports: [DropdownComponent, RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent],
+  imports: [DropdownComponent, RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent, DuelsTabComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './social.page.html',
   styleUrl: './social.page.scss',
@@ -149,6 +151,7 @@ export class SocialPage {
         this.activity.reload();
         this.golden.reload();
         this.duels.reload();
+        this.duelsTab()?.reload();
         if (this.tab() === 'mercadillo') this.market.reload();
         void this.trades.load().catch(() => undefined);
       },
@@ -252,6 +255,7 @@ export class SocialPage {
     },
   });
 
+  private readonly duelsTab = viewChild(DuelsTabComponent);
   protected readonly duels = resource({
     params: () => (this.tab() === 'muro' || this.tab() === 'duelos' ? true : undefined),
     loader: () => this.extras.duels(),

@@ -1,10 +1,13 @@
 import { PulledCardRecord } from '../../core/models';
 import { pullScore, revealOrder } from '../../core/pack/pack-opener';
+import { duelScore } from '../social/duels';
 
 /** Carta de un lado del duelo (la mía viene del sobre recién abierto; la del rival, de su sobre guardado). */
 export interface DuelCard {
   cardId: string;
   name: string;
+  /** Rareza original (para la etiqueta en español). */
+  rarity?: string;
   imageSmall: string;
   tier: PulledCardRecord['tier'];
   reverse: boolean;
@@ -43,10 +46,8 @@ function compare(m: DuelCard | null, t: DuelCard | null): PairResult {
   return d > 0 ? 'win' : d < 0 ? 'lose' : 'tie';
 }
 
-/** Quién gana el duelo: la mejor carta de cada uno (si empatan, el valor total). */
+/** Quién gana el duelo, con la misma cuenta que el servidor (`duelScore`: mejor carta ×100 + la suma). */
 export function duelWinner(mine: readonly DuelCard[], theirs: readonly DuelCard[]): PairResult {
-  const best = (cards: readonly DuelCard[]) => Math.max(-1, ...cards.map((c) => pullScore(c)));
-  const value = (cards: readonly DuelCard[]) => cards.reduce((s, c) => s + (c.price ?? 0), 0);
-  const d = best(mine) - best(theirs) || value(mine) - value(theirs);
+  const d = duelScore(mine) - duelScore(theirs);
   return d > 0 ? 'win' : d < 0 ? 'lose' : 'tie';
 }

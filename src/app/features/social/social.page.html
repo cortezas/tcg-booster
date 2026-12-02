@@ -424,51 +424,8 @@
     }
 
     @case ('duelos') {
-      <div class="list-tab">
-        <p class="muted small note">Cada uno abre un sobre de la misma expansión y gana la mejor carta.</p>
-        @if (duelMsg(); as m) { <p class="msg msg--error" role="alert">{{ m }}</p> }
-        @if (duels.isLoading() && !duels.hasValue()) {
-          <p class="muted small" role="status">Cargando…</p>
-        } @else if (duels.error()) {
-          <div class="empty-state"><p>{{ errorText(duels.error()) }}</p><button type="button" class="btn btn--ghost" (click)="duels.reload()">Reintentar</button></div>
-        } @else {
-          <ul class="rows">
-            @for (d of duels.value() ?? []; track d.id) {
-              <li class="row">
-                <span class="avatar" [attr.data-tier]="avatarTier(rival(d))" aria-hidden="true">{{ initial(rival(d)) }}</span>
-                <div class="row__text">
-                  <strong>
-                    @if (isMe(d.challenger.id)) { Retas a {{ rival(d) }} } @else { {{ rival(d) }} te reta }
-                    · {{ d.expansionName }}
-                  </strong>
-                  <span class="muted small">
-                    @if (d.status === 'done') {
-                      Tú <span class="num">{{ myScore(d) }}</span> · {{ rival(d) }} <span class="num">{{ theirScore(d) }}</span>
-                    } @else if (d.status === 'declined') {
-                      {{ d.createdAt | timeAgo }}
-                    } @else if (myScore(d) === null) {
-                      Te toca abrir tu sobre · {{ d.createdAt | timeAgo }}
-                    } @else {
-                      Esperando a {{ rival(d) }} · {{ d.createdAt | timeAgo }}
-                    }
-                  </span>
-                  @if (d.status === 'pending' && myScore(d) === null) {
-                    <div class="row__actions">
-                      <button type="button" class="btn btn--primary btn--sm" (click)="openDuel(d)">Abrir mi sobre</button>
-                      @if (!isMe(d.challenger.id)) {
-                        <button type="button" class="btn btn--ghost btn--sm" (click)="decline(d)">Ahora no</button>
-                      }
-                    </div>
-                  }
-                </div>
-                <span class="status" [attr.data-kind]="duelBadge(d).kind">{{ duelBadge(d).text }}</span>
-              </li>
-            } @empty {
-              <li class="empty-state"><h2>Sin duelos</h2><p>Reta a un amigo: gana quien saque la mejor carta.</p></li>
-            }
-          </ul>
-        }
-        <button type="button" class="btn btn--primary btn--block" (click)="pick.set('duel')">Retar a un amigo</button>
+      <div class="list-tab list-tab--wide">
+        <app-duels-tab [friends]="friends()" />
       </div>
     }
 

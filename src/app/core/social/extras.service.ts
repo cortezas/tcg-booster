@@ -260,6 +260,14 @@ export class SocialExtrasService {
     return { duel, rival, rivalCards: ((data as { cards?: PulledCardRecord[] } | null)?.cards ?? null) };
   }
 
+  /** Cartas de los sobres de varios duelos (para las tarjetas VS), en una sola consulta. */
+  async duelOpenings(ids: readonly number[]): Promise<Map<number, PulledCardRecord[]>> {
+    if (!this.enabled || !ids.length) return new Map();
+    const { data, error } = await (await this.db()).from('pack_openings').select('id, cards').in('id', [...ids]);
+    if (error) throw error;
+    return new Map((data as { id: number; cards: PulledCardRecord[] }[]).map((r) => [r.id, r.cards ?? []]));
+  }
+
   async createDuel(opponent: string, gameId: GameId, expansionId: string, expansionName: string): Promise<Duel> {
     const { data, error } = await (await this.db()).rpc('create_duel', {
       p_opponent: opponent,
