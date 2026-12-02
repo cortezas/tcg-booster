@@ -9,6 +9,7 @@ import {
   resource,
   signal,
 } from '@angular/core';
+import { CardValuesService, ValueRef } from '../../core/economy/card-values.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -17,7 +18,6 @@ import { CardInfoService } from '../../core/data/card-info.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { GAMES } from '../../core/data/games';
-import { CRAFT_COST } from '../../core/economy/dust';
 import { CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS, tierScore } from '../../core/models';
 import { MarketListing, SocialExtrasService, extrasErrorMessage } from '../../core/social/extras.service';
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
@@ -25,7 +25,7 @@ import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.c
 import { DustBoxComponent } from '../../shared/components/market/dust-box.component';
 import { ListingCardComponent } from '../../shared/components/market/listing-card.component';
 import { MarketShelfComponent, ShelfTab } from '../../shared/components/market/market-shelf.component';
-import { ListingView, dealIds, dustText } from '../../shared/components/market/market';
+import { ListingView, MARKET_MAX_PRICE, dealIds, dustText } from '../../shared/components/market/market';
 import { PickCardComponent } from '../../shared/components/trade-pick/pick-card.component';
 import { TradeItem } from '../../shared/components/trade-pick/trade-item';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
@@ -94,6 +94,11 @@ export class MarketTabComponent {
   private readonly extras = inject(SocialExtrasService);
   protected readonly collection = inject(CollectionService);
   private readonly catalog = inject(CatalogService);
+  private readonly values = inject(CardValuesService);
+  /** Valor de la carta de un anuncio (su expansión y rareza). */
+  private refOf(l: MarketListing): ValueRef {
+    return { gameId: l.gameId, expansionId: l.expansionId, rarity: l.card.rarity, tier: l.card.tier };
+  }
   private readonly auth = inject(AuthService);
   private readonly cardInfo = inject(CardInfoService);
   private readonly router = inject(Router);
@@ -121,7 +126,7 @@ export class MarketTabComponent {
   protected readonly rows = computed<Row[]>(() => {
     if (!this.list.hasValue()) return [];
     const open = this.list.value().filter((l) => !this.boughtHere().has(l.id));
-    const deals = dealIds(open.map((l) => ({ id: l.id, tier: l.card.tier, price: l.price })));
+    const deals = dealIds(open.map((l) => ({ id: l.id, tier: l.card.tier, price: l.price, suggested: this.values.suggested(this.refOf(l)) })));
     const names = this.expNames.value() ?? new Map<string, string>();
     return open.map((raw) => ({
       raw,
@@ -226,7 +231,7 @@ export class MarketTabComponent {
       'price-up': (a, b) => a.v.price - b.v.price,
       'price-down': (a, b) => b.v.price - a.v.price,
       rarity: (a, b) => tierScore(b.v.tier) - tierScore(a.v.tier) || a.v.price - b.v.price,
-      deal: (a, b) => Number(b.v.deal) - Number(a.v.deal) || a.v.price / CRAFT_COST[a.v.tier] - b.v.price / CRAFT_COST[b.v.tier],
+      deal: (a, b) => Number(b.v.deal) - Number(a.v.deal) || a.v.price / this.values.craft(this.refOf(a.raw)) - b.v.price / this.values.craft(this.refOf(b.raw)),
     };
     return [...out].sort(by[this.fSort()]);
   });
@@ -364,7 +369,7 @@ export class MarketTabComponent {
     return this.prices().get(r.v.id) ?? r.v.price;
   }
   protected setPrice(id: number, v: string): void {
-    const n = Math.max(1, Math.min(100000, Math.round(Number(v) || 0)));
+    const n = Math.max(1, Math.min(MARKET_MAX_PRICE, Math.round(Number(v) || 0)));
     this.prices.update((m) => new Map(m).set(id, n));
   }
   protected readonly mineErr = signal<string | null>(null);
@@ -426,7 +431,7 @@ export class MarketTabComponent {
             const c = byId.get(e.cardId);
             if (!c) continue;
             const tier = adapter.rarityTier(c.rarity);
-            out.push({ id: c.id, name: c.name, imageSmall: c.imageSmall, tier, rarity: c.rarity, value: CRAFT_COST[tier], count: e.count, gameId, expansionId, expansionName: exp?.name ?? '' });
+            out.push({ id: c.id, name: c.name, imageSmall: c.imageSmall, tier, rarity: c.rarity, value: this.values.craft({ gameId, expansionId, rarity: c.rarity, tier }), count: e.count, gameId, expansionId, expansionName: exp?.name ?? '' });
           }
         }),
       );
@@ -463,7 +468,7 @@ export class MarketTabComponent {
   protected readonly sellPrice = signal(0);
   protected readonly suggested = computed(() => {
     const d = this.sellPick();
-    return d ? Math.max(1, Math.round(CRAFT_COST[d.tier] / 2)) : 0;
+    return d ? Math.max(1, Math.round(d.value / 2)) : 0;
   });
   /** Quién la vende ya (el más barato primero). */
   protected readonly alreadySelling = computed(() => {
@@ -480,10 +485,10 @@ export class MarketTabComponent {
   }
   protected pickDupe(d: Dupe): void {
     this.sellPick.set(this.sellPick()?.id === d.id ? null : d);
-    this.sellPrice.set(Math.max(1, Math.round(CRAFT_COST[d.tier] / 2)));
+    this.sellPrice.set(Math.max(1, Math.round(d.value / 2)));
   }
   protected setSellPrice(v: string | number): void {
-    this.sellPrice.set(Math.max(1, Math.min(100000, Math.round(Number(v) || 0))));
+    this.sellPrice.set(Math.max(1, Math.min(MARKET_MAX_PRICE, Math.round(Number(v) || 0))));
   }
   protected async sell(): Promise<void> {
     const d = this.sellPick();

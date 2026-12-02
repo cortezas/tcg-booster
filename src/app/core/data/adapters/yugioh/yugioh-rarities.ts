@@ -8,7 +8,7 @@ const YUGIOH_RARITY_TIERS: Record<string, RarityTier> = {
   'Ultra Rare': 'ultra',
   'Secret Rare': 'illustration',
   "Collector's Rare": 'illustration',
-  'Ultimate Rare': 'illustration',
+  'Ultimate Rare': 'special',
   'Quarter Century Secret Rare': 'special',
   'Prismatic Ultimate Rare': 'special',
   'Starlight Rare': 'hyper',

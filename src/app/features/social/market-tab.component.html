@@ -184,7 +184,7 @@
               </span>
               <label class="pricein">
                 <span class="dustc" aria-hidden="true">✦</span>
-                <input type="number" inputmode="numeric" min="1" max="100000" [attr.aria-label]="'Precio de ' + r.v.name" [value]="priceOf(r)" (input)="setPrice(r.v.id, $any($event.target).value)" (keydown.enter)="savePrice(r)" />
+                <input type="number" inputmode="numeric" min="1" max="5000000" [attr.aria-label]="'Precio de ' + r.v.name" [value]="priceOf(r)" (input)="setPrice(r.v.id, $any($event.target).value)" (keydown.enter)="savePrice(r)" />
               </label>
               @if (priceOf(r) !== r.v.price) {
                 <button type="button" class="btn btn--primary btn--sm" [disabled]="mineBusy() === r.v.id" (click)="savePrice(r)">Guardar</button>
@@ -251,7 +251,7 @@
               </dl>
               <label class="bigprice">
                 <span class="dustc" aria-hidden="true">✦</span>
-                <input type="number" inputmode="numeric" min="1" max="100000" aria-label="Precio en polvo" [value]="sellPrice()" (input)="setSellPrice($any($event.target).value)" />
+                <input type="number" inputmode="numeric" min="1" max="5000000" aria-label="Precio en polvo" [value]="sellPrice()" (input)="setSellPrice($any($event.target).value)" />
               </label>
               <div class="quick">
                 <button type="button" class="chip" (click)="setSellPrice(suggested() * 0.8)">Rápido −20 %</button>

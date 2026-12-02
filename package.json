@@ -13,7 +13,9 @@
     "data:sample": "tsx scripts/generate-sample-data.ts",
     "sim:completion": "tsx scripts/simulate-completion.ts",
     "prices:pokemon": "tsx scripts/fetch-prices.ts",
-    "i18n:pokemon": "tsx scripts/fetch-es.ts"
+    "i18n:pokemon": "tsx scripts/fetch-es.ts",
+    "economy:values": "tsx scripts/card-values.ts",
+    "economy:audit": "tsx scripts/audit-economy.ts"
   },
   "prettier": {
     "printWidth": 100,

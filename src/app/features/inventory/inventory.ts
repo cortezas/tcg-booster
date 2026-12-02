@@ -115,7 +115,10 @@ export function selectable(item: InvItem): boolean {
 }
 
 /** Convertir en polvo lo seleccionado: todas las copias de más (siempre queda 1, una inversa si la hay). */
-export function dustSelection(items: readonly InvItem[]): { items: DustItem[]; dust: number; copies: number } {
+export function dustSelection(
+  items: readonly InvItem[],
+  valueOf: (i: InvItem) => number = () => NaN,
+): { items: DustItem[]; dust: number; copies: number } {
   const out: DustItem[] = [];
   let dust = 0;
   for (const i of items) {
@@ -123,8 +126,10 @@ export function dustSelection(items: readonly InvItem[]): { items: DustItem[]; d
     const plan = dustPlan(i.entry.count, i.entry.reverseCount ?? 0, i.entry.count - 1);
     const qty = plan.normal + plan.reverse;
     if (!qty) continue;
-    out.push({ cardId: i.entry.cardId, qty, tier: i.tier });
-    dust += dustFor(i.tier, plan);
+    const v = valueOf(i);
+    const value = Number.isFinite(v) ? v : undefined;
+    out.push({ cardId: i.entry.cardId, qty, tier: i.tier, rarity: i.card.rarity, value });
+    dust += dustFor(i.tier, plan, value);
   }
   return { items: out, dust, copies: out.reduce((n, i) => n + i.qty, 0) };
 }

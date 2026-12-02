@@ -49,6 +49,10 @@ export interface DustItem {
   cardId: string;
   qty: number;
   tier: RarityTier;
+  /** Rareza (el servidor busca el valor de su expansión en `card_values`). */
+  rarity?: string;
+  /** Polvo por copia normal según su expansión (`CardValuesService.dust`); sin él, el del tier. */
+  value?: number;
 }
 
 /** Una copia en holo inverso convertida da ×1,5 de polvo. OJO: duplicado en SQL (`dust_duplicates`). */
@@ -67,8 +71,8 @@ export function dustPlan(count: number, reverse: number, qty: number): { normal:
   return { normal: fromNormal, reverse: remove - fromNormal };
 }
 
-export function dustFor(tier: RarityTier, plan: { normal: number; reverse: number }): number {
-  return plan.normal * DUST_VALUE[tier] + plan.reverse * Math.ceil(DUST_VALUE[tier] * REVERSE_DUST_FACTOR);
+export function dustFor(tier: RarityTier, plan: { normal: number; reverse: number }, value = DUST_VALUE[tier]): number {
+  return plan.normal * value + plan.reverse * Math.ceil(value * REVERSE_DUST_FACTOR);
 }
 
 /** Qué repetidas convertir: cuántas copias te quedas y si se respetan las buenas. */
@@ -84,6 +88,7 @@ export function duplicatesOf(
   entries: readonly CollectionEntry[],
   tierOf: (cardId: string) => RarityTier | undefined,
   options: DustOptions = {},
+  valueOf?: (cardId: string, tier: RarityTier) => { rarity?: string; value: number },
 ): { items: DustItem[]; dust: number; cards: number } {
   const keep = Math.max(1, options.keep ?? 1);
   const max = options.maxTier ? tierScore(options.maxTier) : Infinity;
@@ -95,8 +100,9 @@ export function duplicatesOf(
       const plan = dustPlan(e.count, e.reverseCount ?? 0, e.count - keep);
       const qty = plan.normal + plan.reverse;
       if (!qty) continue;
-      items.push({ cardId: e.cardId, qty, tier });
-      dust += dustFor(tier, plan);
+      const v = valueOf?.(e.cardId, tier);
+      items.push({ cardId: e.cardId, qty, tier, rarity: v?.rarity, value: v?.value });
+      dust += dustFor(tier, plan, v?.value);
     }
   }
   return { items, dust, cards: items.reduce((n, i) => n + i.qty, 0) };

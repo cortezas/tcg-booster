@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 
+import { CardValuesService } from '../../core/economy/card-values.service';
 import { NgTemplateOutlet } from '@angular/common';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -26,8 +27,8 @@ import { ToastService } from '../../shared/services/toast.service';
 const DEAL_MS = 3100;
 
 /** Valor de un lado del cambio, en polvo (lo que usa la regla del doble). */
-export function linesValue(lines: readonly TradeLine[]): number {
-  return lines.reduce((n, l) => n + CRAFT_COST[l.tier] * l.qty, 0);
+export function linesValue(lines: readonly TradeLine[], valueOf: (l: TradeLine) => number = (l) => CRAFT_COST[l.tier]): number {
+  return lines.reduce((n, l) => n + valueOf(l) * l.qty, 0);
 }
 
 /** Cartas para el abanico: hasta 3 (o 5 si hay 5 o más), repitiendo las que van ×N. */
@@ -130,11 +131,17 @@ export class TradesInboxComponent {
   protected initial(p: Profile): string {
     return p.username.slice(0, 1).toUpperCase();
   }
+  private readonly values = inject(CardValuesService);
+  /** Valor de una carta del cambio: el de su expansión (si la línea la trae o la tienes) o, si no, el del tier. */
+  private readonly unitValue = (l: TradeLine): number => {
+    const e = this.collection.entries().get(l.cardId);
+    return this.values.craft({ gameId: l.gameId ?? e?.gameId, expansionId: l.expansionId ?? e?.expansionId, rarity: l.rarity, tier: l.tier });
+  };
   protected value(lines: readonly TradeLine[]): number {
-    return linesValue(lines);
+    return linesValue(lines, this.unitValue);
   }
   protected cardValue(l: TradeLine): number {
-    return CRAFT_COST[l.tier] * l.qty;
+    return this.unitValue(l) * l.qty;
   }
   protected spread(lines: readonly TradeLine[]): SpreadCard[] {
     return spreadOf(lines);
@@ -153,7 +160,7 @@ export class TradesInboxComponent {
   }
   /** Balance desde quien PIDE: en un cambio que te llega pide tu amigo (lo que te pide frente a lo que te da). */
   protected balance(t: Trade): { give: number; get: number; asker: string | null } {
-    return { give: linesValue(t.offer), get: linesValue(t.request), asker: this.isIncoming(t) ? t.from.username : null };
+    return { give: linesValue(t.offer, this.unitValue), get: linesValue(t.request, this.unitValue), asker: this.isIncoming(t) ? t.from.username : null };
   }
   protected historyText(t: Trade): string {
     const give = this.count(this.give(t));

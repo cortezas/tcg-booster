@@ -13,17 +13,17 @@ describe('market (fase 13)', () => {
     expect(priceMode(1200, 0, true)).toBe('own');
   });
 
-  it('detecta chollos contra la mediana de su rareza', () => {
+  it('detecta chollos contra el sugerido de cada carta (su expansión)', () => {
     const ls = [
-      { id: 1, tier: 'ultra' as const, price: 1000 },
-      { id: 2, tier: 'ultra' as const, price: 1000 },
-      { id: 3, tier: 'ultra' as const, price: 1000 },
-      { id: 4, tier: 'ultra' as const, price: 500 },
+      { id: 1, tier: 'hyper' as const, price: 20000, suggested: 300000 },
+      { id: 2, tier: 'hyper' as const, price: 20000, suggested: 15000 },
+      { id: 3, tier: 'ultra' as const, price: 1000, suggested: 2000 },
+      { id: 4, tier: 'ultra' as const, price: 1300, suggested: 2000 },
     ];
-    expect([...dealIds(ls)]).toEqual([4]);
+    expect([...dealIds(ls)]).toEqual([1, 3]);
   });
 
-  it('con pocos anuncios compara con el precio sugerido', () => {
+  it('sin sugerido usa el del tier', () => {
     expect(dealIds([{ id: 1, tier: 'common', price: 1 }]).has(1)).toBeTrue();
   });
 });

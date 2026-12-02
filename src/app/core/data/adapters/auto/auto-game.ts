@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { Card, Expansion, GameId, PackConfigFile, RarityTier } from '../../../models';
 import { GameDataAdapter } from '../../game-data-adapter';
+import { autoRarityTier } from './auto-tier-overrides';
 
 /** Juego generado por `scripts/ingest-auto.ts` (todo lo que necesita la app, en datos). */
 export interface AutoGameDef {
@@ -37,6 +38,6 @@ export class AutoGameAdapter implements GameDataAdapter {
   }
 
   rarityTier(rarity: string): RarityTier {
-    return this.def.tiers[rarity] ?? 'common';
+    return autoRarityTier(this.gameId, this.def.tiers, rarity);
   }
 }

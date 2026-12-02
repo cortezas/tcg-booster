@@ -8,7 +8,6 @@ import { CollectionService } from '../../core/collection/collection.service';
 import { isDemoMode } from '../../core/config/demo-mode';
 import { CatalogService } from '../../core/data/catalog.service';
 import { dailyExpansion, dailyGame } from '../../core/economy/daily';
-import { DUST_VALUE } from '../../core/economy/dust';
 import { SHOP_MAX_QTY, SHOP_PACKS, ShopKind, ShopPack, shopDiscount, shopPack, shopTotal } from '../../core/economy/shop';
 import { ShopService } from '../../core/economy/shop.service';
 import { Expansion, GameId } from '../../core/models';
@@ -183,7 +182,7 @@ export class ShopPage {
 
   /** Cómo conseguir polvo (ordenador). */
   protected readonly earn = [
-    { l: 'Convertir repetidas', v: `${DUST_VALUE.common}–${DUST_VALUE.hyper} por carta` },
+    { l: 'Convertir repetidas', v: 'más cuanto más difícil es la carta' },
     { l: 'Vender en el mercadillo', v: 'lo que pidas' },
     { l: 'Premios del pase', v: 'polvo y comodines' },
   ];

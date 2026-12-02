@@ -1,6 +1,6 @@
 import { CRAFT_COST, DustItem, dustFor, dustPlan, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, PackOpening, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, InsufficientDustError, nextStarCost } from './collection.repository';
+import { CardToAdd, CollectionRepository, CraftOptions, InsufficientDustError, nextStarCost } from './collection.repository';
 import { CardMark, MetaEntry, TcgDb } from './tcg-db';
 
 const WALLET_KEY = 'wallet';
@@ -143,7 +143,7 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
         };
         await this.db.collection.put(updated);
         entries.push(updated);
-        wallet.dust += dustFor(item.tier, plan);
+        wallet.dust += dustFor(item.tier, plan, item.value);
         wallet.dusted += plan.normal + plan.reverse;
       }
       await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
@@ -229,10 +229,10 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     });
   }
 
-  craft(card: CardToAdd, tier: RarityTier): Promise<{ wallet: Wallet; entry: CollectionEntry }> {
+  craft(card: CardToAdd, tier: RarityTier, opts: CraftOptions = {}): Promise<{ wallet: Wallet; entry: CollectionEntry }> {
     return this.db.transaction('rw', this.db.collection, this.db.meta, async () => {
       const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
-      const cost = CRAFT_COST[tier];
+      const cost = opts.cost ?? CRAFT_COST[tier];
       if (wallet.dust < cost) throw new InsufficientDustError();
       const existing = await this.db.collection.get(card.cardId);
       const entry: CollectionEntry = existing

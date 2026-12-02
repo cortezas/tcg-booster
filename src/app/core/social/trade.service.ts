@@ -17,6 +17,9 @@ export interface TradeLine {
   rarity: string;
   tier: RarityTier;
   imageSmall: string;
+  /** Juego y expansión (para el valor en polvo de su expansión). Los cambios antiguos no los traen. */
+  gameId?: string;
+  expansionId?: string;
 }
 
 export interface Trade {
@@ -52,6 +55,8 @@ interface LineRow {
   rarity: string;
   tier: RarityTier;
   image_small: string;
+  game_id?: string;
+  expansion_id?: string;
 }
 
 /** Errores del servidor → mensajes en español. */
@@ -134,11 +139,14 @@ export class TradeService {
 }
 
 function toRow(l: TradeLine): LineRow {
-  return { card_id: l.cardId, qty: l.qty, name: l.name, rarity: l.rarity, tier: l.tier, image_small: l.imageSmall };
+  return { card_id: l.cardId, qty: l.qty, name: l.name, rarity: l.rarity, tier: l.tier, image_small: l.imageSmall, game_id: l.gameId, expansion_id: l.expansionId };
 }
 
 function toLine(r: LineRow): TradeLine {
-  return { cardId: r.card_id, qty: r.qty, name: r.name, rarity: r.rarity, tier: r.tier, imageSmall: r.image_small };
+  const line: TradeLine = { cardId: r.card_id, qty: r.qty, name: r.name, rarity: r.rarity, tier: r.tier, imageSmall: r.image_small };
+  if (r.game_id) line.gameId = r.game_id;
+  if (r.expansion_id) line.expansionId = r.expansion_id;
+  return line;
 }
 
 export function toTrade(r: TradeRow): Trade {

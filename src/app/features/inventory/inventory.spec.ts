@@ -48,8 +48,14 @@ describe('inventario', () => {
 
   it('el polvo deja siempre 1 copia y no toca las fundidas ni las sueltas', () => {
     const sel = dustSelection([item('a', 'common', 3), item('b', 'hyper', 4, { golden: true }), item('c', 'rare', 1)]);
-    expect(sel.items).toEqual([{ cardId: 'a', qty: 2, tier: 'common' }]);
+    expect(sel.items).toEqual([{ cardId: 'a', qty: 2, tier: 'common', rarity: 'x', value: undefined }]);
     expect(sel.dust).toBe(2 * DUST_VALUE.common);
+  });
+
+  it('el polvo usa el valor de la expansión si lo hay', () => {
+    const sel = dustSelection([item('a', 'common', 3)], () => 7);
+    expect(sel.items[0].value).toBe(7);
+    expect(sel.dust).toBe(14);
   });
 
   it('"Todas las repetidas" no coge ultra o mejor', () => {

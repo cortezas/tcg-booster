@@ -296,7 +296,7 @@
                   <span class="dim small">Pones <b class="num">1</b> repetida a la venta. Precio en polvo:</span>
                   <label class="field">
                     <svg class="dustc" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor" /></svg>
-                    <input type="number" inputmode="numeric" min="1" max="100000" aria-label="Precio en polvo" [value]="sellPrice()" (input)="sellPrice.set(+$any($event.target).value)" />
+                    <input type="number" inputmode="numeric" min="1" max="5000000" aria-label="Precio en polvo" [value]="sellPrice()" (input)="sellPrice.set(+$any($event.target).value)" />
                   </label>
                   <button type="submit" class="btn btn--primary btn--s" [disabled]="sellBusy() || sellPrice() < 1">{{ sellBusy() ? 'Publicando…' : 'Publicar' }}</button>
                 </form>

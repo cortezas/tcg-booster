@@ -1,4 +1,5 @@
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
+import { CardValuesService } from '../../core/economy/card-values.service';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, resource, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
@@ -57,6 +58,7 @@ const PAGE = 60;
 export class InventoryPage {
   protected readonly collection = inject(CollectionService);
   private readonly catalog = inject(CatalogService);
+  private readonly values = inject(CardValuesService);
   private readonly cardInfo = inject(CardInfoService);
   private readonly router = inject(Router);
   private readonly drafts = inject(TradeDraftService);
@@ -324,7 +326,11 @@ export class InventoryPage {
     const ids = this.selected();
     return this.items().filter((i) => ids.has(i.entry.cardId));
   });
-  protected readonly selection = computed(() => dustSelection(this.selectedItems()));
+  protected readonly selection = computed(() =>
+    dustSelection(this.selectedItems(), (i) =>
+      this.values.dust({ gameId: i.entry.gameId, expansionId: i.entry.expansionId, rarity: i.card.rarity, tier: i.tier }),
+    ),
+  );
 
   protected startSelecting(): void {
     this.selecting.set(true);

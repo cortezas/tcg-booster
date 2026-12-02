@@ -3,6 +3,12 @@ import type { DustItem, Wallet } from '../economy/dust';
 import type { CardMark } from './tcg-db';
 import type { LocalImportResult } from './local-import';
 
+/** Fabricar con el valor de su expansión: la rareza (servidor) y el precio ya calculado (local). */
+export interface CraftOptions {
+  rarity?: string;
+  cost?: number;
+}
+
 export interface CardToAdd {
   cardId: string;
   gameId: GameId;
@@ -60,7 +66,7 @@ export abstract class CollectionRepository {
    */
   abstract dustDuplicates(items: readonly DustItem[]): Promise<{ wallet: Wallet; entries: CollectionEntry[] }>;
   /** Compra una carta con polvo (+1 copia). Lanza `InsufficientDustError` si no llega. */
-  abstract craft(card: CardToAdd, tier: RarityTier): Promise<{ wallet: Wallet; entry: CollectionEntry }>;
+  abstract craft(card: CardToAdd, tier: RarityTier, opts?: CraftOptions): Promise<{ wallet: Wallet; entry: CollectionEntry }>;
 
   // ── Tienda de sobres ──
   /** Sobres comprados sin abrir, por tipo. */

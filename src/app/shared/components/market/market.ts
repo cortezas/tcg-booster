@@ -37,22 +37,13 @@ export function dustText(n: number): string {
 }
 
 /**
- * Chollo: precio ≤ 60 % de la mediana de su rareza en el mercadillo (con 3 anuncios o más de esa rareza);
- * si hay menos, ≤ 60 % del precio sugerido (la mitad de fabricarla).
+ * Chollo: precio ≤ 60 % del sugerido de ESA carta (la mitad de fabricarla, con el valor de su expansión). Antes se
+ * comparaba con la mediana de su color, pero desde que el valor depende de la expansión (03-12-2026) dos cartas del
+ * mismo color pueden valer 30 veces más una que otra.
  */
 export const DEAL_RATIO = 0.6;
-export function dealIds(listings: readonly { id: number; tier: RarityTier; price: number }[]): Set<number> {
-  const byTier = new Map<RarityTier, number[]>();
-  for (const l of listings) byTier.set(l.tier, [...(byTier.get(l.tier) ?? []), l.price]);
-  const ref = new Map<RarityTier, number>();
-  for (const [tier, prices] of byTier) {
-    if (prices.length >= 3) {
-      const s = [...prices].sort((a, b) => a - b);
-      const m = s.length >> 1;
-      ref.set(tier, s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2);
-    } else {
-      ref.set(tier, CRAFT_COST[tier] / 2);
-    }
-  }
-  return new Set(listings.filter((l) => l.price <= (ref.get(l.tier) ?? Infinity) * DEAL_RATIO).map((l) => l.id));
+/** Tope del precio de un anuncio (igual que `list_card` / `update_listing_price` en SQL). */
+export const MARKET_MAX_PRICE = 5_000_000;
+export function dealIds(listings: readonly { id: number; tier: RarityTier; price: number; suggested?: number }[]): Set<number> {
+  return new Set(listings.filter((l) => l.price <= (l.suggested ?? CRAFT_COST[l.tier] / 2) * DEAL_RATIO).map((l) => l.id));
 }

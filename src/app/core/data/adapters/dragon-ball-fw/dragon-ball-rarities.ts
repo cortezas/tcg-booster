@@ -11,7 +11,7 @@ const DB_RARITY_TIERS: Record<string, RarityTier> = {
   'UC Alternate Art': 'holo',
   'R Alternate Art': 'illustration',
   'L Alternate Art': 'illustration',
-  'SR Alternate Art': 'illustration',
+  'SR Alternate Art': 'special',
   SCR: 'special',
   'SCR Alternate Art': 'hyper',
   'Super Alternate Art': 'hyper',

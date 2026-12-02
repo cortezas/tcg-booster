@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, HostListener, inject, input, resource, signal } from '@angular/core';
+import { CardValuesService } from '../../core/economy/card-values.service';
 import { useCardPlaceholder } from '../../shared/card-placeholder';
 import { OfflineService } from '../../core/data/offline.service';
 import { RouterLink } from '@angular/router';
@@ -52,6 +53,7 @@ interface CardView {
 })
 export class CollectionPage {
   private readonly catalog = inject(CatalogService);
+  private readonly values = inject(CardValuesService);
   protected readonly offline = inject(OfflineService);
   protected readonly noImage = useCardPlaceholder;
   protected readonly offlineMsg = signal<string | null>(null);
@@ -354,8 +356,13 @@ export class CollectionPage {
   /** Repetidas de esta expansión (según las opciones) y el polvo que darían. */
   protected readonly duplicates = computed(() => {
     const tiers = new Map(this.views().map((v) => [v.card.id, v.tier]));
+    const rarities = new Map(this.views().map((v) => [v.card.id, v.card.rarity]));
     const entries = this.views().filter((v) => v.count > 1).map((v) => this.collection.entries().get(v.card.id)!).filter(Boolean);
-    return duplicatesOf(entries, (id) => tiers.get(id), { keep: this.dustKeep(), maxTier: this.dustSafe() ? 'holo' : undefined });
+    const [gameId, expansionId] = [this.gameId(), this.expansionId()];
+    return duplicatesOf(entries, (id) => tiers.get(id), { keep: this.dustKeep(), maxTier: this.dustSafe() ? 'holo' : undefined }, (id, tier) => {
+      const rarity = rarities.get(id);
+      return { rarity, value: this.values.dust({ gameId, expansionId, rarity, tier }) };
+    });
   });
 
   /** ¿Hay alguna repetida? (el botón sale aunque las opciones dejen 0 para convertir). */

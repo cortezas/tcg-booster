@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, InsufficientDustError } from './collection.repository';
+import { CardToAdd, CollectionRepository, CraftOptions, InsufficientDustError } from './collection.repository';
 import { LocalImportResult, importLocalCollection } from './local-import';
 import { CardMark, MarkKind } from './tcg-db';
 
@@ -211,7 +211,7 @@ export class SupabaseCollectionRepository extends CollectionRepository {
   async dustDuplicates(items: readonly DustItem[]): Promise<{ wallet: Wallet; entries: CollectionEntry[] }> {
     const db = await this.client();
     const { data, error } = await db.rpc('dust_duplicates', {
-      p_items: items.map((i) => ({ card_id: i.cardId, qty: i.qty, tier: i.tier })),
+      p_items: items.map((i) => ({ card_id: i.cardId, qty: i.qty, tier: i.tier, rarity: i.rarity ?? null })),
     });
     if (error) throw error;
     const ids = items.map((i) => i.cardId);
@@ -230,14 +230,13 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return { wallet: toWallet(data as WalletRow), entries: rows.map(toEntry) };
   }
 
-  async craft(card: CardToAdd, tier: RarityTier): Promise<{ wallet: Wallet; entry: CollectionEntry }> {
+  async craft(card: CardToAdd, tier: RarityTier, opts: CraftOptions = {}): Promise<{ wallet: Wallet; entry: CollectionEntry }> {
     const db = await this.client();
-    const { data, error } = await db.rpc('craft_card', {
-      p_card_id: card.cardId,
-      p_game_id: card.gameId,
-      p_expansion_id: card.expansionId,
-      p_tier: tier,
-    });
+    const args = { p_card_id: card.cardId, p_game_id: card.gameId, p_expansion_id: card.expansionId, p_tier: tier };
+    // Con la rareza cobra el precio de su expansión (`card_values`, migración *_card_values.sql). Sin la migración
+    // aplicada, la versión de 4 argumentos (precio por tier).
+    let { data, error } = await db.rpc('craft_card', { ...args, p_rarity: opts.rarity ?? null });
+    if (error && isMissingObject(error)) ({ data, error } = await db.rpc('craft_card', args));
     if (error) {
       if (/insuficiente|insufficient/i.test(`${error.message} ${error.hint ?? ''}`)) throw new InsufficientDustError();
       throw error;

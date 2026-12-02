@@ -12,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { CardValuesService } from '../../core/economy/card-values.service';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -42,7 +43,6 @@ import {
   filterItems,
   groupByExpansion,
   itemFromLine,
-  itemValue,
   pendingWith,
   proposalSummary,
   readMesa,
@@ -87,6 +87,12 @@ export class FriendPage {
   private readonly catalog = inject(CatalogService);
   private readonly collection = inject(CollectionService);
   private readonly tradesApi = inject(TradeService);
+  private readonly values = inject(CardValuesService);
+  /** Valor de una línea de un cambio ya enviado (su expansión si la trae; si no, la de tu colección o el tier). */
+  private readonly lineValue = (l: TradeLine): number => {
+    const e = this.collection.entries().get(l.cardId);
+    return this.values.craft({ gameId: l.gameId ?? e?.gameId, expansionId: l.expansionId ?? e?.expansionId, rarity: l.rarity, tier: l.tier });
+  };
   private readonly extras = inject(SocialExtrasService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
@@ -342,11 +348,11 @@ export class FriendPage {
   });
   protected readonly mesaGet = computed(() => {
     const t = this.pending().mine;
-    return t ? t.request.map(itemFromLine) : this.validMesa().get;
+    return t ? t.request.map((l) => itemFromLine(l, this.lineValue)) : this.validMesa().get;
   });
   protected readonly mesaGive = computed(() => {
     const t = this.pending().mine;
-    return t ? t.offer.map(itemFromLine) : this.validMesa().give;
+    return t ? t.offer.map((l) => itemFromLine(l, this.lineValue)) : this.validMesa().give;
   });
   protected readonly sent = computed(() => !!this.pending().mine);
   protected readonly mesaCount = computed(() => this.mesaGet().length + this.mesaGive().length);
@@ -403,7 +409,16 @@ export class FriendPage {
       this.msg.set({ ok: false, text: 'Pides más del doble de lo que das: añade alguna carta o quita otra.' });
       return;
     }
-    const line = (i: FriendItem): TradeLine => ({ cardId: i.id, qty: 1, name: i.name, rarity: i.rarity, tier: i.tier, imageSmall: i.imageSmall });
+    const line = (i: FriendItem): TradeLine => ({
+      cardId: i.id,
+      qty: 1,
+      name: i.name,
+      rarity: i.rarity,
+      tier: i.tier,
+      imageSmall: i.imageSmall,
+      gameId: i.gameId,
+      expansionId: i.expansionId,
+    });
     this.busy.set(true);
     this.msg.set(null);
     try {
@@ -539,7 +554,7 @@ export class FriendPage {
               imageSmall: card.imageSmall,
               tier,
               rarity: card.rarity,
-              value: itemValue(tier),
+              value: this.values.craft({ gameId: game, expansionId, rarity: card.rarity, tier }),
               count: e.count,
               gameId: game,
               expansionId,

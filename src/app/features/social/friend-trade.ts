@@ -125,8 +125,8 @@ export function pendingWith(trades: readonly Trade[], me: string, friendId: stri
 }
 
 /** Línea de un cambio → carta de la mesa (para pintar una propuesta ya enviada). */
-export function itemFromLine(l: TradeLine): TradeItem {
-  return { id: l.cardId, name: l.name, imageSmall: l.imageSmall, tier: l.tier, rarity: l.rarity, value: CRAFT_COST[l.tier] * l.qty };
+export function itemFromLine(l: TradeLine, valueOf: (l: TradeLine) => number = (x) => CRAFT_COST[x.tier]): TradeItem {
+  return { id: l.cardId, name: l.name, imageSmall: l.imageSmall, tier: l.tier, rarity: l.rarity, value: valueOf(l) * l.qty };
 }
 
 /** «3 cartas por tu Mew ex»: resumen de una propuesta recibida (lo que te da · lo que te pide). */

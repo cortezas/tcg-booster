@@ -26,7 +26,8 @@ import { CardLanguageService } from '../../../core/data/card-language';
 import { CatalogService } from '../../../core/data/catalog.service';
 import { gameAbbr } from '../../../core/data/game-meta';
 import { reverseName } from '../../../core/data/reverse-name';
-import { CRAFT_COST, dustFor, dustPlan } from '../../../core/economy/dust';
+import { dustFor, dustPlan } from '../../../core/economy/dust';
+import { CardValuesService } from '../../../core/economy/card-values.service';
 import { WILDCARD_NAME, wildcardFor } from '../../../core/economy/season';
 import { SeasonService } from '../../../core/economy/season.service';
 import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../../core/models';
@@ -405,11 +406,15 @@ export class CardDetailComponent {
 
   // ── Repetidas: vender (mercadillo) y convertir en polvo ──
   protected readonly duplicates = computed(() => Math.max(0, this.count() - 1));
+  /** Valor de ESTA carta según lo difícil que es sacarla en su expansión (`CardValuesService`). */
+  private readonly values = inject(CardValuesService);
+  private readonly valueRef = computed(() => ({ gameId: this.gid(), expansionId: this.card().expansionId, rarity: this.card().rarity, tier: this.tier() }));
+  protected readonly dustEach = computed(() => this.values.dust(this.valueRef()));
   protected readonly dustGain = computed(() =>
-    dustFor(this.tier(), dustPlan(this.count(), this.reverseCount(), this.duplicates())),
+    dustFor(this.tier(), dustPlan(this.count(), this.reverseCount(), this.duplicates()), this.dustEach()),
   );
   /** Precio sugerido: la mitad de lo que cuesta comprarla con polvo. */
-  protected readonly defaultPrice = computed(() => Math.max(1, Math.round(CRAFT_COST[this.tier()] / 2)));
+  protected readonly defaultPrice = computed(() => this.values.suggested(this.valueRef()));
   protected readonly selling = signal(false);
   protected readonly sellBusy = signal(false);
   protected readonly sellPrice = signal(0);
@@ -454,7 +459,9 @@ export class CardDetailComponent {
     this.converting.set(true);
     this.error.set('');
     try {
-      const gained = await this.collection.dustDuplicates([{ cardId: this.card().id, qty: n, tier: this.tier() }]);
+      const gained = await this.collection.dustDuplicates([
+        { cardId: this.card().id, qty: n, tier: this.tier(), rarity: this.card().rarity, value: this.dustEach() },
+      ]);
       this.toast.show(`${n} ${n === 1 ? 'repetida convertida' : 'repetidas convertidas'} · ${this.num(gained)} de polvo`, 'dust');
     } catch {
       this.error.set('No se pudo convertir en polvo. Inténtalo otra vez.');
@@ -465,7 +472,7 @@ export class CardDetailComponent {
   }
 
   // ── Te falta: comprar con polvo, comodín y quién la tiene ──
-  protected readonly cost = computed(() => CRAFT_COST[this.tier()]);
+  protected readonly cost = computed(() => this.values.craft(this.valueRef()));
   protected readonly dust = computed(() => this.collection.wallet().dust);
   protected readonly enoughDust = computed(() => this.dust() >= this.cost());
   protected readonly wildcard = computed(() => wildcardFor(this.tier(), this.season.items()));
@@ -480,7 +487,10 @@ export class CardDetailComponent {
     this.error.set('');
     try {
       const c = this.card();
-      await this.collection.craft({ cardId: c.id, gameId: this.gid(), expansionId: c.expansionId }, this.tier());
+      await this.collection.craft({ cardId: c.id, gameId: this.gid(), expansionId: c.expansionId }, this.tier(), {
+        rarity: c.rarity,
+        cost: this.cost(),
+      });
       this.toast.show(`¡${c.name} ya es tuya!`, 'check');
     } catch (err) {
       this.error.set(

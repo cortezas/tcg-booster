@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 
+import { CardValuesService } from '../../../core/economy/card-values.service';
 import { CollectionService } from '../../../core/collection/collection.service';
 import { CardDetailComponent, cardNavOf, stepIn } from '../../collection/components/card-detail.component';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
@@ -403,7 +404,12 @@ export class PackSummaryComponent {
   protected readonly shown = computed(() => (this.packs() > 1 ? this.sorted().slice(0, 15) : this.sorted()));
   protected readonly hidden = computed(() => this.items().length - this.shown().length);
 
-  protected readonly stats = computed(() => summaryStats(this.items(), this.packs(), this.prices()));
+  private readonly values = inject(CardValuesService);
+  protected readonly stats = computed(() =>
+    summaryStats(this.items(), this.packs(), this.prices(), ({ pulled }) =>
+      this.values.dust({ gameId: this.gameId(), expansionId: pulled.card.expansionId, rarity: pulled.card.rarity, tier: pulled.tier }),
+    ),
+  );
   /** Las tiradas con holo o mejor salen solas en el muro de Social. */
   protected readonly showWall = computed(() => {
     const best = this.stats().best;

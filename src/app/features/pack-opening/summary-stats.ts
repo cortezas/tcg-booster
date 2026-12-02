@@ -19,7 +19,13 @@ export interface SummaryStats {
   xp: number;
 }
 
-export function summaryStats(items: readonly RevealItem[], packs: number, prices: PriceFile | null | undefined): SummaryStats {
+export function summaryStats(
+  items: readonly RevealItem[],
+  packs: number,
+  prices: PriceFile | null | undefined,
+  /** Polvo por copia según su expansión (`CardValuesService.dust`); sin él, el del tier. */
+  dustOf: (item: RevealItem) => number = (i) => DUST_VALUE[i.pulled.tier],
+): SummaryStats {
   let best: RevealItem | null = null;
   let dust = 0;
   let value: number | null = null;
@@ -28,7 +34,10 @@ export function summaryStats(items: readonly RevealItem[], packs: number, prices
     const { pulled } = item;
     if (!best || pullScore(pulled) > pullScore(best.pulled)) best = item;
     if (item.isNew) xp += XP.newCard;
-    else dust += pulled.reverse ? Math.ceil(DUST_VALUE[pulled.tier] * REVERSE_DUST_FACTOR) : DUST_VALUE[pulled.tier];
+    else {
+      const v = dustOf(item);
+      dust += pulled.reverse ? Math.ceil(v * REVERSE_DUST_FACTOR) : v;
+    }
     const s = tierScore(pulled.tier);
     if (s >= tierScore('special')) xp += XP.bigHit;
     else if (s >= tierScore('ultra')) xp += XP.hit;

@@ -4,7 +4,7 @@ import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { DAILY_PACK_LIMIT } from '../economy/limits';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
 import { OpenedPack } from '../pack/pack.service';
-import { CardToAdd, CollectionRepository } from './collection.repository';
+import { CardToAdd, CollectionRepository, CraftOptions } from './collection.repository';
 import { CardMark, MarkKind } from './tcg-db';
 
 const markKey = (cardId: string, kind: MarkKind) => `${kind}:${cardId}`;
@@ -311,8 +311,8 @@ export class CollectionService {
   }
 
   /** Compra una carta con polvo. */
-  async craft(card: CardToAdd, tier: RarityTier): Promise<CollectionEntry> {
-    const { wallet, entry } = await this.repo.craft(card, tier);
+  async craft(card: CardToAdd, tier: RarityTier, opts?: CraftOptions): Promise<CollectionEntry> {
+    const { wallet, entry } = await this.repo.craft(card, tier, opts);
     this.merge([entry]);
     this._wallet.set(wallet);
     return entry;

@@ -32,6 +32,28 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   Mismo cálculo para todos: amigos con `social_expansion_counts` + `social_tier_counts` (SQL, desde
   `pack_openings`) y los totales de las expansiones. Si cambias los valores de `POINTS`, cambian para todos a la vez.
 
+### Valor de cada carta según su expansión (03-12-2026; `core/economy/card-value.ts`)
+
+- El precio ya no depende solo del color: `V` = cada cuántos sobres sale UNA carta concreta en su expansión (mismos
+  pesos que la apertura, tope 50.000). **Convertir** una copia = V / 4 (mín. 1; inversa ×1,5). **Fabricar** = 60 % del
+  polvo que darías convirtiendo lo de los V sobres que tardarías en sacarla (`CRAFT_SHARE` × V × polvo por sobre de la
+  expansión), redondeado (`niceRound`). Rarezas que no salen en sobres: precio del tier. Detalle y números:
+  `docs/economia/propuesta.md` y `auditoria.md` (`npm run economy:audit`).
+- `npm run economy:values` genera `src/assets/data/card-values.json` (cliente, ~30 KB gzip) y `supabase/card-values.sql`
+  (rellena `public.card_values`). **Regenerar al ingerir expansiones o tocar pesos/colores** y aplicar el `.sql` en
+  producción (con permiso).
+- Cliente: `CardValuesService` (`craft`, `dust`, `suggested`) con `ValueRef` {gameId, expansionId, rarity, tier}; sin
+  dato, `CRAFT_COST`/`DUST_VALUE`. Lo usan la ficha (comprar, convertir, vender), Colección e Inventario (convertir),
+  resumen de apertura, Mercadillo (sugerido, chollo = ≤ 60 % del sugerido de ESA carta, orden «Chollos»), cambios
+  (balance; las líneas nuevas llevan `gameId`/`expansionId`, las antiguas toman los de tu colección o el tier).
+- Servidor (migración `20261203010000_card_values.sql`, sin aplicar): tabla `card_values`, `card_craft_cost`,
+  `card_dust_value`, `craft_card` de 5 argumentos (con `p_rarity`; la app usa la de 4 si falta) y `dust_duplicates`
+  con la rareza de cada línea. Mercadillo con tope 5.000.000 (`list_card`, `update_listing_price`, constraint).
+  La rareza la manda el cliente (como antes el tier): como mucho puede cobrar otra rareza de la misma expansión.
+- Colores corregidos (03-12-2026): Pokémon `Rare Ultra`/`Ultra Rare`/`LEGEND` → naranja; Yu-Gi-Oh! `Ultimate Rare` →
+  blanca; Dragon Ball FW `SR Alternate Art` → blanca; juegos automáticos en `auto/auto-tier-overrides.ts` (Union Arena,
+  Vanguard, Hololive, Grand Archive…). Expansiones con colores amontonados o sin blanca/dorada: de 147 a 43.
+
 ### Pase de temporada (`core/economy/season.ts`, `season.service.ts`, `features/season`, migración `*_season_pass.sql`)
 
 - Temporada 1 "Bóveda Estelar" (`SEASON`, 6 semanas). 50 niveles, `levelCost(n) = 600 + 30·(n-1)`: ~5.000 sobres para el 50
