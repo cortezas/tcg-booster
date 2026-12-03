@@ -1,4 +1,4 @@
-import { Card, PackConfig, RarityTier } from '../models';
+import { Card, PackConfig, RARITY_TIER_ORDER, RarityTier, tierScore } from '../models';
 import { slotProbabilities } from '../pack/pack-opener';
 import { CRAFT_COST, DUST_VALUE } from './dust';
 
@@ -12,17 +12,24 @@ import { CRAFT_COST, DUST_VALUE } from './dust';
  *   expansión: 185 en una de 738 cartas, 23 en una de 87). Dentro de cada expansión ese polvo se reparte según la
  *   dificultad: convertir una copia = `DUST_PER_PACK` × V / cartas de la expansión (mín. 1). Una repetida difícil es un
  *   premio.
- * - Fabricar = 60 % del polvo que ganarías en los V sobres que tardarías de media en sacarla
- *   (`CRAFT_SHARE` × V × `DUST_PER_PACK`). Comprar sale algo más barato que perseguirla.
+ * - Fabricar = 1,5 veces el polvo que ganarías en los V sobres que tardarías de media en sacarla
+ *   (`CRAFT_SHARE` × V × `DUST_PER_PACK`), con un mínimo por color (`CRAFT_FLOOR`: una dorada nunca baja de 40.000).
+ *   Fabricar es para la carta que te falta, no un atajo para completar: con 500-900 sobres al día por jugador
+ *   (producción, 29-11 → 02-12) y el 60 % de antes, una dorada difícil costaba un día de polvo.
+ * - Tienda (`shopPrices`): los sobres con algo asegurado cuestan `SHOP_SHARE` × el polvo de los sobres que tardarías
+ *   de media en sacar algo de ese color EN ESA EXPANSIÓN (mismo criterio que fabricar, pero carta al azar).
  *
  * Lo genera `scripts/card-values.ts` para todas las expansiones (JSON del cliente + migración SQL `card_values`):
  * cliente y servidor cobran y pagan lo mismo. Sin dato (expansión nueva sin regenerar) se usa el precio por tier.
  */
-export const MAX_PACKS = 50_000;
+export const MAX_PACKS = 25_000;
 /** Polvo medio por sobre si conviertes todo lo que sale (igual en todas las expansiones; antes del cambio, ~54). */
 export const DUST_PER_PACK = 55;
-export const CRAFT_SHARE = 0.6;
+export const CRAFT_SHARE = 1.5;
 export const MIN_CRAFT = 20;
+/** Lo mínimo que cuesta fabricar según el color (las de colores bajos, `MIN_CRAFT`). */
+export const CRAFT_FLOOR: Partial<Record<RarityTier, number>> = { ultra: 1_000, illustration: 3_000, special: 15_000, hyper: 40_000 };
+export const SHOP_SHARE = 2;
 
 export interface RarityValue {
   rarity: string;
@@ -66,7 +73,49 @@ export function expansionValues(cards: readonly Card[], config: PackConfig, tier
     }
     const v = Math.min(r.packsPerCard, MAX_PACKS);
     r.dust = Math.max(1, Math.round((DUST_PER_PACK * v) / reachable));
-    r.craft = niceRound(Math.max(MIN_CRAFT, CRAFT_SHARE * v * DUST_PER_PACK));
+    r.craft = Math.max(CRAFT_FLOOR[r.tier] ?? MIN_CRAFT, niceRound(Math.max(MIN_CRAFT, CRAFT_SHARE * v * DUST_PER_PACK)));
   }
   return rows;
+}
+
+/** Sobres de la tienda cuyo precio depende de la expansión (los demás tienen precio fijo, `SHOP_PACKS`). */
+export const EXPANSION_PRICED = ['hit', 'mega', 'gold', 'legend'] as const;
+export type ExpansionPricedKind = (typeof EXPANSION_PRICED)[number];
+/** Precio mínimo de cada uno (expansiones donde todo sale enseguida). */
+export const SHOP_FLOOR: Record<ExpansionPricedKind, number> = { hit: 1_000, mega: 4_000, gold: 5_000, legend: 10_000 };
+
+/**
+ * Precio de los sobres de la tienda con algo asegurado en una expansión: `SHOP_SHARE` × `DUST_PER_PACK` × cada cuántos
+ * sobres sale de media algo de ese color o mejor (con los mismos pesos que la apertura). Leyenda = el color más alto de
+ * la expansión; si no sale nunca en sus sobres se baja un color hasta ultra (como `PackService.open`). Mega = 3 sobres
+ * con ultra asegurada y doble de hit: 1,5 × el con Hit + dos sobres más (lo que vale el Jumbo).
+ */
+export function shopPrices(cards: readonly Card[], config: PackConfig, tierOf: (rarity: string) => RarityTier): Record<ExpansionPricedKind, number> {
+  const slots = config.slots.map((slot) => ({ count: slot.count, q: Object.entries(slotProbabilities(slot, cards, tierOf)) }));
+  const packsTo = (min: RarityTier): number => {
+    let none = 1;
+    for (const s of slots) {
+      const p = s.q.reduce((acc, [r, q]) => acc + (tierScore(tierOf(r)) >= tierScore(min) ? q : 0), 0);
+      none *= Math.pow(1 - Math.min(1, p), s.count);
+    }
+    return none >= 1 ? Infinity : 1 / (1 - none);
+  };
+  const reachable = (min: RarityTier): RarityTier => {
+    let t = min;
+    while (!Number.isFinite(packsTo(t)) && tierScore(t) > tierScore('ultra')) t = RARITY_TIER_ORDER[tierScore(t) - 1];
+    return t;
+  };
+  const price = (min: RarityTier, floor: number) => {
+    // Sin nada de ese color en sus sobres no asegura nada (la apertura da un sobre normal): precio mínimo.
+    const n = packsTo(reachable(min));
+    return Number.isFinite(n) ? Math.max(floor, niceRound(SHOP_SHARE * DUST_PER_PACK * Math.min(n, MAX_PACKS))) : floor;
+  };
+  const top = RARITY_TIER_ORDER[Math.max(...cards.map((c) => tierScore(tierOf(c.rarity))))] ?? 'ultra';
+  const hit = price('ultra', SHOP_FLOOR.hit);
+  return {
+    hit,
+    mega: Math.max(SHOP_FLOOR.mega, niceRound(1.5 * hit + 2_500)),
+    gold: price(tierScore(top) < tierScore('special') ? top : 'special', SHOP_FLOOR.gold),
+    legend: price(top, SHOP_FLOOR.legend),
+  };
 }

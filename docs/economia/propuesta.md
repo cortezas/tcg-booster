@@ -40,8 +40,9 @@ todas las expansiones se sintieran iguales y quitaría la gracia de las difícil
 siga a la dificultad**:
 
 - **Valor V** de una carta = cada cuántos sobres sale esa carta concreta en su expansión (lo calcula el script).
-- **Fabricar** = 60 % del polvo que ganarías abriendo los V sobres que tardarías de media en sacarla
-  (redondeado: 11.000, 37.000, 650.000…). Comprar sale algo más barato que perseguirla: el polvo sirve.
+- **Fabricar** = 1,5 × el polvo que ganarías abriendo los V sobres que tardarías de media en sacarla, con mínimo por
+  color (una dorada nunca baja de 40.000). Primero fue el 60 %, pero con 500-900 sobres al día por jugador una dorada
+  difícil costaba un día de polvo y las colecciones se acabarían enseguida (03-12-2026).
 - **Convertir una repetida**: cada expansión da **el mismo polvo por sobre** (55 de media si conviertes todo) y se
   reparte según la dificultad: copia = 55 × V / cartas de la expansión. Con «V / 4» (primera versión) el polvo por
   sobre crecía con el tamaño de la expansión (Star Wars Homeworlds 185, One Piece Heroines 23): todo el mundo haría

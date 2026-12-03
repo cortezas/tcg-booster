@@ -2,7 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 
 import { CollectionRepository } from '../collection/collection.repository';
 import { CollectionService } from '../collection/collection.service';
-import { ShopKind, shopPack, shopTotal, SHOP_MAX_QTY } from './shop';
+import { CardValuesService } from './card-values.service';
+import { ShopKind, ShopTarget, shopKey, shopPack, shopTotal, SHOP_MAX_QTY } from './shop';
 
 /**
  * Tienda de sobres: compra con polvo (en Supabase la hace `shop_buy`, con el precio del servidor) e inventario de
@@ -12,6 +13,7 @@ import { ShopKind, shopPack, shopTotal, SHOP_MAX_QTY } from './shop';
 export class ShopService {
   private readonly repo = inject(CollectionRepository);
   private readonly collection = inject(CollectionService);
+  private readonly values = inject(CardValuesService);
 
   readonly inventory = signal<Readonly<Record<string, number>>>({});
   readonly loaded = signal(false);
@@ -26,25 +28,36 @@ export class ShopService {
     }
   }
 
-  count(kind: ShopKind | string): number {
-    return this.inventory()[kind] ?? 0;
+  /** Cuántos quedan de ese tipo (los de Hit, Mega, Dorado y Leyenda, los comprados para esa expansión). */
+  count(kind: ShopKind | string, target?: ShopTarget | null): number {
+    return this.inventory()[shopKey(kind, target)] ?? 0;
   }
 
-  /** Compra `qty` sobres (1-20) con el descuento por cantidad (`shopTotal`). */
-  async buy(kind: ShopKind, qty = 1): Promise<void> {
+  /** Total de `qty` sobres en esa expansión, con el descuento por cantidad. */
+  total(kind: ShopKind | string, qty: number, target?: ShopTarget | null): number {
+    return shopTotal(this.values.shopPrice(kind, target), qty);
+  }
+
+  /**
+   * Compra `qty` sobres (1-20) con el descuento por cantidad (`shopTotal`). `target`: la expansión donde se abrirán (Hit,
+   * Mega, Dorado y Leyenda cuestan lo de esa expansión y solo se abren en ella).
+   */
+  async buy(kind: ShopKind, qty = 1, target?: ShopTarget | null): Promise<void> {
     const pack = shopPack(kind);
     if (!pack || qty < 1 || qty > SHOP_MAX_QTY) throw new Error('Compra no válida');
-    const wallet =
-      qty === 1 ? await this.repo.buyShopPack(kind, pack.price) : await this.repo.buyShopPacks(kind, qty, shopTotal(pack.price, qty));
+    const cost = this.total(kind, qty, target);
+    const wallet = qty === 1 ? await this.repo.buyShopPack(kind, cost, target) : await this.repo.buyShopPacks(kind, qty, cost, target);
     this.collection.setWallet(wallet);
-    this.inventory.update((inv) => ({ ...inv, [kind]: (inv[kind] ?? 0) + qty }));
+    const key = shopKey(kind, target);
+    this.inventory.update((inv) => ({ ...inv, [key]: (inv[key] ?? 0) + qty }));
   }
 
   /** Gasta uno del inventario. false si no quedaba. */
-  async use(kind: ShopKind | string): Promise<boolean> {
-    if (this.count(kind) < 1) return false;
-    const ok = await this.repo.useShopPack(kind);
-    if (ok) this.inventory.update((inv) => ({ ...inv, [kind]: Math.max(0, (inv[kind] ?? 0) - 1) }));
+  async use(kind: ShopKind | string, target?: ShopTarget | null): Promise<boolean> {
+    if (this.count(kind, target) < 1) return false;
+    const ok = await this.repo.useShopPack(kind, target);
+    const key = shopKey(kind, target);
+    if (ok) this.inventory.update((inv) => ({ ...inv, [key]: Math.max(0, (inv[key] ?? 0) - 1) }));
     return ok;
   }
 }

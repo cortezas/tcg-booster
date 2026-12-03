@@ -103,12 +103,12 @@
   <section class="block" aria-labelledby="special-h">
     <div class="block__head">
       <h2 id="special-h">Sobres especiales</h2>
-      <span class="muted small">Más cartas, más hits o una rareza asegurada</span>
+      <span class="muted small">Más cartas, más hits o una rareza asegurada. Los de rareza asegurada cuestan según lo difícil que es sacarla en cada expansión</span>
     </div>
     <ul class="specials">
       @for (p of specials; track p.kind) {
         <li>
-          <button type="button" class="special" [attr.data-tier]="p.tier" (click)="openSpecial(p)" [attr.aria-label]="p.name + ': ' + p.tagline + ', ' + fmt(p.price) + ' de polvo'">
+          <button type="button" class="special" [attr.data-tier]="p.tier" (click)="openSpecial(p)" [attr.aria-label]="p.name + ': ' + p.tagline + ', ' + fmt(priceOf(p)) + ' de polvo' + (isExpansionPriced(p.kind) && target() ? ' en ' + target()!.name : '')">
             <!-- El sobre real de la expansión donde se abre (la de "Se abren en"), con su sello encima. -->
             <span class="special__pack" aria-hidden="true">
               @if (target(); as t) {
@@ -126,7 +126,7 @@
             @if (p.kind === 'premium' && sheetHasHolo.value() === false) { Doble de probabilidad de hit (esta expansión no tiene holos) } @else { {{ p.tagline }} }
           </span>
             </span>
-            <span class="special__price num">{{ fmt(p.price) }}</span>
+            <span class="special__price num">{{ fmt(priceOf(p)) }}</span>
           </button>
         </li>
       }
@@ -140,16 +140,21 @@
         <h2 id="saved-h">Tus sobres</h2>
         <span class="muted small">Sin abrir</span>
       </div>
-      <div class="saved__target">
-        <span class="muted small">Se abren en</span>
-        <app-dropdown label="Juego" [options]="gameOpts()" [value]="gameId()" (changed)="setGame($event)" />
-        <app-dropdown label="Expansión" [options]="expOpts()" [value]="target()?.id ?? null" [disabled]="expansions.isLoading()" (changed)="setExpansion($event)" />
-      </div>
+      @if (unopenedFree()) {
+        <div class="saved__target">
+          <span class="muted small">Se abren en</span>
+          <app-dropdown label="Juego" [options]="gameOpts()" [value]="gameId()" (changed)="setGame($event)" />
+          <app-dropdown label="Expansión" [options]="expOpts()" [value]="target()?.id ?? null" [disabled]="expansions.isLoading()" (changed)="setExpansion($event)" />
+        </div>
+      }
       <ul class="saved__list">
-        @for (p of unopened(); track p.kind) {
+        @for (g of unopened(); track g.key) {
           <li>
-            <span><strong>{{ p.name }}</strong> <span class="num muted">×{{ shop.count(p.kind) }}</span></span>
-            <button type="button" class="btn btn--ghost btn--sm" [disabled]="!target()" (click)="openSaved(p)">Abrir</button>
+            <span class="saved__name">
+              <span><strong>{{ g.pack.name }}</strong> <span class="num muted">×{{ g.count }}</span></span>
+              @if (g.target) { <span class="muted small">De {{ savedName(g.target) }}</span> }
+            </span>
+            <button type="button" class="btn btn--ghost btn--sm" [disabled]="!g.target && !target()" (click)="openSaved(g)">Abrir</button>
           </li>
         }
       </ul>
@@ -185,7 +190,7 @@
         </div>
       </div>
       @if (p.kind !== 'premium') {
-        <!-- Los especiales se abren en la expansión que elijas. -->
+        <!-- Los especiales se abren en la expansión que elijas (Hit, Mega, Dorado y Leyenda: cuestan lo de esa y solo se abren en ella). -->
         <div class="sheet__target">
           <app-dropdown label="Juego" [options]="gameOpts()" [value]="s.gameId" (changed)="sheetGame($event)" />
           <app-dropdown label="Expansión" [options]="expOpts()" [value]="s.expansionId" [disabled]="expansions.isLoading()" (changed)="sheetExpansionPick($event)" />
@@ -214,7 +219,7 @@
         <button type="button" class="btn btn--primary" [disabled]="busy() || left() < 0 || !s.expansionId" (click)="buy(true)">
           @if (left() < 0) { Te falta polvo } @else if (busy()) { Comprando… } @else { {{ qty() === 1 ? 'Comprar y abrir' : 'Comprar y abrir ' + qty() }} }
         </button>
-        <button type="button" class="btn btn--ghost" [disabled]="busy() || left() < 0" (click)="buy(false)">Guardar en el inventario</button>
+        <button type="button" class="btn btn--ghost" [disabled]="busy() || left() < 0 || (isExpansionPriced(p.kind) && !s.expansionId)" (click)="buy(false)">Guardar en el inventario</button>
       </div>
     </div>
   }

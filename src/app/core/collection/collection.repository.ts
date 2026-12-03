@@ -2,6 +2,7 @@ import { CollectionEntry, GameId, PackOpening, RarityTier } from '../models';
 import type { DustItem, Wallet } from '../economy/dust';
 import type { CardMark } from './tcg-db';
 import type { LocalImportResult } from './local-import';
+import type { ShopTarget } from '../economy/shop';
 
 /** Fabricar con el valor de su expansión: la rareza (servidor) y el precio ya calculado (local). */
 export interface CraftOptions {
@@ -69,14 +70,14 @@ export abstract class CollectionRepository {
   abstract craft(card: CardToAdd, tier: RarityTier, opts?: CraftOptions): Promise<{ wallet: Wallet; entry: CollectionEntry }>;
 
   // ── Tienda de sobres ──
-  /** Sobres comprados sin abrir, por tipo. */
+  /** Sobres comprados sin abrir, por clave (`shopKey`: tipo, o tipo@juego/expansión si su precio depende de ella). */
   abstract getShopInventory(): Promise<Record<string, number>>;
   /** Compra un sobre (descuenta el polvo). Lanza `InsufficientDustError` si no llega. */
-  abstract buyShopPack(kind: string, cost: number): Promise<Wallet>;
+  abstract buyShopPack(kind: string, cost: number, target?: ShopTarget | null): Promise<Wallet>;
   /** Compra `qty` sobres del mismo tipo por `cost` en total (con descuento por cantidad; con cuenta, el precio es el del servidor). */
-  abstract buyShopPacks(kind: string, qty: number, cost: number): Promise<Wallet>;
-  /** Gasta un sobre del inventario. false si no quedaba. */
-  abstract useShopPack(kind: string): Promise<boolean>;
+  abstract buyShopPacks(kind: string, qty: number, cost: number, target?: ShopTarget | null): Promise<Wallet>;
+  /** Gasta un sobre del inventario (`target`: el de esa expansión). false si no quedaba. */
+  abstract useShopPack(kind: string, target?: ShopTarget | null): Promise<boolean>;
 
   // ── Pase Élite ──
   /** Si has comprado el Pase Élite de esa temporada. */

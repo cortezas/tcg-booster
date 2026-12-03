@@ -35,10 +35,14 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 ### Valor de cada carta según su expansión (03-12-2026; `core/economy/card-value.ts`)
 
 - El precio ya no depende solo del color: `V` = cada cuántos sobres sale UNA carta concreta en su expansión (mismos
-  pesos que la apertura, tope 50.000). **Todas las expansiones dan el mismo polvo por sobre** (`DUST_PER_PACK` = 55 de
+  pesos que la apertura, tope 25.000). **Todas las expansiones dan el mismo polvo por sobre** (`DUST_PER_PACK` = 55 de
   media si conviertes todo; p10–p90 52–58) para que no compense abrir siempre las mismas: **convertir** una copia =
-  55 × V / cartas de la expansión que salen en sobres (mín. 1; inversa ×1,5). **Fabricar** = 60 % del polvo de los V
-  sobres que tardarías en sacarla (`CRAFT_SHARE` × V × 55), redondeado (`niceRound`): depende solo de la dificultad. Rarezas que no salen en sobres: precio del tier. Detalle y números:
+  55 × V / cartas de la expansión que salen en sobres (mín. 1; inversa ×1,5). **Fabricar** = 1,5 × el polvo de los V
+  sobres que tardarías en sacarla (`CRAFT_SHARE` × V × 55), redondeado (`niceRound`), con mínimo por color
+  (`CRAFT_FLOOR`: ultra 1.000, ilustración 3.000, especial 15.000, hiper 40.000): depende solo de la dificultad.
+  Con el 60 % inicial, y 500-900 sobres al día por jugador en producción, una dorada difícil (Mega Hyper Rare, 1 de
+  cada 1.354) costaba 45.000, un día de polvo: las colecciones se acabarían enseguida. Ahora 110.000; fabricar es para
+  la carta que te falta, no un atajo. Rarezas que no salen en sobres: precio del tier. Detalle y números:
   `docs/economia/propuesta.md` y `auditoria.md` (`npm run economy:audit`).
 - `npm run economy:values` genera `src/assets/data/card-values.json` (cliente, ~30 KB gzip) y `supabase/card-values.sql`
   (rellena `public.card_values`). **Regenerar al ingerir expansiones o tocar pesos/colores** y aplicar el `.sql` en
@@ -50,6 +54,16 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 - Servidor (migración `20261203010000_card_values.sql`, sin aplicar): tabla `card_values`, `card_craft_cost`,
   `card_dust_value`, `craft_card` de 5 argumentos (con `p_rarity`; la app usa la de 4 si falta) y `dust_duplicates`
   con la rareza de cada línea. Mercadillo con tope 5.000.000 (`list_card`, `update_listing_price`, constraint).
+- **Tienda por expansión** (`shopPrices` en `card-value.ts`, `shop-prices.json`, migración
+  `20261203020000_shop_by_expansion.sql`, sin aplicar): con precio fijo, el valor de lo asegurado variaba muchísimo
+  según dónde lo abrieras (un Leyenda de 60.000 daba de media una carta de 12.000 en One Piece EB-05 y de 1.700.000 en
+  algunas de Weiss Schwarz): solo se usaría en 4 expansiones. Ahora Hit, Mega, Dorado y Leyenda cuestan
+  `SHOP_SHARE` (2) × 55 × cada cuántos sobres sale de media algo de ese color o mejor en ESA expansión (Mega = 1,5 × Hit
+  + 2.500; mínimos `SHOP_FLOOR` 1.000/4.000/5.000/10.000). Ej.: One Piece OP-06 1.000/4.000/5.000/21.000, Pokémon me06
+  1.000/4.000/5.500/150.000. Se compran **para una expansión** y solo se abren en ella (clave de inventario
+  `kind@juego/expansión`, `shopKey`; en Supabase `shop_packs.game_id/expansion_id`, `shop_buy_many` y `shop_use` de 4 y
+  3 argumentos; las viejas ya no venden esos cuatro). Premium, Jumbo y Potenciado siguen con precio fijo. «Tus
+  sobres» muestra de qué expansión es cada uno; los guardados antes del cambio se abren donde elijas.
   La rareza la manda el cliente (como antes el tier): como mucho puede cobrar otra rareza de la misma expansión.
 - Colores corregidos (03-12-2026): Pokémon `Rare Ultra`/`Ultra Rare`/`LEGEND` → naranja; Yu-Gi-Oh! `Ultimate Rare` →
   blanca; Dragon Ball FW `SR Alternate Art` → blanca; juegos automáticos en `auto/auto-tier-overrides.ts` (Union Arena,

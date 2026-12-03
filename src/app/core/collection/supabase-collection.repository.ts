@@ -7,6 +7,7 @@ import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } fr
 import { CardToAdd, CollectionRepository, CraftOptions, InsufficientDustError } from './collection.repository';
 import { LocalImportResult, importLocalCollection } from './local-import';
 import { CardMark, MarkKind } from './tcg-db';
+import { ShopTarget, shopKey } from '../economy/shop';
 
 interface CollectionRow {
   card_id: string;
@@ -255,21 +256,36 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     if (knownMissing('shop_packs')) return {};
     const db = await this.client();
     const uid = await this.userId();
-    const rows = await fetchAllPages<{ kind: string }>((from, to) =>
-      db.from('shop_packs').select('kind').eq('user_id', uid).is('used_at', null).order('id').range(from, to),
-    ).catch((err: unknown) => {
-      if (!isMissingObject(err)) throw err;
-      markMissing('shop_packs');
-      return [];
-    });
+    type Row = { kind: string; game_id?: string | null; expansion_id?: string | null };
+    const read = (cols: string) =>
+      fetchAllPages<Row>((from, to) => db.from('shop_packs').select(cols).eq('user_id', uid).is('used_at', null).order('id').range(from, to));
+    // Sin la migración *_shop_by_expansion.sql no hay game_id/expansion_id: se leen solo los tipos.
+    const rows = await read('kind, game_id, expansion_id')
+      .catch((err: unknown) => (isMissingObject(err) ? read('kind') : Promise.reject(err)))
+      .catch((err: unknown) => {
+        if (!isMissingObject(err)) throw err;
+        markMissing('shop_packs');
+        return [] as Row[];
+      });
     const inv: Record<string, number> = {};
-    for (const r of rows) inv[r.kind] = (inv[r.kind] ?? 0) + 1;
+    for (const r of rows) {
+      const key = shopKey(r.kind, r.game_id && r.expansion_id ? { gameId: r.game_id, expansionId: r.expansion_id } : null);
+      inv[key] = (inv[key] ?? 0) + 1;
+    }
     return inv;
   }
 
   /** El precio lo pone el servidor (`shop_price`), no el cliente. */
-  async buyShopPack(kind: string): Promise<Wallet> {
-    const { data, error } = await (await this.client()).rpc('shop_buy', { p_kind: kind });
+  async buyShopPack(kind: string, _cost: number, target?: ShopTarget | null): Promise<Wallet> {
+    return this.buyShopPacks(kind, 1, _cost, target);
+  }
+
+  /** Con `target`, el precio de esa expansión (`shop_values`) y el sobre queda para ella. */
+  async buyShopPacks(kind: string, qty: number, _cost: number, target?: ShopTarget | null): Promise<Wallet> {
+    const db = await this.client();
+    const args = { p_kind: kind, p_qty: qty };
+    let { data, error } = await db.rpc('shop_buy_many', { ...args, p_game_id: target?.gameId ?? null, p_expansion_id: target?.expansionId ?? null });
+    if (error && isMissingObject(error)) ({ data, error } = await db.rpc('shop_buy_many', args));
     if (error) {
       if (/insuficiente|insufficient/i.test(`${error.message} ${error.hint ?? ''}`)) throw new InsufficientDustError();
       throw error;
@@ -277,17 +293,10 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return toWallet(data as WalletRow);
   }
 
-  async buyShopPacks(kind: string, qty: number): Promise<Wallet> {
-    const { data, error } = await (await this.client()).rpc('shop_buy_many', { p_kind: kind, p_qty: qty });
-    if (error) {
-      if (/insuficiente|insufficient/i.test(`${error.message} ${error.hint ?? ''}`)) throw new InsufficientDustError();
-      throw error;
-    }
-    return toWallet(data as WalletRow);
-  }
-
-  async useShopPack(kind: string): Promise<boolean> {
-    const { error } = await (await this.client()).rpc('shop_use', { p_kind: kind });
+  async useShopPack(kind: string, target?: ShopTarget | null): Promise<boolean> {
+    const db = await this.client();
+    let { error } = await db.rpc('shop_use', { p_kind: kind, p_game_id: target?.gameId ?? null, p_expansion_id: target?.expansionId ?? null });
+    if (error && isMissingObject(error)) ({ error } = await db.rpc('shop_use', { p_kind: kind }));
     return !error;
   }
 

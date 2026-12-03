@@ -2,6 +2,7 @@ import { CRAFT_COST, DustItem, dustFor, dustPlan, EMPTY_WALLET, Wallet } from '.
 import { CollectionEntry, PackOpening, RarityTier } from '../models';
 import { CardToAdd, CollectionRepository, CraftOptions, InsufficientDustError, nextStarCost } from './collection.repository';
 import { CardMark, MetaEntry, TcgDb } from './tcg-db';
+import { ShopTarget, shopKey } from '../economy/shop';
 
 const WALLET_KEY = 'wallet';
 const SHOP_KEY = 'shop';
@@ -155,12 +156,17 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     return readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});
   }
 
-  buyShopPack(kind: string, cost: number): Promise<Wallet> {
+  buyShopPack(kind: string, cost: number, target?: ShopTarget | null): Promise<Wallet> {
+    return this.buyShopPacks(kind, 1, cost, target);
+  }
+
+  buyShopPacks(kind: string, qty: number, cost: number, target?: ShopTarget | null): Promise<Wallet> {
+    const key = shopKey(kind, target);
     return this.db.transaction('rw', this.db.meta, async () => {
       const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
       if (wallet.dust < cost) throw new InsufficientDustError();
       const inv = readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});
-      inv[kind] = (inv[kind] ?? 0) + 1;
+      inv[key] = (inv[key] ?? 0) + qty;
       wallet.dust -= cost;
       await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
       await this.db.meta.put({ key: SHOP_KEY, value: JSON.stringify(inv) });
@@ -168,24 +174,12 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     });
   }
 
-  buyShopPacks(kind: string, qty: number, cost: number): Promise<Wallet> {
-    return this.db.transaction('rw', this.db.meta, async () => {
-      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
-      if (wallet.dust < cost) throw new InsufficientDustError();
-      const inv = readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});
-      inv[kind] = (inv[kind] ?? 0) + qty;
-      wallet.dust -= cost;
-      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
-      await this.db.meta.put({ key: SHOP_KEY, value: JSON.stringify(inv) });
-      return wallet;
-    });
-  }
-
-  useShopPack(kind: string): Promise<boolean> {
+  useShopPack(kind: string, target?: ShopTarget | null): Promise<boolean> {
+    const key = shopKey(kind, target);
     return this.db.transaction('rw', this.db.meta, async () => {
       const inv = readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});
-      if ((inv[kind] ?? 0) < 1) return false;
-      inv[kind] -= 1;
+      if ((inv[key] ?? 0) < 1) return false;
+      inv[key] -= 1;
       await this.db.meta.put({ key: SHOP_KEY, value: JSON.stringify(inv) });
       return true;
     });

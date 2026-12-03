@@ -5,7 +5,8 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
 ## Prioridades (el usuario, 03-12-2026) — por este orden
 
 1. [~] **Economía del polvo** (hecho en local el 03-12-2026: valor por dificultad en su expansión y colores
-   corregidos, ver `docs/arquitectura/economia.md`; falta la tienda y aplicar `card_values` al subir) (lo más importante: que el polvo sea el centro de la app y se use mucho):
+   corregidos, fabricar más caro y tienda con precio por expansión, ver `docs/arquitectura/economia.md`; falta aplicar
+   `card_values` y `shop_by_expansion` al subir) (lo más importante: que el polvo sea el centro de la app y se use mucho):
    - Medir en producción cómo se usa hoy (convertir repetidas, comprar en el mercadillo, tienda, fabricar, cambios).
    - Auditar las rarezas por expansión: hay expansiones con 3-4 rarezas rosas o 2-3 naranjas y ninguna blanca o dorada;
      reajustar el tier de cada rareza donde haga falta.
@@ -117,7 +118,8 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
   - [ ] Al subir (el finde), migraciones EN ESTE ORDEN y pidiendo permiso cada vez:
         `20261201010000_shop_golden.sql` → `20261202010000_shop_premium_qty.sql` → `20261202020000_season_elite.sql` →
         `20261202030000_golden_stars.sql` → `20261202040000_social_realtime.sql` → `20261203000000_market_price.sql` →
-        `20261203010000_card_values.sql` y después `supabase/card-values.sql` (datos; regenerarlo antes con
+        `20261203010000_card_values.sql` → `20261203020000_shop_by_expansion.sql` y después `supabase/card-values.sql`
+        (datos de `card_values` y `shop_values`; regenerarlo antes con
         `npm run economy:values`) (si alguna tabla ya está en la
         publicación `supabase_realtime`, falla: quitar esa línea).
   - [ ] Fase 12 (cuando llegue el diseño): ficha de carta, buscador, Social → Cambios y Duelos.

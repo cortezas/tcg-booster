@@ -10,7 +10,7 @@ import { OpenedPack, PackService } from '../../core/pack/pack.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { SeasonService } from '../../core/economy/season.service';
 import { ShopService } from '../../core/economy/shop.service';
-import { shopPack, SHOP_MAX_QTY } from '../../core/economy/shop';
+import { ShopTarget, shopPack, SHOP_MAX_QTY } from '../../core/economy/shop';
 import { dailySeed, todayKey } from '../../core/economy/daily';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
@@ -75,6 +75,15 @@ export class PackOpeningPage {
   /** `?sobres=5`: tanda elegida en la expansión (1, 5, 10 o 36 = caja). Con él no se vuelve a preguntar la cantidad. */
   readonly sobres = input<string>();
   protected readonly shopKind = computed(() => (this.modo() === 'tienda' ? shopPack(this.sobre()) ?? null : null));
+  /**
+   * De qué expansión es el sobre de la tienda: Hit, Mega, Dorado y Leyenda se compran para una y solo se abren en ella.
+   * Los guardados antes del cambio (sin expansión) se siguen pudiendo abrir en cualquiera.
+   */
+  private shopTarget(): ShopTarget | null {
+    const kind = this.shopKind()?.kind;
+    const target = { gameId: this.gameId(), expansionId: this.expansionId() };
+    return kind && this.shop.count(kind, target) < 1 && this.shop.count(kind) > 0 ? null : target;
+  }
   protected readonly isDaily = computed(() => this.modo() === 'diario');
   protected readonly isDuel = computed(() => this.modo() === 'duelo' && !!this.duelo());
   /** Ya abriste el sobre del día. */
@@ -191,7 +200,7 @@ export class PackOpeningPage {
       const bought = this.shopKind();
       if (this.modo() === 'tienda') {
         if (!this.shop.loaded()) await this.shop.load();
-        if (!bought || this.shop.count(bought.kind) < 1) {
+        if (!bought || this.shop.count(bought.kind, this.shopTarget()) < 1) {
           this.stage.set('error');
           this.error.set('No te quedan sobres de ese tipo. Cómpralos en la tienda.');
           return;
@@ -453,7 +462,7 @@ export class PackOpeningPage {
           ? { kind: 'box' as const }
           : {};
     const bought = this.shopKind();
-    if (bought && !this.saving) void this.shop.use(bought.kind);
+    if (bought && !this.saving) void this.shop.use(bought.kind, this.shopTarget());
     const sealedNow = this.sealedPack();
     const usedSpecial = this.batchSize() === 1 && !this.modo() ? this.special() : null;
     if (usedSpecial) {

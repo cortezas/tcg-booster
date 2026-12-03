@@ -1,4 +1,5 @@
 import { RarityTier } from '../models';
+import { EXPANSION_PRICED } from './card-value';
 
 /** Tipos de sobre de la tienda. */
 export type ShopKind = 'premium' | 'jumbo' | 'boost' | 'hit' | 'mega' | 'gold' | 'legend';
@@ -10,7 +11,10 @@ export interface ShopPack {
   tagline: string;
   /** Detalle para la ficha. */
   perks: string[];
-  /** Precio en polvo. OJO: duplicado en SQL (`public.shop_price`, migración *_shop_golden.sql): cambia los dos. */
+  /**
+   * Precio en polvo. OJO: duplicado en SQL (`public.shop_price`, migración *_shop_golden.sql): cambia los dos.
+   * Hit, Mega, Dorado y Leyenda: es el de respaldo; el de verdad depende de la expansión (`CardValuesService.shopPrice`).
+   */
   price: number;
   /** Sobres normales que lleva dentro (jumbo = 2: el doble de cartas). */
   packs: number;
@@ -103,6 +107,30 @@ export const SHOP_PACKS: readonly ShopPack[] = [
 
 export function shopPack(kind: string | null | undefined): ShopPack | undefined {
   return SHOP_PACKS.find((p) => p.kind === kind);
+}
+
+/** Dónde se abrirá un sobre de la tienda. */
+export interface ShopTarget {
+  gameId: string;
+  expansionId: string;
+}
+
+/** ¿Su precio depende de la expansión? Entonces se compra para una expansión y solo se abre en ella. */
+export function isExpansionPriced(kind: string): boolean {
+  return (EXPANSION_PRICED as readonly string[]).includes(kind);
+}
+
+/**
+ * Clave del inventario: `kind` o, si su precio depende de la expansión, `kind@juego/expansión` (si se pudiera abrir en
+ * cualquiera, se compraría donde es barato y se abriría donde es caro).
+ */
+export function shopKey(kind: string, target?: ShopTarget | null): string {
+  return target && isExpansionPriced(kind) ? `${kind}@${target.gameId}/${target.expansionId}` : kind;
+}
+
+export function parseShopKey(key: string): { kind: string; target: ShopTarget | null } {
+  const m = /^([^@]+)@([^/]+)\/(.+)$/.exec(key);
+  return m ? { kind: m[1], target: { gameId: m[2], expansionId: m[3] } } : { kind: key, target: null };
 }
 
 /** Máximo de sobres en una compra. OJO: duplicado en SQL (`shop_buy_many`). */

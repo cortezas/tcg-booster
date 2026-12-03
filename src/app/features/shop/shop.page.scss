@@ -402,6 +402,12 @@ select:focus-visible {
       background: var(--bg-elev);
     }
   }
+  &__name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
 }
 .btn--sm {
   min-height: 40px;
