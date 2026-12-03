@@ -77,6 +77,8 @@ export class SearchPage {
   protected readonly games = computed(() =>
     this.catalog.games.filter((g) => g.enabled && (!g.adminOnly || this.auth.isAdmin())),
   );
+  /** Juegos en un desplegable (son muchos y crecen: nunca una fila de chips). */
+  protected readonly gameOptions = computed<DropdownOption[]>(() => this.games().map((g) => ({ value: g.id, label: g.name })));
   protected readonly game = signal<GameId>('pokemon');
   protected readonly gameName = computed(() => this.catalog.game(this.game())?.name ?? '');
   protected readonly query = signal('');

@@ -38,20 +38,7 @@
 }
 
 .games {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 -16px;
-  padding: 0 16px;
-
-  .chip {
-    flex: none;
-    min-height: 40px;
-  }
-  @media (min-width: 1024px) {
-    margin: 0;
-    padding: 0;
-  }
+  width: min(100%, 320px);
 }
 
 .small {

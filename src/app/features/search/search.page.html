@@ -4,12 +4,8 @@
     <h1 class="display">Buscar</h1>
   </header>
 
-  <div class="chip-row games" role="group" aria-label="Juego">
-    @for (g of games(); track g.id) {
-      <button type="button" class="chip" [class.active]="game() === g.id" [attr.aria-pressed]="game() === g.id" (click)="pickGame(g.id)">
-        {{ g.name }}
-      </button>
-    }
+  <div class="games">
+    <app-dropdown label="Juego" [options]="gameOptions()" [value]="game()" (changed)="pickGame($any($event))" />
   </div>
 
   <!-- Héroe: campo (siempre) + en el estado inicial título, «Prueba con» y el abanico de las más caras -->
