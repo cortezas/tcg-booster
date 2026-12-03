@@ -13,7 +13,11 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
                              oficiales: pokemon, one-piece(-leader), magic, yugioh, dragon-ball-fw, star-wars-unlimited, gundam;
                              diseño propio: football y nba (campo y pista, sin logos) y riftbound (azul marino y oro, al estilo del
                              oficial, sin el logo de LoL).
-                             Resto (lorcana, digimon, wwe, topps-nba y los 18 automáticos): dorsos propios generados (colores del
+                             WWE: logotipo oficial (Wikimedia Commons, dominio público) sobre negro, `wwe.jpg` y
+                             horizontal `wwe-h.jpg` (`python scripts/wwe-backs.py`). Las cartas apaisadas piden la
+                             variante `h` (`<juego>-h.jpg`; si no existe, el dorso normal).
+                             Cómics: `comics.jpg`, `comics-marvel.jpg`, `comics-dc.jpg` (`scripts/comics-backs.py`).
+                             Resto (lorcana, digimon, topps-nba y los 18 automáticos): dorsos propios generados (colores del
                              juego, marco metálico y un motivo por juego), sin logos. Pasa `gameId` a <app-card-back>. Tras añadir un PNG
 ```
 

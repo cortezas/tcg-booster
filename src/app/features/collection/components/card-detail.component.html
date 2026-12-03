@@ -55,7 +55,7 @@
               <!-- Carta de doble cara (su otra cara) o dorso propio subido por el admin (WWE, NBA). -->
               <img class="other-face" [class.is-missing]="missing()" [class.landscape]="isLandscape(back)" [src]="back" [alt]="card().name + ' (por detrás)'" draggable="false" />
             } @else {
-              <app-card-back [class.is-missing]="missing()" [gameId]="gameId()" [variant]="backVariant(card())" />
+              <app-card-back [class.is-missing]="missing()" [class.landscape]="shownCard().landscape" [gameId]="gameId()" [variant]="backVariant(shownCard())" />
             }
           </div>
         </div>

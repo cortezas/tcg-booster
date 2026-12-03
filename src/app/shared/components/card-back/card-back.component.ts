@@ -4,10 +4,12 @@ import { GAMES } from '../../../core/data/games';
 import { CardBackService } from './card-back.service';
 
 /**
- * Variante de dorso de una carta: los líderes de One Piece llevan el dorso rojo y los cómics, el de su editorial
- * (`comics-marvel.jpg` / `comics-dc.jpg`). Si el juego no tiene esa variante se usa su dorso normal.
+ * Variante de dorso de una carta: las apaisadas usan el dorso horizontal (`<juego>-h.jpg`, p. ej. `wwe-h.jpg`), los
+ * líderes de One Piece llevan el dorso rojo y los cómics, el de su editorial (`comics-marvel.jpg` / `comics-dc.jpg`).
+ * Si el juego no tiene esa variante se usa su dorso normal.
  */
-export function backVariant(card: { supertype: string }): string | null {
+export function backVariant(card: { supertype: string; landscape?: boolean }): string | null {
+  if (card.landscape) return 'h';
   if (/^leader$/i.test(card.supertype)) return 'leader';
   if (card.supertype === 'Marvel') return 'marvel';
   if (card.supertype === 'DC') return 'dc';
@@ -49,6 +51,9 @@ export function backVariant(card: { supertype: string }): string | null {
     :host {
       display: block;
       aspect-ratio: 63 / 88;
+    }
+    :host(.landscape) {
+      aspect-ratio: 88 / 63;
     }
     .back {
       position: relative;

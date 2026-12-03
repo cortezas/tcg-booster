@@ -22,6 +22,7 @@ describe('CardBackService', () => {
     expect(backVariant({ supertype: 'Leader' })).toBe('leader');
     expect(backVariant({ supertype: 'Marvel' })).toBe('marvel');
     expect(backVariant({ supertype: 'DC' })).toBe('dc');
+    expect(backVariant({ supertype: 'Superstar', landscape: true })).toBe('h');
     expect(backVariant({ supertype: 'Character' })).toBeNull();
     expect(backVariant({ supertype: 'Pokémon' })).toBeNull();
   });
