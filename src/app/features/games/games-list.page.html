@@ -151,7 +151,7 @@
     <div class="all__head">
       <h2 id="all-title" class="sec-title">Todos los juegos <span class="num all__count">{{ filtered().length }}</span></h2>
       <div class="chips" role="toolbar" aria-label="Filtrar juegos por categoría">
-        @for (c of categories; track c) {
+        @for (c of categories(); track c) {
           <button type="button" class="chip" [class.active]="category() === c" [attr.aria-pressed]="category() === c" (click)="category.set(c)">{{ c }}</button>
         }
       </div>

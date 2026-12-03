@@ -73,7 +73,12 @@ export class GamesListPage {
   protected readonly event = activeEvent();
   protected readonly hitsSoon = upcomingHitsHour();
   protected readonly socialEnabled = inject(SupabaseClientProvider).enabled;
-  protected readonly categories = ['Todos', ...GAME_CATEGORIES] as const;
+  private readonly allCategories = ['Todos', ...GAME_CATEGORIES] as const;
+  /** Solo las categorías con algún juego visible (sin Fútbol ni NBA, «Deportes» se quedaría vacía). */
+  protected readonly categories = computed(() => {
+    const used = new Set(this.tiles().map((t) => t.category));
+    return this.allCategories.filter((c) => c === 'Todos' || used.has(c));
+  });
 
   /**
    * Sobres que quedan hoy (límite diario). Al entrar se lee el contador (una vez al día; luego CollectionService lo
@@ -160,7 +165,7 @@ export class GamesListPage {
   );
 
   // ── Todos los juegos: categoría y buscador ──
-  protected readonly category = signal<(typeof this.categories)[number]>('Todos');
+  protected readonly category = signal<(typeof this.allCategories)[number]>('Todos');
   protected readonly query = signal('');
   private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
 
