@@ -20,7 +20,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { GOLDEN_LEVEL_NAMES, GOLDEN_MIN_TIER, GOLDEN_STAR_COSTS, InsufficientDustError, nextStarCost } from '../../../core/collection/collection.repository';
 import { CollectionService } from '../../../core/collection/collection.service';
-import { CardImagesService } from '../../../core/data/card-images.service';
+import { CardImagesService, backId } from '../../../core/data/card-images.service';
 import { CardInfoService, euros } from '../../../core/data/card-info.service';
 import { CardLanguageService } from '../../../core/data/card-language';
 import { CatalogService } from '../../../core/data/catalog.service';
@@ -178,6 +178,8 @@ export class CardDetailComponent {
       this.selling.set(false);
       this.convertConfirm.set(false);
       this.error.set('');
+      this.preview.set(null);
+      this.backPreview.set(null);
     });
     // Precarga la imagen de la siguiente.
     effect(() => {
@@ -219,6 +221,8 @@ export class CardDetailComponent {
   // ── Imagen propia (WWE / Topps NBA: el admin sube la foto) ──
   protected readonly canUpload = computed(() => (this.gameId() === 'wwe' || this.gameId() === 'topps-nba') && this.auth.isAdmin());
   protected readonly uploading = signal(false);
+  /** Dorso recién subido en esta ficha (hasta que el catálogo se recargue). */
+  protected readonly backPreview = signal<string | null>(null);
   private readonly preview = signal<string | null>(null);
   protected readonly shownCard = computed(() => {
     const p = this.preview();
@@ -233,9 +237,12 @@ export class CardDetailComponent {
     this.uploading.set(true);
     try {
       const card = this.card();
-      this.preview.set(await this.cardImages.upload(this.gameId() as 'wwe' | 'topps-nba', card.expansionId, card.id, file));
+      // Con la carta girada se sube su dorso.
+      const back = this.flipped();
+      const url = await this.cardImages.upload(this.gameId() as 'wwe' | 'topps-nba', card.expansionId, back ? backId(card.id) : card.id, file);
+      (back ? this.backPreview : this.preview).set(url);
       this.catalog.forget(this.gameId() as 'wwe' | 'topps-nba', card.expansionId);
-      this.toast.show('Imagen guardada. La verán todos los que tengan cuenta.');
+      this.toast.show(back ? 'Dorso guardado. Lo verán todos los que tengan cuenta.' : 'Imagen guardada. La verán todos los que tengan cuenta.');
     } catch {
       this.error.set('No se pudo subir la imagen. Inténtalo otra vez.');
     } finally {

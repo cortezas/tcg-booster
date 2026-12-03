@@ -220,6 +220,11 @@ del dorso.
   `CardImagesService`: bucket PRIVADO `card-images` + tabla `card_images` (migración `*_card_images.sql`; leer con
   cuenta, escribir admin), URL firmadas de 30 días reutilizadas desde localStorage para que el SW las cachee.
   Nunca subir esas imágenes al repo (es público).
+- **Pegar y dorsos (03-12-2026)**: en Admin → Imágenes, Ctrl+V (o el botón «Pegar», que lee el portapapeles) sube la
+  imagen copiada a la carta marcada (la del ratón o la primera de la lista) y salta a la siguiente. «Detrás (dorso)»
+  sube el dorso de cada carta: se guarda como otra imagen con id `<carta>__back` (`BACK_SUFFIX` en
+  `card-images.service.ts`, misma tabla y bucket, sin migración); los adaptadores de WWE y Topps NBA lo ponen en
+  `Card.imageBack` y la ficha lo enseña al girar la carta (con la carta girada, «Subir dorso»).
 
 ### Topps NBA (`adapters/topps-nba`)
 

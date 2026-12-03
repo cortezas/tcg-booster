@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { Card, Expansion, PackConfigFile, RarityTier } from '../../../models';
-import { CardImagesService } from '../../card-images.service';
+import { CardImagesService, backId } from '../../card-images.service';
 import { GameDataAdapter } from '../../game-data-adapter';
 import packConfigs from '../../../pack/configs/topps-nba.pack-configs.json';
 import { toppsNbaCardArt } from './topps-nba-card-art';
@@ -38,7 +38,8 @@ export class ToppsNbaAdapter implements GameDataAdapter {
     ]);
     return cards.map((c) => {
       const url = uploaded.get(c.id) || c.imageSmall || toppsNbaCardArt(c);
-      return { ...c, imageSmall: url, imageLarge: url };
+      const back = uploaded.get(backId(c.id));
+      return { ...c, imageSmall: url, imageLarge: url, ...(back ? { imageBack: back } : {}) };
     });
   }
 

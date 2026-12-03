@@ -8,6 +8,13 @@ const BUCKET = 'card-images';
 const SIGNED_TTL_S = 60 * 60 * 24 * 30;
 const STORE_KEY = 'tb-card-image-urls';
 
+/**
+ * Dorso propio de una carta: se guarda como otra imagen con este sufijo en el id (`<id>__back`), en la misma tabla y
+ * el mismo bucket (sin migración). Los adaptadores lo ponen en `Card.imageBack` y la ficha lo enseña al girarla.
+ */
+export const BACK_SUFFIX = '__back';
+export const backId = (cardId: string): string => cardId + BACK_SUFFIX;
+
 interface StoredUrl {
   url: string;
   /** ms epoch */
