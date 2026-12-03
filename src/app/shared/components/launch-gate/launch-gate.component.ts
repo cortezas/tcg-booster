@@ -6,11 +6,11 @@ import { filter, map } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 
 /**
- * Lanzamiento de la versión 2 (04-12-2026): desde que se sube (madrugada del 04-12) hasta la presentación, nadie puede
+ * Lanzamiento de la versión 2 (04-12-2026): desde las 12:00 (se sube a esa hora) hasta la presentación, nadie puede
  * usar la app; sale esta pantalla con la cuenta atrás. Los admin la saltan (para probar en producción) y /login queda
  * libre para que puedan entrar. Cambia `LAUNCH_AT` si se mueve la presentación.
  */
-export const LAUNCH_FROM = new Date(2026, 11, 4, 0, 0, 0).getTime();
+export const LAUNCH_FROM = new Date(2026, 11, 4, 12, 0, 0).getTime();
 export const LAUNCH_AT = new Date(2026, 11, 4, 22, 0, 0).getTime();
 
 /** Vista previa en desarrollo: `?bloqueo=1` la enseña ya (se recuerda en la pestaña; `?bloqueo=0` la quita). */
