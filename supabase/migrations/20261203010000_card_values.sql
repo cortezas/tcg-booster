@@ -149,7 +149,7 @@ grant execute on function public.card_dust_value(text, text, text, text) to auth
 grant execute on function public.craft_card(text, text, text, text, text) to authenticated;
 
 -- Mercadillo: con los valores por expansión una carta difícil vale bastante más de 100.000 (la God Rare se fabrica
--- por ~650.000 y su sugerido es la mitad). Tope del precio: 5.000.000.
+-- por ~760.000 y su sugerido es la mitad). Tope del precio: 5.000.000.
 alter table public.market_listings drop constraint if exists market_listings_price_check;
 alter table public.market_listings add constraint market_listings_price_check check (price between 1 and 5000000);
 

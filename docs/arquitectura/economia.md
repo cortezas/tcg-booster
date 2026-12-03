@@ -35,9 +35,10 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 ### Valor de cada carta según su expansión (03-12-2026; `core/economy/card-value.ts`)
 
 - El precio ya no depende solo del color: `V` = cada cuántos sobres sale UNA carta concreta en su expansión (mismos
-  pesos que la apertura, tope 50.000). **Convertir** una copia = V / 4 (mín. 1; inversa ×1,5). **Fabricar** = 60 % del
-  polvo que darías convirtiendo lo de los V sobres que tardarías en sacarla (`CRAFT_SHARE` × V × polvo por sobre de la
-  expansión), redondeado (`niceRound`). Rarezas que no salen en sobres: precio del tier. Detalle y números:
+  pesos que la apertura, tope 50.000). **Todas las expansiones dan el mismo polvo por sobre** (`DUST_PER_PACK` = 55 de
+  media si conviertes todo; p10–p90 52–58) para que no compense abrir siempre las mismas: **convertir** una copia =
+  55 × V / cartas de la expansión que salen en sobres (mín. 1; inversa ×1,5). **Fabricar** = 60 % del polvo de los V
+  sobres que tardarías en sacarla (`CRAFT_SHARE` × V × 55), redondeado (`niceRound`): depende solo de la dificultad. Rarezas que no salen en sobres: precio del tier. Detalle y números:
   `docs/economia/propuesta.md` y `auditoria.md` (`npm run economy:audit`).
 - `npm run economy:values` genera `src/assets/data/card-values.json` (cliente, ~30 KB gzip) y `supabase/card-values.sql`
   (rellena `public.card_values`). **Regenerar al ingerir expansiones o tocar pesos/colores** y aplicar el `.sql` en

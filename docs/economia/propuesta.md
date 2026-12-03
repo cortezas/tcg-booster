@@ -42,12 +42,16 @@ siga a la dificultad**:
 - **Valor V** de una carta = cada cuántos sobres sale esa carta concreta en su expansión (lo calcula el script).
 - **Fabricar** = 60 % del polvo que ganarías abriendo los V sobres que tardarías de media en sacarla
   (redondeado: 11.000, 37.000, 650.000…). Comprar sale algo más barato que perseguirla: el polvo sirve.
-- **Convertir una repetida** = V / 4. Sacar repetida una carta difícil es un premio (la God Rare da ~5.800, no 300).
+- **Convertir una repetida**: cada expansión da **el mismo polvo por sobre** (55 de media si conviertes todo) y se
+  reparte según la dificultad: copia = 55 × V / cartas de la expansión. Con «V / 4» (primera versión) el polvo por
+  sobre crecía con el tamaño de la expansión (Star Wars Homeworlds 185, One Piece Heroines 23): todo el mundo haría
+  polvo en las grandes y abandonaría las demás. Ahora ninguna compensa más que otra para el polvo; sacar repetida una
+  carta difícil sigue siendo un premio (la God Rare da ~6.700).
 - El mercadillo sugiere la mitad de fabricar, como ahora.
 
 | Ejemplo | Sale 1 de cada | Fabricar hoy → propuesta | Convertir hoy → propuesta |
 |---|---:|---:|---:|
-| DB Masters · God Rare | 23.059 | 100.000 → **650.000** | 300 → **5.765** |
+| DB Masters · God Rare | 23.059 | 100.000 → **760.000** | 300 → **6.746** |
 | DB Masters · Secret Rare | 5.135 | 60.000 → 140.000 | 200 → 1.284 |
 | DB Fusion World · Super Alternate Art | 1.502 | 100.000 → 37.000 | 300 → 376 |
 | Pokémon Surging Sparks · Special Illustration | 580 | 60.000 → 22.000 | 200 → 145 |
@@ -56,7 +60,8 @@ siga a la dificultad**:
 | Pokémon Surging Sparks · Double Rare | 108 | 4.000 → 4.100 | 50 → 27 |
 
 Efecto: las doradas «fáciles» bajan (se compran más: el polvo se usa) y las de verdad difíciles suben (siguen siendo
-un logro). El polvo por sobre queda parecido al de ahora (mediana ~40-55).
+un logro). El polvo por sobre queda igual que ahora de media (55) y ya no depende de la expansión. Las cifras de la tabla son
+de la primera versión; las vigentes, en `src/assets/data/card-values.json`.
 
 ## 4. Colores (tiers) por expansión
 
