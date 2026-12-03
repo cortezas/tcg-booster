@@ -65,6 +65,11 @@
   [data-stage='sealed'] .stage {
     padding-top: 62px;
   }
+  // La pila (contador + carta + nombre) es más baja que el sobre con sus pistas: centrada en vertical, como se ve el
+  // sobre, en vez de pegada arriba con hueco debajo. Con margin auto (no justify-content) si no cabe se queda arriba.
+  [data-stage='revealing'] .stage > .desk--reveal {
+    margin-block: auto;
+  }
 }
 
 // Sobre dios: aviso dorado sobre el revelado.
