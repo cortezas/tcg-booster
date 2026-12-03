@@ -1,5 +1,6 @@
 import { GameId } from '../models';
-import { wweCardArt } from './adapters/wwe/wwe-card-art';
+import { cardsightBase } from './adapters/wwe/wwe.adapter';
+import { environment } from '../../../environments/environment';
 import { AUTO_GAMES } from './adapters/auto/auto-games.generated';
 
 /** Carta de escaparate (portada de un juego). Datos mínimos para no cargar expansiones enteras. */
@@ -196,26 +197,44 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       digi("digi-692095", "GraceNovamon", "Secret Rare Alternate Art", "https://tcgplayer-cdn.tcgplayer.com/product/692095_400w.jpg"),
     ],
   ],
-  // WWE sin imágenes con permiso: diseño propio (las fotos subidas por el admin no se usan aquí).
+  // WWE: fotos de CardSight AI (servidas por la Edge Function `cardsight-image`).
   wwe: [
     [
-      wwe('wwe-chrome-2026-218', 'Roman Leakee', 'Alternate Persona', '218', 'SmackDown'),
-      wwe('wwe-chrome-2026-1', 'The Rock', 'Legend', '1', 'Legend'),
-      wwe('wwe-chrome-2026-249', 'CM Punk', 'Iconic Imprints', '249', 'Raw'),
+      wwe('wwe-chrome-2026-207', 'The Ringmaster', 'Alternate Persona', '5548624a-1049-45e0-8003-58a443bf6391'),
+      wwe('wwe-chrome-2026-1', 'The Rock', 'Legend', '0008f427-927c-43ee-9479-74aff0595d58'),
+      wwe('wwe-chrome-2026-264', 'Alexa Bliss', 'Iconic Imprints', 'c748bafd-8ad2-4280-b520-a10c92346697'),
     ],
     [
-      wwe('wwe-chrome-2026-203', '"Mean" Mark Callous', 'Alternate Persona', '203', 'Legend'),
-      wwe('wwe-chrome-2026-7', '"Stone Cold" Steve Austin', 'Legend', '7', 'Legend'),
-      wwe('wwe-chrome-2026-289', 'Charlotte Flair', 'Iconic Imprints', '289', 'SmackDown'),
+      wwe('wwe-chrome-2026-204', 'Terra Ryzing', 'Alternate Persona', 'c912aad9-dd67-48ef-9590-779368b73fc2'),
+      wwe('wwe-chrome-2026-7', '"Stone Cold" Steve Austin', 'Legend', 'e6121925-f8c1-4ec0-ba85-864a49b26b8a'),
+      wwe('wwe-chrome-2026-235', 'Iyo Sky', 'Iconic Imprints', 'b52f16e8-941b-4c63-883d-fe6902e3a982'),
+    ],
+  ],
+  // Cómics: portadas míticas (Comic Vine).
+  comics: [
+    [
+      comic('comics-x-men-1963-1', 'X-Men #1', 'Número 1', '0/5344/1355017-uxm_v1_001_01.jpg'),
+      comic('comics-detective-comics-1937-27', 'Detective Comics #27', 'Debut legendario', '0/978/85428-18058-105764-1-detective-comics.JPG'),
+      comic('comics-amazing-spider-man-1963-300', 'The Amazing Spider-Man #300', 'Centenario', '8/84205/4146325-asm300nm9m093.jpg'),
+    ],
+    [
+      comic('comics-fantastic-four-1961-48', 'Fantastic Four #48', 'Debut estelar', '0/4/7641-2045-8428-1-fantastic-four.jpg'),
+      comic('comics-action-comics-1938-1', 'Action Comics #1', 'Número 1', '0/2/80536-18005-105403-1-action-comics.jpg'),
+      comic('comics-batman-1940-1', 'Batman #1', 'Número 1', '0/978/85946-796-105811-1-batman.jpg'),
     ],
   ],
   // Juegos automáticos: sus mejores cartas (generado).
   ...Object.fromEntries(AUTO_GAMES.filter((g) => g.showcase.length).map((g) => [g.id, g.showcase])),
 };
 
-function wwe(id: string, name: string, rarity: string, number: string, supertype: string): ShowcaseCard {
-  const url = wweCardArt({ name, rarity, number, supertype });
+function wwe(id: string, name: string, rarity: string, cardsightId: string): ShowcaseCard {
+  const url = cardsightBase(environment.supabase.url) + cardsightId;
   return { id, name, rarity, imageSmall: url, imageLarge: url };
+}
+
+function comic(id: string, name: string, rarity: string, path: string): ShowcaseCard {
+  const cv = 'https://comicvine.gamespot.com/a/uploads/';
+  return { id, name, rarity, imageSmall: `${cv}scale_medium/${path}`, imageLarge: `${cv}scale_large/${path}` };
 }
 
 function dbfw(id: string, name: string, rarity: string, url: string): ShowcaseCard {

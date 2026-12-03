@@ -145,6 +145,25 @@ svg {
   aspect-ratio: 63 / 88;
 }
 
+// Carta apaisada (foto horizontal): más ancha que alta.
+.stage.is-landscape .stage__tilt {
+  height: auto;
+  max-height: none;
+  width: min(calc(100vw - 32px), 420px);
+  aspect-ratio: 88 / 63;
+}
+.stage.is-landscape .other-face {
+  object-fit: contain;
+  background: #000;
+  border-radius: 3.4% / 4.6%;
+}
+.stage.is-landscape .face app-card-back {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 63 / 88;
+  margin: 0 auto;
+}
+
 .flip {
   position: relative;
   width: 100%;
@@ -192,6 +211,10 @@ svg {
   border-radius: 4.6% / 3.4%;
 }
 // Te falta la carta: el dorso también en gris, como la cara (mismo filtro que `holo-card` .is-missing).
+.other-face.landscape {
+  object-fit: contain;
+  background: #000;
+}
 .other-face.is-missing,
 app-card-back.is-missing {
   filter: grayscale(1) brightness(0.5);
@@ -1138,6 +1161,9 @@ label.btn:focus-within {
     height: auto;
     max-height: none;
     width: min(372px, calc((100dvh - 72px - 170px) * 63 / 88));
+  }
+  .stage.is-landscape .stage__tilt {
+    width: min(100%, 560px);
   }
   .stage__floor {
     bottom: 10px;

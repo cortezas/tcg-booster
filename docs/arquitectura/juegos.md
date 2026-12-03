@@ -227,6 +227,11 @@ del dorso.
   `card-images.service.ts`, misma tabla y bucket, sin migración); los adaptadores de WWE y Topps NBA lo ponen en
   `Card.imageBack` y la ficha lo enseña al girar la carta (con la carta girada, «Subir dorso»). Si te falta la carta,
   el dorso (propio o genérico) sale en gris como la cara.
+- **Fotos horizontales (03-12-2026)**: al subir o pegar, si la foto es más ancha que alta (×1,1) se guarda como
+  `<id>.h.webp` (1028 px de ancho) y su URL firmada lleva `#h` (`isLandscapeUrl`); WWE y Topps NBA ponen esa carta en
+  `fit: 'contain'` (entera, sobre la misma imagen difuminada) y la ficha/Admin la enseñan sin recortar (también el
+  dorso). Al cambiar de orientación se borra el archivo de la otra. Esas cartas llevan `landscape: true` y se ven
+  **en horizontal** (`<app-holo-card landscape>`, proporción 88/63) en la ficha, también al girarlas.
 - **Delante y detrás (03-12-2026)**: tercer modo de Admin → Imágenes para ir como en TCDB (cara y dorso juntos):
   tras pegar la de delante, lo siguiente es el dorso de la misma carta y después salta a la siguiente. La barra de pegar
   tiene «Delante» / «Detrás» para corregir a mano; «Pendientes» = sin foto propia delante o sin dorso.
@@ -242,22 +247,27 @@ del dorso.
 
 ### Cómics · Marvel y DC (`adapters/comics`, 03-12-2026, solo admin)
 
-- `npx tsx scripts/ingest-comics.ts`: una carta por número de 10 series clásicas (Action Comics, Detective Comics,
-  Superman, Batman, Wonder Woman, Justice League of America, Fantastic Four, The Amazing Spider-Man, The Avengers y
-  X-Men/Uncanny X-Men), del #1 al #300 (JLA hasta su #261): 2.961 cartas, todas con portada.
+- `npx tsx scripts/ingest-comics.ts`: una carta por número de las series de `scripts/data/comics-sets.ts`
+  (59 expansiones, 11.384 cartas, todas con portada): series largas partidas por tramos, continuaciones con varios
+  volúmenes (p. ej. Thor 1966 + The Mighty Thor 1989), recopilatorios (Orígenes Marvel, Eventos, Clásicos DC, Edad de
+  Oro…) e ids explícitos de Comic Vine cuando el nombre no basta (Batman 2011 = 42721, 2016 = 91273).
 - Fuente: **Comic Vine** (API gratis con cuenta; clave en `.env.local`, nunca en el repo). Condiciones: uso no
   comercial, enlace a Comic Vine donde se enseñen sus datos (la ficha lo lleva), sin usar su marca y como mucho 200
   peticiones por recurso y hora. Las respuestas se guardan en `scripts/.cache/comicvine` (ignorada por git): volver a
   generar no gasta peticiones. Las portadas se enlazan a su CDN (`scale_medium`, 400 px de ancho; la grande,
   `scale_large`); no tienen CORS, así que el sobre usa el color por defecto.
 - Rarezas (en español, sin tabla de traducción): Número · Primeros números (#2-#20) · Aniversario (#25, #50…) ·
-  Centenario (#100, #200…) · Primera aparición · Debut · Debut estelar · Número 1 · Debut legendario. Las apariciones
+  Centenario (#100, #200…) · Primer número (#1 en recopilatorios de varias series) · Primera aparición · Debut · Debut estelar · Número 1 · Debut legendario. Las apariciones
   salen de los 2.000 personajes con más apariciones de Comic Vine (`first_appeared_in_issue`, ordenados en local: el
   orden entre páginas de la API no es fiable): top 15 = Debut legendario (Detective #27 y #38), top 100 = Debut
   estelar, top 400 = Debut, el resto = Primera aparición.
 - Portadas enteras (`fit: 'contain'`, no tienen forma de carta). La ficha enseña «En este número» (debuts o título de
   la historia) y la fecha de portada, sin el recuadro de precio de mercado. Holo inverso = «foil». Categoría propia
   «Cómics» en la portada.
+- Sobres de 6 (4 números, 1 foil y 1 hit) calculados **por expansión**: el script escribe `expansions` en
+  `comics.pack-configs.json` con pesos del hit según cuántas cartas hay de cada rareza y cada cuántos sobres debería
+  salir una concreta (`PACKS_PER_CARD`). Así el valor en polvo crece siempre con la rareza (`economy:values`).
+- Portada de juegos: tríos de `showcase.ts` con portadas de Comic Vine; los de WWE usan imágenes de CardSight.
 
 ### Holo inverso
 

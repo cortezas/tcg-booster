@@ -1,21 +1,21 @@
 # Auditoría de rarezas y valor (economía del polvo)
 
-Generado con `npx tsx scripts/audit-economy.ts`. 1084 expansiones de 33 juegos.
+Generado con `npx tsx scripts/audit-economy.ts`. 1151 expansiones de 34 juegos.
 
 «Sobres por carta» = cada cuántos sobres sale **una carta concreta** de ese tier (sin eventos ni hit garantizado).
 
 | Tier | Precio antes | Rarezas | p10 | Mediana | p90 | Máx | Fabricar ahora (p10 · mediana · p90) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| common | 40 | 1110 | 4 | 8 | 27 | 119 | 370 · 660 · 2200 |
-| uncommon | 80 | 920 | 6 | 14 | 38 | 325 | 500 · 1200 · 3100 |
-| rare | 250 | 1292 | 8 | 24 | 79 | 865 | 660 · 2000 · 6500 |
-| holo | 600 | 373 | 37 | 98 | 417 | 4224 | 3100 · 8100 · 34.000 |
-| ultra | 4000 | 986 | 36 | 109 | 509 | 10.455 | 3000 · 9000 · 42.000 |
-| illustration | 8000 | 748 | 81 | 393 | 1631 | 32.700 | 6700 · 32.000 · 130.000 |
-| special | 60.000 | 837 | 109 | 1200 | 12.351 | 392.123 | 15.000 · 99.000 · 1.000.000 |
-| hyper | 100.000 | 538 | 280 | 755 | 36.691 | 829.587 | 40.000 · 62.000 · 2.100.000 |
+| common | 40 | 1177 | 4 | 9 | 38 | 119 | 370 · 710 · 3100 |
+| uncommon | 80 | 952 | 6 | 14 | 36 | 325 | 500 · 1200 · 3000 |
+| rare | 250 | 1358 | 6 | 23 | 78 | 950 | 460 · 1900 · 6400 |
+| holo | 600 | 430 | 10 | 79 | 380 | 4224 | 810 · 6500 · 31.000 |
+| ultra | 4000 | 1025 | 30 | 106 | 508 | 10.455 | 2500 · 8700 · 42.000 |
+| illustration | 8000 | 779 | 79 | 366 | 1504 | 32.700 | 6500 · 30.000 · 120.000 |
+| special | 60.000 | 853 | 109 | 1136 | 12.344 | 392.123 | 15.000 · 94.000 · 1.000.000 |
+| hyper | 100.000 | 574 | 280 | 639 | 29.192 | 829.587 | 40.000 · 53.000 · 2.100.000 |
 
-## Expansiones con avisos (490 de 1084)
+## Expansiones con avisos (521 de 1151)
 
 ### pokemon (97)
 
@@ -410,6 +410,13 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1084 expansiones de 33 juegos.
 - **Battle of Omni** (`BT-05`): Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **Release Special Booster 1.5** (`BT01-03B`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo)
 
+### wwe (4)
+
+- **Stadium Club 2026** (`stadium-club-2026`): sin special/hyper
+- **Chrome Sapphire 2026** (`sapphire-2026`): sin special/hyper
+- **Finest 2025** (`finest-2025`): sin special/hyper
+- **Chrome Sapphire 2025** (`sapphire-2025`): sin special/hyper
+
 ### dragon-ball-fw (13)
 
 - **Brightness of Hope** (`FB11`): SR (ultra) sale más que UC Alternate Art (holo)
@@ -425,6 +432,36 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1084 expansiones de 33 juegos.
 - **Raging Roar** (`FB03`): SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
 - **Blazing Aura** (`FB02`): SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
 - **Awakened Pulse** (`FB01`): SCR (special) sale más que L Alternate Art (illustration); SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
+
+### comics (27)
+
+- **Action Comics #301-600 (1963-1988)** (`action-comics-1938-301`): sin special/hyper
+- **Detective Comics #301-600 (1962-1989)** (`detective-comics-1937-301`): sin special/hyper
+- **Superman #301-423 (1976-1986)** (`superman-1939-301`): sin special/hyper
+- **Batman (1940-1978)** (`batman-1940`): Primera aparición (ultra) sale más que Centenario (holo)
+- **Batman #301-500 (1978-1993)** (`batman-1940-301`): sin special/hyper
+- **Batman #501-713 (1993-2011)** (`batman-1940-501`): sin special/hyper
+- **Batman moderno (2011-2024)** (`batman-moderno`): sin special/hyper
+- **The Flash (1959-1985)** (`flash-1959`): sin special/hyper
+- **Teen Titans (1966-1988)** (`titanes`): sin special/hyper
+- **Edad de Oro DC (1938-1951)** (`edad-de-oro-dc`): Primera aparición (ultra) sale más que Centenario (holo); Primera aparición (ultra) sale más que Primer número (holo)
+- **Clásicos y eventos DC (1985-2011)** (`clasicos-dc`): sin special/hyper
+- **Fantastic Four #301-416 (1987-1996)** (`fantastic-four-1961-301`): sin special/hyper
+- **The Amazing Spider-Man #301-441 (1988-1998)** (`amazing-spider-man-1963-301`): sin special/hyper
+- **The Amazing Spider-Man #500-700 (2003-2013)** (`amazing-spider-man-1963-500`): sin special/hyper
+- **The Avengers #301-402 (1989-1996)** (`avengers-1963-301`): sin special/hyper
+- **The Uncanny X-Men #301-544 (1993-2011)** (`uncanny-x-men-1981-301`): sin special/hyper
+- **The Incredible Hulk #301-474 (1984-1999)** (`incredible-hulk-1968-301`): sin special/hyper
+- **Thor #126-300 (1966-1980)** (`thor-1966`): sin special/hyper
+- **Thor #301-502 (1980-1996)** (`thor-1966-301`): sin special/hyper
+- **Iron Man (1968-1996)** (`iron-man-1968`): Primera aparición (ultra) sale más que Centenario (holo)
+- **Captain America #100-300 (1968-1984)** (`captain-america-1968`): Primera aparición (ultra) sale más que Centenario (holo)
+- **Captain America #301-454 (1985-1996)** (`captain-america-1968-301`): sin special/hyper
+- **Daredevil #192-380 (1983-1998)** (`daredevil-1964-192`): sin special/hyper
+- **Silver Surfer (1968-1998)** (`silver-surfer`): sin special/hyper
+- **Ghost Rider (1973-1998)** (`ghost-rider`): sin special/hyper
+- **Deadpool (1997-2012)** (`deadpool`): sin special/hyper
+- **Eventos Marvel (1984-2016)** (`eventos-marvel`): sin special/hyper; Primera aparición (ultra) sale más que Primer número (holo); Debut (illustration) sale más que Primer número (holo)
 
 ### union-arena (3)
 

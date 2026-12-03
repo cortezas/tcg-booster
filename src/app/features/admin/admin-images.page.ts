@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { DropdownComponent } from '../../shared/components/dropdown/dropdown.component';
 
-import { CardImagesService, backId } from '../../core/data/card-images.service';
+import { CardImagesService, backId, isLandscapeUrl } from '../../core/data/card-images.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { cardsightBase } from '../../core/data/adapters/wwe/wwe.adapter';
 import { APP_CONFIG } from '../../core/config/app-config';
@@ -42,6 +42,7 @@ export function numberKey(n: string): string {
  * Pegar: copia una imagen en otra web (clic derecho → Copiar imagen) y Ctrl+V la sube a la carta marcada (la del ratón
  * o la primera de la lista) y salta a la siguiente. «Detrás» sube el dorso de cada carta (la ficha lo enseña al girarla).
  * «Delante y detrás»: tras pegar la de delante pide el dorso de la misma carta y luego pasa a la siguiente.
+ * Las fotos horizontales se detectan solas y se ven enteras (`isLandscapeUrl`).
  */
 @Component({
   selector: 'app-admin-images-page',
@@ -146,9 +147,9 @@ export function numberKey(n: string): string {
               <label class="cell" [class.cell--target]="target()?.id === c.id" [attr.aria-label]="(sourceOf(c, face) === 'none' ? 'Subir ' : 'Cambiar ') + what + ' de ' + c.name + ', número ' + c.number">
                 <input type="file" accept="image/*" class="visually-hidden" [disabled]="busy()" (change)="one(c, $event)" />
                 @if (side() === 'back') {
-                  <img [src]="c.imageBack || c.imageSmall" [class.ghost]="src === 'none'" alt="" loading="lazy" decoding="async" />
+                  <img [src]="c.imageBack || c.imageSmall" [class.ghost]="src === 'none'" [class.wide]="isLandscape(c.imageBack || c.imageSmall)" alt="" loading="lazy" decoding="async" />
                 } @else {
-                  <img [src]="c.imageSmall" alt="" loading="lazy" decoding="async" />
+                  <img [src]="c.imageSmall" [class.wide]="isLandscape(c.imageSmall)" alt="" loading="lazy" decoding="async" />
                 }
                 <span class="num-tag num">#{{ c.number }}</span>
                 @if (side() === 'both') {
@@ -277,6 +278,10 @@ export function numberKey(n: string): string {
       outline: 3px solid var(--accent-2);
       outline-offset: 2px;
     }
+    .cell img.wide {
+      object-fit: contain;
+      background: #000;
+    }
     .cell img.ghost {
       opacity: 0.35;
       filter: grayscale(1);
@@ -320,6 +325,7 @@ export class AdminImagesPage {
   private readonly images = inject(CardImagesService);
 
   protected readonly games = PHOTO_GAMES;
+  protected readonly isLandscape = isLandscapeUrl;
   protected readonly game = signal<PhotoGame>('wwe');
   protected readonly filter = signal<Filter>('missing');
   protected readonly side = signal<Side>('front');

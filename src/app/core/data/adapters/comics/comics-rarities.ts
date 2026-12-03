@@ -6,6 +6,7 @@ export const COMICS_RARITY_TIERS: Record<string, RarityTier> = {
   'Primeros números': 'uncommon',
   Aniversario: 'rare',
   Centenario: 'holo',
+  'Primer número': 'holo',
   'Primera aparición': 'ultra',
   Debut: 'illustration',
   'Debut estelar': 'special',

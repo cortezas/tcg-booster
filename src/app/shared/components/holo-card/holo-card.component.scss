@@ -29,6 +29,11 @@
   -webkit-user-select: none;
 }
 
+:host(.is-landscape) {
+  aspect-ratio: 88 / 63;
+  --radius: 3.4% / 4.6%;
+}
+
 :host(.is-interactive.touch-tilt) {
   touch-action: none;
 }

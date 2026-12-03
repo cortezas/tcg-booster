@@ -15,6 +15,14 @@ const STORE_KEY = 'tb-card-image-urls';
 export const BACK_SUFFIX = '__back';
 export const backId = (cardId: string): string => cardId + BACK_SUFFIX;
 
+/**
+ * Foto horizontal (más ancha que alta, p. ej. cartas apaisadas de WWE): se guarda como `<id>.h.webp` y su URL lleva
+ * `#h`; los adaptadores la enseñan entera (`fit: 'contain'`) en vez de recortarla en vertical.
+ */
+export const isLandscapeUrl = (url: string | undefined): boolean => !!url?.endsWith('#h');
+const pathOf = (gameId: string, expansionId: string, cardId: string, landscape: boolean) =>
+  `${gameId}/${expansionId}/${cardId}${landscape ? '.h' : ''}.webp`;
+
 interface StoredUrl {
   url: string;
   /** ms epoch */
@@ -48,7 +56,7 @@ export class CardImagesService {
         const key = `${row.path}@${row.updated_at}`;
         const hit = stored[key];
         // Margen de un día para no servir una URL a punto de caducar.
-        if (hit && hit.expires - now > 86_400_000) out.set(row.card_id, hit.url);
+        if (hit && hit.expires - now > 86_400_000) out.set(row.card_id, withOrientation(hit.url, row.path));
         else missing.push({ cardId: row.card_id, key, path: row.path });
       }
       if (missing.length) {
@@ -58,7 +66,7 @@ export class CardImagesService {
         );
         for (const [i, s] of (signed.data ?? []).entries()) {
           if (!s.signedUrl) continue;
-          out.set(missing[i].cardId, s.signedUrl);
+          out.set(missing[i].cardId, withOrientation(s.signedUrl, missing[i].path));
           stored[missing[i].key] = { url: s.signedUrl, expires: now + SIGNED_TTL_S * 1000 };
         }
         writeStore(stored, now);
@@ -71,14 +79,16 @@ export class CardImagesService {
 
   /**
    * Sube (o sustituye) la imagen de una carta. Solo admin (lo impone RLS en Storage y en la tabla).
-   * La imagen se reduce a 734 px de alto en WebP antes de subirla.
+   * La imagen se reduce en WebP antes de subirla (`shrink`); si es horizontal se guarda como tal (`isLandscapeUrl`).
    */
   async upload(gameId: GameId, expansionId: string, cardId: string, file: File): Promise<string> {
-    const blob = await shrink(file);
+    const { blob, landscape } = await shrink(file);
     const db = await this.supabase.client();
-    const path = `${gameId}/${expansionId}/${cardId}.webp`;
+    const path = pathOf(gameId, expansionId, cardId, landscape);
     const up = await db.storage.from(BUCKET).upload(path, blob, { upsert: true, contentType: 'image/webp' });
     if (up.error) throw up.error;
+    // La de la otra orientación (si la había) sobra.
+    await db.storage.from(BUCKET).remove([pathOf(gameId, expansionId, cardId, !landscape)]).catch(() => undefined);
     const { error } = await db.from('card_images').upsert({
       game_id: gameId,
       expansion_id: expansionId,
@@ -87,31 +97,38 @@ export class CardImagesService {
       updated_at: new Date().toISOString(),
     });
     if (error) throw error;
-    return URL.createObjectURL(blob);
+    return URL.createObjectURL(blob) + (landscape ? '#h' : '');
   }
 
   /** Quita la foto de una carta (vuelve al diseño propio). Solo admin. */
   async remove(gameId: GameId, expansionId: string, cardId: string): Promise<void> {
     const db = await this.supabase.client();
-    const path = `${gameId}/${expansionId}/${cardId}.webp`;
-    const rm = await db.storage.from(BUCKET).remove([path]);
+    const rm = await db.storage.from(BUCKET).remove([pathOf(gameId, expansionId, cardId, false), pathOf(gameId, expansionId, cardId, true)]);
     if (rm.error) throw rm.error;
     const { error } = await db.from('card_images').delete().eq('game_id', gameId).eq('card_id', cardId);
     if (error) throw error;
   }
 }
 
-async function shrink(file: File): Promise<Blob> {
+function withOrientation(url: string, path: string): string {
+  return path.endsWith('.h.webp') ? `${url}#h` : url;
+}
+
+/** Reduce la imagen: 734 px de alto si es vertical; 1028 de ancho si es horizontal (el lado largo de una carta). */
+async function shrink(file: File): Promise<{ blob: Blob; landscape: boolean }> {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 734 / bitmap.height);
+  // Un poco de margen: una foto casi cuadrada sigue siendo vertical.
+  const landscape = bitmap.width > bitmap.height * 1.1;
+  const scale = Math.min(1, landscape ? 1028 / bitmap.width : 734 / bitmap.height);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  return new Promise((resolve, reject) =>
+  const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo convertir la imagen'))), 'image/webp', 0.86),
   );
+  return { blob, landscape };
 }
 
 function readStore(): Record<string, StoredUrl> {

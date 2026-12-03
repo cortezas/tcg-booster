@@ -3,11 +3,12 @@
   "godPack": {
     "chance": 0.0005,
     "weights": {
-      "Primera aparición": 40,
-      "Debut": 30,
-      "Debut estelar": 20,
-      "Número 1": 6,
-      "Debut legendario": 4
+      "Primer número": 30,
+      "Primera aparición": 30,
+      "Debut": 20,
+      "Debut estelar": 12,
+      "Número 1": 5,
+      "Debut legendario": 3
     },
     "fallback": [
       "Centenario",
@@ -20,21 +21,21 @@
     "slots": [
       {
         "label": "Números",
-        "count": 3,
+        "count": 4,
         "weights": {
-          "Número": 85,
-          "Primeros números": 15
+          "Número": 1
         },
         "fallback": [
-          "Número"
+          "Número",
+          "Primeros números"
         ]
       },
       {
         "label": "Foil (holo inverso)",
         "count": 1,
         "weights": {
-          "Número": 85,
-          "Primeros números": 15
+          "Número": 96,
+          "Primeros números": 4
         },
         "reverseFor": [
           "Número",
@@ -45,34 +46,2822 @@
         ]
       },
       {
-        "label": "Primeros números y aniversarios",
+        "label": "Hit (% por sobre; ajustado para que cada carta concreta sea más difícil cuanto más rara). Solo cuentan las rarezas que tenga la expansión",
         "count": 1,
         "weights": {
-          "Primeros números": 70,
-          "Aniversario": 30
+          "Número": 70,
+          "Primeros números": 18,
+          "Aniversario": 8,
+          "Primer número": 1.5,
+          "Centenario": 1,
+          "Primera aparición": 1,
+          "Debut": 0.5,
+          "Debut estelar": 0.06,
+          "Número 1": 0.005,
+          "Debut legendario": 0.003
         },
         "fallback": [
-          "Número"
-        ]
-      },
-      {
-        "label": "Hit (% por sobre). Solo cuentan las rarezas que tenga la expansión",
-        "count": 1,
-        "weights": {
-          "Aniversario": 55,
-          "Centenario": 22,
-          "Primera aparición": 14,
-          "Debut": 6.5,
-          "Debut estelar": 2,
-          "Número 1": 0.3,
-          "Debut legendario": 0.2
-        },
-        "fallback": [
-          "Aniversario",
           "Número"
         ]
       }
     ]
   },
-  "eras": {}
+  "eras": {},
+  "expansions": {
+    "action-comics-1938": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 22.5,
+            "Debut estelar": 0.0333,
+            "Aniversario": 7.5,
+            "Primera aparición": 0.3333,
+            "Debut": 0.2,
+            "Centenario": 1,
+            "Número": 68.4283
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "action-comics-1938-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 7.5,
+            "Centenario": 1,
+            "Número": 91.5
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "detective-comics-1937": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 22.5,
+            "Primera aparición": 0.3333,
+            "Aniversario": 6.6667,
+            "Debut legendario": 0.008,
+            "Debut": 0.1,
+            "Centenario": 1,
+            "Debut estelar": 0.0167,
+            "Número": 69.3703
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "detective-comics-1937-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 7.5,
+            "Centenario": 1,
+            "Debut": 0.1,
+            "Primera aparición": 0.3333,
+            "Número": 91.0667
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "superman-1939": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 21.25,
+            "Primera aparición": 0.3333,
+            "Debut estelar": 0.0167,
+            "Aniversario": 7.5,
+            "Centenario": 1,
+            "Número": 69.895
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "superman-1939-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 2.5,
+            "Centenario": 0.3333,
+            "Número": 97.1667
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "superman-1987": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 5.8333,
+            "Centenario": 0.6667,
+            "Primera aparición": 0.1667,
+            "Número": 69.5783
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "batman-1940": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 7.5,
+            "Centenario": 1,
+            "Debut": 0.05,
+            "Primera aparición": 0.1667,
+            "Debut estelar": 0.0167,
+            "Número": 67.5117
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "batman-1940-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Debut": 0.1,
+            "Aniversario": 5,
+            "Centenario": 0.6667,
+            "Primera aparición": 0.1667,
+            "Número": 94.0667
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "batman-1940-501": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 5,
+            "Primera aparición": 0.5,
+            "Centenario": 0.6667,
+            "Número": 93.8333
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "batman-moderno": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primer número": 1,
+            "Aniversario": 5.8333,
+            "Centenario": 0.3333,
+            "Número": 92.8333
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "wonder-woman-1942": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 8.3333,
+            "Centenario": 1,
+            "Número": 66.9117
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "justice-league-1960": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 22.5,
+            "Debut": 0.1,
+            "Aniversario": 6.6667,
+            "Primera aparición": 0.3333,
+            "Centenario": 0.6667,
+            "Número": 69.7283
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "flash-1959": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Debut": 0.1,
+            "Aniversario": 5.8333,
+            "Primera aparición": 0.3333,
+            "Centenario": 0.6667,
+            "Número": 93.0667
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "green-lantern-1960": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 5,
+            "Debut": 0.05,
+            "Centenario": 0.6667,
+            "Primera aparición": 0.1667,
+            "Número": 70.3617
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "aquaman-1962": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 1.6667,
+            "Debut": 0.05,
+            "Número": 74.5283
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "showcase-1956": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 22.5,
+            "Debut": 0.1,
+            "Aniversario": 1.6667,
+            "Primera aparición": 0.3333,
+            "Centenario": 0.3333,
+            "Número": 75.0617
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "brave-and-bold-1955": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 5,
+            "Primera aparición": 0.5,
+            "Debut": 0.05,
+            "Centenario": 0.6667,
+            "Número": 70.0283
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "titanes": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primer número": 1,
+            "Primera aparición": 0.3333,
+            "Aniversario": 4.1667,
+            "Debut": 0.1,
+            "Número": 94.4
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "edad-de-oro-dc": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primer número": 1.5,
+            "Debut legendario": 0.004,
+            "Aniversario": 9.1667,
+            "Debut estelar": 0.0167,
+            "Centenario": 1,
+            "Primera aparición": 0.1667,
+            "Número": 88.146
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "swamp-thing-1982": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 4.1667,
+            "Primera aparición": 0.1667,
+            "Centenario": 0.3333,
+            "Número": 71.5783
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "sandman-1989": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 2.5,
+            "Número": 73.745
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "nightwing-1996": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 4.1667,
+            "Centenario": 0.3333,
+            "Número": 71.745
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "clasicos-dc": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primer número": 6.5,
+            "Número": 93.5
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "edad-de-oro-marvel": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primer número": 0.5,
+            "Primera aparición": 0.1667,
+            "Aniversario": 4.1667,
+            "Debut": 0.1,
+            "Debut legendario": 0.004,
+            "Número": 95.0627
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "origenes-marvel": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Debut legendario": 0.016,
+            "Debut": 0.65,
+            "Centenario": 0.6667,
+            "Primera aparición": 1.8333,
+            "Aniversario": 3.3333,
+            "Debut estelar": 0.0833,
+            "Número": 93.4173
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "fantastic-four-1961": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 18.75,
+            "Debut estelar": 0.05,
+            "Primera aparición": 1.3333,
+            "Debut": 0.25,
+            "Aniversario": 7.5,
+            "Centenario": 1,
+            "Número": 71.1117
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "fantastic-four-1961-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 2.5,
+            "Centenario": 0.3333,
+            "Número": 97.1667
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "amazing-spider-man-1963": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primera aparición": 0.6667,
+            "Debut estelar": 0.05,
+            "Debut": 0.45,
+            "Primeros números": 16.25,
+            "Aniversario": 6.6667,
+            "Centenario": 1,
+            "Número": 74.9117
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "amazing-spider-man-1963-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 3.3333,
+            "Debut": 0.05,
+            "Centenario": 0.3333,
+            "Número": 96.2833
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "amazing-spider-man-1963-500": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Centenario": 1,
+            "Aniversario": 5,
+            "Número": 94
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "spectacular-spider-man-1976": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 6.6667,
+            "Debut": 0.05,
+            "Centenario": 0.6667,
+            "Número": 68.8617
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "web-of-spider-man-1985": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 3.3333,
+            "Debut": 0.05,
+            "Centenario": 0.3333,
+            "Número": 72.5283
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "spider-man-1990": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 2.5,
+            "Número": 73.745
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "ultimate-spider-man-2000": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 3.3333,
+            "Centenario": 0.3333,
+            "Número": 72.5783
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "avengers-1963": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 18.75,
+            "Primera aparición": 1.1667,
+            "Debut": 0.25,
+            "Aniversario": 7.5,
+            "Debut estelar": 0.0167,
+            "Centenario": 1,
+            "Número": 71.3117
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "avengers-1963-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 2.5,
+            "Primera aparición": 0.3333,
+            "Centenario": 0.3333,
+            "Número": 96.8333
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "new-avengers-2004": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 1.6667,
+            "Número": 74.5783
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "x-men-1963": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 17.5,
+            "Debut": 0.65,
+            "Debut estelar": 0.1167,
+            "Primera aparición": 0.6667,
+            "Aniversario": 6.6667,
+            "Centenario": 0.6667,
+            "Número": 73.7283
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "uncanny-x-men-1981-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 5.8333,
+            "Centenario": 0.6667,
+            "Número": 93.5
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "x-men-1991": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 2.5,
+            "Centenario": 0.3333,
+            "Número": 73.4117
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "new-mutants-1983": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 21.25,
+            "Debut": 0.15,
+            "Debut estelar": 0.0167,
+            "Aniversario": 2.5,
+            "Primera aparición": 0.1667,
+            "Centenario": 0.3333,
+            "Número": 75.5783
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "x-factor-1986": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 21.25,
+            "Debut": 0.1,
+            "Aniversario": 3.3333,
+            "Centenario": 0.3333,
+            "Número": 74.9783
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "wolverine-1988": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 5,
+            "Centenario": 0.3333,
+            "Número": 70.9117
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "incredible-hulk-1968": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primera aparición": 1.6667,
+            "Aniversario": 5,
+            "Debut legendario": 0.004,
+            "Centenario": 0.6667,
+            "Número": 92.6627
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "incredible-hulk-1968-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 4.1667,
+            "Centenario": 0.3333,
+            "Número": 95.5
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "thor-1966": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primera aparición": 0.3333,
+            "Debut": 0.05,
+            "Aniversario": 4.1667,
+            "Centenario": 0.6667,
+            "Número": 94.7833
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "thor-1966-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Aniversario": 5,
+            "Primera aparición": 0.3333,
+            "Centenario": 0.6667,
+            "Debut": 0.05,
+            "Número": 93.95
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "iron-man-1968": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 22.5,
+            "Primera aparición": 0.1667,
+            "Aniversario": 8.3333,
+            "Centenario": 1,
+            "Debut": 0.05,
+            "Número": 67.945
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "captain-america-1968": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Centenario": 1,
+            "Debut": 0.15,
+            "Debut estelar": 0.0167,
+            "Aniversario": 5,
+            "Primera aparición": 0.1667,
+            "Número": 93.6667
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "captain-america-1968-301": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primera aparición": 0.3333,
+            "Aniversario": 4.1667,
+            "Debut": 0.05,
+            "Centenario": 0.3333,
+            "Número": 95.1167
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "daredevil-1964": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 21.25,
+            "Primera aparición": 0.6667,
+            "Aniversario": 5,
+            "Centenario": 0.3333,
+            "Debut": 0.05,
+            "Número": 72.695
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "daredevil-1964-192": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Centenario": 0.6667,
+            "Aniversario": 5,
+            "Debut": 0.05,
+            "Número": 94.2833
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "silver-surfer": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primer número": 1,
+            "Aniversario": 3.3333,
+            "Centenario": 0.3333,
+            "Número": 95.3333
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "ghost-rider": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primer número": 1,
+            "Primera aparición": 0.3333,
+            "Aniversario": 5,
+            "Número": 93.6667
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "punisher-1987": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 22.5,
+            "Primera aparición": 0.8333,
+            "Aniversario": 2.5,
+            "Centenario": 0.3333,
+            "Número": 73.8283
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "moon-knight-1980": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Número 1": 0.005,
+            "Primeros números": 23.75,
+            "Aniversario": 0.8333,
+            "Número": 75.4117
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "deadpool": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primer número": 1,
+            "Aniversario": 3.3333,
+            "Número": 95.6667
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    },
+    "eventos-marvel": {
+      "id": "comics-sobre",
+      "name": "Sobre de cómics (6)",
+      "slots": [
+        {
+          "label": "Números",
+          "count": 4,
+          "weights": {
+            "Número": 1
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Número": 1
+          },
+          "reverseFor": [
+            "Número",
+            "Primeros números"
+          ],
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-comics.ts)",
+          "count": 1,
+          "weights": {
+            "Primer número": 5.5,
+            "Primera aparición": 0.1667,
+            "Debut": 0.05,
+            "Número": 94.2833
+          },
+          "fallback": [
+            "Número",
+            "Primeros números"
+          ]
+        }
+      ]
+    }
+  }
 }

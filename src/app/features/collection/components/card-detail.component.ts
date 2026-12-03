@@ -20,7 +20,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { GOLDEN_LEVEL_NAMES, GOLDEN_MIN_TIER, GOLDEN_STAR_COSTS, InsufficientDustError, nextStarCost } from '../../../core/collection/collection.repository';
 import { CollectionService } from '../../../core/collection/collection.service';
-import { CardImagesService, backId } from '../../../core/data/card-images.service';
+import { CardImagesService, backId, isLandscapeUrl } from '../../../core/data/card-images.service';
 import { CardInfoService, euros } from '../../../core/data/card-info.service';
 import { CardLanguageService } from '../../../core/data/card-language';
 import { CatalogService } from '../../../core/data/catalog.service';
@@ -223,10 +223,13 @@ export class CardDetailComponent {
   protected readonly uploading = signal(false);
   /** Dorso recién subido en esta ficha (hasta que el catálogo se recargue). */
   protected readonly backPreview = signal<string | null>(null);
+  protected readonly isLandscape = isLandscapeUrl;
   private readonly preview = signal<string | null>(null);
   protected readonly shownCard = computed(() => {
     const p = this.preview();
-    return p ? { ...this.card(), imageSmall: p, imageLarge: p } : this.card();
+    if (!p) return this.card();
+    const { fit: _fit, ...card } = this.card();
+    return { ...card, imageSmall: p, imageLarge: p, ...(isLandscapeUrl(p) ? { fit: 'contain' as const, landscape: true } : { landscape: false }) };
   });
 
   protected async upload(event: Event): Promise<void> {

@@ -11,6 +11,17 @@
   "totalCards": 300
  },
  {
+  "id": "action-comics-1938-301",
+  "gameId": "comics",
+  "name": "Action Comics #301-600 (1963-1988)",
+  "series": "DC",
+  "releaseDate": "1963-06-22",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/3125/139514-18005-110971-1-action-comics.jpg",
+  "totalCards": 300
+ },
+ {
   "id": "detective-comics-1937",
   "gameId": "comics",
   "name": "Detective Comics (1937-1962)",
@@ -18,7 +29,18 @@
   "releaseDate": "1937-03-01",
   "logoUrl": "",
   "symbolUrl": "",
-  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/3/38826/850143-00.jpg",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/978/85428-18058-105764-1-detective-comics.JPG",
+  "totalCards": 300
+ },
+ {
+  "id": "detective-comics-1937-301",
+  "gameId": "comics",
+  "name": "Detective Comics #301-600 (1962-1989)",
+  "series": "DC",
+  "releaseDate": "1962-03-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/6060/164682-18058-112763-1-detective-comics.jpg",
   "totalCards": 300
  },
  {
@@ -33,6 +55,28 @@
   "totalCards": 300
  },
  {
+  "id": "superman-1939-301",
+  "gameId": "comics",
+  "name": "Superman #301-423 (1976-1986)",
+  "series": "DC",
+  "releaseDate": "1976-07-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/22187-773-24759-1-superman.jpg",
+  "totalCards": 123
+ },
+ {
+  "id": "superman-1987",
+  "gameId": "comics",
+  "name": "Superman (1987-2006)",
+  "series": "DC",
+  "releaseDate": "1987-01-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11112/111120209/7860642-sm%231final.jpg",
+  "totalCards": 226
+ },
+ {
   "id": "batman-1940",
   "gameId": "comics",
   "name": "Batman (1940-1978)",
@@ -44,15 +88,48 @@
   "totalCards": 300
  },
  {
+  "id": "batman-1940-301",
+  "gameId": "comics",
+  "name": "Batman #301-500 (1978-1993)",
+  "series": "DC",
+  "releaseDate": "1978-07-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/17156-796-19159-1-batman.jpg",
+  "totalCards": 200
+ },
+ {
+  "id": "batman-1940-501",
+  "gameId": "comics",
+  "name": "Batman #501-713 (1993-2011)",
+  "series": "DC",
+  "releaseDate": "1993-11-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/3754884-582.jpg",
+  "totalCards": 213
+ },
+ {
+  "id": "batman-moderno",
+  "gameId": "comics",
+  "name": "Batman moderno (2011-2024)",
+  "series": "DC",
+  "releaseDate": "2011-11-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2033095-01a.jpg",
+  "totalCards": 210
+ },
+ {
   "id": "wonder-woman-1942",
   "gameId": "comics",
-  "name": "Wonder Woman (1942-1983)",
+  "name": "Wonder Woman (1942-1986)",
   "series": "DC",
   "releaseDate": "1942-04-01",
   "logoUrl": "",
   "symbolUrl": "",
   "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/1093/112074-18525-108764-1-wonder-woman.jpg",
-  "totalCards": 300
+  "totalCards": 329
  },
  {
   "id": "justice-league-1960",
@@ -66,6 +143,149 @@
   "totalCards": 261
  },
  {
+  "id": "flash-1959",
+  "gameId": "comics",
+  "name": "The Flash (1959-1985)",
+  "series": "DC",
+  "releaseDate": "1959-03-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/3882-1995-4275-1-flash-the.jpg",
+  "totalCards": 246
+ },
+ {
+  "id": "green-lantern-1960",
+  "gameId": "comics",
+  "name": "Green Lantern (1960-1986)",
+  "series": "DC",
+  "releaseDate": "1960-08-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/4457-2013-4869-1-green-lantern.jpg",
+  "totalCards": 205
+ },
+ {
+  "id": "aquaman-1962",
+  "gameId": "comics",
+  "name": "Aquaman (1962-1978)",
+  "series": "DC",
+  "releaseDate": "1962-02-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/5218-2050-5685-1-aquaman.jpg",
+  "totalCards": 63
+ },
+ {
+  "id": "showcase-1956",
+  "gameId": "comics",
+  "name": "Showcase (1956-1978)",
+  "series": "DC",
+  "releaseDate": "1956-03-18",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/52503/2598749-showcase_001.jpg",
+  "totalCards": 104
+ },
+ {
+  "id": "brave-and-bold-1955",
+  "gameId": "comics",
+  "name": "The Brave and the Bold (1955-1983)",
+  "series": "DC",
+  "releaseDate": "1955-08-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/84205/3896047-viking1.jpg",
+  "totalCards": 200
+ },
+ {
+  "id": "titanes",
+  "gameId": "comics",
+  "name": "Teen Titans (1966-1988)",
+  "series": "DC",
+  "releaseDate": "1966-02-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/2/23749/427974-20836_20060502010450_large.jpg",
+  "totalCards": 144
+ },
+ {
+  "id": "edad-de-oro-dc",
+  "gameId": "comics",
+  "name": "Edad de Oro DC (1938-1951)",
+  "series": "DC",
+  "releaseDate": "1939-04-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/4/46731/2080568-0dc0354c6b7e9d41316ba3718afb3664.jpg",
+  "totalCards": 389
+ },
+ {
+  "id": "swamp-thing-1982",
+  "gameId": "comics",
+  "name": "Swamp Thing (1982-1996)",
+  "series": "DC",
+  "releaseDate": "1982-05-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/6/67663/2030390-01.jpg",
+  "totalCards": 171
+ },
+ {
+  "id": "sandman-1989",
+  "gameId": "comics",
+  "name": "The Sandman (1989-1996)",
+  "series": "DC",
+  "releaseDate": "1989-01-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/9116/2199272-01.jpg",
+  "totalCards": 75
+ },
+ {
+  "id": "nightwing-1996",
+  "gameId": "comics",
+  "name": "Nightwing (1996-2009)",
+  "series": "DC",
+  "releaseDate": "1996-10-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/38220-5755-42916-1-nightwing.jpg",
+  "totalCards": 153
+ },
+ {
+  "id": "clasicos-dc",
+  "gameId": "comics",
+  "name": "Clásicos y eventos DC (1985-2011)",
+  "series": "DC",
+  "releaseDate": "1985-04-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/84205/2999062-tn.jpg",
+  "totalCards": 95
+ },
+ {
+  "id": "edad-de-oro-marvel",
+  "gameId": "comics",
+  "name": "Edad de Oro Marvel (1939-1949)",
+  "series": "Marvel",
+  "releaseDate": "1939-10-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/2677627-captainamericacomics01.jpg",
+  "totalCards": 165
+ },
+ {
+  "id": "origenes-marvel",
+  "gameId": "comics",
+  "name": "Orígenes Marvel (1959-1975)",
+  "series": "Marvel",
+  "releaseDate": "1962-01-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/2431998-amazingfantasy15.jpg",
+  "totalCards": 258
+ },
+ {
   "id": "fantastic-four-1961",
   "gameId": "comics",
   "name": "Fantastic Four (1961-1987)",
@@ -75,6 +295,17 @@
   "symbolUrl": "",
   "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/2677624-ff001.jpg",
   "totalCards": 300
+ },
+ {
+  "id": "fantastic-four-1961-301",
+  "gameId": "comics",
+  "name": "Fantastic Four #301-416 (1987-1996)",
+  "series": "Marvel",
+  "releaseDate": "1987-04-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/229/104306-2045-107927-1-fantastic-four.jpg",
+  "totalCards": 116
  },
  {
   "id": "amazing-spider-man-1963",
@@ -88,6 +319,72 @@
   "totalCards": 300
  },
  {
+  "id": "amazing-spider-man-1963-301",
+  "gameId": "comics",
+  "name": "The Amazing Spider-Man #301-441 (1988-1998)",
+  "series": "Marvel",
+  "releaseDate": "1988-06-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/56044/1683077-amazing_spider_man__1963_1998_1st_series__345.jpeg",
+  "totalCards": 141
+ },
+ {
+  "id": "amazing-spider-man-1963-500",
+  "gameId": "comics",
+  "name": "The Amazing Spider-Man #500-700 (2003-2013)",
+  "series": "Marvel",
+  "releaseDate": "2003-12-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/56044/1728669-amazing_spider_man__1998__2nd_series__500.jpeg",
+  "totalCards": 201
+ },
+ {
+  "id": "spectacular-spider-man-1976",
+  "gameId": "comics",
+  "name": "The Spectacular Spider-Man (1976-1998)",
+  "series": "Marvel",
+  "releaseDate": "1976-12-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/2432028-spectacularspider_man001.jpg",
+  "totalCards": 263
+ },
+ {
+  "id": "web-of-spider-man-1985",
+  "gameId": "comics",
+  "name": "Web of Spider-Man (1985-1995)",
+  "series": "Marvel",
+  "releaseDate": "1985-04-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/84205/4087937-wosm1nm92m084.jpg",
+  "totalCards": 129
+ },
+ {
+  "id": "spider-man-1990",
+  "gameId": "comics",
+  "name": "Spider-Man (1990-1998)",
+  "series": "Marvel",
+  "releaseDate": "1990-08-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/56044/2423629-spider_man__1990__01a.jpeg",
+  "totalCards": 98
+ },
+ {
+  "id": "ultimate-spider-man-2000",
+  "gameId": "comics",
+  "name": "Ultimate Spider-Man (2000-2009)",
+  "series": "Marvel",
+  "releaseDate": "2000-10-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/44573-7257-51619-1-ultimate-spider-man.jpg",
+  "totalCards": 133
+ },
+ {
   "id": "avengers-1963",
   "gameId": "comics",
   "name": "The Avengers (1963-1989)",
@@ -99,6 +396,28 @@
   "totalCards": 300
  },
  {
+  "id": "avengers-1963-301",
+  "gameId": "comics",
+  "name": "The Avengers #301-402 (1989-1996)",
+  "series": "Marvel",
+  "releaseDate": "1989-03-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/30058-2128-33419-1-avengers-the.jpg",
+  "totalCards": 102
+ },
+ {
+  "id": "new-avengers-2004",
+  "gameId": "comics",
+  "name": "New Avengers (2005-2010)",
+  "series": "Marvel",
+  "releaseDate": "2005-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/5648/278684-11497-101407-3-new-avengers.jpg",
+  "totalCards": 64
+ },
+ {
   "id": "x-men-1963",
   "gameId": "comics",
   "name": "X-Men (1963-1993)",
@@ -108,5 +427,225 @@
   "symbolUrl": "",
   "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/5344/1355017-uxm_v1_001_01.jpg",
   "totalCards": 300
+ },
+ {
+  "id": "uncanny-x-men-1981-301",
+  "gameId": "comics",
+  "name": "The Uncanny X-Men #301-544 (1993-2011)",
+  "series": "Marvel",
+  "releaseDate": "1993-06-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/56044/2165613-uncanny_x_men__1963__400.jpeg",
+  "totalCards": 244
+ },
+ {
+  "id": "x-men-1991",
+  "gameId": "comics",
+  "name": "X-Men (1991-2001)",
+  "series": "Marvel",
+  "releaseDate": "1991-10-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/56044/1629813-x_men__1991__001d.jpg",
+  "totalCards": 113
+ },
+ {
+  "id": "new-mutants-1983",
+  "gameId": "comics",
+  "name": "The New Mutants (1983-1991)",
+  "series": "Marvel",
+  "releaseDate": "1983-03-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/84205/1937731-newmutants1.jpg",
+  "totalCards": 100
+ },
+ {
+  "id": "x-factor-1986",
+  "gameId": "comics",
+  "name": "X-Factor (1986-1998)",
+  "series": "Marvel",
+  "releaseDate": "1986-02-28",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/56044/1636639-x_factor__1986_1st_series__01.jpeg",
+  "totalCards": 149
+ },
+ {
+  "id": "wolverine-1988",
+  "gameId": "comics",
+  "name": "Wolverine (1988-2003)",
+  "series": "Marvel",
+  "releaseDate": "1988-11-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/3/31599/2692869-wolverine.jpg",
+  "totalCards": 189
+ },
+ {
+  "id": "incredible-hulk-1968",
+  "gameId": "comics",
+  "name": "The Incredible Hulk #102-300 (1968-1984)",
+  "series": "Marvel",
+  "releaseDate": "1968-04-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/2851113-hulk180.jpg",
+  "totalCards": 199
+ },
+ {
+  "id": "incredible-hulk-1968-301",
+  "gameId": "comics",
+  "name": "The Incredible Hulk #301-474 (1984-1999)",
+  "series": "Marvel",
+  "releaseDate": "1984-11-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/84205/3614396-%24t2ec16f%2C%21yee9s5jdwvibqzhtplffq~~60_57.jpg",
+  "totalCards": 174
+ },
+ {
+  "id": "thor-1966",
+  "gameId": "comics",
+  "name": "Thor #126-300 (1966-1980)",
+  "series": "Marvel",
+  "releaseDate": "1966-03-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/8956-2294-9887-1-thor.jpg",
+  "totalCards": 175
+ },
+ {
+  "id": "thor-1966-301",
+  "gameId": "comics",
+  "name": "Thor #301-502 (1980-1996)",
+  "series": "Marvel",
+  "releaseDate": "1980-11-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/3063699-198912%20thor%20v1%20%23411%20-%20page%201.jpg",
+  "totalCards": 202
+ },
+ {
+  "id": "iron-man-1968",
+  "gameId": "comics",
+  "name": "Iron Man (1968-1996)",
+  "series": "Marvel",
+  "releaseDate": "1968-05-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/2466955-ironman001.jpg",
+  "totalCards": 332
+ },
+ {
+  "id": "captain-america-1968",
+  "gameId": "comics",
+  "name": "Captain America #100-300 (1968-1984)",
+  "series": "Marvel",
+  "releaseDate": "1968-04-10",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/3074404-captainamerica117.jpg",
+  "totalCards": 201
+ },
+ {
+  "id": "captain-america-1968-301",
+  "gameId": "comics",
+  "name": "Captain America #301-454 (1985-1996)",
+  "series": "Marvel",
+  "releaseDate": "1985-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/28606-2400-31759-1-captain-america.jpg",
+  "totalCards": 154
+ },
+ {
+  "id": "daredevil-1964",
+  "gameId": "comics",
+  "name": "Daredevil #1-191 (1964-1983)",
+  "series": "Marvel",
+  "releaseDate": "1964-04-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/2677618-daredevil001.jpg",
+  "totalCards": 191
+ },
+ {
+  "id": "daredevil-1964-192",
+  "gameId": "comics",
+  "name": "Daredevil #192-380 (1983-1998)",
+  "series": "Marvel",
+  "releaseDate": "1983-03-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/26454-2190-29370-1-daredevil.jpg",
+  "totalCards": 189
+ },
+ {
+  "id": "silver-surfer",
+  "gameId": "comics",
+  "name": "Silver Surfer (1968-1998)",
+  "series": "Marvel",
+  "releaseDate": "1968-08-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/2403460-ss1.png",
+  "totalCards": 164
+ },
+ {
+  "id": "ghost-rider",
+  "gameId": "comics",
+  "name": "Ghost Rider (1973-1998)",
+  "series": "Marvel",
+  "releaseDate": "1973-09-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/12128-2636-13577-1-ghost-rider.jpg",
+  "totalCards": 174
+ },
+ {
+  "id": "punisher-1987",
+  "gameId": "comics",
+  "name": "The Punisher (1987-1995)",
+  "series": "Marvel",
+  "releaseDate": "1987-07-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/8/84205/4017600-%24_57n.jpg",
+  "totalCards": 104
+ },
+ {
+  "id": "moon-knight-1980",
+  "gameId": "comics",
+  "name": "Moon Knight (1980-1984)",
+  "series": "Marvel",
+  "releaseDate": "1980-11-30",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/5/56044/1798878-moon_knight__1980_1st_series__1.jpeg",
+  "totalCards": 38
+ },
+ {
+  "id": "deadpool",
+  "gameId": "comics",
+  "name": "Deadpool (1997-2012)",
+  "series": "Marvel",
+  "releaseDate": "1997-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/11/117763/2778493-deadpool__1___page_1.jpg",
+  "totalCards": 132
+ },
+ {
+  "id": "eventos-marvel",
+  "gameId": "comics",
+  "name": "Eventos Marvel (1984-2016)",
+  "series": "Marvel",
+  "releaseDate": "1984-05-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://comicvine.gamespot.com/a/uploads/scale_medium/0/4/71866-12049-104864-1-house-of-m.jpg",
+  "totalCards": 83
  }
 ]

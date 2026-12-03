@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { APP_CONFIG } from '../../../config/app-config';
 import { Card, Expansion, PackConfigFile, RarityTier } from '../../../models';
 import { GameDataAdapter } from '../../game-data-adapter';
-import { CardImagesService, backId } from '../../card-images.service';
+import { CardImagesService, backId, isLandscapeUrl } from '../../card-images.service';
 import wwePackConfigs from '../../../pack/configs/wwe.pack-configs.json';
 import { wweCardArt } from './wwe-card-art';
 import { wweRarityTier } from './wwe-rarities';
@@ -60,7 +60,7 @@ export class WweAdapter implements GameDataAdapter {
       const cs = c.imageSmall.startsWith('cs:') ? this.csBase + c.imageSmall.slice(3) : c.imageSmall;
       const url = uploaded.get(c.id) || cs || wweCardArt(c, setName);
       const back = uploaded.get(backId(c.id));
-      return { ...c, imageSmall: url, imageLarge: url, ...(back ? { imageBack: back } : {}) };
+      return { ...c, imageSmall: url, imageLarge: url, ...(isLandscapeUrl(url) ? { fit: 'contain' as const, landscape: true } : {}), ...(back ? { imageBack: back } : {}) };
     });
   }
 

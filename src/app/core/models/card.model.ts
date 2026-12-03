@@ -26,4 +26,9 @@ export interface Card {
    * centrada sobre la misma imagen difuminada, en vez de recortarla.
    */
   fit?: 'contain';
+  /**
+   * Carta apaisada (foto horizontal subida por el admin): en las rejillas va entera (`fit: 'contain'`) y la ficha la
+   * enseña horizontal (`<app-holo-card landscape>`).
+   */
+  landscape?: boolean;
 }
