@@ -191,7 +191,19 @@ del dorso.
   (`Base` común, `Legend` rara), Iconic Imprints 226-300 (ultra), Alternate Persona 201-225 (especial).
   `supertype` = marca (Raw, SmackDown, NXT, Legend). Refractor = holo inverso (reverseFor Base/Legend).
 - Sobre de 6 cartas (`wwe.pack-configs.json`); probabilidades de hits **ajustadas** (la caja real es 1:230 / 1:689).
-- Imagen: la foto subida por el admin o, si no hay, diseño propio en SVG (`wweCardArt`, data URL por marca y rareza).
+- Imagen, por orden: la foto subida por el admin, la de **CardSight AI** o el diseño propio en SVG (`wweCardArt`, data
+  URL por marca y rareza). CardSight (03-12-2026): solo se guarda el id de cada carta (`imageSmall = "cs:<id>"`); la
+  imagen la sirve en el momento la Edge Function `cardsight-image` (`?id=`, sin JWT, solo los ids de su `ids.ts`, caché
+  de un día), porque sus condiciones no dejan guardar imágenes ni montar un catálogo. Flujo para una expansión:
+  1. añadir `{ expansionId, setIds }` en `scripts/data/wwe-cardsight-sets.ts` (id de la colección en CardSight);
+  2. `npx tsx scripts/cardsight-wwe.ts [expansión]` (clave en `.env.local`; 1 llamada por cada 100 cartas; comprobar
+     imágenes no gasta) → `scripts/data/wwe-cardsight.json` + `supabase/functions/cardsight-image/ids.ts`;
+  3. `npx tsx scripts/build-wwe.ts` (mete los `cs:` en `assets/data/wwe/cards`);
+  4. `npx supabase functions deploy cardsight-image --no-verify-jwt --use-api` (y una vez:
+     `npx supabase secrets set CARDSIGHT_API_KEY=…`). Ambos piden permiso.
+  Chrome 2026: 206/301 con imagen (los paralelos 201-300 casi nunca la tienen). En desarrollo, sin la función
+  desplegada: `localStorage['tb-cardsight-base'] = 'http://localhost:8787/?id='` con un servidor local que haga lo mismo.
+  Las que faltan: Admin → Imágenes, filtro «Sin foto».
 - Fotos: Admin → Imágenes (`/admin/imagenes`, subida en lote por número "12.jpg") o "Subir imagen" en el detalle.
   `CardImagesService`: bucket PRIVADO `card-images` + tabla `card_images` (migración `*_card_images.sql`; leer con
   cuenta, escribir admin), URL firmadas de 30 días reutilizadas desde localStorage para que el SW las cachee.

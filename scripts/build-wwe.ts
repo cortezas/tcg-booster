@@ -1,10 +1,11 @@
 /**
  * Genera los datos de WWE a partir de la lista copiada a mano (scripts/data/wwe-2026-chrome.ts).
  *   npx tsx scripts/build-wwe.ts
- * No hay API ni imágenes con permiso: las cartas salen sin imagen (imageSmall = '') y la app dibuja un
- * diseño propio; el admin puede subir la foto de cada carta (Storage privado, ver CLAUDE.md → WWE).
+ * Imagen: si la carta tiene id de CardSight AI (scripts/data/wwe-cardsight.json, de `scripts/cardsight-wwe.ts`),
+ * imageSmall = "cs:<id>" y la app la pide a la Edge Function `cardsight-image`; si no, sale vacía y la app dibuja un
+ * diseño propio. La foto que suba el admin (Storage privado) manda sobre las dos.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Card, Expansion } from '../src/app/core/models';
@@ -39,15 +40,20 @@ function parse(text: string): Row[] {
 /** Marca tal cual en la carta (Smackdown → SmackDown, como la escribe la WWE). */
 const BRAND: Record<string, string> = { Smackdown: 'SmackDown', Legend: 'Legend' };
 
+const csFile = join(process.cwd(), 'scripts/data/wwe-cardsight.json');
+const cardsight: Record<string, string> =
+  (existsSync(csFile) ? (JSON.parse(readFileSync(csFile, 'utf8')) as Record<string, Record<string, string>>) : {})[EXPANSION_ID] ?? {};
+
 function card(row: Row, rarity: string): Card {
+  const cs = cardsight[String(row.number)] ? `cs:${cardsight[String(row.number)]}` : '';
   return {
     id: `wwe-${EXPANSION_ID}-${row.number}`,
     expansionId: EXPANSION_ID,
     number: String(row.number),
     name: row.name,
     rarity,
-    imageSmall: '',
-    imageLarge: '',
+    imageSmall: cs,
+    imageLarge: cs,
     supertype: row.brand,
   };
 }
@@ -87,5 +93,6 @@ writeFileSync(join(outDir, 'cards', `${EXPANSION_ID}.json`), JSON.stringify(card
 const count = (r: string) => cards.filter((c) => c.rarity === r).length;
 console.log(
   `${cards.length} cartas: ${count('Base')} base, ${count('Legend')} leyendas, ` +
-    `${count('Iconic Imprints')} Iconic Imprints, ${count('Alternate Persona')} Alternate Persona.`,
+    `${count('Iconic Imprints')} Iconic Imprints, ${count('Alternate Persona')} Alternate Persona; ` +
+    `${cards.filter((c) => c.imageSmall).length} con imagen de CardSight.`,
 );

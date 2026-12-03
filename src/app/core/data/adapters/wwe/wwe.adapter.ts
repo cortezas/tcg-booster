@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, isDevMode } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { APP_CONFIG } from '../../../config/app-config';
 import { Card, Expansion, PackConfigFile, RarityTier } from '../../../models';
 import { GameDataAdapter } from '../../game-data-adapter';
 import { CardImagesService } from '../../card-images.service';
@@ -11,14 +12,29 @@ import { wweRarityTier } from './wwe-rarities';
 
 const DATA_ROOT = 'assets/data/wwe';
 
+/** URL de la Edge Function `cardsight-image`. En desarrollo se puede apuntar a otra (localStorage `tb-cardsight-base`). */
+function cardsightBase(supabaseUrl: string): string {
+  if (isDevMode()) {
+    try {
+      const dev = localStorage.getItem('tb-cardsight-base');
+      if (dev) return dev;
+    } catch {
+      /* sin localStorage */
+    }
+  }
+  return `${supabaseUrl}/functions/v1/cardsight-image?id=`;
+}
+
 /**
- * WWE (Topps Chrome). Datos copiados a mano de la lista oficial (`scripts/build-wwe.ts`), sin imágenes:
- * cada carta usa la foto que haya subido el admin y, si no hay, un diseño propio (`wweCardArt`).
+ * WWE (Topps Chrome). Datos copiados a mano de la lista oficial (`scripts/build-wwe.ts`). Imagen, por orden: la foto
+ * que haya subido el admin, la de CardSight AI (`imageSmall = "cs:<id>"`, servida al momento por la Edge Function
+ * `cardsight-image`: no se guarda en ningún sitio) y, si no hay ninguna, un diseño propio (`wweCardArt`).
  */
 @Injectable({ providedIn: 'root' })
 export class WweAdapter implements GameDataAdapter {
   private readonly http = inject(HttpClient);
   private readonly images = inject(CardImagesService);
+  private readonly csBase = cardsightBase(inject(APP_CONFIG).supabase.url);
 
   readonly gameId = 'wwe' as const;
   readonly packConfigs = wwePackConfigs as unknown as PackConfigFile;
@@ -37,7 +53,8 @@ export class WweAdapter implements GameDataAdapter {
       this.images.imagesFor(this.gameId, expansionId),
     ]);
     return cards.map((c) => {
-      const url = uploaded.get(c.id) || c.imageSmall || wweCardArt(c);
+      const cs = c.imageSmall.startsWith('cs:') ? this.csBase + c.imageSmall.slice(3) : c.imageSmall;
+      const url = uploaded.get(c.id) || cs || wweCardArt(c);
       return { ...c, imageSmall: url, imageLarge: url };
     });
   }
