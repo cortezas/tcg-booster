@@ -8,6 +8,7 @@ import { digimonRarityTier } from '../src/app/core/data/adapters/digimon/digimon
 import { dragonBallRarityTier } from '../src/app/core/data/adapters/dragon-ball-fw/dragon-ball-rarities';
 import { FOOTBALL_RARITY_TIERS } from '../src/app/core/data/adapters/football/football-rarities';
 import { GUNDAM_RARITY_TIERS } from '../src/app/core/data/adapters/gundam/gundam-rarities';
+import { ANIME_RARITY_TIERS } from '../src/app/core/data/adapters/anime/anime-rarities';
 import { COMICS_RARITY_TIERS } from '../src/app/core/data/adapters/comics/comics-rarities';
 import { LOL_RARITY_TIERS } from '../src/app/core/data/adapters/lol/lol-rarities';
 import { LORCANA_RARITY_TIERS } from '../src/app/core/data/adapters/lorcana/lorcana-rarities';
@@ -43,6 +44,7 @@ export const GAMES: { id: string; tierOf: (r: string) => RarityTier; configs: Pa
   { id: 'wwe', tierOf: wweRarityTier, configs: cfg('wwe') },
   { id: 'dragon-ball-fw', tierOf: dragonBallRarityTier, configs: cfg('dragon-ball-fw') },
   { id: 'comics', tierOf: fromMap(COMICS_RARITY_TIERS), configs: cfg('comics') },
+  { id: 'anime', tierOf: fromMap(ANIME_RARITY_TIERS), configs: cfg('anime') },
   ...AUTO_GAMES.map((g) => ({ id: g.id, tierOf: (r: string) => autoRarityTier(g.id, g.tiers, r), configs: g.packConfigs })),
 ];
 

@@ -223,6 +223,19 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       comic('comics-batman-1940-1', 'Batman #1', 'Número 1', '0/978/85946-796-105811-1-batman.jpg'),
     ],
   ],
+  // Anime: portadas y personajes de AniList.
+  anime: [
+    [
+      anime('anime-anime-2010-2014-16498', 'Attack on Titan', 'Leyenda', 'media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg'),
+      anime('anime-studio-ghibli-199', 'Spirited Away', 'Leyenda', 'media/anime/cover/medium/bx199-sWefXJvXkDOb.jpg'),
+      anime('anime-personajes-127691', 'Satoru Gojou', 'Icono', 'character/large/b127691-9zqh1xpIubn7.png'),
+    ],
+    [
+      anime('anime-anime-90-21', 'ONE PIECE', 'Leyenda', 'media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg'),
+      anime('anime-anime-2015-2019-101922', 'Demon Slayer: Kimetsu no Yaiba', 'Leyenda', 'media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg'),
+      anime('anime-personajes-40', 'Luffy Monkey', 'Icono', 'character/large/b40-MNypXsxSRb1R.png'),
+    ],
+  ],
   // Juegos automáticos: sus mejores cartas (generado).
   ...Object.fromEntries(AUTO_GAMES.filter((g) => g.showcase.length).map((g) => [g.id, g.showcase])),
 };
@@ -235,6 +248,11 @@ function wwe(id: string, name: string, rarity: string, cardsightId: string): Sho
 function comic(id: string, name: string, rarity: string, path: string): ShowcaseCard {
   const cv = 'https://comicvine.gamespot.com/a/uploads/';
   return { id, name, rarity, imageSmall: `${cv}scale_medium/${path}`, imageLarge: `${cv}scale_large/${path}` };
+}
+
+function anime(id: string, name: string, rarity: string, path: string): ShowcaseCard {
+  const url = `https://s4.anilist.co/file/anilistcdn/${path}`;
+  return { id, name, rarity, imageSmall: url, imageLarge: url.replace('/cover/medium/', '/cover/large/') };
 }
 
 function dbfw(id: string, name: string, rarity: string, url: string): ShowcaseCard {

@@ -166,9 +166,15 @@
           <b class="num">{{ missing() ? '0' : '×' + count() }}</b>
         </div>
         <div class="stat">
-          @if (gid() === 'comics') {
-            <!-- Cómics: sin mercado; la fecha de portada en su lugar. -->
-            <span>Portada</span><b>{{ card().subtypes?.[0] ?? '—' }}</b>
+          @if (noMarket()) {
+            <!-- Cómics y anime: sin mercado; la fecha de portada (o, en personajes, sus apariciones) en su lugar. -->
+            @if (card().subtypes?.[0]; as date) {
+              <span>{{ gid() === 'anime' ? 'Estreno' : 'Portada' }}</span><b>{{ date }}</b>
+            } @else if (card().facts?.at(-1); as f) {
+              <span>{{ f.label }}</span><b>{{ f.value }}</b>
+            } @else {
+              <span>Portada</span><b>—</b>
+            }
           } @else {
             <span>Mercado</span>
             @if (marketLoading()) { <b class="num sk-text">0,00 €</b> }
@@ -221,7 +227,7 @@
               </span>
             </div>
             <!-- Cómics: sin precios de mercado -->
-            @if (gid() !== 'comics') {
+            @if (!noMarket()) {
               <div class="tile">
                 <span class="eyebrow">{{ marketSource() }}</span>
                 @if (marketLoading()) {
@@ -329,7 +335,7 @@
                 <span class="dim small">Cómprala con polvo o ábrela en un sobre.</span>
               }
             </div>
-            @if (gid() !== 'comics') {
+            @if (!noMarket()) {
               <div class="want__price">
                 <span class="eyebrow">{{ marketSource() }}</span>
                 <b class="num price">{{ priceNow() !== null ? eur(priceNow()) : '—' }}</b>
@@ -417,9 +423,10 @@
               <dl class="kv">
                 <dt>Número</dt><dd class="num">{{ card().number }}</dd>
                 @if (card().typeLine) {
-                  <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : gid() === 'comics' ? 'En este número' : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
+                  <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : gid() === 'comics' ? 'En este número' : gid() === 'anime' ? (card().supertype === 'Personaje' ? 'Aparece en' : 'Estudio') : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
                 }
-                @if (gid() === 'comics' && card().subtypes?.[0]; as date) { <dt>Fecha de portada</dt><dd class="num">{{ date }}</dd> }
+                @if (noMarket() && card().subtypes?.[0]; as date) { <dt>{{ gid() === 'anime' ? 'Estreno' : 'Fecha de portada' }}</dt><dd class="num">{{ date }}</dd> }
+                @for (f of card().facts ?? []; track f.label) { <dt>{{ f.label }}</dt><dd>{{ f.value }}</dd> }
                 @if (card().artist && gid() !== 'football' && gid() !== 'nba') { <dt>Ilustración</dt><dd>{{ card().artist }}</dd> }
               </dl>
             }
@@ -454,6 +461,10 @@
               @case ('comics') {
                 Portada y datos: <a href="https://comicvine.gamespot.com" target="_blank" rel="noopener">Comic Vine</a>.
                 Marvel © Marvel Entertainment; DC © DC Comics. App de fans, gratuita, no comercial y no oficial.
+              }
+              @case ('anime') {
+                Portada y datos: <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>. Las portadas e imágenes
+                son de sus estudios y editoras. App de fans, gratuita, no comercial y no oficial.
               }
               @case ('lol') {
                 Imagen: Data Dragon de Riot Games. TCG Booster no está respaldado por Riot Games y no refleja las opiniones de

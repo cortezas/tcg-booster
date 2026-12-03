@@ -34,6 +34,7 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 | `npx tsx scripts/prices-tcgcsv.ts` | Precios de mercado (TCGplayer, en € aprox. ×0,9) de todos los juegos de TCGCSV → `assets/data/<juego>/prices/` (`--game=`) |
 | `npx tsx scripts/build-top-prices.ts` | Las 20 más caras de cada juego (sin promos ni trofeos) → `assets/data/<juego>/prices/top.json` (buscador). Sin red: relánzalo tras cualquier script de precios |
 | `npx tsx scripts/ingest-comics.ts` | Cómics Marvel y DC desde Comic Vine (clave `COMICVINE_API_KEY` en `.env.local`) → `assets/data/comics/` |
+| `npx tsx scripts/ingest-anime.ts` | Anime desde AniList (sin clave) → `assets/data/anime/` y sobres en `anime.pack-configs.json` |
 | `npx tsx scripts/ingest-lol.ts` | League of Legends · Skins desde Data Dragon (Riot) + CommunityDragon (rareza y línea) → `assets/data/lol/` |
 | `npx tsx scripts/ingest-auto.ts` | Los 18 juegos automáticos de "Más juegos" (TCGCSV) + `auto-games.generated.ts` |
 | `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
@@ -282,6 +283,22 @@ del dorso.
 - Dorsos propios (sin logos): `comics.jpg` y, por editorial, `comics-marvel.jpg` (rojo) y `comics-dc.jpg` (azul) vía
   `backVariant()` (`supertype` = Marvel / DC). Se generan con `python scripts/comics-backs.py`. En la ficha, la cifra
   de «Mercado» pasa a «Portada» (fecha) y la hoja «Te falta» no enseña precio de TCGplayer.
+
+### Anime (`adapters/anime`, 03-12-2026, solo admin)
+
+- `npx tsx scripts/ingest-anime.ts`: **AniList** (API GraphQL pública, gratis para uso no comercial, sin clave; 30
+  peticiones/min, se espera 2,2 s). Caché en `scripts/.cache/anilist` (ignorada por git). Solo obras no adultas.
+- 9 expansiones (2.073 cartas): Clásicos de los 70 y 80, Anime de los 90, de los 2000, 2010-2014, 2015-2019, de los
+  2020 (series de TV, cortas, ONA y OVA, por popularidad), Películas de anime, Studio Ghibli y Personajes de anime
+  (por favoritos). `series`: Series / Películas / Estudios / Personajes.
+- Rarezas por puesto de popularidad (cortes del 2 %, 8 %, 20 %, 40 % y 60 % del tamaño): Leyenda (híper) · Fenómeno
+  (especial) · Éxito (holo) · Popular (rara) · Destacado (poco común) · Común; **Joya oculta** (ultra) = fuera del top
+  40 % con nota media ≥ 84. Personajes: Icono · Ídolo · Estrella · Protagonista · Secundario · Reparto.
+- Sobre de 6 por expansión calculado como en los cómics (`PACKS_PER_CARD`): el polvo crece siempre con la rareza.
+- Portada = `coverImage` (extraLarge 460×650, casi forma de carta; CORS abierto). Ficha: estudio, estreno, título
+  original, episodios, géneros y nota media (personajes: «Aparece en», nombre original, favoritos), con `Card.facts`;
+  sin precio de mercado (`noMarket`) y con crédito a AniList. Dorso propio `anime.jpg` (`python scripts/anime-backs.py`).
+  Categoría «Anime» en la portada; foil = holo inverso.
 
 ### Holo inverso
 

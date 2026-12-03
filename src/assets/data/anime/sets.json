@@ -1,0 +1,101 @@
+[
+ {
+  "id": "clasicos-70-80",
+  "gameId": "anime",
+  "name": "Clásicos de los 70 y 80",
+  "series": "Series",
+  "releaseDate": "1989-12-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx813-ZhnFNOeCU5dQ.png",
+  "totalCards": 150
+ },
+ {
+  "id": "anime-90",
+  "gameId": "anime",
+  "name": "Anime de los 90",
+  "series": "Series",
+  "releaseDate": "1999-12-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+  "totalCards": 200
+ },
+ {
+  "id": "anime-2000",
+  "gameId": "anime",
+  "name": "Anime de los 2000",
+  "series": "Series",
+  "releaseDate": "2009-12-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1535-kUgkcrfOrkUM.jpg",
+  "totalCards": 250
+ },
+ {
+  "id": "anime-2010-2014",
+  "gameId": "anime",
+  "name": "Anime 2010-2014",
+  "series": "Series",
+  "releaseDate": "2014-12-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg",
+  "totalCards": 250
+ },
+ {
+  "id": "anime-2015-2019",
+  "gameId": "anime",
+  "name": "Anime 2015-2019",
+  "series": "Series",
+  "releaseDate": "2019-12-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg",
+  "totalCards": 250
+ },
+ {
+  "id": "anime-2020",
+  "gameId": "anime",
+  "name": "Anime de los 2020",
+  "series": "Series",
+  "releaseDate": "2026-12-31",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
+  "totalCards": 250
+ },
+ {
+  "id": "peliculas",
+  "gameId": "anime",
+  "name": "Películas de anime",
+  "series": "Películas",
+  "releaseDate": "2027-05-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20954-sYRfE5jQRtSB.jpg",
+  "totalCards": 200
+ },
+ {
+  "id": "studio-ghibli",
+  "gameId": "anime",
+  "name": "Studio Ghibli",
+  "series": "Estudios",
+  "releaseDate": "2023-07-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx199-sWefXJvXkDOb.jpg",
+  "totalCards": 23
+ },
+ {
+  "id": "personajes",
+  "gameId": "anime",
+  "name": "Personajes de anime",
+  "series": "Personajes",
+  "releaseDate": "2026-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
+  "totalCards": 300
+ }
+]
