@@ -224,7 +224,8 @@ del dorso.
   imagen copiada a la carta marcada (la del ratón o la primera de la lista) y salta a la siguiente. «Detrás (dorso)»
   sube el dorso de cada carta: se guarda como otra imagen con id `<carta>__back` (`BACK_SUFFIX` en
   `card-images.service.ts`, misma tabla y bucket, sin migración); los adaptadores de WWE y Topps NBA lo ponen en
-  `Card.imageBack` y la ficha lo enseña al girar la carta (con la carta girada, «Subir dorso»).
+  `Card.imageBack` y la ficha lo enseña al girar la carta (con la carta girada, «Subir dorso»). Si te falta la carta,
+  el dorso (propio o genérico) sale en gris como la cara.
 
 ### Topps NBA (`adapters/topps-nba`)
 

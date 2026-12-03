@@ -52,9 +52,9 @@
           <div class="face face--back">
             @if (backPreview() || card().imageBack; as back) {
               <!-- Carta de doble cara (su otra cara) o dorso propio subido por el admin (WWE, NBA). -->
-              <img class="other-face" [src]="back" [alt]="card().name + ' (por detrás)'" draggable="false" />
+              <img class="other-face" [class.is-missing]="missing()" [src]="back" [alt]="card().name + ' (por detrás)'" draggable="false" />
             } @else {
-              <app-card-back [gameId]="gameId()" [variant]="backVariant(card())" />
+              <app-card-back [class.is-missing]="missing()" [gameId]="gameId()" [variant]="backVariant(card())" />
             }
           </div>
         </div>

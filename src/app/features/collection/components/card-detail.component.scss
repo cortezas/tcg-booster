@@ -191,6 +191,11 @@ svg {
   object-fit: cover;
   border-radius: 4.6% / 3.4%;
 }
+// Te falta la carta: el dorso también en gris, como la cara (mismo filtro que `holo-card` .is-missing).
+.other-face.is-missing,
+app-card-back.is-missing {
+  filter: grayscale(1) brightness(0.5);
+}
 .stage__glare {
   position: absolute;
   inset: 0;
