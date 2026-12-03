@@ -188,3 +188,11 @@ que decide— resaltada), el marcador sube con la suma y al final enseña la pun
   (también los de «Más juegos»); nunca recortar listas de juegos, expansiones o cartas con un `slice` sin «Ver más».
   Social (ranking, perfiles, duelos) usa `SOCIAL_GAMES` = `POINT_GAMES` (todos los activos salvo los de pruebas). Tienda → sobres premium
   («Tus expansiones recientes» + todos los juegos) y Mercadillo → «Vender una repetida» (Juego + Más valiosas / Ultra).
+
+### Pantalla de lanzamiento (`shared/components/launch-gate`)
+
+Bloqueo de la versión 2: desde `LAUNCH_FROM` (04-12-2026 00:00) hasta `LAUNCH_AT` (04-12-2026 22:00, hora local del
+navegador) toda la app queda tapada por una pantalla con cuenta atrás (días/horas/min/seg) y lo que llega. Los admin la
+saltan (para probar en producción) y `/login` queda libre para que puedan entrar («Soy admin · entrar»). Para mover la
+presentación, cambia `LAUNCH_AT`. Vista previa en desarrollo: `?bloqueo=1` (se recuerda en la pestaña; `?bloqueo=0` la
+quita).

@@ -117,6 +117,8 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
         cada 4-8 s y solo con la pestaña visible); logros con 8 medallas (hasta mítica: 500.000 sobres); hiper ×0,65;
         skeletons en portada, perfil (vitrina) y pase. Prompt de Claude Design para ficha de carta, buscador, Cambios y
         Duelos: `docs/prompt-claude-design-fase-12.md`.
+  - [x] Pantalla de lanzamiento (03-12-2026): bloquea la app el 04-12 hasta la presentación de las 22:00 (los admin
+        entran); se cambia la hora en `LAUNCH_AT` (`launch-gate.component.ts`).
   - [ ] Al subir (04-12-2026), migraciones EN ESTE ORDEN y pidiendo permiso cada vez:
         `20261201010000_shop_golden.sql` → `20261202010000_shop_premium_qty.sql` → `20261202020000_season_elite.sql` →
         `20261202030000_golden_stars.sql` → `20261202040000_social_realtime.sql` → `20261203000000_market_price.sql` →
