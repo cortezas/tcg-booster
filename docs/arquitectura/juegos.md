@@ -190,9 +190,9 @@ del dorso.
   (`scripts/data/wwe-2026-chrome.ts` → `npx tsx scripts/build-wwe.ts` → `assets/data/wwe/`): base 1-200 + 301
   (`Base` común, `Legend` rara), Iconic Imprints 226-300 (ultra), Alternate Persona 201-225 (especial).
   `supertype` = marca (Raw, SmackDown, NXT, Legend). Refractor = holo inverso (reverseFor Base/Legend).
-- **Más expansiones (03-12-2026)**: 10 más definidas en `scripts/data/wwe-sets.ts` (Stadium Club 2026, Universe 2026,
-  Decades los 90, Cosmic Chrome 2026, Chrome Sapphire 2026 y 2025, Royalty 2025, Finest 2025, Chrome 2025, Prizm
-  2024). Nombres y números de las listas públicas de checklistcenter.com, pasados una vez a
+- **Más expansiones (03-12-2026)**: 8 más definidas en `scripts/data/wwe-sets.ts` (Stadium Club 2026, Universe 2026,
+  Cosmic Chrome 2026, Chrome Sapphire 2026 y 2025, Finest 2025, Chrome 2025, Prizm 2024). Decades los 90 y Royalty
+  2025 se probaron y se quitaron: CardSight casi no tenía imágenes (39/193 y 4/110). Nombres y números de las listas públicas de checklistcenter.com, pasados una vez a
   `scripts/data/wwe-checklists.json` (sección → `[número, nombre, marca]`); cada sección lleva su colección de
   CardSight y su rareza: `base` (Base, o Legend si la lista dice leyenda), `Uncommon`/`Rare` (Finest), `Insert`
   (ultra) y `Variation` (especial). `prefix` numera los insertos que la lista empieza en 1 (Prizm: «E-1»…).
@@ -210,11 +210,11 @@ del dorso.
   4. `npx supabase functions deploy cardsight-image --no-verify-jwt --use-api` (y una vez:
      `npx supabase secrets set CARDSIGHT_API_KEY=…`). Ambos piden permiso.
   Con imagen (03-12-2026): Chrome 2026 206/301, Prizm 2024 269/270, Chrome 2025 255/325, Sapphire 2025 191/200,
-  Sapphire 2026 164/201, Cosmic 299/431, Universe 213/465, Stadium Club 200/295, Finest 116/300, Decades 39/193,
-  Royalty 4/110. La portada de cada expansión es la imagen de una carta (`cover` en `wwe-sets.ts` o la primera con
+  Sapphire 2026 164/201, Cosmic 299/431, Universe 213/465, Stadium Club 200/295, Finest 116/300. La portada de cada expansión es la imagen de una carta (`cover` en `wwe-sets.ts` o la primera con
   imagen). `cardsight-wwe.ts` sin argumento solo mapea las expansiones nuevas y guarda tras cada una. En desarrollo, sin la función
   desplegada: `localStorage['tb-cardsight-base'] = 'http://localhost:8787/?id='` con un servidor local que haga lo mismo.
-  Las que faltan: Admin → Imágenes, filtro «Sin foto» (con desplegable de expansión: la subida en lote por número
+  Las que faltan o se quieran cambiar: Admin → Imágenes, filtros «Sin foto» / «De CardSight» / «Tuyas» (la foto
+  subida manda sobre la de CardSight; al quitarla vuelve la de CardSight) (con desplegable de expansión: la subida en lote por número
   solo busca en la expansión elegida, porque los números se repiten entre expansiones).
 - Fotos: Admin → Imágenes (`/admin/imagenes`, subida en lote por número "12.jpg") o "Subir imagen" en el detalle.
   `CardImagesService`: bucket PRIVADO `card-images` + tabla `card_images` (migración `*_card_images.sql`; leer con

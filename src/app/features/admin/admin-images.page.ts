@@ -5,6 +5,8 @@ import { DropdownComponent } from '../../shared/components/dropdown/dropdown.com
 
 import { CardImagesService } from '../../core/data/card-images.service';
 import { CatalogService } from '../../core/data/catalog.service';
+import { cardsightBase } from '../../core/data/adapters/wwe/wwe.adapter';
+import { APP_CONFIG } from '../../core/config/app-config';
 import { Card, Expansion } from '../../core/models';
 
 /** Juegos con fotos subidas por el admin (sin imágenes con permiso para todos). */
@@ -14,7 +16,9 @@ export const PHOTO_GAMES = [
 ] as const;
 type PhotoGame = (typeof PHOTO_GAMES)[number]['id'];
 
-type Filter = 'missing' | 'all';
+type Filter = 'missing' | 'cardsight' | 'own' | 'all';
+/** De dónde sale la imagen de una carta: foto subida, CardSight o ninguna (dibujo propio). */
+type Source = 'own' | 'cardsight' | 'none';
 
 /** Clave para casar el nombre del archivo con el número de carta: sin mayúsculas, guiones ni ceros a la izquierda. */
 export function numberKey(n: string): string {
@@ -24,6 +28,7 @@ export function numberKey(n: string): string {
 /**
  * Admin → Imágenes (WWE, Topps NBA): subir la foto de cada carta. Toca una carta para subir la suya, o elige varias
  * fotos a la vez nombradas con el número de la carta ("12.jpg", "226.webp") y se asignan solas a la expansión elegida.
+ * La foto subida manda sobre la de CardSight, así que también sirve para sustituir esas; al quitarla vuelve la de CardSight.
  */
 @Component({
   selector: 'app-admin-images-page',
@@ -54,7 +59,8 @@ export function numberKey(n: string): string {
       <p class="muted small intro">
         Se guardan en un almacenamiento privado: solo las ven los usuarios con cuenta. Para subir muchas de golpe,
         elige la expansión y nombra cada foto con el número de la carta tal cual sale en la app (por ejemplo <span class="num">12.jpg</span>,
-        <span class="num">AD-1.jpg</span> o <span class="num">V-25.webp</span>).
+        <span class="num">AD-1.jpg</span> o <span class="num">V-25.webp</span>). Tu foto sustituye a la de CardSight;
+        si la quitas, vuelve la de CardSight.
       </p>
 
       <label class="btn btn--primary bulk" [class.busy]="busy()">
@@ -78,7 +84,15 @@ export function numberKey(n: string): string {
       } @else {
         <div class="chip-row" role="group" aria-label="Mostrar">
           <button type="button" class="chip" [class.active]="filter() === 'missing'" [attr.aria-pressed]="filter() === 'missing'" (click)="filter.set('missing')">
-            Sin foto <span class="num">{{ missingCount() }}</span>
+            Sin foto <span class="num">{{ count().none }}</span>
+          </button>
+          @if (count().cardsight) {
+            <button type="button" class="chip" [class.active]="filter() === 'cardsight'" [attr.aria-pressed]="filter() === 'cardsight'" (click)="filter.set('cardsight')">
+              De CardSight <span class="num">{{ count().cardsight }}</span>
+            </button>
+          }
+          <button type="button" class="chip" [class.active]="filter() === 'own'" [attr.aria-pressed]="filter() === 'own'" (click)="filter.set('own')">
+            Tuyas <span class="num">{{ count().own }}</span>
           </button>
           <button type="button" class="chip" [class.active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">
             Todas <span class="num">{{ cards().length }}</span>
@@ -87,18 +101,20 @@ export function numberKey(n: string): string {
         <ul class="grid">
           @for (c of shown(); track c.id) {
             <li>
-              <label class="cell" [attr.aria-label]="'Subir foto de ' + c.name + ', número ' + c.number">
+              @let src = source(c);
+              <label class="cell" [attr.aria-label]="(src === 'none' ? 'Subir foto de ' : 'Cambiar la foto de ') + c.name + ', número ' + c.number">
                 <input type="file" accept="image/*" class="visually-hidden" [disabled]="busy()" (change)="one(c, $event)" />
                 <img [src]="c.imageSmall" alt="" loading="lazy" decoding="async" />
-                @if (hasPhoto(c.id)) { <span class="badge badge--complete">Foto</span> }
+                @if (src === 'own') { <span class="badge badge--complete">Tuya</span> }
+                @if (src === 'cardsight') { <span class="badge">CardSight</span> }
               </label>
-              @if (hasPhoto(c.id)) {
+              @if (src === 'own') {
                 <button type="button" class="remove" [disabled]="busy()" [attr.aria-label]="'Quitar foto de ' + c.name" (click)="removePhoto(c)">Quitar</button>
               }
             </li>
           } @empty {
             <li class="empty-state wide">
-              <h2>Todas tienen foto</h2>
+              <h2>No hay ninguna aquí</h2>
               <p>Puedes cambiar cualquiera desde "Todas".</p>
             </li>
           }
@@ -238,15 +254,23 @@ export class AdminImagesPage {
     const exp = this.expansionId();
     return this.data.value().cards.filter((c) => c.expansionId === exp);
   });
-  protected hasPhoto(id: string): boolean {
-    if (this.uploaded().has(id)) return true;
-    const c = this.cards().find((x) => x.id === id);
-    return !!c && !c.imageSmall.startsWith('data:');
+  private readonly csBase = cardsightBase(inject(APP_CONFIG).supabase.url);
+  protected source(c: Card): Source {
+    if (this.uploaded().has(c.id)) return 'own';
+    if (c.imageSmall.startsWith('data:')) return 'none';
+    return c.imageSmall.startsWith(this.csBase) ? 'cardsight' : 'own';
   }
-  protected readonly missingCount = computed(() => this.cards().filter((c) => !this.hasPhoto(c.id)).length);
-  protected readonly shown = computed(() =>
-    this.filter() === 'all' ? this.cards() : this.cards().filter((c) => !this.hasPhoto(c.id)),
-  );
+  protected readonly count = computed(() => {
+    const n = { own: 0, cardsight: 0, none: 0 };
+    for (const c of this.cards()) n[this.source(c)]++;
+    return n;
+  });
+  protected readonly shown = computed(() => {
+    const f = this.filter();
+    if (f === 'all') return this.cards();
+    const want: Source = f === 'missing' ? 'none' : f;
+    return this.cards().filter((c) => this.source(c) === want);
+  });
   protected readonly progressText = computed(() => `Subiendo ${this.done()} de ${this.total()}…`);
 
   protected async one(card: Card, event: Event): Promise<void> {

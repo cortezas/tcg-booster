@@ -13,7 +13,7 @@ import { wweRarityTier } from './wwe-rarities';
 const DATA_ROOT = 'assets/data/wwe';
 
 /** URL de la Edge Function `cardsight-image`. En desarrollo se puede apuntar a otra (localStorage `tb-cardsight-base`). */
-function cardsightBase(supabaseUrl: string): string {
+export function cardsightBase(supabaseUrl: string): string {
   if (isDevMode()) {
     try {
       const dev = localStorage.getItem('tb-cardsight-base');
