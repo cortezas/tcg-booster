@@ -2,25 +2,25 @@
   "gameId": "wwe",
   "godPack": {
     "chance": 0.0005,
-    "weights": { "Legend": 40, "Iconic Imprints": 45, "Alternate Persona": 15 },
+    "weights": { "Legend": 40, "Rare": 40, "Iconic Imprints": 45, "Insert": 45, "Alternate Persona": 15, "Variation": 15 },
     "fallback": ["Legend"]
   },
   "default": {
     "id": "wwe-chrome",
     "name": "Sobre Chrome (6 cartas)",
     "slots": [
-      { "label": "Base", "count": 4, "weights": { "Base": 88, "Legend": 12 }, "fallback": ["Base"] },
+      { "label": "Base", "count": 4, "weights": { "Base": 88, "Uncommon": 25, "Legend": 12 }, "fallback": ["Base"] },
       {
         "label": "Refractor (holo inverso)",
         "count": 1,
-        "weights": { "Base": 80, "Legend": 20 },
-        "reverseFor": ["Base", "Legend"],
+        "weights": { "Base": 80, "Uncommon": 25, "Legend": 20 },
+        "reverseFor": ["Base", "Uncommon", "Legend"],
         "fallback": ["Base"]
       },
       {
-        "label": "Hit (% por sobre; ajustado: en la caja real Iconic 1:230 y Alternate 1:689)",
+        "label": "Hit (% por sobre; ajustado: en la caja real Iconic 1:230 y Alternate 1:689). Solo cuentan las rarezas que tenga la expansión",
         "count": 1,
-        "weights": { "Base": 40, "Legend": 42, "Iconic Imprints": 14, "Alternate Persona": 4 },
+        "weights": { "Base": 40, "Uncommon": 20, "Legend": 42, "Rare": 12, "Iconic Imprints": 14, "Insert": 14, "Alternate Persona": 4, "Variation": 4 },
         "fallback": ["Legend", "Base"]
       }
     ]

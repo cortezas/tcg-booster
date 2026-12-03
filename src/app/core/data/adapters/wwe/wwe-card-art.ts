@@ -16,14 +16,18 @@ const DEFAULT_STYLE = { label: 'WWE', from: '#2a2f3d', to: '#0a0c12', ink: '#e9e
 const RARITY_FRAME: Record<string, { frame: string; tag: string | null }> = {
   Base: { frame: '#c9ced9', tag: null },
   Legend: { frame: '#e8c66a', tag: null },
+  Uncommon: { frame: '#8fd3a8', tag: null },
+  Rare: { frame: '#e8c66a', tag: 'RARA' },
+  Insert: { frame: '#f06fc8', tag: 'INSERTO' },
+  Variation: { frame: '#9ef0ff', tag: 'VARIANTE' },
   'Iconic Imprints': { frame: '#f06fc8', tag: 'ICONIC IMPRINTS' },
   'Alternate Persona': { frame: '#9ef0ff', tag: 'ALTERNATE PERSONA' },
 };
 
-export function wweCardArt(card: Pick<Card, 'name' | 'number' | 'rarity' | 'supertype'>): string {
+export function wweCardArt(card: Pick<Card, 'name' | 'number' | 'rarity' | 'supertype'>, setName = 'Chrome 2026'): string {
   const style = BRAND_STYLE[card.supertype] ?? DEFAULT_STYLE;
   const rarity = RARITY_FRAME[card.rarity] ?? RARITY_FRAME['Base'];
-  const name = card.name.replace(/"/g, '“');
+  const name = card.name.replace(/"/g, '“').replace(/&/g, '＆').replace(/</g, '');
   const initials = monogram(card.name);
   const lines = wrap(name.toUpperCase(), 16).slice(0, 3);
   const nameY = 300 - (lines.length - 1) * 22;
@@ -51,7 +55,7 @@ export function wweCardArt(card: Pick<Card, 'name' | 'number' | 'rarity' | 'supe
           `<text x="125" y="${nameY + i * 22}" text-anchor="middle" font-size="19" font-weight="900" fill="#ffffff">${escapeXml(l)}</text>`,
       )
       .join('') +
-    `<text x="125" y="328" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="2.4" fill="#ffffff" opacity=".55">CHROME 2026</text>` +
+    `<text x="125" y="328" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="2.4" fill="#ffffff" opacity=".55">${setName.toUpperCase().replace(/[<&]/g, '')}</text>` +
     `</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

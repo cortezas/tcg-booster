@@ -1,0 +1,14082 @@
+{
+ "stadium-club-2026": {
+  "Base": [
+   [
+    "1",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "2",
+    "Jacob Fatu",
+    "SmackDown"
+   ],
+   [
+    "3",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "4",
+    "Oba Femi",
+    "Raw"
+   ],
+   [
+    "5",
+    "Naomi",
+    "Raw"
+   ],
+   [
+    "6",
+    "Drew McIntyre",
+    "SmackDown"
+   ],
+   [
+    "7",
+    "Ricky Saints",
+    "NXT"
+   ],
+   [
+    "8",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "9",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "10",
+    "AJ Lee",
+    "Raw"
+   ],
+   [
+    "11",
+    "Nikki Cross",
+    "SmackDown"
+   ],
+   [
+    "12",
+    "Channing \"Stacks\" Lorenzo",
+    "NXT"
+   ],
+   [
+    "13",
+    "Paul Heyman",
+    "Raw"
+   ],
+   [
+    "14",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "15",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "16",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "17",
+    "Blake Monroe",
+    "NXT"
+   ],
+   [
+    "18",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "19",
+    "Alba Fyre",
+    "SmackDown"
+   ],
+   [
+    "20",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "21",
+    "Chris Sabin",
+    "SmackDown"
+   ],
+   [
+    "22",
+    "Nikolai Volkoff",
+    "Legend"
+   ],
+   [
+    "23",
+    "Elton Prince",
+    "SmackDown"
+   ],
+   [
+    "24",
+    "Noam Dar",
+    "NXT"
+   ],
+   [
+    "25",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "26",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "27",
+    "Shawn Spears",
+    "NXT"
+   ],
+   [
+    "28",
+    "\"Rowdy\" Roddy Piper",
+    "Legend"
+   ],
+   [
+    "29",
+    "Niko Vance",
+    "NXT"
+   ],
+   [
+    "30",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "31",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "32",
+    "Jasper Troy",
+    "NXT RC"
+   ],
+   [
+    "33",
+    "Nikki Bella",
+    "Raw"
+   ],
+   [
+    "34",
+    "Alex Shelley",
+    "SmackDown"
+   ],
+   [
+    "35",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "36",
+    "Cutler James",
+    "NXT RC"
+   ],
+   [
+    "37",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "38",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "39",
+    "Michin",
+    "SmackDown"
+   ],
+   [
+    "40",
+    "Penta",
+    "Raw"
+   ],
+   [
+    "41",
+    "Wendy Choo",
+    "NXT"
+   ],
+   [
+    "42",
+    "Apollo Crews",
+    "SmackDown"
+   ],
+   [
+    "43",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "44",
+    "Bronco Nima",
+    "NXT"
+   ],
+   [
+    "45",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "46",
+    "Damian Priest",
+    "SmackDown"
+   ],
+   [
+    "47",
+    "Lainey Reid",
+    "NXT RC"
+   ],
+   [
+    "48",
+    "Ultimate Warrior",
+    "Legend"
+   ],
+   [
+    "49",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "50",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "51",
+    "Kevin Owens",
+    "SmackDown"
+   ],
+   [
+    "52",
+    "Nikkita Lyons",
+    "NXT"
+   ],
+   [
+    "53",
+    "Lita",
+    "Legend"
+   ],
+   [
+    "54",
+    "Nia Jax",
+    "SmackDown"
+   ],
+   [
+    "55",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "56",
+    "Ken Shamrock",
+    "Legend"
+   ],
+   [
+    "57",
+    "Montez Ford",
+    "SmackDown"
+   ],
+   [
+    "58",
+    "Saquon Shugars",
+    "NXT RC"
+   ],
+   [
+    "59",
+    "Zelina",
+    "SmackDown"
+   ],
+   [
+    "60",
+    "Kairi Sane",
+    "Raw"
+   ],
+   [
+    "61",
+    "Tyra Mae Steele",
+    "NXT RC"
+   ],
+   [
+    "62",
+    "Jimmy Uso",
+    "Raw"
+   ],
+   [
+    "63",
+    "Brooks Jensen",
+    "NXT"
+   ],
+   [
+    "64",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "65",
+    "Brutus Creed",
+    "Raw"
+   ],
+   [
+    "66",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "67",
+    "Jordynne Grace",
+    "SmackDown"
+   ],
+   [
+    "68",
+    "JC Mateo",
+    "SmackDown"
+   ],
+   [
+    "69",
+    "Osiris Griffin",
+    "NXT RC"
+   ],
+   [
+    "70",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "71",
+    "Piper Niven",
+    "SmackDown"
+   ],
+   [
+    "72",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "73",
+    "The Miz",
+    "SmackDown"
+   ],
+   [
+    "74",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "75",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "76",
+    "Tank Ledger",
+    "NXT"
+   ],
+   [
+    "77",
+    "Uncle Howdy",
+    "SmackDown"
+   ],
+   [
+    "78",
+    "Je’Von Evans",
+    "Raw"
+   ],
+   [
+    "79",
+    "Giulia",
+    "SmackDown"
+   ],
+   [
+    "80",
+    "Julius Creed",
+    "Raw"
+   ],
+   [
+    "81",
+    "Hank Walker",
+    "NXT"
+   ],
+   [
+    "82",
+    "Rey Fenix",
+    "SmackDown"
+   ],
+   [
+    "83",
+    "Uriah Connors",
+    "NXT RC"
+   ],
+   [
+    "84",
+    "Tonga Loa",
+    "SmackDown"
+   ],
+   [
+    "85",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "86",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "87",
+    "Nattie",
+    "Raw"
+   ],
+   [
+    "88",
+    "Skylar Raye",
+    "NXT RC"
+   ],
+   [
+    "89",
+    "Fallon Henley",
+    "NXT"
+   ],
+   [
+    "90",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "91",
+    "Nathan Frazer",
+    "SmackDown"
+   ],
+   [
+    "92",
+    "Tavion Heights",
+    "NXT"
+   ],
+   [
+    "93",
+    "Pete Dunne",
+    "Raw"
+   ],
+   [
+    "94",
+    "Berto",
+    "SmackDown"
+   ],
+   [
+    "95",
+    "Ivar",
+    "Raw"
+   ],
+   [
+    "96",
+    "Malik Blade",
+    "NXT"
+   ],
+   [
+    "97",
+    "Candice LeRae",
+    "SmackDown"
+   ],
+   [
+    "98",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "99",
+    "Dexter Lumis",
+    "SmackDown"
+   ],
+   [
+    "100",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "101",
+    "Roman Reigns",
+    "WWE"
+   ],
+   [
+    "102",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "103",
+    "Alexa Bliss",
+    "SmackDown"
+   ],
+   [
+    "104",
+    "Lucien Price",
+    "NXT"
+   ],
+   [
+    "105",
+    "JD McDonagh",
+    "Raw"
+   ],
+   [
+    "106",
+    "Carmelo Hayes",
+    "SmackDown"
+   ],
+   [
+    "107",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "108",
+    "The Godfather",
+    "Legend"
+   ],
+   [
+    "109",
+    "Chelsea Green",
+    "SmackDown"
+   ],
+   [
+    "110",
+    "Tyler Bate",
+    "Raw"
+   ],
+   [
+    "111",
+    "Myles Borne",
+    "NXT"
+   ],
+   [
+    "112",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "113",
+    "Johnny Gargano",
+    "SmackDown"
+   ],
+   [
+    "114",
+    "Karmen Petrovic",
+    "NXT"
+   ],
+   [
+    "115",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "116",
+    "B-Fab",
+    "SmackDown"
+   ],
+   [
+    "117",
+    "Wren Sinclair",
+    "NXT"
+   ],
+   [
+    "118",
+    "El Grande Americano",
+    "Raw"
+   ],
+   [
+    "119",
+    "Tama Tonga",
+    "SmackDown"
+   ],
+   [
+    "120",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "121",
+    "Jacy Jayne",
+    "NXT"
+   ],
+   [
+    "122",
+    "Joe Hendry",
+    "NXT RC"
+   ],
+   [
+    "123",
+    "Big John Studd",
+    "Legend"
+   ],
+   [
+    "124",
+    "Sami Zayn",
+    "SmackDown"
+   ],
+   [
+    "125",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "126",
+    "Maryse",
+    "Legend"
+   ],
+   [
+    "127",
+    "\"Ravishing\" Rick Rude",
+    "Legend"
+   ],
+   [
+    "128",
+    "Dion Lennox",
+    "NXT"
+   ],
+   [
+    "129",
+    "Erick Rowan",
+    "SmackDown"
+   ],
+   [
+    "130",
+    "Xavier Woods",
+    "Raw"
+   ],
+   [
+    "131",
+    "Arianna Grace",
+    "NXT"
+   ],
+   [
+    "132",
+    "Booker T",
+    "Legend"
+   ],
+   [
+    "133",
+    "Andre Chase",
+    "NXT"
+   ],
+   [
+    "134",
+    "Big E",
+    "Legend"
+   ],
+   [
+    "135",
+    "Ludwig Kaiser",
+    "Raw"
+   ],
+   [
+    "136",
+    "Kale Dixon",
+    "NXT RC"
+   ],
+   [
+    "137",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "138",
+    "Adriana Rizzo",
+    "NXT"
+   ],
+   [
+    "139",
+    "Rikishi",
+    "Legend"
+   ],
+   [
+    "140",
+    "Grayson Waller",
+    "Raw"
+   ],
+   [
+    "141",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "142",
+    "\"Sensational\" Sherri Martel",
+    "Legend"
+   ],
+   [
+    "143",
+    "Zaria",
+    "NXT"
+   ],
+   [
+    "144",
+    "Yokozuna",
+    "Legend"
+   ],
+   [
+    "145",
+    "Ivy Nile",
+    "Raw"
+   ],
+   [
+    "146",
+    "Dante Chen",
+    "NXT"
+   ],
+   [
+    "147",
+    "Torrie Wilson",
+    "Legend"
+   ],
+   [
+    "148",
+    "Luca Crusifino",
+    "NXT"
+   ],
+   [
+    "149",
+    "Axiom",
+    "SmackDown"
+   ],
+   [
+    "150",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "151",
+    "Diesel",
+    "Legend"
+   ],
+   [
+    "152",
+    "Lola Vice",
+    "NXT"
+   ],
+   [
+    "153",
+    "Joaquin Wilde",
+    "Raw"
+   ],
+   [
+    "154",
+    "Kiana James",
+    "SmackDown"
+   ],
+   [
+    "155",
+    "Rusev",
+    "Raw"
+   ],
+   [
+    "156",
+    "Aleister Black",
+    "SmackDown"
+   ],
+   [
+    "157",
+    "Tyriek Igwe",
+    "NXT"
+   ],
+   [
+    "158",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "159",
+    "Austin Theory",
+    "Raw"
+   ],
+   [
+    "160",
+    "Angelo Dawkins",
+    "SmackDown"
+   ],
+   [
+    "161",
+    "Razor Ramon",
+    "Legend"
+   ],
+   [
+    "162",
+    "Chad Gable",
+    "Raw"
+   ],
+   [
+    "163",
+    "Trick Williams",
+    "SmackDown"
+   ],
+   [
+    "164",
+    "Paul Bearer",
+    "Legend"
+   ],
+   [
+    "165",
+    "Ilja Dragunov",
+    "SmackDown"
+   ],
+   [
+    "166",
+    "Talla Tonga",
+    "SmackDown RC"
+   ],
+   [
+    "167",
+    "Kendal Grey",
+    "NXT"
+   ],
+   [
+    "168",
+    "Dragon Lee",
+    "Raw"
+   ],
+   [
+    "169",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "170",
+    "Akira Tozawa",
+    "Raw"
+   ],
+   [
+    "171",
+    "Jade Cargill",
+    "SmackDown"
+   ],
+   [
+    "172",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "173",
+    "British Bulldog",
+    "Legend"
+   ],
+   [
+    "174",
+    "Josh Briggs",
+    "NXT"
+   ],
+   [
+    "175",
+    "Brock Lesnar",
+    "WWE"
+   ],
+   [
+    "176",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "177",
+    "Tatum Paxley",
+    "NXT"
+   ],
+   [
+    "178",
+    "Shiloh Hill",
+    "NXT RC"
+   ],
+   [
+    "179",
+    "Tyson Dupont",
+    "NXT"
+   ],
+   [
+    "180",
+    "Otis",
+    "Raw"
+   ],
+   [
+    "181",
+    "Chyna",
+    "Legend"
+   ],
+   [
+    "182",
+    "R-Truth",
+    "SmackDown"
+   ],
+   [
+    "183",
+    "Lash Legend",
+    "SmackDown"
+   ],
+   [
+    "184",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "185",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "186",
+    "Shinsuke Nakamura",
+    "SmackDown"
+   ],
+   [
+    "187",
+    "\"Mr. Perfect\" Curt Hennig",
+    "Legend"
+   ],
+   [
+    "188",
+    "Thea Hail",
+    "NXT"
+   ],
+   [
+    "189",
+    "The Iron Sheik",
+    "Legend"
+   ],
+   [
+    "190",
+    "Maxxine Dupri",
+    "Raw"
+   ],
+   [
+    "191",
+    "Stacy Keibler",
+    "Legend"
+   ],
+   [
+    "192",
+    "Charlie Dempsey",
+    "NXT"
+   ],
+   [
+    "193",
+    "Joe Gacy",
+    "SmackDown"
+   ],
+   [
+    "194",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "195",
+    "Tony D’Angelo",
+    "NXT"
+   ],
+   [
+    "196",
+    "Erik",
+    "Raw"
+   ],
+   [
+    "197",
+    "Angel",
+    "SmackDown"
+   ],
+   [
+    "198",
+    "Cruz Del Toro",
+    "Raw"
+   ],
+   [
+    "199",
+    "Danhausen",
+    "WWE"
+   ],
+   [
+    "200",
+    "Bayley",
+    "Raw"
+   ]
+  ],
+  "Beam Team": [
+   [
+    "BT-1",
+    "Roman Reigns",
+    "WWE"
+   ],
+   [
+    "BT-2",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "BT-3",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "BT-4",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "BT-5",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "BT-6",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "BT-7",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "BT-8",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "BT-9",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "BT-10",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "BT-11",
+    "Giulia",
+    "SmackDown"
+   ],
+   [
+    "BT-12",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "BT-13",
+    "Jade Cargill",
+    "SmackDown"
+   ],
+   [
+    "BT-14",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "BT-15",
+    "Alexa Bliss",
+    "SmackDown"
+   ],
+   [
+    "BT-16",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "BT-17",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "BT-18",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "BT-19",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "BT-20",
+    "Roxanne Perez",
+    "Raw"
+   ]
+  ],
+  "Concentration": [
+   [
+    "C-1",
+    "Drew McIntyre",
+    "SmackDown"
+   ],
+   [
+    "C-2",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "C-3",
+    "Jacob Fatu",
+    "SmackDown"
+   ],
+   [
+    "C-4",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "C-5",
+    "Lita",
+    "Legend"
+   ],
+   [
+    "C-6",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "C-7",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "C-8",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "C-9",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "C-10",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "C-11",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "C-12",
+    "Carmelo Hayes",
+    "SmackDown"
+   ],
+   [
+    "C-13",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "C-14",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "C-15",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "C-16",
+    "Sami Zayn",
+    "SmackDown"
+   ],
+   [
+    "C-17",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "C-18",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "C-19",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "C-20",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "C-21",
+    "Diesel",
+    "Legend"
+   ],
+   [
+    "C-22",
+    "Talla Tonga",
+    "SmackDown"
+   ],
+   [
+    "C-23",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "C-24",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "C-25",
+    "Alexa Bliss",
+    "SmackDown"
+   ]
+  ],
+  "Main Stage": [
+   [
+    "MS-1",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "MS-2",
+    "Oba Femi",
+    "Raw"
+   ],
+   [
+    "MS-3",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "MS-4",
+    "AJ Lee",
+    "Raw"
+   ],
+   [
+    "MS-5",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "MS-6",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "MS-7",
+    "Giulia",
+    "SmackDown"
+   ],
+   [
+    "MS-8",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "MS-9",
+    "Alexa Bliss",
+    "SmackDown"
+   ],
+   [
+    "MS-10",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "MS-11",
+    "Zaria",
+    "NXT"
+   ],
+   [
+    "MS-12",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "MS-13",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "MS-14",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "MS-15",
+    "Nia Jax",
+    "SmackDown"
+   ],
+   [
+    "MS-16",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "MS-17",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "MS-18",
+    "Brock Lesnar",
+    "WWE"
+   ],
+   [
+    "MS-19",
+    "Naomi",
+    "Raw"
+   ],
+   [
+    "MS-20",
+    "Blake Monroe",
+    "NXT"
+   ],
+   [
+    "MS-21",
+    "Rusev",
+    "Raw"
+   ],
+   [
+    "MS-22",
+    "Chelsea Green",
+    "SmackDown"
+   ],
+   [
+    "MS-23",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "MS-24",
+    "Sami Zayn",
+    "SmackDown"
+   ],
+   [
+    "MS-25",
+    "Bayley",
+    "Raw"
+   ]
+  ],
+  "The Aftermath": [
+   [
+    "AM-1",
+    "Jade Cargill",
+    "SmackDown"
+   ],
+   [
+    "AM-2",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "AM-3",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "AM-4",
+    "Ricky Saints",
+    "NXT"
+   ],
+   [
+    "AM-5",
+    "Joe Gacy",
+    "SmackDown"
+   ],
+   [
+    "AM-6",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "AM-7",
+    "Jacy Jayne",
+    "NXT"
+   ],
+   [
+    "AM-8",
+    "Dexter Lumis",
+    "SmackDown"
+   ],
+   [
+    "AM-9",
+    "Nattie",
+    "Raw"
+   ],
+   [
+    "AM-10",
+    "Trick Williams",
+    "SmackDown"
+   ],
+   [
+    "AM-11",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "AM-12",
+    "Jordynne Grace",
+    "SmackDown"
+   ],
+   [
+    "AM-13",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "AM-14",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "AM-15",
+    "Brock Lesnar",
+    "WWE"
+   ],
+   [
+    "AM-16",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "AM-17",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "AM-18",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "AM-19",
+    "Blake Monroe",
+    "NXT"
+   ],
+   [
+    "AM-20",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "AM-21",
+    "Oba Femi",
+    "Raw"
+   ],
+   [
+    "AM-22",
+    "Maxxine Dupri",
+    "Raw"
+   ],
+   [
+    "AM-23",
+    "Channing \"Stacks\" LorenzoNXT –",
+    ""
+   ],
+   [
+    "AM-24",
+    "Candice LeRae",
+    "SmackDown"
+   ],
+   [
+    "AM-25",
+    "Roman Reigns",
+    "WWE"
+   ]
+  ]
+ },
+ "universe-2026": {
+  "Base": [
+   [
+    "1",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "2",
+    "Jacob Fatu",
+    "Smackdown"
+   ],
+   [
+    "3",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "4",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "5",
+    "Naomi",
+    "Raw"
+   ],
+   [
+    "6",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "7",
+    "Candice LeRae",
+    "Smackdown"
+   ],
+   [
+    "8",
+    "Michael Hayes",
+    "Legend"
+   ],
+   [
+    "9",
+    "Johnny Gargano",
+    "Smackdown"
+   ],
+   [
+    "10",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "11",
+    "Tyriek Igwe",
+    "NXT"
+   ],
+   [
+    "12",
+    "Tyson Dupont",
+    "NXT"
+   ],
+   [
+    "13",
+    "Elton Prince",
+    "Smackdown"
+   ],
+   [
+    "14",
+    "Kit Wilson",
+    "Smackdown"
+   ],
+   [
+    "15",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "16",
+    "Carmelo Hayes",
+    "Smackdown"
+   ],
+   [
+    "17",
+    "Zelina",
+    "Smackdown"
+   ],
+   [
+    "18",
+    "Tank Ledger",
+    "NXT"
+   ],
+   [
+    "19",
+    "Hank Walker",
+    "NXT"
+   ],
+   [
+    "20",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "21",
+    "Wendy Choo",
+    "NXT"
+   ],
+   [
+    "22",
+    "Montez Ford",
+    "Smackdown"
+   ],
+   [
+    "23",
+    "Angelo Dawkins",
+    "Smackdown"
+   ],
+   [
+    "24",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "25",
+    "Roman Reigns",
+    "WWE"
+   ],
+   [
+    "26",
+    "Alex Shelley",
+    "Smackdown"
+   ],
+   [
+    "27",
+    "Chris Sabin",
+    "Smackdown"
+   ],
+   [
+    "28",
+    "AJ Lee",
+    "Raw"
+   ],
+   [
+    "29",
+    "Tatum Paxley",
+    "NXT"
+   ],
+   [
+    "30",
+    "Sami Zayn",
+    "Smackdown"
+   ],
+   [
+    "31",
+    "Dante Chen",
+    "NXT"
+   ],
+   [
+    "32",
+    "Lash Legend",
+    "Smackdown"
+   ],
+   [
+    "33",
+    "Shinsuke Nakamura",
+    "Smackdown"
+   ],
+   [
+    "34",
+    "Brock Lesnar",
+    "WWE"
+   ],
+   [
+    "35",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "36",
+    "Tyra Mae Steele",
+    "NXT RC"
+   ],
+   [
+    "37",
+    "Jacy Jayne",
+    "NXT"
+   ],
+   [
+    "38",
+    "Mark Henry",
+    "Legend"
+   ],
+   [
+    "39",
+    "Fallon Henley",
+    "NXT"
+   ],
+   [
+    "40",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "41",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "42",
+    "Austin Theory",
+    "Raw"
+   ],
+   [
+    "43",
+    "Grayson Waller",
+    "Raw"
+   ],
+   [
+    "44",
+    "Tavion Heights",
+    "NXT"
+   ],
+   [
+    "45",
+    "Wren Sinclair",
+    "NXT"
+   ],
+   [
+    "46",
+    "Charlie Dempsey",
+    "NXT"
+   ],
+   [
+    "47",
+    "Myles Borne",
+    "NXT"
+   ],
+   [
+    "48",
+    "Rey Fenix",
+    "Smackdown"
+   ],
+   [
+    "49",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "50",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "51",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "52",
+    "Giulia",
+    "Smackdown"
+   ],
+   [
+    "53",
+    "Blake Monroe",
+    "NXT"
+   ],
+   [
+    "54",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "55",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "56",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "57",
+    "Bronco Nima",
+    "NXT"
+   ],
+   [
+    "58",
+    "Lucien Price",
+    "NXT"
+   ],
+   [
+    "59",
+    "Josh Briggs",
+    "NXT"
+   ],
+   [
+    "60",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "61",
+    "Oba Femi",
+    "Raw"
+   ],
+   [
+    "62",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "63",
+    "Karmen Petrovic",
+    "NXT"
+   ],
+   [
+    "64",
+    "Kairi Sane",
+    "Raw"
+   ],
+   [
+    "65",
+    "Arianna Grace",
+    "NXT"
+   ],
+   [
+    "66",
+    "R-Truth",
+    "Smackdown"
+   ],
+   [
+    "67",
+    "Channing \"Stacks\" Lorenzo",
+    "NXT"
+   ],
+   [
+    "68",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "69",
+    "Jimmy Uso",
+    "Raw"
+   ],
+   [
+    "70",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "71",
+    "Skylar Raye",
+    "NXT RC"
+   ],
+   [
+    "72",
+    "Akira Tozawa",
+    "Raw"
+   ],
+   [
+    "73",
+    "Maxxine Dupri",
+    "Raw"
+   ],
+   [
+    "74",
+    "Otis",
+    "Raw"
+   ],
+   [
+    "75",
+    "William Regal",
+    "Legend"
+   ],
+   [
+    "76",
+    "Jade Cargill",
+    "Smackdown"
+   ],
+   [
+    "77",
+    "Drew McIntyre",
+    "Smackdown"
+   ],
+   [
+    "78",
+    "Dragon Lee",
+    "Raw"
+   ],
+   [
+    "79",
+    "Penta",
+    "Raw"
+   ],
+   [
+    "80",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "81",
+    "Je’Von Evans",
+    "Raw"
+   ],
+   [
+    "82",
+    "Wade Barrett",
+    "Legend"
+   ],
+   [
+    "83",
+    "Alicia Taylor",
+    "Raw"
+   ],
+   [
+    "84",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "85",
+    "Bayley",
+    "Raw"
+   ],
+   [
+    "86",
+    "Byron Saxton",
+    "Smackdown"
+   ],
+   [
+    "87",
+    "Jordynne Grace",
+    "Smackdown"
+   ],
+   [
+    "88",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "89",
+    "Trick Williams",
+    "Smackdown"
+   ],
+   [
+    "90",
+    "Alexa Bliss",
+    "Smackdown"
+   ],
+   [
+    "91",
+    "Erik",
+    "Raw"
+   ],
+   [
+    "92",
+    "Ivar",
+    "Raw"
+   ],
+   [
+    "93",
+    "Luca Crusifino",
+    "NXT"
+   ],
+   [
+    "94",
+    "Nattie",
+    "Raw"
+   ],
+   [
+    "95",
+    "Lola Vice",
+    "NXT"
+   ],
+   [
+    "96",
+    "Damian Priest",
+    "Smackdown"
+   ],
+   [
+    "97",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "98",
+    "Zaria",
+    "NXT"
+   ],
+   [
+    "99",
+    "Paul Heyman",
+    "Raw"
+   ],
+   [
+    "100",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "101",
+    "The Miz",
+    "Smackdown"
+   ],
+   [
+    "102",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "103",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "104",
+    "Kamala",
+    "Legend"
+   ],
+   [
+    "105",
+    "Shiloh Hill",
+    "NXT"
+   ],
+   [
+    "106",
+    "Cathy Kelley",
+    "WWE"
+   ],
+   [
+    "107",
+    "Kiana James",
+    "Smackdown"
+   ],
+   [
+    "108",
+    "Solo Sikoa",
+    "Smackdown"
+   ],
+   [
+    "109",
+    "Tonga Loa",
+    "Smackdown"
+   ],
+   [
+    "110",
+    "Talla Tonga",
+    "Smackdown"
+   ],
+   [
+    "111",
+    "JC Mateo",
+    "Smackdown"
+   ],
+   [
+    "112",
+    "Tama Tonga",
+    "Smackdown"
+   ],
+   [
+    "113",
+    "Ludwig Kaiser",
+    "Raw"
+   ],
+   [
+    "114",
+    "Thea Hail",
+    "NXT"
+   ],
+   [
+    "115",
+    "Nick Aldis",
+    "Smackdown"
+   ],
+   [
+    "116",
+    "Brie Bella",
+    "Raw"
+   ],
+   [
+    "117",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "118",
+    "JD McDonagh",
+    "Raw"
+   ],
+   [
+    "119",
+    "Lex Luger",
+    "Legend"
+   ],
+   [
+    "120",
+    "Jesse \"The Body\" Ventura",
+    "Legend"
+   ],
+   [
+    "121",
+    "El Grande Americano",
+    "Raw"
+   ],
+   [
+    "122",
+    "Michael Cole",
+    "Raw"
+   ],
+   [
+    "123",
+    "Cruz Del Toro",
+    "Raw"
+   ],
+   [
+    "124",
+    "Joaquin Wilde",
+    "Raw"
+   ],
+   [
+    "125",
+    "Kevin Owens",
+    "Smackdown"
+   ],
+   [
+    "126",
+    "Big E",
+    "Legend"
+   ],
+   [
+    "127",
+    "Chad Gable",
+    "Raw"
+   ],
+   [
+    "128",
+    "Julius Creed",
+    "Raw"
+   ],
+   [
+    "129",
+    "Brutus Creed",
+    "Raw"
+   ],
+   [
+    "130",
+    "Ivy Nile",
+    "Raw"
+   ],
+   [
+    "131",
+    "Lilian Garcia",
+    "WWE"
+   ],
+   [
+    "132",
+    "Adam Pearce",
+    "Raw"
+   ],
+   [
+    "133",
+    "Adriana Rizzo",
+    "NXT"
+   ],
+   [
+    "134",
+    "Tony D’Angelo",
+    "NXT"
+   ],
+   [
+    "135",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "136",
+    "Chelsea Green",
+    "Smackdown"
+   ],
+   [
+    "137",
+    "Alba Fyre",
+    "Smackdown"
+   ],
+   [
+    "138",
+    "Piper Niven",
+    "Smackdown"
+   ],
+   [
+    "139",
+    "Ilja Dragunov",
+    "Smackdown"
+   ],
+   [
+    "140",
+    "Booker T",
+    "Legend"
+   ],
+   [
+    "141",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "142",
+    "Stephanie McMahon",
+    "Legend"
+   ],
+   [
+    "143",
+    "Nia Jax",
+    "Smackdown"
+   ],
+   [
+    "144",
+    "Jasper Troy",
+    "NXT"
+   ],
+   [
+    "145",
+    "Aleister Black",
+    "Smackdown"
+   ],
+   [
+    "146",
+    "Nathan Frazer",
+    "Smackdown"
+   ],
+   [
+    "147",
+    "Axiom",
+    "Smackdown"
+   ],
+   [
+    "148",
+    "Michelle McCool",
+    "Legend"
+   ],
+   [
+    "149",
+    "\"Road Dogg\" Jesse James",
+    "Legend"
+   ],
+   [
+    "150",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "151",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "152",
+    "Brooks Jensen",
+    "NXT"
+   ],
+   [
+    "153",
+    "Niko Vance",
+    "NXT"
+   ],
+   [
+    "154",
+    "Shawn Spears",
+    "NXT"
+   ],
+   [
+    "155",
+    "Uncle Howdy",
+    "Smackdown"
+   ],
+   [
+    "156",
+    "Joe Gacy",
+    "Smackdown"
+   ],
+   [
+    "157",
+    "Dexter Lumis",
+    "Smackdown"
+   ],
+   [
+    "158",
+    "Erick Rowan",
+    "Smackdown"
+   ],
+   [
+    "159",
+    "Nikki Cross",
+    "Smackdown"
+   ],
+   [
+    "160",
+    "Jimmy Hart",
+    "Legend"
+   ],
+   [
+    "161",
+    "Kendal Grey",
+    "NXT"
+   ],
+   [
+    "162",
+    "Tyler Breeze",
+    "Legend"
+   ],
+   [
+    "163",
+    "Saquon Shugars",
+    "NXT"
+   ],
+   [
+    "164",
+    "Osiris Griffin",
+    "NXT"
+   ],
+   [
+    "165",
+    "Dion Lennox",
+    "NXT"
+   ],
+   [
+    "166",
+    "Cutler James",
+    "NXT"
+   ],
+   [
+    "167",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "168",
+    "Xavier Woods",
+    "Raw"
+   ],
+   [
+    "169",
+    "D-Von Dudley",
+    "Legend"
+   ],
+   [
+    "170",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "171",
+    "Matt Cardona",
+    "Smackdown"
+   ],
+   [
+    "172",
+    "Apollo Crews",
+    "Smackdown"
+   ],
+   [
+    "173",
+    "Gorilla Monsoon",
+    "Legend"
+   ],
+   [
+    "174",
+    "Omos",
+    "WWE"
+   ],
+   [
+    "175",
+    "Lainey Reid",
+    "NXT"
+   ],
+   [
+    "176",
+    "B-Fab",
+    "Smackdown"
+   ],
+   [
+    "177",
+    "Michin",
+    "Smackdown"
+   ],
+   [
+    "178",
+    "Nikki Bella",
+    "Raw"
+   ],
+   [
+    "179",
+    "Finlay",
+    "Legend"
+   ],
+   [
+    "180",
+    "Bubba Ray Dudley",
+    "Legend"
+   ],
+   [
+    "181",
+    "Rusev",
+    "Raw"
+   ],
+   [
+    "182",
+    "Berto",
+    "Smackdown"
+   ],
+   [
+    "183",
+    "Angel",
+    "Smackdown"
+   ],
+   [
+    "184",
+    "Ricky Saints",
+    "NXT"
+   ],
+   [
+    "185",
+    "Tyler Bate",
+    "Raw"
+   ],
+   [
+    "186",
+    "Pete Dunne",
+    "Raw"
+   ],
+   [
+    "187",
+    "Nikkita Lyons",
+    "NXT"
+   ],
+   [
+    "188",
+    "Royce Keys",
+    "WWE"
+   ],
+   [
+    "189",
+    "Teddy Long",
+    "Legend"
+   ],
+   [
+    "190",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "191",
+    "Corey Graves",
+    "WWE"
+   ],
+   [
+    "192",
+    "Joe Hendry",
+    "NXT"
+   ],
+   [
+    "193",
+    "Mr. Stone",
+    "NXT"
+   ],
+   [
+    "194",
+    "Noam Dar",
+    "NXT"
+   ],
+   [
+    "195",
+    "Maryse",
+    "Legend"
+   ],
+   [
+    "196",
+    "Andre Chase",
+    "NXT"
+   ],
+   [
+    "197",
+    "Uriah Connors",
+    "NXT"
+   ],
+   [
+    "198",
+    "Kale Dixon",
+    "NXT"
+   ],
+   [
+    "199",
+    "Danhausen",
+    "WWE"
+   ],
+   [
+    "200",
+    "Randy Orton",
+    "Smackdown"
+   ]
+  ],
+  "Base Peak Performance": [
+   [
+    "201",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "202",
+    "Yokozuna",
+    "Legend"
+   ],
+   [
+    "203",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "204",
+    "Ultimate Warrior",
+    "Legend"
+   ],
+   [
+    "205",
+    "Lita",
+    "Legend"
+   ],
+   [
+    "206",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "207",
+    "Big Boss Man",
+    "Legend"
+   ],
+   [
+    "208",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "209",
+    "Eddie Guerrero",
+    "Legend"
+   ],
+   [
+    "210",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "211",
+    "Iron Sheik",
+    "Legend"
+   ],
+   [
+    "212",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "213",
+    "\"Ravishing\" Rick Rude",
+    "Legend"
+   ],
+   [
+    "214",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "215",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "216",
+    "Razor Ramon",
+    "Legend"
+   ],
+   [
+    "217",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "218",
+    "Rikishi",
+    "Legend"
+   ],
+   [
+    "219",
+    "Stacy Keibler",
+    "Legend"
+   ],
+   [
+    "220",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "221",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "222",
+    "\"Rowdy\" Roddy Piper",
+    "Legend"
+   ],
+   [
+    "223",
+    "Wendi Richter",
+    "Legend"
+   ],
+   [
+    "224",
+    "\"Mr. Wonderful\" Paul Orndorff",
+    "Legend"
+   ],
+   [
+    "225",
+    "Nathan Frazer",
+    "Smackdown"
+   ],
+   [
+    "226",
+    "Ilja Dragunov",
+    "Smackdown"
+   ],
+   [
+    "227",
+    "Giulia",
+    "Smackdown"
+   ],
+   [
+    "228",
+    "Akira Tozawa",
+    "Raw"
+   ],
+   [
+    "229",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "230",
+    "Zelina",
+    "Smackdown"
+   ],
+   [
+    "231",
+    "Naomi",
+    "Raw"
+   ],
+   [
+    "232",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "233",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "234",
+    "Aleister Black",
+    "Smackdown"
+   ],
+   [
+    "235",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "236",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "237",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "238",
+    "Kairi Sane",
+    "Raw"
+   ],
+   [
+    "239",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "240",
+    "Trick Williams",
+    "Smackdown"
+   ],
+   [
+    "241",
+    "Shinsuke Nakamura",
+    "Smackdown"
+   ],
+   [
+    "242",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "243",
+    "Montez Ford",
+    "Smackdown"
+   ],
+   [
+    "244",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "245",
+    "Mark Henry",
+    "Legend"
+   ],
+   [
+    "246",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "247",
+    "Nia Jax",
+    "Smackdown"
+   ],
+   [
+    "248",
+    "Ultimate Warrior",
+    "Legend"
+   ],
+   [
+    "249",
+    "Oba Femi",
+    "Raw"
+   ],
+   [
+    "250",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "251",
+    "Jade Cargill",
+    "Smackdown"
+   ],
+   [
+    "252",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "253",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "254",
+    "Drew McIntyre",
+    "Smackdown"
+   ],
+   [
+    "255",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "256",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "257",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "258",
+    "Roman Reigns",
+    "WWE"
+   ],
+   [
+    "259",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "260",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "261",
+    "Rob Van Dam",
+    "Legend"
+   ],
+   [
+    "262",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "263",
+    "Jacob Fatu",
+    "Smackdown"
+   ],
+   [
+    "264",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "265",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "266",
+    "Je’Von Evans",
+    "Raw"
+   ],
+   [
+    "267",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "268",
+    "Rey Fenix",
+    "Smackdown"
+   ],
+   [
+    "269",
+    "Carmelo Hayes",
+    "Smackdown"
+   ],
+   [
+    "270",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "271",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "272",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "273",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "274",
+    "Sami Zayn",
+    "Smackdown"
+   ],
+   [
+    "275",
+    "Axiom",
+    "Smackdown"
+   ],
+   [
+    "276",
+    "Jimmy Uso",
+    "Raw"
+   ],
+   [
+    "277",
+    "Dragon Lee",
+    "Raw"
+   ],
+   [
+    "278",
+    "Penta",
+    "Raw"
+   ],
+   [
+    "279",
+    "Paul Heyman",
+    "Raw"
+   ],
+   [
+    "280",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "281",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "282",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "283",
+    "The Miz",
+    "Smackdown"
+   ],
+   [
+    "284",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "285",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "286",
+    "Kevin Owens",
+    "Smackdown"
+   ],
+   [
+    "287",
+    "\"Rowdy\" Roddy Piper",
+    "Legend"
+   ],
+   [
+    "288",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "289",
+    "Roman Reigns",
+    "WWE"
+   ],
+   [
+    "290",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "291",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "292",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "293",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "294",
+    "Charles Robinson",
+    "WWE"
+   ],
+   [
+    "295",
+    "Ryan Tran",
+    "WWE"
+   ],
+   [
+    "296",
+    "Victoria D’Errico",
+    "WWE"
+   ],
+   [
+    "297",
+    "Daphanie LaShaunn",
+    "WWE"
+   ],
+   [
+    "298",
+    "Jessika Carr",
+    "WWE"
+   ],
+   [
+    "299",
+    "John Cone",
+    "WWE"
+   ],
+   [
+    "300",
+    "Danilo Anfibio",
+    "WWE"
+   ]
+  ],
+  "Alias": [
+   [
+    "A-1",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "A-2",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "A-3",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "A-4",
+    "Alexa Bliss",
+    "Smackdown"
+   ],
+   [
+    "A-5",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "A-6",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "A-7",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "A-8",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "A-9",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "A-10",
+    "Razor Ramon",
+    "Legend"
+   ],
+   [
+    "A-11",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "A-12",
+    "\"Rowdy\" Roddy Piper",
+    "Legend"
+   ],
+   [
+    "A-13",
+    "Eddie Guerrero",
+    "Legend"
+   ],
+   [
+    "A-14",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "A-15",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "A-16",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "A-17",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "A-18",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "A-19",
+    "Chyna",
+    "Legend"
+   ],
+   [
+    "A-20",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "A-21",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "A-22",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "A-23",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "A-24",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "A-25",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "A-26",
+    "Diesel",
+    "Legend"
+   ],
+   [
+    "A-27",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "A-28",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "A-29",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "A-30",
+    "Roman Reigns",
+    "WWE"
+   ]
+  ],
+  "Grand Entrances": [
+   [
+    "GE-1",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "GE-2",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "GE-3",
+    "Shinsuke Nakamura",
+    "Smackdown"
+   ],
+   [
+    "GE-4",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "GE-5",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "GE-6",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "GE-7",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "GE-8",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "GE-9",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "GE-10",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "GE-11",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "GE-12",
+    "Naomi",
+    "Raw"
+   ],
+   [
+    "GE-13",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "GE-14",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "GE-15",
+    "Damian Priest",
+    "Smackdown"
+   ],
+   [
+    "GE-16",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "GE-17",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "GE-18",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "GE-19",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "GE-20",
+    "Roman Reigns",
+    "WWE"
+   ],
+   [
+    "GE-21",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "GE-22",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "GE-23",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "GE-24",
+    "Drew McIntyre",
+    "Smackdown"
+   ],
+   [
+    "GE-25",
+    "John Cena",
+    "Legend"
+   ]
+  ],
+  "Hit My Music": [
+   [
+    "HMM-1",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "HMM-2",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "HMM-3",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "HMM-4",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "HMM-5",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "HMM-6",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "HMM-7",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "HMM-8",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "HMM-9",
+    "Drew McIntyre",
+    "Smackdown"
+   ],
+   [
+    "HMM-10",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "HMM-11",
+    "Jimmy Uso",
+    "Raw"
+   ],
+   [
+    "HMM-12",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "HMM-13",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "HMM-14",
+    "Roman Reigns",
+    "WWE"
+   ],
+   [
+    "HMM-15",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "HMM-16",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "HMM-17",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "HMM-18",
+    "Sami Zayn",
+    "Smackdown"
+   ],
+   [
+    "HMM-19",
+    "Trick Williams",
+    "Smackdown"
+   ],
+   [
+    "HMM-20",
+    "Ultimate Warrior",
+    "Legend"
+   ],
+   [
+    "HMM-21",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "HMM-22",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "HMM-23",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "HMM-24",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "HMM-25",
+    "Shinsuke Nakamura",
+    "Smackdown"
+   ],
+   [
+    "HMM-26",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "HMM-27",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "HMM-28",
+    "The Miz",
+    "Smackdown"
+   ],
+   [
+    "HMM-29",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "HMM-30",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ]
+  ],
+  "Echoes": [
+   [
+    "E-1",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "E-2",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "E-3",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "E-4",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "E-5",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "E-6",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "E-7",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "E-8",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "E-9",
+    "Trick Williams",
+    "Smackdown"
+   ],
+   [
+    "E-10",
+    "Paul Heyman",
+    "Raw"
+   ],
+   [
+    "E-11",
+    "Sami Zayn",
+    "Smackdown"
+   ],
+   [
+    "E-12",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "E-13",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "E-14",
+    "Oba Femi",
+    "Raw"
+   ],
+   [
+    "E-15",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "E-16",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "E-17",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "E-18",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "E-19",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "E-20",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ]
+  ],
+  "Flashpoint": [
+   [
+    "FP-1",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "FP-2",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "FP-3",
+    "Roman Reigns",
+    "WWE"
+   ],
+   [
+    "FP-4",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "FP-5",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "FP-6",
+    "AJ Lee",
+    "Raw"
+   ],
+   [
+    "FP-7",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "FP-8",
+    "Drew McIntyre",
+    "Smackdown"
+   ],
+   [
+    "FP-9",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "FP-10",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "FP-11",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "FP-12",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "FP-13",
+    "Jacob Fatu",
+    "Smackdown"
+   ],
+   [
+    "FP-14",
+    "Alexa Bliss",
+    "Smackdown"
+   ],
+   [
+    "FP-15",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "FP-16",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "FP-17",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "FP-18",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "FP-19",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "FP-20",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "FP-21",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "FP-22",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "FP-23",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "FP-24",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "FP-25",
+    "John Cena",
+    "Legend"
+   ]
+  ],
+  "Namesakes": [
+   [
+    "NS-1",
+    "Sami Zayn",
+    "Smackdown"
+   ],
+   [
+    "NS-2",
+    "Kevin Owens",
+    "Smackdown"
+   ],
+   [
+    "NS-3",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "NS-4",
+    "The Miz",
+    "Smackdown"
+   ],
+   [
+    "NS-5",
+    "Bayley",
+    "Raw"
+   ],
+   [
+    "NS-6",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "NS-7",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "NS-8",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "NS-9",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "NS-10",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "NS-11",
+    "Jade Cargill",
+    "Smackdown"
+   ],
+   [
+    "NS-12",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "NS-13",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "NS-14",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "NS-15",
+    "Brock Lesnar",
+    "WWE"
+   ],
+   [
+    "NS-16",
+    "Giulia",
+    "Smackdown"
+   ],
+   [
+    "NS-17",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "NS-18",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "NS-19",
+    "Penta",
+    "Raw"
+   ],
+   [
+    "NS-20",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ]
+  ],
+  "Dazzling Debuts": [
+   [
+    "DD-1",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "DD-2",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "DD-3",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "DD-4",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "DD-5",
+    "Je’Von Evans",
+    "Raw"
+   ],
+   [
+    "DD-6",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "DD-7",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "DD-8",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "DD-9",
+    "Giulia",
+    "Smackdown"
+   ],
+   [
+    "DD-10",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "DD-11",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "DD-12",
+    "Alexa Bliss",
+    "Smackdown"
+   ],
+   [
+    "DD-13",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "DD-14",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "DD-15",
+    "Triple H",
+    "Legend"
+   ]
+  ]
+ },
+ "decades-90s-2026": {
+  "Base Enter the Warzone": [
+   [
+    "1",
+    "\"Stone Cold\" Steve Austin",
+    ""
+   ],
+   [
+    "2",
+    "Shawn Michaels",
+    ""
+   ],
+   [
+    "3",
+    "Hulk Hogan",
+    ""
+   ],
+   [
+    "4",
+    "Ultimate Warrior",
+    ""
+   ],
+   [
+    "5",
+    "Undertaker",
+    ""
+   ],
+   [
+    "6",
+    "\"Road Dogg\" Jesse James",
+    ""
+   ],
+   [
+    "7",
+    "Kane",
+    ""
+   ],
+   [
+    "8",
+    "British Bulldog",
+    ""
+   ],
+   [
+    "9",
+    "\"Million Dollar Man\" Ted DiBiase",
+    ""
+   ],
+   [
+    "10",
+    "Bret \"Hit Man\" Hart",
+    ""
+   ]
+  ],
+  "Base In Your House": [
+   [
+    "11",
+    "Brian Pillman",
+    ""
+   ],
+   [
+    "12",
+    "Crush",
+    ""
+   ],
+   [
+    "13",
+    "Faarooq",
+    ""
+   ],
+   [
+    "14",
+    "Greg \"The Hammer\" Valentine",
+    ""
+   ],
+   [
+    "15",
+    "“Hacksaw” Jim Duggan",
+    ""
+   ],
+   [
+    "16",
+    "Vader",
+    ""
+   ],
+   [
+    "17",
+    "Jim \"The Anvil\" Neidhart",
+    ""
+   ],
+   [
+    "18",
+    "Ken Shamrock",
+    ""
+   ],
+   [
+    "19",
+    "Leilani Kai",
+    ""
+   ],
+   [
+    "20",
+    "Lex Luger",
+    ""
+   ],
+   [
+    "21",
+    "Yokozuna",
+    ""
+   ],
+   [
+    "22",
+    "Nikolai Volkoff",
+    ""
+   ],
+   [
+    "23",
+    "Rikishi",
+    ""
+   ],
+   [
+    "24",
+    "Albert",
+    ""
+   ],
+   [
+    "25",
+    "D’Lo Brown",
+    ""
+   ],
+   [
+    "26",
+    "Jacqueline",
+    ""
+   ],
+   [
+    "27",
+    "Kama Mustafa",
+    ""
+   ],
+   [
+    "28",
+    "Razor Ramon",
+    ""
+   ],
+   [
+    "29",
+    "Sherri Martel",
+    ""
+   ],
+   [
+    "30",
+    "Steve Blackman",
+    ""
+   ],
+   [
+    "31",
+    "Tito Santana",
+    ""
+   ],
+   [
+    "32",
+    "Virgil",
+    ""
+   ],
+   [
+    "33",
+    "Paul Bearer",
+    ""
+   ],
+   [
+    "34",
+    "X-Pac",
+    ""
+   ],
+   [
+    "35",
+    "Honky Tonk Man",
+    ""
+   ],
+   [
+    "36",
+    "Hillbilly Jim",
+    ""
+   ],
+   [
+    "37",
+    "Bull Nakano",
+    ""
+   ],
+   [
+    "38",
+    "Harvey Wippleman",
+    ""
+   ],
+   [
+    "39",
+    "Mr Fuji",
+    ""
+   ],
+   [
+    "40",
+    "Earthquake",
+    ""
+   ],
+   [
+    "41",
+    "Billy Gunn",
+    ""
+   ],
+   [
+    "42",
+    "\"Mr. Perfect\" Curt Hennig",
+    ""
+   ],
+   [
+    "43",
+    "Jimmy Hart",
+    ""
+   ],
+   [
+    "44",
+    "Samu",
+    ""
+   ],
+   [
+    "45",
+    "Ax",
+    ""
+   ],
+   [
+    "46",
+    "Smash",
+    ""
+   ],
+   [
+    "47",
+    "Brian Knobbs",
+    ""
+   ],
+   [
+    "48",
+    "Typhoon",
+    ""
+   ]
+  ],
+  "Base Pioneers": [
+   [
+    "49",
+    "Hulk Hogan",
+    ""
+   ],
+   [
+    "50",
+    "Bret \"Hit Man\" Hart",
+    ""
+   ],
+   [
+    "51",
+    "Chyna",
+    ""
+   ],
+   [
+    "52",
+    "“Stone Cold” Steve Austin",
+    ""
+   ],
+   [
+    "53",
+    "Jake \"The Snake\" Roberts",
+    ""
+   ],
+   [
+    "54",
+    "Dusty Rhodes",
+    ""
+   ],
+   [
+    "55",
+    "Terry Funk",
+    ""
+   ],
+   [
+    "56",
+    "Bob Backlund",
+    ""
+   ],
+   [
+    "57",
+    "Alundra Blayze",
+    ""
+   ],
+   [
+    "58",
+    "Elizabeth",
+    ""
+   ],
+   [
+    "59",
+    "\"Rowdy\" Roddy Piper",
+    ""
+   ],
+   [
+    "60",
+    "The Rock",
+    ""
+   ]
+  ],
+  "Base Mercurial Talents": [
+   [
+    "61",
+    "Shawn Michaels",
+    ""
+   ],
+   [
+    "62",
+    "1-2-3 Kid",
+    ""
+   ],
+   [
+    "63",
+    "Kurt Angle",
+    ""
+   ],
+   [
+    "64",
+    "The Rock",
+    ""
+   ],
+   [
+    "65",
+    "Hunter Hearst Helmsley",
+    ""
+   ],
+   [
+    "66",
+    "Mark Henry",
+    ""
+   ],
+   [
+    "67",
+    "Blackjack Bradshaw",
+    ""
+   ],
+   [
+    "68",
+    "Fatu",
+    ""
+   ],
+   [
+    "69",
+    "Stephanie McMahon",
+    ""
+   ]
+  ],
+  "Base The Competition": [
+   [
+    "70",
+    "Bam Bam Bigelow",
+    ""
+   ],
+   [
+    "71",
+    "Fit Finlay",
+    ""
+   ],
+   [
+    "72",
+    "The Sandman",
+    ""
+   ],
+   [
+    "73",
+    "nWo",
+    ""
+   ],
+   [
+    "74",
+    "Harlem Heat",
+    ""
+   ],
+   [
+    "75",
+    "Diamond Dallas Page",
+    ""
+   ],
+   [
+    "76",
+    "\"Hollywood\" Hulk Hogan",
+    ""
+   ],
+   [
+    "77",
+    "Eddie Guerrero",
+    ""
+   ],
+   [
+    "78",
+    "The Dudley Boyz",
+    ""
+   ],
+   [
+    "79",
+    "Rey Mysterio",
+    ""
+   ],
+   [
+    "80",
+    "Norman Smiley",
+    ""
+   ],
+   [
+    "81",
+    "Scott Steiner",
+    ""
+   ],
+   [
+    "82",
+    "Rick Rude",
+    ""
+   ],
+   [
+    "83",
+    "New Jack",
+    ""
+   ],
+   [
+    "84",
+    "Kevin Nash",
+    ""
+   ],
+   [
+    "85",
+    "Scott Hall",
+    ""
+   ],
+   [
+    "86",
+    "Sid Vicious",
+    ""
+   ],
+   [
+    "87",
+    "Rob Van Dam",
+    ""
+   ]
+  ],
+  "Base Undisputed Champions": [
+   [
+    "88",
+    "Hulk Hogan",
+    ""
+   ],
+   [
+    "89",
+    "Ultimate Warrior",
+    ""
+   ],
+   [
+    "90",
+    "Undertaker",
+    ""
+   ],
+   [
+    "91",
+    "Bret \"Hit Man\" Hart",
+    ""
+   ],
+   [
+    "92",
+    "Yokozuna",
+    ""
+   ],
+   [
+    "93",
+    "Bob Backlund",
+    ""
+   ],
+   [
+    "94",
+    "Diesel",
+    ""
+   ],
+   [
+    "95",
+    "Shawn Michaels",
+    ""
+   ],
+   [
+    "96",
+    "Sycho Sid",
+    ""
+   ],
+   [
+    "97",
+    "\"Stone Cold\" Steve Austin",
+    ""
+   ],
+   [
+    "98",
+    "Kane",
+    ""
+   ],
+   [
+    "99",
+    "The Rock",
+    ""
+   ],
+   [
+    "100",
+    "Triple H",
+    ""
+   ]
+  ],
+  "Base Greatest Gimmicks": [
+   [
+    "101",
+    "Brutus Beefcake",
+    ""
+   ],
+   [
+    "102",
+    "The Shockmaster",
+    ""
+   ],
+   [
+    "103",
+    "The Godfather",
+    ""
+   ],
+   [
+    "104",
+    "Brother Love",
+    ""
+   ],
+   [
+    "105",
+    "Papa Shango",
+    ""
+   ],
+   [
+    "106",
+    "The Red Rooster",
+    ""
+   ],
+   [
+    "107",
+    "Repo Man",
+    ""
+   ],
+   [
+    "108",
+    "IRS",
+    ""
+   ],
+   [
+    "109",
+    "Big Boss Man",
+    ""
+   ],
+   [
+    "110",
+    "The Real Man’s Man",
+    ""
+   ],
+   [
+    "111",
+    "Kamala",
+    ""
+   ],
+   [
+    "112",
+    "Tatanka",
+    ""
+   ],
+   [
+    "113",
+    "Koko B. Ware",
+    ""
+   ],
+   [
+    "114",
+    "The Sultan",
+    ""
+   ],
+   [
+    "115",
+    "Tugboat",
+    ""
+   ],
+   [
+    "116",
+    "Bushwhacker Luke",
+    ""
+   ]
+  ],
+  "Base Moments in History": [
+   [
+    "117",
+    "Bret \"Hit Man\" Hart v Shawn Michaels",
+    ""
+   ],
+   [
+    "118",
+    "Bret \"Hit Man\" Hart v \"Stone Cold\" Steve Austin",
+    ""
+   ],
+   [
+    "119",
+    "Kane",
+    ""
+   ],
+   [
+    "120",
+    "“Stone Cold” Steve Austin",
+    ""
+   ],
+   [
+    "121",
+    "Razor Ramon v Shawn Michaels",
+    ""
+   ],
+   [
+    "122",
+    "Mike Tyson & \"Stone Cold\" Steve Austin",
+    ""
+   ],
+   [
+    "123",
+    "British Bulldog v Bret \"Hit Man\" Hart",
+    ""
+   ],
+   [
+    "124",
+    "Ultimate Warrior v Hulk Hogan",
+    ""
+   ],
+   [
+    "125",
+    "Triple H & Stephanie McMahon",
+    ""
+   ],
+   [
+    "126",
+    "D-Generation X",
+    ""
+   ],
+   [
+    "127",
+    "Shawn Michaels v Bret \"Hit Man\" Hart",
+    ""
+   ],
+   [
+    "128",
+    "\"Stone Cold\" Steve Austin",
+    ""
+   ],
+   [
+    "129",
+    "WWE Raw",
+    ""
+   ],
+   [
+    "130",
+    "Triple H",
+    ""
+   ],
+   [
+    "131",
+    "Undertaker",
+    ""
+   ],
+   [
+    "132",
+    "1-2-3 Kid v Razor Ramon",
+    ""
+   ],
+   [
+    "133",
+    "Lex Luger & Yokozuna",
+    ""
+   ]
+  ],
+  "Base Superstars": [
+   [
+    "134",
+    "Undertaker",
+    ""
+   ],
+   [
+    "135",
+    "Kane",
+    ""
+   ],
+   [
+    "136",
+    "\"Stone Cold\" Steve Austin",
+    ""
+   ],
+   [
+    "137",
+    "Bret \"Hit Man\" Hart",
+    ""
+   ],
+   [
+    "138",
+    "Hulk Hogan",
+    ""
+   ],
+   [
+    "139",
+    "The Rock",
+    ""
+   ],
+   [
+    "140",
+    "Triple H",
+    ""
+   ]
+  ],
+  "Base Tag Team Dual": [
+   [
+    "141",
+    "New Age Outlaws",
+    ""
+   ],
+   [
+    "142",
+    "The Bushwhackers",
+    ""
+   ],
+   [
+    "143",
+    "The Nasty Boys",
+    ""
+   ],
+   [
+    "144",
+    "The Hart Foundation",
+    ""
+   ],
+   [
+    "145",
+    "The Steiners",
+    ""
+   ],
+   [
+    "146",
+    "Demolition",
+    ""
+   ],
+   [
+    "147",
+    "Acolytes",
+    ""
+   ],
+   [
+    "148",
+    "Natural Disasters",
+    ""
+   ],
+   [
+    "149",
+    "The Headbangers",
+    ""
+   ],
+   [
+    "150",
+    "The Headshrinkers",
+    ""
+   ]
+  ],
+  "Base Champion v Champion": [
+   [
+    "151",
+    "Shawn Michaels v Bret \"Hit Man\" Hart",
+    ""
+   ],
+   [
+    "152",
+    "Hulk Hogan v Ultimate Warrior",
+    ""
+   ],
+   [
+    "153",
+    "\"Stone Cold\" Steve Austin v The Rock",
+    ""
+   ],
+   [
+    "154",
+    "Undertaker v Kane",
+    ""
+   ]
+  ],
+  "Base Triple Threat": [
+   [
+    "155",
+    "Bret \"Hit Man\" Hart / Shawn Michaels / Diesel",
+    ""
+   ],
+   [
+    "156",
+    "Kane / \"Stone Cold\" Steve Austin / Undertaker",
+    ""
+   ]
+  ],
+  "Base Stables": [
+   [
+    "157",
+    "Faarooq / The Rock / Kama Mustafa / D’Lo Brown",
+    ""
+   ],
+   [
+    "158",
+    "X-Pac / \"Road Dogg\" Jesse James / Billy Gunn / Triple H",
+    ""
+   ]
+  ],
+  "Base Behind the Curtain": [
+   [
+    "159",
+    "Charles Robinson",
+    ""
+   ],
+   [
+    "160",
+    "Dok Hendrix",
+    ""
+   ],
+   [
+    "161",
+    "Gerald Brisco",
+    ""
+   ],
+   [
+    "162",
+    "Jerry \"The King\" Lawler",
+    ""
+   ],
+   [
+    "163",
+    "Michael Cole",
+    ""
+   ],
+   [
+    "164",
+    "Gene Okerlund",
+    ""
+   ],
+   [
+    "165",
+    "Gorilla Monsoon",
+    ""
+   ],
+   [
+    "166",
+    "Jesse \"The Body\" Ventura",
+    ""
+   ],
+   [
+    "167",
+    "Pat Patterson",
+    ""
+   ],
+   [
+    "168",
+    "Bobby “The Brain” Heenan",
+    ""
+   ],
+   [
+    "169",
+    "Teddy Long",
+    ""
+   ],
+   [
+    "170",
+    "Lawrence Taylor",
+    ""
+   ],
+   [
+    "171",
+    "Lilian Garcia",
+    ""
+   ],
+   [
+    "172",
+    "Eric Bischoff",
+    ""
+   ],
+   [
+    "173",
+    "Paul E. Dangerously",
+    ""
+   ]
+  ],
+  "Hall of Famers": [
+   [
+    "HF1",
+    "\"Mr. Perfect\" Curt Hennig",
+    ""
+   ],
+   [
+    "HF2",
+    "Bret \"Hit Man\" Hart",
+    ""
+   ],
+   [
+    "HF3",
+    "Jake \"The Snake\" Roberts",
+    ""
+   ],
+   [
+    "HF4",
+    "Kane",
+    ""
+   ],
+   [
+    "HF5",
+    "\"Rowdy\" Roddy Piper",
+    ""
+   ],
+   [
+    "HF6",
+    "\"Million Dollar Man\" Ted DiBiase",
+    ""
+   ],
+   [
+    "HF7",
+    "British Bulldog",
+    ""
+   ],
+   [
+    "HF8",
+    "Diesel",
+    ""
+   ],
+   [
+    "HF9",
+    "Undertaker",
+    ""
+   ],
+   [
+    "HF10",
+    "Triple H",
+    ""
+   ]
+  ],
+  "Memorable Quotes": [
+   [
+    "MQ1",
+    "\"Stone Cold\" Steve Austin",
+    ""
+   ],
+   [
+    "MQ2",
+    "Triple H",
+    ""
+   ],
+   [
+    "MQ3",
+    "Bret “Hit Man” Hart",
+    ""
+   ],
+   [
+    "MQ4",
+    "Razor Ramon",
+    ""
+   ],
+   [
+    "MQ5",
+    "The Rock",
+    ""
+   ],
+   [
+    "MQ6",
+    "Undertaker",
+    ""
+   ],
+   [
+    "MQ7",
+    "Vader",
+    ""
+   ],
+   [
+    "MQ8",
+    "D-Generation X",
+    ""
+   ],
+   [
+    "MQ9",
+    "Hulk Hogan",
+    ""
+   ],
+   [
+    "MQ10",
+    "Bubba Ray Dudley",
+    ""
+   ]
+  ]
+ },
+ "cosmic-2026": {
+  "Base": [
+   [
+    "1",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "2",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "3",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "4",
+    "Dante Chen",
+    "NXT"
+   ],
+   [
+    "5",
+    "Jacob Fatu",
+    "SmackDown"
+   ],
+   [
+    "6",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "7",
+    "Roman Reigns",
+    "Raw"
+   ],
+   [
+    "8",
+    "Bobby \"The Brain\" Heenan",
+    "Legend"
+   ],
+   [
+    "9",
+    "\"Rowdy\" Roddy Piper",
+    "Legend"
+   ],
+   [
+    "10",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "11",
+    "Rikishi",
+    "Legend"
+   ],
+   [
+    "12",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "13",
+    "Zaria",
+    "NXT"
+   ],
+   [
+    "14",
+    "R-Truth",
+    "SmackDown"
+   ],
+   [
+    "15",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "16",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "17",
+    "Mosh",
+    "Legend"
+   ],
+   [
+    "18",
+    "Thrasher",
+    "Legend"
+   ],
+   [
+    "19",
+    "Jacy Jayne",
+    "NXT"
+   ],
+   [
+    "20",
+    "Joe Gacy",
+    "SmackDown"
+   ],
+   [
+    "21",
+    "Candice LeRae",
+    "SmackDown"
+   ],
+   [
+    "22",
+    "Penta",
+    "Raw"
+   ],
+   [
+    "23",
+    "Pete Dunne",
+    "Raw"
+   ],
+   [
+    "24",
+    "Lita",
+    "Legend"
+   ],
+   [
+    "25",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "26",
+    "Cruz Del Toro",
+    "Raw"
+   ],
+   [
+    "27",
+    "Dragon Lee",
+    "Raw"
+   ],
+   [
+    "28",
+    "Joaquin Wilde",
+    "Raw"
+   ],
+   [
+    "29",
+    "Natalya",
+    "Raw"
+   ],
+   [
+    "30",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "31",
+    "Brock Lesnar",
+    "WWE"
+   ],
+   [
+    "32",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "33",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "34",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "35",
+    "Xavier Woods",
+    "Raw"
+   ],
+   [
+    "36",
+    "Myles Borne",
+    "NXT"
+   ],
+   [
+    "37",
+    "Montez Ford",
+    "SmackDown"
+   ],
+   [
+    "38",
+    "Tyler Bate",
+    "Raw"
+   ],
+   [
+    "39",
+    "Ricky Saints",
+    "NXT"
+   ],
+   [
+    "40",
+    "Drew McIntyre",
+    "SmackDown"
+   ],
+   [
+    "41",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "42",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "43",
+    "El Grande Americano",
+    "Raw"
+   ],
+   [
+    "44",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "45",
+    "Ilja Dragunov",
+    "SmackDown"
+   ],
+   [
+    "46",
+    "Rusev",
+    "Raw"
+   ],
+   [
+    "47",
+    "Ivy Nile",
+    "Raw"
+   ],
+   [
+    "48",
+    "Elton Prince",
+    "SmackDown"
+   ],
+   [
+    "49",
+    "Kiana James",
+    "SmackDown"
+   ],
+   [
+    "50",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "51",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "52",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "53",
+    "Brutus Creed",
+    "Raw"
+   ],
+   [
+    "54",
+    "Julius Creed",
+    "Raw"
+   ],
+   [
+    "55",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "56",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "57",
+    "JD McDonagh",
+    "Raw"
+   ],
+   [
+    "58",
+    "Uriah Connors",
+    "NXT RC"
+   ],
+   [
+    "59",
+    "Osiris Griffin",
+    "NXT RC"
+   ],
+   [
+    "60",
+    "Fallon Henley",
+    "NXT"
+   ],
+   [
+    "61",
+    "Jake \"The Snake\" Roberts",
+    "Legend"
+   ],
+   [
+    "62",
+    "Nikki Cross",
+    "SmackDown"
+   ],
+   [
+    "63",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "64",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "65",
+    "Damian Priest",
+    "SmackDown"
+   ],
+   [
+    "66",
+    "AJ Lee",
+    "Raw"
+   ],
+   [
+    "67",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "68",
+    "Jesse \"The Body\" Ventura",
+    "Legend"
+   ],
+   [
+    "69",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "70",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "71",
+    "Hank Walker",
+    "NXT"
+   ],
+   [
+    "72",
+    "Tank Ledger",
+    "NXT"
+   ],
+   [
+    "73",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "74",
+    "Stacy Keibler",
+    "Legend"
+   ],
+   [
+    "75",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "76",
+    "Ludwig Kaiser",
+    "Raw"
+   ],
+   [
+    "77",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "78",
+    "Ivar",
+    "Raw"
+   ],
+   [
+    "79",
+    "Erik",
+    "Raw"
+   ],
+   [
+    "80",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "81",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "82",
+    "Paul Heyman",
+    "Raw"
+   ],
+   [
+    "83",
+    "Je’Von Evans",
+    "NXT"
+   ],
+   [
+    "84",
+    "Dexter Lumis",
+    "SmackDown"
+   ],
+   [
+    "85",
+    "Sami Zayn",
+    "SmackDown"
+   ],
+   [
+    "86",
+    "Wendy Choo",
+    "NXT"
+   ],
+   [
+    "87",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "88",
+    "Bubba Ray Dudley",
+    "Legend"
+   ],
+   [
+    "89",
+    "D-Von Dudley",
+    "Legend"
+   ],
+   [
+    "90",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "91",
+    "X-Pac",
+    "Legend"
+   ],
+   [
+    "92",
+    "Kit Wilson",
+    "SmackDown"
+   ],
+   [
+    "93",
+    "Kevin Owens",
+    "SmackDown"
+   ],
+   [
+    "94",
+    "Channing \"Stacks\" Lorenzo",
+    "NXT"
+   ],
+   [
+    "95",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "96",
+    "Cutler James",
+    "NXT RC"
+   ],
+   [
+    "97",
+    "Bronco Nima",
+    "NXT"
+   ],
+   [
+    "98",
+    "IRS",
+    "Legend"
+   ],
+   [
+    "99",
+    "\"Million Dollar Man\" Ted DiBiase",
+    "Legend"
+   ],
+   [
+    "100",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "101",
+    "Mark Henry",
+    "Legend"
+   ],
+   [
+    "102",
+    "Shiloh Hill",
+    "NXT RC"
+   ],
+   [
+    "103",
+    "\"Mr. Perfect\" Curt Hennig",
+    "Legend"
+   ],
+   [
+    "104",
+    "Brooks Jensen",
+    "NXT"
+   ],
+   [
+    "105",
+    "Sid Vicious",
+    "Legend"
+   ],
+   [
+    "106",
+    "Jimmy Uso",
+    "SmackDown"
+   ],
+   [
+    "107",
+    "Jordynne Grace",
+    "NXT"
+   ],
+   [
+    "108",
+    "Jasper Troy",
+    "NXT RC"
+   ],
+   [
+    "109",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "110",
+    "Zelina Vega",
+    "SmackDown"
+   ],
+   [
+    "111",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "112",
+    "Blake Monroe",
+    "NXT"
+   ],
+   [
+    "113",
+    "Skylar Raye",
+    "NXT RC"
+   ],
+   [
+    "114",
+    "Arianna Grace",
+    "NXT"
+   ],
+   [
+    "115",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "116",
+    "Luca Crusifino",
+    "NXT"
+   ],
+   [
+    "117",
+    "Tyriek Igwe",
+    "NXT"
+   ],
+   [
+    "118",
+    "Kendal Grey",
+    "NXT"
+   ],
+   [
+    "119",
+    "Talla Tonga",
+    "SmackDown RC"
+   ],
+   [
+    "120",
+    "Trick Williams",
+    "NXT"
+   ],
+   [
+    "121",
+    "The Miz",
+    "SmackDown"
+   ],
+   [
+    "122",
+    "Bayley",
+    "Raw"
+   ],
+   [
+    "123",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "124",
+    "Tyson Dupont",
+    "NXT"
+   ],
+   [
+    "125",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "126",
+    "Josh Briggs",
+    "NXT"
+   ],
+   [
+    "127",
+    "Tonga Loa",
+    "SmackDown"
+   ],
+   [
+    "128",
+    "Yokozuna",
+    "Legend"
+   ],
+   [
+    "129",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "130",
+    "Tama Tonga",
+    "SmackDown"
+   ],
+   [
+    "131",
+    "Tatum Paxley",
+    "NXT"
+   ],
+   [
+    "132",
+    "Kairi Sane",
+    "Raw"
+   ],
+   [
+    "133",
+    "Lash Legend",
+    "NXT"
+   ],
+   [
+    "134",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "135",
+    "Nikki Bella",
+    "Raw"
+   ],
+   [
+    "136",
+    "Angel",
+    "SmackDown"
+   ],
+   [
+    "137",
+    "Berto",
+    "SmackDown"
+   ],
+   [
+    "138",
+    "Thea Hail",
+    "NXT"
+   ],
+   [
+    "139",
+    "Charlie Dempsey",
+    "NXT"
+   ],
+   [
+    "140",
+    "William Regal",
+    "Legend"
+   ],
+   [
+    "141",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "142",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "143",
+    "Michin",
+    "SmackDown"
+   ],
+   [
+    "144",
+    "Grayson Waller",
+    "Raw"
+   ],
+   [
+    "145",
+    "Maxxine Dupri",
+    "Raw"
+   ],
+   [
+    "146",
+    "Otis",
+    "Raw"
+   ],
+   [
+    "147",
+    "Akira Tozawa",
+    "Raw"
+   ],
+   [
+    "148",
+    "\"Road Dogg\" Jesse James",
+    "Legend"
+   ],
+   [
+    "149",
+    "Lola Vice",
+    "NXT"
+   ],
+   [
+    "150",
+    "Alexa Bliss",
+    "SmackDown"
+   ],
+   [
+    "151",
+    "Johnny Gargano",
+    "SmackDown"
+   ],
+   [
+    "152",
+    "Karmen Petrovic",
+    "NXT"
+   ],
+   [
+    "153",
+    "Lainey Reid",
+    "NXT RC"
+   ],
+   [
+    "154",
+    "Dion Lennox",
+    "NXT"
+   ],
+   [
+    "155",
+    "Andre Chase",
+    "NXT"
+   ],
+   [
+    "156",
+    "Chelsea Green",
+    "SmackDown"
+   ],
+   [
+    "157",
+    "Kale Dixon",
+    "NXT RC"
+   ],
+   [
+    "158",
+    "Faarooq",
+    "Legend"
+   ],
+   [
+    "159",
+    "Adriana Rizzo",
+    "NXT"
+   ],
+   [
+    "160",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "161",
+    "Wren Sinclair",
+    "NXT"
+   ],
+   [
+    "162",
+    "Alba Fyre",
+    "SmackDown"
+   ],
+   [
+    "163",
+    "Giulia",
+    "SmackDown"
+   ],
+   [
+    "164",
+    "Lucien Price",
+    "NXT"
+   ],
+   [
+    "165",
+    "The Godfather",
+    "Legend"
+   ],
+   [
+    "166",
+    "Carmelo Hayes",
+    "SmackDown"
+   ],
+   [
+    "167",
+    "Malik Blade",
+    "NXT"
+   ],
+   [
+    "168",
+    "B-Fab",
+    "SmackDown"
+   ],
+   [
+    "169",
+    "Joe Hendry",
+    "NXT RC"
+   ],
+   [
+    "170",
+    "Tavion Heights",
+    "NXT"
+   ],
+   [
+    "171",
+    "Nikkita Lyons",
+    "NXT"
+   ],
+   [
+    "172",
+    "Tyra Mae Steele",
+    "NXT RC"
+   ],
+   [
+    "173",
+    "Shinsuke Nakamura",
+    "SmackDown"
+   ],
+   [
+    "174",
+    "Niko Vance",
+    "NXT"
+   ],
+   [
+    "175",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "176",
+    "Shawn Spears",
+    "NXT"
+   ],
+   [
+    "177",
+    "Jade Cargill",
+    "SmackDown"
+   ],
+   [
+    "178",
+    "Noam Dar",
+    "NXT"
+   ],
+   [
+    "179",
+    "Angelo Dawkins",
+    "SmackDown"
+   ],
+   [
+    "180",
+    "Eddie Guerrero",
+    "Legend"
+   ],
+   [
+    "181",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "182",
+    "Aleister Black",
+    "SmackDown"
+   ],
+   [
+    "183",
+    "Diesel",
+    "Legend"
+   ],
+   [
+    "184",
+    "Axiom",
+    "SmackDown"
+   ],
+   [
+    "185",
+    "Nathan Frazer",
+    "SmackDown"
+   ],
+   [
+    "186",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "187",
+    "Naomi",
+    "Raw"
+   ],
+   [
+    "188",
+    "Austin Theory",
+    "Raw"
+   ],
+   [
+    "189",
+    "JC Mateo",
+    "SmackDown"
+   ],
+   [
+    "190",
+    "Tatanka",
+    "Legend"
+   ],
+   [
+    "191",
+    "Rey Fenix",
+    "SmackDown"
+   ],
+   [
+    "192",
+    "Uncle Howdy",
+    "SmackDown"
+   ],
+   [
+    "193",
+    "Jimmy Hart",
+    "Legend"
+   ],
+   [
+    "194",
+    "Piper Niven",
+    "SmackDown"
+   ],
+   [
+    "195",
+    "Tony D’Angelo",
+    "NXT"
+   ],
+   [
+    "196",
+    "Nia Jax",
+    "SmackDown"
+   ],
+   [
+    "197",
+    "Saquon Shugars",
+    "NXT RC"
+   ],
+   [
+    "198",
+    "Alex Shelley",
+    "SmackDown"
+   ],
+   [
+    "199",
+    "Chris Sabin",
+    "SmackDown"
+   ],
+   [
+    "200",
+    "Erick Rowan",
+    "SmackDown"
+   ]
+  ],
+  "Cosmic Dust": [
+   [
+    "CD-1",
+    "Roman Reigns",
+    "Raw"
+   ],
+   [
+    "CD-2",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "CD-3",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "CD-4",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "CD-5",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "CD-6",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "CD-7",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "CD-8",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "CD-9",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "CD-10",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "CD-11",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "CD-12",
+    "Giulia",
+    "SmackDown"
+   ],
+   [
+    "CD-13",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "CD-14",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "CD-15",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "CD-16",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "CD-17",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "CD-18",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "CD-19",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "CD-20",
+    "CM Punk",
+    "Raw"
+   ]
+  ],
+  "Extraterrestrial Talent": [
+   [
+    "ET-1",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "ET-2",
+    "Drew McIntyre",
+    "SmackDown"
+   ],
+   [
+    "ET-3",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "ET-4",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "ET-5",
+    "Roman Reigns",
+    "Raw"
+   ],
+   [
+    "ET-6",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "ET-7",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "ET-8",
+    "Alexa Bliss",
+    "SmackDown"
+   ],
+   [
+    "ET-9",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "ET-10",
+    "Sami Zayn",
+    "SmackDown"
+   ],
+   [
+    "ET-11",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "ET-12",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "ET-13",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "ET-14",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "ET-15",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "ET-16",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "ET-17",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "ET-18",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "ET-19",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "ET-20",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "ET-21",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "ET-22",
+    "Damian Priest",
+    "SmackDown"
+   ],
+   [
+    "ET-23",
+    "Zelina Vega",
+    "SmackDown"
+   ],
+   [
+    "ET-24",
+    "Jacob Fatu",
+    "SmackDown"
+   ],
+   [
+    "ET-25",
+    "Kevin Owens",
+    "SmackDown"
+   ]
+  ],
+  "Galactic Showdown": [
+   [
+    "GS-1",
+    "\"Stone Cold\" Steve Austin / The Rock",
+    ""
+   ],
+   [
+    "GS-2",
+    "Bron Breakker / Sami Zayn",
+    ""
+   ],
+   [
+    "GS-3",
+    "Becky Lynch / Charlotte Flair",
+    ""
+   ],
+   [
+    "GS-4",
+    "John Cena / CM Punk",
+    ""
+   ],
+   [
+    "GS-5",
+    "Aleister Black / Damian Priest",
+    ""
+   ],
+   [
+    "GS-6",
+    "Roman Reigns / \"The American Nightmare\" Cody Rhodes",
+    ""
+   ],
+   [
+    "GS-7",
+    "Hulk Hogan / \"Rowdy\" Roddy Piper",
+    ""
+   ],
+   [
+    "GS-8",
+    "Rey Mysterio / Eddie Guerrero",
+    ""
+   ],
+   [
+    "GS-9",
+    "LA Knight / Jacob Fatu",
+    ""
+   ],
+   [
+    "GS-10",
+    "Seth Rollins / CM Punk",
+    ""
+   ],
+   [
+    "GS-11",
+    "Jey Uso / Roman Reigns",
+    ""
+   ],
+   [
+    "GS-12",
+    "Hulk Hogan / Ultimate Warrior",
+    ""
+   ],
+   [
+    "GS-13",
+    "\"Stone Cold\" Steve Austin / Bret \"Hit Man\" Hart",
+    ""
+   ],
+   [
+    "GS-14",
+    "Kurt Angle / Eddie Guerrero",
+    ""
+   ],
+   [
+    "GS-15",
+    "John Cena / Bray Wyatt",
+    ""
+   ],
+   [
+    "GS-16",
+    "Undertaker / Kane",
+    ""
+   ],
+   [
+    "GS-17",
+    "\"Ravishing\" Rick Rude / Ultimate Warrior",
+    ""
+   ],
+   [
+    "GS-18",
+    "John Cena / Randy Orton",
+    ""
+   ],
+   [
+    "GS-19",
+    "Lita / Trish Stratus",
+    ""
+   ],
+   [
+    "GS-20",
+    "Bret \"Hit Man\" Hart / Shawn Michaels",
+    ""
+   ]
+  ],
+  "Galaxy Greats": [
+   [
+    "GG-1",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "GG-2",
+    "Alexa Bliss",
+    "SmackDown"
+   ],
+   [
+    "GG-3",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "GG-4",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "GG-5",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "GG-6",
+    "Roman Reigns",
+    "Raw"
+   ],
+   [
+    "GG-7",
+    "Jacob Fatu",
+    "SmackDown"
+   ],
+   [
+    "GG-8",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "GG-9",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "GG-10",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "GG-11",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "GG-12",
+    "Sami Zayn",
+    "SmackDown"
+   ],
+   [
+    "GG-13",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "GG-14",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "GG-15",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "GG-16",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "GG-17",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "GG-18",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "GG-19",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "GG-20",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "GG-21",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "GG-22",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "GG-23",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "GG-24",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "GG-25",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "GG-26",
+    "Kevin Owens",
+    "SmackDown"
+   ],
+   [
+    "GG-27",
+    "Brock Lesnar",
+    "WWE"
+   ],
+   [
+    "GG-28",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "GG-29",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "GG-30",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "GG-31",
+    "Zelina Vega",
+    "SmackDown"
+   ],
+   [
+    "GG-32",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "GG-33",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "GG-34",
+    "Mark Henry",
+    "Legend"
+   ],
+   [
+    "GG-35",
+    "Drew McIntyre",
+    "SmackDown"
+   ],
+   [
+    "GG-36",
+    "\"Ravishing\" Rick Rude",
+    "Legend"
+   ],
+   [
+    "GG-37",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "GG-38",
+    "\"Rowdy\" Roddy Piper",
+    "Legend"
+   ],
+   [
+    "GG-39",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "GG-40",
+    "Triple H",
+    "Legend"
+   ]
+  ],
+  "Geocentric": [
+   [
+    "GC-1",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "GC-2",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "GC-3",
+    "Roman Reigns",
+    "Raw"
+   ],
+   [
+    "GC-4",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "GC-5",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "GC-6",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "GC-7",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "GC-8",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "GC-9",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "GC-10",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "GC-11",
+    "Zelina Vega",
+    "SmackDown"
+   ],
+   [
+    "GC-12",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "GC-13",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "GC-14",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "GC-15",
+    "Naomi",
+    "Raw"
+   ],
+   [
+    "GC-16",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "GC-17",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "GC-18",
+    "Jacob Fatu",
+    "SmackDown"
+   ],
+   [
+    "GC-19",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "GC-20",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "GC-21",
+    "Brock Lesnar",
+    "WWE"
+   ]
+  ],
+  "Hyper Nova": [
+   [
+    "HN-1",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "HN-2",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "HN-3",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "HN-4",
+    "Giulia",
+    "SmackDown"
+   ],
+   [
+    "HN-5",
+    "Joe Hendry",
+    "NXT"
+   ],
+   [
+    "HN-6",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "HN-7",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "HN-8",
+    "Je’Von Evans",
+    "NXT"
+   ],
+   [
+    "HN-9",
+    "Jordynne Grace",
+    "NXT"
+   ],
+   [
+    "HN-10",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "HN-11",
+    "Tank Ledger",
+    "NXT"
+   ],
+   [
+    "HN-12",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "HN-13",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "HN-14",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "HN-15",
+    "Josh Briggs",
+    "NXT"
+   ],
+   [
+    "HN-16",
+    "Ricky Saints",
+    "NXT"
+   ],
+   [
+    "HN-17",
+    "Hank Walker",
+    "NXT"
+   ],
+   [
+    "HN-18",
+    "Axiom",
+    "SmackDown"
+   ],
+   [
+    "HN-19",
+    "Trick Williams",
+    "NXT"
+   ],
+   [
+    "HN-20",
+    "Nathan Frazer",
+    "SmackDown"
+   ]
+  ],
+  "Light Years": [
+   [
+    "LY-1",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "LY-2",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "LY-3",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "LY-4",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "LY-5",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "LY-6",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "LY-7",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "LY-8",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "LY-9",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "LY-10",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "LY-11",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "LY-12",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "LY-13",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "LY-14",
+    "Mark Henry",
+    "Legend"
+   ],
+   [
+    "LY-15",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "LY-16",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "LY-17",
+    "\"Rowdy\" Roddy Piper",
+    "Legend"
+   ],
+   [
+    "LY-18",
+    "Roman Reigns",
+    "Raw"
+   ],
+   [
+    "LY-19",
+    "Eddie Guerrero",
+    "Legend"
+   ],
+   [
+    "LY-20",
+    "John Cena",
+    "Legend"
+   ]
+  ],
+  "Star Clusters": [
+   [
+    "SC-1",
+    "Jim \"The Anvil\" Neidhart / Bret \"Hit Man\" Hart",
+    ""
+   ],
+   [
+    "SC-2",
+    "Kevin Nash / Scott Hall / \"Hollywood\" Hulk Hogan",
+    ""
+   ],
+   [
+    "SC-3",
+    "Iron Sheik / Nikolai Volkoff",
+    ""
+   ],
+   [
+    "SC-4",
+    "Montez Ford / Angelo Dawkins",
+    ""
+   ],
+   [
+    "SC-5",
+    "Billy Gunn / \"Road Dogg\" Jesse James",
+    ""
+   ],
+   [
+    "SC-6",
+    "Kofi Kingston / Xavier Woods",
+    ""
+   ],
+   [
+    "SC-7",
+    "D-Von Dudley / Bubba Ray Dudley",
+    ""
+   ],
+   [
+    "SC-8",
+    "Raquel Rodriguez / JD McDonagh / Roxanne Perez / Finn Bálor / Dominik Mysterio",
+    ""
+   ],
+   [
+    "SC-9",
+    "Maxxine Dupri / Otis / Akira Tozawa",
+    ""
+   ],
+   [
+    "SC-10",
+    "Bray Wyatt / Alexa Bliss",
+    ""
+   ],
+   [
+    "SC-11",
+    "Nikki Cross / Joe Gacy / Erick Rowan / Uncle Howdy / Dexter Lumis",
+    ""
+   ],
+   [
+    "SC-12",
+    "Tony D’Angelo /Adriana Rizzo / Luca Crusifino",
+    ""
+   ],
+   [
+    "SC-13",
+    "\"Million Dollar Man\" Ted DiBiase / IRS",
+    ""
+   ],
+   [
+    "SC-14",
+    "Erik / Ivar",
+    ""
+   ],
+   [
+    "SC-15",
+    "Kit Wilson / Elton Prince",
+    ""
+   ]
+  ],
+  "StarFractor": [
+   [
+    "SF-1",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "SF-2",
+    "Bayley",
+    "Raw"
+   ],
+   [
+    "SF-3",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "SF-4",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "SF-5",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "SF-6",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "SF-7",
+    "Jade Cargill",
+    "SmackDown"
+   ],
+   [
+    "SF-8",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "SF-9",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "SF-10",
+    "Jacob Fatu",
+    "SmackDown"
+   ],
+   [
+    "SF-11",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "SF-12",
+    "Damian Priest",
+    "SmackDown"
+   ],
+   [
+    "SF-13",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "SF-14",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "SF-15",
+    "Kevin Owens",
+    "SmackDown"
+   ],
+   [
+    "SF-16",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "SF-17",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "SF-18",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "SF-19",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "SF-20",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "SF-21",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "SF-22",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "SF-23",
+    "Carmelo Hayes",
+    "SmackDown"
+   ],
+   [
+    "SF-24",
+    "Zelina Vega",
+    "SmackDown"
+   ],
+   [
+    "SF-25",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "SF-26",
+    "Rusev",
+    "Raw"
+   ],
+   [
+    "SF-27",
+    "Penta",
+    "Raw"
+   ],
+   [
+    "SF-28",
+    "El Grande Americano",
+    "Raw"
+   ],
+   [
+    "SF-29",
+    "Roman Reigns",
+    "Raw"
+   ],
+   [
+    "SF-30",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "SF-31",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "SF-32",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "SF-33",
+    "The Miz",
+    "SmackDown"
+   ],
+   [
+    "SF-34",
+    "Sami Zayn",
+    "SmackDown"
+   ],
+   [
+    "SF-35",
+    "Giulia",
+    "SmackDown"
+   ],
+   [
+    "SF-36",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "SF-37",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "SF-38",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "SF-39",
+    "Jimmy Uso",
+    "SmackDown"
+   ],
+   [
+    "SF-40",
+    "Naomi",
+    "Raw"
+   ],
+   [
+    "SF-41",
+    "Alexa Bliss",
+    "SmackDown"
+   ],
+   [
+    "SF-42",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "SF-43",
+    "Drew McIntyre",
+    "SmackDown"
+   ],
+   [
+    "SF-44",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "SF-45",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "SF-46",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "SF-47",
+    "Austin Theory",
+    "Raw"
+   ],
+   [
+    "SF-48",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "SF-49",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "SF-50",
+    "Tiffany Stratton",
+    "SmackDown"
+   ]
+  ]
+ },
+ "sapphire-2026": {
+  "Base": [
+   [
+    "1",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "2",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "3",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "4",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "5",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "6",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "7",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "8",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "9",
+    "JD McDonagh",
+    "Raw"
+   ],
+   [
+    "10",
+    "JBL",
+    "Legend"
+   ],
+   [
+    "11",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "12",
+    "Ludwig Kaiser",
+    "Raw"
+   ],
+   [
+    "13",
+    "Uncle Howdy",
+    "SmackDown"
+   ],
+   [
+    "14",
+    "Ron Killings",
+    "SmackDown"
+   ],
+   [
+    "15",
+    "Johnny Gargano",
+    "SmackDown"
+   ],
+   [
+    "16",
+    "Tonga Loa",
+    "SmackDown"
+   ],
+   [
+    "17",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "18",
+    "Roman Reigns",
+    "SmackDown"
+   ],
+   [
+    "19",
+    "Bayley",
+    "Raw"
+   ],
+   [
+    "20",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "21",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "22",
+    "Billy Gunn",
+    "Legend"
+   ],
+   [
+    "23",
+    "\"Road Dogg\" Jesse James",
+    "Legend"
+   ],
+   [
+    "24",
+    "Kevin Nash",
+    "Legend"
+   ],
+   [
+    "25",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "26",
+    "Tony D’Angelo",
+    "NXT"
+   ],
+   [
+    "27",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "28",
+    "Aleister Black",
+    "SmackDown"
+   ],
+   [
+    "29",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "30",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "31",
+    "Jimmy Uso",
+    "SmackDown"
+   ],
+   [
+    "32",
+    "Michin",
+    "SmackDown"
+   ],
+   [
+    "33",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "34",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "35",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "36",
+    "Shinsuke Nakamura",
+    "SmackDown"
+   ],
+   [
+    "37",
+    "Nia Jax",
+    "SmackDown"
+   ],
+   [
+    "38",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "39",
+    "Nikkita Lyons",
+    "NXT"
+   ],
+   [
+    "40",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "41",
+    "Penta",
+    "Raw"
+   ],
+   [
+    "42",
+    "X-Pac",
+    "Legend"
+   ],
+   [
+    "43",
+    "Damian Priest",
+    "SmackDown"
+   ],
+   [
+    "44",
+    "Paul Heyman",
+    "SmackDown"
+   ],
+   [
+    "45",
+    "Jade Cargill",
+    "SmackDown"
+   ],
+   [
+    "46",
+    "Shawn Spears",
+    "NXT"
+   ],
+   [
+    "47",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "48",
+    "The Miz",
+    "SmackDown"
+   ],
+   [
+    "49",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "50",
+    "Rusev",
+    "Raw"
+   ],
+   [
+    "51",
+    "Kevin Owens",
+    "SmackDown"
+   ],
+   [
+    "52",
+    "Trick Williams",
+    "NXT"
+   ],
+   [
+    "53",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "54",
+    "Karmen Petrovic",
+    "NXT"
+   ],
+   [
+    "55",
+    "Jacob Fatu",
+    "SmackDown"
+   ],
+   [
+    "56",
+    "Jordynne Grace",
+    "NXT"
+   ],
+   [
+    "57",
+    "Maxxine Dupri",
+    "Raw"
+   ],
+   [
+    "58",
+    "Chad Gable",
+    "Raw"
+   ],
+   [
+    "59",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "60",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "61",
+    "Lita",
+    "Legend"
+   ],
+   [
+    "62",
+    "Pete Dunne",
+    "Raw"
+   ],
+   [
+    "63",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "64",
+    "Alexa Bliss",
+    "SmackDown"
+   ],
+   [
+    "65",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "66",
+    "Torrie Wilson",
+    "Legend"
+   ],
+   [
+    "67",
+    "Sami Zayn",
+    "SmackDown"
+   ],
+   [
+    "68",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "69",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "70",
+    "Carmelo Hayes",
+    "SmackDown"
+   ],
+   [
+    "71",
+    "Booker T",
+    "Legend"
+   ],
+   [
+    "72",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "73",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "74",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "75",
+    "Otis",
+    "Raw"
+   ],
+   [
+    "76",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "77",
+    "Austin Theory",
+    "Raw"
+   ],
+   [
+    "78",
+    "Kit Wilson",
+    "SmackDown"
+   ],
+   [
+    "79",
+    "Rey Fenix",
+    "SmackDown"
+   ],
+   [
+    "80",
+    "Chelsea Green",
+    "SmackDown"
+   ],
+   [
+    "81",
+    "Elton Prince",
+    "SmackDown"
+   ],
+   [
+    "82",
+    "Kiana James",
+    "SmackDown"
+   ],
+   [
+    "83",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "84",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "85",
+    "Chyna",
+    "Legend"
+   ],
+   [
+    "86",
+    "Tommaso Ciampa",
+    "SmackDown"
+   ],
+   [
+    "87",
+    "LA Knight",
+    "Raw"
+   ],
+   [
+    "88",
+    "Akira Tozawa",
+    "Raw"
+   ],
+   [
+    "89",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "90",
+    "Candice LeRae",
+    "SmackDown"
+   ],
+   [
+    "91",
+    "Tyler Breeze",
+    "Legend"
+   ],
+   [
+    "92",
+    "Rikishi",
+    "Legend"
+   ],
+   [
+    "93",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "94",
+    "Ricky Saints",
+    "NXT"
+   ],
+   [
+    "95",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "96",
+    "Drew McIntyre",
+    "SmackDown"
+   ],
+   [
+    "97",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "98",
+    "Lola Vice",
+    "NXT"
+   ],
+   [
+    "99",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "100",
+    "JC Mateo",
+    "SmackDown"
+   ],
+   [
+    "101",
+    "Lash Legend",
+    "NXT"
+   ],
+   [
+    "102",
+    "Junkyard Dog",
+    "Legend"
+   ],
+   [
+    "103",
+    "Bronco Nima",
+    "NXT"
+   ],
+   [
+    "104",
+    "Brooks Jensen",
+    "NXT"
+   ],
+   [
+    "105",
+    "AJ Lee",
+    "Raw"
+   ],
+   [
+    "106",
+    "Earthquake",
+    "Legend"
+   ],
+   [
+    "107",
+    "Lucien Price",
+    "NXT"
+   ],
+   [
+    "108",
+    "Angelo Dawkins",
+    "SmackDown"
+   ],
+   [
+    "109",
+    "Talla Tonga",
+    "SmackDown RC"
+   ],
+   [
+    "110",
+    "New Jack",
+    "Legend"
+   ],
+   [
+    "111",
+    "Ivar",
+    "Raw"
+   ],
+   [
+    "112",
+    "Tyler Bate",
+    "Raw"
+   ],
+   [
+    "113",
+    "Koko B. Ware",
+    "Legend"
+   ],
+   [
+    "114",
+    "Victoria",
+    "Legend"
+   ],
+   [
+    "115",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "116",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "117",
+    "Lainey Reid",
+    "NXT RC"
+   ],
+   [
+    "118",
+    "Arianna Grace",
+    "NXT"
+   ],
+   [
+    "119",
+    "Typhoon",
+    "Legend"
+   ],
+   [
+    "120",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "121",
+    "Stacy Keibler",
+    "Legend"
+   ],
+   [
+    "122",
+    "Berto",
+    "SmackDown"
+   ],
+   [
+    "123",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "124",
+    "Chris Sabin",
+    "SmackDown"
+   ],
+   [
+    "125",
+    "Lex Luger",
+    "Legend"
+   ],
+   [
+    "126",
+    "Edris Enofé",
+    "NXT"
+   ],
+   [
+    "127",
+    "Andre Chase",
+    "NXT"
+   ],
+   [
+    "128",
+    "Ridge Holland",
+    "NXT"
+   ],
+   [
+    "129",
+    "Natalya",
+    "Raw"
+   ],
+   [
+    "130",
+    "Noam Dar",
+    "NXT"
+   ],
+   [
+    "131",
+    "Axiom",
+    "SmackDown"
+   ],
+   [
+    "132",
+    "Nikki Cross",
+    "SmackDown"
+   ],
+   [
+    "133",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "134",
+    "Wren Sinclair",
+    "NXT"
+   ],
+   [
+    "135",
+    "Mick Foley",
+    "Legend"
+   ],
+   [
+    "136",
+    "Angel",
+    "SmackDown"
+   ],
+   [
+    "137",
+    "Grayson Waller",
+    "Raw"
+   ],
+   [
+    "138",
+    "Mark Henry",
+    "Legend"
+   ],
+   [
+    "139",
+    "Erik",
+    "Raw"
+   ],
+   [
+    "140",
+    "Brutus Creed",
+    "Raw"
+   ],
+   [
+    "141",
+    "Myles Borne",
+    "NXT"
+   ],
+   [
+    "142",
+    "Malik Blade",
+    "NXT"
+   ],
+   [
+    "143",
+    "B-Fab",
+    "SmackDown"
+   ],
+   [
+    "144",
+    "Tyra Mae Steele",
+    "NXT RC"
+   ],
+   [
+    "145",
+    "Erick Rowan",
+    "SmackDown"
+   ],
+   [
+    "146",
+    "Nathan Frazer",
+    "SmackDown"
+   ],
+   [
+    "147",
+    "Stevie Turner",
+    "NXT"
+   ],
+   [
+    "148",
+    "Kendal Grey",
+    "NXT"
+   ],
+   [
+    "149",
+    "Brinley Reece",
+    "NXT"
+   ],
+   [
+    "150",
+    "Montez Ford",
+    "SmackDown"
+   ],
+   [
+    "151",
+    "Joaquin Wilde",
+    "Raw"
+   ],
+   [
+    "152",
+    "Alex Shelley",
+    "SmackDown"
+   ],
+   [
+    "153",
+    "Joe Gacy",
+    "SmackDown"
+   ],
+   [
+    "154",
+    "Saquon Shugars",
+    "NXT RC"
+   ],
+   [
+    "155",
+    "Dragon Lee",
+    "Raw"
+   ],
+   [
+    "156",
+    "Naomi",
+    "Raw"
+   ],
+   [
+    "157",
+    "Cutler James",
+    "NXT RC"
+   ],
+   [
+    "158",
+    "Zaria",
+    "NXT"
+   ],
+   [
+    "159",
+    "Carlee Bright",
+    "NXT"
+   ],
+   [
+    "160",
+    "Dion Lennox",
+    "NXT"
+   ],
+   [
+    "161",
+    "Jacy Jayne",
+    "NXT"
+   ],
+   [
+    "162",
+    "Piper Niven",
+    "SmackDown"
+   ],
+   [
+    "163",
+    "Charlie Dempsey",
+    "NXT"
+   ],
+   [
+    "164",
+    "Santos Escobar",
+    "SmackDown"
+   ],
+   [
+    "165",
+    "Fallon Henley",
+    "NXT"
+   ],
+   [
+    "166",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "167",
+    "Adriana Rizzo",
+    "NXT"
+   ],
+   [
+    "168",
+    "Brock Lesnar",
+    "WWE"
+   ],
+   [
+    "169",
+    "Giulia",
+    "SmackDown"
+   ],
+   [
+    "170",
+    "Osiris Griffin",
+    "NXT RC"
+   ],
+   [
+    "171",
+    "Dexter Lumis",
+    "SmackDown"
+   ],
+   [
+    "172",
+    "Bubba Ray Dudley",
+    "Legend"
+   ],
+   [
+    "173",
+    "Ilja Dragunov",
+    "Raw"
+   ],
+   [
+    "174",
+    "Kairi Sane",
+    "Raw"
+   ],
+   [
+    "175",
+    "Apollo Crews",
+    "SmackDown"
+   ],
+   [
+    "176",
+    "Blake Monroe",
+    "NXT"
+   ],
+   [
+    "177",
+    "Luca Crusifino",
+    "NXT"
+   ],
+   [
+    "178",
+    "Julius Creed",
+    "Raw"
+   ],
+   [
+    "179",
+    "Cruz Del Toro",
+    "Raw"
+   ],
+   [
+    "180",
+    "Wes Lee",
+    "NXT"
+   ],
+   [
+    "181",
+    "Ivy Nile",
+    "Raw"
+   ],
+   [
+    "182",
+    "Lilian Garcia",
+    "SmackDown"
+   ],
+   [
+    "183",
+    "Thea Hail",
+    "NXT"
+   ],
+   [
+    "184",
+    "Alba Fyre",
+    "SmackDown"
+   ],
+   [
+    "185",
+    "Tank Ledger",
+    "NXT"
+   ],
+   [
+    "186",
+    "Je’Von Evans",
+    "NXT"
+   ],
+   [
+    "187",
+    "Josh Briggs",
+    "NXT"
+   ],
+   [
+    "188",
+    "Channing \"Stacks\" Lorenzo",
+    "NXT"
+   ],
+   [
+    "189",
+    "Zelina Vega",
+    "SmackDown"
+   ],
+   [
+    "190",
+    "Tyriek Igwe",
+    "NXT"
+   ],
+   [
+    "191",
+    "Tatum Paxley",
+    "NXT"
+   ],
+   [
+    "192",
+    "Xavier Woods",
+    "Raw"
+   ],
+   [
+    "193",
+    "Wendy Choo",
+    "NXT"
+   ],
+   [
+    "194",
+    "Nikki Bella",
+    "Raw"
+   ],
+   [
+    "195",
+    "Hank Walker",
+    "NXT"
+   ],
+   [
+    "196",
+    "Tavion Heights",
+    "NXT"
+   ],
+   [
+    "197",
+    "Tama Tonga",
+    "SmackDown"
+   ],
+   [
+    "198",
+    "D-Von Dudley",
+    "Legend"
+   ],
+   [
+    "199",
+    "Tyson Dupont",
+    "NXT"
+   ],
+   [
+    "200",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "301",
+    "Joe Hendry",
+    "NXT"
+   ]
+  ]
+ },
+ "royalty-2025": {
+  "Base": [
+   [
+    "1",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "2",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "3",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "4",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "5",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "6",
+    "Kevin Owens",
+    "SmackDown"
+   ],
+   [
+    "7",
+    "LA Knight",
+    "SmackDown"
+   ],
+   [
+    "8",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "9",
+    "Tiffany Stratton",
+    "Smckdown"
+   ],
+   [
+    "10",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "11",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "12",
+    "Roman Reigns",
+    "SmackDown"
+   ],
+   [
+    "13",
+    "Sami Zayn",
+    "Raw"
+   ],
+   [
+    "14",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "15",
+    "Lash Legend",
+    "NXT"
+   ],
+   [
+    "16",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "17",
+    "Tonga Loa",
+    "SmackDown"
+   ],
+   [
+    "18",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "19",
+    "Naomi",
+    "SmackDown"
+   ],
+   [
+    "20",
+    "Tama Tonga",
+    "SmackDown"
+   ],
+   [
+    "21",
+    "Aleister Black",
+    "SmackDown"
+   ],
+   [
+    "22",
+    "Jordynne Grace",
+    "NXT RC"
+   ],
+   [
+    "23",
+    "Kendal Grey",
+    "NXT RC"
+   ],
+   [
+    "24",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "25",
+    "Giulia",
+    "SmackDown"
+   ],
+   [
+    "26",
+    "Xavier Woods",
+    "Raw"
+   ],
+   [
+    "27",
+    "Je’Von Evans",
+    "NXT"
+   ],
+   [
+    "28",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "29",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "30",
+    "Alexa Bliss",
+    "SmackDown"
+   ],
+   [
+    "31",
+    "AJ Styles",
+    "Raw"
+   ],
+   [
+    "32",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "33",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "34",
+    "Brock Lesnar",
+    "WWE"
+   ],
+   [
+    "35",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "36",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "37",
+    "Damian Priest",
+    "SmackDown"
+   ],
+   [
+    "38",
+    "Santos Escobar",
+    "SmackDown"
+   ],
+   [
+    "39",
+    "Stacy Keibler",
+    "Legend"
+   ],
+   [
+    "40",
+    "Rey Fenix",
+    "SmackDown"
+   ],
+   [
+    "41",
+    "Jimmy Uso",
+    "SmackDown"
+   ],
+   [
+    "42",
+    "Zelina Vega",
+    "SmackDown"
+   ],
+   [
+    "43",
+    "Johnny Gargano",
+    "SmackDown"
+   ],
+   [
+    "44",
+    "Seth Rollins",
+    "Raw"
+   ],
+   [
+    "45",
+    "Blake Monroe",
+    "NXT"
+   ],
+   [
+    "46",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "47",
+    "Lola Vice",
+    "NXT"
+   ],
+   [
+    "48",
+    "Jacob Fatu",
+    "SmackDown"
+   ],
+   [
+    "49",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "50",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "51",
+    "John Cena",
+    "WWE"
+   ],
+   [
+    "52",
+    "Jade Cargill",
+    "SmackDown"
+   ],
+   [
+    "53",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "54",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "55",
+    "Ludwig Kaiser",
+    "Raw"
+   ],
+   [
+    "56",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "57",
+    "Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "58",
+    "Fallon Henley",
+    "NXT"
+   ],
+   [
+    "59",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "60",
+    "IYO Sky",
+    "Raw"
+   ],
+   [
+    "61",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "62",
+    "Zaria",
+    "NXT RC"
+   ],
+   [
+    "63",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "64",
+    "Candice LeRae",
+    "SmackDown"
+   ],
+   [
+    "65",
+    "Kairi Sane",
+    "Raw"
+   ],
+   [
+    "66",
+    "Penta",
+    "Raw"
+   ],
+   [
+    "67",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "68",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "69",
+    "Drew McIntyre",
+    "SmackDown"
+   ],
+   [
+    "70",
+    "Bayley",
+    "Raw"
+   ],
+   [
+    "71",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "72",
+    "Chelsea Green",
+    "SmackDown"
+   ],
+   [
+    "73",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "74",
+    "Tony D’Angelo",
+    "NXT"
+   ],
+   [
+    "75",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "76",
+    "Lita",
+    "Legend"
+   ],
+   [
+    "77",
+    "Montez Ford",
+    "SmackDown"
+   ],
+   [
+    "78",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "79",
+    "Nia Jax",
+    "SmackDown"
+   ],
+   [
+    "80",
+    "Tommaso Ciampa",
+    "SmackDown"
+   ],
+   [
+    "81",
+    "Karmen Petrovic",
+    "NXT"
+   ],
+   [
+    "82",
+    "The Miz",
+    "SmackDown"
+   ],
+   [
+    "83",
+    "Shinsuke Nakamura",
+    "SmackDown"
+   ],
+   [
+    "84",
+    "Michin",
+    "SmackDown"
+   ],
+   [
+    "85",
+    "Dragon Lee",
+    "Raw"
+   ],
+   [
+    "86",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "87",
+    "Erik",
+    "Raw"
+   ],
+   [
+    "88",
+    "Jazmyn Nyx",
+    "NXT"
+   ],
+   [
+    "89",
+    "Paul Heyman",
+    "WWE"
+   ],
+   [
+    "90",
+    "Uncle Howdy",
+    "SmackDown"
+   ],
+   [
+    "91",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "92",
+    "Angelo Dawkins",
+    "SmackDown"
+   ],
+   [
+    "93",
+    "Trick Williams",
+    "NXT"
+   ],
+   [
+    "94",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "95",
+    "Ivar",
+    "Raw"
+   ],
+   [
+    "96",
+    "Chad Gable",
+    "Raw"
+   ],
+   [
+    "97",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "98",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "99",
+    "Wes Lee",
+    "NXT"
+   ],
+   [
+    "100",
+    "Charlotte Flair",
+    "SmackDown"
+   ]
+  ],
+  "Liquid Silver": [
+   [
+    "LQ-1",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "LQ-2",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "LQ-3",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "LQ-4",
+    "\"The American Nightmare\" Cody Rhodes",
+    "SmackDown"
+   ],
+   [
+    "LQ-5",
+    "Stephanie Vaquer",
+    "Raw"
+   ],
+   [
+    "LQ-6",
+    "Roman Reigns",
+    "SmackDown"
+   ],
+   [
+    "LQ-7",
+    "John Cena",
+    "WWE"
+   ],
+   [
+    "LQ-8",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "LQ-9",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "LQ-10",
+    "The Rock",
+    "Legend"
+   ]
+  ]
+ },
+ "finest-2025": {
+  "Base Common": [
+   [
+    "1",
+    "Roman Reigns",
+    "Smackdown"
+   ],
+   [
+    "2",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "3",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "4",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "5",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "6",
+    "Charlotte Flair",
+    "WWE"
+   ],
+   [
+    "7",
+    "Mankind",
+    "Legend"
+   ],
+   [
+    "8",
+    "X-Pac",
+    "Legend"
+   ],
+   [
+    "9",
+    "Giulia",
+    "NXT"
+   ],
+   [
+    "10",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "11",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "12",
+    "Chyna",
+    "Legend"
+   ],
+   [
+    "13",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "14",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "15",
+    "Je’Von Evans",
+    "NXT"
+   ],
+   [
+    "16",
+    "Alexa Bliss",
+    "Smackdown"
+   ],
+   [
+    "17",
+    "Kevin Nash",
+    "Legend"
+   ],
+   [
+    "18",
+    "Bayley",
+    "Raw"
+   ],
+   [
+    "19",
+    "Grayson Waller",
+    "Smackdown"
+   ],
+   [
+    "20",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "21",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "22",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "23",
+    "AJ Styles",
+    "Smackdown"
+   ],
+   [
+    "24",
+    "Booker T",
+    "Legend"
+   ],
+   [
+    "25",
+    "Sami Zayn",
+    "Raw"
+   ],
+   [
+    "26",
+    "Tyler Bate",
+    "Raw"
+   ],
+   [
+    "27",
+    "Chris Sabin",
+    "Smackdown"
+   ],
+   [
+    "28",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "29",
+    "Austin Theory",
+    "Smackdown"
+   ],
+   [
+    "30",
+    "Chelsea Green",
+    "Smackdown"
+   ],
+   [
+    "31",
+    "Otis",
+    "Raw"
+   ],
+   [
+    "32",
+    "Shinsuke Nakamura",
+    "Smackdown"
+   ],
+   [
+    "33",
+    "Shawn Spears",
+    "NXT"
+   ],
+   [
+    "34",
+    "Julius Creed",
+    "Raw"
+   ],
+   [
+    "35",
+    "Wes Lee",
+    "NXT"
+   ],
+   [
+    "36",
+    "Santos Escobar",
+    "Smackdown"
+   ],
+   [
+    "37",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "38",
+    "Kevin Owens",
+    "Smackdown"
+   ],
+   [
+    "39",
+    "Naomi",
+    "Smackdown"
+   ],
+   [
+    "40",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "41",
+    "Tony D’Angelo",
+    "NXT"
+   ],
+   [
+    "42",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "43",
+    "The Miz",
+    "Smackdown"
+   ],
+   [
+    "44",
+    "Bradshaw",
+    "Legend"
+   ],
+   [
+    "45",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "46",
+    "Noam Dar",
+    "NXT"
+   ],
+   [
+    "47",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "48",
+    "Ilja Dragunov",
+    "Raw"
+   ],
+   [
+    "49",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "50",
+    "Seth \"Freakin\" Rollins",
+    "Raw"
+   ],
+   [
+    "51",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "52",
+    "Damian Priest",
+    "Smackdown"
+   ],
+   [
+    "53",
+    "Roxanne Perez",
+    "Raw"
+   ],
+   [
+    "54",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "55",
+    "Jade Cargill",
+    "Smackdown"
+   ],
+   [
+    "56",
+    "Carmelo Hayes",
+    "Smackdown"
+   ],
+   [
+    "57",
+    "Ricky Saints",
+    "NXT"
+   ],
+   [
+    "58",
+    "Montez Ford",
+    "Smackdown"
+   ],
+   [
+    "59",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "60",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "61",
+    "Thea Hail",
+    "NXT"
+   ],
+   [
+    "62",
+    "Lola Vice",
+    "NXT"
+   ],
+   [
+    "63",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "64",
+    "Nikki Cross",
+    "Smackdown"
+   ],
+   [
+    "65",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "66",
+    "Nia Jax",
+    "Smackdown"
+   ],
+   [
+    "67",
+    "Chad Gable",
+    "Raw"
+   ],
+   [
+    "68",
+    "Jacy Jayne",
+    "NXT"
+   ],
+   [
+    "69",
+    "Nikkita Lyons",
+    "NXT"
+   ],
+   [
+    "70",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "71",
+    "Tavion Heights",
+    "NXT"
+   ],
+   [
+    "72",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "73",
+    "Rikishi",
+    "Legend"
+   ],
+   [
+    "74",
+    "Zelina Vega",
+    "Raw"
+   ],
+   [
+    "75",
+    "Brinley Reece",
+    "NXT"
+   ],
+   [
+    "76",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "77",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "78",
+    "Ivar",
+    "Raw"
+   ],
+   [
+    "79",
+    "Andrade",
+    "Smackdown"
+   ],
+   [
+    "80",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "81",
+    "Iron Sheik",
+    "Legend"
+   ],
+   [
+    "82",
+    "Joe Gacy",
+    "Smackdown"
+   ],
+   [
+    "83",
+    "Tommaso Ciampa",
+    "Smackdown"
+   ],
+   [
+    "84",
+    "Torrie Wilson",
+    "Legend"
+   ],
+   [
+    "85",
+    "Hulk Hogan™",
+    "Legend"
+   ],
+   [
+    "86",
+    "Adam Pearce",
+    "Raw"
+   ],
+   [
+    "87",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "88",
+    "Yokozuna",
+    "Legend"
+   ],
+   [
+    "89",
+    "Jordynne Grace",
+    "NXT"
+   ],
+   [
+    "90",
+    "Drew McIntyre",
+    "Smackdown"
+   ],
+   [
+    "91",
+    "Tugboat",
+    "Legend"
+   ],
+   [
+    "92",
+    "Sycho Sid",
+    "Legend"
+   ],
+   [
+    "93",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "94",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "95",
+    "Stacy Keibler",
+    "Legend"
+   ],
+   [
+    "96",
+    "Jacob Fatu",
+    "Smackdown"
+   ],
+   [
+    "97",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "98",
+    "LA Knight",
+    "Smackdown"
+   ],
+   [
+    "99",
+    "Charlie Dempsey",
+    "NXT"
+   ],
+   [
+    "100",
+    "The Rock",
+    "Legend"
+   ]
+  ],
+  "Base Uncommon": [
+   [
+    "101",
+    "Roman Reigns",
+    "Smackdown"
+   ],
+   [
+    "102",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "103",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "104",
+    "Elton Prince",
+    "Smackdown"
+   ],
+   [
+    "105",
+    "Natalya",
+    "Raw"
+   ],
+   [
+    "106",
+    "Charlotte Flair",
+    "WWE"
+   ],
+   [
+    "107",
+    "Cactus Jack",
+    "Legend"
+   ],
+   [
+    "108",
+    "Syxx",
+    "Legend"
+   ],
+   [
+    "109",
+    "Tank Ledger",
+    "NXT"
+   ],
+   [
+    "110",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "111",
+    "Michelle McCool",
+    "Legend"
+   ],
+   [
+    "112",
+    "Road Dogg",
+    "Legend"
+   ],
+   [
+    "113",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "114",
+    "Lita",
+    "Legend"
+   ],
+   [
+    "115",
+    "Penta",
+    "RAW"
+   ],
+   [
+    "116",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "117",
+    "Diesel",
+    "Legend"
+   ],
+   [
+    "118",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "119",
+    "Ridge Holland",
+    "NXT"
+   ],
+   [
+    "120",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "121",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "122",
+    "Scott Hall",
+    "Legend"
+   ],
+   [
+    "123",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "124",
+    "Edris Enofe",
+    "NXT"
+   ],
+   [
+    "125",
+    "Sami Zayn",
+    "Raw"
+   ],
+   [
+    "126",
+    "Apollo Crews",
+    "Smackdown"
+   ],
+   [
+    "127",
+    "Zaria",
+    "NXT"
+   ],
+   [
+    "128",
+    "Solo Sikoa",
+    "Smackdown"
+   ],
+   [
+    "129",
+    "Shayna Baszler",
+    "Raw"
+   ],
+   [
+    "130",
+    "Piper Niven",
+    "Smackdown"
+   ],
+   [
+    "131",
+    "Maxxine Dupri",
+    "Raw"
+   ],
+   [
+    "132",
+    "Ashante Adonis",
+    "NXT"
+   ],
+   [
+    "133",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "134",
+    "Brutus Creed",
+    "Raw"
+   ],
+   [
+    "135",
+    "Scarlett",
+    "Raw"
+   ],
+   [
+    "136",
+    "Angel",
+    "Smackdown"
+   ],
+   [
+    "137",
+    "JD McDonagh",
+    "Raw"
+   ],
+   [
+    "138",
+    "Kevin Owens",
+    "Smackdown"
+   ],
+   [
+    "139",
+    "Rey Fenix",
+    "Smackdown"
+   ],
+   [
+    "140",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "141",
+    "Channing \"Stacks\" Lorenzo",
+    "NXT"
+   ],
+   [
+    "142",
+    "Xavier Woods",
+    "Raw"
+   ],
+   [
+    "143",
+    "Ron Killings",
+    "Smackdown"
+   ],
+   [
+    "144",
+    "Faarooq",
+    "Legend"
+   ],
+   [
+    "145",
+    "Rusev",
+    "Raw"
+   ],
+   [
+    "146",
+    "Omos",
+    "WWE"
+   ],
+   [
+    "147",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "148",
+    "Axiom",
+    "NXT"
+   ],
+   [
+    "149",
+    "Kiana James",
+    "Raw"
+   ],
+   [
+    "150",
+    "Seth \"Freakin\" Rollins",
+    "Raw"
+   ],
+   [
+    "151",
+    "Stephanie Vaquer",
+    "NXT"
+   ],
+   [
+    "152",
+    "Damian Priest",
+    "Smackdown"
+   ],
+   [
+    "153",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "154",
+    "\"Dirty\" Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "155",
+    "Wren Sinclair",
+    "NXT"
+   ],
+   [
+    "156",
+    "Trick Williams",
+    "NXT"
+   ],
+   [
+    "157",
+    "Ricky Saints",
+    "NXT"
+   ],
+   [
+    "158",
+    "B-Fab",
+    "Smackdown"
+   ],
+   [
+    "159",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "160",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "161",
+    "Andre Chase",
+    "NXT"
+   ],
+   [
+    "162",
+    "Tyson Dupont",
+    "NXT"
+   ],
+   [
+    "163",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "164",
+    "Wendy Choo",
+    "NXT"
+   ],
+   [
+    "165",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "166",
+    "Nia Jax",
+    "Smackdown"
+   ],
+   [
+    "167",
+    "Ivy Nile",
+    "Raw"
+   ],
+   [
+    "168",
+    "Fallon Henley",
+    "NXT"
+   ],
+   [
+    "169",
+    "Lash Legend",
+    "NXT"
+   ],
+   [
+    "170",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "171",
+    "Dante Chen",
+    "NXT"
+   ],
+   [
+    "172",
+    "Boogeyman",
+    "Legend"
+   ],
+   [
+    "173",
+    "Fatu",
+    "Legend"
+   ],
+   [
+    "174",
+    "Cruz Del Toro",
+    "Raw"
+   ],
+   [
+    "175",
+    "Stevie Turner",
+    "NXT"
+   ],
+   [
+    "176",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "177",
+    "Nikki Bella",
+    "WWE"
+   ],
+   [
+    "178",
+    "Erik",
+    "Raw"
+   ],
+   [
+    "179",
+    "Andrade",
+    "Smackdown"
+   ],
+   [
+    "180",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "181",
+    "Brooks Jensen",
+    "NXT"
+   ],
+   [
+    "182",
+    "Dexter Lumis",
+    "Smackdown"
+   ],
+   [
+    "183",
+    "Johnny Gargano",
+    "Smackdown"
+   ],
+   [
+    "184",
+    "Carlee Bright",
+    "NXT"
+   ],
+   [
+    "185",
+    "Hulk Hogan™",
+    "Legend"
+   ],
+   [
+    "186",
+    "Nick Aldis",
+    "Smackdown"
+   ],
+   [
+    "187",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "188",
+    "Umaga",
+    "Legend"
+   ],
+   [
+    "189",
+    "Alba Fyre",
+    "Smackdown"
+   ],
+   [
+    "190",
+    "Drew McIntyre",
+    "Smackdown"
+   ],
+   [
+    "191",
+    "Typhoon",
+    "Legend"
+   ],
+   [
+    "192",
+    "Sid Justice",
+    "Legend"
+   ],
+   [
+    "193",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "194",
+    "Bronco Nima",
+    "NXT"
+   ],
+   [
+    "195",
+    "El Grande Americano",
+    "Raw"
+   ],
+   [
+    "196",
+    "Tonga Loa",
+    "Smackdown"
+   ],
+   [
+    "197",
+    "Kamala",
+    "Legend"
+   ],
+   [
+    "198",
+    "LA Knight",
+    "Smackdown"
+   ],
+   [
+    "199",
+    "Myles Borne",
+    "NXT"
+   ],
+   [
+    "200",
+    "The Rock",
+    "Legend"
+   ]
+  ],
+  "Base Rare": [
+   [
+    "201",
+    "Roman Reigns",
+    "Smackdown"
+   ],
+   [
+    "202",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "203",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "204",
+    "Kit Wilson",
+    "Smackdown"
+   ],
+   [
+    "205",
+    "Jim \"The Anvil\" Neidhart",
+    "Legend"
+   ],
+   [
+    "206",
+    "Charlotte Flair",
+    "WWE"
+   ],
+   [
+    "207",
+    "Dude Love",
+    "Legend"
+   ],
+   [
+    "208",
+    "1-2-3 Kid",
+    "Legend"
+   ],
+   [
+    "209",
+    "Hank Walker",
+    "NXT"
+   ],
+   [
+    "210",
+    "Dusty Rhodes",
+    "Legend"
+   ],
+   [
+    "211",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "212",
+    "Billy Gunn",
+    "Legend"
+   ],
+   [
+    "213",
+    "Ludwig Kaiser",
+    "Raw"
+   ],
+   [
+    "214",
+    "Karmen Petrovic",
+    "NXT"
+   ],
+   [
+    "215",
+    "Je’Von Evans",
+    "NXT"
+   ],
+   [
+    "216",
+    "Uncle Howdy",
+    "Smackdown"
+   ],
+   [
+    "217",
+    "Eric Bischoff",
+    "Legend"
+   ],
+   [
+    "218",
+    "Bayley",
+    "RAW"
+   ],
+   [
+    "219",
+    "Godfather",
+    "Legend"
+   ],
+   [
+    "220",
+    "Paul Bearer",
+    "Legend"
+   ],
+   [
+    "221",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "222",
+    "Razor Ramon",
+    "Legend"
+   ],
+   [
+    "223",
+    "Sami Zayn",
+    "Raw"
+   ],
+   [
+    "224",
+    "Malik Blade",
+    "NXT"
+   ],
+   [
+    "225",
+    "Big Boss Man",
+    "Legend"
+   ],
+   [
+    "226",
+    "Aleister Black",
+    "Smackdown"
+   ],
+   [
+    "227",
+    "Zaria",
+    "NXT"
+   ],
+   [
+    "228",
+    "Jimmy Uso",
+    "Smackdown"
+   ],
+   [
+    "229",
+    "British Bulldog",
+    "Legend"
+   ],
+   [
+    "230",
+    "\"Rowdy\" Roddy Piper",
+    "Legend"
+   ],
+   [
+    "231",
+    "Akira Tozawa",
+    "Raw"
+   ],
+   [
+    "232",
+    "\"Million Dollar Man\" Ted DiBiase",
+    "Legend"
+   ],
+   [
+    "233",
+    "Brian Pillman",
+    "Legend"
+   ],
+   [
+    "234",
+    "Josh Briggs",
+    "NXT"
+   ],
+   [
+    "235",
+    "Karrion Kross",
+    "Raw"
+   ],
+   [
+    "236",
+    "Berto",
+    "Smackdown"
+   ],
+   [
+    "237",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "238",
+    "Rob Van Dam",
+    "Legend"
+   ],
+   [
+    "239",
+    "Rey Fenix",
+    "Smackdown"
+   ],
+   [
+    "240",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "241",
+    "Luca Crusifino",
+    "NXT"
+   ],
+   [
+    "242",
+    "Big E",
+    "WWE"
+   ],
+   [
+    "243",
+    "Maryse",
+    "WWE"
+   ],
+   [
+    "244",
+    "John \"Bradshaw\" Layfield",
+    "Legend"
+   ],
+   [
+    "245",
+    "Lana",
+    "WWE"
+   ],
+   [
+    "246",
+    "Alex Shelley",
+    "Smackdown"
+   ],
+   [
+    "247",
+    "Stephanie Vaquer",
+    "NXT"
+   ],
+   [
+    "248",
+    "Nathan Frazer",
+    "Smackdown"
+   ],
+   [
+    "249",
+    "JC Mateo",
+    "Smackdown"
+   ],
+   [
+    "250",
+    "Seth \"Freakin\" Rollins",
+    "Raw"
+   ],
+   [
+    "251",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "252",
+    "Damian Priest",
+    "Smackdown"
+   ],
+   [
+    "253",
+    "Roxanne Perez",
+    "NXT"
+   ],
+   [
+    "254",
+    "Eddie Guerrero",
+    "Legend"
+   ],
+   [
+    "255",
+    "Jade Cargill",
+    "Smackdown"
+   ],
+   [
+    "256",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "257",
+    "Ricky Saints",
+    "NXT"
+   ],
+   [
+    "258",
+    "Angelo Dawkins",
+    "Smackdown"
+   ],
+   [
+    "259",
+    "Pete Dunne",
+    "Raw"
+   ],
+   [
+    "260",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "261",
+    "Jacob Fatu",
+    "Smackdown"
+   ],
+   [
+    "262",
+    "Arianna Grace",
+    "NXT"
+   ],
+   [
+    "263",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "264",
+    "Tatum Paxley",
+    "NXT"
+   ],
+   [
+    "265",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "266",
+    "Michin",
+    "Smackdown"
+   ],
+   [
+    "267",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "268",
+    "Jazmyn Nyx",
+    "NXT"
+   ],
+   [
+    "269",
+    "Tyriek Igwe",
+    "NXT"
+   ],
+   [
+    "270",
+    "\"Cowboy\" Bob Orton",
+    "Legend"
+   ],
+   [
+    "271",
+    "Dion Lennox",
+    "NXT"
+   ],
+   [
+    "272",
+    "Giulia",
+    "NXT"
+   ],
+   [
+    "273",
+    "The Sultan",
+    "Legend"
+   ],
+   [
+    "274",
+    "Joaquin Wilde",
+    "Raw"
+   ],
+   [
+    "275",
+    "Michelle McCool",
+    "Legend"
+   ],
+   [
+    "276",
+    "Kairi Sane",
+    "Raw"
+   ],
+   [
+    "277",
+    "Ken Shamrock",
+    "Legend"
+   ],
+   [
+    "278",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "279",
+    "Dragon Lee",
+    "Raw"
+   ],
+   [
+    "280",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "281",
+    "Nikolai Volkoff",
+    "Legend"
+   ],
+   [
+    "282",
+    "Erick Rowan",
+    "Smackdown"
+   ],
+   [
+    "283",
+    "Candice LeRae",
+    "Smackdown"
+   ],
+   [
+    "284",
+    "Kendal Grey",
+    "NXT"
+   ],
+   [
+    "285",
+    "\"Hollywood\" Hulk Hogan™",
+    "Legend"
+   ],
+   [
+    "286",
+    "Ava",
+    "NXT"
+   ],
+   [
+    "287",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "288",
+    "Rocky Johnson",
+    "Legend"
+   ],
+   [
+    "289",
+    "Jordynne Grace",
+    "NXT"
+   ],
+   [
+    "290",
+    "Drew McIntyre",
+    "Smackdown"
+   ],
+   [
+    "291",
+    "The Shockmaster",
+    "Legend"
+   ],
+   [
+    "292",
+    "Sid Vicious",
+    "Legend"
+   ],
+   [
+    "293",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "294",
+    "Lucien Price",
+    "NXT"
+   ],
+   [
+    "295",
+    "Adriana Rizzo",
+    "NXT"
+   ],
+   [
+    "296",
+    "Tama Tonga",
+    "Smackdown"
+   ],
+   [
+    "297",
+    "Solo Sikoa",
+    "Smackdown"
+   ],
+   [
+    "298",
+    "Bam Bam Bigelow",
+    "Legend"
+   ],
+   [
+    "299",
+    "Damon Kemp",
+    "NXT"
+   ],
+   [
+    "300",
+    "The Rock",
+    "Legend"
+   ]
+  ]
+ },
+ "sapphire-2025": {
+  "Base": [
+   [
+    "1",
+    "The \"American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "2",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "3",
+    "Roman Reigns",
+    "Smackdown"
+   ],
+   [
+    "4",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "5",
+    "Seth \"Freakin\" Rollins",
+    "Raw"
+   ],
+   [
+    "6",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "7",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "8",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "9",
+    "Bubba Ray Dudley",
+    "Legend"
+   ],
+   [
+    "10",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "11",
+    "Rikishi",
+    "Legend"
+   ],
+   [
+    "12",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "13",
+    "Grayson Waller",
+    "Smackdown"
+   ],
+   [
+    "14",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "15",
+    "Trick Williams",
+    "NXT"
+   ],
+   [
+    "16",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "17",
+    "Solo Sikoa",
+    "Smackdown"
+   ],
+   [
+    "18",
+    "Adriana Rizzo",
+    "NXT"
+   ],
+   [
+    "19",
+    "Drew McIntyre",
+    "Raw"
+   ],
+   [
+    "20",
+    "Stevie Turner",
+    "NXT"
+   ],
+   [
+    "21",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "22",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "23",
+    "Dragon Lee",
+    "Raw"
+   ],
+   [
+    "24",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "25",
+    "Jade Cargill",
+    "Smackdown"
+   ],
+   [
+    "26",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "27",
+    "Angel",
+    "Smackdown"
+   ],
+   [
+    "28",
+    "Tank Ledger",
+    "NXT"
+   ],
+   [
+    "29",
+    "Andrade",
+    "Smackdown"
+   ],
+   [
+    "30",
+    "Shawn Spears",
+    "NXT"
+   ],
+   [
+    "31",
+    "Akam",
+    "Raw"
+   ],
+   [
+    "32",
+    "Andre Chase",
+    "NXT"
+   ],
+   [
+    "33",
+    "Shotzi",
+    "Smackdown"
+   ],
+   [
+    "34",
+    "Pete Dunne",
+    "Raw"
+   ],
+   [
+    "35",
+    "\"Dirty\" Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "36",
+    "Jakara Jackson",
+    "NXT"
+   ],
+   [
+    "37",
+    "AJ Styles",
+    "Smackdown"
+   ],
+   [
+    "38",
+    "Erik",
+    "Raw"
+   ],
+   [
+    "39",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "40",
+    "Dexter Lumis",
+    "Raw"
+   ],
+   [
+    "41",
+    "Jazmyn Nyx",
+    "NXT"
+   ],
+   [
+    "42",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "43",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "44",
+    "Roxanne Perez",
+    "NXT"
+   ],
+   [
+    "45",
+    "Otis",
+    "Raw"
+   ],
+   [
+    "46",
+    "Damian Priest",
+    "Raw"
+   ],
+   [
+    "47",
+    "Ilja Dragunov",
+    "Raw"
+   ],
+   [
+    "48",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "49",
+    "Erick Rowan",
+    "Raw"
+   ],
+   [
+    "50",
+    "Jacy Jayne",
+    "NXT"
+   ],
+   [
+    "51",
+    "Shinsuke Nakamura",
+    "Smackdown"
+   ],
+   [
+    "52",
+    "Arianna Grace",
+    "NXT"
+   ],
+   [
+    "53",
+    "Omos",
+    "Raw"
+   ],
+   [
+    "54",
+    "Tama Tonga",
+    "Smackdown"
+   ],
+   [
+    "55",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "56",
+    "Jimmy Uso",
+    "Smackdown"
+   ],
+   [
+    "57",
+    "Tony D’Angelo",
+    "NXT"
+   ],
+   [
+    "58",
+    "Dakota Kai",
+    "Raw"
+   ],
+   [
+    "59",
+    "Riley Osborne",
+    "NXT"
+   ],
+   [
+    "60",
+    "Santos Escobar",
+    "Smackdown"
+   ],
+   [
+    "61",
+    "Javier Bernal",
+    "NXT"
+   ],
+   [
+    "62",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "63",
+    "Angelo Dawkins",
+    "Smackdown"
+   ],
+   [
+    "64",
+    "Isla Dawn",
+    "Raw"
+   ],
+   [
+    "65",
+    "Hank Walker",
+    "NXT"
+   ],
+   [
+    "66",
+    "Sonya Deville",
+    "Raw"
+   ],
+   [
+    "67",
+    "B-Fab",
+    "Smackdown"
+   ],
+   [
+    "68",
+    "Tavion Heights",
+    "NXT"
+   ],
+   [
+    "69",
+    "Johnny Gargano",
+    "Smackdown"
+   ],
+   [
+    "70",
+    "Joe Coffey",
+    "NXT"
+   ],
+   [
+    "71",
+    "Akira Tozawa",
+    "Raw"
+   ],
+   [
+    "72",
+    "Gigi Dolin",
+    "NXT"
+   ],
+   [
+    "73",
+    "Rezar",
+    "Raw"
+   ],
+   [
+    "74",
+    "Elton Prince",
+    "Smackdown"
+   ],
+   [
+    "75",
+    "Nikki Cross",
+    "Raw"
+   ],
+   [
+    "76",
+    "Cruz Del Toro",
+    "Raw"
+   ],
+   [
+    "77",
+    "Ivar",
+    "Raw"
+   ],
+   [
+    "78",
+    "Axiom",
+    "NXT"
+   ],
+   [
+    "79",
+    "Karl Anderson",
+    "Smackdown"
+   ],
+   [
+    "80",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "81",
+    "Thea Hail",
+    "NXT"
+   ],
+   [
+    "82",
+    "Ridge Holland",
+    "NXT"
+   ],
+   [
+    "83",
+    "Huskus",
+    "Raw"
+   ],
+   [
+    "84",
+    "Ava",
+    "NXT"
+   ],
+   [
+    "85",
+    "Stacy Keibler",
+    "Legend"
+   ],
+   [
+    "86",
+    "Fallon Henley",
+    "NXT"
+   ],
+   [
+    "87",
+    "Natalya",
+    "Raw"
+   ],
+   [
+    "88",
+    "Alba Fyre",
+    "Raw"
+   ],
+   [
+    "89",
+    "Shayna Baszler",
+    "Raw"
+   ],
+   [
+    "90",
+    "Oro Mensah",
+    "NXT"
+   ],
+   [
+    "91",
+    "Kevin Owens",
+    "Smackdown"
+   ],
+   [
+    "92",
+    "Uncle Howdy",
+    "Raw"
+   ],
+   [
+    "93",
+    "Ivy Nile",
+    "NXT"
+   ],
+   [
+    "94",
+    "Edris Enofe",
+    "NXT"
+   ],
+   [
+    "95",
+    "Elektra Lopez",
+    "Smackdown"
+   ],
+   [
+    "96",
+    "Josh Briggs",
+    "NXT"
+   ],
+   [
+    "97",
+    "R-Truth",
+    "Raw"
+   ],
+   [
+    "98",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "99",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "100",
+    "Jacob Fatu",
+    "Smackdown"
+   ],
+   [
+    "101",
+    "Scarlett",
+    "Raw"
+   ],
+   [
+    "102",
+    "Kit Wilson",
+    "Smackdown"
+   ],
+   [
+    "103",
+    "Sami Zayn",
+    "Raw"
+   ],
+   [
+    "104",
+    "Chelsea Green",
+    "Smackdown"
+   ],
+   [
+    "105",
+    "Tatum Paxley",
+    "NXT"
+   ],
+   [
+    "106",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "107",
+    "Alexa Bliss",
+    "Raw"
+   ],
+   [
+    "108",
+    "Eddy Thorpe",
+    "NXT"
+   ],
+   [
+    "109",
+    "Maryse",
+    "Raw"
+   ],
+   [
+    "110",
+    "Karmen Petrovic",
+    "NXT"
+   ],
+   [
+    "111",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "112",
+    "Duke Hudson",
+    "NXT"
+   ],
+   [
+    "113",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "114",
+    "Apollo Crews",
+    "Smackdown"
+   ],
+   [
+    "115",
+    "D-Von Dudley",
+    "Legend"
+   ],
+   [
+    "116",
+    "Maxxine Dupri",
+    "Raw"
+   ],
+   [
+    "117",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "118",
+    "LA Knight",
+    "Smackdown"
+   ],
+   [
+    "119",
+    "Mick Foley",
+    "Legend"
+   ],
+   [
+    "120",
+    "Chad Gable",
+    "Raw"
+   ],
+   [
+    "121",
+    "Meiko Satomura",
+    "NXT"
+   ],
+   [
+    "122",
+    "JD McDonagh",
+    "Raw"
+   ],
+   [
+    "123",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "124",
+    "Mankind",
+    "Legend"
+   ],
+   [
+    "125",
+    "Wendy Choo",
+    "NXT"
+   ],
+   [
+    "126",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "127",
+    "Dion Lennox",
+    "NXT"
+   ],
+   [
+    "128",
+    "Joaquin Wilde",
+    "Raw"
+   ],
+   [
+    "129",
+    "Ludwig Kaiser",
+    "Raw"
+   ],
+   [
+    "130",
+    "Austin Theory",
+    "Smackdown"
+   ],
+   [
+    "131",
+    "Dante Chen",
+    "NXT"
+   ],
+   [
+    "132",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "133",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "134",
+    "Carlito",
+    "Raw"
+   ],
+   [
+    "135",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "136",
+    "Cora Jade",
+    "NXT"
+   ],
+   [
+    "137",
+    "Bayley",
+    "Smackdown"
+   ],
+   [
+    "138",
+    "Dani Palmer",
+    "NXT"
+   ],
+   [
+    "139",
+    "Lash Legend",
+    "NXT"
+   ],
+   [
+    "140",
+    "Adam Pearce",
+    "Raw"
+   ],
+   [
+    "141",
+    "The Miz",
+    "Raw"
+   ],
+   [
+    "142",
+    "Noam Dar",
+    "NXT"
+   ],
+   [
+    "143",
+    "Cedric Alexander",
+    "NXT"
+   ],
+   [
+    "144",
+    "Brinley Reece",
+    "NXT"
+   ],
+   [
+    "145",
+    "Carmella",
+    "Raw"
+   ],
+   [
+    "146",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "147",
+    "Berto",
+    "Raw"
+   ],
+   [
+    "148",
+    "Julius Creed",
+    "Raw"
+   ],
+   [
+    "149",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "150",
+    "Nick Aldis",
+    "Smackdown"
+   ],
+   [
+    "151",
+    "Lola Vice",
+    "NXT"
+   ],
+   [
+    "152",
+    "Piper Niven",
+    "Smackdown"
+   ],
+   [
+    "153",
+    "Cathy Kelley",
+    "Smackdown"
+   ],
+   [
+    "154",
+    "Luca Crusifino",
+    "NXT"
+   ],
+   [
+    "155",
+    "Luke Gallows",
+    "Smackdown"
+   ],
+   [
+    "156",
+    "Wes Lee",
+    "NXT"
+   ],
+   [
+    "157",
+    "Tyler Bate",
+    "Raw"
+   ],
+   [
+    "158",
+    "Braun Strowman",
+    "Raw"
+   ],
+   [
+    "159",
+    "Bronco Nima",
+    "NXT"
+   ],
+   [
+    "160",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "161",
+    "Lucien Price",
+    "NXT"
+   ],
+   [
+    "162",
+    "Tonga Loa",
+    "Smackdown"
+   ],
+   [
+    "163",
+    "Rob Van Dam",
+    "Legend"
+   ],
+   [
+    "164",
+    "Wren Sinclair",
+    "NXT"
+   ],
+   [
+    "165",
+    "Carmelo Hayes",
+    "Smackdown"
+   ],
+   [
+    "166",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "167",
+    "Malik Blade",
+    "NXT"
+   ],
+   [
+    "168",
+    "Michin",
+    "Smackdown"
+   ],
+   [
+    "169",
+    "Brooks Jensen",
+    "NXT"
+   ],
+   [
+    "170",
+    "Kairi Sane",
+    "Raw"
+   ],
+   [
+    "171",
+    "Nikkita Lyons",
+    "NXT"
+   ],
+   [
+    "172",
+    "Big E",
+    "WWE"
+   ],
+   [
+    "173",
+    "Mr. Stone",
+    "NXT"
+   ],
+   [
+    "174",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "175",
+    "Nia Jax",
+    "Smackdown"
+   ],
+   [
+    "176",
+    "Mark Coffey",
+    "NXT"
+   ],
+   [
+    "177",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "178",
+    "Wolfgang",
+    "NXT"
+   ],
+   [
+    "179",
+    "Valhalla",
+    "Raw"
+   ],
+   [
+    "180",
+    "Candice LeRae",
+    "Smackdown"
+   ],
+   [
+    "181",
+    "Channing \"Stacks\" Lorenzo",
+    "NXT"
+   ],
+   [
+    "182",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "183",
+    "Je’Von Evans",
+    "NXT"
+   ],
+   [
+    "184",
+    "Kevin Nash",
+    "Legend"
+   ],
+   [
+    "185",
+    "Montez Ford",
+    "Smackdown"
+   ],
+   [
+    "186",
+    "Kayden Carter",
+    "Raw"
+   ],
+   [
+    "187",
+    "Nathan Frazer",
+    "NXT"
+   ],
+   [
+    "188",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "189",
+    "Blair Davenport",
+    "Smackdown"
+   ],
+   [
+    "190",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "191",
+    "Brutus Creed",
+    "Raw"
+   ],
+   [
+    "192",
+    "Karrion Kross",
+    "Raw"
+   ],
+   [
+    "193",
+    "Xavier Woods",
+    "Raw"
+   ],
+   [
+    "194",
+    "Naomi",
+    "Smackdown"
+   ],
+   [
+    "195",
+    "Myles Borne",
+    "NXT"
+   ],
+   [
+    "196",
+    "Zelina Vega",
+    "Raw"
+   ],
+   [
+    "197",
+    "Tommaso Ciampa",
+    "Smackdown"
+   ],
+   [
+    "198",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "199",
+    "Katana Chance",
+    "Raw"
+   ],
+   [
+    "200",
+    "Charlie Dempsey",
+    "NXT"
+   ]
+  ]
+ },
+ "chrome-2025": {
+  "Base": [
+   [
+    "1",
+    "The \"American Nightmare\" Cody Rhodes",
+    "Smackdown"
+   ],
+   [
+    "2",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "3",
+    "Roman Reigns",
+    "Smackdown"
+   ],
+   [
+    "4",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "5",
+    "Seth \"Freakin\" Rollins",
+    "Raw"
+   ],
+   [
+    "6",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "7",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "8",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "9",
+    "Bubba Ray Dudley",
+    "Legend"
+   ],
+   [
+    "10",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "11",
+    "Rikishi",
+    "Legend"
+   ],
+   [
+    "12",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "13",
+    "Grayson Waller",
+    "Smackdown"
+   ],
+   [
+    "14",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "15",
+    "Trick Williams",
+    "NXT"
+   ],
+   [
+    "16",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "17",
+    "Solo Sikoa",
+    "Smackdown"
+   ],
+   [
+    "18",
+    "Adriana Rizzo",
+    "NXT"
+   ],
+   [
+    "19",
+    "Drew McIntyre",
+    "Raw"
+   ],
+   [
+    "20",
+    "Stevie Turner",
+    "NXT"
+   ],
+   [
+    "21",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "22",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "23",
+    "Dragon Lee",
+    "Raw"
+   ],
+   [
+    "24",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "25",
+    "Jade Cargill",
+    "Smackdown"
+   ],
+   [
+    "26",
+    "Ethan Page",
+    "NXT"
+   ],
+   [
+    "27",
+    "Angel",
+    "Smackdown"
+   ],
+   [
+    "28",
+    "Tank Ledger",
+    "NXT"
+   ],
+   [
+    "29",
+    "Andrade",
+    "Smackdown"
+   ],
+   [
+    "30",
+    "Shawn Spears",
+    "NXT"
+   ],
+   [
+    "31",
+    "Akam",
+    "Raw"
+   ],
+   [
+    "32",
+    "Andre Chase",
+    "NXT"
+   ],
+   [
+    "33",
+    "Shotzi",
+    "Smackdown"
+   ],
+   [
+    "34",
+    "Pete Dunne",
+    "Raw"
+   ],
+   [
+    "35",
+    "\"Dirty\" Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "36",
+    "Jakara Jackson",
+    "NXT"
+   ],
+   [
+    "37",
+    "AJ Styles",
+    "Smackdown"
+   ],
+   [
+    "38",
+    "Erik",
+    "Raw"
+   ],
+   [
+    "39",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "40",
+    "Dexter Lumis",
+    "Raw"
+   ],
+   [
+    "41",
+    "Jazmyn Nyx",
+    "NXT"
+   ],
+   [
+    "42",
+    "Finn Bálor",
+    "Raw"
+   ],
+   [
+    "43",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "44",
+    "Roxanne Perez",
+    "NXT"
+   ],
+   [
+    "45",
+    "Otis",
+    "Raw"
+   ],
+   [
+    "46",
+    "Damian Priest",
+    "Raw"
+   ],
+   [
+    "47",
+    "Ilja Dragunov",
+    "Raw"
+   ],
+   [
+    "48",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "49",
+    "Erick Rowan",
+    "Raw"
+   ],
+   [
+    "50",
+    "Jacy Jayne",
+    "NXT"
+   ],
+   [
+    "51",
+    "Shinsuke Nakamura",
+    "Smackdown"
+   ],
+   [
+    "52",
+    "Arianna Grace",
+    "NXT"
+   ],
+   [
+    "53",
+    "Omos",
+    "Raw"
+   ],
+   [
+    "54",
+    "Tama Tonga",
+    "Smackdown"
+   ],
+   [
+    "55",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "56",
+    "Jimmy Uso",
+    "Smackdown"
+   ],
+   [
+    "57",
+    "Tony D’Angelo",
+    "NXT"
+   ],
+   [
+    "58",
+    "Dakota Kai",
+    "Raw"
+   ],
+   [
+    "59",
+    "Riley Osborne",
+    "NXT"
+   ],
+   [
+    "60",
+    "Santos Escobar",
+    "Smackdown"
+   ],
+   [
+    "61",
+    "Javier Bernal",
+    "NXT"
+   ],
+   [
+    "62",
+    "Rey Mysterio",
+    "Raw"
+   ],
+   [
+    "63",
+    "Angelo Dawkins",
+    "Smackdown"
+   ],
+   [
+    "64",
+    "Isla Dawn",
+    "Raw"
+   ],
+   [
+    "65",
+    "Hank Walker",
+    "NXT"
+   ],
+   [
+    "66",
+    "Sonya Deville",
+    "Raw"
+   ],
+   [
+    "67",
+    "B-Fab",
+    "Smackdown"
+   ],
+   [
+    "68",
+    "Tavion Heights",
+    "NXT"
+   ],
+   [
+    "69",
+    "Johnny Gargano",
+    "Smackdown"
+   ],
+   [
+    "70",
+    "Joe Coffey",
+    "NXT"
+   ],
+   [
+    "71",
+    "Akira Tozawa",
+    "Raw"
+   ],
+   [
+    "72",
+    "Gigi Dolin",
+    "NXT"
+   ],
+   [
+    "73",
+    "Rezar",
+    "Raw"
+   ],
+   [
+    "74",
+    "Elton Prince",
+    "Smackdown"
+   ],
+   [
+    "75",
+    "Nikki Cross",
+    "Raw"
+   ],
+   [
+    "76",
+    "Cruz Del Toro",
+    "Raw"
+   ],
+   [
+    "77",
+    "Ivar",
+    "Raw"
+   ],
+   [
+    "78",
+    "Axiom",
+    "NXT"
+   ],
+   [
+    "79",
+    "Karl Anderson",
+    "Smackdown"
+   ],
+   [
+    "80",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "81",
+    "Thea Hail",
+    "NXT"
+   ],
+   [
+    "82",
+    "Ridge Holland",
+    "NXT"
+   ],
+   [
+    "83",
+    "Huskus",
+    "Raw"
+   ],
+   [
+    "84",
+    "Ava",
+    "NXT"
+   ],
+   [
+    "85",
+    "Stacy Keibler",
+    "Legend"
+   ],
+   [
+    "86",
+    "Fallon Henley",
+    "NXT"
+   ],
+   [
+    "87",
+    "Natalya",
+    "Raw"
+   ],
+   [
+    "88",
+    "Alba Fyre",
+    "Raw"
+   ],
+   [
+    "89",
+    "Shayna Baszler",
+    "Raw"
+   ],
+   [
+    "90",
+    "Oro Mensah",
+    "NXT"
+   ],
+   [
+    "91",
+    "Kevin Owens",
+    "Smackdown"
+   ],
+   [
+    "92",
+    "Uncle Howdy",
+    "Raw"
+   ],
+   [
+    "93",
+    "Ivy Nile",
+    "NXT"
+   ],
+   [
+    "94",
+    "Edris Enofe",
+    "NXT"
+   ],
+   [
+    "95",
+    "Elektra Lopez",
+    "Smackdown"
+   ],
+   [
+    "96",
+    "Josh Briggs",
+    "NXT"
+   ],
+   [
+    "97",
+    "R-Truth",
+    "Raw"
+   ],
+   [
+    "98",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "99",
+    "Iyo Sky",
+    "Raw"
+   ],
+   [
+    "100",
+    "Jacob Fatu",
+    "Smackdown"
+   ],
+   [
+    "101",
+    "Scarlett",
+    "Raw"
+   ],
+   [
+    "102",
+    "Kit Wilson",
+    "Smackdown"
+   ],
+   [
+    "103",
+    "Sami Zayn",
+    "Raw"
+   ],
+   [
+    "104",
+    "Chelsea Green",
+    "Smackdown"
+   ],
+   [
+    "105",
+    "Tatum Paxley",
+    "NXT"
+   ],
+   [
+    "106",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "107",
+    "Alexa Bliss",
+    "Raw"
+   ],
+   [
+    "108",
+    "Eddy Thorpe",
+    "NXT"
+   ],
+   [
+    "109",
+    "Maryse",
+    "Raw"
+   ],
+   [
+    "110",
+    "Karmen Petrovic",
+    "NXT"
+   ],
+   [
+    "111",
+    "Asuka",
+    "Raw"
+   ],
+   [
+    "112",
+    "Duke Hudson",
+    "NXT"
+   ],
+   [
+    "113",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "114",
+    "Apollo Crews",
+    "Smackdown"
+   ],
+   [
+    "115",
+    "D-Von Dudley",
+    "Legend"
+   ],
+   [
+    "116",
+    "Maxxine Dupri",
+    "Raw"
+   ],
+   [
+    "117",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "118",
+    "LA Knight",
+    "Smackdown"
+   ],
+   [
+    "119",
+    "Mick Foley",
+    "Legend"
+   ],
+   [
+    "120",
+    "Chad Gable",
+    "Raw"
+   ],
+   [
+    "121",
+    "Meiko Satomura",
+    "NXT"
+   ],
+   [
+    "122",
+    "JD McDonagh",
+    "Raw"
+   ],
+   [
+    "123",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "124",
+    "Mankind",
+    "Legend"
+   ],
+   [
+    "125",
+    "Wendy Choo",
+    "NXT"
+   ],
+   [
+    "126",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "127",
+    "Dion Lennox",
+    "NXT"
+   ],
+   [
+    "128",
+    "Joaquin Wilde",
+    "Raw"
+   ],
+   [
+    "129",
+    "Ludwig Kaiser",
+    "Raw"
+   ],
+   [
+    "130",
+    "Austin Theory",
+    "Smackdown"
+   ],
+   [
+    "131",
+    "Dante Chen",
+    "NXT"
+   ],
+   [
+    "132",
+    "Sheamus",
+    "Raw"
+   ],
+   [
+    "133",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "134",
+    "Carlito",
+    "Raw"
+   ],
+   [
+    "135",
+    "Lyra Valkyria",
+    "Raw"
+   ],
+   [
+    "136",
+    "Cora Jade",
+    "NXT"
+   ],
+   [
+    "137",
+    "Bayley",
+    "Smackdown"
+   ],
+   [
+    "138",
+    "Dani Palmer",
+    "NXT"
+   ],
+   [
+    "139",
+    "Lash Legend",
+    "NXT"
+   ],
+   [
+    "140",
+    "Adam Pearce",
+    "Raw"
+   ],
+   [
+    "141",
+    "The Miz",
+    "Raw"
+   ],
+   [
+    "142",
+    "Noam Dar",
+    "NXT"
+   ],
+   [
+    "143",
+    "Cedric Alexander",
+    "NXT"
+   ],
+   [
+    "144",
+    "Brinley Reece",
+    "NXT"
+   ],
+   [
+    "145",
+    "Carmella",
+    "Raw"
+   ],
+   [
+    "146",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "147",
+    "Berto",
+    "Raw"
+   ],
+   [
+    "148",
+    "Julius Creed",
+    "Raw"
+   ],
+   [
+    "149",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "150",
+    "Nick Aldis",
+    "Smackdown"
+   ],
+   [
+    "151",
+    "Lola Vice",
+    "NXT"
+   ],
+   [
+    "152",
+    "Piper Niven",
+    "Smackdown"
+   ],
+   [
+    "153",
+    "Cathy Kelley",
+    "Smackdown"
+   ],
+   [
+    "154",
+    "Luca Crusifino",
+    "NXT"
+   ],
+   [
+    "155",
+    "Luke Gallows",
+    "Smackdown"
+   ],
+   [
+    "156",
+    "Wes Lee",
+    "NXT"
+   ],
+   [
+    "157",
+    "Tyler Bate",
+    "Raw"
+   ],
+   [
+    "158",
+    "Braun Strowman",
+    "Raw"
+   ],
+   [
+    "159",
+    "Bronco Nima",
+    "NXT"
+   ],
+   [
+    "160",
+    "Bianca Belair",
+    "Smackdown"
+   ],
+   [
+    "161",
+    "Lucien Price",
+    "NXT"
+   ],
+   [
+    "162",
+    "Tonga Loa",
+    "Smackdown"
+   ],
+   [
+    "163",
+    "Rob Van Dam",
+    "Legend"
+   ],
+   [
+    "164",
+    "Wren Sinclair",
+    "NXT"
+   ],
+   [
+    "165",
+    "Carmelo Hayes",
+    "Smackdown"
+   ],
+   [
+    "166",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "167",
+    "Malik Blade",
+    "NXT"
+   ],
+   [
+    "168",
+    "Michin",
+    "Smackdown"
+   ],
+   [
+    "169",
+    "Brooks Jensen",
+    "NXT"
+   ],
+   [
+    "170",
+    "Kairi Sane",
+    "Raw"
+   ],
+   [
+    "171",
+    "Nikkita Lyons",
+    "NXT"
+   ],
+   [
+    "172",
+    "Big E",
+    "WWE"
+   ],
+   [
+    "173",
+    "Mr. Stone",
+    "NXT"
+   ],
+   [
+    "174",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "175",
+    "Nia Jax",
+    "Smackdown"
+   ],
+   [
+    "176",
+    "Mark Coffey",
+    "NXT"
+   ],
+   [
+    "177",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "178",
+    "Wolfgang",
+    "NXT"
+   ],
+   [
+    "179",
+    "Valhalla",
+    "Raw"
+   ],
+   [
+    "180",
+    "Candice LeRae",
+    "Smackdown"
+   ],
+   [
+    "181",
+    "Channing \"Stacks\" Lorenzo",
+    "NXT"
+   ],
+   [
+    "182",
+    "Tiffany Stratton",
+    "Smackdown"
+   ],
+   [
+    "183",
+    "Je’Von Evans",
+    "NXT"
+   ],
+   [
+    "184",
+    "Kevin Nash",
+    "Legend"
+   ],
+   [
+    "185",
+    "Montez Ford",
+    "Smackdown"
+   ],
+   [
+    "186",
+    "Kayden Carter",
+    "Raw"
+   ],
+   [
+    "187",
+    "Nathan Frazer",
+    "NXT"
+   ],
+   [
+    "188",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "189",
+    "Blair Davenport",
+    "Smackdown"
+   ],
+   [
+    "190",
+    "Trish Stratus",
+    "Legend"
+   ],
+   [
+    "191",
+    "Brutus Creed",
+    "Raw"
+   ],
+   [
+    "192",
+    "Karrion Kross",
+    "Raw"
+   ],
+   [
+    "193",
+    "Xavier Woods",
+    "Raw"
+   ],
+   [
+    "194",
+    "Naomi",
+    "Smackdown"
+   ],
+   [
+    "195",
+    "Myles Borne",
+    "NXT"
+   ],
+   [
+    "196",
+    "Zelina Vega",
+    "Raw"
+   ],
+   [
+    "197",
+    "Tommaso Ciampa",
+    "Smackdown"
+   ],
+   [
+    "198",
+    "Bron Breakker",
+    "Raw"
+   ],
+   [
+    "199",
+    "Katana Chance",
+    "Raw"
+   ],
+   [
+    "200",
+    "Charlie Dempsey",
+    "NXT"
+   ]
+  ],
+  "Image Variations": [
+   [
+    "201",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "202",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "203",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "204",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "205",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "206",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "207",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "208",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "209",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "210",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "211",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "212",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "213",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "214",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "215",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "216",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "217",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "218",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "219",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "220",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "221",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "222",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "223",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "224",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "225",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "226",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "227",
+    "The \"American Nightmare\" Cody Rhodes",
+    "Raw"
+   ],
+   [
+    "228",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "229",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "230",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "231",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "232",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "233",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "234",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "235",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "236",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "237",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "238",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "239",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "240",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "241",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "242",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "243",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "244",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "245",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "246",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "247",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "248",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "249",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "250",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "251",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "252",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "253",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "254",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "255",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "256",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "257",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "258",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "259",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "260",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "261",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "262",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "263",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "264",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "265",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "266",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "267",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "268",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "269",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "270",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "271",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "272",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "273",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "274",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "275",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "276",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "277",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "278",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "279",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "280",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "281",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "282",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "283",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "284",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "285",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "286",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "287",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "288",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "289",
+    "Charlotte Flair",
+    "Smackdown"
+   ],
+   [
+    "290",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "291",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "292",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "293",
+    "Bray Wyatt",
+    "Legend"
+   ],
+   [
+    "294",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "295",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "296",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "297",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "298",
+    "Randy Orton",
+    "Smackdown"
+   ],
+   [
+    "299",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "300",
+    "John Cena",
+    "Legend"
+   ]
+  ],
+  "The Time is Now": [
+   [
+    "TIN-1",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-2",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-3",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-4",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-5",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-6",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-7",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-8",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-9",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-10",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-11",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-12",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-13",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-14",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-15",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-16",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-17",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-18",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-19",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-20",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-21",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-22",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-23",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-24",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "TIN-25",
+    "John Cena",
+    "Legend"
+   ]
+  ]
+ },
+ "prizm-2024": {
+  "Base": [
+   [
+    "1",
+    "Trick Williams",
+    "NXT"
+   ],
+   [
+    "2",
+    "Jaida Parker",
+    "NXT"
+   ],
+   [
+    "3",
+    "Kiana James",
+    "NXT"
+   ],
+   [
+    "4",
+    "\"Dirty\" Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "5",
+    "Myles Borne",
+    "NXT"
+   ],
+   [
+    "6",
+    "Braun Strowman",
+    "Raw"
+   ],
+   [
+    "7",
+    "Piper Niven",
+    "Raw"
+   ],
+   [
+    "8",
+    "Channing \"Stacks\" Lorenzo",
+    "NXT"
+   ],
+   [
+    "9",
+    "Seth “Freakin” Rollins",
+    "Raw"
+   ],
+   [
+    "10",
+    "Dusty Rhodes",
+    "Legend"
+   ],
+   [
+    "11",
+    "Ultimate Warrior",
+    "Legend"
+   ],
+   [
+    "12",
+    "Jakara Jackson",
+    "NXT"
+   ],
+   [
+    "13",
+    "Brian Pillman",
+    "Legend"
+   ],
+   [
+    "14",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "15",
+    "Natalya",
+    "Raw"
+   ],
+   [
+    "16",
+    "Bray Wyatt",
+    "WWE"
+   ],
+   [
+    "17",
+    "Randy Orton",
+    "SmackDown"
+   ],
+   [
+    "18",
+    "Charlie Dempsey",
+    "NXT"
+   ],
+   [
+    "19",
+    "Sherri Martel",
+    "Legend"
+   ],
+   [
+    "20",
+    "Eddie Guerrero",
+    "Legend"
+   ],
+   [
+    "21",
+    "Umaga",
+    "Legend"
+   ],
+   [
+    "22",
+    "JD McDonagh",
+    "Raw"
+   ],
+   [
+    "23",
+    "LA Knight",
+    "SmackDown"
+   ],
+   [
+    "24",
+    "Akam",
+    "SmackDown"
+   ],
+   [
+    "25",
+    "Nathan Frazer",
+    "NXT"
+   ],
+   [
+    "26",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "27",
+    "Raquel Rodriguez",
+    "Raw"
+   ],
+   [
+    "28",
+    "Charlotte Flair",
+    "SmackDown"
+   ],
+   [
+    "29",
+    "Shinsuke Nakamura",
+    "Raw"
+   ],
+   [
+    "30",
+    "Finn Balor",
+    "Raw"
+   ],
+   [
+    "31",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "32",
+    "Jey Uso",
+    "Raw"
+   ],
+   [
+    "33",
+    "Lex Luger",
+    "Legend"
+   ],
+   [
+    "34",
+    "Alba Fyre",
+    "SmackDown"
+   ],
+   [
+    "35",
+    "Nick Aldis",
+    "SmackDown"
+   ],
+   [
+    "36",
+    "Brinley Reece",
+    "NXT"
+   ],
+   [
+    "37",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "38",
+    "Chyna",
+    "Legend"
+   ],
+   [
+    "39",
+    "Sol Ruca",
+    "NXT"
+   ],
+   [
+    "40",
+    "Gigi Dolin",
+    "NXT"
+   ],
+   [
+    "41",
+    "Tama Tonga",
+    "SmackDown"
+   ],
+   [
+    "42",
+    "Joe Gacy",
+    "NXT"
+   ],
+   [
+    "43",
+    "Lucien Price",
+    "NXT"
+   ],
+   [
+    "44",
+    "Andrade",
+    "Raw"
+   ],
+   [
+    "45",
+    "Nikkita Lyons",
+    "NXT"
+   ],
+   [
+    "46",
+    "Bron Breakker",
+    "SmackDown"
+   ],
+   [
+    "47",
+    "Riley Osborne",
+    "NXT"
+   ],
+   [
+    "48",
+    "Cora Jade",
+    "NXT"
+   ],
+   [
+    "49",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "50",
+    "Gunther",
+    "Raw"
+   ],
+   [
+    "51",
+    "Shawn Spears",
+    "NXT"
+   ],
+   [
+    "52",
+    "Johnny Gargano",
+    "Raw"
+   ],
+   [
+    "53",
+    "Ludwig Kaiser",
+    "Raw"
+   ],
+   [
+    "54",
+    "Angelo Dawkins",
+    "SmackDown"
+   ],
+   [
+    "55",
+    "Nikolai Volkoff",
+    "Legend"
+   ],
+   [
+    "56",
+    "Bronco Nima",
+    "NXT"
+   ],
+   [
+    "57",
+    "\"Rowdy\" Roddy Piper",
+    "Legend"
+   ],
+   [
+    "58",
+    "Damian Priest",
+    "Raw"
+   ],
+   [
+    "59",
+    "Sycho Sid",
+    "Legend"
+   ],
+   [
+    "60",
+    "The Honky Tonk Man",
+    "Legend"
+   ],
+   [
+    "61",
+    "Yokozuna",
+    "Legend"
+   ],
+   [
+    "62",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "63",
+    "Lyra Valkyria",
+    "NXT"
+   ],
+   [
+    "64",
+    "Asuka",
+    "SmackDown"
+   ],
+   [
+    "65",
+    "Noam Dar",
+    "NXT"
+   ],
+   [
+    "66",
+    "Bronson Reed",
+    "Raw"
+   ],
+   [
+    "67",
+    "R-Truth",
+    "Raw"
+   ],
+   [
+    "68",
+    "Dani Palmer",
+    "NXT"
+   ],
+   [
+    "69",
+    "Tank Ledger",
+    "NXT"
+   ],
+   [
+    "70",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "71",
+    "Zelina Vega",
+    "SmackDown"
+   ],
+   [
+    "72",
+    "Karrion Kross",
+    "SmackDown"
+   ],
+   [
+    "73",
+    "Mark Coffey",
+    "NXT"
+   ],
+   [
+    "74",
+    "Great Muta",
+    "Legend"
+   ],
+   [
+    "75",
+    "Oro Mensah",
+    "NXT"
+   ],
+   [
+    "76",
+    "Brutus Creed",
+    "Raw"
+   ],
+   [
+    "77",
+    "Sami Zayn",
+    "Raw"
+   ],
+   [
+    "78",
+    "Dexter Lumis",
+    "Raw"
+   ],
+   [
+    "79",
+    "The Godfather",
+    "Legend"
+   ],
+   [
+    "80",
+    "Indi Hartwell",
+    "Raw"
+   ],
+   [
+    "81",
+    "Zoey Stark",
+    "Raw"
+   ],
+   [
+    "82",
+    "Kayden Carter",
+    "Raw"
+   ],
+   [
+    "83",
+    "Meiko Satomura",
+    "NXT"
+   ],
+   [
+    "84",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "85",
+    "Otis",
+    "Raw"
+   ],
+   [
+    "86",
+    "Carlito",
+    "SmackDown"
+   ],
+   [
+    "87",
+    "Jake Roberts",
+    "Legend"
+   ],
+   [
+    "88",
+    "DIESEL",
+    "Legend"
+   ],
+   [
+    "89",
+    "Thea Hail",
+    "NXT"
+   ],
+   [
+    "90",
+    "IYO SKY",
+    "SmackDown"
+   ],
+   [
+    "91",
+    "Adriana Rizzo",
+    "NXT"
+   ],
+   [
+    "92",
+    "Kevin Owens",
+    "SmackDown"
+   ],
+   [
+    "93",
+    "MVP",
+    "Raw"
+   ],
+   [
+    "94",
+    "Bayley",
+    "SmackDown"
+   ],
+   [
+    "95",
+    "Paul Ellering",
+    "SmackDown"
+   ],
+   [
+    "96",
+    "Carmelo Hayes",
+    "NXT"
+   ],
+   [
+    "97",
+    "Scrypts",
+    "NXT"
+   ],
+   [
+    "98",
+    "Drew McIntyre",
+    "Raw"
+   ],
+   [
+    "99",
+    "Tony D’Angelo",
+    "NXT"
+   ],
+   [
+    "100",
+    "Jacy Jayne",
+    "NXT"
+   ],
+   [
+    "101",
+    "Roxanne Perez",
+    "NXT"
+   ],
+   [
+    "102",
+    "Chad Gable",
+    "Raw"
+   ],
+   [
+    "103",
+    "Odyssey Jones",
+    "Raw"
+   ],
+   [
+    "104",
+    "Earthquake",
+    "Legend"
+   ],
+   [
+    "105",
+    "The Sandman",
+    "Legend"
+   ],
+   [
+    "106",
+    "Ivy Nile",
+    "Raw"
+   ],
+   [
+    "107",
+    "Karmen Petrovic",
+    "NXT"
+   ],
+   [
+    "108",
+    "Adam Pearce",
+    "WWE"
+   ],
+   [
+    "109",
+    "Malik Blade",
+    "NXT"
+   ],
+   [
+    "110",
+    "Baron Corbin",
+    "NXT"
+   ],
+   [
+    "111",
+    "Omos",
+    "WWE"
+   ],
+   [
+    "112",
+    "Chelsea Green",
+    "Raw"
+   ],
+   [
+    "113",
+    "Santos Escobar",
+    "SmackDown"
+   ],
+   [
+    "114",
+    "Eddy Thorpe",
+    "NXT"
+   ],
+   [
+    "115",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "116",
+    "Izzi Dame",
+    "NXT"
+   ],
+   [
+    "117",
+    "Katana Chance",
+    "Raw"
+   ],
+   [
+    "118",
+    "AJ Styles",
+    "SmackDown"
+   ],
+   [
+    "119",
+    "Dude Love",
+    "Legend"
+   ],
+   [
+    "120",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "121",
+    "Paul Heyman",
+    "SmackDown"
+   ],
+   [
+    "122",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "123",
+    "Scarlett",
+    "SmackDown"
+   ],
+   [
+    "124",
+    "Elton Prince",
+    "SmackDown"
+   ],
+   [
+    "125",
+    "Tommaso Ciampa",
+    "Raw"
+   ],
+   [
+    "126",
+    "Jade Cargill",
+    "WWE"
+   ],
+   [
+    "127",
+    "Kelani Jordan",
+    "NXT"
+   ],
+   [
+    "128",
+    "Akira Tozawa",
+    "Raw"
+   ],
+   [
+    "129",
+    "Maxxine Dupri",
+    "Raw"
+   ],
+   [
+    "130",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "131",
+    "Pete Dunne",
+    "SmackDown"
+   ],
+   [
+    "132",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Raw"
+   ],
+   [
+    "133",
+    "Shayna Baszler",
+    "Raw"
+   ],
+   [
+    "134",
+    "Fallon Henley",
+    "NXT"
+   ],
+   [
+    "135",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "136",
+    "Jimmy Uso",
+    "SmackDown"
+   ],
+   [
+    "137",
+    "Ken Shamrock",
+    "Legend"
+   ],
+   [
+    "138",
+    "Alexa Bliss",
+    "WWE"
+   ],
+   [
+    "139",
+    "Michin",
+    "SmackDown"
+   ],
+   [
+    "140",
+    "Blair Davenport",
+    "NXT"
+   ],
+   [
+    "141",
+    "Rey Mysterio",
+    "SmackDown"
+   ],
+   [
+    "142",
+    "Dakota Kai",
+    "SmackDown"
+   ],
+   [
+    "143",
+    "Sheamus",
+    "SmackDown"
+   ],
+   [
+    "144",
+    "Giovanni Vinci",
+    "Raw"
+   ],
+   [
+    "145",
+    "Brother Love",
+    "Legend"
+   ],
+   [
+    "146",
+    "Joe Coffey",
+    "NXT"
+   ],
+   [
+    "147",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "148",
+    "Andre Chase",
+    "NXT"
+   ],
+   [
+    "149",
+    "Miss Elizabeth",
+    "Legend"
+   ],
+   [
+    "150",
+    "\"The All Mighty\" Bobby Lashley",
+    "SmackDown"
+   ],
+   [
+    "151",
+    "Rezar",
+    "SmackDown"
+   ],
+   [
+    "152",
+    "Diamond Dallas Page",
+    "Legend"
+   ],
+   [
+    "153",
+    "Shotzi",
+    "SmackDown"
+   ],
+   [
+    "154",
+    "Grayson Waller",
+    "SmackDown"
+   ],
+   [
+    "155",
+    "Wendy Choo",
+    "NXT"
+   ],
+   [
+    "156",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "157",
+    "Kurt Angle",
+    "Legend"
+   ],
+   [
+    "158",
+    "X-Pac",
+    "Legend"
+   ],
+   [
+    "159",
+    "Montez Ford",
+    "SmackDown"
+   ],
+   [
+    "160",
+    "Booker T",
+    "Legend"
+   ],
+   [
+    "161",
+    "Ricochet",
+    "Raw"
+   ],
+   [
+    "162",
+    "Dijak",
+    "NXT"
+   ],
+   [
+    "163",
+    "Terry Funk",
+    "Legend"
+   ],
+   [
+    "164",
+    "The Great Khali",
+    "Legend"
+   ],
+   [
+    "165",
+    "Wes Lee",
+    "NXT"
+   ],
+   [
+    "166",
+    "Josh Briggs",
+    "NXT"
+   ],
+   [
+    "167",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "168",
+    "Apollo Crews",
+    "Raw"
+   ],
+   [
+    "169",
+    "Naomi",
+    "SmackDown"
+   ],
+   [
+    "170",
+    "Bubba Ray Dudley",
+    "Legend"
+   ],
+   [
+    "171",
+    "Rikishi",
+    "Legend"
+   ],
+   [
+    "172",
+    "Dragon Lee",
+    "SmackDown"
+   ],
+   [
+    "173",
+    "Tatanka",
+    "Legend"
+   ],
+   [
+    "174",
+    "Harley Race",
+    "Legend"
+   ],
+   [
+    "175",
+    "William Regal",
+    "Legend"
+   ],
+   [
+    "176",
+    "Julius Creed",
+    "Raw"
+   ],
+   [
+    "177",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "178",
+    "Austin Theory",
+    "SmackDown"
+   ],
+   [
+    "179",
+    "Nia Jax",
+    "Raw"
+   ],
+   [
+    "180",
+    "Terry Gordy",
+    "Legend"
+   ],
+   [
+    "181",
+    "Road Dogg",
+    "Legend"
+   ],
+   [
+    "182",
+    "Duke Hudson",
+    "NXT"
+   ],
+   [
+    "183",
+    "The Miz",
+    "Raw"
+   ],
+   [
+    "184",
+    "Ilja Dragunov",
+    "NXT"
+   ],
+   [
+    "185",
+    "Wolfgang",
+    "NXT"
+   ],
+   [
+    "186",
+    "Kairi Sane",
+    "SmackDown"
+   ],
+   [
+    "187",
+    "Lola Vice",
+    "NXT"
+   ],
+   [
+    "188",
+    "Ava",
+    "NXT"
+   ],
+   [
+    "189",
+    "Nikki Cross",
+    "Raw"
+   ],
+   [
+    "190",
+    "Candice LeRae",
+    "Raw"
+   ],
+   [
+    "191",
+    "Roman Reigns",
+    "SmackDown"
+   ],
+   [
+    "192",
+    "D-Von Dudley",
+    "Legend"
+   ],
+   [
+    "193",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "194",
+    "Isla Dawn",
+    "SmackDown"
+   ],
+   [
+    "195",
+    "Wren Sinclair",
+    "NXT"
+   ],
+   [
+    "196",
+    "Karl Anderson",
+    "SmackDown"
+   ],
+   [
+    "197",
+    "Luke Gallows",
+    "SmackDown"
+   ],
+   [
+    "198",
+    "Xavier Woods",
+    "Raw"
+   ],
+   [
+    "199",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "200",
+    "Carmella",
+    "Raw"
+   ]
+  ],
+  "Emergent": [
+   [
+    "1",
+    "Roxanne Perez",
+    "NXT"
+   ],
+   [
+    "2",
+    "Bron Breakker",
+    "SmackDown"
+   ],
+   [
+    "3",
+    "Wes Lee",
+    "NXT"
+   ],
+   [
+    "4",
+    "Thea Hail",
+    "NXT"
+   ],
+   [
+    "5",
+    "Solo Sikoa",
+    "SmackDown"
+   ],
+   [
+    "6",
+    "\"Dirty\" Dominik Mysterio",
+    "Raw"
+   ],
+   [
+    "7",
+    "Trick Williams",
+    "NXT"
+   ],
+   [
+    "8",
+    "Lexis King",
+    "NXT"
+   ],
+   [
+    "9",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "10",
+    "Carmelo Hayes",
+    "NXT"
+   ],
+   [
+    "11",
+    "Tatum Paxley",
+    "NXT"
+   ],
+   [
+    "12",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "13",
+    "Dragon Lee",
+    "SmackDown"
+   ],
+   [
+    "14",
+    "Tiffany Stratton",
+    "SmackDown"
+   ],
+   [
+    "15",
+    "Jade Cargill",
+    "SmackDown"
+   ],
+   [
+    "16",
+    "Oba Femi",
+    "NXT"
+   ],
+   [
+    "17",
+    "Cora Jade",
+    "NXT"
+   ],
+   [
+    "18",
+    "Nikkita Lyons",
+    "NXT"
+   ],
+   [
+    "19",
+    "Austin Theory",
+    "SmackDown"
+   ],
+   [
+    "20",
+    "Lola Vice",
+    "NXT"
+   ]
+  ],
+  "Prizmatic Entrances": [
+   [
+    "1",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "2",
+    "The Boogeyman",
+    "Legend"
+   ],
+   [
+    "3",
+    "The Miz",
+    "Raw"
+   ],
+   [
+    "4",
+    "Bray Wyatt",
+    "WWE"
+   ],
+   [
+    "5",
+    "R-Truth",
+    "Raw"
+   ],
+   [
+    "6",
+    "Damian Priest",
+    "Raw"
+   ],
+   [
+    "7",
+    "Undertaker",
+    "Legend"
+   ],
+   [
+    "8",
+    "The Godfather",
+    "Legend"
+   ],
+   [
+    "9",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "10",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "11",
+    "Lex Luger",
+    "Legend"
+   ],
+   [
+    "12",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "13",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "14",
+    "Batista",
+    "Legend"
+   ],
+   [
+    "15",
+    "John \"Bradshaw\" Layfield",
+    "Legend"
+   ],
+   [
+    "16",
+    "Razor Ramon",
+    "Legend"
+   ],
+   [
+    "17",
+    "\"Hollywood\" Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "18",
+    "Kofi Kingston",
+    "Raw"
+   ],
+   [
+    "19",
+    "Rey Mysterio",
+    "SmackDown"
+   ],
+   [
+    "20",
+    "Alexa Bliss",
+    "WWE"
+   ]
+  ],
+  "Rumble Performances": [
+   [
+    "1",
+    "Hulk Hogan",
+    "Legend"
+   ],
+   [
+    "2",
+    "Rey Mysterio",
+    "SmackDown"
+   ],
+   [
+    "3",
+    "Yokozuna",
+    "Legend"
+   ],
+   [
+    "4",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Raw"
+   ],
+   [
+    "5",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Raw"
+   ],
+   [
+    "6",
+    "Kane",
+    "Legend"
+   ],
+   [
+    "7",
+    "Chyna",
+    "Legend"
+   ],
+   [
+    "8",
+    "Triple H",
+    "Legend"
+   ],
+   [
+    "9",
+    "DIESEL",
+    "Legend"
+   ],
+   [
+    "10",
+    "Braun Strowman",
+    "Raw"
+   ],
+   [
+    "11",
+    "Roman Reigns",
+    "SmackDown"
+   ],
+   [
+    "12",
+    "\"Mr. Perfect\" Curt Hennig",
+    "Legend"
+   ],
+   [
+    "13",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "14",
+    "Rhea Ripley",
+    "Raw"
+   ],
+   [
+    "15",
+    "AJ Styles",
+    "SmackDown"
+   ],
+   [
+    "16",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ],
+   [
+    "17",
+    "Becky Lynch",
+    "Raw"
+   ],
+   [
+    "18",
+    "Bianca Belair",
+    "SmackDown"
+   ],
+   [
+    "19",
+    "John Cena",
+    "Legend"
+   ],
+   [
+    "20",
+    "Gunther",
+    "Raw"
+   ]
+  ],
+  "Color Blast": [
+   [
+    "1",
+    "Jade Cargill",
+    "SmackDown"
+   ],
+   [
+    "2",
+    "CM Punk",
+    "Raw"
+   ],
+   [
+    "3",
+    "Bret \"Hit Man\" Hart",
+    "Legend"
+   ],
+   [
+    "4",
+    "Liv Morgan",
+    "Raw"
+   ],
+   [
+    "5",
+    "Roman Reigns",
+    "SmackDown"
+   ],
+   [
+    "6",
+    "LA Knight",
+    "SmackDown"
+   ],
+   [
+    "7",
+    "Shawn Michaels",
+    "Legend"
+   ],
+   [
+    "8",
+    "The Rock",
+    "Legend"
+   ],
+   [
+    "9",
+    "\"The American Nightmare\" Cody Rhodes",
+    "Raw"
+   ],
+   [
+    "10",
+    "\"Stone Cold\" Steve Austin",
+    "Legend"
+   ]
+  ]
+ }
+}

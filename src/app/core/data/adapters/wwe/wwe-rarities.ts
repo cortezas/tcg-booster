@@ -3,7 +3,11 @@ import { RarityTier } from '../../../models';
 /** Rarezas de WWE (las genera scripts/build-wwe.ts) → nivel visual. "Refractor" es el holo inverso. */
 const WWE_RARITY_TIERS: Record<string, RarityTier> = {
   Base: 'common',
+  Uncommon: 'uncommon',
   Legend: 'rare',
+  Rare: 'rare',
+  Insert: 'ultra',
+  Variation: 'special',
   'Iconic Imprints': 'ultra',
   'Alternate Persona': 'special',
 };
@@ -15,6 +19,10 @@ export function wweRarityTier(rarity: string): RarityTier {
 export const WWE_RARITY_LABELS_ES: Record<string, string> = {
   Base: 'Base',
   Legend: 'Leyenda',
+  Uncommon: 'Poco común',
+  Rare: 'Rara',
+  Insert: 'Inserto',
+  Variation: 'Variante',
   'Iconic Imprints': 'Iconic Imprints',
   'Alternate Persona': 'Alternate Persona',
 };

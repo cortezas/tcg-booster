@@ -43,18 +43,22 @@ export class WweAdapter implements GameDataAdapter {
     const sets = await firstValueFrom(this.http.get<Expansion[]>(`${DATA_ROOT}/sets.json`));
     return sets.map((s) => ({
       ...s,
-      coverUrl: s.coverUrl || wweCardArt({ name: 'Alternate Persona', number: '', rarity: 'Alternate Persona', supertype: 'Legend' }),
+      coverUrl: s.coverUrl?.startsWith('cs:')
+        ? this.csBase + s.coverUrl.slice(3)
+        : s.coverUrl || wweCardArt({ name: 'Alternate Persona', number: '', rarity: 'Alternate Persona', supertype: 'Legend' }),
     }));
   }
 
   async loadCards(expansionId: string): Promise<Card[]> {
-    const [cards, uploaded] = await Promise.all([
+    const [cards, uploaded, sets] = await Promise.all([
       firstValueFrom(this.http.get<Card[]>(`${DATA_ROOT}/cards/${encodeURIComponent(expansionId)}.json`)),
       this.images.imagesFor(this.gameId, expansionId),
+      firstValueFrom(this.http.get<Expansion[]>(`${DATA_ROOT}/sets.json`)),
     ]);
+    const setName = sets.find((s) => s.id === expansionId)?.name;
     return cards.map((c) => {
       const cs = c.imageSmall.startsWith('cs:') ? this.csBase + c.imageSmall.slice(3) : c.imageSmall;
-      const url = uploaded.get(c.id) || cs || wweCardArt(c);
+      const url = uploaded.get(c.id) || cs || wweCardArt(c, setName);
       return { ...c, imageSmall: url, imageLarge: url };
     });
   }

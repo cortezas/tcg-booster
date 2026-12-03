@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { DropdownComponent } from '../../shared/components/dropdown/dropdown.component';
+
 import { CardImagesService } from '../../core/data/card-images.service';
 import { CatalogService } from '../../core/data/catalog.service';
-import { Card } from '../../core/models';
+import { Card, Expansion } from '../../core/models';
 
 /** Juegos con fotos subidas por el admin (sin imágenes con permiso para todos). */
 export const PHOTO_GAMES = [
@@ -21,11 +23,11 @@ export function numberKey(n: string): string {
 
 /**
  * Admin → Imágenes (WWE, Topps NBA): subir la foto de cada carta. Toca una carta para subir la suya, o elige varias
- * fotos a la vez nombradas con el número de la carta ("12.jpg", "226.webp") y se asignan solas.
+ * fotos a la vez nombradas con el número de la carta ("12.jpg", "226.webp") y se asignan solas a la expansión elegida.
  */
 @Component({
   selector: 'app-admin-images-page',
-  imports: [RouterLink],
+  imports: [RouterLink, DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page admin-images">
@@ -43,9 +45,15 @@ export function numberKey(n: string): string {
         }
       </div>
 
+      @if (expansionOptions().length > 1) {
+        <div class="exp">
+          <app-dropdown label="Expansión" [options]="expansionOptions()" [value]="expansionId() ?? ''" (changed)="pickExpansion($any($event))" />
+        </div>
+      }
+
       <p class="muted small intro">
         Se guardan en un almacenamiento privado: solo las ven los usuarios con cuenta. Para subir muchas de golpe,
-        nombra cada foto con el número de la carta tal cual sale en la app (por ejemplo <span class="num">12.jpg</span>,
+        elige la expansión y nombra cada foto con el número de la carta tal cual sale en la app (por ejemplo <span class="num">12.jpg</span>,
         <span class="num">AD-1.jpg</span> o <span class="num">V-25.webp</span>).
       </p>
 
@@ -101,6 +109,10 @@ export function numberKey(n: string): string {
   styles: `
     .intro {
       margin: 0 0 14px;
+    }
+    .exp {
+      width: min(100%, 320px);
+      margin-bottom: 12px;
     }
     .bulk {
       width: 100%;
@@ -195,17 +207,37 @@ export class AdminImagesPage {
     loader: async ({ params: game }) => {
       const expansions = await this.catalog.expansions(game);
       const lists = await Promise.all(expansions.map((e) => this.catalog.cards(game, e.id)));
-      return lists.flat();
+      return { expansions, cards: lists.flat() };
     },
   });
 
+  /** Expansión elegida (por defecto, la primera): la subida en lote solo busca números en ella. */
+  private readonly chosenExpansion = signal<string | null>(null);
+  private readonly expansions = computed<Expansion[]>(() => (this.data.hasValue() ? this.data.value().expansions : []));
+  protected readonly expansionId = computed(() => {
+    const id = this.chosenExpansion();
+    const list = this.expansions();
+    return list.some((e) => e.id === id) ? id : (list[0]?.id ?? null);
+  });
+  protected readonly expansionOptions = computed(() => this.expansions().map((e) => ({ value: e.id, label: e.name })));
+
+  protected pickExpansion(id: string): void {
+    this.chosenExpansion.set(id);
+    this.message.set(null);
+  }
+
   protected pick(game: PhotoGame): void {
     this.game.set(game);
+    this.chosenExpansion.set(null);
     this.uploaded.set(new Set());
     this.message.set(null);
   }
 
-  protected readonly cards = computed<Card[]>(() => this.data.value() ?? []);
+  protected readonly cards = computed<Card[]>(() => {
+    if (!this.data.hasValue()) return [];
+    const exp = this.expansionId();
+    return this.data.value().cards.filter((c) => c.expansionId === exp);
+  });
   protected hasPhoto(id: string): boolean {
     if (this.uploaded().has(id)) return true;
     const c = this.cards().find((x) => x.id === id);
