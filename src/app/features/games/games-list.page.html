@@ -127,7 +127,7 @@
             }
             <strong class="mine__name">{{ t.game.name }}</strong>
             <span class="mine__meta">
-              @if (t.expansions !== null) { {{ t.expansions }} expansiones · }<span class="num">{{ t.owned.toLocaleString('es-ES') }}</span> cartas
+              @if (t.expansions !== null) { {{ t.expansions }} {{ t.expansions === 1 ? 'expansión' : 'expansiones' }} · }<span class="num">{{ t.owned.toLocaleString('es-ES') }}</span> {{ t.owned === 1 ? 'carta' : 'cartas' }}
             </span>
             <span class="mine__progress">
               <span class="bar" aria-hidden="true"><span [style.width.%]="t.pct"></span></span>
