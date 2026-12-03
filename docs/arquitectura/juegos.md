@@ -257,7 +257,7 @@ del dorso.
   admin (Admin → Imágenes tiene selector WWE / NBA · Topps, `PHOTO_GAMES`) o diseño propio `toppsNbaCardArt`
   (colores del equipo). Refractor = holo inverso. Sobre de 8 con hits ajustados (`topps-nba.pack-configs.json`).
 
-### Cómics · Marvel y DC (`adapters/comics`, 03-12-2026, solo admin)
+### Cómics · Marvel y DC (`adapters/comics`, 03-12-2026; públicos desde la v2, 04-12-2026)
 
 - `npx tsx scripts/ingest-comics.ts`: una carta por número de las series de `scripts/data/comics-sets.ts`
   (59 expansiones, 11.384 cartas, todas con portada): series largas partidas por tramos, continuaciones con varios
@@ -284,7 +284,7 @@ del dorso.
   `backVariant()` (`supertype` = Marvel / DC). Se generan con `python scripts/comics-backs.py`. En la ficha, la cifra
   de «Mercado» pasa a «Portada» (fecha) y la hoja «Te falta» no enseña precio de TCGplayer.
 
-### Anime (`adapters/anime`, 03-12-2026, solo admin)
+### Anime (`adapters/anime`, 03-12-2026; público desde la v2, 04-12-2026)
 
 - `npx tsx scripts/ingest-anime.ts`: **AniList** (API GraphQL pública, gratis para uso no comercial, sin clave; 30
   peticiones/min, se espera 2,2 s). Caché en `scripts/.cache/anilist` (ignorada por git). Solo obras no adultas.
