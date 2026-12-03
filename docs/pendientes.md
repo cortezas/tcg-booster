@@ -14,8 +14,10 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
      Dragon Ball 1/23.083 no puede valer lo mismo que una dorada 1/800). Decidir si se tocan las probabilidades o los
      precios (propuesta antes de tocar nada).
    - Después: precio de los sobres de la tienda y polvo por convertir repetidas, en cliente y SQL a la vez.
-2. [ ] **Pase de temporada nuevo**: hasta el nivel 100, dura 2 semanas, premios en todos los niveles. La temporada
-   actual se queda bloqueada para los de producción (lo recogido se conserva).
+2. [x] **Pase de temporada nuevo** (03-12-2026): temporada 2 «Bóveda Abisal», 100 niveles, del 05-12 al 19-12, premio en
+   todos los niveles de las dos columnas, 6 dorsos nuevos. La 1 se cierra al empezar la 2 (lo recogido se conserva:
+   comodines, sobres, dorsos y títulos). Ver `docs/arquitectura/economia.md` → Pase de temporada. Si el lanzamiento se
+   retrasa, mover `start` de la 2 y `end` de la 1 en `SEASONS` (`season.ts`) al día de la subida.
 3. [ ] **Dorsos, marcos y títulos** para el perfil (tablas nuevas + "Para tu perfil" en la tienda), si no es muy largo.
 4. [ ] **Repetir una expansión ("loop")**: al completarla, volver a empezarla para conseguir más copias (y más doradas),
    con algo que lo premie. Idea del usuario, por diseñar.
@@ -128,7 +130,7 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
 
 Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de la subida del finde.
 
-- [ ] **Reiniciar el pase de temporada con la actualización** (el usuario, 02-12-2026): temporada nueva (`SEASON` con id
+- [x] **Reiniciar el pase de temporada con la actualización** (el usuario, 02-12-2026; hecho el 03-12, temporada 2): temporada nueva (`SEASON` con id
       nuevo, p. ej. `s2`, fechas y nombre) que empiece al subir el rediseño, con premios en TODOS los niveles y en las dos
       columnas (como el diseño: sobres premium, polvo, dorsos, marcos, títulos, caja premium a elegir, "fundir gratis"…),
       premio grande cada 5. Así no se mueve lo ya recogido de la temporada 1. Decidir qué pasa con lo de la S1 (comodines y

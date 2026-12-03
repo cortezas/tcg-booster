@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { InsufficientDustError } from '../../core/collection/collection.repository';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Challenge, CHALLENGE_POINTS, weekKey, weekStart, weeklyChallenges } from '../../core/economy/challenges';
-import { daysLeft, DAILY_CAP, ELITE_CHALLENGES, isBigLevel, MAX_LEVEL, Reward, REWARDS, RewardKind, WILDCARD_NAME, XP } from '../../core/economy/season';
+import { daysLeft, DAILY_CAP, ELITE_CHALLENGES, isBigLevel, MAX_LEVEL, Reward, REWARDS, RewardKind, SEASON, SEASONS, WILDCARD_NAME, XP } from '../../core/economy/season';
 import { SeasonService } from '../../core/economy/season.service';
 import { SocialExtrasService } from '../../core/social/extras.service';
 
@@ -66,13 +66,14 @@ export class SeasonPage {
   protected readonly DAILY_CAP = DAILY_CAP;
   protected readonly ELITE_CHALLENGES = ELITE_CHALLENGES;
   protected readonly MAX_LEVEL = MAX_LEVEL;
+  protected readonly seasonNo = SEASONS.findIndex((x) => x.id === SEASON.id) + 1;
   protected readonly days = daysLeft();
   protected readonly WILDCARD_NAME = WILDCARD_NAME;
 
   protected readonly tab = signal<'premios' | 'retos'>('premios');
   protected readonly msg = signal<string | null>(null);
   protected readonly busy = signal<string | null>(null);
-  /** Premio del 50 con elección (carta exclusiva o comodín estelar). */
+  /** Premio del último nivel con elección (carta exclusiva o comodín estelar). */
   protected readonly choosing = signal<Reward | null>(null);
   protected readonly sparkKey = signal<{ id: string; key: number } | null>(null);
   /** Compra del Élite: primer toque pide confirmación (se cancela a los 4 s). */
@@ -197,7 +198,7 @@ export class SeasonPage {
       await this.s.claim(r, choice);
       this.choosing.set(null);
       this.sparkKey.set({ id: r.id, key: Date.now() });
-      if (!quiet) this.msg.set(choice === 'wild_star' ? 'Recogido: Comodín estelar' : choice === 'card' ? 'Recogida: Guardiana Estelar' : `Recogido: ${r.name}`);
+      if (!quiet) this.msg.set(choice === 'wild_star' ? 'Recogido: Comodín estelar' : choice === 'card' ? `Recogida: ${SEASON.card}` : `Recogido: ${r.name}`);
     } catch {
       this.msg.set('No se pudo recoger. Inténtalo otra vez.');
     } finally {

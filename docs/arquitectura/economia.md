@@ -71,7 +71,19 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 
 ### Pase de temporada (`core/economy/season.ts`, `season.service.ts`, `features/season`, migración `*_season_pass.sql`)
 
-- Temporada 1 "Bóveda Estelar" (`SEASON`, 6 semanas). 50 niveles, `levelCost(n) = 600 + 30·(n-1)`: ~5.000 sobres para el 50
+- **Temporadas** (`SEASONS` en `season.ts`; `SEASON` = la última que ya ha empezado, `MAX_LEVEL`/`REWARDS` salen de
+  ella). Al empezar una nueva la anterior queda cerrada (no da XP ni se recoge), pero lo conseguido sigue:
+  `SeasonService` lee `season_claims`/`season_uses` de todas las temporadas; los comodines y sobres se gastan de la más
+  antigua que tenga (`seasonOf`, con su `p_season`) y los dorsos y títulos salen de `ALL_REWARDS`. En local, una clave
+  `tb-season-<id>` por temporada. Sin migración: el servidor ya guardaba todo por temporada.
+- **Temporada 2 "Bóveda Abisal"** (03-12-2026, del 05-12 al 19-12): 100 niveles, `levelCost = 500 + 10·(n-1)` (98.010 XP;
+  con el ritmo de producción, los que más juegan llegan en ~9 días, la mediana ronda el 80). Premio en todos los niveles
+  de las dos columnas (`fillLevels`: los huecos, polvo creciente y cada 4 un sobre con hit; polvo ≤ 2.000 por premio,
+  tope de `season_claim`). Dorsos Coral, Marea, Abismo (gratis) y Perla, Leviatán, Kraken (élite), generados con
+  `python scripts/season-backs.py` (SVG propio → Chrome sin ventana → JPG). En el 100, la carta "Centinela Abisal" (CSS,
+  `.prize__card[data-season='s2']`) o un Comodín estelar. **Vista previa en desarrollo**: `?temporada=s2` (se recuerda en
+  la pestaña; `?temporada=` la quita) la pone como actual empezada hace 3 días. Pruébala solo en modo demo.
+- Temporada 1 "Bóveda Estelar" (29-11 → 05-12, cerrada al empezar la 2). 50 niveles, `levelCost(n) = 600 + 30·(n-1)`: ~5.000 sobres para el 50
   (ritmo real: los que más juegan abren 600-750 sobres al día). XP (`XP`): sobre 10, carta nueva 1, ultra/ilustración
   25, especial/hiper 60, sobre del día 150, reto semanal 600, duelo ganado 100. **Tope diario**: más de 3.000 XP de sobres
   en un día cuenta un 25 % (`cappedDay`). La XP no se guarda: sale de los sobres de la temporada (`getOpeningsSince`) y

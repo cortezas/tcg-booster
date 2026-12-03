@@ -924,6 +924,32 @@
     z-index: 1;
   }
 }
+// Temporada 2 (Bóveda Abisal): la Centinela, en tonos de fondo marino con una perla en lugar de la estrella.
+.prize__card[data-season='s2'] {
+  .prize__face {
+    background:
+      radial-gradient(circle at 50% 38%, #ffffff 0 5%, #d9f6ff 11%, transparent 30%),
+      conic-gradient(from 160deg at 50% 38%, #031a2e, #0e5c7a, #22d3ee, #9be7e0, #3b82f6, #0b2547, #031a2e);
+    box-shadow:
+      0 16px 40px -12px rgb(34 211 238 / 0.5),
+      0 0 0 1px rgb(255 255 255 / 0.2);
+
+    &::before {
+      border-color: rgb(210 245 255 / 0.8);
+    }
+  }
+  .prize__star {
+    width: 34%;
+    clip-path: circle(50%);
+    background: radial-gradient(circle at 35% 30%, #fff 0 18%, #e6f6ff 40%, #9fc9de 75%, #6d9bb5);
+    filter: drop-shadow(0 0 12px #bff3ff);
+  }
+  .prize__serial {
+    color: #021522;
+    background: linear-gradient(90deg, #e6fbff, #8ee3f5);
+  }
+}
+
 @keyframes float-rot {
   0%,
   100% {

@@ -6,9 +6,9 @@
       <strong class="num" [class.sk-text]="!s.loaded()">{{ s.info().level }}</strong>
     </div>
     <div class="hero__main">
-      <span class="hero__eyebrow">Temporada 1</span>
+      <span class="hero__eyebrow">Temporada {{ seasonNo }}</span>
       <h1 class="hero__title" id="season-title">
-        <span class="hero__season">Temporada 1 · </span>{{ s.season.name }}
+        <span class="hero__season">Temporada {{ seasonNo }} · </span>{{ s.season.name }}
         <span class="visually-hidden">, nivel {{ s.info().level }}</span>
       </h1>
       <p class="hero__meta">
@@ -200,13 +200,13 @@
     </div>
 
     <div class="panel panel--prize">
-      <div class="prize__card" [class.owned]="s.hasSeasonCard()" aria-hidden="true">
-        <div class="prize__face"><span class="prize__serial">S1</span><div class="prize__star"></div><span class="prize__name">Guardiana Estelar</span></div>
+      <div class="prize__card" [class.owned]="s.hasSeasonCard()" [attr.data-season]="s.season.id" aria-hidden="true">
+        <div class="prize__face"><span class="prize__serial">S{{ seasonNo }}</span><div class="prize__star"></div><span class="prize__name">{{ s.season.card }}</span></div>
       </div>
       <div>
-        <h3>Premio del nivel 50</h3>
+        <h3>Premio del nivel {{ MAX_LEVEL }}</h3>
         <p class="hint">
-          @if (s.hasSeasonCard()) { ¡La Guardiana Estelar es tuya! } @else { Guardiana Estelar: carta exclusiva que no sale en ningún sobre. O cámbiala por un Comodín estelar. }
+          @if (s.hasSeasonCard()) { ¡{{ s.season.card }} es tuya! } @else { {{ s.season.card }}: carta exclusiva que no sale en ningún sobre. O cámbiala por un Comodín estelar. }
         </p>
       </div>
     </div>
@@ -281,11 +281,11 @@
 @if (choosing(); as r) {
   <div class="choice" role="dialog" aria-modal="true" aria-labelledby="choice-title">
     <div class="choice__box">
-      <h2 id="choice-title">¡Nivel 50! Elige tu premio</h2>
+      <h2 id="choice-title">¡Nivel {{ MAX_LEVEL }}! Elige tu premio</h2>
       <div class="choice__opts">
         <button type="button" class="choice__opt" [disabled]="!!busy()" (click)="doClaim(r, 'card')">
-          <div class="prize__card mini"><div class="prize__face"><div class="prize__star"></div></div></div>
-          <strong>Guardiana Estelar</strong>
+          <div class="prize__card mini" [attr.data-season]="s.season.id"><div class="prize__face"><div class="prize__star"></div></div></div>
+          <strong>{{ s.season.card }}</strong>
           <span>Carta exclusiva de la temporada</span>
         </button>
         <button type="button" class="choice__opt" [disabled]="!!busy()" (click)="doClaim(r, 'wild_star')">

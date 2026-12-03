@@ -10,6 +10,7 @@ import { weekStart } from './challenges';
 import { addToDay, DailyChallenge, dailyChallengeXp, dailyChallenges, DayStats, EMPTY_DAY } from './daily-challenges';
 import { activeSeasonBack, setSeasonBack } from './season-cosmetics';
 import {
+  ALL_REWARDS,
   cappedDay,
   ELITE_CHALLENGES,
   ELITE_PRICE,
@@ -20,6 +21,7 @@ import {
   REWARDS,
   RewardKind,
   SEASON,
+  SEASONS,
   seasonEndMs,
   seasonStartMs,
   WILDCARD_MAX,
@@ -35,12 +37,21 @@ interface Claim {
   amount: number;
 }
 
+/** Lo reclamado y lo gastado, con su temporada (lo de las anteriores se sigue pudiendo usar). */
+interface SeasonClaim extends Claim {
+  season: string;
+}
+interface SeasonUse {
+  season: string;
+  kind: ItemKind;
+}
+
 interface LocalState {
   claims: Claim[];
   uses: ItemKind[];
 }
 
-const LOCAL_KEY = `tb-season-${SEASON.id}`;
+const localKey = (season: string) => `tb-season-${season}`;
 const SEEN_KEY = `tb-season-seen-${SEASON.id}`;
 const TITLE_KEY = 'tb-season-title';
 
@@ -74,8 +85,11 @@ export class SeasonService {
   private readonly seenIds = new Set<number>();
   readonly loaded = signal(false);
 
-  readonly claims = signal<readonly Claim[]>([]);
-  private readonly uses = signal<readonly ItemKind[]>([]);
+  /** Todo lo reclamado y gastado, de todas las temporadas. */
+  private readonly allClaims = signal<readonly SeasonClaim[]>([]);
+  private readonly uses = signal<readonly SeasonUse[]>([]);
+  /** Lo reclamado en la temporada actual. */
+  readonly claims = computed<readonly Claim[]>(() => this.allClaims().filter((c) => c.season === SEASON.id));
 
   /** Retos semanales reclamados durante la temporada. */
   readonly seasonChallenges = computed(() => {
@@ -133,17 +147,37 @@ export class SeasonService {
     REWARDS.filter((r) => r.level <= this.info().level && !this.claimed().has(r.id) && (r.lane === 'free' || this.eliteUnlocked())),
   );
 
-  /** Unidades disponibles de cada comodín / sobre especial. */
-  readonly items = computed(() => {
-    const out: Partial<Record<ItemKind, number>> = {};
-    for (const c of this.claims()) if ((ITEMS as readonly string[]).includes(c.kind)) out[c.kind as ItemKind] = (out[c.kind as ItemKind] ?? 0) + c.amount;
-    for (const u of this.uses()) out[u] = (out[u] ?? 0) - 1;
+  /** Unidades disponibles de cada comodín / sobre especial, por temporada (se guardan y se gastan en la suya). */
+  private readonly itemsBySeason = computed(() => {
+    const out = new Map<string, Partial<Record<ItemKind, number>>>();
+    const of = (season: string) => out.get(season) ?? (out.set(season, {}), out.get(season)!);
+    for (const c of this.allClaims()) {
+      if (!(ITEMS as readonly string[]).includes(c.kind)) continue;
+      const m = of(c.season);
+      m[c.kind as ItemKind] = (m[c.kind as ItemKind] ?? 0) + c.amount;
+    }
+    for (const u of this.uses()) {
+      const m = of(u.season);
+      m[u.kind] = (m[u.kind] ?? 0) - 1;
+    }
     return out;
   });
+  /** Unidades disponibles de cada comodín / sobre especial (de todas las temporadas). */
+  readonly items = computed(() => {
+    const out: Partial<Record<ItemKind, number>> = {};
+    for (const m of this.itemsBySeason().values()) for (const [k, n] of Object.entries(m)) out[k as ItemKind] = (out[k as ItemKind] ?? 0) + Math.max(0, n);
+    return out;
+  });
+  /** De qué temporada se gasta uno (las más antiguas primero). */
+  private seasonOf(kind: ItemKind): string | null {
+    for (const s of SEASONS) if ((this.itemsBySeason().get(s.id)?.[kind] ?? 0) > 0) return s.id;
+    return null;
+  }
 
-  /** Dorsos y títulos conseguidos, y la carta exclusiva. */
-  readonly ownedBacks = computed(() => REWARDS.filter((r) => r.kind === 'back' && this.claimed().has(r.id)).map((r) => r.value!));
-  readonly ownedTitles = computed(() => REWARDS.filter((r) => r.kind === 'title' && this.claimed().has(r.id)).map((r) => r.value!));
+  /** Dorsos y títulos conseguidos (de cualquier temporada), y la carta exclusiva de esta. */
+  private readonly claimedAll = computed(() => new Set(this.allClaims().map((c) => `${c.season}/${c.rewardId}`)));
+  readonly ownedBacks = computed(() => ALL_REWARDS.filter((r) => r.kind === 'back' && this.claimedAll().has(`${r.season}/${r.id}`)).map((r) => r.value!));
+  readonly ownedTitles = computed(() => ALL_REWARDS.filter((r) => r.kind === 'title' && this.claimedAll().has(`${r.season}/${r.id}`)).map((r) => r.value!));
   readonly hasSeasonCard = computed(() => this.claims().some((c) => c.kind === 'card'));
 
   readonly activeBack = activeSeasonBack;
@@ -231,20 +265,28 @@ export class SeasonService {
 
   private async loadClaims(): Promise<void> {
     if (!this.supabase.enabled) {
-      const st = readLocal<LocalState>(LOCAL_KEY, { claims: [], uses: [] });
-      this.claims.set(st.claims);
-      this.uses.set(st.uses);
+      const claims: SeasonClaim[] = [];
+      const uses: SeasonUse[] = [];
+      for (const s of SEASONS) {
+        const st = readLocal<LocalState>(localKey(s.id), { claims: [], uses: [] });
+        claims.push(...st.claims.map((c) => ({ ...c, season: s.id })));
+        uses.push(...st.uses.map((kind) => ({ season: s.id, kind })));
+      }
+      this.allClaims.set(claims);
+      this.uses.set(uses);
       return;
     }
     const db = await this.db();
     const [c, u] = await Promise.all([
-      db.from('season_claims').select('reward_id, kind, amount').eq('season', SEASON.id),
-      db.from('season_uses').select('kind').eq('season', SEASON.id),
+      db.from('season_claims').select('season, reward_id, kind, amount'),
+      db.from('season_uses').select('season, kind'),
     ]);
     if (c.error) throw c.error;
     if (u.error) throw u.error;
-    this.claims.set((c.data as { reward_id: string; kind: RewardKind; amount: number }[]).map((r) => ({ rewardId: r.reward_id, kind: r.kind, amount: r.amount })));
-    this.uses.set((u.data as { kind: ItemKind }[]).map((r) => r.kind));
+    this.allClaims.set(
+      (c.data as { season: string; reward_id: string; kind: RewardKind; amount: number }[]).map((r) => ({ season: r.season, rewardId: r.reward_id, kind: r.kind, amount: r.amount })),
+    );
+    this.uses.set(u.data as SeasonUse[]);
   }
 
   /** Reclama un premio. En el 50 gratis se elige: la carta exclusiva o el comodín estelar. */
@@ -259,28 +301,30 @@ export class SeasonService {
     } else {
       if (kind === 'dust') await this.collection.addDust(amount);
     }
-    this.claims.update((list) => [...list, { rewardId: reward.id, kind, amount }]);
+    this.allClaims.update((list) => [...list, { season: SEASON.id, rewardId: reward.id, kind, amount }]);
     this.saveLocal();
   }
 
   /** Gasta un sobre con hit / dorado. Devuelve false si no quedaba. */
   async usePack(kind: 'hit_pack' | 'gold_pack'): Promise<boolean> {
-    if ((this.items()[kind] ?? 0) < 1) return false;
+    const season = this.seasonOf(kind);
+    if (!season) return false;
     if (this.supabase.enabled) {
-      const { error } = await (await this.db()).rpc('season_use_pack', { p_season: SEASON.id, p_kind: kind });
+      const { error } = await (await this.db()).rpc('season_use_pack', { p_season: season, p_kind: kind });
       if (error) return false;
     }
-    this.uses.update((u) => [...u, kind]);
+    this.uses.update((u) => [...u, { season, kind }]);
     this.saveLocal();
     return true;
   }
 
   /** Canjea un comodín por una carta que te falte. */
   async redeem(kind: keyof typeof WILDCARD_MAX, card: { cardId: string; gameId: GameId; expansionId: string }): Promise<void> {
-    if ((this.items()[kind] ?? 0) < 1) throw new Error('No te quedan comodines de ese tipo');
+    const season = this.seasonOf(kind);
+    if (!season) throw new Error('No te quedan comodines de ese tipo');
     if (this.supabase.enabled) {
       const { error } = await (await this.db()).rpc('season_redeem_wildcard', {
-        p_season: SEASON.id,
+        p_season: season,
         p_kind: kind,
         p_card_id: card.cardId,
         p_game_id: card.gameId,
@@ -291,7 +335,7 @@ export class SeasonService {
     } else {
       await this.collection.grantCard(card);
     }
-    this.uses.update((u) => [...u, kind]);
+    this.uses.update((u) => [...u, { season, kind }]);
     this.saveLocal();
   }
 
@@ -336,7 +380,11 @@ export class SeasonService {
 
   private saveLocal(): void {
     if (this.supabase.enabled) return;
-    writeLocal(LOCAL_KEY, { claims: [...this.claims()], uses: [...this.uses()] } satisfies LocalState);
+    for (const s of SEASONS) {
+      const claims = this.allClaims().filter((c) => c.season === s.id).map(({ rewardId, kind, amount }) => ({ rewardId, kind, amount }));
+      const uses = this.uses().filter((u) => u.season === s.id).map((u) => u.kind);
+      if (claims.length || uses.length) writeLocal(localKey(s.id), { claims, uses } satisfies LocalState);
+    }
   }
 
   private db(): Promise<SupabaseClient> {

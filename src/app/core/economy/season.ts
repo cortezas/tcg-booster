@@ -1,3 +1,5 @@
+import { isDevMode } from '@angular/core';
+
 import { PackOpening, RarityTier, tierScore } from '../models';
 
 /**
@@ -10,12 +12,17 @@ export interface Season {
   /** Inicio y fin (fechas locales, fin exclusivo). */
   start: string;
   end: string;
+  maxLevel: number;
+  /** XP para pasar del nivel n al n+1 = base + step·(n-1). */
+  cost: { base: number; step: number };
+  rewards: readonly Reward[];
+  /** Carta exclusiva del último nivel gratis (se elige ella o un Comodín estelar). */
+  card: string;
+  /** Etiqueta corta (dorsos, carta): T1, T2… */
+  short: string;
 }
 
-export const SEASON: Season = { id: 's1', name: 'Bóveda Estelar', start: '2026-11-29', end: '2027-01-10' };
-export const MAX_LEVEL = 50;
-
-/** XP de cada cosa. Pensado para ~5.000 sobres hasta el nivel 50 en 6 semanas (ver CLAUDE.md). */
+/** XP de cada cosa. */
 export const XP = {
   pack: 10,
   newCard: 1,
@@ -31,8 +38,8 @@ export const DAILY_CAP = 3000;
 export const OVER_CAP = 0.25;
 
 /** XP para pasar del nivel n al n+1. */
-export function levelCost(n: number): number {
-  return 600 + 30 * (n - 1);
+export function levelCost(n: number, season: Season = SEASON): number {
+  return season.cost.base + season.cost.step * (n - 1);
 }
 
 export interface LevelInfo {
@@ -43,14 +50,15 @@ export interface LevelInfo {
   total: number;
 }
 
-export function levelFromXp(total: number): LevelInfo {
+export function levelFromXp(total: number, season: Season = SEASON): LevelInfo {
+  const max = season.maxLevel;
   let level = 1;
   let left = total;
-  while (level < MAX_LEVEL && left >= levelCost(level)) {
-    left -= levelCost(level);
+  while (level < max && left >= levelCost(level, season)) {
+    left -= levelCost(level, season);
     level++;
   }
-  return { level, into: level >= MAX_LEVEL ? levelCost(MAX_LEVEL) : left, need: levelCost(Math.min(level, MAX_LEVEL)), total };
+  return { level, into: level >= max ? levelCost(max, season) : left, need: levelCost(Math.min(level, max), season), total };
 }
 
 /** XP "en bruto" de un sobre (antes del tope diario). */
@@ -75,14 +83,17 @@ export function localDay(ms: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export function seasonStartMs(season = SEASON): number {
-  const [y, m, d] = season.start.split('-').map(Number);
+function dateMs(day: string): number {
+  const [y, m, d] = day.split('-').map(Number);
   return new Date(y, m - 1, d).getTime();
 }
 
+export function seasonStartMs(season = SEASON): number {
+  return dateMs(season.start);
+}
+
 export function seasonEndMs(season = SEASON): number {
-  const [y, m, d] = season.end.split('-').map(Number);
-  return new Date(y, m - 1, d).getTime();
+  return dateMs(season.end);
 }
 
 export function daysLeft(now = Date.now(), season = SEASON): number {
@@ -116,7 +127,8 @@ const r = (lane: Reward['lane'], level: number, kind: RewardKind, name: string, 
   ...extra,
 });
 
-export const REWARDS: readonly Reward[] = [
+/** Temporada 1, «Bóveda Estelar» (29-11 → 05-12-2026): 50 niveles. */
+const S1_REWARDS: readonly Reward[] = [
   r('free', 1, 'dust', '100 de polvo', 100),
   r('free', 3, 'hit_pack', 'Sobre premium con hit'),
   r('free', 5, 'back', 'Dorso Nebulosa', 1, { value: 'season-nebulosa' }),
@@ -152,6 +164,143 @@ export const REWARDS: readonly Reward[] = [
   r('elite', 46, 'wild_ultra', '2 comodines de ultra', 2),
   r('elite', 50, 'wild_star', 'Comodín estelar', 1, { big: true }),
 ];
+
+/**
+ * Temporada 2, «Bóveda Abisal» (2 semanas, 100 niveles). Con la economía nueva el polvo da poco al lado de lo que se
+ * gana abriendo (≈55 por sobre): los premios fuertes son comodines y sobres premium. Polvo ≤ 2.000 por premio (tope de
+ * `season_claim` en el servidor).
+ */
+const S2_HIGHLIGHTS: readonly Reward[] = [
+  r('free', 1, 'dust', '500 de polvo', 500),
+  r('free', 3, 'hit_pack', 'Sobre premium con hit'),
+  r('free', 5, 'back', 'Dorso Coral', 1, { value: 'season-coral' }),
+  r('free', 7, 'dust', '500 de polvo', 500),
+  r('free', 10, 'hit_pack', '2 sobres premium con hit', 2, { big: true }),
+  r('free', 12, 'wild_rare', 'Comodín de rara'),
+  r('free', 15, 'dust', '1.000 de polvo', 1000),
+  r('free', 18, 'hit_pack', '2 sobres premium con hit', 2),
+  r('free', 20, 'title', 'Título: Buceador', 1, { value: 'Buceador' }),
+  r('free', 23, 'wild_rare', 'Comodín de rara'),
+  r('free', 25, 'back', 'Dorso Marea', 1, { value: 'season-marea', big: true }),
+  r('free', 28, 'dust', '1.000 de polvo', 1000),
+  r('free', 30, 'gold_pack', 'Sobre premium dorado'),
+  r('free', 33, 'wild_ultra', 'Comodín de ultra'),
+  r('free', 36, 'hit_pack', '3 sobres premium con hit', 3),
+  r('free', 40, 'wild_special', 'Comodín de especial', 1, { big: true }),
+  r('free', 43, 'dust', '1.500 de polvo', 1500),
+  r('free', 45, 'gold_pack', 'Sobre premium dorado'),
+  r('free', 48, 'title', 'Título: Abisal', 1, { value: 'Abisal' }),
+  r('free', 50, 'back', 'Dorso Abismo', 1, { value: 'season-abismo', big: true }),
+  r('free', 53, 'wild_rare', '2 comodines de rara', 2),
+  r('free', 56, 'hit_pack', '3 sobres premium con hit', 3),
+  r('free', 60, 'gold_pack', '2 sobres premium dorados', 2, { big: true }),
+  r('free', 63, 'dust', '2.000 de polvo', 2000),
+  r('free', 66, 'wild_ultra', 'Comodín de ultra'),
+  r('free', 70, 'wild_special', 'Comodín de especial', 1, { big: true }),
+  r('free', 73, 'hit_pack', '3 sobres premium con hit', 3),
+  r('free', 76, 'dust', '2.000 de polvo', 2000),
+  r('free', 80, 'title', 'Título: Guardián de la marea', 1, { value: 'Guardián de la marea', big: true }),
+  r('free', 83, 'gold_pack', '2 sobres premium dorados', 2),
+  r('free', 86, 'wild_ultra', '2 comodines de ultra', 2),
+  r('free', 90, 'wild_special', 'Comodín de especial', 1, { big: true }),
+  r('free', 93, 'dust', '2.000 de polvo', 2000),
+  r('free', 96, 'gold_pack', '2 sobres premium dorados', 2),
+  r('free', 100, 'choice', 'Centinela Abisal o Comodín estelar', 1, { big: true }),
+  r('elite', 2, 'dust', '1.000 de polvo', 1000),
+  r('elite', 6, 'gold_pack', 'Sobre premium dorado'),
+  r('elite', 9, 'wild_rare', 'Comodín de rara'),
+  r('elite', 13, 'back', 'Dorso Perla', 1, { value: 'season-perla' }),
+  r('elite', 16, 'hit_pack', '3 sobres premium con hit', 3),
+  r('elite', 19, 'title', 'Título: Cazaperlas', 1, { value: 'Cazaperlas' }),
+  r('elite', 22, 'wild_ultra', 'Comodín de ultra'),
+  r('elite', 26, 'gold_pack', '2 sobres premium dorados', 2),
+  r('elite', 31, 'dust', '2.000 de polvo', 2000),
+  r('elite', 35, 'back', 'Dorso Leviatán', 1, { value: 'season-leviatan', big: true }),
+  r('elite', 38, 'wild_special', 'Comodín de especial'),
+  r('elite', 42, 'gold_pack', '2 sobres premium dorados', 2),
+  r('elite', 46, 'wild_ultra', '2 comodines de ultra', 2),
+  r('elite', 50, 'wild_star', 'Comodín estelar', 1, { big: true }),
+  r('elite', 54, 'dust', '2.000 de polvo', 2000),
+  r('elite', 58, 'gold_pack', '2 sobres premium dorados', 2),
+  r('elite', 62, 'wild_special', 'Comodín de especial'),
+  r('elite', 66, 'hit_pack', '3 sobres premium con hit', 3),
+  r('elite', 70, 'back', 'Dorso Kraken', 1, { value: 'season-kraken', big: true }),
+  r('elite', 74, 'wild_ultra', '2 comodines de ultra', 2),
+  r('elite', 78, 'gold_pack', '3 sobres premium dorados', 3),
+  r('elite', 82, 'dust', '2.000 de polvo', 2000),
+  r('elite', 85, 'title', 'Título: Leviatán', 1, { value: 'Leviatán' }),
+  r('elite', 88, 'wild_special', '2 comodines de especial', 2),
+  r('elite', 92, 'gold_pack', '3 sobres premium dorados', 3),
+  r('elite', 96, 'dust', '2.000 de polvo', 2000),
+  r('elite', 100, 'wild_star', '2 comodines estelares', 2, { big: true }),
+];
+
+/**
+ * Premio en TODOS los niveles y en las dos columnas: los huecos entre los premios de arriba se rellenan con polvo (más
+ * cuanto más alto el nivel) y, cada 4 huecos, un sobre premium con hit.
+ */
+function fillLevels(highlights: readonly Reward[], maxLevel: number): Reward[] {
+  const out = [...highlights];
+  for (const lane of ['free', 'elite'] as const) {
+    const taken = new Set(highlights.filter((x) => x.lane === lane).map((x) => x.level));
+    let gap = 0;
+    for (let level = 1; level <= maxLevel; level++) {
+      if (taken.has(level)) continue;
+      gap++;
+      if (gap % 4 === 0) {
+        out.push(r(lane, level, 'hit_pack', 'Sobre premium con hit'));
+        continue;
+      }
+      const dust = (lane === 'free' ? 200 : 400) + Math.floor((level - 1) / 25) * (lane === 'free' ? 100 : 200);
+      out.push(r(lane, level, 'dust', `${String(dust).replace(/\B(?=(\d{3})+$)/g, '.')} de polvo`, dust));
+    }
+  }
+  return out.sort((a, b) => a.level - b.level || a.lane.localeCompare(b.lane));
+}
+
+const S2_REWARDS: readonly Reward[] = fillLevels(S2_HIGHLIGHTS, 100);
+
+/**
+ * Todas las temporadas, por orden. La actual es la que contiene hoy (la última que ya ha empezado). Al empezar una nueva,
+ * la anterior queda cerrada: no se gana XP ni se recoge, pero lo conseguido sigue (comodines, sobres, dorsos y títulos,
+ * en `SeasonService`). La 1 dura hasta que empieza la 2 (el día que se sube la temporada 2 a producción).
+ */
+export const SEASONS: readonly Season[] = [
+  { id: 's1', name: 'Bóveda Estelar', start: '2026-11-29', end: '2026-12-05', maxLevel: 50, cost: { base: 600, step: 30 }, rewards: S1_REWARDS, card: 'Guardiana Estelar', short: 'T1' },
+  // ~98.000 XP hasta el 100: con el ritmo de producción (29-11 → 03-12), los que más juegan llegan en ~9 días y la
+  // mediana ronda el 80 en las 2 semanas.
+  { id: 's2', name: 'Bóveda Abisal', start: '2026-12-05', end: '2026-12-19', maxLevel: 100, cost: { base: 500, step: 10 }, rewards: S2_REWARDS, card: 'Centinela Abisal', short: 'T2' },
+];
+
+/** Vista previa en desarrollo: `?temporada=s2` (se recuerda en la pestaña) la pone como actual, empezada hace 3 días. */
+const PREVIEW_KEY = 'tb-season-preview';
+function previewSeason(): Season | null {
+  if (!isDevMode() || typeof location === 'undefined') return null;
+  try {
+    const q = new URLSearchParams(location.search).get('temporada');
+    if (q !== null) q ? sessionStorage.setItem(PREVIEW_KEY, q) : sessionStorage.removeItem(PREVIEW_KEY);
+    const id = sessionStorage.getItem(PREVIEW_KEY);
+    const s = SEASONS.find((x) => x.id === id);
+    if (!s) return null;
+    const day = (offset: number) => localDay(Date.now() + offset * 86_400_000);
+    const length = Math.round((dateMs(s.end) - dateMs(s.start)) / 86_400_000);
+    return { ...s, start: day(-3), end: day(length - 3) };
+  } catch {
+    return null;
+  }
+}
+
+export function currentSeason(now = Date.now()): Season {
+  const started = SEASONS.filter((s) => dateMs(s.start) <= now);
+  return started[started.length - 1] ?? SEASONS[0];
+}
+
+export const SEASON: Season = previewSeason() ?? currentSeason();
+export const MAX_LEVEL = SEASON.maxLevel;
+export const REWARDS: readonly Reward[] = SEASON.rewards;
+
+/** Premios de todas las temporadas, con la suya (dorsos y títulos que ya tienes). */
+export const ALL_REWARDS: readonly (Reward & { season: string })[] = SEASONS.flatMap((s) => s.rewards.map((r) => ({ ...r, season: s.id })));
 
 /**
  * Pase Élite (rediseño v2): se compra con polvo e incluye lo ya alcanzado. Precio DUPLICADO en SQL
