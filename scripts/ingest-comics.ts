@@ -13,6 +13,12 @@
  *   Primera aparición (401-2000) · Primer número (#1 en expansiones de varios títulos) · Centenario (#100, #200…) ·
  *   Aniversario (#25, #50…) · Primeros números (#2-#20, solo series de un título) · Número
  * Las apariciones salen de /characters ordenado por número de apariciones (20 peticiones para los 2000 primeros).
+ *
+ * Extras (`scripts/data/comics-extras.ts`):
+ *   - Personajes Marvel / DC: los 500 personajes de más apariciones de cada editorial, con su retrato. Rareza por
+ *     puesto: Icono (1-10) · Leyenda (11-40) · Estrella (41-100) · Protagonista (101-200) · Secundario (201-350) · Reparto.
+ *   - Sagas: los números de cada arco argumental (`story_arc`), en orden de publicación. Rareza: debuts como arriba,
+ *     Primer capítulo, Desenlace (el último) y Capítulo.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +26,7 @@ import { createHash } from 'node:crypto';
 
 import type { Card, Expansion } from '../src/app/core/models';
 import { COMIC_SETS, ComicVolume } from './data/comics-sets';
+import { CHARACTER_SETS, COMIC_ARCS } from './data/comics-extras';
 
 const API = 'https://comicvine.gamespot.com/api';
 const UA = 'TCGBoosterIngest/1.0 (fan app, non-commercial)';
@@ -114,6 +121,38 @@ interface CvCharacter {
   count_of_issue_appearances: number;
   first_appeared_in_issue: { id: number } | null;
 }
+interface CvCharacterFull extends CvCharacter {
+  real_name: string | null;
+  publisher: { name: string } | null;
+  image: CvImage | null;
+}
+interface CvIssueFull extends CvIssue {
+  volume: { id: number; name: string } | null;
+}
+interface CvArc {
+  id: number;
+  name: string;
+  publisher: { name: string } | null;
+  count_of_isssue_appearances?: number;
+}
+
+const isPublisher = (publisher: 'Marvel' | 'DC', name: string | undefined) =>
+  (publisher === 'DC' ? /^(DC|National|Vertigo|All-American)/i : /^(Marvel|Timely|Atlas)/i).test(name ?? '');
+
+/** Números por id, de 100 en 100 (`filter=id:1|2|3`). */
+async function issuesById(ids: number[]): Promise<Map<number, CvIssueFull>> {
+  const out = new Map<number, CvIssueFull>();
+  const uniq = [...new Set(ids)].sort((a, b) => a - b);
+  for (let i = 0; i < uniq.length; i += 100) {
+    const page = await cv<CvIssueFull>('issues', {
+      filter: `id:${uniq.slice(i, i + 100).join('|')}`,
+      field_list: 'id,issue_number,name,cover_date,image,volume',
+      limit: '100',
+    });
+    for (const x of page.results) out.set(x.id, x);
+  }
+  return out;
+}
 
 const normName = (n: string) => n.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
 
@@ -152,10 +191,28 @@ const PACKS_PER_CARD: Record<string, number> = {
   'Debut estelar': 6000,
   'Número 1': 20000,
   'Debut legendario': 25000,
+  // Sagas
+  'Primer capítulo': 150,
+  Desenlace: 250,
+  // Personajes
+  Protagonista: 250,
+  Estrella: 1500,
+  Leyenda: 6000,
+  Icono: 25000,
 };
 
-/** Sobre de 6: 4 números, 1 foil y el hit (el resto de su probabilidad, un número normal). */
-function packConfigFor(cards: Card[]): unknown {
+/** Huecos normales del sobre: qué rarezas salen (con su peso) y cuál rellena el resto del hit. */
+interface PackBase {
+  base: Record<string, number>;
+  rest: string;
+  reverse: string[];
+}
+const ISSUE_PACK: PackBase = { base: { Número: 1 }, rest: 'Número', reverse: ['Número', 'Primeros números'] };
+const CHARACTER_PACK: PackBase = { base: { Reparto: 3, Secundario: 1 }, rest: 'Reparto', reverse: ['Reparto', 'Secundario'] };
+const ARC_PACK: PackBase = { base: { Capítulo: 1 }, rest: 'Capítulo', reverse: ['Capítulo'] };
+
+/** Sobre de 6: 4 normales, 1 foil y el hit (el resto de su probabilidad, una normal). */
+function packConfigFor(cards: Card[], kind: PackBase = ISSUE_PACK): unknown {
   const count: Record<string, number> = {};
   for (const c of cards) count[c.rarity] = (count[c.rarity] ?? 0) + 1;
   const hit: Record<string, number> = {};
@@ -167,20 +224,22 @@ function packConfigFor(cards: Card[]): unknown {
     hit[rarity] = Math.round(p * 1e6) / 1e4; // en %
     used += p;
   }
-  if (count['Número']) hit['Número'] = Math.round(Math.max(0.05, 1 - used) * 1e6) / 1e4;
+  if (count[kind.rest]) hit[kind.rest] = Math.round(Math.max(0.05, 1 - used) * 1e6) / 1e4;
+  const base = Object.fromEntries(Object.entries(kind.base).filter(([r]) => count[r]));
+  const fallback = [...Object.keys(kind.base), ...kind.reverse.filter((r) => !(r in kind.base))];
   return {
     id: 'comics-sobre',
     name: 'Sobre de cómics (6)',
     slots: [
-      { label: 'Números', count: 4, weights: { Número: 1 }, fallback: ['Número', 'Primeros números'] },
-      { label: 'Foil (holo inverso)', count: 1, weights: { Número: 1 }, reverseFor: ['Número', 'Primeros números'], fallback: ['Número', 'Primeros números'] },
-      { label: 'Hit (% por sobre, calculado por scripts/ingest-comics.ts)', count: 1, weights: hit, fallback: ['Número', 'Primeros números'] },
+      { label: 'Normales', count: 4, weights: base, fallback },
+      { label: 'Foil (holo inverso)', count: 1, weights: { [kind.rest]: 1 }, reverseFor: kind.reverse, fallback },
+      { label: 'Hit (% por sobre, calculado por scripts/ingest-comics.ts)', count: 1, weights: hit, fallback },
     ],
   };
 }
 
 /** Preferencia para la portada del sobre de cada expansión. */
-const COVER_ORDER = ['Debut legendario', 'Número 1', 'Debut estelar', 'Debut', 'Primer número', 'Primera aparición', 'Centenario', 'Aniversario', 'Primeros números', 'Número'];
+const COVER_ORDER = ['Icono', 'Debut legendario', 'Número 1', 'Leyenda', 'Debut estelar', 'Estrella', 'Debut', 'Primer capítulo', 'Primer número', 'Primera aparición', 'Protagonista', 'Centenario', 'Desenlace', 'Aniversario', 'Primeros números', 'Secundario', 'Número', 'Capítulo', 'Reparto'];
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 /** "1977-12-01" → "diciembre de 1977". */
@@ -291,6 +350,126 @@ async function main(): Promise<void> {
     for (const c of cards) tally[c.rarity] = (tally[c.rarity] ?? 0) + 1;
     console.log(`${set.id}: ${cards.length} números, ${withCover} con portada`, JSON.stringify(tally));
   }
+  const add = (set: { id: string; publisher: string }, name: string, series: string, cards: Card[], kind: PackBase, dates: string[]) => {
+    writeFileSync(join(outDir, 'cards', `${set.id}.json`), JSON.stringify(cards));
+    packConfigs[set.id] = packConfigFor(cards, kind);
+    const best = [...cards].filter((c) => c.imageSmall).sort((a, b) => COVER_ORDER.indexOf(a.rarity) - COVER_ORDER.indexOf(b.rarity))[0];
+    dates.sort();
+    expansions.push({
+      id: set.id,
+      gameId: 'comics',
+      name,
+      series,
+      releaseDate: dates[0] ?? '1939-01-01',
+      logoUrl: '',
+      symbolUrl: '',
+      coverUrl: best?.imageSmall,
+      totalCards: cards.length,
+    });
+    const tally: Record<string, number> = {};
+    for (const c of cards) tally[c.rarity] = (tally[c.rarity] ?? 0) + 1;
+    console.log(`${set.id}: ${cards.length} cartas`, JSON.stringify(tally));
+  };
+  const issueLabel = (i: CvIssueFull | undefined) =>
+    i ? `${i.volume?.name ?? ''} #${i.issue_number}${i.cover_date ? ` (${i.cover_date.slice(0, 4)})` : ''}`.trim() : '';
+
+  // ── Personajes ──
+  const people = await all<CvCharacterFull>(
+    'characters',
+    { sort: 'count_of_issue_appearances:desc', field_list: 'id,name,real_name,publisher,image,first_appeared_in_issue,count_of_issue_appearances' },
+    4000,
+  );
+  people.sort((a, b) => b.count_of_issue_appearances - a.count_of_issue_appearances);
+  const chosen = CHARACTER_SETS.map((set) => ({
+    set,
+    list: people.filter((c) => isPublisher(set.publisher, c.publisher?.name) && hasCover(c.image)).slice(0, set.size),
+  }));
+  const firsts = await issuesById(chosen.flatMap((x) => x.list.map((c) => c.first_appeared_in_issue?.id).filter((id): id is number => !!id)));
+  for (const { set, list } of chosen) {
+    const rarityAt = (i: number) => (i < 10 ? 'Icono' : i < 40 ? 'Leyenda' : i < 100 ? 'Estrella' : i < 200 ? 'Protagonista' : i < 350 ? 'Secundario' : 'Reparto');
+    const dates: string[] = [];
+    const cards: Card[] = list.map((c, i) => {
+      const first = firsts.get(c.first_appeared_in_issue?.id ?? -1);
+      if (first?.cover_date) dates.push(first.cover_date);
+      const facts = [
+        ...(c.real_name && c.real_name !== c.name ? [{ label: 'Nombre real', value: c.real_name }] : []),
+        ...(first ? [{ label: 'Primera aparición', value: issueLabel(first) }] : []),
+        { label: 'Apariciones', value: `${c.count_of_issue_appearances.toLocaleString('es-ES')} números` },
+      ];
+      return {
+        id: `comics-${set.id}-${c.id}`,
+        expansionId: set.id,
+        number: String(i + 1),
+        name: c.name,
+        rarity: rarityAt(i),
+        imageSmall: c.image!.medium_url,
+        imageLarge: c.image!.super_url ?? c.image!.medium_url,
+        supertype: set.publisher,
+        facts,
+        fit: 'contain',
+      };
+    });
+    add(set, set.name, `${set.publisher} · Personajes`, cards, CHARACTER_PACK, dates);
+  }
+
+  // ── Sagas ──
+  for (const arc of COMIC_ARCS) {
+    let arcId = arc.cvId;
+    if (!arcId) {
+      const found = await all<CvArc>('story_arcs', { filter: `name:${arc.search}`, field_list: 'id,name,publisher,count_of_isssue_appearances' }, 300);
+      const ok = found.filter((x) => isPublisher(arc.publisher, x.publisher?.name));
+      const exact = ok.filter((x) => normName(x.name) === normName(arc.search));
+      const pool = exact.length ? exact : ok;
+      const best = pool.sort((a, b) => (b.count_of_isssue_appearances ?? 0) - (a.count_of_isssue_appearances ?? 0))[0];
+      if (!best) {
+        missing.push(`${arc.id}: arco «${arc.search}» (encontrados: ${found.slice(0, 5).map((x) => `${x.name}/${x.publisher?.name}`).join(' · ') || 'ninguno'})`);
+        continue;
+      }
+      arcId = best.id;
+      if (!exact.length) console.warn(`  ~ ${arc.id}: «${arc.search}» → «${best.name}» (${best.id})`);
+    }
+    const detail = (await cv<never>(`story_arc/4045-${arcId}`, { field_list: 'id,name,issues' })) as unknown as { results: { issues: { id: number }[] } };
+    const ids = (detail.results.issues ?? []).map((x) => x.id);
+    const byId = await issuesById(ids);
+    const sorted = [...byId.values()]
+      .filter((i) => hasCover(i.image) && !!i.cover_date)
+      .sort((a, b) => (a.cover_date ?? '').localeCompare(b.cover_date ?? '') || a.id - b.id);
+    // Comic Vine mete en el arco reediciones y números de aniversario muy posteriores (Civil War salía 2006-2026):
+    // solo los números de los 3 años siguientes al primero, que es donde transcurre la saga.
+    const firstYear = Number(sorted[0]?.cover_date?.slice(0, 4));
+    const issues = sorted.filter((i) => Number(i.cover_date!.slice(0, 4)) <= firstYear + 3).slice(0, 150);
+    if (issues.length < 4) {
+      missing.push(`${arc.id}: solo ${issues.length} números con portada (arco ${arcId})`);
+      continue;
+    }
+    const cards: Card[] = issues.map((i, k) => {
+      const deb = (debuts.get(i.id) ?? []).sort((a, b) => a.rank - b.rank);
+      const r = deb[0]?.rank;
+      const rarity =
+        r !== undefined
+          ? r < 15 ? 'Debut legendario' : r < 100 ? 'Debut estelar' : r < 400 ? 'Debut' : 'Primera aparición'
+          : k === 0 ? 'Primer capítulo' : k === issues.length - 1 ? 'Desenlace' : 'Capítulo';
+      return {
+        id: `comics-${arc.id}-${i.id}`,
+        expansionId: arc.id,
+        number: String(k + 1),
+        name: `${i.volume?.name ?? arc.name} #${i.issue_number}`,
+        rarity,
+        imageSmall: i.image!.medium_url,
+        imageLarge: i.image!.super_url ?? i.image!.medium_url,
+        supertype: arc.publisher,
+        ...(deb.length ? { typeLine: `1.ª aparición: ${deb.slice(0, 3).map((d) => d.name).join(', ')}` } : i.name ? { typeLine: i.name } : {}),
+        ...(i.cover_date ? { subtypes: [coverDate(i.cover_date)] } : {}),
+        fit: 'contain',
+      };
+    });
+    const dates = issues.map((i) => i.cover_date).filter((d): d is string => !!d);
+    const years = [dates[0], dates[dates.length - 1]].map((d) => d?.slice(0, 4) ?? '?').sort();
+    const span = years[0] === years[1] ? years[0] : `${years[0]}-${years[1]}`;
+    // «Secret Wars (1984)» ya lleva su año: no se repite.
+    add(arc, arc.name.includes('(') ? arc.name : `${arc.name} (${span})`, `${arc.publisher} · Sagas`, cards, ARC_PACK, dates);
+  }
+
   if (missing.length) console.warn(`Volúmenes sin encontrar:\n  ${missing.join('\n  ')}`);
   writeFileSync(join(outDir, 'sets.json'), JSON.stringify(expansions, null, 1) + '\n');
   // Sobre de cada expansión (el `default` del JSON queda para lo que no esté aquí).

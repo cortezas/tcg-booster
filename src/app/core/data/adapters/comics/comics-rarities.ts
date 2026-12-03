@@ -12,4 +12,15 @@ export const COMICS_RARITY_TIERS: Record<string, RarityTier> = {
   'Debut estelar': 'special',
   'Número 1': 'hyper',
   'Debut legendario': 'hyper',
+  // Sagas
+  Capítulo: 'common',
+  'Primer capítulo': 'rare',
+  Desenlace: 'holo',
+  // Personajes
+  Reparto: 'common',
+  Secundario: 'uncommon',
+  Protagonista: 'holo',
+  Estrella: 'illustration',
+  Leyenda: 'special',
+  Icono: 'hyper',
 };

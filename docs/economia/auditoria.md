@@ -1,21 +1,21 @@
 # Auditoría de rarezas y valor (economía del polvo)
 
-Generado con `npx tsx scripts/audit-economy.ts`. 1151 expansiones de 34 juegos.
+Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 
 «Sobres por carta» = cada cuántos sobres sale **una carta concreta** de ese tier (sin eventos ni hit garantizado).
 
 | Tier | Precio antes | Rarezas | p10 | Mediana | p90 | Máx | Fabricar ahora (p10 · mediana · p90) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| common | 40 | 1177 | 4 | 9 | 38 | 119 | 370 · 710 · 3100 |
-| uncommon | 80 | 952 | 6 | 14 | 36 | 325 | 500 · 1200 · 3000 |
-| rare | 250 | 1358 | 6 | 23 | 78 | 950 | 460 · 1900 · 6400 |
-| holo | 600 | 430 | 10 | 79 | 380 | 4224 | 810 · 6500 · 31.000 |
-| ultra | 4000 | 1025 | 30 | 106 | 508 | 10.455 | 2500 · 8700 · 42.000 |
-| illustration | 8000 | 779 | 79 | 366 | 1504 | 32.700 | 6500 · 30.000 · 120.000 |
-| special | 60.000 | 853 | 109 | 1136 | 12.344 | 392.123 | 15.000 · 94.000 · 1.000.000 |
-| hyper | 100.000 | 574 | 280 | 639 | 29.192 | 829.587 | 40.000 · 53.000 · 2.100.000 |
+| common | 40 | 1229 | 4 | 8 | 32 | 119 | 350 · 700 · 2600 |
+| uncommon | 80 | 963 | 6 | 15 | 49 | 325 | 500 · 1200 · 4100 |
+| rare | 250 | 1405 | 8 | 27 | 120 | 950 | 680 · 2200 · 9900 |
+| holo | 600 | 481 | 40 | 147 | 395 | 4224 | 3300 · 12.000 · 33.000 |
+| ultra | 4000 | 1036 | 36 | 115 | 600 | 10.455 | 3000 · 9500 · 49.000 |
+| illustration | 8000 | 784 | 81 | 403 | 2000 | 32.700 | 6700 · 33.000 · 160.000 |
+| special | 60.000 | 865 | 109 | 1261 | 12.344 | 392.123 | 15.000 · 100.000 · 1.000.000 |
+| hyper | 100.000 | 586 | 280 | 914 | 38.420 | 829.587 | 40.000 · 75.000 · 2.100.000 |
 
-## Expansiones con avisos (521 de 1151)
+## Expansiones con avisos (557 de 1203)
 
 ### pokemon (97)
 
@@ -410,9 +410,8 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1151 expansiones de 34 juegos.
 - **Battle of Omni** (`BT-05`): Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **Release Special Booster 1.5** (`BT01-03B`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo)
 
-### wwe (4)
+### wwe (3)
 
-- **Stadium Club 2026** (`stadium-club-2026`): sin special/hyper
 - **Chrome Sapphire 2026** (`sapphire-2026`): sin special/hyper
 - **Finest 2025** (`finest-2025`): sin special/hyper
 - **Chrome Sapphire 2025** (`sapphire-2025`): sin special/hyper
@@ -433,18 +432,16 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1151 expansiones de 34 juegos.
 - **Blazing Aura** (`FB02`): SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
 - **Awakened Pulse** (`FB01`): SCR (special) sale más que L Alternate Art (illustration); SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
 
-### comics (27)
+### comics (64)
 
 - **Action Comics #301-600 (1963-1988)** (`action-comics-1938-301`): sin special/hyper
 - **Detective Comics #301-600 (1962-1989)** (`detective-comics-1937-301`): sin special/hyper
 - **Superman #301-423 (1976-1986)** (`superman-1939-301`): sin special/hyper
-- **Batman (1940-1978)** (`batman-1940`): Primera aparición (ultra) sale más que Centenario (holo)
 - **Batman #301-500 (1978-1993)** (`batman-1940-301`): sin special/hyper
 - **Batman #501-713 (1993-2011)** (`batman-1940-501`): sin special/hyper
 - **Batman moderno (2011-2024)** (`batman-moderno`): sin special/hyper
 - **The Flash (1959-1985)** (`flash-1959`): sin special/hyper
 - **Teen Titans (1966-1988)** (`titanes`): sin special/hyper
-- **Edad de Oro DC (1938-1951)** (`edad-de-oro-dc`): Primera aparición (ultra) sale más que Centenario (holo); Primera aparición (ultra) sale más que Primer número (holo)
 - **Clásicos y eventos DC (1985-2011)** (`clasicos-dc`): sin special/hyper
 - **Fantastic Four #301-416 (1987-1996)** (`fantastic-four-1961-301`): sin special/hyper
 - **The Amazing Spider-Man #301-441 (1988-1998)** (`amazing-spider-man-1963-301`): sin special/hyper
@@ -454,14 +451,53 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1151 expansiones de 34 juegos.
 - **The Incredible Hulk #301-474 (1984-1999)** (`incredible-hulk-1968-301`): sin special/hyper
 - **Thor #126-300 (1966-1980)** (`thor-1966`): sin special/hyper
 - **Thor #301-502 (1980-1996)** (`thor-1966-301`): sin special/hyper
-- **Iron Man (1968-1996)** (`iron-man-1968`): Primera aparición (ultra) sale más que Centenario (holo)
-- **Captain America #100-300 (1968-1984)** (`captain-america-1968`): Primera aparición (ultra) sale más que Centenario (holo)
 - **Captain America #301-454 (1985-1996)** (`captain-america-1968-301`): sin special/hyper
 - **Daredevil #192-380 (1983-1998)** (`daredevil-1964-192`): sin special/hyper
 - **Silver Surfer (1968-1998)** (`silver-surfer`): sin special/hyper
 - **Ghost Rider (1973-1998)** (`ghost-rider`): sin special/hyper
 - **Deadpool (1997-2012)** (`deadpool`): sin special/hyper
-- **Eventos Marvel (1984-2016)** (`eventos-marvel`): sin special/hyper; Primera aparición (ultra) sale más que Primer número (holo); Debut (illustration) sale más que Primer número (holo)
+- **Eventos Marvel (1984-2016)** (`eventos-marvel`): sin special/hyper
+- **La guerra Kree-Skrull (1971-1972)** (`saga-kree-skrull`): sin special/hyper
+- **La saga de Fénix Oscura (1980)** (`saga-fenix-oscura`): sin special/hyper
+- **Secret Wars (1984)** (`saga-secret-wars`): sin special/hyper
+- **Daredevil: Born Again (1986-1987)** (`saga-born-again`): sin special/hyper
+- **La última cacería de Kraven (1987)** (`saga-ultima-caceria`): sin special/hyper
+- **La masacre mutante (1986-1987)** (`saga-masacre-mutante`): sin special/hyper
+- **Inferno (1988-1989)** (`saga-inferno`): sin special/hyper
+- **El guantelete del infinito (1991-1992)** (`saga-guantelete`): sin special/hyper
+- **Maximum Carnage (1993)** (`saga-maximum-carnage`): sin special/hyper
+- **La era de Apocalipsis (1995)** (`saga-era-apocalipsis`): sin special/hyper
+- **Onslaught (1996-1999)** (`saga-onslaught`): sin special/hyper
+- **Vengadores desunidos (2004-2005)** (`saga-vengadores-desunidos`): sin special/hyper
+- **House of M (2005-2008)** (`saga-house-of-m`): sin special/hyper
+- **Planeta Hulk (2006-2007)** (`saga-planeta-hulk`): sin special/hyper
+- **Civil War (2006-2007)** (`saga-civil-war`): sin special/hyper
+- **Aniquilación (2005-2008)** (`saga-aniquilacion`): sin special/hyper
+- **World War Hulk (2007-2008)** (`saga-world-war-hulk`): sin special/hyper
+- **Complejo de Mesías (2007-2010)** (`saga-complejo-mesias`): sin special/hyper
+- **Invasión secreta (2008-2010)** (`saga-invasion-secreta`): sin special/hyper
+- **El viejo Logan (2008-2009)** (`saga-viejo-logan`): sin special/hyper
+- **Asedio (2010-2011)** (`saga-asedio`): sin special/hyper
+- **Crisis en Tierras Infinitas (1984-1987)** (`saga-crisis`): sin special/hyper
+- **Batman: Año uno (1987-1989)** (`saga-batman-ano-uno`): sin special/hyper
+- **El contrato de Judas (1984)** (`saga-contrato-judas`): sin special/hyper
+- **Una muerte en la familia (1988-1989)** (`saga-muerte-familia-87`): sin special/hyper
+- **La muerte de Superman (1992-1995)** (`saga-muerte-superman`): sin special/hyper
+- **El reinado de los Superman (1993)** (`saga-reinado-supermen`): sin special/hyper
+- **Knightfall (1993)** (`saga-knightfall`): sin special/hyper
+- **Hora cero (1994)** (`saga-zero-hour`): sin special/hyper
+- **El largo Halloween (1996-1999)** (`saga-largo-halloween`): sin special/hyper
+- **Tierra de nadie (1999-2000)** (`saga-tierra-de-nadie`): sin special/hyper
+- **Batman: Silencio (2002-2003)** (`saga-hush`): sin special/hyper
+- **Crisis de identidad (2004-2005)** (`saga-crisis-identidad`): sin special/hyper
+- **Crisis infinita (2005-2008)** (`saga-crisis-infinita`): sin special/hyper
+- **La guerra de los Sinestro Corps (2007-2008)** (`saga-sinestro-corps`): sin special/hyper
+- **Crisis final (2008-2011)** (`saga-crisis-final`): sin special/hyper
+- **La noche más oscura (2009-2010)** (`saga-noche-mas-oscura`): sin special/hyper
+- **Flashpoint (2011-2012)** (`saga-flashpoint`): sin special/hyper
+- **La corte de los búhos (2011-2012)** (`saga-corte-buhos`): sin special/hyper
+- **La muerte de la familia (2012-2013)** (`saga-muerte-familia-12`): sin special/hyper
+- **La guerra de Darkseid (2015-2016)** (`saga-guerra-darkseid`): sin special/hyper
 
 ### union-arena (3)
 

@@ -263,6 +263,13 @@ del dorso.
   (59 expansiones, 11.384 cartas, todas con portada): series largas partidas por tramos, continuaciones con varios
   volúmenes (p. ej. Thor 1966 + The Mighty Thor 1989), recopilatorios (Orígenes Marvel, Eventos, Clásicos DC, Edad de
   Oro…) e ids explícitos de Comic Vine cuando el nombre no basta (Batman 2011 = 42721, 2016 = 91273).
+- Extras (`scripts/data/comics-extras.ts`, 03-12-2026): **Personajes Marvel** y **Personajes DC** (los 500 con más
+  apariciones de cada editorial, con su retrato; rarezas por puesto: Icono top 10, Leyenda top 40, Estrella top 100,
+  Protagonista top 180, Secundario top 260, Reparto) y **41 sagas** (arcos `story_arc` de Comic Vine en orden de
+  publicación: Primer capítulo, Capítulo, Desenlace y los debuts como en las series). Comic Vine llama a los arcos
+  «"Serie" Nombre» y les mete reediciones posteriores: se elige el arco por `search` o `cvId`, y solo entran los
+  números de los 3 años siguientes al primero. Sin arco útil en Comic Vine: la trilogía de Galactus, la muerte de
+  Gwen Stacy y Días del futuro pasado (2 números). En total, 102 expansiones y 13.828 cartas.
 - Fuente: **Comic Vine** (API gratis con cuenta; clave en `.env.local`, nunca en el repo). Condiciones: uso no
   comercial, enlace a Comic Vine donde se enseñen sus datos (la ficha lo lleva), sin usar su marca y como mucho 200
   peticiones por recurso y hora. Las respuestas se guardan en `scripts/.cache/comicvine` (ignorada por git): volver a
