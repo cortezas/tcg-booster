@@ -14,7 +14,7 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
      Dragon Ball 1/23.083 no puede valer lo mismo que una dorada 1/800). Decidir si se tocan las probabilidades o los
      precios (propuesta antes de tocar nada).
    - Después: precio de los sobres de la tienda y polvo por convertir repetidas, en cliente y SQL a la vez.
-2. [x] **Pase de temporada nuevo** (03-12-2026): temporada 2 «Bóveda Abisal», 100 niveles, del 05-12 al 19-12, premio en
+2. [x] **Pase de temporada nuevo** (03-12-2026): temporada 2 «Bóveda Abisal», 100 niveles, del 04-12 al 17-12 (se sube el 04-12), Pase Élite a 20.000, premio en
    todos los niveles de las dos columnas, 6 dorsos nuevos. La 1 se cierra al empezar la 2 (lo recogido se conserva:
    comodines, sobres, dorsos y títulos). Ver `docs/arquitectura/economia.md` → Pase de temporada. Si el lanzamiento se
    retrasa, mover `start` de la 2 y `end` de la 1 en `SEASONS` (`season.ts`) al día de la subida.
@@ -117,7 +117,7 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
         cada 4-8 s y solo con la pestaña visible); logros con 8 medallas (hasta mítica: 500.000 sobres); hiper ×0,65;
         skeletons en portada, perfil (vitrina) y pase. Prompt de Claude Design para ficha de carta, buscador, Cambios y
         Duelos: `docs/prompt-claude-design-fase-12.md`.
-  - [ ] Al subir (el finde), migraciones EN ESTE ORDEN y pidiendo permiso cada vez:
+  - [ ] Al subir (04-12-2026), migraciones EN ESTE ORDEN y pidiendo permiso cada vez:
         `20261201010000_shop_golden.sql` → `20261202010000_shop_premium_qty.sql` → `20261202020000_season_elite.sql` →
         `20261202030000_golden_stars.sql` → `20261202040000_social_realtime.sql` → `20261203000000_market_price.sql` →
         `20261203010000_card_values.sql` → `20261203020000_shop_by_expansion.sql` y después `supabase/card-values.sql`

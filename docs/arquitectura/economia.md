@@ -76,14 +76,14 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   `SeasonService` lee `season_claims`/`season_uses` de todas las temporadas; los comodines y sobres se gastan de la más
   antigua que tenga (`seasonOf`, con su `p_season`) y los dorsos y títulos salen de `ALL_REWARDS`. En local, una clave
   `tb-season-<id>` por temporada. Sin migración: el servidor ya guardaba todo por temporada.
-- **Temporada 2 "Bóveda Abisal"** (03-12-2026, del 05-12 al 19-12): 100 niveles, `levelCost = 500 + 10·(n-1)` (98.010 XP;
+- **Temporada 2 "Bóveda Abisal"** (03-12-2026, del 04-12 al 17-12 incluido; se sube a producción el 04-12): 100 niveles, `levelCost = 500 + 10·(n-1)` (98.010 XP;
   con el ritmo de producción, los que más juegan llegan en ~9 días, la mediana ronda el 80). Premio en todos los niveles
   de las dos columnas (`fillLevels`: los huecos, polvo creciente y cada 4 un sobre con hit; polvo ≤ 2.000 por premio,
   tope de `season_claim`). Dorsos Coral, Marea, Abismo (gratis) y Perla, Leviatán, Kraken (élite), generados con
   `python scripts/season-backs.py` (SVG propio → Chrome sin ventana → JPG). En el 100, la carta "Centinela Abisal" (CSS,
   `.prize__card[data-season='s2']`) o un Comodín estelar. **Vista previa en desarrollo**: `?temporada=s2` (se recuerda en
   la pestaña; `?temporada=` la quita) la pone como actual empezada hace 3 días. Pruébala solo en modo demo.
-- Temporada 1 "Bóveda Estelar" (29-11 → 05-12, cerrada al empezar la 2). 50 niveles, `levelCost(n) = 600 + 30·(n-1)`: ~5.000 sobres para el 50
+- Temporada 1 "Bóveda Estelar" (29-11 → 03-12 incluido, cerrada al empezar la 2). 50 niveles, `levelCost(n) = 600 + 30·(n-1)`: ~5.000 sobres para el 50
   (ritmo real: los que más juegan abren 600-750 sobres al día). XP (`XP`): sobre 10, carta nueva 1, ultra/ilustración
   25, especial/hiper 60, sobre del día 150, reto semanal 600, duelo ganado 100. **Tope diario**: más de 3.000 XP de sobres
   en un día cuenta un 25 % (`cappedDay`). La XP no se guarda: sale de los sobres de la temporada (`getOpeningsSince`) y
@@ -98,7 +98,8 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 - Aviso al subir de nivel (`SeasonService.notice`): tarjeta flotante (`.lvl-toast` en `app.ts`: abajo en el móvil, arriba a
   la derecha en el ordenador), "Recoger"/"Ver" y cerrar; se va sola a los 9 s y no sale abriendo sobres. Ruta `/temporada`.
 - **Rediseño v2 (fase 10)**: cabecera (insignia de nivel, temporada, días, XP y "+XP hoy" = `todayXp`), **Pase Élite con
-  polvo** (`ELITE_PRICE` 4.000, duplicado en SQL `season_elite_price()`, tabla `season_elite` + `season_buy_elite`, migración
+  polvo** (`ELITE_PRICE` 20.000 desde la temporada 2 —antes 4.000: con la economía nueva se ganaba en dos horas y su
+  columna da ~47.000 de polvo más comodines—, duplicado en SQL `season_elite_price()`, tabla `season_elite` + `season_buy_elite`, migración
   `*_season_elite.sql` aún sin aplicar; en local, meta `season-elite-<id>` en Dexie). Incluye lo ya alcanzado; los 5 retos
   semanales siguen desbloqueándolo. Recompensas: móvil = línea vertical Gratis | nivel | Élite (solo niveles con premio y
   el tuyo) con pestañas Recompensas/Retos; ordenador (≥1024) = carril de 10 niveles con flechas (abre en la página del

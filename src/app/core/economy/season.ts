@@ -127,7 +127,7 @@ const r = (lane: Reward['lane'], level: number, kind: RewardKind, name: string, 
   ...extra,
 });
 
-/** Temporada 1, «Bóveda Estelar» (29-11 → 05-12-2026): 50 niveles. */
+/** Temporada 1, «Bóveda Estelar» (29-11 → 03-12-2026, último día): 50 niveles. */
 const S1_REWARDS: readonly Reward[] = [
   r('free', 1, 'dust', '100 de polvo', 100),
   r('free', 3, 'hit_pack', 'Sobre premium con hit'),
@@ -263,13 +263,13 @@ const S2_REWARDS: readonly Reward[] = fillLevels(S2_HIGHLIGHTS, 100);
 /**
  * Todas las temporadas, por orden. La actual es la que contiene hoy (la última que ya ha empezado). Al empezar una nueva,
  * la anterior queda cerrada: no se gana XP ni se recoge, pero lo conseguido sigue (comodines, sobres, dorsos y títulos,
- * en `SeasonService`). La 1 dura hasta que empieza la 2 (el día que se sube la temporada 2 a producción).
+ * en `SeasonService`). La 1 acaba el 03-12-2026; la 2 empieza el 04-12, el día que se sube a producción.
  */
 export const SEASONS: readonly Season[] = [
-  { id: 's1', name: 'Bóveda Estelar', start: '2026-11-29', end: '2026-12-05', maxLevel: 50, cost: { base: 600, step: 30 }, rewards: S1_REWARDS, card: 'Guardiana Estelar', short: 'T1' },
+  { id: 's1', name: 'Bóveda Estelar', start: '2026-11-29', end: '2026-12-04', maxLevel: 50, cost: { base: 600, step: 30 }, rewards: S1_REWARDS, card: 'Guardiana Estelar', short: 'T1' },
   // ~98.000 XP hasta el 100: con el ritmo de producción (29-11 → 03-12), los que más juegan llegan en ~9 días y la
   // mediana ronda el 80 en las 2 semanas.
-  { id: 's2', name: 'Bóveda Abisal', start: '2026-12-05', end: '2026-12-19', maxLevel: 100, cost: { base: 500, step: 10 }, rewards: S2_REWARDS, card: 'Centinela Abisal', short: 'T2' },
+  { id: 's2', name: 'Bóveda Abisal', start: '2026-12-04', end: '2026-12-18', maxLevel: 100, cost: { base: 500, step: 10 }, rewards: S2_REWARDS, card: 'Centinela Abisal', short: 'T2' },
 ];
 
 /** Vista previa en desarrollo: `?temporada=s2` (se recuerda en la pestaña) la pone como actual, empezada hace 3 días. */
@@ -307,7 +307,7 @@ export const ALL_REWARDS: readonly (Reward & { season: string })[] = SEASONS.fla
  * (`season_elite_price()`, migración `*_season_elite.sql`): cambia los dos. También se desbloquea, como antes, con
  * `ELITE_CHALLENGES` retos semanales en la temporada (quien ya lo tenía no lo pierde).
  */
-export const ELITE_PRICE = 4000;
+export const ELITE_PRICE = 20_000;
 /** Retos semanales que hay que completar en la temporada para la pista élite (sin pagarla). */
 export const ELITE_CHALLENGES = 5;
 

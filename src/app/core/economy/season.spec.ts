@@ -38,7 +38,8 @@ describe('pase de temporada', () => {
   it('la temporada actual es la última que ha empezado; la 1 acaba cuando empieza la 2', () => {
     expect(s1.end).toBe(s2.start);
     expect(currentSeason(new Date(2026, 11, 3).getTime()).id).toBe('s1');
-    expect(currentSeason(new Date(2026, 11, 5, 0, 1).getTime()).id).toBe('s2');
+    expect(currentSeason(new Date(2026, 11, 3, 23, 59).getTime()).id).toBe('s1');
+    expect(currentSeason(new Date(2026, 11, 4, 0, 1).getTime()).id).toBe('s2');
     expect(currentSeason(new Date(2027, 0, 1).getTime()).id).toBe('s2');
   });
 

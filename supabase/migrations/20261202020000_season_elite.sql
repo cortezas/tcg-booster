@@ -20,7 +20,7 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select 4000;
+  select 20000;
 $$;
 
 -- Compra atómica: descuenta el polvo con el precio del SERVIDOR. Si ya lo tenías, no cobra.
