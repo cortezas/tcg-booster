@@ -49,3 +49,6 @@ Thumbs.db
 # Ingest checkpoints
 scripts/.cache/
 docs/economia/auditoria.json
+
+# Caché de las ingestas (respuestas de APIs externas)
+/scripts/.cache

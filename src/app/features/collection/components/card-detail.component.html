@@ -214,27 +214,30 @@
                 <b class="dim">{{ duplicates() > 0 ? duplicates() + (duplicates() === 1 ? ' repetida' : ' repetidas') : 'sin repetidas' }}</b>
               </span>
             </div>
-            <div class="tile">
-              <span class="eyebrow">{{ marketSource() }}</span>
-              @if (marketLoading()) {
-                <span class="skeleton sk-price"></span>
-                <span class="skeleton sk-line"></span>
-              } @else if (priceNow() !== null) {
-                <b class="num price big">{{ eur(priceNow()) }}</b>
-                @if (market(); as m) {
-                  <span class="faint small">
-                    @if (showReverse() && m.normal) { Normal {{ eur(m.normal) }} }
-                    @else if (!showReverse() && m.reverse && reverseCount() > 0) { {{ revLabel() }} {{ eur(m.reverse) }} }
-                    @else if (m.avg30) { Media 30 días {{ eur(m.avg30) }} }
-                    @else if (m.low) { Desde {{ eur(m.low) }} }
-                  </span>
+            <!-- Cómics: sin precios de mercado -->
+            @if (gid() !== 'comics') {
+              <div class="tile">
+                <span class="eyebrow">{{ marketSource() }}</span>
+                @if (marketLoading()) {
+                  <span class="skeleton sk-price"></span>
+                  <span class="skeleton sk-line"></span>
+                } @else if (priceNow() !== null) {
+                  <b class="num price big">{{ eur(priceNow()) }}</b>
+                  @if (market(); as m) {
+                    <span class="faint small">
+                      @if (showReverse() && m.normal) { Normal {{ eur(m.normal) }} }
+                      @else if (!showReverse() && m.reverse && reverseCount() > 0) { {{ revLabel() }} {{ eur(m.reverse) }} }
+                      @else if (m.avg30) { Media 30 días {{ eur(m.avg30) }} }
+                      @else if (m.low) { Desde {{ eur(m.low) }} }
+                    </span>
+                  }
+                  @if (ownedValue(); as v) { <span class="dim small">Tus copias valen <b class="num price">{{ eur(v) }}</b></span> }
+                } @else {
+                  <b class="noprice">Sin precio de mercado</b>
+                  <span class="faint small">No hay ventas recientes de esta versión.</span>
                 }
-                @if (ownedValue(); as v) { <span class="dim small">Tus copias valen <b class="num price">{{ eur(v) }}</b></span> }
-              } @else {
-                <b class="noprice">Sin precio de mercado</b>
-                <span class="faint small">No hay ventas recientes de esta versión.</span>
-              }
-            </div>
+              </div>
+            }
           </div>
 
           <!-- Fundición -->
@@ -406,8 +409,9 @@
               <dl class="kv">
                 <dt>Número</dt><dd class="num">{{ card().number }}</dd>
                 @if (card().typeLine) {
-                  <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
+                  <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : gid() === 'comics' ? 'En este número' : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
                 }
+                @if (gid() === 'comics' && card().subtypes?.[0]; as date) { <dt>Fecha de portada</dt><dd class="num">{{ date }}</dd> }
                 @if (card().artist && gid() !== 'football' && gid() !== 'nba') { <dt>Ilustración</dt><dd>{{ card().artist }}</dd> }
               </dl>
             }
@@ -438,6 +442,10 @@
               @case ('wwe') {
                 Imagen: <a href="https://cardsight.ai" target="_blank" rel="noopener">CardSight AI</a> (si la hay). WWE © World
                 Wrestling Entertainment; cartas © Topps. App de fans, gratuita y no oficial.
+              }
+              @case ('comics') {
+                Portada y datos: <a href="https://comicvine.gamespot.com" target="_blank" rel="noopener">Comic Vine</a>.
+                Marvel © Marvel Entertainment; DC © DC Comics. App de fans, gratuita, no comercial y no oficial.
               }
               @case ('lol') {
                 Imagen: Data Dragon de Riot Games. TCG Booster no está respaldado por Riot Games y no refleja las opiniones de

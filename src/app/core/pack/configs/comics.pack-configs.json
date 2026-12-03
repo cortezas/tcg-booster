@@ -1,0 +1,78 @@
+{
+  "gameId": "comics",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Primera aparición": 40,
+      "Debut": 30,
+      "Debut estelar": 20,
+      "Número 1": 6,
+      "Debut legendario": 4
+    },
+    "fallback": [
+      "Centenario",
+      "Aniversario"
+    ]
+  },
+  "default": {
+    "id": "comics-sobre",
+    "name": "Sobre de cómics (6)",
+    "slots": [
+      {
+        "label": "Números",
+        "count": 3,
+        "weights": {
+          "Número": 85,
+          "Primeros números": 15
+        },
+        "fallback": [
+          "Número"
+        ]
+      },
+      {
+        "label": "Foil (holo inverso)",
+        "count": 1,
+        "weights": {
+          "Número": 85,
+          "Primeros números": 15
+        },
+        "reverseFor": [
+          "Número",
+          "Primeros números"
+        ],
+        "fallback": [
+          "Número"
+        ]
+      },
+      {
+        "label": "Primeros números y aniversarios",
+        "count": 1,
+        "weights": {
+          "Primeros números": 70,
+          "Aniversario": 30
+        },
+        "fallback": [
+          "Número"
+        ]
+      },
+      {
+        "label": "Hit (% por sobre). Solo cuentan las rarezas que tenga la expansión",
+        "count": 1,
+        "weights": {
+          "Aniversario": 55,
+          "Centenario": 22,
+          "Primera aparición": 14,
+          "Debut": 6.5,
+          "Debut estelar": 2,
+          "Número 1": 0.3,
+          "Debut legendario": 0.2
+        },
+        "fallback": [
+          "Aniversario",
+          "Número"
+        ]
+      }
+    ]
+  },
+  "eras": {}
+}

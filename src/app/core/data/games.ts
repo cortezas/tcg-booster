@@ -19,6 +19,7 @@ export const GAMES: readonly Game[] = [
   { id: 'nba', name: 'NBA', enabled: true, adminOnly: true, accentColor: '#c9082a', emoji: '🏀' },
   { id: 'wwe', name: 'WWE', enabled: true, adminOnly: true, accentColor: '#d4202a', emoji: '🤼' },
   { id: 'topps-nba', name: 'NBA · Topps Chrome', enabled: true, adminOnly: true, accentColor: '#1d428a', emoji: '🏀' },
+  { id: 'comics', name: 'Cómics · Marvel y DC', enabled: true, adminOnly: true, accentColor: '#e23636', emoji: '💥' },
   // Juegos de la ingesta automática (scripts/ingest-auto.ts): van en "Más juegos".
   ...AUTO_GAMES.map((g): Game => ({ id: g.id, name: g.name, enabled: true, auto: true, accentColor: g.accent, emoji: '' })),
 ];

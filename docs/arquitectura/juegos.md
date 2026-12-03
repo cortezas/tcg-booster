@@ -29,6 +29,7 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 | `npx tsx scripts/ingest-sports.ts --sport=football\|nba` | Fútbol (6 ligas) y NBA por temporada desde Wikidata + fotos libres de Commons |
 | `npx tsx scripts/prices-tcgcsv.ts` | Precios de mercado (TCGplayer, en € aprox. ×0,9) de todos los juegos de TCGCSV → `assets/data/<juego>/prices/` (`--game=`) |
 | `npx tsx scripts/build-top-prices.ts` | Las 20 más caras de cada juego (sin promos ni trofeos) → `assets/data/<juego>/prices/top.json` (buscador). Sin red: relánzalo tras cualquier script de precios |
+| `npx tsx scripts/ingest-comics.ts` | Cómics Marvel y DC desde Comic Vine (clave `COMICVINE_API_KEY` en `.env.local`) → `assets/data/comics/` |
 | `npx tsx scripts/ingest-lol.ts` | League of Legends · Skins desde Data Dragon (Riot) + CommunityDragon (rareza y línea) → `assets/data/lol/` |
 | `npx tsx scripts/ingest-auto.ts` | Los 18 juegos automáticos de "Más juegos" (TCGCSV) + `auto-games.generated.ts` |
 | `npx tsx scripts/ingest-tcgcsv.ts --game=all` | Star Wars: Unlimited, Lorcana y Gundam desde TCGCSV |
@@ -238,6 +239,25 @@ del dorso.
   case hits y autógrafos de rookies; sin reliquias ni el resto de autógrafos). Sin imágenes: foto subida por el
   admin (Admin → Imágenes tiene selector WWE / NBA · Topps, `PHOTO_GAMES`) o diseño propio `toppsNbaCardArt`
   (colores del equipo). Refractor = holo inverso. Sobre de 8 con hits ajustados (`topps-nba.pack-configs.json`).
+
+### Cómics · Marvel y DC (`adapters/comics`, 03-12-2026, solo admin)
+
+- `npx tsx scripts/ingest-comics.ts`: una carta por número de 10 series clásicas (Action Comics, Detective Comics,
+  Superman, Batman, Wonder Woman, Justice League of America, Fantastic Four, The Amazing Spider-Man, The Avengers y
+  X-Men/Uncanny X-Men), del #1 al #300 (JLA hasta su #261): 2.961 cartas, todas con portada.
+- Fuente: **Comic Vine** (API gratis con cuenta; clave en `.env.local`, nunca en el repo). Condiciones: uso no
+  comercial, enlace a Comic Vine donde se enseñen sus datos (la ficha lo lleva), sin usar su marca y como mucho 200
+  peticiones por recurso y hora. Las respuestas se guardan en `scripts/.cache/comicvine` (ignorada por git): volver a
+  generar no gasta peticiones. Las portadas se enlazan a su CDN (`scale_medium`, 400 px de ancho; la grande,
+  `scale_large`); no tienen CORS, así que el sobre usa el color por defecto.
+- Rarezas (en español, sin tabla de traducción): Número · Primeros números (#2-#20) · Aniversario (#25, #50…) ·
+  Centenario (#100, #200…) · Primera aparición · Debut · Debut estelar · Número 1 · Debut legendario. Las apariciones
+  salen de los 2.000 personajes con más apariciones de Comic Vine (`first_appeared_in_issue`, ordenados en local: el
+  orden entre páginas de la API no es fiable): top 15 = Debut legendario (Detective #27 y #38), top 100 = Debut
+  estelar, top 400 = Debut, el resto = Primera aparición.
+- Portadas enteras (`fit: 'contain'`, no tienen forma de carta). La ficha enseña «En este número» (debuts o título de
+  la historia) y la fecha de portada, sin el recuadro de precio de mercado. Holo inverso = «foil». Categoría propia
+  «Cómics» en la portada.
 
 ### Holo inverso
 

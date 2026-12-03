@@ -22,6 +22,7 @@ import { DigimonAdapter } from './adapters/digimon/digimon.adapter';
 import { MagicAdapter } from './adapters/magic/magic.adapter';
 import { WweAdapter } from './adapters/wwe/wwe.adapter';
 import { DragonBallFwAdapter } from './adapters/dragon-ball-fw/dragon-ball-fw.adapter';
+import { ComicsAdapter } from './adapters/comics/comics.adapter';
 
 /**
  * Punto de entrada único a los datos de catálogo (juegos, expansiones, cartas).
@@ -31,7 +32,7 @@ import { DragonBallFwAdapter } from './adapters/dragon-ball-fw/dragon-ball-fw.ad
 export class CatalogService {
   private readonly http = inject(HttpClient);
   private readonly adapters = new Map<GameId, GameDataAdapter>(
-    [inject(PokemonAdapter), inject(OnePieceAdapter), inject(MagicAdapter), inject(YugiohAdapter), inject(RiftboundAdapter), inject(StarWarsUnlimitedAdapter), inject(LorcanaAdapter), inject(GundamAdapter), inject(FootballAdapter), inject(NbaAdapter), inject(LolAdapter), inject(ToppsNbaAdapter), inject(DigimonAdapter), inject(WweAdapter), inject(DragonBallFwAdapter)].map(
+    [inject(PokemonAdapter), inject(OnePieceAdapter), inject(MagicAdapter), inject(YugiohAdapter), inject(RiftboundAdapter), inject(StarWarsUnlimitedAdapter), inject(LorcanaAdapter), inject(GundamAdapter), inject(FootballAdapter), inject(NbaAdapter), inject(LolAdapter), inject(ToppsNbaAdapter), inject(DigimonAdapter), inject(WweAdapter), inject(DragonBallFwAdapter), inject(ComicsAdapter)].map(
       (a) => [a.gameId, a] as const,
     ),
   );
