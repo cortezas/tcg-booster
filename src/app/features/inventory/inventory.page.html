@@ -11,10 +11,10 @@
       </p>
       <!-- Lo que llevas de TODO el juego: para picar a seguir. -->
       @if (catalogTotal.value(); as total) {
-        <div class="world" role="img" [attr.aria-label]="'Tienes ' + uniqueCards() + ' de ' + total + ' cartas de todo el juego, el ' + catalogPctText() + ' %'">
+        <div class="world" role="img" [attr.aria-label]="'Tienes ' + catalogOwned() + ' de ' + total + ' cartas de todo el juego, el ' + catalogPctText() + ' %'">
           <div class="world__top">
             <span>Todo el juego</span>
-            <span class="num"><strong>{{ uniqueCards().toLocaleString('es-ES') }}</strong> de {{ total.toLocaleString('es-ES') }} · {{ catalogPctText() }} %</span>
+            <span class="num"><strong>{{ catalogOwned().toLocaleString('es-ES') }}</strong> de {{ total.toLocaleString('es-ES') }} · {{ catalogPctText() }} %</span>
           </div>
           <span class="world__bar" aria-hidden="true"><span [style.width.%]="Math.max(catalogPct(), 0.6)"></span></span>
         </div>

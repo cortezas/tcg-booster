@@ -182,13 +182,19 @@ export class InventoryPage {
   protected readonly catalogPct = computed(() => {
     const total = this.catalogTotal.value();
     if (!total) return 0;
-    return Math.min(100, (this.uniqueCards() / total) * 100);
+    return Math.min(100, (this.catalogOwned() / total) * 100);
   });
   protected readonly catalogPctText = computed(() => {
     const p = this.catalogPct();
     return p > 0 && p < 0.1 ? '<0,1' : p.toLocaleString('es-ES', { maximumFractionDigits: p < 10 ? 1 : 0 });
   });
   protected readonly uniqueCards = this.collection.uniqueCards;
+  /** Cartas distintas de los juegos que cuentan en "Todo el juego" (sin los de pruebas, como `catalogTotal`). */
+  protected readonly catalogOwned = computed(() => {
+    let n = 0;
+    for (const e of this.collection.entries().values()) if (!isHiddenGame(e.gameId, false)) n++;
+    return n;
+  });
   protected readonly dupes = computed(() => {
     let n = 0;
     for (const e of this.collection.entries().values()) n += Math.max(0, e.count - 1);

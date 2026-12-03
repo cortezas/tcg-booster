@@ -106,7 +106,9 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
 ### Inventario (`features/inventory`, rediseño v2, `/inventario`)
 
 - Todas tus cartas de todos los juegos sin entrar en cada expansión. Resumen arriba: cartas, distintas, valor (€) y
-  repetidas. Dos vistas: **Cartas** y **Por expansión** (por juego: distintas/total, %, copias, repetidas y valor de cada
+  repetidas. Barra "Todo el juego": tus distintas / cartas de todos los juegos públicos; las dos cifras sin los juegos
+  de pruebas (`adminOnly`: Fútbol y NBA), también para el admin (03-12-2026: antes tus cartas de fútbol sí contaban
+  arriba y no en el total). Dos vistas: **Cartas** y **Por expansión** (por juego: distintas/total, %, copias, repetidas y valor de cada
   expansión, con enlace a su colección; orden más nuevas / más completas / más cartas / más valor).
 - Carga: primero los `sets.json` de cada juego (sale "Por expansión" al momento) y luego cartas + precios de cada
   expansión con 6 a la vez (`mapLimit`), pintando según llegan (barra "Cargando tus cartas… N/M"). Los ítems se
