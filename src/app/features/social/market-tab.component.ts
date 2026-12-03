@@ -17,7 +17,7 @@ import { CollectionService } from '../../core/collection/collection.service';
 import { CardInfoService } from '../../core/data/card-info.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogService } from '../../core/data/catalog.service';
-import { GAMES } from '../../core/data/games';
+import { GAMES, isHiddenGame } from '../../core/data/games';
 import { CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS, tierScore } from '../../core/models';
 import { MarketListing, SocialExtrasService, extrasErrorMessage } from '../../core/social/extras.service';
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
@@ -125,7 +125,8 @@ export class MarketTabComponent {
   private readonly boughtHere = signal<ReadonlySet<number>>(new Set());
   protected readonly rows = computed<Row[]>(() => {
     if (!this.list.hasValue()) return [];
-    const open = this.list.value().filter((l) => !this.boughtHere().has(l.id));
+    const admin = this.auth.isAdmin();
+    const open = this.list.value().filter((l) => !this.boughtHere().has(l.id) && !isHiddenGame(l.gameId, admin));
     const deals = dealIds(open.map((l) => ({ id: l.id, tier: l.card.tier, price: l.price, suggested: this.values.suggested(this.refOf(l)) })));
     const names = this.expNames.value() ?? new Map<string, string>();
     return open.map((raw) => ({

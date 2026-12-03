@@ -10,14 +10,21 @@ export const GAMES: readonly Game[] = [
   { id: 'star-wars-unlimited', name: "Star Wars: Unlimited", enabled: true, accentColor: '#e8c547', emoji: '⭐' },
   { id: 'lorcana', name: "Disney Lorcana", enabled: true, accentColor: '#7c6cf2', emoji: '✨' },
   { id: 'gundam', name: "Gundam Card Game", enabled: true, accentColor: '#e04848', emoji: '🤖' },
-  { id: 'football', name: 'Fútbol · Ligas de Europa', enabled: true, accentColor: '#1f9d55', emoji: '⚽' },
-  { id: 'nba', name: 'NBA', enabled: true, accentColor: '#c9082a', emoji: '🏀' },
   { id: 'lol', name: 'League of Legends · Skins', enabled: true, accentColor: '#c89b3c', emoji: '⚔️' },
   { id: 'digimon', name: 'Digimon Card Game', enabled: true, accentColor: '#3b82f6', emoji: '🦖' },
   { id: 'dragon-ball-fw', name: 'Dragon Ball Fusion World', enabled: true, accentColor: '#ff8a1f', emoji: '🐉' },
-  // En pruebas: solo el admin (adminOnly + gameGuard).
+  // En pruebas: solo el admin (adminOnly + gameGuard). Fútbol y NBA eran de pruebas y se ocultan en la v2 (04-12-2026):
+  // las cartas que ya tenga cada uno siguen en su colección, pero no se ven hasta que vuelvan a abrirse para todos.
+  { id: 'football', name: 'Fútbol · Ligas de Europa', enabled: true, adminOnly: true, accentColor: '#1f9d55', emoji: '⚽' },
+  { id: 'nba', name: 'NBA', enabled: true, adminOnly: true, accentColor: '#c9082a', emoji: '🏀' },
   { id: 'wwe', name: 'WWE', enabled: true, adminOnly: true, accentColor: '#d4202a', emoji: '🤼' },
   { id: 'topps-nba', name: 'NBA · Topps Chrome', enabled: true, adminOnly: true, accentColor: '#1d428a', emoji: '🏀' },
   // Juegos de la ingesta automática (scripts/ingest-auto.ts): van en "Más juegos".
   ...AUTO_GAMES.map((g): Game => ({ id: g.id, name: g.name, enabled: true, auto: true, accentColor: g.accent, emoji: '' })),
 ];
+
+const HIDDEN = new Set<string>(GAMES.filter((g) => g.adminOnly).map((g) => g.id));
+/** Juego en pruebas (`adminOnly`) que este usuario no debe ver: ni en "Seguir", ni en la tienda, inventario o mercadillo. */
+export function isHiddenGame(gameId: string, isAdmin: boolean): boolean {
+  return !isAdmin && HIDDEN.has(gameId);
+}

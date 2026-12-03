@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, Eleme
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { isHiddenGame } from '../../core/data/games';
 import { InsufficientDustError } from '../../core/collection/collection.repository';
 import { CollectionService } from '../../core/collection/collection.service';
 import { isDemoMode } from '../../core/config/demo-mode';
@@ -131,6 +132,7 @@ export class ShopPage {
       const openings = await this.collection.getOpenings(150).catch(() => []);
       const seen = new Map<string, { gameId: GameId; expansionId: string }>();
       for (const o of openings) {
+        if (isHiddenGame(o.gameId, this.auth.isAdmin())) continue;
         if (!seen.has(o.expansionId)) seen.set(o.expansionId, { gameId: o.gameId as GameId, expansionId: o.expansionId });
         if (seen.size >= 12) break;
       }

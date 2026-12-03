@@ -216,3 +216,16 @@ TCGdex `variants.reverse`). En XY/SM TCGdex trae variantes `"generated"` que sie
 guarda `noReverse` y se usan los `reverseFor` del PackConfig. `reverseCheck(file)` lo resume (null = no se sabe). Con él: el sobre no saca inversos de cartas que no
 lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colección muestra el **set maestro**
 (cartas + inversos existentes). En la colección: marca "INV ×N" con brillo; en el detalle, Normal / Holo inverso.
+
+### Juegos ocultos en la v2 (03-12-2026)
+
+Fútbol (`football`) y NBA (`nba`) eran de pruebas: desde la v2 van con `adminOnly`, como WWE y Topps NBA. Las cartas
+que ya tenga cada jugador siguen en su colección (no se borra nada), pero `isHiddenGame()` (`core/data/games.ts`) las
+saca de «Seguir» en la portada, de «Tus expansiones recientes» en la tienda, del inventario y del mercadillo; tampoco
+cuentan para el ranking (`POINT_GAMES`) ni salen en los selectores de juego. Para volver a abrirlos, quita `adminOnly`.
+
+**CardSight AI** (`api.cardsight.ai`, clave en `.env.local` como `CARDSIGHT_API_KEY`, nunca en el repo): probado el
+03-12-2026 para WWE. Tiene 243 ediciones de lucha (Topps Chrome WWE 2025: 33 colecciones, base de 300 cartas con 31
+paralelos numerados /1…/249), pero sus condiciones prohíben copiar el catálogo a una base de datos propia, las imágenes
+son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `numberedTo` de los paralelos). Plan gratis:
+750 llamadas al mes, 4 por segundo.

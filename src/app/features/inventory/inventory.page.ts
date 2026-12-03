@@ -4,6 +4,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, resource,
 import { Router, RouterLink } from '@angular/router';
 
 import { SupabaseClientProvider } from '../../core/auth/supabase-client';
+import { AuthService } from '../../core/auth/auth.service';
+import { isHiddenGame } from '../../core/data/games';
 import { CardInfoService, PriceFile, euros } from '../../core/data/card-info.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
@@ -57,6 +59,7 @@ const PAGE = 60;
 })
 export class InventoryPage {
   protected readonly collection = inject(CollectionService);
+  private readonly auth = inject(AuthService);
   private readonly catalog = inject(CatalogService);
   private readonly values = inject(CardValuesService);
   private readonly cardInfo = inject(CardInfoService);
@@ -83,7 +86,8 @@ export class InventoryPage {
   /** Expansiones (juego/expansión) en las que tienes cartas. */
   private readonly expansionKeys = computed(() => {
     const keys = new Set<string>();
-    for (const e of this.collection.entries().values()) keys.add(`${e.gameId}/${e.expansionId}`);
+    const admin = this.auth.isAdmin();
+    for (const e of this.collection.entries().values()) if (!isHiddenGame(e.gameId, admin)) keys.add(`${e.gameId}/${e.expansionId}`);
     return [...keys];
   });
 

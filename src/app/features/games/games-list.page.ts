@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, resou
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { isHiddenGame } from '../../core/data/games';
 import { SupabaseClientProvider } from '../../core/auth/supabase-client';
 import { CatalogService } from '../../core/data/catalog.service';
 import { GAME_CATEGORIES, GameCategory, gameAbbr, gameCategory } from '../../core/data/game-meta';
@@ -182,7 +183,7 @@ export class GamesListPage {
     for (const o of this.recentOpenings.value() ?? []) {
       const key = `${o.gameId}/${o.expansionId}`;
       const game = this.catalog.game(o.gameId);
-      if (!game) continue;
+      if (!game || isHiddenGame(o.gameId, this.auth.isAdmin())) continue;
       let r = byKey.get(key);
       if (!r) {
         if (out.length === 12) continue;
@@ -211,7 +212,7 @@ export class GamesListPage {
         if (out.length === 12) break;
         if (byKey.has(x[0])) continue;
         const game = this.catalog.game(x[1].gameId);
-        if (!game) continue;
+        if (!game || isHiddenGame(x[1].gameId, this.auth.isAdmin())) continue;
         const r: RecentExpansion = { gameId: x[1].gameId, expansionId: x[1].expansionId, name: '', game, abbr: gameAbbr(game), pct: null, art: null, artScore: -1 };
         byKey.set(x[0], r);
         out.push(r);
