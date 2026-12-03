@@ -166,9 +166,14 @@
           <b class="num">{{ missing() ? '0' : '×' + count() }}</b>
         </div>
         <div class="stat">
-          <span>Mercado</span>
-          @if (marketLoading()) { <b class="num sk-text">0,00 €</b> }
-          @else { <b class="num" [class.price]="priceNow() !== null" [class.faint]="priceNow() === null">{{ priceNow() !== null ? eur(priceNow()) : 'Sin precio' }}</b> }
+          @if (gid() === 'comics') {
+            <!-- Cómics: sin mercado; la fecha de portada en su lugar. -->
+            <span>Portada</span><b>{{ card().subtypes?.[0] ?? '—' }}</b>
+          } @else {
+            <span>Mercado</span>
+            @if (marketLoading()) { <b class="num sk-text">0,00 €</b> }
+            @else { <b class="num" [class.price]="priceNow() !== null" [class.faint]="priceNow() === null">{{ priceNow() !== null ? eur(priceNow()) : 'Sin precio' }}</b> }
+          }
         </div>
         <div class="stat">
           @if (canForge()) {
@@ -324,10 +329,12 @@
                 <span class="dim small">Cómprala con polvo o ábrela en un sobre.</span>
               }
             </div>
-            <div class="want__price">
-              <span class="eyebrow">{{ marketSource() }}</span>
-              <b class="num price">{{ priceNow() !== null ? eur(priceNow()) : '—' }}</b>
-            </div>
+            @if (gid() !== 'comics') {
+              <div class="want__price">
+                <span class="eyebrow">{{ marketSource() }}</span>
+                <b class="num price">{{ priceNow() !== null ? eur(priceNow()) : '—' }}</b>
+              </div>
+            }
           </div>
           <div class="want__buy">
             <button type="button" class="btn btn--primary" [disabled]="!enoughDust() || buying()" (click)="buy()">

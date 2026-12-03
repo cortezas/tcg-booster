@@ -268,6 +268,9 @@ del dorso.
   `comics.pack-configs.json` con pesos del hit según cuántas cartas hay de cada rareza y cada cuántos sobres debería
   salir una concreta (`PACKS_PER_CARD`). Así el valor en polvo crece siempre con la rareza (`economy:values`).
 - Portada de juegos: tríos de `showcase.ts` con portadas de Comic Vine; los de WWE usan imágenes de CardSight.
+- Dorsos propios (sin logos): `comics.jpg` y, por editorial, `comics-marvel.jpg` (rojo) y `comics-dc.jpg` (azul) vía
+  `backVariant()` (`supertype` = Marvel / DC). Se generan con `python scripts/comics-backs.py`. En la ficha, la cifra
+  de «Mercado» pasa a «Portada» (fecha) y la hoja «Te falta» no enseña precio de TCGplayer.
 
 ### Holo inverso
 

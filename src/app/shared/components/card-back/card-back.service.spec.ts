@@ -20,6 +20,8 @@ describe('CardBackService', () => {
 
   it('los líderes de One Piece piden el dorso rojo; el resto, el normal', () => {
     expect(backVariant({ supertype: 'Leader' })).toBe('leader');
+    expect(backVariant({ supertype: 'Marvel' })).toBe('marvel');
+    expect(backVariant({ supertype: 'DC' })).toBe('dc');
     expect(backVariant({ supertype: 'Character' })).toBeNull();
     expect(backVariant({ supertype: 'Pokémon' })).toBeNull();
   });

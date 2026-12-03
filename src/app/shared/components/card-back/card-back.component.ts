@@ -3,9 +3,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { GAMES } from '../../../core/data/games';
 import { CardBackService } from './card-back.service';
 
-/** Variante de dorso de una carta: los líderes de One Piece llevan el dorso rojo. */
+/**
+ * Variante de dorso de una carta: los líderes de One Piece llevan el dorso rojo y los cómics, el de su editorial
+ * (`comics-marvel.jpg` / `comics-dc.jpg`). Si el juego no tiene esa variante se usa su dorso normal.
+ */
 export function backVariant(card: { supertype: string }): string | null {
-  return /^leader$/i.test(card.supertype) ? 'leader' : null;
+  if (/^leader$/i.test(card.supertype)) return 'leader';
+  if (card.supertype === 'Marvel') return 'marvel';
+  if (card.supertype === 'DC') return 'dc';
+  return null;
 }
 
 /**
