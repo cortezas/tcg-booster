@@ -7,7 +7,7 @@
  *
  * Rareza por sección: `base` = Base, o Legend si la lista la marca como leyenda; el resto, tal cual.
  */
-export type WweRarity = 'base' | 'Uncommon' | 'Rare' | 'Insert' | 'Variation';
+export type WweRarity = 'base' | 'Uncommon' | 'Rare' | 'Insert' | 'Rare Insert' | 'Case Hit' | 'Variation';
 
 export interface WweSection {
   /** Nombre de la sección en la lista pública (lo que va tras «– »; sin «Set»). */
@@ -41,8 +41,8 @@ export const WWE_SETS: WweSet[] = [
     checklist: CL + '2026-topps-stadium-club-wwe-wrestling-card-checklist/',
     sections: [
       { checklist: 'Base', rarity: 'base', cs: 'f4bf24c2-1517-427f-8587-fc495c803416' },
-      { checklist: 'Beam Team', rarity: 'Insert', cs: '3c260f67-6a13-4368-9cdd-3b96bc90bca9' },
-      { checklist: 'Concentration', rarity: 'Insert', cs: 'a0adc9a2-974d-44a8-872d-9fee89333b60' },
+      { checklist: 'Beam Team', rarity: 'Case Hit', cs: '3c260f67-6a13-4368-9cdd-3b96bc90bca9' },
+      { checklist: 'Concentration', rarity: 'Rare Insert', cs: 'a0adc9a2-974d-44a8-872d-9fee89333b60' },
       { checklist: 'Main Stage', rarity: 'Insert', cs: '7a770e5c-2031-4c94-8f9d-c279640c3edf' },
       { checklist: 'The Aftermath', rarity: 'Insert', cs: '140d55b6-2c66-4468-a3a9-79237bc1177e' },
     ],

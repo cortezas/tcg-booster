@@ -3969,7 +3969,9 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('digimon','BT01-03A','Secret Rare Alternate Art',73000,157),
 ('wwe','stadium-club-2026','Base',2900,6),
 ('wwe','stadium-club-2026','Legend',2700,6),
-('wwe','stadium-club-2026','Insert',54000,121),
+('wwe','stadium-club-2026','Case Hit',170000,379),
+('wwe','stadium-club-2026','Rare Insert',97000,220),
+('wwe','stadium-club-2026','Insert',29000,66),
 ('wwe','universe-2026','Legend',4200,6),
 ('wwe','universe-2026','Base',4200,6),
 ('wwe','universe-2026','Insert',75000,108),
@@ -4005,10 +4007,10 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('dragon-ball-fw','FB11','R',1400,6),
 ('dragon-ball-fw','FB11','UC',960,4),
 ('dragon-ball-fw','FB11','UC Alternate Art',20000,82),
-('dragon-ball-fw','FB11','C',470,2),
-('dragon-ball-fw','FB11','R Alternate Art',21000,88),
-('dragon-ball-fw','FB11','SCR',16000,66);
+('dragon-ball-fw','FB11','C',470,2);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('dragon-ball-fw','FB11','R Alternate Art',21000,88),
+('dragon-ball-fw','FB11','SCR',16000,66),
 ('dragon-ball-fw','FB11','SCR Alternate Art',53000,217),
 ('dragon-ball-fw','FB11','Super Alternate Art',120000,506),
 ('dragon-ball-fw','FB10','L',3300,14),
@@ -5006,10 +5008,10 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('pokemon-japan','SV4M','Art Rare',26000,183),
 ('pokemon-japan','SV4M','Super Rare',8500,59),
 ('pokemon-japan','SV4M','Special Art Rare',130000,893),
-('pokemon-japan','SV4M','Ultra Rare',740000,5187),
-('pokemon-japan','SV3a','Double Rare',7200,52),
-('pokemon-japan','SV3a','Common',330,2);
+('pokemon-japan','SV4M','Ultra Rare',740000,5187);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('pokemon-japan','SV3a','Double Rare',7200,52),
+('pokemon-japan','SV3a','Common',330,2),
 ('pokemon-japan','SV3a','Rare',370,3),
 ('pokemon-japan','SV3a','Uncommon',550,4),
 ('pokemon-japan','SV3a','Art Rare',26000,189),
@@ -6007,10 +6009,10 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('hololive','BP02E','Common',1100,3),
 ('hololive','BP02E','Uncommon',800,2),
 ('hololive','BP02E','Special',1100,4),
-('hololive','BP02E','Rare',720,2),
-('hololive','BP02E','Super Rare',17000,53),
-('hololive','BP02E','Double Rare',21000,66);
+('hololive','BP02E','Rare',720,2);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('hololive','BP02E','Super Rare',17000,53),
+('hololive','BP02E','Double Rare',21000,66),
 ('hololive','BP02E','Ultra Rare',23000,71),
 ('hololive','BP02E','Special Yell',340000,1046),
 ('hololive','BP01E','Oshi Super Rare',26000,69),
@@ -7008,10 +7010,10 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('vanguard','DZ-BT06','EXRRR',4700,12),
 ('vanguard','DZ-BT06','EXC',3100,8),
 ('vanguard','DZ-BT06','FFR',2100,5),
-('vanguard','DZ-BT06','FR',2400,6),
-('vanguard','DZ-BT06','SEC',710000,1792),
-('vanguard','DZ-BT06','SER+',2100000,5228);
+('vanguard','DZ-BT06','FR',2400,6);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('vanguard','DZ-BT06','SEC',710000,1792),
+('vanguard','DZ-BT06','SER+',2100000,5228),
 ('vanguard','DZ-BT06','SER',1600000,4057),
 ('vanguard','DZ-BT06','SR',51000,130),
 ('vanguard','DZ-BT06','T',9600,24),
@@ -9966,7 +9968,7 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('wwe','stadium-club-2026','hit',1000),
 ('wwe','stadium-club-2026','mega',4000),
 ('wwe','stadium-club-2026','gold',5000),
-('wwe','stadium-club-2026','legend',10000),
+('wwe','stadium-club-2026','legend',11000),
 ('wwe','universe-2026','hit',1000),
 ('wwe','universe-2026','mega',4000),
 ('wwe','universe-2026','gold',5000),

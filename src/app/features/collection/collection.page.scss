@@ -682,7 +682,19 @@ a:focus-visible {
 }
 
 // ───────────── Ordenador ─────────────
+// Probabilidades: en móvil, las 4 mejores y «Ver todas»; en ordenador, todas las rarezas a la vista.
+.odds--all {
+  display: none;
+}
+
 @media (min-width: 1024px) {
+  .odds.odds--all {
+    display: flex;
+  }
+  .odds.odds--top,
+  .odds-more {
+    display: none;
+  }
   .exp {
     max-width: none;
     gap: 22px;

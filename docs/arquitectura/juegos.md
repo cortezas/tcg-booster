@@ -191,6 +191,13 @@ del dorso.
 
 ### WWE (`adapters/wwe`)
 
+- **Pública desde la v2 (03-12-2026), pero recortada**: la gente solo ve Stadium Club 2026 (`WWE_PUBLIC_EXPANSIONS` en
+  `wwe.adapter.ts`) y, dentro, solo las cartas con foto subida (si no se lee ninguna foto, p. ej. en demo, salen todas
+  con el diseño propio). El admin lo ve todo; en la pantalla de la expansión tiene «Ver como usuario» (localStorage
+  `tb-wwe-as-user`, recarga) para verla como los demás. Stadium Club 2026 tiene sobre propio (`expansions` en
+  `wwe.pack-configs.json`) y los insertos repartidos: Main Stage y The Aftermath = Insert, Concentration = `Rare Insert`
+  («Inserto raro», especial), Beam Team = `Case Hit` («Case hit», híper, ~1 de cada 100 sobres).
+
 - **En pruebas: solo el admin** (`adminOnly` en `games.ts` + `gameGuard` en las rutas `:gameId`). Sin API ni imágenes con permiso (TCDB lo prohíbe). Datos copiados a mano de la lista de 2026 Topps Chrome WWE
   (`scripts/data/wwe-2026-chrome.ts` → `npx tsx scripts/build-wwe.ts` → `assets/data/wwe/`): base 1-200 + 301
   (`Base` común, `Legend` rara), Iconic Imprints 226-300 (ultra), Alternate Persona 201-225 (especial).
@@ -289,7 +296,7 @@ lo tienen (p. ej. 30th), el valor usa `r` para las copias inversas y la colecci�
 
 ### Juegos ocultos en la v2 (03-12-2026)
 
-Fútbol (`football`) y NBA (`nba`) eran de pruebas: desde la v2 van con `adminOnly`, como WWE y Topps NBA. Las cartas
+Fútbol (`football`) y NBA (`nba`) eran de pruebas: desde la v2 van con `adminOnly`, como Topps NBA (WWE se abre recortada, ver arriba). Las cartas
 que ya tenga cada jugador siguen en su colección (no se borra nada), pero `isHiddenGame()` (`core/data/games.ts`) las
 saca de «Seguir» en la portada, de «Tus expansiones recientes» en la tienda, del inventario y del mercadillo; tampoco
 cuentan para el ranking (`POINT_GAMES`) ni salen en los selectores de juego. Para volver a abrirlos, quita `adminOnly`.

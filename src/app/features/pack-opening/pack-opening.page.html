@@ -144,8 +144,8 @@
           <!-- Ordenador: qué puede salir. -->
           <aside class="desk__odds" aria-label="Qué puede salir">
             <span class="desk__kicker">Qué puede salir</span>
-            @for (o of odds.value() ?? []; track o.tier) {
-              <div class="odd" [attr.data-tier]="o.tier"><span class="odd__dot" aria-hidden="true"></span><span class="odd__label">{{ o.label }}</span><span class="num">{{ o.text }}</span></div>
+            @for (o of odds.value() ?? []; track o.rarity) {
+              <div class="odd" [attr.data-tier]="o.tier"><span class="odd__dot" aria-hidden="true"></span><span class="odd__label">{{ o.rarity | rarityLabel }}</span><span class="num">{{ o.text }}</span></div>
             }
             @if (expansionTotal() > 0) {
               <span class="desk__sep" aria-hidden="true"></span>

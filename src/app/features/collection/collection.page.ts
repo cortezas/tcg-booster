@@ -1,3 +1,5 @@
+import { setWweViewAsUser, wweViewAsUser } from '../../core/data/adapters/wwe/wwe.adapter';
+import { AuthService } from '../../core/auth/auth.service';
 import { ChangeDetectionStrategy, Component, computed, HostListener, inject, input, resource, signal } from '@angular/core';
 import { CardValuesService } from '../../core/economy/card-values.service';
 import { useCardPlaceholder } from '../../shared/card-placeholder';
@@ -69,6 +71,13 @@ export class CollectionPage {
     }
   }
   protected readonly collection = inject(CollectionService);
+  private readonly auth = inject(AuthService);
+  /** Admin en WWE: botón «Ver como usuario» (solo Stadium Club 2026 y sus cartas con foto). */
+  protected readonly wweAsUser = computed(() => (this.gameId() === 'wwe' && this.auth.isAdmin() ? wweViewAsUser() : null));
+  protected toggleWweAsUser(): void {
+    setWweViewAsUser(!wweViewAsUser());
+    location.reload();
+  }
   private readonly social = inject(SocialService);
   private readonly info = inject(CardInfoService);
 

@@ -363,7 +363,7 @@ export class PackOpeningPage {
     loader: ({ params }) => this.info.prices(params.gameId, params.expansionId).catch(() => null),
   });
 
-  /** "Qué puede salir" (ordenador): las 4 mejores probabilidades por sobre. */
+  /** "Qué puede salir" (ordenador): la probabilidad de cada rareza por sobre, de la más común a la más rara. */
   protected readonly odds = resource({
     params: () => {
       const exp = this.pack()?.expansion;
@@ -373,12 +373,7 @@ export class PackOpeningPage {
       const adapter = this.catalog.adapter(params.gameId);
       const cards = await this.catalog.cards(params.gameId, params.exp.id);
       const odds = packOdds(resolvePackConfig(adapter.packConfigs, params.exp), cards, (r) => adapter.rarityTier(r));
-      const top = odds.atLeast.filter((o) => tierScore(o.tier) >= tierScore('holo')).slice(-4);
-      return top.map((o) => ({
-        tier: o.tier,
-        label: o.tier === 'hyper' ? TIER_LABELS.hyper : `${o.tier === 'ultra' ? 'Ultra' : TIER_LABELS[o.tier]} o más`,
-        text: oddsText(o.p),
-      }));
+      return odds.byRarity.map((o) => ({ tier: o.tier, rarity: o.rarity, text: oddsText(o.p) }));
     },
   });
 

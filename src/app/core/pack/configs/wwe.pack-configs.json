@@ -2,7 +2,7 @@
   "gameId": "wwe",
   "godPack": {
     "chance": 0.0005,
-    "weights": { "Legend": 40, "Rare": 40, "Iconic Imprints": 45, "Insert": 45, "Alternate Persona": 15, "Variation": 15 },
+    "weights": { "Legend": 40, "Rare": 40, "Iconic Imprints": 45, "Insert": 45, "Rare Insert": 30, "Case Hit": 10, "Alternate Persona": 15, "Variation": 15 },
     "fallback": ["Legend"]
   },
   "default": {
@@ -25,5 +25,27 @@
       }
     ]
   },
-  "eras": {}
+  "eras": {},
+  "expansions": {
+    "stadium-club-2026": {
+      "id": "wwe-stadium-club",
+      "name": "Sobre Stadium Club (6 cartas)",
+      "slots": [
+        { "label": "Base", "count": 4, "weights": { "Base": 88, "Legend": 12 }, "fallback": ["Base"] },
+        {
+          "label": "Refractor (holo inverso)",
+          "count": 1,
+          "weights": { "Base": 80, "Legend": 20 },
+          "reverseFor": ["Base", "Legend"],
+          "fallback": ["Base"]
+        },
+        {
+          "label": "Hit (% por sobre). Inserto: Main Stage y The Aftermath; inserto raro: Concentration; case hit: Beam Team (~1 por caja)",
+          "count": 1,
+          "weights": { "Base": 40, "Legend": 42, "Insert": 14, "Rare Insert": 3.5, "Case Hit": 1.5 },
+          "fallback": ["Legend", "Base"]
+        }
+      ]
+    }
+  }
 }

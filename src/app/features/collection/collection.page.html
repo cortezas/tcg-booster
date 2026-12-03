@@ -111,8 +111,20 @@
             }
           </div>
 
+          @if (pack()?.byRarity?.length) {
+            <!-- Ordenador: todas las rarezas a la vista (en móvil, las 4 mejores y el botón). -->
+            <ul class="odds odds--all" aria-label="Probabilidades por sobre, por rareza">
+              @for (o of pack()!.byRarity; track o.rarity) {
+                <li [attr.data-tier]="o.tier">
+                  <span class="odds__dot" aria-hidden="true"></span>
+                  <span class="odds__label">{{ o.rarity | rarityLabel }}</span>
+                  <span class="num">{{ o.text }}</span>
+                </li>
+              }
+            </ul>
+          }
           @if (topOdds().length) {
-            <ul class="odds" aria-label="Probabilidades por sobre">
+            <ul class="odds odds--top" aria-label="Probabilidades por sobre">
               @for (o of topOdds(); track o.tier) {
                 <li [attr.data-tier]="o.tier">
                   <span class="odds__dot" aria-hidden="true"></span>
@@ -121,7 +133,7 @@
                 </li>
               }
             </ul>
-            <button type="button" class="link" (click)="showOdds.set(true)">Ver todas las probabilidades</button>
+            <button type="button" class="link odds-more" (click)="showOdds.set(true)">Ver todas las probabilidades</button>
           }
 
           @if (master(); as m) {
@@ -245,6 +257,13 @@
               </button>
             }
             @if (offlineMsg(); as m) { <span class="muted small" role="status">{{ m }}</span> }
+            @if (wweAsUser() !== null) {
+              <!-- Solo el admin: ver la WWE como la ve la gente (Stadium Club 2026, solo cartas con foto). -->
+              <button type="button" class="tool" [attr.aria-pressed]="wweAsUser()" (click)="toggleWweAsUser()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+                {{ wweAsUser() ? 'Viendo como usuario · Volver a admin' : 'Ver como usuario' }}
+              </button>
+            }
           </div>
           @if (confirmDust()) {
             <div class="dust-confirm" role="group" aria-label="Convertir repetidas en polvo">

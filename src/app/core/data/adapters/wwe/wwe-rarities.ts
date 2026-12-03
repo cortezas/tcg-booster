@@ -10,6 +10,9 @@ const WWE_RARITY_TIERS: Record<string, RarityTier> = {
   Variation: 'special',
   'Iconic Imprints': 'ultra',
   'Alternate Persona': 'special',
+  // Stadium Club 2026: Concentration (más escasa que Main Stage y The Aftermath) y Beam Team (~1 por caja).
+  'Rare Insert': 'special',
+  'Case Hit': 'hyper',
 };
 
 export function wweRarityTier(rarity: string): RarityTier {
@@ -25,4 +28,6 @@ export const WWE_RARITY_LABELS_ES: Record<string, string> = {
   Variation: 'Variante',
   'Iconic Imprints': 'Iconic Imprints',
   'Alternate Persona': 'Alternate Persona',
+  'Rare Insert': 'Inserto raro',
+  'Case Hit': 'Case hit',
 };
