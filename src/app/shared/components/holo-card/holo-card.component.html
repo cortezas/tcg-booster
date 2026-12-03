@@ -1,7 +1,7 @@
 <div class="holo__rotator">
   <div class="holo__face">
     @if (card().fit === 'contain' && !failed()) {
-      <div class="holo__backdrop" [style.background-image]="'url(' + src() + ')'" aria-hidden="true"></div>
+      <div class="holo__backdrop" [style.background-image]="'url(&quot;' + src() + '&quot;)'" aria-hidden="true"></div>
     }
     @if (!failed()) {
       <img

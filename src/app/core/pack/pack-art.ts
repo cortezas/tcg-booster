@@ -22,16 +22,21 @@ export function coverCard(
     !/['’]s\s/.test(c.name);
   // Cartas horizontales: recortadas en vertical se ve el texto (líderes y bases de Star Wars, campos de Riftbound).
   const isLandscape = (c: Card) => /^(Base|Battlefield)$/i.test(c.supertype) || (c.id.startsWith('swu-') && /leader/i.test(c.supertype));
-  for (const onlyCreatures of [true, false]) {
-    for (const tier of COVER_PREFERENCE) {
-      const pool = cards.filter(
-        (c) =>
-          tierOf(c.rarity) === tier &&
-          c.supertype !== 'Energy' &&
-          !isLandscape(c) &&
-          (!onlyCreatures || isCreature(c)),
-      );
-      if (pool.length) return pool[hash(expansionId) % pool.length];
+  // Primero cartas con imagen de verdad (en WWE / NBA las que no la tienen llevan un dibujo propio, `data:`).
+  const hasImage = (c: Card) => !c.imageSmall.startsWith('data:');
+  for (const onlyImages of [true, false]) {
+    for (const onlyCreatures of [true, false]) {
+      for (const tier of COVER_PREFERENCE) {
+        const pool = cards.filter(
+          (c) =>
+            tierOf(c.rarity) === tier &&
+            (!onlyImages || hasImage(c)) &&
+            c.supertype !== 'Energy' &&
+            !isLandscape(c) &&
+            (!onlyCreatures || isCreature(c)),
+        );
+        if (pool.length) return pool[hash(expansionId) % pool.length];
+      }
     }
   }
   return cards[0] ?? null;

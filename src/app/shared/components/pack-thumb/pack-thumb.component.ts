@@ -19,7 +19,7 @@ import { coverCard, dominantColor, proxiedImage } from '../../../core/pack/pack-
   },
   template: `
     @if (art(); as a) {
-      <span class="art" [style.background-image]="'url(' + a + ')'"></span>
+      <span class="art" [style.background-image]="'url(&quot;' + a + '&quot;)'"></span>
     }
     <span class="shade"></span>
     <span class="crimp"></span>

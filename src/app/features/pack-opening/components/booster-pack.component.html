@@ -46,7 +46,7 @@
       <div class="pack__top">
         @if (artUrl(); as art) {
           <!-- La misma ilustración, oscurecida: la tira parece parte del mismo envoltorio. -->
-          <div class="pack__top-art" [style.background-image]="'url(' + art + ')'" aria-hidden="true"></div>
+          <div class="pack__top-art" [style.background-image]="'url(&quot;' + art + '&quot;)'" aria-hidden="true"></div>
         }
         <div class="pack__crimp"></div>
         <span class="pack__brand">TCG BOOSTER</span>
@@ -54,7 +54,7 @@
       <!-- Trozo ya rasgado de la tira: se levanta y se curva desde la punta del corte (borde dentado) y luego sale volando. -->
       <div class="pack__top pack__flap" aria-hidden="true">
         @if (artUrl(); as art) {
-          <div class="pack__top-art" [style.background-image]="'url(' + art + ')'"></div>
+          <div class="pack__top-art" [style.background-image]="'url(&quot;' + art + '&quot;)'"></div>
         }
         <div class="pack__crimp"></div>
       </div>
@@ -72,8 +72,8 @@
       <div class="pack__body">
         @if (artUrl(); as art) {
           <!-- Fondo: la misma ilustración muy ampliada y desenfocada, para que el arte cubra todo el sobre. -->
-          <div class="pack__art-fill" [style.background-image]="'url(' + art + ')'" aria-hidden="true"></div>
-          <div class="pack__art" [style.background-image]="'url(' + art + ')'" aria-hidden="true"></div>
+          <div class="pack__art-fill" [style.background-image]="'url(&quot;' + art + '&quot;)'" aria-hidden="true"></div>
+          <div class="pack__art" [style.background-image]="'url(&quot;' + art + '&quot;)'" aria-hidden="true"></div>
         }
         <div class="pack__foil" aria-hidden="true"></div>
         <!-- Abombado del plástico: laterales en sombra y franja de brillo. -->
@@ -103,7 +103,7 @@
     <div class="pack__face pack__face--back" aria-hidden="true">
       @if (artUrl(); as art) {
         <!-- La ilustración de delante vista "a través del plástico": en espejo y oscurecida. -->
-        <div class="pack__art pack__art--mirror" [style.background-image]="'url(' + art + ')'"></div>
+        <div class="pack__art pack__art--mirror" [style.background-image]="'url(&quot;' + art + '&quot;)'"></div>
       }
       <div class="pack__crimp"></div>
       <div class="back">

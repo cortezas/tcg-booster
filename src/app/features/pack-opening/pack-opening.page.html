@@ -40,7 +40,7 @@
                 @for (q of queueThumbs(); track q) {
                   <span class="qpack" [attr.data-game]="gameId()" [style.--pack-color]="packColor() ?? accent()">
                     @if (coverArt(); as art) {
-                      <span class="qpack__art" [style.background-image]="'url(' + art + ')'"></span>
+                      <span class="qpack__art" [style.background-image]="'url(&quot;' + art + '&quot;)'"></span>
                     }
                     <span class="qpack__crimp"></span>
                     <span class="qpack__crimp qpack__crimp--bottom"></span>
