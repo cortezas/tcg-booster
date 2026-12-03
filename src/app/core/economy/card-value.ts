@@ -65,6 +65,7 @@ export function expansionValues(cards: readonly Card[], config: PackConfig, tier
   // Σ copias por sobre × V = nº de cartas que salen en sobres: con dust = DUST_PER_PACK × V / esas cartas, un sobre
   // da DUST_PER_PACK de media en cualquier expansión (salvo redondeos, el mínimo de 1 y el tope de V).
   const reachable = rows.reduce((s, r) => s + (Number.isFinite(r.packsPerCard) ? r.cards : 0), 0);
+  const raw = new Map<RarityValue, number>();
   for (const r of rows) {
     if (!Number.isFinite(r.packsPerCard)) {
       r.dust = DUST_VALUE[r.tier];
@@ -72,10 +73,56 @@ export function expansionValues(cards: readonly Card[], config: PackConfig, tier
       continue;
     }
     const v = Math.min(r.packsPerCard, MAX_PACKS);
-    r.dust = Math.max(1, Math.round((DUST_PER_PACK * v) / reachable));
+    raw.set(r, (DUST_PER_PACK * v) / reachable);
     r.craft = Math.max(CRAFT_FLOOR[r.tier] ?? MIN_CRAFT, niceRound(Math.max(MIN_CRAFT, CRAFT_SHARE * v * DUST_PER_PACK)));
   }
+  dustByTier(rows, raw);
+  enforceTierOrder(rows);
   return rows;
+}
+
+/** Cuánto más vale, como mínimo, un color que el más caro de los colores de debajo. */
+export const TIER_STEP = 1.1;
+
+/**
+ * Polvo al convertir con el color mandando (03-12-2026): de arriba abajo, ninguna rareza da más que
+ * 1 / `TIER_STEP` de la que menos da de los colores de encima (se recortan las de abajo; subir las de arriba
+ * inflaba el polvo por sobre: una Super Rare de Digimon que sale en 1 de cada 4 sobres heredaba el polvo de las
+ * Alternate Art). Después se reescala para que el sobre siga dando `DUST_PER_PACK` de media.
+ */
+function dustByTier(rows: RarityValue[], raw: Map<RarityValue, number>): void {
+  let minAbove = Infinity;
+  for (const tier of [...RARITY_TIER_ORDER].reverse()) {
+    const same = rows.filter((r) => r.tier === tier && raw.has(r));
+    if (same.length === 0) continue;
+    for (const r of same) raw.set(r, Math.min(raw.get(r)!, minAbove / TIER_STEP));
+    minAbove = Math.min(minAbove, ...same.map((r) => raw.get(r)!));
+  }
+  const perPack = [...raw].reduce((s, [r, d]) => s + r.perPack * d, 0);
+  const k = perPack > 0 ? DUST_PER_PACK / perPack : 1;
+  for (const [r, d] of raw) r.dust = Math.max(1, Math.round(d * k));
+}
+
+/**
+ * Manda el color (03-12-2026): una carta de un color más alto vale SIEMPRE más (fabricar y convertir) que cualquiera
+ * de un color más bajo de su expansión, aunque por proporciones salga antes (p. ej. One Piece con pocas Manga Rare y
+ * muchas Alternate Art: la naranja salía más cara que la dorada). Fabricar: si se cruzan, la de arriba sube a
+ * `TIER_STEP` × la más cara de debajo (sale antes, casi nadie la fabrica). Convertir ya viene ordenado de
+ * `dustByTier`; aquí solo se deshacen los empates del redondeo (+1). Dentro de un color sigue mandando la dificultad.
+ */
+function enforceTierOrder(rows: RarityValue[]): void {
+  let craftBelow = 0;
+  let dustBelow = 0;
+  for (const tier of RARITY_TIER_ORDER) {
+    const same = rows.filter((r) => r.tier === tier);
+    if (same.length === 0) continue;
+    for (const r of same) {
+      if (craftBelow > 0 && r.craft <= craftBelow) r.craft = Math.max(niceRound(craftBelow * TIER_STEP), craftBelow + 5);
+      if (r.dust <= dustBelow) r.dust = dustBelow + 1;
+    }
+    craftBelow = Math.max(craftBelow, ...same.map((r) => r.craft));
+    dustBelow = Math.max(dustBelow, ...same.map((r) => r.dust));
+  }
 }
 
 /** Sobres de la tienda cuyo precio depende de la expansión (los demás tienen precio fijo, `SHOP_PACKS`). */

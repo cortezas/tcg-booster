@@ -1,5 +1,5 @@
 import { Card, PackConfig, RarityTier } from '../models';
-import { CRAFT_FLOOR, CRAFT_SHARE, DUST_PER_PACK, MAX_PACKS, SHOP_FLOOR, SHOP_SHARE, expansionValues, niceRound, shopPrices } from './card-value';
+import { CRAFT_FLOOR, CRAFT_SHARE, DUST_PER_PACK, MAX_PACKS, SHOP_FLOOR, SHOP_SHARE, TIER_STEP, expansionValues, niceRound, shopPrices } from './card-value';
 import { CRAFT_COST } from './dust';
 
 const card = (id: string, rarity: string): Card => ({ id, expansionId: 'e', number: id, name: id, rarity, imageSmall: '', imageLarge: '', supertype: '' }) as Card;
@@ -28,17 +28,34 @@ describe('valor por dificultad (card-value)', () => {
     expect(v.get('C')!.packsPerCard).toBeCloseTo(2, 5);
     const h = v.get('H')!;
     expect(h.packsPerCard).toBeGreaterThan(v.get('R')!.packsPerCard);
-    // 13 cartas salen en sobres (10 C + 2 R + 1 H): convertir = DUST_PER_PACK × V / 13.
-    expect(h.dust).toBe(Math.round((DUST_PER_PACK * Math.min(h.packsPerCard, MAX_PACKS)) / 13));
+    // Convertir crece con la dificultad (proporcional a V, reescalado a DUST_PER_PACK por sobre).
+    expect(h.dust).toBeGreaterThan(v.get('R')!.dust);
+    const ratio = Math.min(h.packsPerCard, MAX_PACKS) / v.get('R')!.packsPerCard;
+    expect(Math.abs(h.dust / v.get('R')!.dust - ratio)).toBeLessThan(ratio * 0.05);
     // De media, un sobre da DUST_PER_PACK (± redondeos).
     const perPack = [...v.values()].reduce((s, r) => s + r.perPack * r.dust, 0);
     expect(Math.abs(perPack - DUST_PER_PACK)).toBeLessThan(DUST_PER_PACK * 0.1);
     expect(h.craft).toBeGreaterThan(v.get('R')!.craft);
-    // Fabricar = 1,5 × el polvo de los V sobres, nunca por debajo del mínimo de su color.
-    expect(h.craft).toBe(Math.max(CRAFT_FLOOR.hyper!, niceRound(CRAFT_SHARE * h.packsPerCard * DUST_PER_PACK)));
+    // Fabricar = 1,5 × el polvo de los V sobres, nunca por debajo del mínimo de su color ni de la especial (P, que
+    // no sale en sobres y cuesta lo de su tier) × TIER_STEP: manda el color.
+    expect(h.craft).toBe(Math.max(CRAFT_FLOOR.hyper!, niceRound(CRAFT_SHARE * h.packsPerCard * DUST_PER_PACK), niceRound(CRAFT_COST.special * TIER_STEP)));
     expect(h.craft).toBeGreaterThanOrEqual(CRAFT_FLOOR.hyper!);
     // La especial no sale en ningún hueco: se fabrica al precio de su tier.
     expect(v.get('P')!.craft).toBe(CRAFT_COST.special);
+  });
+
+  it('manda el color: una rareza más alta vale más aunque salga antes (naranja vs dorada en One Piece)', () => {
+    // 40 ilustraciones (I) con 1 hueco de 20 % y 2 hiper (H) con 5 %: cada ilustración concreta sale más tarde que cada hiper.
+    const cards = [...Array.from({ length: 10 }, (_, i) => card(`c${i}`, 'C')), ...Array.from({ length: 40 }, (_, i) => card(`i${i}`, 'I')), card('h1', 'H'), card('h2', 'H')];
+    const tier = (r: string): RarityTier => (({ C: 'common', I: 'illustration', H: 'hyper' }) as Record<string, RarityTier>)[r] ?? 'common';
+    const config = { id: 't', name: 't', slots: [{ count: 5, weights: { C: 1 } }, { count: 1, weights: { C: 75, I: 20, H: 5 } }] } as unknown as PackConfig;
+    const v = new Map(expansionValues(cards, config, tier).map((r) => [r.rarity, r]));
+    const i = v.get('I')!;
+    const h = v.get('H')!;
+    expect(i.packsPerCard).toBeGreaterThan(h.packsPerCard);
+    expect(h.craft).toBeGreaterThan(i.craft);
+    expect(h.dust).toBeGreaterThan(i.dust);
+    expect(h.craft).toBe(Math.max(CRAFT_FLOOR.hyper!, niceRound(i.craft * TIER_STEP)));
   });
 
   it('la tienda cobra según lo que tardarías en sacar ese color en la expansión', () => {

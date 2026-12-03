@@ -42,7 +42,14 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   (`CRAFT_FLOOR`: ultra 1.000, ilustración 3.000, especial 15.000, hiper 40.000): depende solo de la dificultad.
   Con el 60 % inicial, y 500-900 sobres al día por jugador en producción, una dorada difícil (Mega Hyper Rare, 1 de
   cada 1.354) costaba 45.000, un día de polvo: las colecciones se acabarían enseguida. Ahora 110.000; fabricar es para
-  la carta que te falta, no un atajo. Rarezas que no salen en sobres: precio del tier. Detalle y números:
+  la carta que te falta, no un atajo. Rarezas que no salen en sobres: precio del tier.
+- **Manda el color** (03-12-2026; el usuario vio en One Piece naranjas más caras que doradas). Por proporciones, una
+  rareza de color bajo puede salir menos que una de color alto (One Piece: muchas Alternate Art y pocas Manga Rare;
+  Digimon: Alternate Art comunes rarísimas; Yu-Gi-Oh!: Rare frente a Super Rare). Antes había cruces en cientos de las 1.203
+  expansiones; ahora 0: **fabricar** de un color siempre > el más caro de los colores de debajo (si no, sube a
+  `TIER_STEP` 1,1 × ese), y **convertir** igual, pero recortando las de abajo (`dustByTier`) y reescalando a 55 por
+  sobre (subir las de arriba inflaba el polvo: hasta 340 por sobre en Digimon EX-07). Test en `card-value.spec.ts`.
+  Detalle y números:
   `docs/economia/propuesta.md` y `auditoria.md` (`npm run economy:audit`).
 - `npm run economy:values` genera `src/assets/data/card-values.json` (cliente, ~30 KB gzip) y `supabase/card-values.sql`
   (rellena `public.card_values`). **Regenerar al ingerir expansiones o tocar pesos/colores** y aplicar el `.sql` en
