@@ -19,8 +19,16 @@ type PhotoGame = (typeof PHOTO_GAMES)[number]['id'];
 type Filter = 'missing' | 'cardsight' | 'own' | 'all';
 /** De dónde sale la imagen de una carta: foto subida, CardSight o ninguna (dibujo propio). */
 type Source = 'own' | 'cardsight' | 'none';
-/** Qué cara se sube: la de delante o el dorso (`<id>__back`). */
-type Side = 'front' | 'back';
+/** Cara de la carta: la de delante o el dorso (`<id>__back`). */
+type Face = 'front' | 'back';
+/** Qué se sube: solo delante, solo dorsos, o las dos seguidas (delante → dorso → siguiente carta, como en TCDB). */
+type Side = Face | 'both';
+
+interface Job {
+  card: Card;
+  file: File;
+  face: Face;
+}
 
 /** Clave para casar el nombre del archivo con el número de carta: sin mayúsculas, guiones ni ceros a la izquierda. */
 export function numberKey(n: string): string {
@@ -33,6 +41,7 @@ export function numberKey(n: string): string {
  * La foto subida manda sobre la de CardSight, así que también sirve para sustituir esas; al quitarla vuelve la de CardSight.
  * Pegar: copia una imagen en otra web (clic derecho → Copiar imagen) y Ctrl+V la sube a la carta marcada (la del ratón
  * o la primera de la lista) y salta a la siguiente. «Detrás» sube el dorso de cada carta (la ficha lo enseña al girarla).
+ * «Delante y detrás»: tras pegar la de delante pide el dorso de la misma carta y luego pasa a la siguiente.
  */
 @Component({
   selector: 'app-admin-images-page',
@@ -64,6 +73,7 @@ export function numberKey(n: string): string {
       <div class="chip-row" role="group" aria-label="Cara de la carta">
         <button type="button" class="chip" [class.active]="side() === 'front'" [attr.aria-pressed]="side() === 'front'" [disabled]="busy()" (click)="pickSide('front')">Delante</button>
         <button type="button" class="chip" [class.active]="side() === 'back'" [attr.aria-pressed]="side() === 'back'" [disabled]="busy()" (click)="pickSide('back')">Detrás (dorso)</button>
+        <button type="button" class="chip" [class.active]="side() === 'both'" [attr.aria-pressed]="side() === 'both'" [disabled]="busy()" (click)="pickSide('both')">Delante y detrás</button>
       </div>
 
       <p class="muted small intro">
@@ -73,7 +83,8 @@ export function numberKey(n: string): string {
         También puedes subir muchas de golpe nombrando cada foto con el número de la carta (<span class="num">12.jpg</span>,
         <span class="num">BT-3.jpg</span>).
         @if (side() === 'front') { Tu foto sustituye a la de CardSight; si la quitas, vuelve la de CardSight. }
-        @else { El dorso se ve en la ficha al girar la carta. }
+        @else if (side() === 'back') { El dorso se ve en la ficha al girar la carta. }
+        @else { Pega la de delante y luego el dorso de la misma carta; después salta sola a la siguiente (la subida por número es para las de delante). }
       </p>
 
       <label class="btn btn--primary bulk" [class.busy]="busy()">
@@ -97,7 +108,7 @@ export function numberKey(n: string): string {
       } @else {
         <div class="chip-row" role="group" aria-label="Mostrar">
           <button type="button" class="chip" [class.active]="filter() === 'missing'" [attr.aria-pressed]="filter() === 'missing'" (click)="filter.set('missing')">
-            {{ side() === 'back' ? 'Sin dorso' : 'Sin foto' }} <span class="num">{{ count().none }}</span>
+            {{ side() === 'both' ? 'Pendientes' : side() === 'back' ? 'Sin dorso' : 'Sin foto' }} <span class="num">{{ count().none }}</span>
           </button>
           @if (side() === 'front' && count().cardsight) {
             <button type="button" class="chip" [class.active]="filter() === 'cardsight'" [attr.aria-pressed]="filter() === 'cardsight'" (click)="filter.set('cardsight')">
@@ -105,7 +116,7 @@ export function numberKey(n: string): string {
             </button>
           }
           <button type="button" class="chip" [class.active]="filter() === 'own'" [attr.aria-pressed]="filter() === 'own'" (click)="filter.set('own')">
-            {{ side() === 'back' ? 'Con dorso' : 'Tuyas' }} <span class="num">{{ count().own }}</span>
+            {{ side() === 'both' ? 'Completas' : side() === 'back' ? 'Con dorso' : 'Tuyas' }} <span class="num">{{ count().own }}</span>
           </button>
           <button type="button" class="chip" [class.active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">
             Todas <span class="num">{{ cards().length }}</span>
@@ -113,7 +124,13 @@ export function numberKey(n: string): string {
         </div>
         @if (target(); as t) {
           <div class="paste-bar" role="status">
-            <span>Pegar {{ side() === 'back' ? 'el dorso' : 'la foto' }} en <strong>#{{ t.number }} {{ t.name }}</strong></span>
+            <span>Pegar {{ faceFor(t) === 'back' ? 'el dorso' : 'la foto' }} en <strong>#{{ t.number }} {{ t.name }}</strong></span>
+            @if (side() === 'both') {
+              <span class="chip-row faces" role="group" aria-label="Cara que se pega">
+                <button type="button" class="chip" [class.active]="faceFor(t) === 'front'" [attr.aria-pressed]="faceFor(t) === 'front'" (click)="setFace(t, 'front')">Delante</button>
+                <button type="button" class="chip" [class.active]="faceFor(t) === 'back'" [attr.aria-pressed]="faceFor(t) === 'back'" (click)="setFace(t, 'back')">Detrás</button>
+              </span>
+            }
             <span class="kbd num">Ctrl+V</span>
             @if (canReadClipboard) {
               <button type="button" class="btn btn--ghost btn--s" [disabled]="busy()" (click)="pasteButton()">Pegar</button>
@@ -124,8 +141,9 @@ export function numberKey(n: string): string {
           @for (c of shown(); track c.id) {
             <li (mouseenter)="targetId.set(c.id)" (focusin)="targetId.set(c.id)">
               @let src = source(c);
-              @let what = side() === 'back' ? 'el dorso' : 'la foto';
-              <label class="cell" [class.cell--target]="target()?.id === c.id" [attr.aria-label]="(src === 'none' ? 'Subir ' : 'Cambiar ') + what + ' de ' + c.name + ', número ' + c.number">
+              @let face = faceFor(c);
+              @let what = face === 'back' ? 'el dorso' : 'la foto';
+              <label class="cell" [class.cell--target]="target()?.id === c.id" [attr.aria-label]="(sourceOf(c, face) === 'none' ? 'Subir ' : 'Cambiar ') + what + ' de ' + c.name + ', número ' + c.number">
                 <input type="file" accept="image/*" class="visually-hidden" [disabled]="busy()" (change)="one(c, $event)" />
                 @if (side() === 'back') {
                   <img [src]="c.imageBack || c.imageSmall" [class.ghost]="src === 'none'" alt="" loading="lazy" decoding="async" />
@@ -133,11 +151,26 @@ export function numberKey(n: string): string {
                   <img [src]="c.imageSmall" alt="" loading="lazy" decoding="async" />
                 }
                 <span class="num-tag num">#{{ c.number }}</span>
-                @if (src === 'own') { <span class="badge badge--complete">{{ side() === 'back' ? 'Dorso' : 'Tuya' }}</span> }
-                @if (src === 'cardsight') { <span class="badge">CardSight</span> }
+                @if (side() === 'both') {
+                  @let front = sourceOf(c, 'front');
+                  <span class="badges">
+                    <span class="badge" [class.badge--complete]="front === 'own'">{{ front === 'own' ? 'Tuya' : front === 'cardsight' ? 'CardSight' : 'Sin foto' }}</span>
+                    <span class="badge" [class.badge--complete]="sourceOf(c, 'back') === 'own'">{{ sourceOf(c, 'back') === 'own' ? 'Dorso' : 'Sin dorso' }}</span>
+                  </span>
+                } @else {
+                  @if (src === 'own') { <span class="badge badge--complete">{{ side() === 'back' ? 'Dorso' : 'Tuya' }}</span> }
+                  @if (src === 'cardsight') { <span class="badge">CardSight</span> }
+                }
               </label>
-              @if (src === 'own') {
-                <button type="button" class="remove" [disabled]="busy()" [attr.aria-label]="'Quitar ' + what + ' de ' + c.name" (click)="removePhoto(c)">Quitar</button>
+              @if (side() === 'both') {
+                @if (uploadedOwn(c, 'front')) {
+                  <button type="button" class="remove" [disabled]="busy()" [attr.aria-label]="'Quitar la foto de ' + c.name" (click)="removePhoto(c, 'front')">Quitar</button>
+                }
+                @if (sourceOf(c, 'back') === 'own') {
+                  <button type="button" class="remove" [disabled]="busy()" [attr.aria-label]="'Quitar el dorso de ' + c.name" (click)="removePhoto(c, 'back')">Quitar dorso</button>
+                }
+              } @else if (src === 'own') {
+                <button type="button" class="remove" [disabled]="busy()" [attr.aria-label]="'Quitar ' + what + ' de ' + c.name" (click)="removePhoto(c, face)">Quitar</button>
               }
             </li>
           } @empty {
@@ -209,10 +242,20 @@ export function numberKey(n: string): string {
       object-fit: cover;
       display: block;
     }
-    .cell .badge {
+    .cell > .badge,
+    .badges {
       position: absolute;
       left: 6px;
       bottom: 6px;
+    }
+    .badges {
+      right: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .faces {
+      margin: 0;
     }
     li {
       display: grid;
@@ -321,7 +364,7 @@ export class AdminImagesPage {
 
   protected pickSide(side: Side): void {
     this.side.set(side);
-    if (side === 'back' && this.filter() === 'cardsight') this.filter.set('missing');
+    if (side !== 'front' && this.filter() === 'cardsight') this.filter.set('missing');
     this.targetId.set(null);
     this.message.set(null);
   }
@@ -339,15 +382,43 @@ export class AdminImagesPage {
     return this.data.value().cards.filter((c) => c.expansionId === exp);
   });
   private readonly csBase = cardsightBase(inject(APP_CONFIG).supabase.url);
-  /** Id con el que se guarda la imagen de la cara elegida. */
-  private key(c: Card): string {
-    return this.side() === 'back' ? backId(c.id) : c.id;
+  /** Id con el que se guarda la imagen de una cara. */
+  private key(c: Card, face: Face): string {
+    return face === 'back' ? backId(c.id) : c.id;
   }
-  protected source(c: Card): Source {
-    if (this.uploaded().has(this.key(c))) return 'own';
-    if (this.side() === 'back') return c.imageBack ? 'own' : 'none';
+  protected sourceOf(c: Card, face: Face): Source {
+    if (this.uploaded().has(this.key(c, face))) return 'own';
+    if (face === 'back') return c.imageBack ? 'own' : 'none';
     if (c.imageSmall.startsWith('data:')) return 'none';
     return c.imageSmall.startsWith(this.csBase) ? 'cardsight' : 'own';
+  }
+  /** Foto de delante subida por el admin (la de CardSight no se puede quitar). */
+  protected uploadedOwn(c: Card, face: Face): boolean {
+    return this.sourceOf(c, face) === 'own';
+  }
+  /** En «Delante y detrás», una carta está completa con foto propia delante y dorso; si no, está pendiente. */
+  protected source(c: Card): Source {
+    const side = this.side();
+    if (side !== 'both') return this.sourceOf(c, side);
+    return this.sourceOf(c, 'front') === 'own' && this.sourceOf(c, 'back') === 'own' ? 'own' : 'none';
+  }
+
+  /** Cara elegida a mano para una carta (botones Delante / Detrás de la barra de pegar). */
+  private readonly faceOverride = signal<{ id: string; face: Face } | null>(null);
+  /**
+   * Cara que se sube a una carta. En «Delante y detrás»: la de delante, salvo que ya sea tuya (entonces el dorso);
+   * así, tras pegar la de delante, lo siguiente es su dorso.
+   */
+  protected faceFor(c: Card): Face {
+    const side = this.side();
+    if (side !== 'both') return side;
+    const o = this.faceOverride();
+    if (o?.id === c.id) return o.face;
+    return this.sourceOf(c, 'front') === 'own' && this.sourceOf(c, 'back') !== 'own' ? 'back' : 'front';
+  }
+  protected setFace(c: Card, face: Face): void {
+    this.targetId.set(c.id);
+    this.faceOverride.set({ id: c.id, face });
   }
   protected readonly count = computed(() => {
     const n = { own: 0, cardsight: 0, none: 0 };
@@ -366,13 +437,13 @@ export class AdminImagesPage {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
-    if (file) await this.run([{ card, file }]);
+    if (file) await this.run([{ card, file, face: this.faceFor(card) }]);
   }
 
-  protected async removePhoto(card: Card): Promise<void> {
+  protected async removePhoto(card: Card, face: Face): Promise<void> {
     this.busy.set(true);
     try {
-      const key = this.key(card);
+      const key = this.key(card, face);
       await this.images.remove(this.game(), card.expansionId, key);
       this.uploaded.update((s) => {
         const next = new Set(s);
@@ -380,7 +451,8 @@ export class AdminImagesPage {
         return next;
       });
       this.catalog.forget(this.game(), card.expansionId);
-      this.message.set({ text: `${this.side() === 'back' ? 'Dorso' : 'Foto'} de ${card.name} quitad${this.side() === 'back' ? 'o' : 'a'}.`, error: false });
+      this.faceOverride.set(null);
+      this.message.set({ text: `${face === 'back' ? 'Dorso' : 'Foto'} de ${card.name} quitad${face === 'back' ? 'o' : 'a'}.`, error: false });
       this.data.reload();
     } catch {
       this.message.set({ text: 'No se pudo quitar la foto.', error: true });
@@ -394,19 +466,20 @@ export class AdminImagesPage {
     const files = [...(input.files ?? [])];
     input.value = '';
     const byNumber = new Map(this.cards().map((c) => [numberKey(c.number), c]));
-    const jobs: { card: Card; file: File }[] = [];
+    const face: Face = this.side() === 'back' ? 'back' : 'front';
+    const jobs: Job[] = [];
     const unknown: string[] = [];
     for (const file of files) {
       // El número es lo primero del nombre: "251.jpg", "AD-1 Cooper Flagg.png", "v-25.webp", "012.jpg".
       const stem = file.name.replace(/\.[^.]+$/, '').trim().split(/[\s_]+/)[0] ?? '';
       const card = byNumber.get(numberKey(stem));
-      if (card) jobs.push({ card, file });
+      if (card) jobs.push({ card, file, face });
       else unknown.push(file.name);
     }
     await this.run(jobs, unknown);
   }
 
-  private async run(jobs: { card: Card; file: File }[], unknown: string[] = []): Promise<void> {
+  private async run(jobs: Job[], unknown: string[] = []): Promise<void> {
     if (!jobs.length) {
       if (unknown.length) this.message.set({ text: `Ninguna foto tiene un número de carta válido en el nombre.`, error: true });
       return;
@@ -417,9 +490,9 @@ export class AdminImagesPage {
     this.total.set(jobs.length);
     const failed: string[] = [];
     const expansions = new Set<string>();
-    for (const { card, file } of jobs) {
+    for (const { card, file, face } of jobs) {
       try {
-        const key = this.key(card);
+        const key = this.key(card, face);
         await this.images.upload(this.game(), card.expansionId, key, file);
         expansions.add(card.expansionId);
         this.uploaded.update((s) => new Set(s).add(key));
@@ -433,7 +506,7 @@ export class AdminImagesPage {
     const ok = jobs.length - failed.length;
     const parts =
       jobs.length === 1 && ok === 1
-        ? [`Subida a #${jobs[0].card.number} ${jobs[0].card.name}`]
+        ? [`${jobs[0].face === 'back' ? 'Dorso subido' : 'Foto subida'} a #${jobs[0].card.number} ${jobs[0].card.name}`]
         : [`${ok} ${ok === 1 ? 'foto subida' : 'fotos subidas'}`];
     if (failed.length) parts.push(`fallaron: ${failed.join(', ')}`);
     if (unknown.length) parts.push(`sin número válido: ${unknown.slice(0, 5).join(', ')}${unknown.length > 5 ? '…' : ''}`);
@@ -471,10 +544,14 @@ export class AdminImagesPage {
       this.message.set({ text: 'No hay ninguna imagen copiada: en la otra web, clic derecho en la carta → «Copiar imagen».', error: true });
       return;
     }
+    const face = this.faceFor(card);
     // La siguiente de la lista (en «Sin foto» la actual desaparece al subirla).
     const list = this.shown();
     const next = list[list.findIndex((c) => c.id === card.id) + 1] ?? null;
-    await this.run([{ card, file }]);
-    this.targetId.set(next?.id ?? null);
+    await this.run([{ card, file, face }]);
+    this.faceOverride.set(null);
+    // «Delante y detrás»: tras la de delante, el dorso de la misma carta (faceFor ya lo da); tras el dorso, la siguiente.
+    if (this.side() === 'both' && face === 'front') this.targetId.set(card.id);
+    else this.targetId.set(next?.id ?? null);
   }
 }

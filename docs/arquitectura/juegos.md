@@ -226,6 +226,9 @@ del dorso.
   `card-images.service.ts`, misma tabla y bucket, sin migración); los adaptadores de WWE y Topps NBA lo ponen en
   `Card.imageBack` y la ficha lo enseña al girar la carta (con la carta girada, «Subir dorso»). Si te falta la carta,
   el dorso (propio o genérico) sale en gris como la cara.
+- **Delante y detrás (03-12-2026)**: tercer modo de Admin → Imágenes para ir como en TCDB (cara y dorso juntos):
+  tras pegar la de delante, lo siguiente es el dorso de la misma carta y después salta a la siguiente. La barra de pegar
+  tiene «Delante» / «Detrás» para corregir a mano; «Pendientes» = sin foto propia delante o sin dorso.
 
 ### Topps NBA (`adapters/topps-nba`)
 
