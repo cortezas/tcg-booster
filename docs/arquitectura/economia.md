@@ -161,7 +161,7 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 Producción revisada: las cartas de cada usuario cuadran con sus sobres (+ comprados, cambios, mercadillo), nadie ha
 reclamado premios del pase inventados ni retos de más. Pero el servidor se fiaba del cliente en varios sitios:
 
-- **Arreglado en la migración `20261205000000_economy_hardening.sql`** (SIN aplicar, pide permiso): `season_claim` solo
+- **Arreglado en la migración `20261205000000_economy_hardening.sql`** (aplicada el 05-12-2026): `season_claim` solo
   acepta premios de `season_rewards` (tipo y cantidad del servidor; élite exige pase o 5 retos), `challenge_claims` solo la
   semana actual o la anterior, 100 puntos y 3 por semana (trigger), `submit_duel` solo con un sobre `kind='duel'`,
   `import_local_collection` una vez por usuario (no por dispositivo) y fuera `craft_card` de 4 argumentos.
