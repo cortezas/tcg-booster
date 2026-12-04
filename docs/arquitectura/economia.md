@@ -155,3 +155,22 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   `smoke` humo) para elegir uno; se comparan en `/doradas` (página de pruebas, sin entrada en el menú). Ahora se usa `gold`.
 - Diseño propio en holo-card (`golden` → `.holo__gold-tint`, `.holo__gold-frame` con esquinas de filigrana, sello con
   estrella; sustituye al marco de su rareza) y en la colección (`.cell.golden` + `.cell__gold`). Barra "Dorada N/10" en la ficha.
+
+### Auditoría de trampas (05-12-2026)
+
+Producción revisada: las cartas de cada usuario cuadran con sus sobres (+ comprados, cambios, mercadillo), nadie ha
+reclamado premios del pase inventados ni retos de más. Pero el servidor se fiaba del cliente en varios sitios:
+
+- **Arreglado en la migración `20261205000000_economy_hardening.sql`** (SIN aplicar, pide permiso): `season_claim` solo
+  acepta premios de `season_rewards` (tipo y cantidad del servidor; élite exige pase o 5 retos), `challenge_claims` solo la
+  semana actual o la anterior, 100 puntos y 3 por semana (trigger), `submit_duel` solo con un sobre `kind='duel'`,
+  `import_local_collection` una vez por usuario (no por dispositivo) y fuera `craft_card` de 4 argumentos.
+  Al cambiar premios del pase en `season.ts`, regenerar las filas de `season_rewards`.
+- **Arreglado en la app**: el Mercadillo enseña nombre, rareza e imagen del catálogo por `cardId`, no lo que mandó el
+  vendedor en `list_card` (se podía anunciar una común como híper).
+- **Pendiente (lo gordo)**: `collections` y `pack_openings` se pueden escribir directamente desde el cliente (RLS de
+  insert/update propios, `add_cards`), así que alguien con las herramientas del navegador puede inventarse cartas y
+  sobres. Y sin un catálogo en el servidor, `dust_duplicates`, `craft_card`, `season_redeem_wildcard` y `fuse_golden`
+  se fían de la rareza que manda el cliente. Solución: abrir los sobres en el servidor (Edge Function que genera el sobre
+  con su semilla y lo guarda con la service key), tabla `card_catalog` (230.000 cartas: id → juego, expansión, rareza)
+  y quitar los permisos de escritura directa.

@@ -2,10 +2,11 @@ import { Injectable, Injector, inject, signal } from '@angular/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { SupabaseClientProvider } from '../auth/supabase-client';
+import { CatalogService } from '../data/catalog.service';
 import { PushService } from './push.service';
 import { isMissingObject, knownMissing, markMissing } from './db-missing';
 import { Wallet } from '../economy/dust';
-import { GameId, PulledCardRecord, RarityTier } from '../models';
+import { Card, GameId, PulledCardRecord, RarityTier } from '../models';
 
 /** Una tirada de un amigo (sus mejores cartas recientes). */
 export interface FriendPull {
@@ -238,7 +239,29 @@ export class SocialExtrasService {
       .order('created_at', { ascending: false })
       .limit(500);
     if (error) throw error;
-    return (data as Record<string, unknown>[]).map(toListing);
+    return this.withRealCards((data as Record<string, unknown>[]).map(toListing));
+  }
+
+  /**
+   * Nombre, rareza, nivel e imagen de cada anuncio salen del catálogo por `cardId`, no de lo que guardó el vendedor
+   * (`list_card` acepta su `p_card`: se podía anunciar una común como híper). Si la expansión no carga, se deja tal cual.
+   */
+  private async withRealCards(list: MarketListing[]): Promise<MarketListing[]> {
+    const catalog = this.injector.get(CatalogService);
+    const byExp = new Map<string, Promise<Map<string, Card> | null>>();
+    const load = (g: GameId, e: string) => {
+      const key = `${g}/${e}`;
+      if (!byExp.has(key)) byExp.set(key, catalog.cards(g, e).then((cs) => new Map(cs.map((c) => [c.id, c])), () => null));
+      return byExp.get(key)!;
+    };
+    return Promise.all(
+      list.map(async (l) => {
+        const card = (await load(l.gameId, l.expansionId))?.get(l.cardId);
+        if (!card) return l;
+        const tier = catalog.adapter(l.gameId).rarityTier(card.rarity);
+        return { ...l, card: { ...l.card, name: card.name, rarity: card.rarity, tier, imageSmall: card.imageSmall } };
+      }),
+    );
   }
 
   async listCard(
