@@ -74,6 +74,9 @@ El abanico (`app-card-spread`) de 2, 3 y 5 sube las cartas para que queden dentr
 - **Detalle de carta**: girar, inclinar, Ampliar (pantalla completa, doble toque acerca), Favorita, y ficha en
   vivo de TCGdex (`core/data/card-info.service.ts`: ilustrador, PS, tipo, debilidad, ataques en inglés, precio de
   Cardmarket). El SW cachea `api.tcgdex.net` (freshness, 7 días) para verla sin red.
+  Giro libre (04-12-2026): arrastrar la carta con el ratón o el dedo la gira 360° en los dos ejes; al soltar con
+  impulso sigue girando con inercia y, quieta 1,8 s, vuelve sola a la cara que más se ve (`onSpin*`, el giro se
+  escribe en línea sin detección de cambios). Sobre la carta ya no se desliza para cambiar de carta (flechas o fuera).
 - **Valor**: copias × tendencia de Cardmarket con los JSON de `prices/` (por expansión en la colección y total en
   Estadísticas). TCGdex solo da precios por carta (ni sets ni GraphQL), por eso se pre-descargan.
 - **Favoritas / Deseos**: tabla `card_marks` (los amigos pueden ver tus deseos) o `marks` en Dexie (v3).

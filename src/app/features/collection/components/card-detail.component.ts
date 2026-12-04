@@ -14,6 +14,8 @@ import {
   output,
   resource,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -173,7 +175,7 @@ export class CardDetailComponent {
     // Al cambiar de carta (anterior/siguiente) se vuelve a la vista normal.
     effect(() => {
       this.card();
-      this.flipped.set(false);
+      untracked(() => this.resetSpin()); // paint() lee flipped(): sin esto, cada giro volvería a la cara
       this.reverseView.set(null);
       this.selling.set(false);
       this.convertConfirm.set(false);
@@ -382,7 +384,7 @@ export class CardDetailComponent {
     const from = this.stars();
     const to = from + 1;
     this.error.set('');
-    this.flipped.set(false);
+    this.resetSpin();
     this.fuseTo.set(to);
     if (!this.reduced) {
       this.heldStars.set(from);
@@ -579,6 +581,111 @@ export class CardDetailComponent {
   private swipeX: number | null = null;
   private swipeY = 0;
 
+  // ── Girar la carta arrastrando (ratón o dedo), 360° en los dos ejes y con inercia ──
+  private readonly flipEl = viewChild<ElementRef<HTMLElement>>('flipEl');
+  private rot = { x: 0, y: 0 };
+  private vel = { x: 0, y: 0 };
+  private drag: { id: number; x: number; y: number; t: number } | null = null;
+  private spinRaf = 0;
+  private settleTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Girada a mano (fuera de las dos caras planas): sin la inclinación del escenario. */
+  protected readonly spun = signal(false);
+  private readonly stopOnDestroy = inject(DestroyRef).onDestroy(() => this.stopSpin());
+
+  /** Escribe el giro en el DOM (sin pasar por la detección de cambios) y decide qué cara se ve. */
+  private paint(animate: boolean): void {
+    const el = this.flipEl()?.nativeElement;
+    if (el) {
+      el.classList.toggle('is-free', !animate);
+      el.style.transform = `rotateX(${this.rot.x}deg) rotateY(${this.rot.y}deg)`;
+    }
+    const rad = Math.PI / 180;
+    const back = Math.cos(this.rot.x * rad) * Math.cos(this.rot.y * rad) < 0;
+    if (back !== this.flipped()) this.flipped.set(back);
+  }
+
+  private stopSpin(): void {
+    cancelAnimationFrame(this.spinRaf);
+    clearTimeout(this.settleTimer);
+    this.drag = null;
+  }
+
+  /** Vuelve a la cara de delante sin animación (otra carta, fundir). */
+  private resetSpin(): void {
+    this.stopSpin();
+    this.rot = { x: 0, y: 0 };
+    this.spun.set(false);
+    this.flipped.set(false);
+    this.paint(false);
+  }
+
+  /** Botón "Girar" y tecla F: media vuelta desde la cara más cercana. */
+  protected toggleFace(): void {
+    this.stopSpin();
+    this.rot = { x: 0, y: Math.round(this.rot.y / 180) * 180 + 180 };
+    this.spun.set(false);
+    this.paint(true);
+  }
+
+  protected onSpinDown(e: PointerEvent): void {
+    if (this.fusing() || e.button > 0) return;
+    e.stopPropagation(); // sobre la carta se gira; deslizar para cambiar de carta, fuera de ella
+    void this.tiltService.enable();
+    this.stopSpin();
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+    this.vel = { x: 0, y: 0 };
+    this.spun.set(true);
+  }
+
+  protected onSpinMove(e: PointerEvent): void {
+    const d = this.drag;
+    if (!d || d.id !== e.pointerId) return;
+    const k = 0.55; // grados por píxel
+    const dy = (e.clientX - d.x) * k;
+    const dx = -(e.clientY - d.y) * k;
+    const dt = Math.max(8, e.timeStamp - d.t);
+    this.rot.y += dy;
+    this.rot.x += dx;
+    const max = 2.2; // grados por ms
+    const clamp = (v: number) => Math.max(-max, Math.min(max, v));
+    this.vel = { x: clamp(0.7 * (dx / dt) + 0.3 * this.vel.x), y: clamp(0.7 * (dy / dt) + 0.3 * this.vel.y) };
+    this.drag = { id: d.id, x: e.clientX, y: e.clientY, t: e.timeStamp };
+    this.paint(false);
+  }
+
+  protected onSpinUp(e: PointerEvent): void {
+    const d = this.drag;
+    if (!d || d.id !== e.pointerId) return;
+    this.drag = null;
+    // Si se paró antes de soltar, no hay lanzamiento.
+    if (e.timeStamp - d.t > 90 || this.reduced) this.vel = { x: 0, y: 0 };
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(40, now - last);
+      last = now;
+      this.rot.x += this.vel.x * dt;
+      this.rot.y += this.vel.y * dt;
+      const f = Math.pow(0.975, dt / 16.7);
+      this.vel = { x: this.vel.x * f, y: this.vel.y * f };
+      this.paint(false);
+      if (Math.hypot(this.vel.x, this.vel.y) > 0.01) this.spinRaf = requestAnimationFrame(step);
+      else this.settleTimer = setTimeout(() => this.settle(), 1800);
+    };
+    this.spinRaf = requestAnimationFrame(step);
+  }
+
+  /** Quieta un rato: vuelve sola a la cara (delante o detrás) que más se ve. */
+  private settle(): void {
+    const near = (a: number) => Math.round(a / 180) * 180;
+    const x = near(this.rot.x);
+    // Boca abajo (x en 180) equivale a la otra cara con y + 180: se queda de pie.
+    const flipX = Math.abs(x / 180) % 2 === 1;
+    this.rot = { x: 0, y: near(this.rot.y) + (flipX ? 180 : 0) };
+    this.spun.set(false);
+    this.paint(true);
+  }
+
   protected onStageDown(e: PointerEvent): void {
     void this.tiltService.enable();
     if (e.pointerType !== 'touch') return;
@@ -614,7 +721,7 @@ export class CardDetailComponent {
     if (typing || this.zoomed()) return;
     if (e.key === 'ArrowLeft') this.go(-1);
     else if (e.key === 'ArrowRight') this.go(1);
-    else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) this.flipped.update((v) => !v);
+    else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) this.toggleFace();
   }
 
   /** Foco atrapado dentro de la ficha. */
