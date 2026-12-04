@@ -39,7 +39,7 @@ export class ToppsNbaAdapter implements GameDataAdapter {
     return cards.map((c) => {
       const url = uploaded.get(c.id) || c.imageSmall || toppsNbaCardArt(c);
       const back = uploaded.get(backId(c.id));
-      return { ...c, imageSmall: url, imageLarge: url, ...(isLandscapeUrl(url) ? { fit: 'contain' as const, landscape: true } : {}), ...(back ? { imageBack: back } : {}) };
+      return { ...c, imageSmall: url, imageLarge: url, photo: true, ...(isLandscapeUrl(url) ? { fit: 'contain' as const, landscape: true } : {}), ...(back ? { imageBack: back } : {}) };
     });
   }
 

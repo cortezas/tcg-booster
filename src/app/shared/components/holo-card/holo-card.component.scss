@@ -185,14 +185,25 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
   animation: reverse-sweep 3.2s ease-in-out infinite alternate;
 }
 
-// Apaisadas (fotos de WWE/NBA): no hay ventana de ilustración de Pokémon; el recorte dibujaba un marco raro encima de
-// la foto. Brillo en toda la carta y más suave (es una foto, no una carta con borde).
-:host(.is-landscape) .holo__shine {
+// Fotos reales (WWE/NBA, subidas por el admin): no hay ventana de ilustración de Pokémon; el recorte dibujaba un
+// recuadro raro encima de la foto. Brillo en toda la carta y más suave (es una foto, no una carta con borde).
+:host(.is-photo) .holo__shine {
   clip-path: none;
   --foil-opacity: 0.4;
 }
-:host(.is-landscape.is-reverse:not(.is-active)) .holo__shine {
+:host(.is-photo.is-reverse:not(.is-active)) .holo__shine {
   --foil-opacity: 0.7;
+}
+
+// Apaisada en un hueco vertical (rejillas, resumen): la foto se gira -90° y lo llena (como al revelarla en la
+// apertura antes de girar), en vez de verse pequeña sobre su fondo difuminado.
+:host(.is-turned) .holo__img {
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 88 / 63);
+  height: calc(100% * 63 / 88);
+  translate: -50% -50%;
+  rotate: -90deg;
 }
 
 @keyframes reverse-sweep {

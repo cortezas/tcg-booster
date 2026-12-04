@@ -233,7 +233,7 @@ export class CardDetailComponent {
     const p = this.preview();
     if (!p) return this.card();
     const { fit: _fit, ...card } = this.card();
-    return { ...card, imageSmall: p, imageLarge: p, ...(isLandscapeUrl(p) ? { fit: 'contain' as const, landscape: true } : { landscape: false }) };
+    return { ...card, imageSmall: p, imageLarge: p, photo: true, ...(isLandscapeUrl(p) ? { fit: 'contain' as const, landscape: true } : { landscape: false }) };
   });
 
   protected async upload(event: Event): Promise<void> {

@@ -26,6 +26,8 @@ export interface HoloCardData {
   fit?: 'contain';
   /** Carta apaisada (ver `Card.landscape`). */
   landscape?: boolean;
+  /** Foto real subida (ver `Card.photo`). */
+  photo?: boolean;
 }
 
 /**
@@ -75,6 +77,8 @@ function offscreenObserver(): IntersectionObserver | null {
     '[class.is-foil]': 'hasFoil()',
     '[class.is-interactive]': 'interactive()',
     '[class.is-landscape]': 'isLandscape()',
+    '[class.is-turned]': 'turned()',
+    '[class.is-photo]': '!!card().photo || !!card().landscape',
     '[class.touch-tilt]': 'touchTilt()',
     '(pointermove)': 'onPointerMove($event)',
     '(pointerleave)': 'onPointerLeave()',
@@ -98,7 +102,9 @@ export class HoloCardComponent {
   readonly landscape = input(false, { transform: booleanAttribute });
   protected readonly isLandscape = computed(() => this.landscape() && !!this.card().landscape);
   /** Imagen entera sobre su fondo difuminado (no si se enseña apaisada: ya encaja). */
-  protected readonly contained = computed(() => this.card().fit === 'contain' && !this.isLandscape());
+  /** Apaisada donde no se enseña en horizontal (rejillas, resumen): la foto se gira 90° y llena la carta vertical. */
+  protected readonly turned = computed(() => !this.landscape() && !!this.card().landscape);
+  protected readonly contained = computed(() => this.card().fit === 'contain' && !this.isLandscape() && !this.turned());
   /**
    * Versión fundida: nº de estrellas (0 = normal; `true` = 1). Mismo lenguaje que va a más (FundidaCard del rediseño):
    * ★ marco metálico, barrido de luz y emblema con la gema de la rareza; ★★ además esquinas, ilustración teñida y más

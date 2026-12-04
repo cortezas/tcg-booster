@@ -33,4 +33,6 @@ export interface Card {
    * enseña horizontal (`<app-holo-card landscape>`).
    */
   landscape?: boolean;
+  /** Foto real subida por el admin (WWE, NBA): el holo va en toda la carta (no hay ventana de ilustración). */
+  photo?: boolean;
 }

@@ -100,7 +100,7 @@ export class WweAdapter implements GameDataAdapter {
       const cs = c.imageSmall.startsWith('cs:') ? this.csBase + c.imageSmall.slice(3) : c.imageSmall;
       const url = uploaded.get(c.id) || cs || wweCardArt(c, setName);
       const back = uploaded.get(backId(c.id));
-      return { ...c, imageSmall: url, imageLarge: url, ...(isLandscapeUrl(url) ? { fit: 'contain' as const, landscape: true } : {}), ...(back ? { imageBack: back } : {}) };
+      return { ...c, imageSmall: url, imageLarge: url, photo: true, ...(isLandscapeUrl(url) ? { fit: 'contain' as const, landscape: true } : {}), ...(back ? { imageBack: back } : {}) };
     });
   }
 
