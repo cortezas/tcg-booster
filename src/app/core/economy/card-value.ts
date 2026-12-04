@@ -30,6 +30,13 @@ export const MIN_CRAFT = 20;
 /** Lo mínimo que cuesta fabricar según el color (las de colores bajos, `MIN_CRAFT`). */
 export const CRAFT_FLOOR: Partial<Record<RarityTier, number>> = { ultra: 1_000, illustration: 3_000, special: 15_000, hyper: 40_000 };
 export const SHOP_SHARE = 2;
+/**
+ * Tope de polvo al convertir una copia, por color (04-12-2026). Sin él, una carta única muy difícil daba hasta 60.000
+ * (Leyenda de Studio Ghibli) y los sobres dorados del pase (especial asegurada, gratis) se podían gastar en una
+ * expansión con una sola carta especial (Número 1 de Moon Knight 1980: ~36.000 de polvo por sobre). Afecta a muy
+ * pocas rarezas y apenas mueve el polvo medio por sobre (salen casi nunca).
+ */
+export const DUST_CAP: Partial<Record<RarityTier, number>> = { rare: 300, holo: 500, ultra: 800, illustration: 2_000, special: 3_000, hyper: 5_000 };
 
 export interface RarityValue {
   rarity: string;
@@ -100,7 +107,7 @@ function dustByTier(rows: RarityValue[], raw: Map<RarityValue, number>): void {
   }
   const perPack = [...raw].reduce((s, [r, d]) => s + r.perPack * d, 0);
   const k = perPack > 0 ? DUST_PER_PACK / perPack : 1;
-  for (const [r, d] of raw) r.dust = Math.max(1, Math.round(d * k));
+  for (const [r, d] of raw) r.dust = Math.max(1, Math.min(DUST_CAP[r.tier] ?? Infinity, Math.round(d * k)));
 }
 
 /**
