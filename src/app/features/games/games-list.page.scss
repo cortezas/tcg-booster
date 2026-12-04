@@ -633,6 +633,10 @@ button:focus-visible {
     gap: 20px;
     align-items: stretch;
   }
+  // Sin la tarjeta del sobre del día (ya abierto), "Seguir" ocupa toda la fila.
+  .top-row > :only-child {
+    grid-column: 1 / -1;
+  }
   .reward {
     gap: 18px;
     padding: 20px;
