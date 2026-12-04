@@ -16,7 +16,7 @@ import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extra
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
 import { boostExpansion, boostGame } from '../../core/economy/daily';
 import { isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
-import { BOX_MIN_HITS, BOX_SIZE, hasHit, packsSinceHit, PITY_LIMIT } from '../../core/pack/pack-boost';
+import { BOX_SIZE, boxMinHits, hasHit, packsSinceHit, PITY_LIMIT, pityApplies } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
 import { TiltService } from '../../shared/services/tilt.service';
@@ -114,6 +114,8 @@ export class PackOpeningPage {
   protected readonly PITY_LIMIT = PITY_LIMIT;
   /** Sobres seguidos sin ultra o mejor (todos los juegos). */
   protected readonly pity = signal(0);
+  /** ¿Hay hit garantizado en esta expansión? (no en las de hits rarísimos: Anime, Cómics…). */
+  protected readonly pityOn = signal(true);
   private pityLoaded = false;
   /** Hits en la caja actual. */
   private boxHits = 0;
@@ -181,9 +183,11 @@ export class PackOpeningPage {
       this.boostOfDay.set(boostOfDay);
       const boost = eventBoosts(this.event, expansionId, flashback) || boostOfDay;
       const remaining = this.batchSize() - this.batchIndex();
-      const boxNeeds = this.batchSize() === BOX_SIZE && remaining <= BOX_MIN_HITS - this.boxHits;
+      const hitChance = await this.packs.hitChance(gameId, expansionId).catch(() => 1);
+      this.pityOn.set(pityApplies(hitChance));
+      const boxNeeds = this.batchSize() === BOX_SIZE && remaining <= boxMinHits(hitChance) - this.boxHits;
       const special = this.batchSize() === 1 && !this.modo() ? this.special() : null;
-      const forceHit = this.pity() >= PITY_LIMIT - 1 || boxNeeds || !!special;
+      const forceHit = (this.pityOn() && this.pity() >= PITY_LIMIT - 1) || boxNeeds || !!special;
       this.forcedHit.set(forceHit);
       this.boosted.set(boost);
       let seed: string | undefined;

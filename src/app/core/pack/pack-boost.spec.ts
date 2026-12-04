@@ -1,5 +1,5 @@
-import { boostedPack, hasHit, packsSinceHit, PITY_LIMIT, serialsFor } from './pack-boost';
-import { RarityTier } from '../models';
+import { boostedPack, boxMinHits, hasHit, packHitChance, packsSinceHit, PITY_LIMIT, pityApplies, serialsFor } from './pack-boost';
+import { Card, PackConfig, RarityTier } from '../models';
 
 const pack = (...tiers: RarityTier[]) => tiers.map((tier) => ({ tier }));
 
@@ -37,5 +37,19 @@ describe('hit garantizado y numeradas', () => {
       expect(serialsFor(`s${s}`, pack('common', 'rare', 'ultra'))).toEqual(serials);
     }
     expect(found).toBeGreaterThan(3);
+  });
+
+  it('pity y caja solo donde los hits salen solos (Anime/Cómics no)', () => {
+    const tiers: Record<string, RarityTier> = { C: 'common', U: 'ultra', H: 'hyper' };
+    const cards = ['C', 'U', 'H'].map((r) => ({ id: r, rarity: r }) as Card);
+    const cfg = (u: number): PackConfig => ({ id: 'x', name: 'x', slots: [{ count: 1, weights: { C: 100 - u, U: u } }] });
+    const tierOf = (r: string) => tiers[r];
+    const normal = packHitChance(cfg(30), cards, tierOf);
+    expect(normal).toBeCloseTo(0.3, 5);
+    expect(pityApplies(normal)).toBeTrue();
+    expect(boxMinHits(normal)).toBe(4);
+    const rare = packHitChance(cfg(0.4), cards, tierOf);
+    expect(pityApplies(rare)).toBeFalse();
+    expect(boxMinHits(rare)).toBe(0);
   });
 });

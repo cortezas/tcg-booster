@@ -97,7 +97,7 @@
               }
             }
             @if (batchSize() === BOX_SIZE) {
-              <p class="batch-note muted small">Una caja: 36 sobres seguidos con al menos 4 cartas ultra o mejor.</p>
+              <p class="batch-note muted small">Una caja: 36 sobres seguidos con hits asegurados (hasta 4 ultra o mejor; menos en los juegos de hits muy raros).</p>
             }
             @if (packsLeft() !== null && packsLeft()! <= 100) {
               <p class="batch-note muted small num" role="status">Te quedan {{ packsLeft() }} sobres hoy (máximo 5.000 al día).</p>
@@ -134,6 +134,7 @@
             />
           }
           }
+          @if (pityOn() || forcedHit()) {
           <div class="pity" [class.is-ready]="forcedHit()" role="status">
             @if (forcedHit()) {
               <span><strong>Hit garantizado</strong> en este sobre</span>
@@ -142,6 +143,7 @@
             }
             <span class="pity__bar" aria-hidden="true"><span [style.width.%]="forcedHit() ? 100 : (pity() / PITY_LIMIT) * 100"></span></span>
           </div>
+          }
           </div>
           <!-- Ordenador: qué puede salir. -->
           <aside class="desk__odds" aria-label="Qué puede salir">

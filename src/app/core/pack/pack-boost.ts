@@ -1,4 +1,5 @@
-import { PackOpening, RarityTier, tierScore } from '../models';
+import { Card, PackConfig, PackOpening, RarityTier, tierScore } from '../models';
+import { slotProbabilities } from './pack-opener';
 import { createRng } from './rng';
 
 /** Desde qué nivel cuenta como "hit" (ultra o mejor). */
@@ -11,6 +12,33 @@ export const BOX_MIN_HITS = 4;
 /** Probabilidad de que una carta ultra o mejor salga numerada (/10). */
 export const SERIAL_CHANCE = 1 / 40;
 export const SERIAL_OF = 10;
+
+/**
+ * Probabilidad de que un sobre normal (sin sobre dios) de esta expansión traiga al menos un hit, con `TIER_RATE_SCALE`.
+ * Pokémon ~0,3; Anime y Cómics ~0,005 (sus hits son rarísimos a propósito).
+ */
+export function packHitChance(config: PackConfig, cards: readonly Card[], tierOf: (rarity: string) => RarityTier): number {
+  let miss = 1;
+  for (const slot of config.slots) {
+    const probs = slotProbabilities(slot, cards, tierOf);
+    const p = Object.entries(probs).reduce((s, [r, x]) => (isHit(tierOf(r)) ? s + x : s), 0);
+    miss *= Math.pow(1 - p, slot.count);
+  }
+  return 1 - miss;
+}
+
+/**
+ * El hit garantizado (pity) solo vale donde los hits salen solos (≥2 de media cada PITY_LIMIT sobres). En Anime/Cómics
+ * (≈1 hit cada 200+ sobres) el pity daba un hit cada 30: especiales, híper y sobres dios a montones (05-12-2026).
+ */
+export function pityApplies(hitChance: number): boolean {
+  return hitChance * PITY_LIMIT >= 2;
+}
+
+/** Hits asegurados en una caja: BOX_MIN_HITS, pero nunca más de la mitad de los que salen de media en 36 sobres. */
+export function boxMinHits(hitChance: number): number {
+  return Math.min(BOX_MIN_HITS, Math.floor((BOX_SIZE * hitChance) / 2));
+}
 
 export function isHit(tier: RarityTier): boolean {
   return tierScore(tier) >= HIT_SCORE;

@@ -11,7 +11,7 @@ En los slots de rara y de hit los pesos son **% por sobre** sacados de tasas pú
 completado se mide con `npm run sim:completion` (tablas en `docs/completion-*.md`).
 Decisión de producto (01-12-2026): **máximo 3.000 sobres al día** (antes 1.000; 02-12-2026) por persona (ver Economía). Lo que hace que completar
 cueste es la cola larga (mitad en ~10-20 sobres, completa en cientos-miles); las comunes siguen el ritmo real.
-**Ajuste global** encima del JSON: `TIER_RATE_SCALE` en `pack-opener.ts` (especial ×0,6, hiper ×0,65 —antes 0,5, 02-12-2026—; se renormaliza en
+**Ajuste global** encima del JSON: `TIER_RATE_SCALE` en `pack-opener.ts` (especial ×0,6, hiper ×0,5 —subió a 0,65 el 02-12-2026 y volvió a 0,5 el 05-12-2026—; se renormaliza en
 el slot) se aplica al abrir, en la simulación y en `slotProbabilities(slot, cards, tierOf)`. Ej. 151: completar pasa de
 ~900 a ~1.100 sobres (mediana), especiales de ~500 a ~865 e hiper de ~240 a ~490.
 Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda ninguna se usa
@@ -147,3 +147,11 @@ también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio 
    borde + `@property` para girar el `conic-gradient`); especial e hiper además purpurina que parpadea
    (`.holo__sparkles`) y brillo que respira; hiper un destello que cruza (`.holo__streak`). En reposo el foil de esas
    rarezas se mueve solo. Todo se apaga con prefers-reduced-motion.
+
+**Hits forzados solo donde los hits salen solos** (05-12-2026, `pack-boost.ts`): en Anime y Cómics un sobre trae hit
+(ultra o mejor) 1 vez cada 100-7.700 sobres, pero el pity (cada 30) y la caja (4 de 36) los forzaban igual: en 2 días un
+usuario sacó con 260 sobres de caja de Anime 3 sobres dios, 18 especiales y 4 híper. Ahora `packHitChance` calcula la
+probabilidad natural de cada expansión; el pity solo existe si da ≥2 hits cada 30 sobres (`pityApplies`; si no, no sale la
+barra) y la caja asegura `boxMinHits` = como mucho 4 y nunca más de la mitad de los que salen de media en 36 (Pokémon y
+One Piece siguen en 4; Anime 0). Además el sobre dios solo puede salir con la semilla del sobre, nunca con las que se
+prueban para forzar un hit (`~n`): al buscar un hit en esos juegos ~1 de cada 15 encontrados era un sobre dios.

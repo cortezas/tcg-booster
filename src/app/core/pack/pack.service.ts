@@ -5,7 +5,7 @@ import { CatalogService } from '../data/catalog.service';
 import { Expansion, GameId, PackConfig, RARITY_TIER_ORDER, RarityTier, tierScore } from '../models';
 import { godPackConfig, isGodPack } from './god-pack';
 import { resolvePackConfig } from './pack-config.resolver';
-import { boostedPack, serialsFor } from './pack-boost';
+import { boostedPack, packHitChance, serialsFor } from './pack-boost';
 import { openPack, PulledCard } from './pack-opener';
 import { createRng, randomSeed } from './rng';
 
@@ -29,6 +29,15 @@ export interface OpenedPack {
 export class PackService {
   private readonly catalog = inject(CatalogService);
   private readonly cardInfo = inject(CardInfoService);
+
+  /** Probabilidad de hit (ultra o mejor) de un sobre normal de esta expansión: decide pity y hits de la caja. */
+  async hitChance(gameId: GameId, expansionId: string): Promise<number> {
+    const expansion = await this.catalog.expansion(gameId, expansionId);
+    if (!expansion) return 1;
+    const adapter = this.catalog.adapter(gameId);
+    const cards = await this.catalog.cards(gameId, expansionId);
+    return packHitChance(this.configFor(gameId, expansion), cards, (r) => adapter.rarityTier(r));
+  }
 
   configFor(gameId: GameId, expansion: Expansion): PackConfig {
     return resolvePackConfig(this.catalog.adapter(gameId).packConfigs, expansion);
@@ -55,8 +64,11 @@ export class PackService {
     const adapter = this.catalog.adapter(gameId);
     const cards = await this.catalog.cards(gameId, expansionId);
     const base = this.configFor(gameId, expansion);
+    // Sobre dios solo con la semilla del sobre (o sus sobres extra "#2"), nunca con las que se prueban para forzar un hit
+    // ("~n"): si no, al buscar un hit en Anime/Cómics (hits rarísimos) 1 de cada ~15 era un sobre dios (05-12-2026).
+    const godFor = (s: string) => !s.includes('~') && isGodPack(s, adapter.packConfigs.godPack);
     const generateOne = (s: string) => {
-      const god = isGodPack(s, adapter.packConfigs.godPack);
+      const god = godFor(s);
       const config = god ? godPackConfig(base, adapter.packConfigs.godPack!) : base;
       return openPack({ cards, config, rng: createRng(s), rarityTier: (r) => adapter.rarityTier(r) });
     };
@@ -89,7 +101,7 @@ export class PackService {
       }
     }
     seed = boosted.seed;
-    const god = isGodPack(seed, adapter.packConfigs.godPack);
+    const god = godFor(seed);
     const config = god ? godPackConfig(base, adapter.packConfigs.godPack!) : base;
     const serials = serialsFor(seed, boosted.cards);
     const pulled = boosted.cards.map((p, i) => (serials[i] ? { ...p, serial: serials[i] } : p));
