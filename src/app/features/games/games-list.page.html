@@ -32,8 +32,8 @@
   }
 
   <div class="top-row">
-    <!-- Recompensa diaria (de momento, el sobre del día). -->
-    @if (daily.value(); as d) {
+    <!-- Recompensa diaria (de momento, el sobre del día). Abierto ya, no sale (04-12-2026: ruido y sitio en el móvil). -->
+    @if (daily.value(); as d) { @if (!d.done) {
       <a
         class="reward"
         [class.is-done]="d.done"
@@ -41,12 +41,9 @@
         [routerLink]="d.done ? (socialEnabled ? ['/social'] : ['/', d.gameId, d.expansion.id]) : ['/', d.gameId, d.expansion.id, 'open']"
         [queryParams]="d.done ? (socialEnabled ? { tab: 'hoy' } : {}) : { modo: 'diario' }"
       >
+        <!-- El sobre real de la expansión del día (antes, su logo o portada, que podía ser una carta cualquiera). -->
         <span class="reward__pack" aria-hidden="true">
-          @if (d.expansion.logoUrl || d.expansion.coverUrl) {
-            <img [src]="d.expansion.logoUrl || d.expansion.coverUrl" alt="" loading="lazy" />
-          } @else {
-            {{ d.abbr }}
-          }
+          <app-pack-thumb [gameId]="d.gameId" [expansionId]="d.expansion.id" [name]="d.expansion.name" />
         </span>
         <span class="reward__text">
           <span class="reward__eyebrow">Recompensa diaria</span>
@@ -58,7 +55,7 @@
         </span>
         <span class="reward__go">{{ d.done ? (socialEnabled ? 'Ranking' : 'Ver') : 'Abrir' }}</span>
       </a>
-    } @else if (daily.isLoading()) {
+    } } @else if (daily.isLoading()) {
       <div class="reward reward--sk skeleton" aria-hidden="true"></div>
     }
 

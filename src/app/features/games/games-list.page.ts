@@ -1,6 +1,7 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, resource, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { PackThumbComponent } from '../../shared/components/pack-thumb/pack-thumb.component';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { isHiddenGame } from '../../core/data/games';
@@ -52,7 +53,7 @@ interface GameTile {
  */
 @Component({
   selector: 'app-games-list-page',
-  imports: [RouterLink, CardFanComponent, NgTemplateOutlet],
+  imports: [RouterLink, CardFanComponent, NgTemplateOutlet, PackThumbComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './games-list.page.html',
   styleUrl: './games-list.page.scss',
