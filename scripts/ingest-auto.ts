@@ -81,7 +81,7 @@ const TIERS: readonly RarityTier[] = ['common', 'uncommon', 'rare', 'holo', 'ult
 
 /** Grupos que no son expansiones con sobres propios. */
 const NOT_A_SET =
-  /promo|starter|\bdeck\b|decks|bundle|\btin\b|\bkit\b|pre-?release|event|championship|token|playmat|sleeve|gift|box set|display|prize|judge|organized|tournament|demo|trial|bonus|exclusive|merch|celebration|collection box|proxy|blister|reprint/i;
+  /promo|starter|\bdeck\b|decks|bundle|\btin\b|\bkit\b|pre-?release|event|championship|token|playmat|sleeve|gift|box set|display|prize|judge|organized|tournament|demo|trial|bonus|exclusive|merch|celebration|collection box|proxy|blister|reprint|antiquity pack/i;
 /** Rarezas que no van en sobres. */
 const NOT_A_RARITY = /^(promo|token|none|code card|marker|tournament|special promo|p|pr|-)$/i;
 /** Productos repetidos por ser solo la versión foil (el foil ya es la versión "inversa" de la app). */

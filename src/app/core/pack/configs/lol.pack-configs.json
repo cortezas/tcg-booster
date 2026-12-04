@@ -55,5 +55,45 @@
       }
     ]
   },
-  "eras": {}
+  "eras": {},
+  "expansions": {
+    "linea-40": {
+      "id": "lol-sobre",
+      "name": "Cofre (6 skins)",
+      "slots": [
+        {
+          "label": "Clásicas y normales",
+          "count": 3,
+          "weights": {
+            "Normal": 55,
+            "Clásica": 45
+          },
+          "fallback": [
+            "Épica"
+          ]
+        },
+        {
+          "label": "Épicas",
+          "count": 2,
+          "weights": {
+            "Épica": 1
+          },
+          "fallback": [
+            "Normal"
+          ]
+        },
+        {
+          "label": "Hit (% por cofre; línea sin épicas ni legendarias)",
+          "count": 1,
+          "weights": {
+            "Normal": 90,
+            "Mítica": 10
+          },
+          "fallback": [
+            "Normal"
+          ]
+        }
+      ]
+    }
+  }
 }

@@ -155,3 +155,10 @@ probabilidad natural de cada expansión; el pity solo existe si da ≥2 hits cad
 barra) y la caja asegura `boxMinHits` = como mucho 4 y nunca más de la mitad de los que salen de media en 36 (Pokémon y
 One Piece siguen en 4; Anime 0). Además el sobre dios solo puede salir con la semilla del sobre, nunca con las que se
 prueban para forzar un hit (`~n`): al buscar un hit en esos juegos ~1 de cada 15 encontrados era un sobre dios.
+
+**Repaso de las 1.203 expansiones** (05-12-2026, probabilidad esperada de cada una contra lo que salió en producción en 7 días):
+fuera Magic `tsb` (Time Spiral Timeshifted: 121 cartas "Special" = una híper en cada sobre; en `SKIP` de `ingest-magic.ts`) y
+Flesh and Blood `ANQ` (Antiquity Pack, todo Gold/Legendary/Fabled; `NOT_A_SET` de `ingest-auto.ts`); LoL `linea-40` (solo
+míticas y normales: el hit era siempre mítica) lleva hit propio Normal 90 / Mítica 10. Lo que queda por encima de lo normal
+son sobres premium reales (PRB de One Piece, Mega Packs y Battles of Legend de Yu-Gi-Oh!, Shiny Vault de Pokémon).
+One Piece salía según su config (el exceso de doradas era el ×0,65 con ~5.000 sobres al día).

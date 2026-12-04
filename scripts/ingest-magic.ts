@@ -13,7 +13,8 @@ import { RateLimitedClient } from './ingest/http';
 
 const API = 'https://api.scryfall.com';
 /** Colecciones pequeñas o de complemento que no se venden en sobres propios. */
-const SKIP = new Set(['big', 'mat']);
+// tsb: Time Spiral Timeshifted no es un sobre (121 cartas "Special" = una híper en cada sobre, 05-12-2026).
+const SKIP = new Set(['big', 'mat', 'tsb']);
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {
