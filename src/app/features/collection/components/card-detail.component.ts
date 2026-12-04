@@ -176,6 +176,8 @@ export class CardDetailComponent {
     effect(() => {
       this.card();
       untracked(() => this.resetSpin()); // paint() lee flipped(): sin esto, cada giro volvería a la cara
+      // La hoja se ajusta a lo que tiene esta carta (y otra vez cuando llegan precio y ficha).
+      for (const ms of [0, 300, 1200]) setTimeout(() => this.fitSheet(), ms);
       this.reverseView.set(null);
       this.selling.set(false);
       this.convertConfirm.set(false);
@@ -684,6 +686,92 @@ export class CardDetailComponent {
     this.rot = { x: 0, y: near(this.rot.y) + (flipX ? 180 : 0) };
     this.spun.set(false);
     this.paint(true);
+  }
+
+  // ── Hoja del móvil: se arrastra con el dedo entre baja (solo el nombre: sitio para girar la carta), media y alta ──
+  protected readonly sheetLow = signal(false);
+  private readonly infoEl = viewChild<ElementRef<HTMLElement>>('infoEl');
+  private readonly headEl = viewChild<ElementRef<HTMLElement>>('headEl');
+  private sheetDrag: { id: number; y: number; top: number; moved: boolean; el: HTMLElement } | null = null;
+  private sheetDragged = false;
+  private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  private isMobile(): boolean {
+    return typeof window !== 'undefined' && !window.matchMedia('(min-width: 1024px)').matches;
+  }
+
+  /** Altura de la hoja a su contenido: la media sin hueco debajo de las cifras y la baja con solo el nombre. */
+  protected fitSheet(): void {
+    const info = this.infoEl()?.nativeElement;
+    if (!info || !this.isMobile()) return;
+    const scroll = info.querySelector<HTMLElement>('.info__scroll');
+    const handle = info.querySelector<HTMLElement>('.handle');
+    const bar = info.querySelector<HTMLElement>('.abar');
+    const head = this.headEl()?.nativeElement;
+    if (!scroll || !handle) return;
+    const base = handle.offsetHeight + (bar?.offsetHeight ?? 0);
+    // Contenido de la hoja media (lo de `.more` está oculto): lo que mide su hijo más bajo.
+    let mid = 0;
+    for (const c of Array.from(scroll.children) as HTMLElement[]) {
+      if (c.classList.contains('more') || c.offsetParent === null) continue;
+      mid = Math.max(mid, c.offsetTop - scroll.offsetTop + c.offsetHeight);
+    }
+    const host = this.hostEl.nativeElement;
+    host.style.setProperty('--sheet-fit', `${Math.ceil(base + mid + 18)}px`);
+    host.style.setProperty('--sheet-low', `${Math.ceil(handle.offsetHeight + (head?.offsetHeight ?? 60) + 22)}px`);
+  }
+
+  private setSheet(state: 'low' | 'mid' | 'high'): void {
+    this.sheetLow.set(state === 'low');
+    this.expanded.set(state === 'high');
+  }
+
+  protected onHandleClick(): void {
+    if (this.sheetDragged) {
+      this.sheetDragged = false;
+      return;
+    }
+    this.setSheet(this.expanded() ? 'mid' : this.sheetLow() ? 'mid' : 'high');
+  }
+
+  protected onSheetDown(e: PointerEvent): void {
+    if (!this.isMobile() || e.button > 0) return;
+    const t = e.target as HTMLElement;
+    // Se arrastra desde el asa o la cabecera (nombre); el resto de la hoja se desplaza o tiene botones.
+    if (!t.closest('.handle, .head') || t.closest('a, input, button:not(.handle)')) return;
+    const el = this.infoEl()?.nativeElement;
+    if (!el) return;
+    this.sheetDrag = { id: e.pointerId, y: e.clientY, top: el.getBoundingClientRect().top, moved: false, el };
+  }
+
+  protected onSheetMove(e: PointerEvent): void {
+    const d = this.sheetDrag;
+    if (!d || d.id !== e.pointerId) return;
+    const dy = e.clientY - d.y;
+    if (!d.moved) {
+      if (Math.abs(dy) < 6) return;
+      d.moved = true;
+      d.el.setPointerCapture?.(e.pointerId);
+      d.el.classList.add('is-dragging');
+    }
+    d.el.style.top = `${Math.max(60, Math.min(window.innerHeight - 70, d.top + dy))}px`;
+  }
+
+  protected onSheetUp(e: PointerEvent): void {
+    const d = this.sheetDrag;
+    if (!d || d.id !== e.pointerId) return;
+    this.sheetDrag = null;
+    if (!d.moved) return;
+    this.sheetDragged = true;
+    setTimeout(() => (this.sheetDragged = false), 400);
+    d.el.classList.remove('is-dragging');
+    d.el.style.top = '';
+    const dy = e.clientY - d.y;
+    if (Math.abs(dy) < 40) return;
+    const order = ['high', 'mid', 'low'] as const;
+    const now = this.expanded() ? 0 : this.sheetLow() ? 2 : 1;
+    const steps = Math.abs(dy) > window.innerHeight * 0.45 ? 2 : 1;
+    this.setSheet(order[Math.max(0, Math.min(2, now + Math.sign(dy) * steps))]);
   }
 
   protected onStageDown(e: PointerEvent): void {

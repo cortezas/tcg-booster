@@ -6,7 +6,9 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  --sheet-mid: max(360px, calc(100dvh - 366px));
+  // Hoja media: alta como su contenido (`--sheet-fit`, lo mide el componente), sin pasar de 366 px ni tapar la carta.
+  --sheet-mid: max(360px, calc(100dvh - min(366px, var(--sheet-fit, 366px))));
+  --sheet-low: 120px;
   --sheet-high: 92px;
 }
 
@@ -503,13 +505,32 @@ app-card-back.is-missing {
   &.is-expanded {
     top: var(--sheet-high);
   }
+  // Baja: solo el nombre, para girar la carta con sitio.
+  &.is-low {
+    top: calc(100% - var(--sheet-low));
+  }
+  &.is-dragging {
+    transition: none;
+  }
+}
+.info.is-low .info__scroll > :not(.head),
+.info.is-low .abar {
+  display: none;
+}
+// Con la hoja baja, la carta crece hasta ella.
+:host:has(.info.is-low) .stage__persp {
+  height: calc(100dvh - var(--sheet-low) - 64px - env(safe-area-inset-top) - 14px);
+}
+.handle,
+.head {
+  touch-action: none;
 }
 .handle {
   flex: none;
   display: block;
-  width: 64px;
-  height: 22px;
-  margin: 2px auto 0;
+  width: 120px;
+  height: 26px;
+  margin: 0 auto;
   border: 0;
   background: none;
   cursor: pointer;
