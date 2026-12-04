@@ -6,7 +6,7 @@
   <button type="button" class="skip" (click)="skip()">{{ skipLabel() }}</button>
 </div>
 
-<div class="stack" role="list" [class.is-shaking]="shake()">
+<div class="stack" role="list" [class.is-shaking]="shake()" [class.has-wide]="wideUp()">
   <!-- Estela de la carta que se va (líneas del color de su rareza; chispas desde holo; monedas en hiper). -->
   @if (trailFx(); as tr) {
     @for (k of [tr.key]; track k) {

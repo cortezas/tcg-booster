@@ -136,6 +136,8 @@ export class RevealStackComponent {
     return { i, a: Math.round(r(12.9898) * 360), d: Math.round(55 + r(78.233) * 75), s: Math.round(3 + r(39.346) * 6), t: Math.round(r(11.135) * 180) };
   });
   protected readonly currentFaceUp = computed(() => this.isFaceUp(this.index()));
+  /** La carta de arriba es apaisada y ya está boca arriba: se apartan las de debajo (asomaban por arriba y abajo). */
+  protected readonly wideUp = computed(() => !!this.current()?.pulled.card.landscape && this.currentFaceUp());
 
   /** ¿La carta de debajo es buena y aún está boca abajo? Su borde asoma brillando (anticipación). */
   protected readonly nextIsHit = computed(() => {

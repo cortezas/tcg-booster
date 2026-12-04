@@ -185,6 +185,16 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
   animation: reverse-sweep 3.2s ease-in-out infinite alternate;
 }
 
+// Apaisadas (fotos de WWE/NBA): no hay ventana de ilustración de Pokémon; el recorte dibujaba un marco raro encima de
+// la foto. Brillo en toda la carta y más suave (es una foto, no una carta con borde).
+:host(.is-landscape) .holo__shine {
+  clip-path: none;
+  --foil-opacity: 0.4;
+}
+:host(.is-landscape.is-reverse:not(.is-active)) .holo__shine {
+  --foil-opacity: 0.7;
+}
+
 @keyframes reverse-sweep {
   from {
     background-position: 0% 0%;
