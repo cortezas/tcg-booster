@@ -3,6 +3,10 @@
     @for (e of spec().back; track $index) {
       <span [className]="'L ' + e.c" [style]="e.s"></span>
     }
+    <!-- Las partículas sueltas también van detrás de la carta o del sobre (usuario, 04-12-2026: encima quedaba raro). -->
+    @for (e of spec().front; track $index) {
+      <span [className]="'L ' + e.c" [style]="e.s"></span>
+    }
   } @else {
     <!-- Recortado a la carta: barridos, escáner, pinceladas, grietas y la corona del dorso. -->
     <div class="inner">
@@ -34,9 +38,6 @@
       <svg class="L crownburst" width="300" height="380" viewBox="0 0 300 380">
         <path d="M112 200 L104 128 L130 152 L150 112 L170 152 L196 128 L188 200 Z" />
       </svg>
-    }
-    @for (e of spec().front; track $index) {
-      <span [className]="'L ' + e.c" [style]="e.s"></span>
     }
   }
 </div>

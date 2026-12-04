@@ -128,14 +128,7 @@
   @if (sealed()) {
     <app-pack-seal [artUrl]="artUrl()" [color]="color()" (started)="onSealStarted()" (opened)="onSealOpened()" />
   }
-  @if (showFx()) {
-    <div class="pack__fx pack__fx--front" [class.is-god]="hint() === 'god'" aria-hidden="true">
-      <app-rarity-fx layer="front" [tier]="fxTier()!" phase="pack" />
-      @if (hint() === 'serial') {
-        <span class="pack__serial">Nº ··/10</span>
-      }
-    </div>
-  }
+  <!-- Sin capa de efectos por delante del sobre (04-12-2026): todo va detrás (pack__fx). -->
 </div>
 @if (!torn() && !split()) {
   <div class="hints">

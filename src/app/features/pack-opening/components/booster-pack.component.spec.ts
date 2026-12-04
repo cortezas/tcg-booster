@@ -26,7 +26,8 @@ describe('BoosterPackComponent (firma al rasgar)', () => {
     tearTo(0.3);
     expect(el.querySelector('app-rarity-fx')).toBeNull();
     tearTo(1);
-    expect(el.querySelectorAll('app-rarity-fx').length).toBe(2);
+    // Solo la capa de detrás: nada se pinta por encima del sobre (04-12-2026).
+    expect(el.querySelectorAll('app-rarity-fx').length).toBe(1);
     expect(el.classList).toContain('is-fx');
   });
 
@@ -36,10 +37,7 @@ describe('BoosterPackComponent (firma al rasgar)', () => {
     expect(el.querySelector('app-rarity-fx')).toBeNull();
   });
 
-  it('la numerada lleva su sello y el sobre dios oscurece la pantalla', () => {
-    const serial = render('serial', 'special');
-    serial.tearTo(1);
-    expect(serial.el.querySelector('.pack__serial')?.textContent).toContain('/10');
+  it('el sobre dios oscurece la pantalla', () => {
     const god = render('god');
     god.tearTo(1);
     expect(god.el.querySelector('.pack__god-dim')).not.toBeNull();

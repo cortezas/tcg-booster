@@ -149,9 +149,11 @@ a:focus-visible {
 .packs {
   position: relative;
   width: calc(var(--pw) * 1.35);
-  height: calc(var(--pw) * 1.72 + 14px);
+  // Hueco extra abajo: los sobres de los lados del abanico (5 o 10) bajan al girar y tapaban "Colección" (04-12-2026).
+  height: calc(var(--pw) * 1.72 + 14px + var(--pw) * 0.3);
   display: grid;
   place-items: center;
+  isolation: isolate;
 
   &__one {
     position: absolute;
