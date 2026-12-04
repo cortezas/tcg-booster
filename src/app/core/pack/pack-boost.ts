@@ -82,7 +82,9 @@ export function boostedPack<T extends { tier: RarityTier }>(
     const second = generate(`${seed}~b`);
     return hasHit(second) ? { seed: `${seed}~b`, cards: second } : { seed, cards: first };
   }
-  for (let i = 1; i <= 4000; i++) {
+  // 100.000 intentos: en Studio Ghibli un hit sale 1 vez cada ~7.700 sobres y con 4.000 el Sobre con Hit (870.000 de
+  // polvo) se quedaba sin hit 2 de cada 3 veces (05-12-2026). Cada intento es un sobre de 6-15 cartas: milisegundos.
+  for (let i = 1; i <= 100_000; i++) {
     const s = `${seed}~${i}`;
     const cards = generate(s);
     if (hasHit(cards)) return { seed: s, cards };

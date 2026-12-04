@@ -16,7 +16,7 @@ import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extra
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
 import { boostExpansion, boostGame } from '../../core/economy/daily';
 import { isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
-import { BOX_SIZE, boxMinHits, hasHit, packsSinceHit, PITY_LIMIT, pityApplies } from '../../core/pack/pack-boost';
+import { BOX_SIZE, boxMinHits, hasHit, PITY_LIMIT, pityApplies } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
 import { TiltService } from '../../shared/services/tilt.service';
@@ -176,7 +176,7 @@ export class PackOpeningPage {
       void this.backs.preload(`${gameId}-leader`);
       if (!this.pityLoaded) {
         this.pityLoaded = true;
-        this.pity.set(packsSinceHit(await this.collection.getOpenings(PITY_LIMIT + 2).catch(() => [])));
+        this.pity.set(await this.pityCount());
       }
       const flashback = this.event?.id === 'flashback' ? flashbackExpansionId(gameId, await this.catalog.expansions(gameId)) : null;
       const boostOfDay = gameId === boostGame(this.catalog.games) && expansionId === boostExpansion(await this.catalog.expansions(gameId))?.id;
@@ -478,7 +478,9 @@ export class PackOpeningPage {
     this.saving ??= this.collection.registerPack(this.gameId(), pack, extra).then((records) => {
       if (this.isDuel()) void this.submitDuel();
       const hit = hasHit(pack.cards);
-      this.pity.set(hit ? 0 : Math.min(PITY_LIMIT, this.pity() + 1));
+      // Solo cuentan los sobres de expansiones con hit garantizado (si no: 29 sobres de Anime y el siguiente de Pokémon traía hit).
+      if (hit) this.pity.set(0);
+      else if (this.pityOn()) this.pity.set(Math.min(PITY_LIMIT, this.pity() + 1));
       if (hit) this.boxHits++;
       const ordered = revealOrder(
         pack.cards.map((pulled, i): RevealItem => ({ pulled, isNew: records[i].isNew })),
@@ -488,5 +490,23 @@ export class PackOpeningPage {
       return sealedNow ? [ordered[ordered.length - 1], ...ordered.slice(0, -1)] : ordered;
     });
     return this.saving;
+  }
+
+  /**
+   * Sobres seguidos sin hit para el pity, del más reciente hacia atrás, contando solo los de expansiones donde hay pity
+   * (`pityApplies`): abrir Anime, Cómics o sobres antiguos sin ultras no adelanta el hit garantizado de otra expansión.
+   */
+  private async pityCount(): Promise<number> {
+    const openings = await this.collection.getOpenings(200).catch(() => []);
+    const applies = new Map<string, Promise<boolean>>();
+    let n = 0;
+    for (const o of openings) {
+      if (hasHit(o.cards)) break;
+      const key = `${o.gameId}/${o.expansionId}`;
+      if (!applies.has(key)) applies.set(key, this.packs.hitChance(o.gameId, o.expansionId).then(pityApplies, () => false));
+      if (await applies.get(key)) n++;
+      if (n >= PITY_LIMIT) break;
+    }
+    return n;
   }
 }

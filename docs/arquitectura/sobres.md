@@ -162,3 +162,7 @@ Flesh and Blood `ANQ` (Antiquity Pack, todo Gold/Legendary/Fabled; `NOT_A_SET` d
 míticas y normales: el hit era siempre mítica) lleva hit propio Normal 90 / Mítica 10. Lo que queda por encima de lo normal
 son sobres premium reales (PRB de One Piece, Mega Packs y Battles of Legend de Yu-Gi-Oh!, Shiny Vault de Pokémon).
 One Piece salía según su config (el exceso de doradas era el ×0,65 con ~5.000 sobres al día).
+
+**Pity solo con sobres que cuentan** (05-12-2026): el contador (`pityCount` en `pack-opening.page.ts`) solo suma los sobres
+de expansiones con pity; antes 29 sobres de Anime (o de Base Set, sin ultras) hacían que el siguiente de Pokémon trajera
+hit seguro. Cualquier hit lo pone a 0.

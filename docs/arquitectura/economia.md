@@ -126,7 +126,7 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   `shop` en Dexie) y se abren eligiendo juego y expansión (recordados en localStorage `tb-shop-target`) →
   `/:game/:exp/open?modo=tienda&sobre=<tipo>`. Se gasta al primer gesto de rasgar (`shop_use`).
 - `PackService.open(..., { packs, minTier })`: `packs` = varios sobres en uno (semillas `<seed>#2`…); si la rareza
-  mínima no sale nunca en esa expansión se baja un nivel hasta ultra (pagado es pagado). `boostedPack` prueba 4.000 semillas.
+  mínima no sale nunca en esa expansión se baja un nivel hasta ultra (pagado es pagado). `boostedPack` prueba hasta 100.000 semillas (antes 4.000: en Studio Ghibli el Sobre con Hit fallaba 2 de cada 3 veces).
 - Diseño: lista de ofertas (1 columna en el móvil, 2 en el ordenador), cada una con sus sobres pintados en CSS (la carta
   de portada de la expansión elegida a sangre —`coverCard`—, foil del color de su rareza, abanico de 2 o 3 en Jumbo/Mega),
   qué trae y su botón "Comprar" con confirmación ("¿Seguro?", se cancela a los 4 s) + "Abrir ×N" si tienes. En modo demo
