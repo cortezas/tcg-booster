@@ -45,7 +45,9 @@ export function packOdds(
     byRarity: [...noneRarity]
       .map(([rarity, none]) => ({ rarity, tier: tierOf(rarity), p: 1 - none }))
       .filter((o) => o.p > 0)
-      .sort((a, b) => tierScore(a.tier) - tierScore(b.tier) || b.p - a.p),
+      // De la que más sale a la que menos (04-12-2026): ordenado por color, una rareza alta que sale más que otra más
+      // baja (Hyper Rare 1/83 tras Shiny Ultra Rare 1/166) parecía al revés. A igual probabilidad, por color.
+      .sort((a, b) => b.p - a.p || tierScore(a.tier) - tierScore(b.tier)),
   };
 }
 

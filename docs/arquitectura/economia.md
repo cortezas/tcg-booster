@@ -4,7 +4,7 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 
 ### Economía (`core/economy`)
 
-- **Límite diario: 3.000 sobres por persona** (barra "Hoy te quedan N de 3.000" en la portada) (`DAILY_PACK_LIMIT` en `economy/limits.ts`, duplicado en SQL
+- **Límite diario: 5.000 sobres por persona** (04-12-2026; antes 3.000) (barra "Hoy te quedan N de 5.000" en la portada) (`DAILY_PACK_LIMIT` en `economy/limits.ts`, duplicado en SQL
   `daily_pack_limit()`, migración `*_daily_pack_limit.sql`). Había quien abría 8.000+ al día con cajas. El servidor
   lleva un contador aparte (`pack_daily_counts`, día de Madrid; borrar sobres no lo baja) que sube con un trigger
   antes de insertar en `pack_openings` y falla con `daily_pack_limit` al pasarse. El sobre del día no cuenta.
