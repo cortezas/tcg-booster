@@ -17,7 +17,7 @@ const DATA_ROOT = 'assets/data/wwe';
  * Expansiones que ve todo el mundo (el admin las ve todas). En ellas, además, solo salen las cartas con foto subida
  * (si no se ha podido leer ninguna foto, p. ej. sin red o en modo demo, salen todas con el diseño propio).
  */
-export const WWE_PUBLIC_EXPANSIONS: readonly string[] = ['stadium-club-2026'];
+export const WWE_PUBLIC_EXPANSIONS: readonly string[] = ['stadium-club-2026', 'prizm-2024'];
 
 /** Admin: «Ver como usuario» (WWE tal y como la ve la gente). Se guarda en este navegador; al cambiarlo se recarga. */
 const AS_USER_KEY = 'tb-wwe-as-user';

@@ -192,7 +192,7 @@ del dorso.
 
 ### WWE (`adapters/wwe`)
 
-- **Pública desde la v2 (03-12-2026), pero recortada**: la gente solo ve Stadium Club 2026 (`WWE_PUBLIC_EXPANSIONS` en
+- **Pública desde la v2 (03-12-2026), pero recortada**: la gente solo ve Stadium Club 2026 y Prizm 2024 (esta desde el 04-12-2026, con las 270 fotos subidas) (`WWE_PUBLIC_EXPANSIONS` en
   `wwe.adapter.ts`) y, dentro, solo las cartas con foto subida (si no se lee ninguna foto, p. ej. en demo, salen todas
   con el diseño propio). El admin lo ve todo; en la pantalla de la expansión tiene «Ver como usuario» (localStorage
   `tb-wwe-as-user`, recarga) para verla como los demás. Stadium Club 2026 tiene sobre propio (`expansions` en
