@@ -217,9 +217,9 @@ export class PackOpeningPage {
       );
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       await this.dress(gameId, expansionId);
-      // Sin preaviso de color al rasgar ni al abrir (usuario, 04-12-2026: la gente se saltaba el sobre al ver que no
-      // era rosa). La luz del corte y la estela son siempre perla; el color sale al revelar cada carta.
-      this.hint.set('none');
+      // La estela al abrir sale SIEMPRE y del mismo color (usuario, 04-12-2026: con el color de la mejor carta la gente
+      // se saltaba el sobre si no era rosa). Siempre la de 'ultra', pintada en perla (--tier-ultra en booster-pack).
+      this.hint.set('ultra');
       // Precarga de imágenes para que el revelado sea instantáneo.
       for (const p of pack.cards) new Image().src = p.card.imageLarge;
       this.pack.set(pack);

@@ -1,6 +1,9 @@
 // Sobre: envoltorio de foil metalizado del color de la expansión (--pack-color), con la
 // ilustración de una carta destacada, logo y bordes dentados como los sobres reales.
 :host {
+  // La estela del sobre es la misma en todos (sin preaviso, 04-12-2026): el color de 'ultra' pasa a perla aquí dentro.
+  --tier-ultra: var(--accent);
+  --tier-ultra-light: var(--accent);
   --tear: 0;
   --pack-color: #ff8a5b;
   --pc-light: color-mix(in oklab, var(--pack-color) 45%, #fff);
