@@ -6,7 +6,7 @@ import { coverCard, dominantColor, proxiedImage } from '../../../core/pack/pack-
 
 /**
  * El sobre REAL de una expansión en pequeño (como el de la apertura): la ilustración de la carta de portada a sangre,
- * logo, bordes con estrías y el color dominante. Para listas (tienda, cola…). `premium` añade la pastilla PREMIUM.
+ * logo, tira de foil y bordes dentados como el grande, y el color dominante. Para listas (tienda, cola…). `premium` añade la pastilla PREMIUM.
  */
 @Component({
   selector: 'app-pack-thumb',
@@ -36,8 +36,12 @@ import { coverCard, dominantColor, proxiedImage } from '../../../core/pack/pack-
       position: relative;
       display: block;
       aspect-ratio: 5 / 8.6;
-      border-radius: 8px;
+      border-radius: 2px;
       overflow: hidden;
+      /* Bordes dentados del sellado, arriba y abajo, como el sobre grande de la apertura. */
+      mask:
+        conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 6px 51% repeat-x,
+        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 6px 51% repeat-x;
       background: color-mix(in srgb, var(--pack-color, var(--accent)) 45%, #0a0c12);
       box-shadow:
         inset 0 0 0 1px rgb(255 255 255 / 0.14),
@@ -67,14 +71,21 @@ import { coverCard, dominantColor, proxiedImage } from '../../../core/pack/pack-
       left: 0;
       right: 0;
       top: 0;
-      height: 7%;
+      height: 9%;
+      /* Tira de arriba metálica (foil del color del sobre), como el grande. */
       background:
-        repeating-linear-gradient(90deg, rgb(255 255 255 / 0.28) 0 2px, transparent 2px 4px),
-        color-mix(in srgb, var(--pack-color, var(--accent)) 60%, #0a0c12);
+        linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.35) 45%, transparent 60%),
+        repeating-linear-gradient(90deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 3px),
+        linear-gradient(160deg, color-mix(in srgb, var(--pack-color, var(--accent)) 55%, #fff) 0%, var(--pack-color, var(--accent)) 30%,
+          color-mix(in srgb, var(--pack-color, var(--accent)) 55%, #000) 60%, var(--pack-color, var(--accent)) 100%);
     }
     .crimp--bottom {
       top: auto;
       bottom: 0;
+      height: 6%;
+      background:
+        repeating-linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 2px, rgb(255 255 255 / 0.12) 2px 4px),
+        color-mix(in srgb, var(--pack-color, var(--accent)) 45%, #0a0c12);
     }
     .logo {
       position: absolute;

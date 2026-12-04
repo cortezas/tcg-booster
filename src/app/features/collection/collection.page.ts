@@ -140,7 +140,10 @@ export class CollectionPage {
   protected readonly owned = computed(() => this.views().filter((v) => v.count > 0).length);
   protected readonly total = computed(() => this.views().length);
 
-  /** Rarezas de la expansión ordenadas de común a hyper, con su progreso. */
+  /**
+   * Rarezas de la expansión con su progreso, en el mismo orden que las probabilidades (de la que más sale a la que
+   * menos, 04-12-2026); las que no salen en los sobres, al final por color.
+   */
   protected readonly rarities = computed(() => {
     const map = new Map<string, { rarity: string; tier: RarityTier; owned: number; total: number }>();
     for (const v of this.views()) {
@@ -149,7 +152,9 @@ export class CollectionPage {
       if (v.count > 0) r.owned++;
       map.set(v.card.rarity, r);
     }
-    return [...map.values()].sort((a, b) => tierScore(a.tier) - tierScore(b.tier));
+    const order = new Map((map.size ? (this.pack()?.byRarity ?? []) : []).map((o, i) => [o.rarity, i]));
+    const pos = (r: string) => order.get(r) ?? Infinity;
+    return [...map.values()].sort((a, b) => pos(a.rarity) - pos(b.rarity) || tierScore(a.tier) - tierScore(b.tier));
   });
 
   /** Segmentos de la barra de progreso: cartas conseguidas por nivel + lo que falta. */
