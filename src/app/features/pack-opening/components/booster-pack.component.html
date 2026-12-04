@@ -128,24 +128,6 @@
   @if (sealed()) {
     <app-pack-seal [artUrl]="artUrl()" [color]="color()" (started)="onSealStarted()" (opened)="onSealOpened()" />
   }
-  <!-- Al abrirlo, las cartas salen en abanico y se recogen en la pila (las buenas, con el borde de su color). -->
-  @if (torn() && fanTiers().length) {
-    <div class="pack__fan" aria-hidden="true">
-      @for (f of fan(); track f.i) {
-        <span
-          class="pack__fan-card"
-
-          [style.--x]="f.x + '%'"
-          [style.--y]="f.y + '%'"
-          [style.--r]="f.r + 'deg'"
-          [style.--r2]="f.r2 + 'deg'"
-          [style.--i]="f.i"
-        >
-          <app-card-back [gameId]="gameId()" />
-        </span>
-      }
-    </div>
-  }
   @if (showFx()) {
     <div class="pack__fx pack__fx--front" [class.is-god]="hint() === 'god'" aria-hidden="true">
       <app-rarity-fx layer="front" [tier]="fxTier()!" phase="pack" />

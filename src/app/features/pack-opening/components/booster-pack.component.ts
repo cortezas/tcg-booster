@@ -237,8 +237,7 @@ export class BoosterPackComponent {
     this.feedback.tear();
     // La firma no se queda detrás de las cartas: se apaga cuando sale la tira.
     setTimeout(() => this.fxDone.set(true), 900);
-    // Tira volando → el sobre cae y las cartas salen en abanico → se recogen en la pila y empieza el revelado.
-    const fan = this.fanTiers().length && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(() => this.opened.emit(), fan ? 1450 : 1050);
+    // Tira volando → asoman las cartas por arriba → el sobre cae y empieza el revelado (sin abanico desde el 04-12-2026).
+    setTimeout(() => this.opened.emit(), 1050);
   }
 }

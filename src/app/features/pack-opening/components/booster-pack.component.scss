@@ -572,9 +572,9 @@ $teeth: 8px;
 }
 
 // Y el sobre se va hacia abajo para dar paso al revelado.
-// Y el envoltorio cae hacia abajo (como en el diseño) mientras las cartas salen en abanico.
+// Primero asoman las cartas por arriba y luego el sobre cae (como antes del abanico, 04-12-2026).
 :host(.is-torn) .pack__flipper {
-  animation: pack-out 0.6s 0.15s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
+  animation: pack-out 0.42s 0.66s cubic-bezier(0.5, 0, 0.75, 0) forwards;
 }
 
 // ───────────── Dorso ─────────────

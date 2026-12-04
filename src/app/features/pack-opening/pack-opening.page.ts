@@ -217,7 +217,9 @@ export class PackOpeningPage {
       );
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       await this.dress(gameId, expansionId);
-      this.hint.set(packHint(pack.cards, pack.god));
+      // Sin preaviso de color al rasgar ni al abrir (usuario, 04-12-2026: la gente se saltaba el sobre al ver que no
+      // era rosa). La luz del corte y la estela son siempre perla; el color sale al revelar cada carta.
+      this.hint.set('none');
       // Precarga de imágenes para que el revelado sea instantáneo.
       for (const p of pack.cards) new Image().src = p.card.imageLarge;
       this.pack.set(pack);
