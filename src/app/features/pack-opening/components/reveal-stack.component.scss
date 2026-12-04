@@ -536,6 +536,17 @@
   width: 100%;
   height: 100%;
 }
+// Carta apaisada (foto horizontal de WWE/NBA): boca arriba se ve en horizontal, centrada sobre el hueco vertical del
+// dorso y más ancha que él (sin pasarse de la pantalla).
+.entry.is-landscape {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(94vw, 138%);
+  height: auto;
+  aspect-ratio: 88 / 63;
+  translate: -50% -50%;
+}
 // Entrada de la cara (en un envoltorio: el flipper ya gira y tiene preserve-3d, no se le pone filter).
 .entry[data-entry='pop'] {
   animation: fe-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
