@@ -18,6 +18,8 @@ export interface Season {
   rewards: readonly Reward[];
   /** Carta exclusiva del último nivel gratis (se elige ella o un Comodín estelar). */
   card: string;
+  /** Foto de la carta exclusiva (en `public/`); sin ella se dibuja la carta propia de la temporada. */
+  cardImage?: string;
   /** Etiqueta corta (dorsos, carta): T1, T2… */
   short: string;
 }
@@ -205,7 +207,7 @@ const S2_HIGHLIGHTS: readonly Reward[] = [
   r('free', 90, 'wild_special', 'Comodín de especial', 1, { big: true }),
   r('free', 93, 'dust', '2.000 de polvo', 2000),
   r('free', 96, 'gold_pack', '2 sobres premium dorados', 2),
-  r('free', 100, 'choice', 'Centinela Abisal o Comodín estelar', 1, { big: true }),
+  r('free', 100, 'choice', 'JAWS o Comodín estelar', 1, { big: true }),
   r('elite', 2, 'dust', '1.000 de polvo', 1000),
   r('elite', 6, 'gold_pack', 'Sobre premium dorado'),
   r('elite', 9, 'wild_rare', 'Comodín de rara'),
@@ -269,7 +271,8 @@ export const SEASONS: readonly Season[] = [
   { id: 's1', name: 'Bóveda Estelar', start: '2026-11-29', end: '2026-12-04', maxLevel: 50, cost: { base: 600, step: 30 }, rewards: S1_REWARDS, card: 'Guardiana Estelar', short: 'T1' },
   // ~98.000 XP hasta el 100: con el ritmo de producción (29-11 → 03-12), los que más juegan llegan en ~9 días y la
   // mediana ronda el 80 en las 2 semanas.
-  { id: 's2', name: 'Bóveda Abisal', start: '2026-12-04', end: '2026-12-18', maxLevel: 100, cost: { base: 500, step: 10 }, rewards: S2_REWARDS, card: 'Centinela Abisal', short: 'T2' },
+  { id: 's2', name: 'Bóveda Abisal', start: '2026-12-04', end: '2026-12-18', maxLevel: 100, cost: { base: 500, step: 10 }, rewards: S2_REWARDS, card: 'JAWS, Relentless Predator', cardImage: '/season/jaws.webp', short: 'T2' },
+  // Premio del 100 (04-12-2026): una carta real que no sale en ningún sobre (Magic Secret Lair 2175, no ingerido).
 ];
 
 /** Vista previa en desarrollo: `?temporada=s2` (se recuerda en la pestaña) la pone como actual, empezada hace 3 días. */

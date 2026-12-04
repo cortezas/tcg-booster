@@ -200,8 +200,12 @@
     </div>
 
     <div class="panel panel--prize">
-      <div class="prize__card" [class.owned]="s.hasSeasonCard()" [attr.data-season]="s.season.id" aria-hidden="true">
-        <div class="prize__face"><span class="prize__serial">S{{ seasonNo }}</span><div class="prize__star"></div><span class="prize__name">{{ s.season.card }}</span></div>
+      <div class="prize__card" [class.owned]="s.hasSeasonCard()" [class.has-img]="!!s.season.cardImage" [attr.data-season]="s.season.id" aria-hidden="true">
+        @if (s.season.cardImage; as img) {
+          <div class="prize__face prize__face--img"><img class="prize__img" [src]="img" alt="" draggable="false" /></div>
+        } @else {
+          <div class="prize__face"><span class="prize__serial">S{{ seasonNo }}</span><div class="prize__star"></div><span class="prize__name">{{ s.season.card }}</span></div>
+        }
       </div>
       <div>
         <h3>Premio del nivel {{ MAX_LEVEL }}</h3>
@@ -284,7 +288,13 @@
       <h2 id="choice-title">¡Nivel {{ MAX_LEVEL }}! Elige tu premio</h2>
       <div class="choice__opts">
         <button type="button" class="choice__opt" [disabled]="!!busy()" (click)="doClaim(r, 'card')">
-          <div class="prize__card mini" [attr.data-season]="s.season.id"><div class="prize__face"><div class="prize__star"></div></div></div>
+          <div class="prize__card mini" [attr.data-season]="s.season.id">
+            @if (s.season.cardImage; as img) {
+              <div class="prize__face prize__face--img"><img class="prize__img" [src]="img" alt="" draggable="false" /></div>
+            } @else {
+              <div class="prize__face"><div class="prize__star"></div></div>
+            }
+          </div>
           <strong>{{ s.season.card }}</strong>
           <span>Carta exclusiva de la temporada</span>
         </button>

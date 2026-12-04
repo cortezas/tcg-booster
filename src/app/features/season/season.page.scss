@@ -868,6 +868,9 @@
       width: 110px;
       animation: none;
     }
+    &.has-img {
+      width: 120px;
+    }
   }
   &__face {
     position: absolute;
@@ -1191,4 +1194,24 @@
       animation: skeleton 1.4s linear infinite;
     }
   }
+}
+
+// Carta real (foto) en vez de la dibujada: JAWS en la temporada 2.
+.prize__face.prize__face--img {
+  background: #000;
+  box-shadow:
+    0 16px 40px -12px rgb(34 211 238 / 0.55),
+    0 0 0 1px rgb(255 255 255 / 0.25);
+
+  &::before,
+  &::after {
+    display: none;
+  }
+}
+.prize__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
