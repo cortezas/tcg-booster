@@ -35,7 +35,7 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 ### Valor de cada carta según su expansión (03-12-2026; `core/economy/card-value.ts`)
 
 - El precio ya no depende solo del color: `V` = cada cuántos sobres sale UNA carta concreta en su expansión (mismos
-  pesos que la apertura, tope 25.000). **Todas las expansiones dan el mismo polvo por sobre** (`DUST_PER_PACK` = 55 de
+  pesos que la apertura, tope 10.000 desde el 04-12-2026; antes 25.000 y fabricar llegaba a 2,1 millones). **Todas las expansiones dan el mismo polvo por sobre** (`DUST_PER_PACK` = 55 de
   media si conviertes todo; p10–p90 52–58) para que no compense abrir siempre las mismas: **convertir** una copia =
   55 × V / cartas de la expansión que salen en sobres (mín. 1; inversa ×1,5). **Fabricar** = 1,5 × el polvo de los V
   sobres que tardarías en sacarla (`CRAFT_SHARE` × V × 55), redondeado (`niceRound`), con mínimo por color

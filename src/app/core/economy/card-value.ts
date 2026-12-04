@@ -22,7 +22,7 @@ import { CRAFT_COST, DUST_VALUE } from './dust';
  * Lo genera `scripts/card-values.ts` para todas las expansiones (JSON del cliente + migración SQL `card_values`):
  * cliente y servidor cobran y pagan lo mismo. Sin dato (expansión nueva sin regenerar) se usa el precio por tier.
  */
-export const MAX_PACKS = 25_000;
+export const MAX_PACKS = 10_000;
 /** Polvo medio por sobre si conviertes todo lo que sale (igual en todas las expansiones; antes del cambio, ~54). */
 export const DUST_PER_PACK = 55;
 export const CRAFT_SHARE = 1.5;
