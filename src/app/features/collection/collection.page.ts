@@ -311,6 +311,17 @@ export class CollectionPage {
   protected readonly qtys = [1, 5, 10, BOX_SIZE] as const;
   protected readonly BOX_SIZE = BOX_SIZE;
   protected readonly qty = signal<1 | 5 | 10 | typeof BOX_SIZE>(1);
+  /** Barra de abrir sobres plegada en el móvil (solo el botón de abrir); se recuerda en este dispositivo. */
+  protected readonly panelFolded = signal(typeof localStorage !== 'undefined' && localStorage.getItem('tb-open-panel-folded') === '1');
+  protected toggleFold(): void {
+    const v = !this.panelFolded();
+    this.panelFolded.set(v);
+    try {
+      localStorage.setItem('tb-open-panel-folded', v ? '1' : '0');
+    } catch {
+      /* sin almacenamiento: solo esta vez */
+    }
+  }
   /** Sobres que se pintan en el panel: 1, un abanico de 3 (×5) o de 5 (×10). */
   protected readonly packSlots = computed(() => {
     const q = this.qty();

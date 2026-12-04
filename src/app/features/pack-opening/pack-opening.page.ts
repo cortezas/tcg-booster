@@ -14,6 +14,7 @@ import { ShopTarget, shopPack, SHOP_MAX_QTY } from '../../core/economy/shop';
 import { dailySeed, todayKey } from '../../core/economy/daily';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
+import { boostExpansion, boostGame } from '../../core/economy/daily';
 import { isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
 import { BOX_MIN_HITS, BOX_SIZE, hasHit, packsSinceHit, PITY_LIMIT } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
@@ -123,6 +124,8 @@ export class PackOpeningPage {
   protected readonly event = activeEvent();
   /** Doble de hits en este sobre por el evento de hoy. */
   protected readonly boosted = signal(false);
+  /** Esta es la expansión del día con doble de hits. */
+  protected readonly boostOfDay = signal(false);
   /** Cuántos sobres seguidos (se elige antes de abrir el primero). */
   protected readonly batchSize = signal<number>(1);
   /** Sobre actual dentro de la tanda (0 = el primero). */
@@ -174,7 +177,9 @@ export class PackOpeningPage {
         this.pity.set(packsSinceHit(await this.collection.getOpenings(PITY_LIMIT + 2).catch(() => [])));
       }
       const flashback = this.event?.id === 'flashback' ? flashbackExpansionId(gameId, await this.catalog.expansions(gameId)) : null;
-      const boost = eventBoosts(this.event, expansionId, flashback);
+      const boostOfDay = gameId === boostGame(this.catalog.games) && expansionId === boostExpansion(await this.catalog.expansions(gameId))?.id;
+      this.boostOfDay.set(boostOfDay);
+      const boost = eventBoosts(this.event, expansionId, flashback) || boostOfDay;
       const remaining = this.batchSize() - this.batchIndex();
       const boxNeeds = this.batchSize() === BOX_SIZE && remaining <= BOX_MIN_HITS - this.boxHits;
       const special = this.batchSize() === 1 && !this.modo() ? this.special() : null;
@@ -217,9 +222,9 @@ export class PackOpeningPage {
       );
       if (pack.cards.length === 0) throw new Error('Esta expansión no tiene cartas.');
       await this.dress(gameId, expansionId);
-      // La estela al abrir sale SIEMPRE y del mismo color (usuario, 04-12-2026: con el color de la mejor carta la gente
-      // se saltaba el sobre si no era rosa). Siempre la de 'ultra', pintada en perla (--tier-ultra en booster-pack).
-      this.hint.set('ultra');
+      // La estela al abrir sale solo si hay hit, pero SIEMPRE del mismo color (usuario, 04-12-2026: con el color de la
+      // mejor carta la gente se saltaba el sobre si no era rosa). La de 'ultra', pintada en perla (--tier-ultra en booster-pack).
+      this.hint.set(packHint(pack.cards, pack.god) === 'none' ? 'none' : 'ultra');
       // Precarga de imágenes para que el revelado sea instantáneo.
       for (const p of pack.cards) new Image().src = p.card.imageLarge;
       this.pack.set(pack);

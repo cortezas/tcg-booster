@@ -55,6 +55,19 @@
         </span>
         <span class="reward__go">{{ d.done ? (socialEnabled ? 'Ranking' : 'Ver') : 'Abrir' }}</span>
       </a>
+    } @else if (boost.value(); as b) {
+      <!-- Sobre del día ya abierto: en su sitio, la expansión del día con doble de hits (04-12-2026). -->
+      <a class="reward reward--boost" [style.--game]="b.game.accentColor" [routerLink]="['/', b.gameId, b.expansion.id]">
+        <span class="reward__pack" aria-hidden="true">
+          <app-pack-thumb [gameId]="b.gameId" [expansionId]="b.expansion.id" [name]="b.expansion.name" />
+        </span>
+        <span class="reward__text">
+          <span class="reward__eyebrow">Expansión del día · ×2 hits</span>
+          <strong class="reward__title">{{ b.expansion.name }}</strong>
+          <span class="reward__meta">{{ b.game.name }} · doble de probabilidad de hits hasta medianoche</span>
+        </span>
+        <span class="reward__go">Ir</span>
+      </a>
     } } @else if (daily.isLoading()) {
       <div class="reward reward--sk skeleton" aria-hidden="true"></div>
     }

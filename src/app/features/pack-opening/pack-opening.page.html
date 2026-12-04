@@ -58,6 +58,8 @@
           <div class="desk__center">
           @if (boosted() && event; as ev) {
             <p class="event-banner" role="status"><strong>{{ ev.title }}</strong> · doble de probabilidad de hits</p>
+          } @else if (boostOfDay()) {
+            <p class="event-banner" role="status"><strong>Expansión del día</strong> · doble de probabilidad de hits hasta medianoche</p>
           }
           @if (isDaily()) {
             <p class="mode-banner" role="status"><strong>Sobre del día</strong> · uno al día, compite en el ranking de hoy</p>

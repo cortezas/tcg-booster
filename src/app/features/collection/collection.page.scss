@@ -162,7 +162,8 @@ a:focus-visible {
     width: var(--pw);
     margin-left: calc(var(--pw) / -2);
     transform-origin: 50% 100%;
-    transform: translateX(calc(var(--k) * 16%)) rotate(calc(var(--k) * 7deg)) translateY(calc(var(--abs) * 4%));
+    // Más cerrado en el móvil (se salía por la izquierda); el del ordenador, en su media query.
+    transform: translateX(calc(var(--k) * var(--spread, 9%))) rotate(calc(var(--k) * var(--turn, 4deg))) translateY(calc(var(--abs) * 4%));
     filter: brightness(calc(1 - var(--abs) * 0.14));
     animation: packs-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
@@ -415,6 +416,37 @@ a:focus-visible {
     font-size: 0.7rem;
     text-align: center;
     color: var(--text-faint);
+  }
+  // Asa para plegar/desplegar (móvil), centrada sobre el borde de arriba.
+  &__toggle {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    translate: -50% 0;
+    width: 44px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--text-dim);
+    cursor: pointer;
+
+    svg {
+      transition: rotate var(--dur-2, 0.2s);
+    }
+  }
+  &.is-folded &__toggle svg {
+    rotate: 180deg;
+  }
+  &.is-folded &__qty,
+  &.is-folded &__hint {
+    display: none;
+  }
+  &.is-folded &__go {
+    min-height: 46px;
   }
 }
 .qty {
@@ -761,6 +793,8 @@ a:focus-visible {
     padding-top: 4px;
 
     --pw: 150px;
+    --spread: 16%;
+    --turn: 7deg;
   }
   .progress {
     display: none;
@@ -774,6 +808,15 @@ a:focus-visible {
   }
   .odds__more {
     display: inline;
+  }
+  .open-panel__toggle {
+    display: none;
+  }
+  .open-panel.is-folded .open-panel__qty {
+    display: flex;
+  }
+  .open-panel.is-folded .open-panel__hint {
+    display: block;
   }
   .open-panel {
     position: static;

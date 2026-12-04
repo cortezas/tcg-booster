@@ -12,7 +12,7 @@ import { SHOWCASE } from '../../core/data/showcase';
 import { CollectionService } from '../../core/collection/collection.service';
 import { Game, GameId } from '../../core/models';
 import { activeEvent, upcomingHitsHour } from '../../core/economy/events';
-import { dailyExpansion, dailyGame, todayKey } from '../../core/economy/daily';
+import { boostExpansion, boostGame, dailyExpansion, dailyGame, todayKey } from '../../core/economy/daily';
 import { SeasonService } from '../../core/economy/season.service';
 import { DAILY_PACK_LIMIT } from '../../core/economy/limits';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
@@ -106,6 +106,16 @@ export class GamesListPage {
       const done = await this.collection.hasDaily(todayKey()).catch(() => false);
       const game = this.catalog.game(gameId)!;
       return expansion ? { gameId, game, abbr: gameAbbr(game), expansion, done } : null;
+    },
+  });
+
+  /** Expansión del día con doble de hits (sale en el sitio del sobre del día cuando ya lo has abierto). */
+  protected readonly boost = resource({
+    loader: async () => {
+      const gameId = boostGame(this.catalog.games);
+      const expansion = boostExpansion(await this.catalog.expansions(gameId));
+      const game = this.catalog.game(gameId)!;
+      return expansion ? { gameId, game, expansion } : null;
     },
   });
 

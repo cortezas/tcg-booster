@@ -30,3 +30,21 @@ export function dailyExpansion(expansions: readonly Expansion[], date = new Date
 export function dailySeed(userId: string | null, date = new Date()): string {
   return `daily-${todayKey(date)}-${userId ?? 'local'}`;
 }
+
+/**
+ * Expansión del día con doble de hits (04-12-2026): todo el día, en una expansión de las que se suelen olvidar (no
+ * está entre las 12 más recientes de su juego), de un juego distinto al del sobre del día. La misma para todos.
+ */
+export function boostGame(games: readonly Game[], date = new Date()): GameId {
+  const list = dailyGames(games);
+  const n = dayNumber(date);
+  const g = list[(n * 5 + 2) % list.length].id;
+  return g === dailyGame(games, date) && list.length > 1 ? list[(n * 5 + 3) % list.length].id : g;
+}
+
+export function boostExpansion(expansions: readonly Expansion[], date = new Date()): Expansion | null {
+  const sorted = [...expansions].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
+  const old = sorted.length > 12 ? sorted.slice(12) : sorted;
+  if (!old.length) return null;
+  return old[(dayNumber(date) * 11 + 5) % old.length];
+}

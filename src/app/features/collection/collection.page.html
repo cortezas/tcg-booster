@@ -150,7 +150,17 @@
 
         @if (!de()) {
           <!-- Abrir: barra fija abajo en el móvil, dentro del panel en el ordenador. -->
-          <div class="open-panel">
+          <div class="open-panel" [class.is-folded]="panelFolded()">
+            <!-- Solo en el móvil: plegar/desplegar la barra (se recuerda). -->
+            <button
+              type="button"
+              class="open-panel__toggle"
+              [attr.aria-expanded]="!panelFolded()"
+              [attr.aria-label]="panelFolded() ? 'Desplegar la barra de abrir sobres' : 'Plegar la barra de abrir sobres'"
+              (click)="toggleFold()"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
             <div class="open-panel__qty">
               <span class="muted small" id="qty-label">¿Cuántos sobres?</span>
               <div class="qty" role="radiogroup" aria-labelledby="qty-label">

@@ -37,6 +37,10 @@ también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio 
 - **Caja**: opción de 36 sobres seguidos con al menos `BOX_MIN_HITS` (4) hits: los últimos sobres fuerzan hit si hace falta.
   Antes del primer sobre se ve la caja (`booster-box.component.ts`: ilustración de la expansión, tapa que se abre,
   filas de sobres y uno que sube).
+- **Expansión del día ×2 hits** (04-12-2026): todo el día, doble de hits en una expansión de las que se olvidan (fuera
+  de las 12 más recientes de su juego), de un juego distinto al del sobre del día (`boostGame`/`boostExpansion` en
+  `economy/daily.ts`, igual para todos). Banner en la apertura; en la portada sale en el sitio del sobre del día cuando
+  ya lo has abierto. Al rasgar, la estela solo sale si hay hit y siempre en perla (sin decir qué es).
 - **Eventos** por fecha (iguales para todos, sin servidor): "Hora de hits" el sábado de 20 a 21 y el domingo de 13 a 14
   (`HITS_HOURS`, doble de probabilidad en todo; la portada avisa antes); miércoles "Miércoles flashback" (una expansión antigua por juego con doble de hits,
   `flashbackExpansionId`, marcada en la lista). Aviso en la portada y en el sobre.
