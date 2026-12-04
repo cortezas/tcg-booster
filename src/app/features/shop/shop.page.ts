@@ -129,7 +129,7 @@ export class ShopPage {
   }
   private readonly recent = resource({
     loader: async () => {
-      const openings = await this.collection.getOpenings(150).catch(() => []);
+      const openings = await this.collection.getRecentOpeningsLight(150).catch(() => []);
       const seen = new Map<string, { gameId: GameId; expansionId: string }>();
       for (const o of openings) {
         if (isHiddenGame(o.gameId, this.auth.isAdmin())) continue;

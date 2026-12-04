@@ -122,6 +122,18 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return rows.map(toOpening);
   }
 
+  override async getRecentOpeningsLight(limit: number): Promise<PackOpening[]> {
+    const db = await this.client();
+    const { data, error } = await db
+      .from('pack_openings')
+      .select('id, game_id, expansion_id, expansion_name, seed, opened_at, kind')
+      .eq('user_id', await this.userId())
+      .order('opened_at', { ascending: false })
+      .limit(Math.min(limit, PAGE));
+    if (error) throw error;
+    return (data as Omit<PackOpeningRow, 'cards'>[]).map((r) => toOpening({ ...r, cards: [] } as unknown as PackOpeningRow));
+  }
+
   async getOpeningsSince(since: number): Promise<PackOpening[]> {
     const db = await this.client();
     const uid = await this.userId();

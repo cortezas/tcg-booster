@@ -76,7 +76,38 @@ export class SocialService {
   /** Solo hay social con Supabase (en local no hay amigos). */
   readonly enabled = this.supabase.enabled;
 
-  async leaderboard(): Promise<LeaderboardRow[]> {
+  /**
+   * Caché corta (60 s) de los agregados pesados (0,7-1,7 s cada uno en producción): ir y volver entre Social, una
+   * ficha de amigo y Estadísticas ya no los repite, y dos pantallas a la vez comparten la misma petición. Un error no
+   * se guarda.
+   */
+  private readonly cache = new Map<string, { at: number; value: Promise<unknown> }>();
+  private cached<T>(key: string, load: () => Promise<T>, ttlMs = 60_000): Promise<T> {
+    const hit = this.cache.get(key);
+    if (hit && Date.now() - hit.at < ttlMs) return hit.value as Promise<T>;
+    const value = load();
+    this.cache.set(key, { at: Date.now(), value });
+    value.catch(() => this.cache.get(key)?.value === value && this.cache.delete(key));
+    return value;
+  }
+
+  leaderboard(): Promise<LeaderboardRow[]> {
+    return this.cached('leaderboard', () => this.loadLeaderboard());
+  }
+
+  bestPulls(): Promise<BestPull[]> {
+    return this.cached('bestPulls', () => this.loadBestPulls());
+  }
+
+  expansionCounts(): Promise<ExpansionCount[]> {
+    return this.cached('expansionCounts', () => this.loadExpansionCounts());
+  }
+
+  tierCounts(): Promise<Map<string, Partial<Record<RarityTier, number>>>> {
+    return this.cached('tierCounts', () => this.loadTierCounts());
+  }
+
+  private async loadLeaderboard(): Promise<LeaderboardRow[]> {
     const { data, error } = await (await this.db()).rpc('social_leaderboard');
     if (error) throw error;
     return (data as Record<string, unknown>[]).map((r) => ({
@@ -89,7 +120,7 @@ export class SocialService {
     }));
   }
 
-  async bestPulls(): Promise<BestPull[]> {
+  private async loadBestPulls(): Promise<BestPull[]> {
     const { data, error } = await (await this.db()).rpc('social_best_pulls');
     if (error) throw error;
     return (data as Record<string, unknown>[]).map((r) => ({
@@ -112,7 +143,7 @@ export class SocialService {
     }));
   }
 
-  async expansionCounts(): Promise<ExpansionCount[]> {
+  private async loadExpansionCounts(): Promise<ExpansionCount[]> {
     const { data, error } = await (await this.db()).rpc('social_expansion_counts');
     if (error) throw error;
     return (data as Record<string, unknown>[]).map((r) => ({
@@ -124,7 +155,7 @@ export class SocialService {
   }
 
   /** Cartas distintas sacadas de sobres por usuario y rareza (desde rara), para los puntos. */
-  async tierCounts(): Promise<Map<string, Partial<Record<RarityTier, number>>>> {
+  private async loadTierCounts(): Promise<Map<string, Partial<Record<RarityTier, number>>>> {
     const { data, error } = await (await this.db()).rpc('social_tier_counts');
     if (error) throw error;
     const out = new Map<string, Partial<Record<RarityTier, number>>>();

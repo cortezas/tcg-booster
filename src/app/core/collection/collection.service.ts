@@ -293,6 +293,11 @@ export class CollectionService {
     return this.repo.getOpenings(limit);
   }
 
+  /** Últimos sobres sin sus cartas (más rápido): solo para saber qué expansiones abriste. */
+  getRecentOpeningsLight(limit: number): Promise<PackOpening[]> {
+    return this.repo.getRecentOpeningsLight(limit);
+  }
+
   async reset(): Promise<void> {
     await this.repo.clear();
     this._entries.set(new Map());

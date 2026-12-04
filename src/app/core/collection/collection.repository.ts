@@ -43,6 +43,13 @@ export abstract class CollectionRepository {
   abstract addOpening(opening: PackOpening): Promise<PackOpening>;
   /** Histórico de sobres, del más reciente al más antiguo. */
   abstract getOpenings(limit?: number): Promise<PackOpening[]>;
+  /**
+   * Los últimos sobres SIN sus cartas (`cards` vacío): para saber qué expansiones abriste (portada, tienda) sin bajar
+   * el JSON de cada sobre. Por defecto, los completos.
+   */
+  getRecentOpeningsLight(limit: number): Promise<PackOpening[]> {
+    return this.getOpenings(limit);
+  }
   abstract countOpenings(): Promise<number>;
   /** Sobres que cuentan para el límite diario abiertos hoy (sin el sobre del día). */
   abstract countPacksToday(): Promise<number>;
