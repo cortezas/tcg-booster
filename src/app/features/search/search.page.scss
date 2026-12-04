@@ -773,6 +773,9 @@
 }
 .hit {
   min-width: 0;
+  // Fuera de la pantalla ni se maqueta ni se pinta (rejillas largas).
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
 }
 .hit__btn {
   width: 100%;

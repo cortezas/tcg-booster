@@ -91,6 +91,11 @@ export class SocialService {
     return value;
   }
 
+  /** Olvida la colección cacheada de alguien (p. ej. el tiempo real avisa de que ha abierto un sobre). */
+  forgetCollection(userId: string): void {
+    for (const key of [...this.cache.keys()]) if (key.startsWith(`col:${userId}:`)) this.cache.delete(key);
+  }
+
   leaderboard(): Promise<LeaderboardRow[]> {
     return this.cached('leaderboard', () => this.loadLeaderboard());
   }
@@ -133,7 +138,11 @@ export class SocialService {
   }
 
   /** Hasta 12 mejores cartas (por rareza) de cada usuario en un juego, con su expansión (para el precio). */
-  async topPulls(gameId: GameId): Promise<{ userId: string; expansionId: string; card: PulledCardRecord }[]> {
+  topPulls(gameId: GameId): Promise<{ userId: string; expansionId: string; card: PulledCardRecord }[]> {
+    return this.cached(`topPulls:${gameId}`, () => this.loadTopPulls(gameId));
+  }
+
+  private async loadTopPulls(gameId: GameId): Promise<{ userId: string; expansionId: string; card: PulledCardRecord }[]> {
     const { data, error } = await (await this.db()).rpc('social_top_pulls', { p_game: gameId, p_limit: 12 });
     if (error) throw error;
     return (data as Record<string, unknown>[]).map((r) => ({
@@ -168,32 +177,49 @@ export class SocialService {
     return out;
   }
 
-  async profileByUsername(username: string): Promise<Profile | null> {
-    const { data, error } = await (await this.db())
-      .from('profiles')
-      .select('id, username')
-      .eq('username', username)
-      .maybeSingle();
-    if (error) throw error;
-    return (data as Profile | null) ?? null;
+  /** Perfil por nombre (5 min de caché: los nombres no cambian; ir y volver a la ficha de un amigo no lo repite). */
+  profileByUsername(username: string): Promise<Profile | null> {
+    return this.cached(
+      `profile:${username}`,
+      async () => {
+        const { data, error } = await (await this.db()).from('profiles').select('id, username').eq('username', username).maybeSingle();
+        if (error) throw error;
+        return (data as Profile | null) ?? null;
+      },
+      300_000,
+    );
   }
 
-  /** Colección de otro usuario (opcionalmente de una sola expansión). */
-  async collectionOf(userId: string, expansionId?: string): Promise<CollectionEntry[]> {
+  /**
+   * Colección de otro usuario (opcionalmente de una sola expansión). 60 s de caché. Las páginas de 1000 filas se
+   * piden a la vez (la primera trae el total): con 5000 cartas eran 5 peticiones en fila.
+   */
+  collectionOf(userId: string, expansionId?: string): Promise<CollectionEntry[]> {
+    return this.cached(`col:${userId}:${expansionId ?? ''}`, () => this.loadCollectionOf(userId, expansionId));
+  }
+
+  private async loadCollectionOf(userId: string, expansionId?: string): Promise<CollectionEntry[]> {
     const db = await this.db();
-    const rows: Record<string, unknown>[] = [];
-    for (let from = 0; ; from += PAGE) {
+    const page = (from: number, count = false) => {
       let q = db
         .from('collections')
-        .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
+        .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at', count ? { count: 'exact' } : undefined)
         .eq('user_id', userId)
         .order('card_id')
         .range(from, from + PAGE - 1);
       if (expansionId) q = q.eq('expansion_id', expansionId);
-      const { data, error } = await q;
-      if (error) throw error;
-      rows.push(...(data as Record<string, unknown>[]));
-      if (data.length < PAGE) break;
+      return q;
+    };
+    const first = await page(0, true);
+    if (first.error) throw first.error;
+    const rows: Record<string, unknown>[] = [...(first.data as Record<string, unknown>[])];
+    const total = first.count ?? rows.length;
+    if (rows.length >= PAGE && total > PAGE) {
+      const rest = await Promise.all(Array.from({ length: Math.ceil(total / PAGE) - 1 }, (_, i) => page((i + 1) * PAGE)));
+      for (const r of rest) {
+        if (r.error) throw r.error;
+        rows.push(...(r.data as Record<string, unknown>[]));
+      }
     }
     return rows.map((r) => ({
       cardId: r['card_id'] as string,
@@ -238,7 +264,12 @@ export class SocialService {
    * Cartas distintas conseguidas desde una fecha por cada usuario (ranking de la semana y de la temporada).
    * Una petición `count` por usuario (sin descargar filas): somos pocos amigos.
    */
-  async newCardsSince(userIds: readonly string[], since: number): Promise<Map<string, number>> {
+  newCardsSince(userIds: readonly string[], since: number): Promise<Map<string, number>> {
+    // 60 s de caché: cambiar de pestaña (Muro ↔ Ranking) ya no repite una petición por usuario.
+    return this.cached(`new:${since}:${userIds.join(',')}`, () => this.loadNewCardsSince(userIds, since));
+  }
+
+  private async loadNewCardsSince(userIds: readonly string[], since: number): Promise<Map<string, number>> {
     const db = await this.db();
     const iso = new Date(since).toISOString();
     const counts = await Promise.all(

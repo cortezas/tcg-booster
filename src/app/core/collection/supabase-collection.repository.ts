@@ -50,9 +50,12 @@ export class SupabaseCollectionRepository extends CollectionRepository {
   }
 
   private async userId(): Promise<string> {
-    const { data, error } = await (await this.client()).auth.getUser();
-    if (error || !data.user) throw new Error('Necesitas iniciar sesión para usar la colección online');
-    return data.user.id;
+    // Sesión guardada (sin red): antes era `auth.getUser()`, una ida y vuelta al login en cada lectura y cada sobre.
+    // Las RLS siguen usando el token, esto solo filtra.
+    const { data } = await (await this.client()).auth.getSession();
+    const id = data.session?.user.id;
+    if (!id) throw new Error('Necesitas iniciar sesión para usar la colección online');
+    return id;
   }
 
   async getAll(): Promise<CollectionEntry[]> {

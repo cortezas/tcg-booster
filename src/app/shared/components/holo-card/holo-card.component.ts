@@ -80,6 +80,7 @@ function offscreenObserver(): IntersectionObserver | null {
     '[class.is-turned]': 'turned()',
     '[class.is-photo]': '!!card().photo || !!card().landscape',
     '[class.touch-tilt]': 'touchTilt()',
+    '[class.is-calm]': 'calm()',
     '(pointermove)': 'onPointerMove($event)',
     '(pointerleave)': 'onPointerLeave()',
     '(pointercancel)': 'onPointerLeave()',
@@ -113,6 +114,11 @@ export class HoloCardComponent {
   readonly golden = input(0, { transform: goldenStars });
   /** Diseño de la versión fundida: `boveda` (rediseño fase 12, el de siempre); el resto se comparan en /doradas. */
   readonly goldStyle = input<GoldStyle>('boveda');
+  /**
+   * Rejillas largas (inventario, buscador): efectos quietos y sin capa 3D propia; solo se animan al pasar el ratón.
+   * Con 60 doradas animadas a la vez el móvil iba a 12 fps al hacer scroll (05-12-2026).
+   */
+  readonly calm = input(false, { transform: booleanAttribute });
   /** Te falta: gris y apagada (el texto «Te falta» lo pone quien la usa). */
   readonly missing = input(false, { transform: booleanAttribute });
 

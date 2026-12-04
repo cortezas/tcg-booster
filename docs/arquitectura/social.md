@@ -147,3 +147,15 @@ guardados en el dispositivo.
 - Rejillas largas sin pintar todo de golpe: escaparate del Mercadillo de 48 en 48 y «Vender una repetida» de 60 en 60
   (se reinician al cambiar filtros), y en el perfil del amigo grupos plegados con una fila y «Ver N más». Nunca se
   esconde nada sin «Ver más».
+
+## Llamadas más rápidas (05-12-2026)
+
+- El id del usuario sale de la sesión guardada (`SupabaseClientProvider.userId()` / `auth.getSession()`), no de
+  `auth.getUser()`, que iba al servidor de login en CADA operación (colección, sobres, mercadillo, duelos, títulos). La
+  seguridad no cambia: RLS y funciones SQL usan `auth.uid()` del token.
+- Caché de 60 s en `SocialService` también para `collectionOf` (páginas de 1000 en paralelo; la primera trae el total),
+  `topPulls`, `newCardsSince` y `profileByUsername` (5 min). El tiempo real del perfil del amigo borra su colección
+  cacheada (`forgetCollection`) antes de recargar.
+- `ExtrasService.challengePoints()`: paginada (pasaba de 1000 filas con unas semanas de retos) y con caché de 60 s que
+  se borra al reclamar un reto.
+

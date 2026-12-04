@@ -114,7 +114,10 @@ export class FriendPage {
     effect(() => {
       const id = friendId();
       stop?.();
-      stop = id ? this.social.live([{ table: 'pack_openings', filter: `user_id=eq.${id}` }], () => this.data.reload(), 8000) : null;
+      stop = id ? this.social.live([{ table: 'pack_openings', filter: `user_id=eq.${id}` }], () => {
+            this.social.forgetCollection(id);
+            this.data.reload();
+          }, 8000) : null;
     });
     destroy.onDestroy(() => stop?.());
   })();

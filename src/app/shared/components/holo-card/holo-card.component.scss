@@ -1247,3 +1247,24 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
 :host(.is-offscreen) *::after {
   animation-play-state: paused !important;
 }
+
+// Modo tranquilo (rejillas largas): todo quieto y sin capa de composición por carta; solo se mueve al pasar el ratón
+// (en el móvil, nunca). Cada carta pinta una vez y el scroll ya no repinta 60 marcos y barridos por frame.
+:host(.is-calm) .holo__rotator {
+  will-change: auto;
+}
+:host(.is-calm:not(:hover)) *,
+:host(.is-calm:not(:hover)) *::before,
+:host(.is-calm:not(:hover)) *::after {
+  animation-play-state: paused !important;
+}
+@media (hover: none) {
+  :host(.is-calm) *,
+  :host(.is-calm) *::before,
+  :host(.is-calm) *::after {
+    animation-play-state: paused !important;
+  }
+}
+:host(.is-calm:hover) .holo__rotator {
+  will-change: transform;
+}

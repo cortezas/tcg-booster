@@ -130,6 +130,11 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
   cartas en `TradeDraftService` y va a Social → Amigos (`?tab=amigos`); al abrir el perfil del amigo sale ya marcado en
   "Le puedes dar".
 
+- Rendimiento (05-12-2026): las cartas de la rejilla van con `<app-holo-card calm>` (también el buscador y las tiradas del
+  amigo): foil, marcos, barridos y chispas quietos, sin capa 3D propia por carta; solo se animan al pasar el ratón (en el
+  móvil, nunca). Y cada `li` lleva `content-visibility: auto` (lo que no se ve ni se maqueta ni se pinta). Medido con 60
+  cartas (mitad doradas) y la CPU ×4 más lenta: en reposo de 23-28 fps a sin gasto; scroll de 11-12 fps a 24-29.
+
 ### Portada (`features/games`, rediseño v2)
 
 - En el móvil el título "Juegos" va en la barra de arriba; en el ordenador, título + buscador (filtra los juegos al

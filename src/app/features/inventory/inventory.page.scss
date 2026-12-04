@@ -479,6 +479,11 @@ input:focus-visible {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px 10px;
 }
+// Las cartas que no se ven ni se maquetan ni se pintan (con muchas doradas el scroll iba a tirones).
+.grid > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
 .item {
   width: 100%;
   padding: 0;

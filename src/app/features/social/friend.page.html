@@ -218,7 +218,7 @@
             <div class="pulls">
               @for (p of pulls.value() ?? []; track p.card.cardId) {
                 <div class="pull">
-                  <app-holo-card class="pull__c" [card]="p.card" [tier]="p.card.tier" [reverse]="p.card.reverse" [gyro]="false" [interactive]="false" />
+                  <app-holo-card class="pull__c" [card]="p.card" [tier]="p.card.tier" [reverse]="p.card.reverse" [gyro]="false" [interactive]="false" calm />
                   <span class="pull__t">
                     <b>{{ p.card.name }}</b>
                     <span class="rarity-pill" [attr.data-tier]="p.card.tier">{{ p.card.rarity | rarityLabel }}</span>

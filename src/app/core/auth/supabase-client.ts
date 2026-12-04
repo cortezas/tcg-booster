@@ -31,4 +31,14 @@ export class SupabaseClientProvider {
     );
     return this.clientPromise;
   }
+
+  /**
+   * Id del usuario con sesión, de la sesión guardada (sin red). Antes cada operación hacía `auth.getUser()`, una ida y
+   * vuelta al servidor de login cada vez (colección, mercadillo, duelos...). La seguridad no cambia: las RLS y las
+   * funciones SQL usan `auth.uid()` del token, esto solo sirve para filtrar. null sin sesión.
+   */
+  async userId(): Promise<string | null> {
+    const { data } = await (await this.client()).auth.getSession();
+    return data.session?.user.id ?? null;
+  }
 }

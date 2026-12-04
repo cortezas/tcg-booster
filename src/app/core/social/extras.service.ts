@@ -112,6 +112,7 @@ export class SocialExtrasService {
     }
     const { error } = await (await this.db()).from('challenge_claims').insert({ week, challenge_id: challengeId, points });
     if (error && error.code !== '23505') throw error;
+    this.pointsCache = null;
     this.claims.set(new Set(this.claims()).add(key));
   }
 
@@ -122,9 +123,26 @@ export class SocialExtrasService {
       out.set('local', readLocal<string[]>(LOCAL_CLAIMS, []).length * 100);
       return out;
     }
-    const { data, error } = await (await this.db()).from('challenge_claims').select('user_id, points');
-    if (error) throw error;
-    for (const r of data as { user_id: string; points: number }[]) out.set(r.user_id, (out.get(r.user_id) ?? 0) + r.points);
+    // 60 s de caché (ranking de Social, ficha del amigo y Estadísticas la piden a la vez); reclamar un reto la borra.
+    if (this.pointsCache && Date.now() - this.pointsCache.at < 60_000) return this.pointsCache.value;
+    const value = this.loadChallengePoints();
+    this.pointsCache = { at: Date.now(), value };
+    value.catch(() => (this.pointsCache = null));
+    return value;
+  }
+
+  private pointsCache: { at: number; value: Promise<Map<string, number>> } | null = null;
+
+  /** Paginada: PostgREST da como mucho 1000 filas y con unas semanas de retos de todos se pasaba. */
+  private async loadChallengePoints(): Promise<Map<string, number>> {
+    const db = await this.db();
+    const out = new Map<string, number>();
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db.from('challenge_claims').select('user_id, points').order('user_id').order('week').order('challenge_id').range(from, from + 999);
+      if (error) throw error;
+      for (const r of data as { user_id: string; points: number }[]) out.set(r.user_id, (out.get(r.user_id) ?? 0) + r.points);
+      if (data.length < 1000) break;
+    }
     return out;
   }
 
@@ -423,9 +441,9 @@ export class SocialExtrasService {
   }
 
   async uid(): Promise<string> {
-    const { data } = await (await this.db()).auth.getUser();
-    if (!data.user) throw new Error('Sin sesión');
-    return data.user.id;
+    const id = await this.supabase.userId();
+    if (!id) throw new Error('Sin sesión');
+    return id;
   }
 
   private db(): Promise<SupabaseClient> {

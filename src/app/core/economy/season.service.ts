@@ -358,8 +358,8 @@ export class SeasonService {
       return;
     }
     const db = await this.db();
-    const { data } = await db.auth.getUser();
-    if (data.user) await db.from('profiles').update({ title }).eq('id', data.user.id);
+    const uid = await this.supabase.userId();
+    if (uid) await db.from('profiles').update({ title }).eq('id', uid);
   }
 
   dismissNotice(): void {
@@ -369,9 +369,9 @@ export class SeasonService {
   private async loadTitle(): Promise<void> {
     try {
       const db = await this.db();
-      const { data } = await db.auth.getUser();
-      if (!data.user) return;
-      const res = await db.from('profiles').select('title').eq('id', data.user.id).single();
+      const uid = await this.supabase.userId();
+      if (!uid) return;
+      const res = await db.from('profiles').select('title').eq('id', uid).single();
       this.title.set((res.data as { title: string | null } | null)?.title ?? null);
     } catch {
       /* sin título */
