@@ -23,7 +23,7 @@ import { TradeItem } from './trade-item';
       (click)="toggle.emit()"
     >
       <span class="cw">
-        <app-holo-card [card]="c" [tier]="c.tier" [gyro]="false" [interactive]="false" />
+        <app-holo-card [card]="c" [tier]="c.tier" [gyro]="false" [interactive]="false" calm />
         @if (c.count) { <span class="qty num" aria-hidden="true">×{{ c.count }}</span> }
         @if (selected()) {
           <span class="selmark" aria-hidden="true">
@@ -44,6 +44,10 @@ import { TradeItem } from './trade-item';
     :host {
       display: block;
       min-width: 0;
+      // Listas largas de repetidas (vender, cambios): fuera de pantalla ni se maqueta ni se pinta; cartas quietas.
+      content-visibility: auto;
+      contain-intrinsic-size: auto 200px;
+      overflow-clip-margin: 16px;
     }
     .pick {
       display: flex;

@@ -158,4 +158,6 @@ guardados en el dispositivo.
   cacheada (`forgetCollection`) antes de recargar.
 - `ExtrasService.challengePoints()`: paginada (pasaba de 1000 filas con unas semanas de retos) y con caché de 60 s que
   se borra al reclamar un reto.
-
+- Mercadillo (05-12-2026): las cartas en venta (`app-listing-card`) y las repetidas para vender o cambiar (`app-pick-card`)
+  van con `<app-holo-card calm>` y `content-visibility: auto` (como el inventario y el buscador); `overflow-clip-margin`
+  deja ver el halo y la subida al pasar el ratón, y la carta que vuela a Inventario se pinta entera (`is-flying`).

@@ -15,11 +15,11 @@ import { ListingView, listingFlag } from './market';
   selector: 'app-listing-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HoloCardComponent, PriceButtonComponent, RarityLabelPipe, TimeAgoPipe],
-  host: { '[class.gone]': 'gone()' },
+  host: { '[class.gone]': 'gone()', '[class.is-flying]': 'flying()' },
   template: `
     @let l = listing();
     <button type="button" class="lst" [class.fly]="flying()" [attr.aria-label]="'Ver ' + l.name + ', ' + flagText() + (l.deal ? ', chollo' : '')" (click)="open.emit()">
-      <app-holo-card [card]="l" [tier]="l.tier" [reverse]="l.reverse" [gyro]="false" />
+      <app-holo-card [card]="l" [tier]="l.tier" [reverse]="l.reverse" [gyro]="false" calm />
       <span class="flag" [class]="'flag flag--' + flag()" aria-hidden="true">{{ flagText() }}</span>
       @if (l.deal && !l.mine) { <span class="flag flag--deal" aria-hidden="true">Chollo</span> }
       @if (flying()) { <span class="stamp stamp-in" aria-hidden="true">¡Comprada!</span> }
@@ -43,6 +43,14 @@ import { ListingView, listingFlag } from './market';
       flex-direction: column;
       gap: 8px;
       min-width: 0;
+      // Rejilla de hasta cientos de anuncios: lo que no se ve ni se maqueta ni se pinta (como el inventario). El margen
+      // deja ver el halo y la subida al pasar el ratón; al volar a Inventario se quita (si no, se recortaría).
+      content-visibility: auto;
+      contain-intrinsic-size: auto 320px;
+      overflow-clip-margin: 16px;
+    }
+    :host(.is-flying) {
+      content-visibility: visible;
     }
     .lst {
       position: relative;
