@@ -2,9 +2,23 @@
 
 Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al terminar cada cosa.
 
+## Estado (05-12-2026)
+
+- **v2 subida el 04-12-2026** (rediseño, tienda, doradas, pase T2, WWE, Cómics y Anime públicos). Todas las migraciones
+  hasta `20261205000000_economy_hardening.sql` están aplicadas en producción y `supabase/card-values.sql` también
+  (regenerado y aplicado el 05-12). Límite: 5.000 sobres al día.
+- **05-12-2026** (subido): Anime y Cómics sin lluvia de especiales/híper/sobres dios (hit forzado sin sobre dios, pity y
+  caja solo donde los hits salen solos), híper de vuelta a ×0,5, repaso de las 1.203 expansiones (fuera Magic
+  Timeshifted y FAB Antiquity Pack, LoL línea 40), endurecimiento del servidor (premios del pase, retos, duelos,
+  importación), Mercadillo con la carta real del catálogo, inventario fluido con muchas doradas (cartas quietas en las
+  rejillas), llamadas de Social y colección sin ida y vuelta al login, expansiones sin comunes que sacaban híper en los
+  huecos de comunes (polvo infinito con la tienda) y reflejo holo/inverso sin el recuadro.
+- Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
+  → Auditoría de trampas → Pendiente).
+
 ## Prioridades (el usuario, 03-12-2026) — por este orden
 
-1. [~] **Economía del polvo** (hecho en local el 03-12-2026: valor por dificultad en su expansión y colores
+1. [x] **Economía del polvo** (subida el 04-12-2026 y repasada el 05-12; hecho en local el 03-12-2026: valor por dificultad en su expansión y colores
    corregidos, fabricar más caro y tienda con precio por expansión, ver `docs/arquitectura/economia.md`; falta aplicar
    `card_values` y `shop_by_expansion` al subir) (lo más importante: que el polvo sea el centro de la app y se use mucho):
    - Medir en producción cómo se usa hoy (convertir repetidas, comprar en el mercadillo, tienda, fabricar, cambios).
@@ -33,14 +47,14 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
 
 - [ ] **Contratos (tragaperras)**: eliges una rareza y metes repetidas tuyas para subir la probabilidad de esa rareza en un sobre.
 - [x] **Versión mejorada de una carta tocha**: fundir 10 copias en su versión dorada con diseño propio (marco de oro,
-      sello, tinte). *Hecho en local, falta subir.*
+      sello, tinte). Subido.
 - [ ] **Expansión de F1**.
 - [ ] **Expansiones de FIFA** (estilo FUT: jugadores con medias, sobres tipo FIFA).
 - [x] **Sobres pagados con polvo** (20 cartas, probabilidades aumentadas, carta de rareza máxima asegurada): en la tienda
-      (Jumbo, Potenciado, con Hit, Mega, Dorado, Leyenda). *Hecho en local, falta subir.*
+      (Jumbo, Potenciado, con Hit, Mega, Dorado, Leyenda). Subido.
 - [ ] **Abrir varios sobres de golpe "como en Pokémon"**: abrir 10 a la vez y solo pasar las cartas, sin rasgar sobre a sobre.
 - [x] **Tienda de sobres especiales por polvo** (mega sobres, jumbo como en FIFA): pantalla nueva `/tienda`, móvil y
-      ordenador. *Hecho en local, falta subir.*
+      ordenador. Subido.
 - [ ] **Mercadillo: filtro de favoritas/deseos** para saber si alguien ha subido una carta que te interesa.
 - [ ] **Mercadillo: buscador** por nombre de carta.
 - [ ] **Sonidos de hit a elegir** (varios presets para cuando sale una buena).
@@ -49,24 +63,24 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
 
 ## Pedido por el usuario
 
-- [x] Tienda de sobres como pantalla nueva (móvil y ordenador). *Local.*
-- [x] Canjear 10 copias de una tocha por una dorada con arte propio. *Local.*
+- [x] Tienda de sobres como pantalla nueva (móvil y ordenador). Subido.
+- [x] Canjear 10 copias de una tocha por una dorada con arte propio. Subido.
 - [x] Más fondos en el preaviso al rasgar, uno por categoría (ultra, ilustración, especial, numerada, hiper, sobre
-      dios). *Local.*
-- [x] Menú lateral desplegable en el móvil (escalable). *Local.*
-- [~] Diseño de la versión fundida: lo resuelve el rediseño v2 (`FundidaCard.dc.html`, con estrellas).
-- [ ] **Subir tienda + doradas + menú + fondos** (lo de arriba marcado *Local*):
-  - [ ] Revisar en demo (móvil y ordenador) con el hotfix ya dentro: tienda, abrir sobres de la tienda, fundir, menú, fondos.
-  - [ ] Comprobar que los sobres de tienda respetan el límite de 3.000 al día (cuentan como uno más).
-  - [ ] Build + tests y commit (sin `now()`, `.claude/`, `.tmp-claude/` ni `Claude outputs/`).
-  - [ ] Aplicar `20261201010000_shop_golden.sql` en Supabase (con tu OK) y push a main.
-  - [ ] Aplicar después `20261202010000_shop_premium_qty.sql` (premium + compra de varios).
+      dios). Subido.
+- [x] Menú lateral desplegable en el móvil (escalable). Subido.
+- [x] Diseño de la versión fundida: rediseño v2 (Bóveda, con estrellas). Subido.
+- [x] **Subir tienda + doradas + menú + fondos** (subido con la v2 el 04-12-2026; migraciones aplicadas):
+  - [x] Revisar en demo (móvil y ordenador) con el hotfix ya dentro: tienda, abrir sobres de la tienda, fundir, menú, fondos.
+  - [x] Comprobar que los sobres de tienda respetan el límite de 3.000 al día (cuentan como uno más).
+  - [x] Build + tests y commit (sin `now()`, `.claude/`, `.tmp-claude/` ni `Claude outputs/`).
+  - [x] Aplicar `20261201010000_shop_golden.sql` en Supabase (con tu OK) y push a main.
+  - [x] Aplicar después `20261202010000_shop_premium_qty.sql` (premium + compra de varios).
   - [ ] Probar con una cuenta real: comprar, abrir y fundir.
   - Diseño de la dorada: se sube con `gold`; las estrellas y el diseño final llegan con el rediseño (`FundidaCard`).
 - [ ] Cajas de CS2 (Counter-Strike) con animación nueva de ruleta (previsto para el finde).
 - [x] **Hotfix 01-12-2026** (subido): máximo 1.000 sobres al día por persona, especial ×0,6, hiper ×0,5, sobre dios
       1/4000, numeradas 1/40. Migración aplicada.
-- [ ] **Rediseño completo v2** (`docs/prompt-claude-code-rediseno-v2.md` + prototipos en `docs/diseno-v2/`): estilos
+- [x] **Rediseño completo v2** (subido el 04-12-2026) (`docs/prompt-claude-code-rediseno-v2.md` + prototipos en `docs/diseno-v2/`): estilos
       visuales y todas las pantallas. **Excepción**: la caja de 36 se abre como ahora (sin «todos de golpe»).
       En local, un commit por fase (nada subido):
   - [x] Fase 1 · Navegación (4 pestañas, barra de arriba, menú lateral por grupos, carril de 240 px).
@@ -119,17 +133,17 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
         Duelos: `docs/prompt-claude-design-fase-12.md`.
   - [x] Pantalla de lanzamiento (03-12-2026): bloquea la app el 04-12 de 12:00 a 22:00, hasta la presentación (los admin
         entran); se cambia la hora en `LAUNCH_AT` (`launch-gate.component.ts`).
-  - [ ] Subida (04-12-2026, a las 12:00, cuando empieza el bloqueo; antes de subir no hay bloqueo y la versión vieja
+  - [x] Subida (hecha el 04-12-2026, a las 10:30; plan original: 12:00, cuando empieza el bloqueo; antes de subir no hay bloqueo y la versión vieja
         sigue): 1) migraciones de abajo, 2) `supabase/card-values.sql`, 3) push de la rama a `main` (Vercel despliega),
         4) opcional: `cardsight-image`. Después, mirar como admin Cambios y Duelos con cuenta real antes de las 22:00.
-  - [ ] Al subir (04-12-2026), migraciones EN ESTE ORDEN y pidiendo permiso cada vez:
+  - [x] (Todas aplicadas) Al subir (04-12-2026), migraciones EN ESTE ORDEN y pidiendo permiso cada vez:
         `20261201010000_shop_golden.sql` → `20261202010000_shop_premium_qty.sql` → `20261202020000_season_elite.sql` →
         `20261202030000_golden_stars.sql` → `20261202040000_social_realtime.sql` → `20261203000000_market_price.sql` →
         `20261203010000_card_values.sql` → `20261203020000_shop_by_expansion.sql` y después `supabase/card-values.sql`
         (datos de `card_values` y `shop_values`; regenerarlo antes con
         `npm run economy:values`) (si alguna tabla ya está en la
         publicación `supabase_realtime`, falla: quitar esa línea).
-  - [ ] Fase 12 (cuando llegue el diseño): ficha de carta, buscador, Social → Cambios y Duelos.
+  - [x] Fase 12 (subida con la v2): ficha de carta, buscador, Social → Cambios y Duelos.
 
 ## Para después de las fases del rediseño (repaso final)
 
@@ -140,7 +154,7 @@ Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de l
       columnas (como el diseño: sobres premium, polvo, dorsos, marcos, títulos, caja premium a elegir, "fundir gratis"…),
       premio grande cada 5. Así no se mueve lo ya recogido de la temporada 1. Decidir qué pasa con lo de la S1 (comodines y
       sobres sin gastar se conservan: van por temporada en `season_uses`/`season_claims`).
-- [ ] **Evaluar la economía del polvo** (el usuario, 02-12-2026) y ajustar las pantallas: cuánto polvo entra (convertir
+- [x] **Evaluar la economía del polvo** (hecho 03-12 → 05-12: valor por dificultad, tienda por expansión, topes, auditoría; el usuario, 02-12-2026) y ajustar las pantallas: cuánto polvo entra (convertir
       repetidas, premios del pase, mercadillo, prueba de la demo) frente a lo que cuesta todo (cartas `CRAFT_COST`, tienda
       `SHOP_PACKS` y premium 1.500, Pase Élite 4.000, oferta del día). Hacer números con jugadores reales (los que abren
       600-3.000 sobres al día) y cambiar precios en cliente Y SQL a la vez (`dust_value`, `craft_cost`, `shop_price`,

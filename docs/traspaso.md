@@ -4,7 +4,7 @@ Léelo entero antes de tocar nada. `CLAUDE.md` es el índice (detalle en `docs/a
 
 ## Primer mensaje para la sesión nueva
 
-> Lee `CLAUDE.md`, `docs/traspaso.md` y `docs/pendientes.md`. Seguimos con el rediseño v2 (`docs/prompt-claude-code-rediseno-v2.md`): fases 1 a 3 hechas en local, toca la fase 4 (Social). Guarda en tu memoria las reglas de trabajo de `docs/traspaso.md`.
+> Lee `CLAUDE.md`, `docs/traspaso.md` y `docs/pendientes.md` (empieza por «Estado»). Guarda en tu memoria las reglas de trabajo de `docs/traspaso.md`.
 
 ## Reglas de trabajo (lo que el usuario ha pedido)
 
@@ -14,24 +14,19 @@ Léelo entero antes de tocar nada. `CLAUDE.md` es el índice (detalle en `docs/a
 - Probar en **móvil y en ordenador**, en **modo demo** (`/?demo=1`): un sobre se guarda al primer gesto de rasgar, nunca
   probar aperturas en la cuenta real.
 - Navegador: el usuario prefiere **Claude in Chrome** (su Chrome) en vez del panel integrado.
-- Rediseño v2: **paso a paso**, enseñando cada fase en local/demo. **Un commit local por fase**. **No se sube nada hasta
-  el finde** (subida conjunta).
-- Push a `main` (= despliegue en Vercel): aprobado en general, pero el rediseño se sube junto el finde.
+- Push a `main` (= despliegue en Vercel): aprobado en general.
 - **Supabase producción**: pedir permiso explícito CADA vez antes de aplicar una migración (`npx.cmd supabase db push --remote`).
 - Nunca subir secretos. No hacer scraping de TCDB ni publicar escaneos de cartas con copyright.
 - No gestionar contraseñas de los compañeros (las pone el usuario).
 
-## Estado (02-12-2026)
+## Estado (05-12-2026)
 
-- Worktree `.claude/worktrees/rediseno-v2-fase-4-social-ddc6a4`, rama `claude/rediseno-v2-fase-4-social-ddc6a4`, SIN subir.
-  Rediseño fase 12 (`docs/rediseno/IMPLEMENTACION.md`): fases 0-6 hechas (piezas, ficha, buscador, Cambios, Duelos y repaso final).
-- Siguiente: diseños nuevos en Claude Design del **Mercadillo** y del **perfil del amigo** (`/social/:username`, para
-  proponer cambios con filtros y sin scroll infinito). Prompt listo en `docs/prompt-claude-design-fase-13.md`.
-- Subida prevista: jueves noche o viernes. Ese día, con permiso, aplicar en producción (`db push --include-all`):
-  `shop_golden`, `shop_premium_qty`, `season_elite`, `golden_stars`, `social_realtime`, `market_price`. Ya aplicada sola:
-  `20261202001000_social_speed.sql` (ranking rápido; la app de ahora la usa).
-- Sin probar con cuenta real: Social → Cambios y Duelos (en demo no hay Social; se ven en `/piezas`).
-- CLAUDE.md es solo índice: el detalle está en `docs/arquitectura/*.md`. Una sesión nueva por fase (gasta menos).
+- La v2 (rediseño completo) está subida desde el 04-12-2026 y todas las migraciones aplicadas. Se trabaja en `main`
+  (la rama `claude/tcg-booster-pwa-9i2avw` sigue a `main`); los worktrees antiguos de `.claude/worktrees/` no tienen
+  nada sin subir.
+- Qué se ha hecho y qué falta: `docs/pendientes.md` → Estado.
+- Sin probar con cuenta real lo del 05-12: Social (ranking, perfil del amigo, Mercadillo) y reclamar un premio del pase con
+  el `season_claim` nuevo.
 
 ## Diseño (Claude Design)
 
