@@ -33,7 +33,7 @@ import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
 import { oddsText, packOdds } from '../../core/pack/pack-odds';
-import { RarityTier, TIER_LABELS, tierScore } from '../../core/models';
+import { CollectionEntry, RarityTier, TIER_LABELS, tierScore } from '../../core/models';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { withTimeout } from '../../core/util/timeout';
 
@@ -241,6 +241,7 @@ export class PackOpeningPage {
       this.pack.set(pack);
       this.sealedPack.set(this.sealed());
       this.round.update((r) => r + 1);
+      this.ownedAtSeal.set(this.collection.entries());
       this.stage.set('sealed');
       this.slow.set(false);
     } catch (err) {
@@ -425,8 +426,28 @@ export class PackOpeningPage {
       const adapter = this.catalog.adapter(params.gameId);
       const cards = await this.catalog.cards(params.gameId, params.exp.id);
       const odds = packOdds(resolvePackConfig(adapter.packConfigs, params.exp), cards, (r) => adapter.rarityTier(r));
-      return odds.byRarity.map((o) => ({ tier: o.tier, rarity: o.rarity, text: oddsText(o.p) }));
+      const ids = new Map<string, string[]>();
+      for (const c of cards) ids.set(c.rarity, [...(ids.get(c.rarity) ?? []), c.id]);
+      return odds.byRarity.map((o) => ({ tier: o.tier, rarity: o.rarity, text: oddsText(o.p), ids: ids.get(o.rarity) ?? [] }));
     },
+  });
+
+  /**
+   * Tu colección tal y como estaba al enseñar el sobre (05-12-2026): el sobre se guarda al primer gesto de rasgar y
+   * «Te faltan» bajaba antes de ver las cartas (chivato). Se fija al preparar cada sobre y se pone al día con el siguiente.
+   */
+  private readonly ownedAtSeal = signal<ReadonlyMap<string, CollectionEntry>>(new Map());
+  /** Las que te faltan de cada rareza de «Qué puede salir». */
+  protected readonly oddsRows = computed(() => {
+    const owned = this.ownedAtSeal();
+    return (this.odds.value() ?? []).map((o) => ({ ...o, missing: o.ids.filter((id) => !owned.get(id)?.count).length }));
+  });
+  /** Cartas distintas de la expansión que tenías al enseñar el sobre. */
+  protected readonly ownedAtSealCount = computed(() => {
+    const exp = this.expansionId();
+    let n = 0;
+    for (const e of this.ownedAtSeal().values()) if (e.expansionId === exp && e.count > 0) n++;
+    return n;
   });
 
   /** Colección de esta expansión (cartas distintas) y su total. */

@@ -407,6 +407,24 @@
       flex: 1;
       color: var(--text-dim);
     }
+    // Las que te faltan de cada rareza (✓ si las tienes todas).
+    &__miss {
+      min-width: 3ch;
+      text-align: right;
+      color: var(--text);
+      font-weight: 600;
+
+      &.is-done {
+        color: var(--complete);
+      }
+    }
+    &--head .odd__miss {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
   }
   .desk__sep {
     height: 1px;

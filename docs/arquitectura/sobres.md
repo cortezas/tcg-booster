@@ -52,6 +52,10 @@ también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio 
 
 ### Apertura de sobre
 
+- «Qué puede salir» (ordenador, 05-12-2026): junto a cada rareza, las que te faltan (✓ si las tienes todas). Esa columna y
+  «Te faltan» salen de tu colección tal y como estaba al enseñar el sobre (`ownedAtSeal`): el sobre se guarda al primer
+  gesto de rasgar y antes bajaba el número antes de ver las cartas. Se pone al día con el siguiente sobre.
+
 - **Nunca en negro** (05-12-2026): cada lectura antes de enseñar el sobre tiene tope (`withTimeout`, `core/util/timeout.ts`):
   pity 3 s (y solo los 60 últimos sobres, antes 200 con todas sus cartas), sobres que quedan hoy 3 s (sin respuesta no
   bloquea: el servidor manda), sobre del día 5 s, tienda 10 s. Al abrirlo, si guardar tarda más de 2,5 s las cartas salen

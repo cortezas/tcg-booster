@@ -147,13 +147,16 @@
           </div>
           <!-- Ordenador: qué puede salir. -->
           <aside class="desk__odds" aria-label="Qué puede salir">
-            <span class="desk__kicker">Qué puede salir</span>
-            @for (o of odds.value() ?? []; track o.rarity) {
-              <div class="odd" [attr.data-tier]="o.tier"><span class="odd__dot" aria-hidden="true"></span><span class="odd__label">{{ o.rarity | rarityLabel }}</span><span class="num">{{ o.text }}</span></div>
+            <div class="odd odd--head" aria-hidden="true"><span class="desk__kicker odd__label">Qué puede salir</span><span class="odd__miss">Faltan</span></div>
+            @for (o of oddsRows(); track o.rarity) {
+              <div class="odd" [attr.data-tier]="o.tier" [attr.aria-label]="(o.rarity | rarityLabel) + ': ' + o.text + ', te faltan ' + o.missing">
+                <span class="odd__dot" aria-hidden="true"></span><span class="odd__label">{{ o.rarity | rarityLabel }}</span><span class="num">{{ o.text }}</span>
+                <span class="odd__miss num" [class.is-done]="!o.missing">{{ o.missing || '✓' }}</span>
+              </div>
             }
             @if (expansionTotal() > 0) {
               <span class="desk__sep" aria-hidden="true"></span>
-              <div class="odd"><span class="odd__label">Te faltan</span><span class="num">{{ expansionTotal() - owned() }} / {{ expansionTotal() }}</span></div>
+              <div class="odd"><span class="odd__label">Te faltan</span><span class="num">{{ expansionTotal() - ownedAtSealCount() }} / {{ expansionTotal() }}</span></div>
             }
           </aside>
           </div>
