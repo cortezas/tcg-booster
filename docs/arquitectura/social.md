@@ -161,3 +161,8 @@ guardados en el dispositivo.
 - Mercadillo (05-12-2026): las cartas en venta (`app-listing-card`) y las repetidas para vender o cambiar (`app-pick-card`)
   van con `<app-holo-card calm>` y `content-visibility: auto` (como el inventario y el buscador); `overflow-clip-margin`
   deja ver el halo y la subida al pasar el ratón, y la carta que vuela a Inventario se pinta entera (`is-flying`).
+- Perfil del amigo → Cambiar (05-12-2026): cada carta lleva «Te falta» (lo que te puede dar) o «Le falta» (lo que le
+  puedes dar) (`app-pick-card [badge]`). La expansión se elige con pestañas arriba (`expChips`, con su nº de cartas, de la
+  que más tiene a la que menos, y «Todas» al final); sin elegir se abre la que más cartas tiene (`selExp`) en vez de
+  apilar todas y tener que bajar hasta el final. El desplegable de expansión se quitó (quedan Rareza y Orden).
+

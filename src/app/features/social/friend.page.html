@@ -93,12 +93,24 @@
               <input type="search" placeholder="Buscar carta" aria-label="Buscar carta" [value]="q()" (input)="q.set($any($event.target).value)" />
             </label>
             <div class="bar__dd">
-              <app-dropdown label="Expansión" [options]="expOpts()" [value]="fExp()" (changed)="fExp.set($event)" />
               <app-dropdown label="Rareza" [options]="tierOpts" [value]="fTier()" (changed)="fTier.set($event)" />
               <app-dropdown label="Ordenar por" [options]="sorts" [value]="sort()" (changed)="sort.set($any($event))" />
             </div>
           </div>
 
+          @if (expChips().length > 1) {
+            <!-- Una expansión cada vez (pestañas con su nº de cartas), en vez de todas apiladas. -->
+            <div class="chip-row exp-chips" role="tablist" aria-label="Expansión">
+              @for (x of expChips(); track x.id) {
+                <button type="button" role="tab" class="chip" [class.active]="selExp() === x.id" [attr.aria-selected]="selExp() === x.id" (click)="fExp.set(x.id)">
+                  {{ x.name }} <span class="num">{{ x.count }}</span>
+                </button>
+              }
+              <button type="button" role="tab" class="chip" [class.active]="selExp() === ''" [attr.aria-selected]="selExp() === ''" (click)="fExp.set('')">
+                Todas <span class="num">{{ sideTotal() }}</span>
+              </button>
+            </div>
+          }
           @if (items.isLoading() && !items.hasValue()) {
             <div class="sk-grid" aria-busy="true" aria-label="Cargando cartas">@for (i of [1, 2, 3, 4, 5, 6]; track i) { <span class="skeleton sk-card"></span> }</div>
           } @else if (items.error()) {
@@ -135,7 +147,7 @@
                 @if (open) {
                   <div class="pgrid">
                     @for (c of g.items.slice(0, shown(g.expansionId)); track c.id) {
-                      <app-pick-card [item]="c" [selected]="isSelected(c.id)" (toggle)="toggle(c)" />
+                      <app-pick-card [item]="c" [badge]="badge()" [selected]="isSelected(c.id)" (toggle)="toggle(c)" />
                     }
                   </div>
                   @if (g.items.length > shown(g.expansionId)) {

@@ -326,22 +326,11 @@
   }
 }
 .bar__dd {
-  // Móvil: Expansión a lo ancho y Rareza + Orden debajo (en tres columnas no caben los textos).
+  // Rareza y Orden (la expansión va en las pestañas de debajo).
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   flex-basis: 100%;
-
-  > :first-child {
-    grid-column: 1 / -1;
-  }
-  @media (min-width: 700px) {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
-
-    > :first-child {
-      grid-column: auto;
-    }
-  }
 
   @media (min-width: 1280px) {
     display: flex;
@@ -701,5 +690,19 @@
   .msheet,
   .pulse-dot {
     animation: none;
+  }
+}
+
+// Pestañas de expansión del cambio: una fila que se desliza también en el ordenador (con muchas expansiones, en varias
+// líneas volvía a empujar las cartas hacia abajo).
+.exp-chips {
+  margin-top: 12px;
+
+  @media (min-width: 1024px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .chip {
+    flex: none;
   }
 }

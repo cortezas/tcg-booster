@@ -247,7 +247,11 @@ export class FriendPage {
   // ── Listas del modo cambio ──
   protected readonly side = signal<MesaSide>(this.draft ? 'give' : 'get');
   protected readonly q = signal('');
-  protected readonly fExp = linkedSignal({ source: this.game, computation: () => '' });
+  /**
+   * Expansión elegida en las pestañas de arriba ('' = todas). null = sin elegir: se abre la que más cartas tiene, así no
+   * hay que bajar por todas las expansiones apiladas (usuario, 05-12-2026).
+   */
+  protected readonly fExp = linkedSignal<GameId, string | null>({ source: this.game, computation: () => null });
   protected readonly fTier = signal('');
   protected readonly sort = signal<FriendSort>('value');
   protected readonly sorts: DropdownOption[] = FRIEND_SORTS.map((s) => ({ value: s.value, label: s.label }));
@@ -273,21 +277,29 @@ export class FriendPage {
       give: cmp?.youCanGive.filter((e) => e.gameId === game).length ?? 0,
     };
   });
-  protected readonly expOpts = computed<DropdownOption[]>(() => {
-    const ids = new Set([...(this.items.value()?.get ?? []), ...(this.items.value()?.give ?? [])].map((i) => i.expansionId));
+  /** Pestañas de expansión de la lista que se ve, de la que más cartas tiene a la que menos. */
+  protected readonly expChips = computed(() => {
+    const list = (this.side() === 'get' ? this.items.value()?.get : this.items.value()?.give) ?? [];
+    const n = new Map<string, number>();
+    for (const i of list) n.set(i.expansionId, (n.get(i.expansionId) ?? 0) + 1);
     const info = this.expInfo();
-    return [
-      { value: '', label: 'Todas las expansiones' },
-      ...[...ids]
-        .map((id) => ({ value: id, label: info.get(id)?.name ?? id, date: info.get(id)?.releaseDate ?? '' }))
-        .sort((a, b) => b.date.localeCompare(a.date))
-        .map(({ value, label }) => ({ value, label })),
-    ];
+    return [...n].map(([id, count]) => ({ id, count, name: info.get(id)?.name ?? id })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   });
+  protected readonly sideTotal = computed(() => this.expChips().reduce((s, c) => s + c.count, 0));
+  /** La expansión que se ve: la elegida o, sin elegir (y sin buscar), la que más cartas tiene. */
+  protected readonly selExp = computed(() => {
+    const f = this.fExp();
+    if (f !== null) return this.expChips().some((c) => c.id === f) || f === '' ? f : (this.expChips()[0]?.id ?? '');
+    return this.q().trim() ? '' : (this.expChips()[0]?.id ?? '');
+  });
+  /** Etiqueta de cada carta: las de su lista te faltan a ti; las de la tuya le faltan a él. */
+  protected readonly badge = computed(() =>
+    this.side() === 'get' ? { text: 'Te falta', kind: 'me' as const } : { text: 'Le falta', kind: 'them' as const },
+  );
   protected readonly filtering = computed(() => !!(this.q().trim() || this.fExp() || this.fTier()));
   protected readonly groups = computed(() => {
     const list = this.side() === 'get' ? this.items.value()?.get : this.items.value()?.give;
-    return groupByExpansion(filterItems(list ?? [], { q: this.q(), expansionId: this.fExp(), tier: this.fTier(), sort: this.sort() }), this.expInfo());
+    return groupByExpansion(filterItems(list ?? [], { q: this.q(), expansionId: this.selExp(), tier: this.fTier(), sort: this.sort() }), this.expInfo());
   });
   /** Tu % en cada expansión (cabecera de grupo). */
   protected groupMeta(expansionId: string): string {
@@ -333,7 +345,7 @@ export class FriendPage {
   }
   protected clearFilters(): void {
     this.q.set('');
-    this.fExp.set('');
+    this.fExp.set(null);
     this.fTier.set('');
   }
 

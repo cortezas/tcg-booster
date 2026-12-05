@@ -211,13 +211,13 @@ import { TradeTrayComponent } from '../../shared/components/trade-pick/trade-tra
           <app-group-header title="Te puede dar · 151" [count]="pickGet().length" meta="Pokémon TCG · tú 80 %" [open]="grpGet()" (toggle)="grpGet.set(!grpGet())" />
           @if (grpGet()) {
             <div class="pgrid">
-              @for (c of pickGet(); track c.id) { <app-pick-card [item]="c" [selected]="selGet().has(c.id)" (toggle)="togglePick('get', c.id)" /> }
+              @for (c of pickGet(); track c.id) { <app-pick-card [item]="c" [badge]="{ text: 'Te falta', kind: 'me' }" [selected]="selGet().has(c.id)" (toggle)="togglePick('get', c.id)" /> }
             </div>
           }
           <app-group-header title="Le puedes dar · 151" [count]="pickGive().length" meta="Pokémon TCG · nora 45 %" [open]="grpGive()" (toggle)="grpGive.set(!grpGive())" />
           @if (grpGive()) {
             <div class="pgrid">
-              @for (c of pickGive(); track c.id) { <app-pick-card [item]="c" [selected]="selGive().has(c.id)" (toggle)="togglePick('give', c.id)" /> }
+              @for (c of pickGive(); track c.id) { <app-pick-card [item]="c" [badge]="{ text: 'Le falta', kind: 'them' }" [selected]="selGive().has(c.id)" (toggle)="togglePick('give', c.id)" /> }
             </div>
           }
         </div>
