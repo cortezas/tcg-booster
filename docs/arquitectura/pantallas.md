@@ -89,6 +89,9 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
 - Fundida «Bóveda» (`goldStyle = 'boveda'`, la de por defecto en holo-card): marco de oro que barre, tinte `color`,
   filigrana `.holo__fil` con 4 remaches y sello con estrellas. Las otras (`gold`, `noir`…) siguen en `/doradas`.
 - holo-card `missing` (te falta: gris, sin foil ni marco); marcas globales `.own-mark`, `.qty-tag`, `.missing-tag`.
+- holo-card, foil del holo y del holo inverso (05-12-2026): la ventana de la ilustración es una máscara radial difuminada
+  (`$art-window`), no un `clip-path` rectangular. El recorte solo encajaba en algunas cartas de Pokémon y en el resto
+  (otros juegos, diseños nuevos) salía un recuadro raro encima de la carta.
 - `ToastService.show(texto, icono)` + `<app-toast-host>` en `app.ts` (2,2 s, encima de las pestañas).
 - `app-card-spread` (abanico de 1/2/3/5, `cardWidth`, `faceDown`), `app-trade-balance` (pista 0–3×, tope en 2×,
   `balanceText` puro), directiva `appStageTilt` (puntero/giroscopio, `--px`/`--py`/`--glare`, `sway` en reposo).

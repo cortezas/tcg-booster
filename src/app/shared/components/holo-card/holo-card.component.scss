@@ -139,10 +139,15 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
   transition: opacity 0.4s ease;
 }
 
-// Holo clásico: foil solo en la ventana de la ilustración.
+// Ventana de la ilustración como degradado suave, nunca con un recorte duro (05-12-2026): el recorte rectangular solo
+// encajaba en algunas cartas de Pokémon; en el resto de juegos y diseños se veía un recuadro raro encima de la carta.
+$art-window: ellipse 50% 27% at 50% calc((var(--art-top) + var(--art-bottom)) / 2);
+
+// Holo clásico: foil sobre todo en la zona de la ilustración, difuminado hacia los bordes.
 :host([data-tier='holo']) .holo__shine {
   --foil-opacity: 0.85;
-  clip-path: inset(var(--art-top) var(--art-side) calc(100% - var(--art-bottom)) var(--art-side));
+  -webkit-mask-image: radial-gradient(#{$art-window}, #000 45%, transparent 100%);
+  mask-image: radial-gradient(#{$art-window}, #000 45%, transparent 100%);
   background-image:
     repeating-linear-gradient(0deg, rgb(255 255 255 / 0.08) 0 2px, transparent 2px 5px),
     repeating-linear-gradient(110deg, #{$rainbow});
@@ -154,19 +159,8 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
 // Reverse holo: foil en toda la carta EXCEPTO la ilustración.
 :host(.is-reverse) .holo__shine {
   --foil-opacity: 0.6;
-  clip-path: polygon(
-    evenodd,
-    0 0,
-    100% 0,
-    100% 100%,
-    0 100%,
-    0 0,
-    var(--art-side) var(--art-top),
-    var(--art-side) var(--art-bottom),
-    calc(100% - var(--art-side)) var(--art-bottom),
-    calc(100% - var(--art-side)) var(--art-top),
-    var(--art-side) var(--art-top)
-  );
+  -webkit-mask-image: radial-gradient(#{$art-window}, rgb(0 0 0 / 0.25) 40%, #000 100%);
+  mask-image: radial-gradient(#{$art-window}, rgb(0 0 0 / 0.25) 40%, #000 100%);
   background-image: linear-gradient(
     115deg,
     transparent 20%,
@@ -188,7 +182,8 @@ $rainbow: hsl(2 100% 73%), hsl(53 100% 69%), hsl(93 100% 69%), hsl(176 100% 76%)
 // Fotos reales (WWE/NBA, subidas por el admin): no hay ventana de ilustración de Pokémon; el recorte dibujaba un
 // recuadro raro encima de la foto. Brillo en toda la carta y más suave (es una foto, no una carta con borde).
 :host(.is-photo) .holo__shine {
-  clip-path: none;
+  -webkit-mask-image: none;
+  mask-image: none;
   --foil-opacity: 0.4;
 }
 :host(.is-photo.is-reverse:not(.is-active)) .holo__shine {
