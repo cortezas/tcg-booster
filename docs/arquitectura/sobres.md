@@ -33,6 +33,11 @@ también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio 
 
 ### Hit garantizado, cajas, eventos y numeradas (`core/pack/pack-boost.ts`, `core/economy/events.ts`)
 
+- Probabilidades con el ×2 (05-12-2026): con hora de hits, miércoles flashback o expansión del día (`boostReason` en
+  `core/economy/daily.ts`), la expansión enseña «×2 · motivo» y sus probabilidades ya con el doble de hits
+  (`boostOdds` en `pack-odds.ts`: segunda oportunidad si el sobre no trae ultra; las rarezas de hit pasan de p a
+  p + (1 − h)·p), igual que «Qué puede salir» en la apertura (con «×2» en la cabecera).
+
 - **Hit garantizado (pity)**: tras `PITY_LIMIT` (30) sobres seguidos sin ultra o mejor (todos los juegos, del
   histórico), el siguiente trae uno seguro. Barra bajo el sobre ("Hit garantizado en N sobres").
 - **Caja**: opción de 36 sobres seguidos con al menos `BOX_MIN_HITS` (4) hits: los últimos sobres fuerzan hit si hace falta.

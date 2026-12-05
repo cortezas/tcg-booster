@@ -111,6 +111,9 @@
             }
           </div>
 
+          @if (boost.value(); as b) {
+            <p class="odds-boost" role="status"><strong>×2 · {{ b }}</strong> · probabilidades con el doble de hits</p>
+          }
           @if (pack()?.byRarity?.length) {
             <!-- Ordenador: todas las rarezas a la vista (en móvil, las 4 mejores y el botón). -->
             <ul class="odds odds--all" aria-label="Probabilidades por sobre, por rareza">
@@ -420,7 +423,7 @@
         </li>
       }
     </ul>
-    <p class="muted tiny">Sin contar eventos, el hit garantizado ni el sobre dios.</p>
+    <p class="muted tiny">@if (boost.value(); as b) { Con el ×2 de {{ b }} (doble de hits). } @else { Sin contar eventos. } Sin el hit garantizado ni el sobre dios.</p>
   </div>
 }
 

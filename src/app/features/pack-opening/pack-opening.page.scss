@@ -418,6 +418,14 @@
         color: var(--complete);
       }
     }
+    &__x2 {
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--tier-ultra);
+      color: var(--bg);
+      letter-spacing: 0.04em;
+    }
     &--head .odd__miss {
       font-size: 0.7rem;
       font-weight: 600;

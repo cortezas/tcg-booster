@@ -1242,3 +1242,18 @@ a:focus-visible {
     animation: none;
   }
 }
+
+// ×2 activo (hora de hits, flashback o expansión del día): las probabilidades de debajo ya lo cuentan.
+.odds-boost {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tier-ultra) 14%, var(--bg-elev));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-ultra) 45%, transparent);
+  font-size: 0.82rem;
+  color: var(--text-dim);
+
+  strong {
+    color: var(--text);
+  }
+}

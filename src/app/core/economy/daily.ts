@@ -1,5 +1,5 @@
 import { Expansion, Game, GameId } from '../models';
-import { dayNumber } from './events';
+import { activeEvent, dayNumber, flashbackExpansionId } from './events';
 
 /**
  * Sobre del día: un sobre extra al día, de un juego y expansión que rotan (los mismos para todos ese día).
@@ -47,4 +47,22 @@ export function boostExpansion(expansions: readonly Expansion[], date = new Date
   const old = sorted.length > 12 ? sorted.slice(12) : sorted;
   if (!old.length) return null;
   return old[(dayNumber(date) * 11 + 5) % old.length];
+}
+
+/**
+ * Por qué esta expansión tiene ahora doble de hits (o null): hora de hits (todas), miércoles flashback (la de ese
+ * juego) o expansión del día. Lo mismo que decide `PackOpeningPage.prepare`, para enseñar las probabilidades con el ×2.
+ */
+export function boostReason(
+  games: readonly Game[],
+  gameId: GameId,
+  expansionId: string,
+  expansions: readonly Expansion[],
+  date = new Date(),
+): string | null {
+  const event = activeEvent(date);
+  if (event?.id === 'hits') return event.title;
+  if (event?.id === 'flashback' && flashbackExpansionId(gameId, expansions, date) === expansionId) return event.title;
+  if (gameId === boostGame(games, date) && boostExpansion(expansions, date)?.id === expansionId) return 'Expansión del día';
+  return null;
 }

@@ -147,7 +147,7 @@
           </div>
           <!-- Ordenador: qué puede salir. -->
           <aside class="desk__odds" aria-label="Qué puede salir">
-            <div class="odd odd--head" aria-hidden="true"><span class="desk__kicker odd__label">Qué puede salir</span><span class="odd__miss">Faltan</span></div>
+            <div class="odd odd--head" aria-hidden="true"><span class="desk__kicker odd__label">Qué puede salir@if (boosted()) { <span class="odd__x2">×2</span>}</span><span class="odd__miss">Faltan</span></div>
             @for (o of oddsRows(); track o.rarity) {
               <div class="odd" [attr.data-tier]="o.tier" [attr.aria-label]="(o.rarity | rarityLabel) + ': ' + o.text + ', te faltan ' + o.missing">
                 <span class="odd__dot" aria-hidden="true"></span><span class="odd__label">{{ o.rarity | rarityLabel }}</span><span class="num">{{ o.text }}</span>

@@ -1,5 +1,5 @@
 import { Card, PackConfig, RarityTier } from '../models';
-import { expansionAbbr, oddsText, packOdds } from './pack-odds';
+import { boostOdds, expansionAbbr, oddsText, packOdds } from './pack-odds';
 
 function card(id: string, rarity: string): Card {
   return { id, rarity, name: id } as Card;
@@ -32,6 +32,17 @@ describe('packOdds', () => {
     const two: PackConfig = { ...config, slots: [{ count: 2, weights: { R: 90, U: 10 } }] };
     const ultra = packOdds(two, cards, tierOf).atLeast.find((o) => o.tier === 'ultra')!;
     expect(ultra.p).toBeCloseTo(1 - 0.9 * 0.9, 6);
+  });
+
+  it('con doble de hits: segunda oportunidad si el sobre no trae ultra', () => {
+    const odds = boostOdds(packOdds(config, cards, tierOf));
+    const p = Object.fromEntries(odds.atLeast.map((o) => [o.tier, o.p]));
+    // Ultra: 0,1 + 0,9 × 0,1. Holo o más: 0,1 + 0,9 × 0,1 + 0,81 × (0,4 / 0,9).
+    expect(p['ultra']).toBeCloseTo(0.19, 6);
+    expect(p['holo']).toBeCloseTo(0.55, 6);
+    expect(p['rare']).toBeCloseTo(1, 6);
+    expect(odds.byRarity.find((o) => o.rarity === 'U')!.p).toBeCloseTo(0.19, 6);
+    expect(odds.byRarity.find((o) => o.rarity === 'H')!.p).toBeCloseTo(0.4, 6);
   });
 
   it('da la probabilidad por rareza, de peor a mejor', () => {

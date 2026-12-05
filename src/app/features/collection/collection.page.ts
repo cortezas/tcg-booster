@@ -14,7 +14,8 @@ import { reverseName } from '../../core/data/reverse-name';
 import { CardInfoService, euros, reverseCheck } from '../../core/data/card-info.service';
 import { duplicatesOf } from '../../core/economy/dust';
 import { packSize, resolvePackConfig } from '../../core/pack/pack-config.resolver';
-import { expansionAbbr, oddsText, packOdds } from '../../core/pack/pack-odds';
+import { boostOdds, expansionAbbr, oddsText, packOdds } from '../../core/pack/pack-odds';
+import { boostReason } from '../../core/economy/daily';
 import { coverCard, dominantColor, proxiedImage } from '../../core/pack/pack-art';
 import { PackThumbComponent } from '../../shared/components/pack-thumb/pack-thumb.component';
 import { BOX_SIZE } from '../../core/pack/pack-boost';
@@ -268,14 +269,22 @@ export class CollectionPage {
   protected readonly dups = computed(() => this.views().filter((v) => v.count > 1).length);
   protected readonly pct = computed(() => (this.total() ? Math.floor((this.owned() / this.total()) * 100) : 0));
 
-  /** Sobre de la expansión: config, nº de cartas y probabilidades (mismos pesos que la apertura). */
+  /** Doble de hits ahora mismo en esta expansión (hora de hits, flashback o expansión del día): su nombre, o null. */
+  protected readonly boost = resource({
+    params: () => ({ gameId: this.gameId(), expansionId: this.expansionId() }),
+    loader: async ({ params }) =>
+      boostReason(this.catalog.games, params.gameId, params.expansionId, await this.catalog.expansions(params.gameId).catch(() => [])),
+  });
+
+  /** Sobre de la expansión: config, nº de cartas y probabilidades (mismos pesos que la apertura; con el ×2 si toca). */
   protected readonly pack = computed(() => {
     const exp = this.exp();
     if (!exp) return null;
     const adapter = this.catalog.adapter(this.gameId());
     const config = resolvePackConfig(adapter.packConfigs, exp);
     const cards = this.data.value()!.cards.map((c) => c.card);
-    const odds = packOdds(config, cards, (r) => adapter.rarityTier(r));
+    const base = packOdds(config, cards, (r) => adapter.rarityTier(r));
+    const odds = this.boost.value() ? boostOdds(base) : base;
     return {
       size: packSize(config),
       abbr: expansionAbbr(exp.name),

@@ -32,7 +32,7 @@ import { OpeningPrefsService } from '../../shared/services/opening-prefs.service
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
-import { oddsText, packOdds } from '../../core/pack/pack-odds';
+import { boostOdds, oddsText, packOdds } from '../../core/pack/pack-odds';
 import { CollectionEntry, RarityTier, TIER_LABELS, tierScore } from '../../core/models';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { withTimeout } from '../../core/util/timeout';
@@ -420,12 +420,14 @@ export class PackOpeningPage {
   protected readonly odds = resource({
     params: () => {
       const exp = this.pack()?.expansion;
-      return exp ? { gameId: this.gameId(), exp } : undefined;
+      return exp ? { gameId: this.gameId(), exp, boost: this.boosted() } : undefined;
     },
     loader: async ({ params }) => {
       const adapter = this.catalog.adapter(params.gameId);
       const cards = await this.catalog.cards(params.gameId, params.exp.id);
-      const odds = packOdds(resolvePackConfig(adapter.packConfigs, params.exp), cards, (r) => adapter.rarityTier(r));
+      const base = packOdds(resolvePackConfig(adapter.packConfigs, params.exp), cards, (r) => adapter.rarityTier(r));
+      // Con doble de hits (hora de hits, flashback, expansión del día), las del ×2.
+      const odds = params.boost ? boostOdds(base) : base;
       const ids = new Map<string, string[]>();
       for (const c of cards) ids.set(c.rarity, [...(ids.get(c.rarity) ?? []), c.id]);
       return odds.byRarity.map((o) => ({ tier: o.tier, rarity: o.rarity, text: oddsText(o.p), ids: ids.get(o.rarity) ?? [] }));

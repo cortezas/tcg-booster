@@ -70,3 +70,25 @@ export function expansionAbbr(name: string): string {
   const initials = words.map((w) => w[0]).join('');
   return (initials.length >= 2 ? initials : (words[0] ?? name).slice(0, 2)).slice(0, 3).toUpperCase();
 }
+
+/**
+ * Probabilidades con doble de hits (expansión del día, hora de hits, miércoles flashback): si el sobre no trae ultra o
+ * mejor, se abre otro y vale si ese sí la trae (`boostedPack`). Con h = P(hit en un sobre):
+ * - rareza o nivel de hit: p' = p + (1 − h) · p;
+ * - «rara o más» / «holo o más» (por debajo de hit): p' = h + (1 − h) · h + (1 − h) · (p − h);
+ * - rarezas por debajo de hit: igual (de media salen lo mismo).
+ */
+export function boostOdds(odds: { atLeast: TierOdds[]; byRarity: RarityOdds[] }): { atLeast: TierOdds[]; byRarity: RarityOdds[] } {
+  const hitScore = tierScore('ultra');
+  const h = odds.atLeast.find((o) => tierScore(o.tier) >= hitScore)?.p ?? 0;
+  if (h <= 0) return odds;
+  const hit = (p: number) => Math.min(1, p + (1 - h) * p);
+  return {
+    atLeast: odds.atLeast.map((o) =>
+      tierScore(o.tier) >= hitScore ? { ...o, p: hit(o.p) } : { ...o, p: Math.min(1, h + (1 - h) * h + (1 - h) * (o.p - h)) },
+    ),
+    byRarity: odds.byRarity
+      .map((o) => (tierScore(o.tier) >= hitScore ? { ...o, p: hit(o.p) } : o))
+      .sort((a, b) => b.p - a.p || tierScore(a.tier) - tierScore(b.tier)),
+  };
+}
