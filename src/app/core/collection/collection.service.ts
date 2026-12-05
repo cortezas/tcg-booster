@@ -120,7 +120,12 @@ export class CollectionService {
         .then((marks) => this._marks.set(new Map(marks.map((m) => [markKey(m.cardId, m.kind), m]))))
         .catch((err) => console.warn('No se pudieron leer favoritas/deseos', err));
     })();
-    return this.loading;
+    // Si falla (sin red), la siguiente llamada lo vuelve a intentar en vez de quedarse con el error para siempre.
+    const current = this.loading;
+    current.catch(() => {
+      if (this.loading === current) this.loading = undefined;
+    });
+    return current;
   }
 
   // ── Cartas doradas ──

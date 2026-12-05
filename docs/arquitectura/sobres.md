@@ -52,6 +52,13 @@ también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio 
 
 ### Apertura de sobre
 
+- **Nunca en negro** (05-12-2026): cada lectura antes de enseñar el sobre tiene tope (`withTimeout`, `core/util/timeout.ts`):
+  pity 3 s (y solo los 60 últimos sobres, antes 200 con todas sus cartas), sobres que quedan hoy 3 s (sin respuesta no
+  bloquea: el servidor manda), sobre del día 5 s, tienda 10 s. Al abrirlo, si guardar tarda más de 2,5 s las cartas salen
+  igual («¡NUEVA!» con la colección cargada) y el guardado sigue; si al final falla, sale el error con «Reintentar».
+  Toda petición a Supabase se corta a los 20 s (`fetchWithTimeout` en `supabase-client.ts`) y la carga de la colección
+  se reintenta si falló (antes se quedaba con el error hasta recargar la app).
+
 1. `PackService.open()` precalcula el sobre (semilla aleatoria) y precarga imágenes. Para no quedarse en
    "Preparando sobre" con mala cobertura: los dorsos se cargan en segundo plano, los precios (solo para saber qué
    cartas tienen holo inverso) esperan como mucho 2,5 s y a los 5 s se avisa de que la conexión va lenta.

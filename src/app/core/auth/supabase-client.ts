@@ -4,6 +4,15 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { APP_CONFIG } from '../config/app-config';
 import { isDemoMode } from '../config/demo-mode';
 
+const REQUEST_TIMEOUT_MS = 20_000;
+
+function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  if (typeof AbortSignal === 'undefined' || typeof AbortSignal.timeout !== 'function') return fetch(input, init);
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  const signal = init?.signal && typeof AbortSignal.any === 'function' ? AbortSignal.any([init.signal, timeout]) : (init?.signal ?? timeout);
+  return fetch(input, { ...init, signal });
+}
+
 /**
  * Cliente de Supabase compartido (auth + colección). Se carga con import()
  * dinámico para no engordar el bundle inicial cuando se usa IndexedDB.
@@ -27,6 +36,9 @@ export class SupabaseClientProvider {
     this.clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
       createClient(this.config.supabase.url, this.config.supabase.anonKey, {
         auth: { persistSession: true, autoRefreshToken: true },
+        // Ninguna petición espera más de 20 s (05-12-2026): con mala cobertura una petición colgada dejaba la apertura
+        // del sobre en negro para siempre; así falla y la pantalla enseña el error con "Reintentar".
+        global: { fetch: fetchWithTimeout },
       }),
     );
     return this.clientPromise;

@@ -35,6 +35,7 @@ import { resolvePackConfig } from '../../core/pack/pack-config.resolver';
 import { oddsText, packOdds } from '../../core/pack/pack-odds';
 import { RarityTier, TIER_LABELS, tierScore } from '../../core/models';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { withTimeout } from '../../core/util/timeout';
 
 type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
@@ -174,9 +175,14 @@ export class PackOpeningPage {
       // con poca cobertura, esperarlos dejaba la pantalla en "Preparando sobre".
       void this.backs.preload(gameId);
       void this.backs.preload(`${gameId}-leader`);
+      // Nada de lo que se lee antes de enseñar el sobre puede dejarlo esperando para siempre (05-12-2026: con una llamada
+      // colgada la pantalla se quedaba en negro): cada lectura tiene un tope y, si no llega, se sigue con lo que hay.
       if (!this.pityLoaded) {
-        this.pityLoaded = true;
-        this.pity.set(await this.pityCount());
+        const n = await withTimeout(this.pityCount(), 3000, null);
+        if (n !== null) {
+          this.pityLoaded = true;
+          this.pity.set(n);
+        }
       }
       const flashback = this.event?.id === 'flashback' ? flashbackExpansionId(gameId, await this.catalog.expansions(gameId)) : null;
       const boostOfDay = gameId === boostGame(this.catalog.games) && expansionId === boostExpansion(await this.catalog.expansions(gameId))?.id;
@@ -194,7 +200,7 @@ export class PackOpeningPage {
       this.dailyDone.set(false);
       if (this.isDaily()) {
         const today = todayKey();
-        if (await this.collection.hasDaily(today).catch(() => false)) {
+        if (await withTimeout(this.collection.hasDaily(today).catch(() => false), 5000, false)) {
           this.dailyDone.set(true);
           this.stage.set('error');
           this.error.set('Ya has abierto el sobre del día. ¡Vuelve mañana!');
@@ -202,13 +208,14 @@ export class PackOpeningPage {
         }
         seed = dailySeed(this.auth.user()?.id ?? null);
       } else {
-        const left = await this.collection.packsLeftToday();
+        // Sin respuesta, no se bloquea: el servidor tiene la última palabra con el límite diario.
+        const left = await withTimeout(this.collection.packsLeftToday(), 3000, this.packsLeft() ?? 1);
         this.packsLeft.set(left);
         if (left <= 0) return this.showLimit();
       }
       const bought = this.shopKind();
       if (this.modo() === 'tienda') {
-        if (!this.shop.loaded()) await this.shop.load();
+        if (!this.shop.loaded()) await withTimeout(this.shop.load(), 10_000);
         if (!bought || this.shop.count(bought.kind, this.shopTarget()) < 1) {
           this.stage.set('error');
           this.error.set('No te quedan sobres de ese tipo. Cómpralos en la tienda.');
@@ -277,19 +284,53 @@ export class PackOpeningPage {
   }
 
   protected async onOpened(): Promise<void> {
+    const saving = this.save();
     try {
-      this.items.set(await this.save());
+      // Si guardar tarda (mala cobertura), las cartas salen igual a los 2,5 s en vez de dejar la pantalla en negro; el
+      // guardado sigue y, si al final falla, se avisa.
+      const items = await withTimeout(saving, 2500, null);
+      if (items) {
+        this.items.set(items);
+      } else {
+        this.items.set(this.localItems());
+        saving.catch((err) => this.saveFailed(err));
+      }
       this.stage.set('revealing');
     } catch (err) {
-      console.error(err);
-      if (isPackLimitError(err)) {
-        this.collection.markPackLimitReached();
-        this.showLimit();
-        return;
-      }
-      this.error.set('No se pudo guardar el sobre en tu colección.');
-      this.stage.set('error');
+      this.saveFailed(err);
     }
+  }
+
+  /** Cartas del sobre para revelar sin esperar al servidor («¡NUEVA!» según la colección que ya está cargada). */
+  private localItems(): RevealItem[] {
+    const pack = this.pack()!;
+    const owned = this.collection.entries();
+    const seen = new Set<string>();
+    return this.orderItems(
+      pack.cards.map((pulled) => {
+        const isNew = !owned.has(pulled.card.id) && !seen.has(pulled.card.id);
+        seen.add(pulled.card.id);
+        return { pulled, isNew };
+      }),
+      this.sealedPack(),
+    );
+  }
+
+  private orderItems(items: RevealItem[], sealedNow: boolean): RevealItem[] {
+    const ordered = revealOrder(items, (item) => item.pulled);
+    // Sellado: la carta asegurada (la mejor) sale la primera, sola y en grande; luego el resto como siempre.
+    return sealedNow ? [ordered[ordered.length - 1], ...ordered.slice(0, -1)] : ordered;
+  }
+
+  private saveFailed(err: unknown): void {
+    console.error(err);
+    if (isPackLimitError(err)) {
+      this.collection.markPackLimitReached();
+      this.showLimit();
+      return;
+    }
+    this.error.set('No se pudo guardar el sobre en tu colección. Revisa la conexión y vuelve a intentarlo.');
+    this.stage.set('error');
   }
 
   protected onRevealFinished(): void {
@@ -482,12 +523,10 @@ export class PackOpeningPage {
       if (hit) this.pity.set(0);
       else if (this.pityOn()) this.pity.set(Math.min(PITY_LIMIT, this.pity() + 1));
       if (hit) this.boxHits++;
-      const ordered = revealOrder(
+      return this.orderItems(
         pack.cards.map((pulled, i): RevealItem => ({ pulled, isNew: records[i].isNew })),
-        (item) => item.pulled,
+        sealedNow,
       );
-      // Sellado: la carta asegurada (la mejor) sale la primera, sola y en grande; luego el resto como siempre.
-      return sealedNow ? [ordered[ordered.length - 1], ...ordered.slice(0, -1)] : ordered;
     });
     return this.saving;
   }
@@ -497,7 +536,8 @@ export class PackOpeningPage {
    * (`pityApplies`): abrir Anime, Cómics o sobres antiguos sin ultras no adelanta el hit garantizado de otra expansión.
    */
   private async pityCount(): Promise<number> {
-    const openings = await this.collection.getOpenings(200).catch(() => []);
+    // 60 bastan (pity a los 30) y pesan poco: antes se bajaban 200 sobres con todas sus cartas antes de enseñar el primero.
+    const openings = await this.collection.getOpenings(60).catch(() => []);
     const applies = new Map<string, Promise<boolean>>();
     let n = 0;
     for (const o of openings) {
