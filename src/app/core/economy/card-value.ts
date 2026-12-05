@@ -165,11 +165,61 @@ export function shopPrices(cards: readonly Card[], config: PackConfig, tierOf: (
     return Number.isFinite(n) ? Math.max(floor, niceRound(SHOP_SHARE * DUST_PER_PACK * Math.min(n, MAX_PACKS))) : floor;
   };
   const top = RARITY_TIER_ORDER[Math.max(...cards.map((c) => tierScore(tierOf(c.rarity))))] ?? 'ultra';
-  const hit = price('ultra', SHOP_FLOOR.hit);
+  // Nunca por debajo de `SHOP_DUST_MARGIN` × el polvo medio que da el sobre si lo conviertes todo (05-12-2026): en
+  // expansiones premium (Yu-Gi-Oh! RA, Shadowverse SP01, Union Arena UP01BT...) los sobres con algo asegurado daban
+  // hasta 10 veces su precio en polvo (comprar y convertir = polvo infinito).
+  const dust = dustOf(cards, config, tierOf);
+  const floor = (min: RarityTier, packs: number, p: number) => {
+    const t = reachable(min);
+    return Number.isFinite(packsTo(t)) ? Math.max(p, niceRound(SHOP_DUST_MARGIN * expectedDustWith(dust, t, packs))) : p;
+  };
+  const hit = floor('ultra', 1, price('ultra', SHOP_FLOOR.hit));
+  const goldMin = tierScore(top) < tierScore('special') ? top : 'special';
   return {
     hit,
-    mega: Math.max(SHOP_FLOOR.mega, niceRound(1.5 * hit + 2_500)),
-    gold: price(tierScore(top) < tierScore('special') ? top : 'special', SHOP_FLOOR.gold),
-    legend: price(top, SHOP_FLOOR.legend),
+    mega: floor('ultra', 3, Math.max(SHOP_FLOOR.mega, niceRound(1.5 * hit + 2_500))),
+    gold: floor(goldMin, 1, price(goldMin, SHOP_FLOOR.gold)),
+    legend: floor(top, 1, price(top, SHOP_FLOOR.legend)),
   };
+}
+
+/** Un sobre de la tienda cuesta como mínimo esto × el polvo medio que da (ver `shopPrices`). */
+export const SHOP_DUST_MARGIN = 1.5;
+
+interface SlotDust {
+  count: number;
+  /** [probabilidad, polvo, nivel] por rareza. */
+  q: [number, number, number][];
+}
+
+function dustOf(cards: readonly Card[], config: PackConfig, tierOf: (rarity: string) => RarityTier): SlotDust[] {
+  const values = new Map(expansionValues(cards, config, tierOf).map((v) => [v.rarity, v.dust]));
+  return config.slots.map((slot) => ({
+    count: slot.count,
+    q: Object.entries(slotProbabilities(slot, cards, tierOf)).map(([r, p]) => [p, values.get(r) ?? 0, tierScore(tierOf(r))] as [number, number, number]),
+  }));
+}
+
+/**
+ * Polvo medio de `packs` sobres juntos sabiendo que traen algo de `min` o mejor (la apertura busca semillas hasta que
+ * sale: es la media condicionada). Cartas independientes X_i: E[D | A] = (E[D] − E[D·no A]) / P(A), con
+ * E[D·no A] = Σ_i E[d(X_i)·(X_i < min)] · Π_{j≠i} P(X_j < min). Las inversas (×1,5) no se cuentan: las cubre el margen.
+ */
+export function expectedDustWith(slots: readonly SlotDust[], min: RarityTier, packs = 1): number {
+  const m = tierScore(min);
+  let total = 0;
+  let below = 1;
+  let belowDust = 0;
+  for (const s of slots) {
+    const mean = s.q.reduce((a, [p, d]) => a + p * d, 0);
+    const qLow = Math.min(1, s.q.reduce((a, [p, , t]) => a + (t < m ? p : 0), 0));
+    const eLow = s.q.reduce((a, [p, d, t]) => a + (t < m ? p * d : 0), 0);
+    for (let k = 0; k < s.count * packs; k++) {
+      total += mean;
+      // Añadir una carta independiente: E[D·no A] pasa a (E[D·no A] · qLow + below · eLow).
+      belowDust = belowDust * qLow + below * eLow;
+      below *= qLow;
+    }
+  }
+  return below >= 1 ? total : (total - belowDust) / (1 - below);
 }

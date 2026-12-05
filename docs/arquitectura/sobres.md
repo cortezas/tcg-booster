@@ -15,7 +15,8 @@ cueste es la cola larga (mitad en ~10-20 sobres, completa en cientos-miles); las
 el slot) se aplica al abrir, en la simulación y en `slotProbabilities(slot, cards, tierOf)`. Ej. 151: completar pasa de
 ~900 a ~1.100 sobres (mediana), especiales de ~500 a ~865 e hiper de ~240 a ~490.
 Rarezas inexistentes en la expansión se ignoran y se renormaliza; si no queda ninguna se usa
-`fallback` y, en último caso, cualquier carta. Para ajustar una expansión concreta, añade una
+`fallback` y, en último caso, el color más bajo que tenga la expansión (hasta el 05-12-2026 era «cualquier carta»: en
+las 60 expansiones sin comunes, como Yu-Gi-Oh! RA01-RA05, los huecos de comunes sacaban híper a puñados). Para ajustar una expansión concreta, añade una
 entrada en `expansions` del JSON.
 
 ### Imágenes sin conexión (`public/sw.js`)

@@ -166,6 +166,13 @@ reclamado premios del pase inventados ni retos de más. Pero el servidor se fiab
   semana actual o la anterior, 100 puntos y 3 por semana (trigger), `submit_duel` solo con un sobre `kind='duel'`,
   `import_local_collection` una vez por usuario (no por dispositivo) y fuera `craft_card` de 4 argumentos.
   Al cambiar premios del pase en `season.ts`, regenerar las filas de `season_rewards`.
+- **Polvo infinito con la tienda (arreglado)**: en 60 expansiones sin comunes (25 de Yu-Gi-Oh!, 13 de Pokémon, 6 de
+  Pokémon japonés, Shadowverse SP01/ECP01, Union Arena UP01BT, Palworld TD01/TD02, Force of Will...) los huecos de
+  comunes cogían cualquier carta, híper incluidas: un Sobre con Hit de 1.000 daba hasta ~15.000 de polvo al
+  convertirlo. Ahora caen en el color más bajo de la expansión (`effectiveWeights`). Además `shopPrices` pone de
+  suelo `SHOP_DUST_MARGIN` (1,5) × el polvo medio del sobre (`expectedDustWith`, media condicionada a traer lo
+  asegurado) y se regeneraron `card-values.json`, `shop-prices.json` y `supabase/card-values.sql` (también con las
+  tasas actuales: especial 0,6, híper 0,5).
 - **Arreglado en la app**: el Mercadillo enseña nombre, rareza e imagen del catálogo por `cardId`, no lo que mandó el
   vendedor en `list_card` (se podía anunciar una común como híper).
 - **Pendiente (lo gordo)**: `collections` y `pack_openings` se pueden escribir directamente desde el cliente (RLS de

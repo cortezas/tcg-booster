@@ -52,7 +52,14 @@ export function effectiveWeights(
     .map(([rarity, weight]): [string, number] => [rarity, tierOf ? weight * (TIER_RATE_SCALE[tierOf(rarity)] ?? 1) : weight]);
   if (entries.length > 0) return entries;
   const fallback = slot.fallback?.find((r) => (byRarity.get(r)?.length ?? 0) > 0);
-  return fallback ? [[fallback, 1]] : [];
+  if (fallback) return [[fallback, 1]];
+  // Ni sus rarezas ni las de respaldo: el color más bajo de la expansión (por carta). Antes era "cualquier carta": en
+  // expansiones sin comunes (Yu-Gi-Oh! RA, Shadowverse SP01, Union Arena UP01BT...) los 7 huecos de comunes sacaban
+  // híper a puñados (~1 de cada 3 cartas) y la tienda daba hasta 10 veces su precio en polvo (05-12-2026).
+  if (!tierOf || byRarity.size === 0) return [];
+  const score = (r: string) => tierScore(tierOf(r));
+  const low = Math.min(...[...byRarity.keys()].map(score));
+  return [...byRarity].filter(([r]) => score(r) === low).map(([r, list]): [string, number] => [r, list.length]);
 }
 
 /** Probabilidad (0..1) de cada rareza en un slot, para mostrarla o testearla (con `tierOf`, ya con `TIER_RATE_SCALE`). */

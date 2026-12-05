@@ -209,9 +209,16 @@ describe('openPack', () => {
       expect(pack.every((p) => p.card.rarity === 'Uncommon')).toBeTrue();
     });
 
-    it('usa cualquier carta si tampoco existe el fallback', () => {
+    it('sin rarezas ni respaldo, usa el color más bajo de la expansión (nunca cualquier carta)', () => {
       const config: PackConfig = { id: 't', name: 't', slots: [{ count: 5, weights: { Nope: 1 } }] };
-      expect(open(base1, config, 'any').length).toBe(5);
+      // Expansión sin comunes (como Yu-Gi-Oh! RA05): antes salían híper en los huecos de comunes.
+      const noCommons = sv3pt5.filter((c) => !['Common', 'Uncommon'].includes(c.rarity));
+      const low = Math.min(...noCommons.map((c) => tierScore(pokemonRarityTier(c.rarity))));
+      for (let i = 0; i < 50; i++) {
+        const pack = open(noCommons, config, `low${i}`);
+        expect(pack.length).toBe(5);
+        expect(pack.every((p) => tierScore(p.tier) === low)).toBeTrue();
+      }
     });
 
     it('devuelve un sobre vacío si la expansión no tiene cartas', () => {
