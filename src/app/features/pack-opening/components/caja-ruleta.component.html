@@ -1,0 +1,156 @@
+<div class="rl" [class.is-reveal]="phase() === 'reveal'">
+  <p class="rl-sub" aria-live="polite">{{ sub() }}</p>
+  @if (running()) {
+    <button type="button" class="rl-skip" (click)="skip()">
+      Saltar
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M13 5l7 7-7 7" /></svg>
+    </button>
+    <!-- Tocar en cualquier sitio también salta. -->
+    <button type="button" class="rl-skip-area" aria-label="Saltar al resultado" (click)="skip()"></button>
+  }
+
+  @if (phase() === 'idle' || phase() === 'opening') {
+    <div class="rl-case" [class.is-opening]="phase() === 'opening'">
+      <span class="rl-case__halo" aria-hidden="true"></span>
+      <span class="rl-case__beam" aria-hidden="true"></span>
+      <div class="rl-case__art">
+        <app-caja-art [name]="pack().expansion.name" [image]="pack().expansion.coverUrl" [width]="desk ? 340 : 280" [zoom]="1.5" color="#ff9f43" [eager]="true" />
+      </div>
+    </div>
+  }
+  @if (phase() === 'opening') {
+    <div class="rl-whiteout" aria-hidden="true"></div>
+  }
+
+  <div class="rl-strip" [class.is-shown]="phase() === 'spin' || phase() === 'land' || phase() === 'pause'" [style.--W.px]="W" [style.--H.px]="H" [style.--G.px]="G">
+    <div class="rl-strip__band" aria-hidden="true"></div>
+    <div class="rl-strip__track" #track>
+      <div
+        class="rl-strip__row"
+        role="list"
+        aria-label="Objetos de la caja pasando por el marcador"
+        [style.transform]="'translateX(' + x() + 'px)'"
+        [style.transition]="trans()"
+      >
+        @for (t of tiles(); track $index; let i = $index) {
+          <div role="listitem" class="rl-tile" [attr.data-cs]="t.key" [class.is-win]="i === 52" [attr.aria-label]="t.alt">
+            @if (t.key === 'rare-special') {
+              <span class="rl-star" aria-hidden="true">★</span>
+            } @else {
+              <img [src]="t.src" alt="" decoding="async" draggable="false" />
+            }
+            <span class="bar"></span>
+          </div>
+        }
+      </div>
+    </div>
+    <span class="rl-marker" [class.tk-a]="tick() % 2 === 1" [class.tk-b]="tick() % 2 === 0" aria-hidden="true"></span>
+    <span class="rl-arrow rl-arrow--top" aria-hidden="true"></span>
+    <span class="rl-arrow rl-arrow--bottom" aria-hidden="true"></span>
+    <p class="rl-hint">{{ phase() === 'land' ? '¡Ya está!' : 'Cada tic es un objeto que cruza el marcador' }}</p>
+  </div>
+
+  @if (phase() === 'pause') {
+    <div class="rl-pause" aria-live="polite">
+      <span class="rl-pause__core" aria-hidden="true"></span>
+      <span class="rl-pause__star" aria-hidden="true">★</span>
+      <span class="visually-hidden">Ha salido algo excepcional</span>
+    </div>
+  }
+
+  @if (phase() === 'reveal') {
+    @let w = win();
+    <div class="rv" [attr.data-cs]="w.key" [attr.data-fx]="w.fx">
+      @if (w.fx === 'gold') {
+        <div class="rv-rays" aria-hidden="true"></div>
+        <div class="rv-parts" aria-hidden="true">
+          @for (p of parts; track $index) {
+            <span
+              [class.gold]="p.gold"
+              [style.left.%]="p.l"
+              [style.width.px]="p.s"
+              [style.height.px]="p.s"
+              [style.animation-duration.s]="p.d"
+              [style.animation-delay.s]="p.dl"
+            ></span>
+          }
+        </div>
+      }
+      @if (w.fx === 'wave') {
+        <span class="rv-wave" aria-hidden="true"></span>
+        <span class="rv-wave rv-wave--2" aria-hidden="true"></span>
+      }
+      <div class="rv-body" [class.shake]="w.fx === 'wave'">
+        <div class="rv-big">
+          <img [src]="w.src" [alt]="w.weapon + ' | ' + w.skin" decoding="async" draggable="false" />
+          @if (w.st) {
+            <span class="rv-st mono">ST™</span>
+          }
+          <span class="bar"></span>
+        </div>
+        <div class="rv-info">
+          <div class="rv-title">
+            <span class="rv-tier">{{ w.tierLabel }}</span>
+            <h2><span class="dim">{{ w.weapon }} |</span> {{ w.skin }}</h2>
+          </div>
+          <div class="rv-chips">
+            @if (isNew()) {
+              <span class="chip-new">¡NUEVO!</span>
+            } @else {
+              <span class="chip-rep">Repetida</span>
+            }
+            @if (w.wear) {
+              <span class="chip-wear">{{ w.wear }}@if (w.float !== null) { <span class="mono dim">{{ w.floatText }}</span>}</span>
+            }
+            @if (w.st) {
+              <span class="chip-st">StatTrak™</span>
+            }
+          </div>
+          @if (w.float !== null) {
+            <div class="rv-float" role="img" [attr.aria-label]="'Float ' + w.floatText + ' en la escala de desgaste'">
+              <span [style.left.%]="w.floatPct"></span>
+            </div>
+          }
+          <div class="rv-actions">
+            <button type="button" class="btn btn--primary rv-again" (click)="next()">{{ nextLabel() ?? 'Otra caja' }}</button>
+            @if (!isNew()) {
+              <button
+                type="button"
+                class="btn btn--ghost rv-dust"
+                [disabled]="converting() || converted() !== null || !saved()"
+                [attr.aria-pressed]="converted() !== null"
+                (click)="convert()"
+              >
+                {{ converted() !== null ? 'Convertida en polvo' : 'Convertir en polvo' }}
+                <span class="mono dust">+{{ fmt(converted() ?? dustValue()) }} ✦</span>
+              </button>
+            }
+            <a class="rv-inv" routerLink="/inventario">
+              Ver en el inventario
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      @if (w.fx === 'flash') {
+        <div class="rv-flash" aria-hidden="true"></div>
+      }
+      @if (w.fx === 'gold') {
+        <div class="rv-flash rv-flash--gold" aria-hidden="true"></div>
+      }
+    </div>
+  }
+
+  @if (phase() === 'idle') {
+    <div class="rl-idle">
+      @if (boosted()) {
+        <span class="rl-x2"><span class="mono">×2</span> Si sale Grado militar, vuelve a tirar</span>
+      }
+      <button type="button" class="btn btn--primary rl-open" (click)="start()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5" /><path d="M3 12h18M9 8V5h6v3" /></svg>
+        Abrir caja
+      </button>
+      <span class="rl-odds">{{ boosted() ? 'Grado militar 63,87 % · ★ 0,47 %' : 'Grado militar 79,92 % · ★ 0,26 %' }}</span>
+    </div>
+  }
+</div>

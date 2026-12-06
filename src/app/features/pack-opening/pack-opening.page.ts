@@ -28,6 +28,7 @@ import { RevealStackComponent } from './components/reveal-stack.component';
 import { FanRevealComponent } from './components/fan-reveal.component';
 import { DuelRevealComponent } from './components/duel-reveal.component';
 import { DuelCard } from './duel-pairs';
+import { CajaRuletaComponent } from './components/caja-ruleta.component';
 import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
@@ -41,7 +42,7 @@ type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, SeriesLabelPipe, RarityLabelPipe],
+  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, CajaRuletaComponent, SeriesLabelPipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
@@ -167,6 +168,7 @@ export class PackOpeningPage {
   protected async prepare(gameId = this.gameId(), expansionId = this.expansionId()): Promise<void> {
     this.stage.set('loading');
     this.saving = null;
+    this.saved.set(false);
     this.slow.set(false);
     if (this.slowTimer) clearTimeout(this.slowTimer);
     this.slowTimer = setTimeout(() => this.stage() === 'loading' && this.slow.set(true), 5000);
@@ -521,6 +523,38 @@ export class PackOpeningPage {
     }
   }
 
+  // ── Cajas de armas (CS2): la ruleta hace de sobre y de revelado (`app-caja-ruleta`). ──
+  protected readonly isCs2 = computed(() => this.gameId() === 'cs2');
+  /** El sobre ya está guardado. */
+  protected readonly saved = signal(false);
+  /** Tras «Otra caja», la siguiente se abre sola (ya has pulsado). */
+  protected readonly caseAuto = signal(false);
+  /** Objetos de la caja, para rellenar la tira. */
+  protected readonly caseCards = resource({
+    params: () => (this.isCs2() ? { expansionId: this.expansionId() } : undefined),
+    loader: ({ params }) => this.catalog.cards('cs2', params.expansionId),
+  });
+  /** Botón para seguir en una tanda («Siguiente caja · 2 de 10», «Ver resumen»); suelta, «Otra caja». */
+  protected readonly caseNext = computed(() => {
+    const n = this.batchSize();
+    if (n <= 1) return null;
+    const i = this.batchIndex();
+    return i + 1 < n ? `Siguiente caja · ${i + 2} de ${n}` : 'Ver resumen';
+  });
+
+  /** Ruleta terminada: con la caja ya guardada, otra caja (suelta) o la siguiente de la tanda. */
+  protected async caseDone(): Promise<void> {
+    try {
+      this.items.set(await this.save());
+    } catch (err) {
+      this.saveFailed(err);
+      return;
+    }
+    this.caseAuto.set(true);
+    if (this.batchSize() <= 1) this.again();
+    else this.onRevealFinished();
+  }
+
   private save(): Promise<RevealItem[]> {
     const pack = this.pack();
     if (!pack) return Promise.reject(new Error('No hay sobre'));
@@ -540,6 +574,7 @@ export class PackOpeningPage {
       this.special.set(null);
     }
     this.saving ??= this.collection.registerPack(this.gameId(), pack, extra).then((records) => {
+      this.saved.set(true);
       if (this.isDuel()) void this.submitDuel();
       const hit = hasHit(pack.cards);
       // Solo cuentan los sobres de expansiones con hit garantizado (si no: 29 sobres de Anime y el siguiente de Pokémon traía hit).

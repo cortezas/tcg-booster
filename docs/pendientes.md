@@ -85,7 +85,8 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
     `?demo=pruebas`. Ver `docs/arquitectura/juegos.md` → Cajas de armas. Falta aplicar `card-values.sql` al subir.
   - [x] Parte 2 (06-12, en local): tokens, `app-caja-art`, `app-skin-card`, `app-arma-tile`, proxy `/cs2-img/`, `/armas`.
   - [x] Parte 3 (06-12, en local): página de la caja `/cs2/:caja` (móvil y ordenador).
-  - [ ] Parte 4 ruleta · 5 abrir 10 + resumen · 6 inventario + inspección.
+  - [x] Parte 4 (06-12, en local): ruleta y revelado por rareza (`app-caja-ruleta`), probador en `/armas`.
+  - [ ] Parte 5 abrir 10 + resumen · 6 inventario + inspección.
   Prompts de Claude Design en `docs/rediseno/prompts-claude-design-cs2.md` (caja, ruleta, inventario + inspeccionar).
   El usuario quiere ver las armas/cuchillos «en 3D» en el inventario dándoles vueltas: solo hay imágenes 2D (API
   pública), así que inspección 2.5D (inclinar, girar en arco, zoom, luz que barre).

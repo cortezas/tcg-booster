@@ -29,6 +29,24 @@
         }
       }
       @case ('sealed') {
+        @if (isCs2()) {
+          @if (pack(); as p) {
+            @if (caseCards.hasValue()) {
+              @for (c of [p]; track c.seed) {
+                <app-caja-ruleta
+                  [pack]="c"
+                  [cards]="caseCards.value()"
+                  [autoStart]="batchIndex() > 0 || caseAuto()"
+                  [nextLabel]="caseNext()"
+                  [boosted]="boosted()"
+                  [saved]="saved()"
+                  (started)="onInteracted()"
+                  (done)="caseDone()"
+                />
+              }
+            }
+          }
+        } @else {
         @if (pack(); as p) {
           <div class="desk desk--sealed">
           <!-- Ordenador: cola de sobres a la izquierda. -->
@@ -160,6 +178,7 @@
             }
           </aside>
           </div>
+        }
         }
       }
       @case ('revealing') {
