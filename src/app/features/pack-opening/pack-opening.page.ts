@@ -560,7 +560,7 @@ export class PackOpeningPage {
    */
   private async pityCount(): Promise<number> {
     // 60 bastan (pity a los 30) y pesan poco: antes se bajaban 200 sobres con todas sus cartas antes de enseñar el primero.
-    const openings = await this.collection.getOpenings(60).catch(() => []);
+    const openings = await this.collection.recentOpenings(60).catch(() => []);
     const applies = new Map<string, Promise<boolean>>();
     let n = 0;
     for (const o of openings) {

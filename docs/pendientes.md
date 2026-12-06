@@ -13,6 +13,9 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   importación), Mercadillo con la carta real del catálogo, inventario fluido con muchas doradas (cartas quietas en las
   rejillas), llamadas de Social y colección sin ida y vuelta al login, expansiones sin comunes que sacaban híper en los
   huecos de comunes (polvo infinito con la tienda) y reflejo holo/inverso sin el recuadro.
+- **06-12-2026** (en local, SIN subir ni aplicar): arreglo de la base de datos saturada con varios en Social (ver
+  `docs/arquitectura/social.md` → Base de datos saturada). Falta aplicar `20261207000000_social_snapshots.sql` (con OK)
+  y subir. Actualización gorda prevista para el viernes 11-12-2026.
 - Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
   → Auditoría de trampas → Pendiente).
 
@@ -77,7 +80,10 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
   - [x] Aplicar después `20261202010000_shop_premium_qty.sql` (premium + compra de varios).
   - [ ] Probar con una cuenta real: comprar, abrir y fundir.
   - Diseño de la dorada: se sube con `gold`; las estrellas y el diseño final llegan con el rediseño (`FundidaCard`).
-- [ ] Cajas de CS2 (Counter-Strike) con animación nueva de ruleta (previsto para el finde).
+- [ ] Cajas de CS2 (Counter-Strike) con animación nueva de ruleta y abrir 10 (para la actualización del 11-12-2026).
+  Prompts de Claude Design en `docs/rediseno/prompts-claude-design-cs2.md` (caja, ruleta, inventario + inspeccionar).
+  El usuario quiere ver las armas/cuchillos «en 3D» en el inventario dándoles vueltas: solo hay imágenes 2D (API
+  pública), así que inspección 2.5D (inclinar, girar en arco, zoom, luz que barre).
 - [x] **Hotfix 01-12-2026** (subido): máximo 1.000 sobres al día por persona, especial ×0,6, hiper ×0,5, sobre dios
       1/4000, numeradas 1/40. Migración aplicada.
 - [x] **Rediseño completo v2** (subido el 04-12-2026) (`docs/prompt-claude-code-rediseno-v2.md` + prototipos en `docs/diseno-v2/`): estilos

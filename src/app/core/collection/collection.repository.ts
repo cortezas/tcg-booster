@@ -1,6 +1,7 @@
 import { CollectionEntry, GameId, PackOpening, RarityTier } from '../models';
 import type { DustItem, Wallet } from '../economy/dust';
 import type { CardMark } from './tcg-db';
+import { digestOf, OpeningDigest } from '../economy/opening-digest';
 import type { LocalImportResult } from './local-import';
 import type { ShopTarget } from '../economy/shop';
 
@@ -55,6 +56,10 @@ export abstract class CollectionRepository {
   abstract countPacksToday(): Promise<number>;
   /** Sobres abiertos desde una fecha (epoch ms), del más reciente al más antiguo. */
   abstract getOpeningsSince(since: number): Promise<PackOpening[]>;
+  /** Lo mismo, resumido (XP y retos): con cuenta lo calcula el servidor y no viajan las cartas. */
+  async getOpeningDigestsSince(since: number): Promise<OpeningDigest[]> {
+    return (await this.getOpeningsSince(since)).map(digestOf);
+  }
   /** Solo en local (en Supabase lo hace la función SQL del premio): suma polvo. */
   abstract addDust(amount: number): Promise<Wallet>;
   /** ¿Ya hay sobre del día para esa fecha local ("AAAA-MM-DD")? */

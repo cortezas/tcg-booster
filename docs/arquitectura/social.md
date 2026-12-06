@@ -48,8 +48,9 @@ Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/
 
 Canal de Supabase Realtime (`postgres_changes`, respeta RLS) sobre `pack_openings`, `golden_cards`, `trades`, `duels` y
 `market_listings` (migración `*_social_realtime.sql`, publicación `supabase_realtime`). No pinta filas sueltas: recarga
-el resource que toque, como mucho una vez cada 4 s (8 s en el perfil del amigo, filtrado por `user_id`) y solo con la
-pestaña visible. Se da de baja al salir (`DestroyRef`).
+el resource que toque, como mucho una vez cada 10 s (20 s en el perfil del amigo, filtrado por `user_id`) y solo con la
+pestaña visible. Se da de baja al salir (`DestroyRef`). Desde el 06-12-2026 `onChange` recibe las tablas que han
+cambiado y Social recarga solo lo suyo (un sobre → muro; un duelo → duelos…), no todo.
 
 ### Avisos push (`core/social/push.service.ts`)
 
@@ -166,3 +167,25 @@ guardados en el dispositivo.
   que más tiene a la que menos, y «Todas» al final); sin elegir se abre la que más cartas tiene (`selExp`) en vez de
   apilar todas y tener que bajar hasta el final. El desplegable de expansión se quitó (quedan Rareza y Orden).
 
+
+## Base de datos saturada con varios en Social (06-12-2026; en local, sin subir)
+
+Síntoma: con varios amigos a la vez, cartas que no cargan y sobres que se quedan colgados, sobre todo si alguien está en
+Social, Mercadillo o Cambios. `pg_stat_statements` (desde el 28-11): picos de 7-8 s en casi todo (el tiempo máximo) y
+guardar un sobre, normalmente 7 ms, hasta 4,6 s. Causas y arreglo:
+
+- **Agregados de Social por usuario**: `social_leaderboard` (2,4 s), `social_tier_counts` (1,2 s), `social_best_pulls`
+  (0,7 s) se calculaban en cada visita de cada uno. Migración `20261207000000_social_snapshots.sql`:
+  `social_snapshot(clave)` guarda el resultado en `social_snapshots` y lo recalcula como mucho una vez por minuto para
+  todos (cerrojo `pg_try_advisory_xact_lock`; mientras uno recalcula, los demás reciben el anterior). El cliente
+  (`SocialService.snapshot`) vuelve a las funciones de siempre si la migración no está (`db-missing`).
+- **Pase de temporada**: al arrancar se bajaban todos los sobres de la temporada con sus cartas (hasta 6.600 sobres,
+  ~15 MB). Ahora `my_opening_digests(desde)` (misma migración) devuelve un resumen por sobre (≈300 KB) y el cliente
+  suma XP y retos con `OpeningDigest` (`core/economy/opening-digest.ts`, `digestXp`, `addDigestToDay`; tests de que da
+  lo mismo que `packXp`/`addToDay`). Sin la migración, como antes.
+- **Pity y portada**: releían los 60/40 últimos sobres con sus cartas en cada sobre (11.000 lecturas). Ahora
+  `CollectionService.recentOpenings(n)` los guarda en memoria y añade delante cada sobre nuevo.
+- **Perfil**: se bajaba TODO el histórico (hasta 23.000 sobres) en cada visita y tras cada sobre. Ahora
+  `CollectionService.allOpenings()` una vez por sesión. Pendiente: pasar logros/cartas por rareza al servidor
+  (`pulled_cards` ya tiene las cartas por rareza) para no bajarlo nunca.
+- Tiempo real: ver arriba (10 s / 20 s y solo lo que cambia).

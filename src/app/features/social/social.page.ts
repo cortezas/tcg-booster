@@ -147,13 +147,15 @@ export class SocialPage {
         { table: 'duels', event: '*' },
         { table: 'market_listings', event: '*' },
       ],
-      () => {
-        this.activity.reload();
-        this.golden.reload();
-        this.duels.reload();
-        this.duelsTab()?.reload();
-        if (this.tab() === 'mercadillo') this.marketTab()?.reload();
-        void this.trades.load().catch(() => undefined);
+      (tables) => {
+        if (tables.has('pack_openings') || tables.has('golden_cards')) this.activity.reload();
+        if (tables.has('golden_cards')) this.golden.reload();
+        if (tables.has('duels')) {
+          this.duels.reload();
+          this.duelsTab()?.reload();
+        }
+        if (tables.has('market_listings') && this.tab() === 'mercadillo') this.marketTab()?.reload();
+        if (tables.has('trades')) void this.trades.load().catch(() => undefined);
       },
     );
     inject(DestroyRef).onDestroy(stop);

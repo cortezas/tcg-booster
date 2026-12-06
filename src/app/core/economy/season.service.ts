@@ -7,8 +7,9 @@ import { CollectionService } from '../collection/collection.service';
 import { GameId, PackOpening } from '../models';
 import { SocialExtrasService } from '../social/extras.service';
 import { weekStart } from './challenges';
-import { addToDay, DailyChallenge, dailyChallengeXp, dailyChallenges, DayStats, EMPTY_DAY } from './daily-challenges';
+import { addDigestToDay, DailyChallenge, dailyChallengeXp, dailyChallenges, DayStats, EMPTY_DAY } from './daily-challenges';
 import { activeSeasonBack, setSeasonBack } from './season-cosmetics';
+import { digestOf, OpeningDigest } from './opening-digest';
 import {
   ALL_REWARDS,
   cappedDay,
@@ -16,7 +17,7 @@ import {
   ELITE_PRICE,
   levelFromXp,
   localDay,
-  packXp,
+  digestXp,
   Reward,
   REWARDS,
   RewardKind,
@@ -191,7 +192,7 @@ export class SeasonService {
     effect(() => {
       const o = this.collection.lastOpening();
       if (!o || !this.loaded()) return;
-      untracked(() => this.addOpening(o));
+      untracked(() => this.addOpening(digestOf(o)));
     });
     // Aviso al subir de nivel (se recuerda el último nivel visto en este dispositivo).
     effect(() => {
@@ -215,7 +216,7 @@ export class SeasonService {
   /** Carga la temporada (una vez). */
   async load(): Promise<void> {
     if (this.loaded()) return;
-    const openings = await this.collection.getOpeningsSince(seasonStartMs()).catch(() => []);
+    const openings = await this.collection.getOpeningDigestsSince(seasonStartMs()).catch(() => []);
     for (const o of openings) this.addOpening(o, false);
     this.dayRaw.set(new Map(this.dayRaw()));
     this.dayStats.set(new Map(this.dayStats()));
@@ -231,7 +232,7 @@ export class SeasonService {
     this.loaded.set(true);
   }
 
-  private addOpening(o: Pick<PackOpening, 'id' | 'openedAt' | 'cards' | 'kind' | 'gameId'>, publish = true): void {
+  private addOpening(o: OpeningDigest, publish = true): void {
     if (o.openedAt < seasonStartMs() || o.openedAt >= seasonEndMs()) return;
     if (o.id !== undefined) {
       if (this.seenIds.has(o.id)) return;
@@ -239,9 +240,9 @@ export class SeasonService {
     }
     const day = localDay(o.openedAt);
     const map = publish ? new Map(this.dayRaw()) : (this.dayRaw() as Map<string, number>);
-    map.set(day, (map.get(day) ?? 0) + packXp(o));
+    map.set(day, (map.get(day) ?? 0) + digestXp(o));
     const stats = publish ? new Map(this.dayStats()) : (this.dayStats() as Map<string, DayStats>);
-    stats.set(day, addToDay(stats.get(day) ?? EMPTY_DAY, o));
+    stats.set(day, addDigestToDay(stats.get(day) ?? EMPTY_DAY, o));
     if (publish) {
       this.dayRaw.set(map);
       this.dayStats.set(stats);

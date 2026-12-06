@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { DAILY_PACK_LIMIT } from '../economy/limits';
+import type { OpeningDigest } from '../economy/opening-digest';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
 import { OpenedPack } from '../pack/pack.service';
 import { CardToAdd, CollectionRepository, CraftOptions } from './collection.repository';
@@ -14,6 +15,9 @@ import type { LocalImportResult } from './local-import';
  * Aviso "hemos pasado tu colección a tu cuenta" (primer login). Separado de
  * CollectionService para que la shell lo lea sin cargar la colección (p. ej. en /login).
  */
+/** Sobres recientes que se guardan en memoria (pity a los 30; la portada usa 40). */
+const RECENT_MAX = 60;
+
 @Injectable({ providedIn: 'root' })
 export class ImportNotice {
   readonly result = signal<LocalImportResult | null>(null);
@@ -188,6 +192,7 @@ export class CollectionService {
 
   /** Vuelve a leer colección, sobres y polvo (p. ej. tras aceptar un intercambio). */
   async refresh(): Promise<void> {
+    this.forgetRecent();
     await this.load();
     const [entries, packs, wallet] = await Promise.all([
       this.repo.getAll(),
@@ -214,6 +219,10 @@ export class CollectionService {
 
   getOpeningsSince(since: number): Promise<PackOpening[]> {
     return this.repo.getOpeningsSince(since);
+  }
+
+  getOpeningDigestsSince(since: number): Promise<OpeningDigest[]> {
+    return this.repo.getOpeningDigestsSince(since);
   }
 
   /** Premio de polvo en local (con cuenta lo suma el servidor al reclamar). */
@@ -279,6 +288,13 @@ export class CollectionService {
     );
     this.lastOpeningId.set(saved.id ?? null);
     this.lastOpening.set(saved);
+    if (this.recent || this.all) {
+      if (this.recent) this.recent = [saved, ...this.recent].slice(0, RECENT_MAX);
+      if (this.all) this.all = [saved, ...this.all];
+      this.recentGen++;
+    } else {
+      this.forgetRecent();
+    }
 
     this._entries.update((map) => {
       const next = new Map(map);
@@ -298,12 +314,54 @@ export class CollectionService {
     return this.repo.getOpenings(limit);
   }
 
+  /**
+   * Últimos sobres (hasta 60) guardados en memoria: el pity y «Últimas expansiones» de la portada los releían en cada
+   * sobre (11.000 lecturas de 60 sobres con sus cartas en una semana, 06-12-2026). Se bajan una vez y cada sobre nuevo
+   * se añade delante sin volver a pedirlos.
+   */
+  async recentOpenings(limit: number): Promise<PackOpening[]> {
+    if (limit > RECENT_MAX) return this.repo.getOpenings(limit);
+    if (!this.recent) {
+      const gen = this.recentGen;
+      const list = await this.repo.getOpenings(RECENT_MAX);
+      // Si mientras tanto se ha guardado un sobre o se ha recargado, esta lista ya no vale: se vuelve a pedir.
+      if (gen !== this.recentGen) return this.recentOpenings(limit);
+      this.recent = list;
+    }
+    return this.recent.slice(0, limit);
+  }
+
+  /**
+   * Todo el histórico (Perfil: logros, rachas, cartas por rareza), una vez por sesión: antes se bajaba entero en cada
+   * visita y tras cada sobre (hasta 23.000 sobres con sus cartas).
+   */
+  async allOpenings(): Promise<PackOpening[]> {
+    if (!this.all) {
+      const gen = this.recentGen;
+      const list = await this.repo.getOpenings();
+      if (gen !== this.recentGen) return this.allOpenings();
+      this.all = list;
+    }
+    return this.all;
+  }
+
+  private all: PackOpening[] | null = null;
+  private recent: PackOpening[] | null = null;
+  private recentGen = 0;
+
+  private forgetRecent(): void {
+    this.recent = null;
+    this.all = null;
+    this.recentGen++;
+  }
+
   /** Últimos sobres sin sus cartas (más rápido): solo para saber qué expansiones abriste. */
   getRecentOpeningsLight(limit: number): Promise<PackOpening[]> {
     return this.repo.getRecentOpeningsLight(limit);
   }
 
   async reset(): Promise<void> {
+    this.forgetRecent();
     await this.repo.clear();
     this._entries.set(new Map());
     this._packsOpened.set(0);

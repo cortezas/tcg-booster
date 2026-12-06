@@ -1,4 +1,5 @@
 import { PackOpening, RarityTier, tierScore } from '../models';
+import type { OpeningDigest } from './opening-digest';
 
 /**
  * Retos diarios del pase (rediseño v2, fase 10): 3 al día, iguales para todos y elegidos de forma determinista por el
@@ -36,6 +37,18 @@ interface Def {
 }
 
 /** Suma un sobre a las cuentas del día. */
+/** Suma un sobre ya resumido (`OpeningDigest`) a las estadísticas del día: misma cuenta que `addToDay`. */
+export function addDigestToDay(s: DayStats, d: Pick<OpeningDigest, 'kind' | 'gameId' | 'newCards' | 'holo' | 'ultra'>): DayStats {
+  return {
+    packs: s.packs + 1,
+    holo: s.holo + d.holo,
+    ultra: s.ultra + d.ultra,
+    newCards: s.newCards + d.newCards,
+    games: s.games.has(d.gameId) ? s.games : new Set([...s.games, d.gameId]),
+    daily: s.daily || d.kind === 'daily',
+  };
+}
+
 export function addToDay(s: DayStats, o: Pick<PackOpening, 'cards' | 'kind' | 'gameId'>): DayStats {
   let holo = 0;
   let ultra = 0;

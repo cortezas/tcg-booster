@@ -190,7 +190,7 @@ export class GamesListPage {
   private readonly recentOpenings = resource({
     params: () => this.collection.packsOpened(),
     // 40 y no 120: usa las cartas (foto de cada expansión) y era de lo más pesado; si faltan, se completa con la colección.
-    loader: () => this.collection.getOpenings(40),
+    loader: () => this.collection.recentOpenings(40),
   });
 
   protected readonly recent = computed((): RecentExpansion[] => {

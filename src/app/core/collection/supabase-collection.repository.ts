@@ -8,6 +8,7 @@ import { CardToAdd, CollectionRepository, CraftOptions, InsufficientDustError } 
 import { LocalImportResult, importLocalCollection } from './local-import';
 import { CardMark, MarkKind } from './tcg-db';
 import { ShopTarget, shopKey } from '../economy/shop';
+import { DigestRow, fromDigestRow, OpeningDigest } from '../economy/opening-digest';
 
 interface CollectionRow {
   card_id: string;
@@ -151,6 +152,17 @@ export class SupabaseCollectionRepository extends CollectionRepository {
         .range(from, to),
     );
     return rows.map(toOpening);
+  }
+
+  /** Resumen de cada sobre calculado en el servidor (`my_opening_digests`): sin él, los sobres enteros como antes. */
+  override async getOpeningDigestsSince(since: number): Promise<OpeningDigest[]> {
+    if (!knownMissing('my_opening_digests')) {
+      const { data, error } = await (await this.client()).rpc('my_opening_digests', { p_since: new Date(since).toISOString() });
+      if (!error) return ((data ?? []) as DigestRow[]).map(fromDigestRow);
+      if (!isMissingObject(error)) throw error;
+      markMissing('my_opening_digests');
+    }
+    return super.getOpeningDigestsSince(since);
   }
 
   addDust(): Promise<Wallet> {

@@ -112,10 +112,27 @@ export class SocialService {
     return this.cached('tierCounts', () => this.loadTierCounts());
   }
 
-  private async loadLeaderboard(): Promise<LeaderboardRow[]> {
-    const { data, error } = await (await this.db()).rpc('social_leaderboard');
+  /**
+   * Agregado de Social calculado en el servidor como mucho una vez por minuto PARA TODOS (`social_snapshot`): antes
+   * cada amigo en Social lo recalculaba (hasta 2,4 s de CPU) y la base de datos se saturaba (06-12-2026).
+   */
+  private async snapshot(key: string, fallbackRpc: string): Promise<Record<string, unknown>[]> {
+    const db = await this.db();
+    // Sin la migración `*_social_snapshots.sql` aplicada se vuelve a las funciones de siempre.
+    if (!knownMissing('social_snapshot')) {
+      const { data, error } = await db.rpc('social_snapshot', { p_key: key });
+      if (!error) return (data ?? []) as Record<string, unknown>[];
+      if (!isMissingObject(error)) throw error;
+      markMissing('social_snapshot');
+    }
+    const { data, error } = await db.rpc(fallbackRpc);
     if (error) throw error;
-    return (data as Record<string, unknown>[]).map((r) => ({
+    return (data ?? []) as Record<string, unknown>[];
+  }
+
+  private async loadLeaderboard(): Promise<LeaderboardRow[]> {
+    const data = await this.snapshot('leaderboard', 'social_leaderboard');
+    return data.map((r) => ({
       id: r['user_id'] as string,
       username: r['username'] as string,
       uniqueCards: Number(r['unique_cards']),
@@ -126,9 +143,8 @@ export class SocialService {
   }
 
   private async loadBestPulls(): Promise<BestPull[]> {
-    const { data, error } = await (await this.db()).rpc('social_best_pulls');
-    if (error) throw error;
-    return (data as Record<string, unknown>[]).map((r) => ({
+    const data = await this.snapshot('best_pulls', 'social_best_pulls');
+    return data.map((r) => ({
       userId: r['user_id'] as string,
       gameId: r['game_id'] as GameId,
       card: r['card'] as PulledCardRecord,
@@ -153,9 +169,8 @@ export class SocialService {
   }
 
   private async loadExpansionCounts(): Promise<ExpansionCount[]> {
-    const { data, error } = await (await this.db()).rpc('social_expansion_counts');
-    if (error) throw error;
-    return (data as Record<string, unknown>[]).map((r) => ({
+    const data = await this.snapshot('expansion_counts', 'social_expansion_counts');
+    return data.map((r) => ({
       userId: r['user_id'] as string,
       gameId: r['game_id'] as GameId,
       expansionId: r['expansion_id'] as string,
@@ -165,10 +180,9 @@ export class SocialService {
 
   /** Cartas distintas sacadas de sobres por usuario y rareza (desde rara), para los puntos. */
   private async loadTierCounts(): Promise<Map<string, Partial<Record<RarityTier, number>>>> {
-    const { data, error } = await (await this.db()).rpc('social_tier_counts');
-    if (error) throw error;
+    const data = await this.snapshot('tier_counts', 'social_tier_counts');
     const out = new Map<string, Partial<Record<RarityTier, number>>>();
-    for (const r of data as Record<string, unknown>[]) {
+    for (const r of data) {
       const user = r['user_id'] as string;
       const row = out.get(user) ?? {};
       row[r['tier'] as RarityTier] = Number(r['cards']);
@@ -331,19 +345,26 @@ export class SocialService {
    */
   live(
     watch: readonly { table: string; event?: 'INSERT' | 'UPDATE' | '*'; filter?: string }[],
-    onChange: () => void,
-    throttleMs = 4000,
+    onChange: (tables: ReadonlySet<string>) => void,
+    throttleMs = 10_000,
   ): () => void {
     if (!this.supabase.enabled) return () => undefined;
     let closed = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let channel: { unsubscribe: () => unknown } | null = null;
-    const fire = () => {
-      if (timer || closed) return;
+    // Tablas que han cambiado desde el último aviso: quien escucha recarga solo lo suyo (06-12-2026: antes cada sobre
+    // de cualquiera recargaba muro, duelos, cambios y mercadillo cada 4 s y, con varios amigos, saturaba la base de datos).
+    let changed = new Set<string>();
+    const fire = (table: string) => {
+      if (closed) return;
+      changed.add(table);
+      if (timer) return;
       timer = setTimeout(() => {
         timer = null;
+        const tables = changed;
+        changed = new Set();
         // En segundo plano no se refresca nada: al volver a la pestaña llega el siguiente cambio.
-        if (!closed && document.visibilityState === 'visible') onChange();
+        if (!closed && document.visibilityState === 'visible') onChange(tables);
       }, throttleMs);
     };
     void this.db().then((db) => {
@@ -353,7 +374,7 @@ export class SocialService {
         ch = ch.on(
           'postgres_changes' as never,
           { event: w.event ?? 'INSERT', schema: 'public', table: w.table, ...(w.filter ? { filter: w.filter } : {}) } as never,
-          fire as never,
+          (() => fire(w.table)) as never,
         );
       }
       channel = ch.subscribe();

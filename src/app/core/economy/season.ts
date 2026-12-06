@@ -1,6 +1,7 @@
 import { isDevMode } from '@angular/core';
 
 import { PackOpening, RarityTier, tierScore } from '../models';
+import type { OpeningDigest } from './opening-digest';
 
 /**
  * Pase de temporada (lógica pura). La experiencia se calcula del histórico de sobres de la temporada, como los logros:
@@ -61,6 +62,11 @@ export function levelFromXp(total: number, season: Season = SEASON): LevelInfo {
     level++;
   }
   return { level, into: level >= max ? levelCost(max, season) : left, need: levelCost(Math.min(level, max), season), total };
+}
+
+/** XP "en bruto" de un sobre ya resumido (`OpeningDigest`): misma cuenta que `packXp`. */
+export function digestXp(d: Pick<OpeningDigest, 'kind' | 'newCards' | 'ultra' | 'big'>): number {
+  return XP.pack + (d.kind === 'daily' ? XP.daily : 0) + d.newCards * XP.newCard + d.big * XP.bigHit + (d.ultra - d.big) * XP.hit;
 }
 
 /** XP "en bruto" de un sobre (antes del tope diario). */

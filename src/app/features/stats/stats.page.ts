@@ -193,7 +193,7 @@ export class StatsPage {
   /** Se recarga cuando cambia el nº de sobres abiertos. */
   protected readonly openings = resource({
     params: () => this.collection.packsOpened(),
-    loader: () => this.collection.getOpenings(),
+    loader: () => this.collection.allOpenings(),
   });
 
   /** Cartas sacadas por nivel de rareza (todas las aperturas). */
