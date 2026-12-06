@@ -24,9 +24,9 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   Star Wars: Unlimited Icons 2027 Edition añadida después (sus 15 filas de `card-values.sql` aplicadas el 06-12-2026). Próximas a
   vigilar: viernes 11-12 Digimon Ignition of X, Dragon Ball FW Reach the God, Union Arena My Hero Academia; 18-12
   Weiss Persona 30th, Godzilla BS5; 2027: OP-19, EB06, ME07, Lorcana Into the Inkdark…
-- **06-12-2026**: prototipo de **Vinilos** (solo admin, en `admin`): 6 artistas, 280 vinilos, ver
-  `docs/arquitectura/juegos.md` → Vinilos. Sus filas de `card-values.sql` sin aplicar (piden OK). Ideas pendientes:
-  fragmento de audio al revelar (iTunes), más artistas, ediciones reales con Discogs.
+- **06-12-2026**: prototipo de **Vinilos** (solo admin, en `admin`): 34 artistas, canción al revelar, disco en todas las
+  pantallas; ver `docs/arquitectura/juegos.md` → Vinilos. Ideas pendientes: ediciones reales con Discogs, sobre con
+  diseño propio (ahora la foto del artista). No va a `main` hasta que lo diga el usuario.
 - Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
   → Auditoría de trampas → Pendiente).
 

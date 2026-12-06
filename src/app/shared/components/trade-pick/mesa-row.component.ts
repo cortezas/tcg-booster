@@ -1,16 +1,18 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import { RarityLabelPipe } from '../../pipes/rarity-label.pipe';
+import { IsVinylPipe } from '../../pipes/is-vinyl.pipe';
+import { VinylComponent } from '../vinyl/vinyl.component';
 import { TradeItem } from './trade-item';
 
 /** Fila de la mesa (fase 13), 48 px: miniatura, nombre, rareza, valor ✦ y quitar ×. */
 @Component({
   selector: 'app-mesa-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RarityLabelPipe],
+  imports: [RarityLabelPipe, VinylComponent, IsVinylPipe],
   template: `
     @let c = item();
-    <img class="th" [attr.data-tier]="c.tier" [src]="c.imageSmall" alt="" loading="lazy" decoding="async" />
+    @if (c.rarity | isVinyl) { <app-vinyl mini class="th" [attr.data-tier]="c.tier" [card]="c" /> } @else { <img class="th" [attr.data-tier]="c.tier" [src]="c.imageSmall" alt="" loading="lazy" decoding="async" /> }
     <span class="t">
       <b>{{ c.name }}</b>
       <span class="rarity-pill" [attr.data-tier]="c.tier">{{ c.rarity | rarityLabel }}</span>

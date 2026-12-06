@@ -54,6 +54,8 @@ import {
   RankMemory,
   rankDeltas,
 } from './social-feed';
+import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
+import { IsVinylPipe } from '../../shared/pipes/is-vinyl.pipe';
 
 type Tab = 'muro' | 'ranking' | 'cambios' | 'duelos' | 'mercadillo';
 type Period = 'week' | 'season' | 'all' | 'today';
@@ -104,7 +106,7 @@ export interface BoardRow {
 
 @Component({
   selector: 'app-social-page',
-  imports: [DropdownComponent, RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent, DuelsTabComponent, MarketTabComponent],
+  imports: [VinylComponent, IsVinylPipe, DropdownComponent, RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent, DuelsTabComponent, MarketTabComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './social.page.html',
   styleUrl: './social.page.scss',

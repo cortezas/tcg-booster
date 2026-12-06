@@ -22,7 +22,7 @@ function item(n: number, tier: RarityTier, rarity = 'Common'): RevealItem {
 describe('RevealStackComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: FeedbackService, useValue: { tick: () => {}, charge: () => {}, reveal: () => {} } }],
+      providers: [{ provide: FeedbackService, useValue: { tick: () => {}, charge: () => {}, reveal: () => {}, song: () => {}, stopSong: () => {} } }],
     });
   });
 

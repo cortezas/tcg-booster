@@ -12,7 +12,7 @@ function item(n: number, tier: RarityTier): RevealItem {
 
 describe('FanRevealComponent (elegir el orden)', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [{ provide: FeedbackService, useValue: { reveal: () => {} } }] });
+    TestBed.configureTestingModule({ providers: [{ provide: FeedbackService, useValue: { reveal: () => {}, song: () => {} } }] });
   });
 
   function render(items: RevealItem[]) {

@@ -15,6 +15,7 @@ import {
 import { cardPlaceholder } from '../../card-placeholder';
 import { RarityTier, VinylInfo } from '../../../core/models';
 import { VinylComponent } from '../vinyl/vinyl.component';
+import { vinylOf } from '../../../core/data/vinyl';
 import { TiltService } from '../../services/tilt.service';
 
 export interface HoloCardData {
@@ -81,6 +82,7 @@ function offscreenObserver(): IntersectionObserver | null {
     '[attr.data-gold]': "golden() ? goldStyle() : null",
     '[attr.data-stars]': 'golden() || null',
     '[class.is-foil]': 'hasFoil()',
+    '[class.is-vinyl]': '!!vinylCard()',
     '[class.is-interactive]': 'interactive()',
     '[class.is-landscape]': 'isLandscape()',
     '[class.is-turned]': 'turned()',
@@ -141,8 +143,10 @@ export class HoloCardComponent {
   protected readonly failed = signal(false);
   /** Datos para `<app-vinyl>` (la imagen grande solo en la ficha). */
   protected readonly vinylCard = computed(() => {
-    const c = this.card();
-    return { ...c, imageLarge: c.imageLarge ?? c.imageSmall };
+    const c = this.card() as HoloCardData & { rarity?: string; id?: string | number; cardId?: string };
+    // También las cartas ligeras (mercadillo, feed), que solo traen la rareza: de ella sale el acabado.
+    const vinyl = vinylOf(c);
+    return vinyl ? { ...c, vinyl, imageLarge: c.imageLarge ?? c.imageSmall } : null;
   });
   /** Carta de reserva si la imagen no existe. */
   protected readonly placeholder = computed(() => cardPlaceholder(this.card().name, (this.card() as { rarity?: string }).rarity ?? ''));

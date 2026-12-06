@@ -102,7 +102,7 @@
         <div class="out__cards out__cards--give">
           <span class="dim">Das</span>
           @for (l of give(t); track l.cardId) {
-            <img class="mini" [attr.data-tier]="l.tier" [src]="l.imageSmall" [alt]="l.name" [title]="l.name" loading="lazy" />
+            @if (l.rarity | isVinyl) { <app-vinyl mini class="mini" [attr.data-tier]="l.tier" [card]="l" /> } @else { <img class="mini" [attr.data-tier]="l.tier" [src]="l.imageSmall" [alt]="l.name" [title]="l.name" loading="lazy" /> }
           }
         </div>
         <div class="out__bal">
@@ -111,7 +111,7 @@
         </div>
         <div class="out__cards">
           @for (l of get(t); track l.cardId) {
-            <img class="mini" [attr.data-tier]="l.tier" [src]="l.imageSmall" [alt]="l.name" [title]="l.name" loading="lazy" />
+            @if (l.rarity | isVinyl) { <app-vinyl mini class="mini" [attr.data-tier]="l.tier" [card]="l" /> } @else { <img class="mini" [attr.data-tier]="l.tier" [src]="l.imageSmall" [alt]="l.name" [title]="l.name" loading="lazy" /> }
           }
           <span class="dim">Pides</span>
         </div>

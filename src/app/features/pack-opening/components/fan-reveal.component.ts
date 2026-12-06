@@ -131,6 +131,7 @@ export class FanRevealComponent {
     this.entering.set(i);
     this.focusKey.update((k) => k + 1);
     this.feedback.reveal(item.pulled.tier);
+    this.feedback.song(item.pulled.card.vinyl?.preview);
     setTimeout(() => this.entering() === i && this.entering.set(-1), FX_REVEAL_MS[item.pulled.tier]);
   }
 
@@ -144,6 +145,7 @@ export class FanRevealComponent {
     this.entering.set(best);
     this.focusKey.update((k) => k + 1);
     this.feedback.reveal(items[best].pulled.tier);
+    this.feedback.song(items[best].pulled.card.vinyl?.preview);
   }
 
   /** Teclado: Espacio/Intro revela la siguiente de izquierda a derecha (o acaba). */

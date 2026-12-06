@@ -17,6 +17,8 @@ import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 import { FeedbackService } from '../../../shared/services/feedback.service';
 import { duelScore } from '../../social/duels';
 import { DuelCard, duelPairs, duelWinner } from '../duel-pairs';
+import { VinylComponent } from '../../../shared/components/vinyl/vinyl.component';
+import { IsVinylPipe } from '../../../shared/pipes/is-vinyl.pipe';
 
 /** Una pareja nueva cada 750 ms (el diseño). */
 const STEP_MS = 750;
@@ -29,7 +31,7 @@ const STEP_MS = 750;
  */
 @Component({
   selector: 'app-duel-reveal',
-  imports: [RouterLink, RarityLabelPipe],
+  imports: [VinylComponent, IsVinylPipe, RouterLink, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './duel-reveal.component.html',
   styleUrl: './duel-reveal.component.scss',

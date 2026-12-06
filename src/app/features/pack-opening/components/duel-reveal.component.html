@@ -28,7 +28,7 @@
         <li class="prow pair-in" [class.is-best]="i === lastIndex()">
           <div class="pcard">
             @if (p.mine; as c) {
-              <img class="pimg" [class.is-win]="p.result === 'win'" [attr.data-tier]="c.tier" [src]="c.imageSmall" alt="" />
+              @if (c.rarity | isVinyl) { <app-vinyl mini class="pimg" [class.is-win]="p.result === 'win'" [attr.data-tier]="c.tier" [card]="c" /> } @else { <img class="pimg" [class.is-win]="p.result === 'win'" [attr.data-tier]="c.tier" [src]="c.imageSmall" alt="" /> }
               <div class="pcard__t">
                 <b>{{ c.name }}</b>
                 <span class="rarity-pill" [attr.data-tier]="c.tier">@if (c.rarity) { {{ c.rarity | rarityLabel }} } @else { {{ c.tier }} }</span>
@@ -44,7 +44,7 @@
                 <b>{{ c.name }}</b>
                 <span class="rarity-pill" [attr.data-tier]="c.tier">@if (c.rarity) { {{ c.rarity | rarityLabel }} } @else { {{ c.tier }} }</span>
               </div>
-              <img class="pimg" [class.is-win]="p.result === 'lose'" [attr.data-tier]="c.tier" [src]="c.imageSmall" alt="" />
+              @if (c.rarity | isVinyl) { <app-vinyl mini class="pimg" [class.is-win]="p.result === 'lose'" [attr.data-tier]="c.tier" [card]="c" /> } @else { <img class="pimg" [class.is-win]="p.result === 'lose'" [attr.data-tier]="c.tier" [src]="c.imageSmall" alt="" /> }
             } @else {
               <span class="faint">—</span>
             }

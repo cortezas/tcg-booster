@@ -105,7 +105,7 @@
             @if (mc) { <span class="rarity-pill" [attr.data-tier]="mc.tier">{{ mc.name }}</span> } @else { <span class="faint small">Sin abrir</span> }
           </div>
           @if (mc) {
-            <img class="vcard" [attr.data-tier]="mc.tier" [src]="mc.imageSmall" alt="" loading="lazy" decoding="async" />
+            @if (mc.rarity | isVinyl) { <app-vinyl mini class="vcard" [attr.data-tier]="mc.tier" [card]="mc" /> } @else { <img class="vcard" [attr.data-tier]="mc.tier" [src]="mc.imageSmall" alt="" loading="lazy" decoding="async" /> }
           } @else {
             <span class="vcard vcard--back" aria-hidden="true"></span>
           }
@@ -153,7 +153,7 @@
             <div class="vsc__body">
               <div class="vside">
                 @if (mc) {
-                  <img class="vcard vcard--lg" [class.is-win]="v.result === 'win'" [attr.data-tier]="mc.tier" [src]="mc.imageSmall" alt="" loading="lazy" decoding="async" />
+                  @if (mc.rarity | isVinyl) { <app-vinyl mini class="vcard vcard--lg" [class.is-win]="v.result === 'win'" [attr.data-tier]="mc.tier" [card]="mc" /> } @else { <img class="vcard vcard--lg" [class.is-win]="v.result === 'win'" [attr.data-tier]="mc.tier" [src]="mc.imageSmall" alt="" loading="lazy" decoding="async" /> }
                 } @else { <span class="vcard vcard--lg vcard--back" aria-hidden="true"></span> }
                 <div class="vside__t">
                   <span class="who"><span class="avatar avatar--sm avatar--me" aria-hidden="true">T</span><b>Tú</b></span>
@@ -169,7 +169,7 @@
                   <b class="num big">{{ num(v.theirs) }}</b>
                 </div>
                 @if (tc) {
-                  <img class="vcard vcard--lg" [class.is-win]="v.result === 'lose'" [attr.data-tier]="tc.tier" [src]="tc.imageSmall" alt="" loading="lazy" decoding="async" />
+                  @if (tc.rarity | isVinyl) { <app-vinyl mini class="vcard vcard--lg" [class.is-win]="v.result === 'lose'" [attr.data-tier]="tc.tier" [card]="tc" /> } @else { <img class="vcard vcard--lg" [class.is-win]="v.result === 'lose'" [attr.data-tier]="tc.tier" [src]="tc.imageSmall" alt="" loading="lazy" decoding="async" /> }
                 } @else { <span class="vcard vcard--lg vcard--back" aria-hidden="true"></span> }
               </div>
             </div>

@@ -4,6 +4,8 @@ import { RarityTier } from '../../../core/models';
 /** Lo que pinta una carta en venta (rediseño fase 13). */
 export interface ListingView {
   id: number;
+  /** Id de la carta (el vinilo saca de aquí su color). */
+  cardId?: string;
   name: string;
   imageSmall: string;
   tier: RarityTier;

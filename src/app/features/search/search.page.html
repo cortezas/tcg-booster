@@ -124,7 +124,7 @@
         @for (t of topList(); track t.card.id; let i = $index) {
           <button type="button" class="row" (click)="openTop(t)">
             <span class="row__rk num">{{ i + 1 }}</span>
-            <img class="mini" [class.mini--off]="!owns(t.card.id)" [attr.data-tier]="t.tier" [src]="t.card.imageSmall" alt="" loading="lazy" decoding="async" />
+            @if (t.card.rarity | isVinyl) { <app-vinyl mini class="mini" [class.mini--off]="!owns(t.card.id)" [attr.data-tier]="t.tier" [card]="t.card" /> } @else { <img class="mini" [class.mini--off]="!owns(t.card.id)" [attr.data-tier]="t.tier" [src]="t.card.imageSmall" alt="" loading="lazy" decoding="async" /> }
             <span class="row__txt">
               <b>{{ t.card.name }}</b>
               <span class="small"><span class="rarity-pill" [attr.data-tier]="t.tier">{{ t.card.rarity | rarityLabel }}</span> · <span class="faint">{{ t.expansionName }}</span></span>

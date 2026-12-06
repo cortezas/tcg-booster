@@ -22,6 +22,8 @@ import { TradeBalanceComponent } from '../../shared/components/trade-balance/tra
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { timeAgo } from '../../shared/pipes/time-ago.pipe';
 import { ToastService } from '../../shared/services/toast.service';
+import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
+import { IsVinylPipe } from '../../shared/pipes/is-vinyl.pipe';
 
 /** Duración de «¡Trato hecho!» (el diseño: 3,1 s; la mesa se va a los 2,6 s). */
 const DEAL_MS = 3100;
@@ -51,7 +53,7 @@ export function spreadOf(lines: readonly TradeLine[]): SpreadCard[] {
  */
 @Component({
   selector: 'app-trades-inbox',
-  imports: [NgTemplateOutlet, CardSpreadComponent, TradeBalanceComponent, RarityLabelPipe],
+  imports: [VinylComponent, IsVinylPipe, NgTemplateOutlet, CardSpreadComponent, TradeBalanceComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './trades-inbox.component.html',
   styleUrl: './trades-inbox.component.scss',

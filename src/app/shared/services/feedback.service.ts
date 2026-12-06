@@ -483,6 +483,42 @@ export class FeedbackService {
     }
   }
 
+  private songEl: HTMLAudioElement | null = null;
+  private songTimers: ReturnType<typeof setTimeout>[] = [];
+
+  /**
+   * Vinilos: suena un trozo de la canción estrella del disco al revelarlo (fragmento de iTunes), con entrada y salida
+   * suaves. Respeta el interruptor de sonido; otro revelado corta el anterior.
+   */
+  song(url: string | undefined, seconds = 12): void {
+    this.stopSong();
+    if (!url || !this.sound() || !this.win) return;
+    try {
+      const el = new Audio(url);
+      el.volume = 0;
+      this.songEl = el;
+      void el.play().catch(() => undefined);
+      const fade = (from: number, to: number, ms: number) => {
+        const steps = 12;
+        for (let i = 1; i <= steps; i++) {
+          this.songTimers.push(setTimeout(() => (el.volume = Math.max(0, Math.min(1, from + ((to - from) * i) / steps))), (ms * i) / steps));
+        }
+      };
+      fade(0, 0.7, 900);
+      this.songTimers.push(setTimeout(() => fade(0.7, 0, 1200), (seconds - 1.2) * 1000));
+      this.songTimers.push(setTimeout(() => this.stopSong(), seconds * 1000));
+    } catch {
+      /* sin audio */
+    }
+  }
+
+  stopSong(): void {
+    this.songTimers.forEach(clearTimeout);
+    this.songTimers = [];
+    this.songEl?.pause();
+    this.songEl = null;
+  }
+
   private audio(): AudioContext | null {
     if (!this.sound() || !this.win) return null;
     const Ctor = this.win.AudioContext ?? (this.win as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;

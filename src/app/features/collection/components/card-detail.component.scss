@@ -1396,3 +1396,17 @@ label.btn:focus-within {
     animation: none;
   }
 }
+
+/* Vinilos: escuchar la canción estrella. */
+.song {
+  align-self: flex-start;
+  gap: 6px;
+  margin-block: 4px 8px;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+  &.on {
+    color: var(--tier, var(--accent));
+  }
+}

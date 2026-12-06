@@ -39,12 +39,14 @@ import { boostOdds, oddsText, packOdds } from '../../core/pack/pack-odds';
 import { CollectionEntry, RarityTier, TIER_LABELS, tierScore } from '../../core/models';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { withTimeout } from '../../core/util/timeout';
+import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
+import { IsVinylPipe } from '../../shared/pipes/is-vinyl.pipe';
 
 type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, CajaRuletaComponent, CajaResumenComponent, FitPackDirective, SeriesLabelPipe, RarityLabelPipe],
+  imports: [VinylComponent, IsVinylPipe, RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, CajaRuletaComponent, CajaResumenComponent, FitPackDirective, SeriesLabelPipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
@@ -141,7 +143,10 @@ export class PackOpeningPage {
   protected readonly batchGods = signal(0);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.slowTimer && clearTimeout(this.slowTimer));
+    inject(DestroyRef).onDestroy(() => {
+      if (this.slowTimer) clearTimeout(this.slowTimer);
+      this.feedback.stopSong();
+    });
     effect(() => {
       const gameId = this.gameId();
       const expansionId = this.expansionId();

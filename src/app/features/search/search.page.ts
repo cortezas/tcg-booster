@@ -27,6 +27,8 @@ import { ToastService } from '../../shared/services/toast.service';
 import { CardDetailComponent, cardNavOf, stepIn } from '../collection/components/card-detail.component';
 import { Goal, loadGoals, normalize, saveGoals } from './goals';
 import { Hit, HitSort, OwnFilter, SORT_LABELS, didYouMean, filterHits, quickPicks, sortHits } from './search';
+import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
+import { IsVinylPipe } from '../../shared/pipes/is-vinyl.pipe';
 
 /** Cartas que se pintan de golpe (luego «Ver N más»). */
 const PAGE = 48;
@@ -54,7 +56,7 @@ interface TopCard {
  */
 @Component({
   selector: 'app-search-page',
-  imports: [CardDetailComponent, CardSpreadComponent, DropdownComponent, HoloCardComponent, RarityLabelPipe],
+  imports: [VinylComponent, IsVinylPipe, CardDetailComponent, CardSpreadComponent, DropdownComponent, HoloCardComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search.page.html',
   styleUrl: './search.page.scss',

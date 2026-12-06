@@ -45,6 +45,9 @@ export interface Card {
 export interface VinylInfo {
   finish: 'black' | 'color' | 'clear' | 'picture' | 'gold' | 'signed';
   color?: string;
+  /** La canción más escuchada del disco y su fragmento de 30 s (iTunes, enlace estable), que suena al revelarlo. */
+  track?: string;
+  preview?: string;
 }
 
 /** Datos de un arma de CS2: arma y skin por separado, rango de desgaste (float) y si puede salir StatTrak™. */

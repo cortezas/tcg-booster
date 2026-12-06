@@ -30,6 +30,8 @@ import { PickCardComponent } from '../../shared/components/trade-pick/pick-card.
 import { TradeItem } from '../../shared/components/trade-pick/trade-item';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { ToastService } from '../../shared/services/toast.service';
+import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
+import { IsVinylPipe } from '../../shared/pipes/is-vinyl.pipe';
 
 type Sort = 'recent' | 'price-up' | 'price-down' | 'rarity' | 'deal';
 const SORTS: DropdownOption[] = [
@@ -55,6 +57,7 @@ interface Dupe extends TradeItem {
 function toView(l: MarketListing, me: string, owned: number, deal: boolean, expName: string): ListingView {
   return {
     id: l.id,
+    cardId: l.cardId,
     name: l.card.name,
     imageSmall: l.card.imageSmall,
     tier: l.card.tier,
@@ -77,7 +80,7 @@ function toView(l: MarketListing, me: string, owned: number, deal: boolean, expN
 @Component({
   selector: 'app-market-tab',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [VinylComponent, IsVinylPipe, 
     DropdownComponent,
     DustBoxComponent,
     HoloCardComponent,

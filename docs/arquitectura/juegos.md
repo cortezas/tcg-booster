@@ -427,13 +427,22 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 ### Vinilos (prototipo, solo admin, 06-12-2026)
 
 - `npx tsx scripts/ingest-vinyl.ts`: API pública de Deezer (sin clave; caché en `scripts/.cache/deezer`). Cada artista es
-  una expansión (Michael Jackson, Queen, The Beatles, Madonna, ABBA, Bad Bunny) con su lista de discos clave y el año
-  ORIGINAL a mano en `ARTISTS` (Deezer da el de la reedición). De Deezer: portada, canciones, sello, género y fans.
+  una expansión (34 artistas: Michael Jackson, Queen, Beatles, Taylor Swift, ROSALÍA, Pink Floyd, Héroes del Silencio…)
+  con su lista de discos clave y el año ORIGINAL a mano en `ARTISTS` (Deezer da el de la reedición). De Deezer:
+  portada, canciones, sello, género, fans y la canción más escuchada del disco («Canción estrella»).
+- Su fragmento de 30 s sale de la búsqueda de iTunes (enlaces estables; los de Deezer caducan; `HIT` elige a mano el éxito donde Deezer no acierta), ~20 búsquedas/min, caché
+  en `scripts/.cache/itunes`. Se guarda en `vinyl.track`/`vinyl.preview`: suena ~12 s al revelarlo
+  (`FeedbackService.song`, respeta el sonido; reveal-stack: la que queda delante boca arriba, también las comunes; fan-reveal) y la ficha tiene «Escuchar «canción»».
 - Cada disco sale en varias ediciones (las rarezas): Vinilo negro (común) · Vinilo de color (poco común) · Vinilo
   transparente (rara) · Con dibujo (ultra) en todos; Disco de oro (especial) en los 3 con más fans; Firmado (hiper) en
   el que más. Número `01-N/C/T/D/O/F`. Sobre «Caja de vinilos (5)» en `vinilos.pack-configs.json`.
-- `Card.vinyl` ({finish, color}) → `<app-vinyl>` (`shared/components/vinyl`): funda con el disco y la portada de
-  etiqueta (con dibujo/firmado: portada en todo el disco). Se usa en `app-holo-card` (revelado, ficha; gira con
-  `highRes`) y en la rejilla de Colección; en el resto de pantallas sale la portada. Dorso `public/backs/vinilos.jpg`.
+- `Card.vinyl` ({finish, color, track, preview}) → `<app-vinyl>` (`shared/components/vinyl`): NO parece una carta: funda
+  cuadrada con la portada abajo y el disco asomando por arriba (cabe en el hueco 5:7; al revelar sale de la funda y
+  gira). Portada de etiqueta (con dibujo/firmado: en todo el disco; firmado lleva la firma en la funda, oro una
+  pegatina). `app-holo-card` y las celdas de Colección quitan su marco con `.is-vinyl` / `:has(app-vinyl)`. Se usa en `app-holo-card` (revelado, ficha, inventario,
+  mercadillo; gira con `highRes`) y en la rejilla de Colección. Las miniaturas (Buscador, Social, cambios, duelos,
+  mercadillo, tira del revelado) usan `<app-vinyl mini class="…">` si `rareza | isVinyl`: la clase de quien la usa pone
+  el tamaño. Las cartas ligeras (feed, cambios) no traen `vinyl`: `vinylOf()` (`core/data/vinyl.ts`) saca el acabado
+  de la rareza y el color del id (`vin-<álbum>-<acabado>`). Dorso `public/backs/vinilos.jpg`.
 - Otras fuentes vistas: iTunes (portadas y fragmentos de 30 s estables, CORS abierto), MusicBrainz + Cover Art Archive
   (ediciones reales, 1 petición/s), Discogs (colores reales de cada edición, pide cuenta y clave).

@@ -177,7 +177,7 @@
         <ul class="mine">
           @for (r of myRows(); track r.v.id) {
             <li class="mine__row">
-              <img class="th" [attr.data-tier]="r.v.tier" [src]="r.v.imageSmall" alt="" loading="lazy" decoding="async" />
+              @if (r.v.rarity | isVinyl) { <app-vinyl mini class="th" [attr.data-tier]="r.v.tier" [card]="r.v" /> } @else { <img class="th" [attr.data-tier]="r.v.tier" [src]="r.v.imageSmall" alt="" loading="lazy" decoding="async" /> }
               <span class="mine__t">
                 <b>{{ r.v.name }}</b>
                 <span class="rarity-pill" [attr.data-tier]="r.v.tier">{{ r.v.rarity | rarityLabel }}</span>

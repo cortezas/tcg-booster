@@ -204,7 +204,7 @@
           <aside class="desk__prev" aria-hidden="true">
             @if (revealPrev(); as prev) {
               <span class="desk__kicker">Anterior</span>
-              <span class="mini" [attr.data-tier]="prev.pulled.tier"><img [src]="prev.pulled.card.imageSmall" alt="" /></span>
+              <span class="mini" [attr.data-tier]="prev.pulled.tier">@if (prev.pulled.card.rarity | isVinyl) { <app-vinyl mini style="width:100%;height:100%" [card]="prev.pulled.card" /> } @else { <img [src]="prev.pulled.card.imageSmall" alt="" /> }</span>
             }
           </aside>
           <div class="desk__stack">
@@ -230,7 +230,7 @@
           <div class="strip" aria-hidden="true">
             @for (it of items(); track $index; let i = $index) {
               <span class="strip__slot" [attr.data-tier]="stripShown(i) ? it.pulled.tier : null" [class.is-on]="stripShown(i)">
-                @if (stripShown(i)) { <img [src]="it.pulled.card.imageSmall" alt="" /> }
+                @if (stripShown(i)) { @if (it.pulled.card.rarity | isVinyl) { <app-vinyl mini style="width:100%;height:100%" [card]="it.pulled.card" /> } @else { <img [src]="it.pulled.card.imageSmall" alt="" /> } }
               </span>
             }
           </div>

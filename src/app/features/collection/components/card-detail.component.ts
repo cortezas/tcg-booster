@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../../shared/services/feedback.service';
 import { isMissingObject } from '../../../core/social/db-missing';
 import { DatePipe } from '@angular/common';
 import {
@@ -604,7 +605,36 @@ export class CardDetailComponent {
   private settleTimer: ReturnType<typeof setTimeout> | undefined;
   /** Girada a mano (fuera de las dos caras planas): sin la inclinación del escenario. */
   protected readonly spun = signal(false);
-  private readonly stopOnDestroy = inject(DestroyRef).onDestroy(() => this.stopSpin());
+  private readonly stopOnDestroy = inject(DestroyRef).onDestroy(() => {
+    this.stopSpin();
+    this.feedback.stopSong();
+  });
+
+  /** Vinilos: el fragmento de la canción estrella (30 s). */
+  private readonly feedback = inject(FeedbackService);
+  protected readonly songOn = signal(false);
+  /** Al pasar a otra carta, se corta. */
+  private readonly songReset = effect(() => {
+    this.card().id;
+    untracked(() => {
+      if (!this.songOn()) return;
+      clearTimeout(this.songTimer);
+      this.feedback.stopSong();
+      this.songOn.set(false);
+    });
+  });
+  private songTimer: ReturnType<typeof setTimeout> | undefined;
+  protected toggleSong(): void {
+    clearTimeout(this.songTimer);
+    if (this.songOn()) {
+      this.feedback.stopSong();
+      this.songOn.set(false);
+      return;
+    }
+    this.feedback.song(this.card().vinyl?.preview, 30);
+    this.songOn.set(true);
+    this.songTimer = setTimeout(() => this.songOn.set(false), 30000);
+  }
 
   /** Escribe el giro en el DOM (sin pasar por la detección de cambios) y decide qué cara se ve. */
   private paint(animate: boolean): void {

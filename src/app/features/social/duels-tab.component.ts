@@ -12,6 +12,8 @@ import { ToastService } from '../../shared/services/toast.service';
 import { XP } from '../../core/economy/season';
 import { bestCard, duelGroups, duelistMedal, duelRecord, DuelView } from './duels';
 import { DuelFriend, DuelSheetComponent } from './duel-sheet.component';
+import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
+import { IsVinylPipe } from '../../shared/pipes/is-vinyl.pipe';
 
 export type { DuelFriend } from './duel-sheet.component';
 
@@ -22,7 +24,7 @@ export type { DuelFriend } from './duel-sheet.component';
  */
 @Component({
   selector: 'app-duels-tab',
-  imports: [CardSpreadComponent, DuelSheetComponent, RarityLabelPipe],
+  imports: [VinylComponent, IsVinylPipe, CardSpreadComponent, DuelSheetComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './duels-tab.component.html',
   styleUrl: './duels-tab.component.scss',

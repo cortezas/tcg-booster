@@ -1263,3 +1263,12 @@ $art-window: ellipse 50% 27% at 50% calc((var(--art-top) + var(--art-bottom)) / 
 :host(.is-calm:hover) .holo__rotator {
   will-change: transform;
 }
+
+// Vinilos: sin marco de carta (la funda y el disco se dibujan solos en <app-vinyl>).
+:host(.is-vinyl) .holo__face {
+  overflow: visible;
+  background: none;
+  box-shadow: none !important;
+  &::after { display: none; }
+}
+:host(.is-vinyl) :is(.holo__shine, .holo__glare, .holo__frame) { display: none; }

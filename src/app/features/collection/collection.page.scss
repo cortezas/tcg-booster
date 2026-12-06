@@ -959,6 +959,16 @@ a:focus-visible {
     }
   }
 
+  // Vinilos: sin marco de carta, solo la funda y el disco.
+  &:has(app-vinyl) {
+    background: none !important;
+    box-shadow: none !important;
+    overflow: visible;
+    &::after {
+      display: none;
+    }
+  }
+
   &__number {
     position: absolute;
     left: 50%;
