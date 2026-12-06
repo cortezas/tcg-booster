@@ -224,6 +224,14 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
     ],
   ],
   // Anime: portadas y personajes de AniList.
+  // Counter-Strike 2: la caja en el centro (es la portada de la casilla en «Juegos») entre un AWP y un cuchillo.
+  cs2: [
+    [
+      cs2('cs2-fever-case-5a39103af835', 'AWP | Printstream', 'Encubierto', 'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_DVL0OK8Yap5M-SBC2ad_uJ_t-l9AX_qlk4k5GyAzo6ocC-QZgZxX8AjEbZY5xnrxtPjM7vnsgGIj9oTmXngznQeg3pfcPs'),
+      cs2('cs2-fever-case', 'Fever Case', 'Caja', 'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJKz2lu_XsnXwtmkJjSU91dh8bj35VTqVBP4io_frncVtqv7MPE8JaHHCj_Dl-wk4-NtFirikURy4jiGwo2udHqVaAEjDZp3EflK7EeSMnMs4w'),
+      cs2('cs2-fever-case-b7627ae71f87', '★ Nomad Knife | Damascus Steel', 'Excepcional', 'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyL6kJ_m-B1U-uaqZ6t_H_GCMWORzO9ls_R6cCW6khUz_W6Hyt-vJXifaQFzCJNzR7RZsxLsx4K0N-_m5AbZg9kXn3r93S1NvHx1o7FV4ooHb_M'),
+    ],
+  ],
   anime: [
     [
       anime('anime-anime-2010-2014-16498', 'Attack on Titan', 'Leyenda', 'media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg'),
@@ -283,6 +291,11 @@ function magic(id: string, name: string, rarity: string, url: string): ShowcaseC
 function optcg(id: string, name: string, rarity: string): ShowcaseCard {
   const url = `https://optcgapi.com/media/static/Card_Images/${id}.jpg`;
   return { id, name, rarity, imageSmall: url, imageLarge: url };
+}
+
+/** Imagen de Steam por nuestro proxy (`/cs2-img/`, ver `shared/components/cs2/cs2-img.ts`). */
+function cs2(id: string, name: string, rarity: string, path: string): ShowcaseCard {
+  return { id, name, rarity, imageSmall: `/cs2-img/${path}/256fx256f`, imageLarge: `/cs2-img/${path}/512fx512f` };
 }
 
 function tcgdex(id: string, name: string, rarity: string, path: string): ShowcaseCard {

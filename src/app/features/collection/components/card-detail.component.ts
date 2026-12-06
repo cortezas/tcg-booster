@@ -30,6 +30,7 @@ import { gameAbbr } from '../../../core/data/game-meta';
 import { reverseName } from '../../../core/data/reverse-name';
 import { dustFor, dustPlan } from '../../../core/economy/dust';
 import { CardValuesService } from '../../../core/economy/card-values.service';
+import { InspeccionComponent } from '../../../shared/components/cs2/inspeccion.component';
 import { WILDCARD_NAME, wildcardFor } from '../../../core/economy/season';
 import { SeasonService } from '../../../core/economy/season.service';
 import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../../core/models';
@@ -116,7 +117,7 @@ const STAR_TEXT = ['', '★', '★★', '★★★'];
  */
 @Component({
   selector: 'app-card-detail',
-  imports: [HoloCardComponent, CardBackComponent, DatePipe, RarityLabelPipe, RouterLink, StageTiltDirective],
+  imports: [HoloCardComponent, CardBackComponent, DatePipe, RarityLabelPipe, RouterLink, StageTiltDirective, InspeccionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card-detail.component.html',
   styleUrl: './card-detail.component.scss',
@@ -166,6 +167,15 @@ export class CardDetailComponent {
   // ── Estado de la vista ──
   protected readonly flipped = signal(false);
   protected readonly zoomed = signal(false);
+  /** «Inspeccionar» (antes «Ampliar»): el visor 2.5D de las armas, también para cartas (prueba, 06-12-2026). */
+  protected readonly inspecting = signal(false);
+  protected readonly inspectFacts = computed(() => {
+    const e = this.entry();
+    const out: { label: string; value: string; gold?: boolean }[] = [{ label: 'Copias', value: String(e?.count ?? 0) }];
+    if (e?.reverseCount) out.push({ label: this.revLabel(), value: String(e.reverseCount) });
+    out.push({ label: 'Vale', value: '✦ ' + this.dustEach().toLocaleString('es-ES'), gold: true });
+    return out;
+  });
   protected readonly zoomBig = signal(false);
   /** Hoja del móvil: media (false) o alta (true). */
   protected readonly expanded = signal(false);
@@ -797,6 +807,8 @@ export class CardDetailComponent {
   protected onKey(e: KeyboardEvent): void {
     const t = e.target as HTMLElement | null;
     const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    // Con la inspección abierta, el teclado es suyo (flechas giran, Esc la cierra).
+    if (this.inspecting()) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       if (this.zoomed()) {

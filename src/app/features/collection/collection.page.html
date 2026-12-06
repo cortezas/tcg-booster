@@ -59,6 +59,15 @@
       <section class="hero" [style.--pack]="color()" aria-label="Abrir sobres">
         <div class="hero__pack">
           <!-- El sobre real de la expansión; cambia con "¿Cuántos sobres?": 1, un abanico de 5 o 10, o la caja. -->
+          @if (isCs2()) {
+            <!-- Caja de armas: la caja dibujada (con ×10 si abres diez). -->
+            <div class="case-art" role="img" [attr.aria-label]="(qty() === 1 ? 'Caja ' : '10 cajas ') + (exp()?.name ?? '')">
+              <app-caja-art [name]="exp()?.name ?? ''" [image]="exp()?.coverUrl" [width]="caseW" [zoom]="caseZoom" [color]="color()" [eager]="true" />
+              @if (qty() > 1) {
+                <span class="packs__count num" aria-hidden="true">×{{ qty() }}</span>
+              }
+            </div>
+          } @else {
           <div class="packs" [attr.data-qty]="qty()" role="img" [attr.aria-label]="qty() === BOX_SIZE ? 'Caja de 36 sobres de ' + (exp()?.name ?? '') : qty() + (qty() === 1 ? ' sobre de ' : ' sobres de ') + (exp()?.name ?? '')">
             @if (qty() === BOX_SIZE) {
               <div class="box" aria-hidden="true">
@@ -85,6 +94,7 @@
               }
             }
           </div>
+          }
         </div>
         <div class="hero__info">
           <div class="progress">
@@ -128,12 +138,25 @@
           }
           @if (topOdds().length) {
             <ul class="odds odds--top" aria-label="Probabilidades por sobre">
+              @if (isCs2()) {
+                <!-- Cajas: las rarezas de CS2 (sin Grado militar, que sale casi siempre). -->
+                @for (o of pack()?.byRarity ?? []; track o.rarity) {
+                  @if (o.rarity !== 'Grado militar') {
+                    <li [attr.data-tier]="o.tier">
+                      <span class="odds__dot" aria-hidden="true"></span>
+                      <span class="odds__label">{{ o.rarity | rarityLabel }}</span>
+                      <span class="num">{{ o.text }}</span>
+                    </li>
+                  }
+                }
+              } @else {
               @for (o of topOdds(); track o.tier) {
                 <li [attr.data-tier]="o.tier">
                   <span class="odds__dot" aria-hidden="true"></span>
                   <span class="odds__label">{{ shortTier(o.tier) }}@if (o.tier !== 'hyper') {<span class="odds__more"> o más</span>}</span>
                   <span class="num">{{ o.text }}</span>
                 </li>
+              }
               }
             </ul>
             <button type="button" class="link odds-more" (click)="showOdds.set(true)">Ver todas las probabilidades</button>
@@ -165,9 +188,9 @@
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
             <div class="open-panel__qty">
-              <span class="muted small" id="qty-label">¿Cuántos sobres?</span>
+              <span class="muted small" id="qty-label">{{ isCs2() ? '¿Cuántas cajas?' : '¿Cuántos sobres?' }}</span>
               <div class="qty" role="radiogroup" aria-labelledby="qty-label">
-                @for (n of qtys; track n) {
+                @for (n of qtyList(); track n) {
                   <button
                     type="button"
                     role="radio"
@@ -183,10 +206,14 @@
               </div>
             </div>
             <a class="btn btn--primary open-panel__go" [routerLink]="['open']" [queryParams]="openQuery()">
-              {{ qty() === BOX_SIZE ? 'Abrir una caja (36 sobres)' : qty() === 1 ? (owned() === 0 ? 'Abrir tu primer sobre' : 'Abrir sobre') : 'Abrir ' + qty() + ' sobres' }}
+              @if (isCs2()) {
+                {{ qty() === 1 ? 'Abrir caja' : 'Abrir ' + qty() + ' cajas' }}
+              } @else {
+                {{ qty() === BOX_SIZE ? 'Abrir una caja (36 sobres)' : qty() === 1 ? (owned() === 0 ? 'Abrir tu primer sobre' : 'Abrir sobre') : 'Abrir ' + qty() + ' sobres' }}
+              }
             </a>
             <span class="open-panel__hint">
-              Los sobres de las expansiones son gratis.
+              {{ isCs2() ? 'Las cajas son gratis y cuentan para el límite de hoy.' : 'Los sobres de las expansiones son gratis.' }}
               @if (packsLeft.value(); as left) {
                 @if (left <= 100) { Te quedan <span class="num">{{ left }}</span> hoy. }
               }
@@ -212,6 +239,7 @@
               <span>Repetidas</span><span class="num tabs__n">{{ dups() }}</span>
             </button>
           </div>
+          @if (!isCs2()) {
           <div class="viewbar" role="group" aria-label="Vista">
             <button type="button" class="viewbar__btn" [class.active]="view() === 'grid'" [attr.aria-pressed]="view() === 'grid'" (click)="setView('grid')" aria-label="Cuadrícula">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>
@@ -222,9 +250,10 @@
               <span class="viewbar__label">Carpeta</span>
             </button>
           </div>
+          }
         </div>
 
-        @if (view() === 'grid') {
+        @if (view() === 'grid' || isCs2()) {
           <div class="chips" role="group" aria-label="Filtrar por rareza">
             @if (!de()) {
               <button type="button" class="chip" [class.active]="ownership() === 'fav'" [attr.aria-pressed]="ownership() === 'fav'" (click)="ownership.set(ownership() === 'fav' ? 'all' : 'fav')">Favoritas</button>
@@ -256,7 +285,9 @@
                 Convertir repetidas
               </button>
             }
-            @if (offline.progress(); as p) {
+            @if (isCs2()) {
+              <!-- Las cajas no se descargan para jugar sin conexión. -->
+            } @else if (offline.progress(); as p) {
               <span class="muted small" role="status">Descargando imágenes… {{ p.done }}/{{ p.total }}</span>
             } @else if (offline.isSaved(gameId(), expansionId())) {
               <button type="button" class="tool" (click)="downloadOffline()">
@@ -319,12 +350,37 @@
             </span>
             <div>
               <strong>Tu álbum está en blanco</strong>
-              <p>{{ total() }} cartas por descubrir. Abre tu primer sobre y empieza a llenarlo.</p>
+              <p>{{ isCs2() ? total() + ' objetos por descubrir. Abre tu primera caja y empieza a llenarla.' : total() + ' cartas por descubrir. Abre tu primer sobre y empieza a llenarlo.' }}</p>
             </div>
           </div>
         }
 
-        @if (view() === 'binder') {
+        @if (isCs2()) {
+          <!-- Cajas de armas: las armas como en el inventario; al pasar el ratón (o tocar), «Inspeccionar». -->
+          <ul class="grid grid--cs2">
+            @for (v of filtered(); track v.card.id) {
+              <li class="slot" [class.slot--missing]="v.count === 0">
+                <button
+                  type="button"
+                  class="cell cell--arma"
+                  [attr.aria-label]="'Inspeccionar ' + v.card.name + ', ' + v.card.rarity + (v.count > 0 ? ', tienes ' + v.count : ', sin conseguir')"
+                  (click)="open(v)"
+                >
+                  <app-arma-tile [card]="v.card" [float]="v.count > 0 ? floatOf(v.card.id) : null" [stattrak]="v.reverse > 0" />
+                  @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
+                  <span class="cell__inspect" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4M11 8v6M8 11h6" /></svg>
+                    Inspeccionar
+                  </span>
+                </button>
+                <span class="slot__name" aria-hidden="true">{{ v.card.name }}</span>
+                <span class="slot__num" [attr.data-cs]="v.card.rarity === 'Excepcional' ? 'rare-special' : null" aria-hidden="true">{{ v.card.rarity | rarityLabel }}</span>
+              </li>
+            } @empty {
+              <li class="empty muted">No hay objetos con este filtro.</li>
+            }
+          </ul>
+        } @else if (view() === 'binder') {
           <div class="binder" (pointerdown)="onBinderDown($event)" (pointerup)="onBinderUp($event)">
             <ul class="binder__page" [attr.aria-label]="'Página ' + (page() + 1) + ' de ' + pages()">
               @for (v of binderSlots(); track v.card.id) {
@@ -425,6 +481,18 @@
     </ul>
     <p class="muted tiny">@if (boost.value(); as b) { Con el ×2 de {{ b }} (doble de hits). } @else { Sin contar eventos. } Sin el hit garantizado ni el sobre dios.</p>
   </div>
+}
+
+@if (inspecting(); as v) {
+  <app-inspeccion
+    [card]="v.card"
+    [float]="v.count > 0 ? floatOf(v.card.id) : null"
+    [stattrak]="v.reverse > 0"
+    [count]="v.count"
+    [expansionName]="exp()?.name ?? ''"
+    [dust]="inspectDust(v)"
+    (closed)="inspecting.set(null)"
+  />
 }
 
 @if (selected(); as s) {

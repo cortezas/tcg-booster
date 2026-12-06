@@ -93,7 +93,7 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   atribución obligatoria). Rareza por fama (nº de Wikipedias) dentro de cada temporada: Icono, Estrella, Crack,
   Destacado, Titular, Base. Sobre de 8 (fútbol) y 6 (NBA). Imágenes de thumb/upload.wikimedia.org (CORS sí; en `sw.js`).
 
-### Cajas de armas · CS2 (`adapters/cs2`, en pruebas: `adminOnly`)
+### Counter-Strike 2 · cajas de armas (`adapters/cs2`, en pruebas: `adminOnly`)
 
 - `npx tsx scripts/ingest-cs2.ts`: **CSGO-API** (ByMykel, GitHub; datos del juego ordenados, imágenes del CDN de Steam,
   PNG transparente ~512×384). Cada caja (42, tipo `Case`) es una expansión con sus skins y su bote ★ (cuchillos y
@@ -119,19 +119,21 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 - **Imágenes por `/cs2-img/`** (`cs2Img(url, tamaño)`): proxy de `vercel.json` y `proxy.conf.json` hacia el CDN de Steam,
   que no manda CORS (la inspección usa la imagen como `mask-image`, que exige el mismo origen) y así el service worker
   las guarda. `256` pide la versión de 256 px (≈30 KB en vez de 72).
-- **Página de la caja** (`features/cs2-case/caja.page.ts`): ruta `/cs2/:caja` con `canMatch` antes de la colección
-  genérica. Selector de las 42 cajas (progreso solo de las que tienes algo: carga esas cartas), caja flotando, «Salió
-  el / Has sacado / Coste: Gratis», barra de colección por rareza, «Abrir caja» y «Abrir 10» (`?sobres=10`, sin coste
-  de polvo: el diseño pedía 250 ✦ y se cambió por el límite diario), banner del ×2, probabilidades (lo que te falta;
-  tachada la normal con el ×2), StatTrak™ y desgaste, y el contenido de mejor a peor + la tarjeta ★. Móvil una
-  columna; desde 960 px dos (380 px + contenido, 4-5 columnas).
+- **Página de la caja** = la colección de siempre (`features/collection`, ruta `/cs2/:caja`; la página propia del diseño
+  se quitó el 06-12-2026: «no tenía la sintonía» del resto). Con `isCs2()`: la caja dibujada (`<app-caja-art>`) en vez
+  del sobre, «¿Cuántas cajas?» 1 o 10, «Abrir caja», probabilidades por rareza de CS2 y la rejilla con TODO el contenido
+  (también los ★: cuchillos y guantes de verdad, no una tarjeta dorada) de la más rara a la menos y los ★ al final, con
+  `<app-arma-tile>` (las que faltan apagadas, con nombre: en el juego el contenido es público). Al pasar el ratón sale
+  «Inspeccionar» y al tocar se abre la inspección 2.5D (no la ficha). Sin vista carpeta ni descarga sin conexión.
+  El holo inverso de CS2 se llama StatTrak™ (`reverseName`). En «Juegos» es «Counter-Strike 2» (CS2, Videojuegos) con
+  la Fever Case de portada (`SHOWCASE.cs2`).
 - **Ruleta** (`pack-opening/components/caja-ruleta.component.ts`): en `/cs2/:caja/open` la pantalla de apertura de
   siempre (límite, eventos, guardado, tandas) cambia el sobre y el revelado por la ruleta. Fases idle → opening (0,85 s)
   → spin (60 objetos, ganador en el 52, UNA transición de 3,6 s; el 45 % se queda en el borde y avanza 0,45 s) → land
   (0,6 s) → pause (solo ★, 1,2 s) → reveal. Más rápida que el diseño (6,3 s) a petición del usuario (06-12). Tics con `FeedbackService.tick()` programados invirtiendo la curva.
   Se guarda al pulsar «Abrir caja» (`started`). Revelado por rareza: destello (Restringido/Clasificado), onda roja con
   temblor (Encubierto), rayos y chispas doradas (★); ¡NUEVO!/Repetida, desgaste con float y StatTrak™; «Otra caja»
-  (la siguiente empieza sola), «Convertir en polvo» si es repetida, «Ver en el inventario». En tandas, «Siguiente
+  (la siguiente empieza sola), «Convertir en polvo» si es repetida, «Ver la caja» (antes «Ver en el inventario»). En tandas, «Siguiente
   caja · 2 de 10». «Saltar», tocar y reducir movimiento van al revelado. Probador con rareza forzada en `/armas`.
 - **Abrir 10** (`?sobres=10`): cada caja con su ruleta («Siguiente caja · 2 de 10»), o «Abrir todas» (en la ruleta y
   en el revelado) para guardar de golpe las que quedan sin ruleta (`caseSkipAll` en la página). Al final,
@@ -159,7 +161,12 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   amigo las enseñan enteras) y `styles.scss` pone `object-fit: contain` a cualquier `<img>` de Steam o `/cs2-img/`
   (miniaturas de cambios, duelos y mercadillo). Social con armas no se ha probado de verdad: sin cuenta no hay Social y
   CS2 es solo de admin; revisarlo al publicarlo.
-- Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026), implementado entero.
+- **Inspección también para cartas** (prueba, 06-12-2026): en la ficha, «Ampliar» pasa a «Inspeccionar» y abre el
+  mismo visor con `kind="carta"` (imagen vertical 63:88, color de su rareza, brillo recortado con bordes redondos en
+  vez de máscara —las imágenes de cartas no son del mismo origen—, hoja con copias, holo inverso y polvo). Con el
+  visor abierto la ficha no atiende al teclado. El zoom antiguo (`zoomed`) sigue en el código sin botón.
+- La ruleta funde también a los lados la banda de fondo (antes se veía el corte a izquierda y derecha).
+- Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026), implementado; la página de la caja sigue la de colección.
 
 ### League of Legends · Skins (`adapters/lol`)
 

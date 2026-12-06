@@ -563,3 +563,27 @@
     animation: none !important;
   }
 }
+
+/* Cartas: el color es el de su rareza y la carta tiene bordes redondos (el brillo se recorta igual). */
+:host(.is-carta) {
+  --cs: var(--tier, #8a90a6);
+  .entry img,
+  .shine,
+  .sweep {
+    border-radius: 4.5% / 3.2%;
+    object-fit: cover;
+  }
+  .shine,
+  .sweep {
+    overflow: hidden;
+  }
+  .d3 {
+    transform: translateZ(-3px);
+  }
+  .d2 {
+    transform: translateZ(-2px);
+  }
+  .d1 {
+    transform: translateZ(-1px);
+  }
+}

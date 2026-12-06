@@ -29,7 +29,9 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
   selector: 'app-inspeccion',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[attr.data-cs]': 'key()',
+    '[attr.data-cs]': 'carta() ? null : key()',
+    '[attr.data-tier]': 'carta() ? tier() : null',
+    '[class.is-carta]': 'carta()',
     '[class.is-desk]': 'desk',
     '(document:keydown)': 'onDocKey($event)',
     '(window:resize)': 'fit()',
@@ -70,7 +72,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
           <div class="pivot" [style.transform]="transform()" [style.transition]="trans()">
             <div class="sway" [class.on]="!touched()">
               <div class="entry" [class.kd-a]="entry() > 0 && entry() % 2 === 1" [class.kd-b]="entry() > 0 && entry() % 2 === 0">
-                <img class="mirror" [src]="src()" alt="" draggable="false" [style.transform]="'translateY(' + objH() * 0.62 + 'px) scaleY(-1)'" />
+                <img class="mirror" [src]="src()" alt="" draggable="false" [style.transform]="'translateY(' + objH() * (carta() ? 1.03 : 0.62) + 'px) scaleY(-1)'" />
                 <img class="depth d3" [src]="src()" alt="" draggable="false" />
                 <img class="depth d2" [src]="src()" alt="" draggable="false" />
                 <img class="depth d1" [src]="src()" alt="" draggable="false" />
@@ -123,11 +125,15 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
       <section class="panel" aria-label="Datos del objeto">
         <div class="p-title">
-          <span class="tier">{{ tierLabel() }}</span>
-          <h2><span class="dim">{{ weapon() }} |</span> {{ skin() }}</h2>
+          <span class="tier">{{ carta() ? rarityText() : tierLabel() }}</span>
+          @if (carta()) {
+            <h2>{{ card().name }}</h2>
+          } @else {
+            <h2><span class="dim">{{ weapon() }} |</span> {{ skin() }}</h2>
+          }
           <span class="dim sub">{{ expansionName() }} · tienes <span class="mono strong">{{ count() }}</span></span>
         </div>
-        @if (wear(); as w) {
+        @if (!carta() && wear(); as w) {
           <div class="wear">
             <div class="wear__top">
               <span>{{ w.label }} <span class="mono dim">· {{ w.code }}</span></span>
@@ -139,6 +145,18 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
             <div class="wear__legend mono" aria-hidden="true"><span>RF</span><span>CN</span><span>AD</span><span>BD</span><span>DP</span><span>1,00</span></div>
           </div>
         }
+        @if (carta()) {
+          @if (facts().length) {
+            <dl class="facts">
+              @for (f of facts(); track f.label) {
+                <div>
+                  <dt>{{ f.label }}</dt>
+                  <dd class="mono" [class.gold]="f.gold">{{ f.value }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        } @else {
         <dl class="facts">
           <div>
             <dt>StatTrak™</dt>
@@ -153,6 +171,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
             <dd class="mono gold">✦ {{ dust().toLocaleString('es-ES') }}</dd>
           </div>
         </dl>
+        }
         @if (canOffer() || canConvert()) {
           <div class="actions">
             @if (canOffer()) {
@@ -181,6 +200,13 @@ export class InspeccionComponent {
   readonly dust = input(0);
   readonly canOffer = input(false);
   readonly canConvert = input(false);
+  /** «carta»: la misma inspección para cartas (imagen vertical, sin desgaste ni StatTrak™). */
+  readonly kind = input<'arma' | 'carta'>('arma');
+  /** Cartas: nivel de rareza (color, `data-tier`) y rareza en texto. */
+  readonly tier = input<string | null>(null);
+  readonly rarityText = input('');
+  /** Cartas: datos de la hoja (copias, holo inverso, polvo…). */
+  readonly facts = input<readonly { label: string; value: string; gold?: boolean }[]>([]);
   readonly closed = output<void>();
   readonly offer = output<void>();
   readonly convert = output<void>();
@@ -189,13 +215,17 @@ export class InspeccionComponent {
   protected readonly desk = typeof window !== 'undefined' && window.matchMedia('(min-width: 960px)').matches;
   private readonly reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  protected readonly carta = computed(() => this.kind() === 'carta');
   protected readonly key = computed(() => cs2RarityKey(this.card().rarity));
-  protected readonly special = computed(() => this.card().rarity === 'Excepcional');
+  protected readonly special = computed(() => !this.carta() && this.card().rarity === 'Excepcional');
   protected readonly tierLabel = computed(() => cs2RarityLabel(this.card().rarity));
   protected readonly weapon = computed(() => this.card().cs2?.weapon ?? this.card().name.split(' | ')[0]);
   protected readonly skin = computed(() => this.card().cs2?.skin ?? this.card().name.split(' | ')[1] ?? '');
-  protected readonly src = computed(() => cs2Img(this.card().imageSmall, 512));
-  protected readonly mask = computed(() => `url("${this.src()}")`);
+  protected readonly src = computed(() =>
+    this.carta() ? this.card().imageLarge || this.card().imageSmall : cs2Img(this.card().imageSmall, 512),
+  );
+  /** Las cartas son rectángulos: el brillo va recortado con bordes redondos, sin máscara (y sin pedir CORS). */
+  protected readonly mask = computed(() => (this.carta() ? 'none' : `url("${this.src()}")`));
   protected readonly wear = computed(() => {
     const f = this.float();
     return f === null || f === undefined ? null : wearOf(f);
@@ -216,18 +246,25 @@ export class InspeccionComponent {
   private readonly vh = signal(typeof window !== 'undefined' ? window.innerHeight : 844);
 
   /** Tamaño del arma: las imágenes de Steam son 4:3 (el arma ocupa casi todo el ancho). */
-  protected readonly objW = computed(() =>
-    this.desk
+  protected readonly objW = computed(() => {
+    if (this.carta()) {
+      // Carta 63:88, que quepa de alto.
+      const h = this.desk ? this.vh() * 0.68 : this.stageH() * 0.78;
+      return Math.round(Math.min((h * 63) / 88, this.desk ? 440 : this.vw() - 80));
+    }
+    return this.desk
       ? Math.round(Math.min(clamp((this.vw() - 460) * 0.78, 420, 760), this.vh() * 0.85))
-      : Math.round(clamp(this.vw() - 16, 240, 440)),
-  );
-  protected readonly objH = computed(() => Math.round(this.objW() * 0.75));
+      : Math.round(clamp(this.vw() - 16, 240, 440));
+  });
+  protected readonly objH = computed(() => Math.round(this.objW() * (this.carta() ? 88 / 63 : 0.75)));
+  /** Qué parte de la caja ocupa la imagen hacia abajo (las armas tienen aire arriba y abajo). */
+  private readonly fill = computed(() => (this.carta() ? 1 : 0.72));
   /** Alto del escenario: en el móvil va de la cabecera a la hoja de datos (el CSS usa el mismo alto). */
   protected readonly stageH = computed(() => (this.desk ? this.vh() : Math.max(260, Math.min(560, this.vh() - 74 - this.panelH()))));
   /** Alto de la hoja de datos en el móvil (se mide). */
   private readonly panelH = signal(330);
   protected readonly sceneTop = computed(() => Math.round(this.stageH() * (this.desk ? 0.42 : 0.46) - this.objH() / 2));
-  protected readonly floorTop = computed(() => this.sceneTop() + Math.round(this.objH() * 0.86));
+  protected readonly floorTop = computed(() => this.sceneTop() + Math.round(this.objH() * (0.5 + this.fill() / 2) + (this.carta() ? 22 : 0)));
   private readonly R = computed(() => Math.round(this.objW() * 0.35));
   protected readonly transform = computed(
     () =>
@@ -238,7 +275,7 @@ export class InspeccionComponent {
     this.drag() ? 'none' : 'transform .5s cubic-bezier(.2,.8,.2,1), background-position .5s, width .5s',
   );
   protected readonly refl = computed(() => Math.round(50 - this.ry() * 1.1 + this.rx() * 0.7));
-  protected readonly shTop = computed(() => this.sceneTop() + Math.round(this.objH() / 2 + this.objH() * 0.3 * this.zoom()));
+  protected readonly shTop = computed(() => this.sceneTop() + Math.round(this.objH() / 2 + this.objH() * (this.fill() / 2 - 0.06) * this.zoom()) + (this.carta() ? 16 : 0));
   protected readonly shW = computed(() => {
     const cosY = Math.cos((this.ry() * Math.PI) / 180);
     return Math.round((this.objW() * 0.78 * Math.abs(cosY) + this.objW() * 0.18) * this.zoom());

@@ -1257,3 +1257,92 @@ a:focus-visible {
     color: var(--text);
   }
 }
+
+// ───────────── Cajas de armas (CS2) ─────────────
+.case-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 8px 0 4px;
+  .packs__count {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    z-index: 2;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+}
+.cell--arma {
+  aspect-ratio: auto;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  border-radius: 11px;
+  &::after {
+    display: none;
+  }
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-3px);
+  }
+  .cell__count {
+    z-index: 2;
+  }
+}
+// «Inspeccionar» al pasar el ratón o con el foco del teclado (en el móvil se toca y se abre directamente).
+.cell__inspect {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translate(-50%, 6px);
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-2),
+    transform var(--dur-2) var(--ease-out);
+  z-index: 3;
+}
+@media (hover: hover) {
+  .cell--arma:hover .cell__inspect {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.cell--arma:focus-visible .cell__inspect {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.grid--cs2 .slot__name {
+  display: block;
+}
+.grid--cs2 .slot__num {
+  font-family: inherit;
+  &[data-cs] {
+    color: #f7d774;
+  }
+}
+// Las que te faltan, apagadas como las cartas que faltan (pero se ve cuál es: en el juego el contenido es público).
+.slot--missing .cell--arma app-arma-tile {
+  filter: saturate(0.35) brightness(0.62);
+}
+.slot--missing .cell--arma:hover app-arma-tile,
+.slot--missing .cell--arma:focus-visible app-arma-tile {
+  filter: none;
+}

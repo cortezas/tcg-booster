@@ -156,6 +156,9 @@
   top: 12px;
   bottom: 12px;
   background: linear-gradient(180deg, rgba(18, 21, 30, 0), rgba(18, 21, 30, 0.9) 20%, rgba(18, 21, 30, 0.9) 80%, rgba(18, 21, 30, 0));
+  /* Se funde también a los lados (antes la banda acababa en seco y se veía el corte a izquierda y derecha). */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
 }
 .rl-strip__track {
   position: absolute;
@@ -165,8 +168,8 @@
   top: 6px;
   padding: 14px 0;
   height: calc(var(--H) + 28px);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
 }
 .rl-strip__row {
   display: flex;

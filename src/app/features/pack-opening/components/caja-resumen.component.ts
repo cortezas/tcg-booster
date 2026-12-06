@@ -131,8 +131,8 @@ const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
                 <span class="mono gold">+{{ fmt(converted() ?? repesDust()) }} ✦</span>
               </button>
             }
-            <a class="rz-inv" routerLink="/inventario">
-              Ver en el inventario
+            <a class="rz-inv" [routerLink]="['/cs2', expansion().id]">
+              Ver la caja
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </a>
           </div>

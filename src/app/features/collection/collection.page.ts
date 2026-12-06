@@ -30,6 +30,11 @@ function readView(): ViewMode {
 import { CardDetailComponent, CardNav, cardNavOf, stepIn } from './components/card-detail.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
+import { ArmaTileComponent } from '../../shared/components/cs2/arma-tile.component';
+import { CajaArtComponent } from '../../shared/components/cs2/caja-art.component';
+import { InspeccionComponent } from '../../shared/components/cs2/inspeccion.component';
+import { CS2_RARITY_ORDER } from '../../core/data/adapters/cs2/cs2-rarities';
+import { bestFloats } from '../inventory/inventory';
 
 type OwnershipFilter = 'all' | 'owned' | 'missing' | 'dups' | 'fav' | 'wish';
 type ViewMode = 'grid' | 'binder';
@@ -49,7 +54,7 @@ interface CardView {
 
 @Component({
   selector: 'app-collection-page',
-  imports: [RouterLink, CardDetailComponent, RarityLabelPipe, SeriesLabelPipe, PackThumbComponent],
+  imports: [RouterLink, CardDetailComponent, RarityLabelPipe, SeriesLabelPipe, PackThumbComponent, ArmaTileComponent, CajaArtComponent, InspeccionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection.page.html',
   styleUrl: './collection.page.scss',
@@ -129,14 +134,38 @@ export class CollectionPage {
     if (!this.data.hasValue()) return [];
     const entries = this.entries();
     const mine = this.collection.entries();
-    return this.data.value().cards.map((c) => ({
+    const list = this.data.value().cards.map((c) => ({
       ...c,
       count: entries.get(c.card.id)?.count ?? 0,
       reverse: entries.get(c.card.id)?.reverseCount ?? 0,
       // Viendo a un amigo: la tiene repetida y a ti te falta (candidata a cambio).
       forYou: !!this.de() && (entries.get(c.card.id)?.count ?? 0) >= 2 && !mine.has(c.card.id),
     }));
+    // Cajas de armas: como en el juego, de la más rara a la menos y los ★ (cuchillos y guantes) al final.
+    if (this.isCs2()) {
+      const rank = (r: string) => (r === 'Excepcional' ? 99 : CS2_RARITY_ORDER.indexOf(r));
+      list.sort((a, b) => rank(a.card.rarity) - rank(b.card.rarity) || a.card.name.localeCompare(b.card.name));
+    }
+    return list;
   });
+
+  // ── Cajas de armas (CS2): misma página que el resto, con la caja, armas y la inspección 2.5D ──
+  protected readonly isCs2 = computed(() => this.gameId() === 'cs2');
+  /** Mejor float de cada arma que tienes (del histórico; solo en las cajas). */
+  private readonly floats = resource({
+    params: () => (this.isCs2() && !this.de() ? this.collection.packsOpened() : undefined),
+    loader: async () => bestFloats(await this.collection.allOpenings()),
+  });
+  protected floatOf(id: string): number | null {
+    return this.floats.hasValue() ? (this.floats.value().get(id) ?? null) : null;
+  }
+  protected readonly inspecting = signal<CardView | null>(null);
+  /** Ancho de la caja dibujada: como el sobre en el móvil y más grande en el panel del ordenador. */
+  protected readonly caseW = typeof window !== 'undefined' && window.matchMedia('(min-width: 960px)').matches ? 270 : 140;
+  protected readonly caseZoom = this.caseW > 200 ? 1.45 : 1;
+  protected inspectDust(v: CardView): number {
+    return this.values.dust({ gameId: 'cs2', expansionId: this.expansionId(), rarity: v.card.rarity, tier: v.tier });
+  }
 
   protected readonly owned = computed(() => this.views().filter((v) => v.count > 0).length);
   protected readonly total = computed(() => this.views().length);
@@ -318,6 +347,8 @@ export class CollectionPage {
   /** Cuántos sobres seguidos (1, 5 o 10); los que no caben en el límite de hoy se desactivan. */
   /** 36 = caja (se abre como siempre, con la caja animada). */
   protected readonly qtys = [1, 5, 10, BOX_SIZE] as const;
+  /** Cajas de armas: 1 o 10 (la caja de 36 sobres no tiene sentido). */
+  protected readonly qtyList = computed((): readonly (1 | 5 | 10 | typeof BOX_SIZE)[] => (this.isCs2() ? [1, 10] : this.qtys));
   protected readonly BOX_SIZE = BOX_SIZE;
   protected readonly qty = signal<1 | 5 | 10 | typeof BOX_SIZE>(1);
   /** Barra de abrir sobres plegada en el móvil (solo el botón de abrir); se recuerda en este dispositivo. */
@@ -358,6 +389,10 @@ export class CollectionPage {
 
   /** Tocar una carta abre su ficha (si te falta, la ficha para conseguirla; en la de un amigo, solo las suyas). */
   protected open(view: CardView): void {
+    if (this.isCs2()) {
+      this.inspecting.set(view);
+      return;
+    }
     if (view.count > 0 || !this.de()) this.selected.set(view);
   }
 

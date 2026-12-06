@@ -24,7 +24,7 @@ export const GAMES: readonly Game[] = [
   { id: 'comics', name: 'Cómics · Marvel y DC', enabled: true, accentColor: '#e23636', emoji: '💥' },
   { id: 'anime', name: 'Anime', enabled: true, accentColor: '#ff4f8b', emoji: '🌸' },
   // Cajas de armas (CS2): en pruebas hasta que estén la página de la caja, la ruleta y el inventario (06-12-2026).
-  { id: 'cs2', name: 'Cajas de armas · CS2', enabled: true, adminOnly: true, accentColor: '#ff9f43', emoji: '🔫' },
+  { id: 'cs2', name: 'Counter-Strike 2', enabled: true, adminOnly: true, accentColor: '#ff9f43', emoji: '🔫' },
   // Juegos de la ingesta automática (scripts/ingest-auto.ts): van en "Más juegos".
   ...AUTO_GAMES.map((g): Game => ({ id: g.id, name: g.name, enabled: true, auto: true, accentColor: g.accent, emoji: '' })),
 ];
