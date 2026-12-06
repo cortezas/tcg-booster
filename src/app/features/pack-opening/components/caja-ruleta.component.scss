@@ -135,8 +135,10 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 20px;
-  height: var(--H);
+  /* Con margen arriba y abajo: la máscara recorta todo lo que sale de la caja, y el ganador se agranda. */
+  top: 6px;
+  padding: 14px 0;
+  height: calc(var(--H) + 28px);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
 }
@@ -164,8 +166,10 @@
     opacity 0.45s,
     box-shadow 0.45s;
   img {
+    position: absolute;
+    inset: 7% 7% 10%;
     width: 86%;
-    height: 86%;
+    height: 83%;
     object-fit: contain;
     filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
     user-select: none;
@@ -193,7 +197,7 @@
   .rl-tile.is-win {
     opacity: 1;
     z-index: 2;
-    transform: scale(1.14) translateY(-6px);
+    transform: scale(1.08);
     box-shadow:
       0 0 0 2px var(--cs),
       0 0 30px color-mix(in srgb, var(--cs) 66%, transparent);
@@ -322,8 +326,10 @@
     0 30px 60px rgba(0, 0, 0, 0.55);
   animation: rv-in 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
   img {
+    position: absolute;
+    inset: 6% 6% 9%;
     width: 88%;
-    height: 88%;
+    height: 85%;
     object-fit: contain;
     filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6));
   }

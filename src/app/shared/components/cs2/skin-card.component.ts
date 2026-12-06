@@ -71,8 +71,10 @@ import { cs2Img } from './cs2-img';
         linear-gradient(180deg, color-mix(in srgb, var(--cs) 38%, var(--bg)), color-mix(in srgb, var(--cs) 12%, var(--bg)));
     }
     img {
+      position: absolute;
+      inset: 4% 7% 6%;
       width: 86%;
-      height: 92%;
+      height: 90%;
       object-fit: contain;
       filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
       user-select: none;
