@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, HostListener, inject, inp
 import { RouterLink } from '@angular/router';
 
 import { CollectionService } from '../../../core/collection/collection.service';
+import { InspeccionComponent } from '../../../shared/components/cs2/inspeccion.component';
 import { CS2_RARITY_ORDER, cs2RarityKey } from '../../../core/data/adapters/cs2/cs2-rarities';
 import { CardValuesService } from '../../../core/economy/card-values.service';
 import { Card, Expansion } from '../../../core/models';
@@ -19,11 +20,11 @@ const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
  */
 @Component({
   selector: 'app-caja-resumen',
-  imports: [RouterLink, ArmaTileComponent],
+  imports: [RouterLink, ArmaTileComponent, InspeccionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.is-desk]': 'desk', '[style.zoom]': 'scale()' },
+  host: { '[class.is-desk]': 'desk', '[style.max-width.px]': '1320 * scale()' },
   template: `
-    <div class="rz">
+    <div class="rz" [style.zoom]="scale()">
       <header class="rz-head">
         <a class="rz-close" [routerLink]="['/cs2', expansion().id]" aria-label="Cerrar el resumen">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -45,7 +46,9 @@ const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
       <div class="rz-body">
         @if (best(); as b) {
           <section class="rz-best" [attr.data-cs]="b.key" aria-label="Lo mejor de la tirada">
-            <img [src]="b.src" alt="" decoding="async" draggable="false" />
+            <button type="button" class="rz-best__img" [attr.aria-label]="'Inspeccionar ' + b.weapon + ' | ' + b.skin" (click)="inspect.set(b)">
+              <img [src]="b.src" alt="" decoding="async" draggable="false" />
+            </button>
             <div class="rz-best__info">
               <span class="rz-best__tier">Lo mejor · {{ b.tierLabel }}</span>
               <strong><span class="dim">{{ b.weapon }} |</span> {{ b.skin }}</strong>
@@ -85,12 +88,12 @@ const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
             <ol class="rz-grid" aria-label="Resultados, de mejor a peor">
               @for (k of list(); track $index; let i = $index) {
                 <li [style.animation-delay.s]="i * 0.05" [attr.aria-label]="k.aria">
-                  <div class="tile">
+                  <button type="button" class="tile" [attr.aria-label]="'Inspeccionar ' + k.weapon + ' | ' + k.skin" (click)="inspect.set(k)">
                     <app-arma-tile [card]="k.card" [float]="k.floatNum" [stattrak]="k.st" [wide]="desk" />
                     @if (k.isNew) {
                       <span class="dot-new" aria-hidden="true"></span>
                     }
-                  </div>
+                  </button>
                   @if (desk) {
                     <span class="tname"><span class="dim">{{ k.weapon }} |</span> {{ k.skin }}</span>
                     <span class="tmeta"><span>{{ k.isNew ? 'Nuevo' : 'Repetido' }}</span><span class="mono gold">✦ {{ fmt(k.dust) }}</span></span>
@@ -136,6 +139,17 @@ const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
         </div>
       </div>
     </div>
+    @if (inspect(); as k) {
+      <app-inspeccion
+        [card]="k.card"
+        [float]="k.floatNum"
+        [stattrak]="k.st"
+        [count]="countOf(k.card.id)"
+        [expansionName]="expansion().name"
+        [dust]="k.dustPlain"
+        (closed)="inspect.set(null)"
+      />
+    }
   `,
   styleUrl: './caja-resumen.component.scss',
 })
@@ -168,6 +182,11 @@ export class CajaResumenComponent {
     this.scale.set(this.fit());
   }
   protected readonly view = signal<'grid' | 'list'>('grid');
+  /** Arma abierta en la inspección 2.5D. */
+  protected readonly inspect = signal<{ card: Card; floatNum: number | null; st: boolean; dustPlain: number } | null>(null);
+  protected countOf(id: string): number {
+    return this.collection.entries().get(id)?.count ?? 1;
+  }
   protected readonly converting = signal(false);
   protected readonly converted = signal<number | null>(null);
 

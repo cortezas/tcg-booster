@@ -14,6 +14,7 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { CollectionService } from '../../../core/collection/collection.service';
+import { InspeccionComponent } from '../../../shared/components/cs2/inspeccion.component';
 import { Cs2RarityKey, cs2RarityKey } from '../../../core/data/adapters/cs2/cs2-rarities';
 import { CardValuesService } from '../../../core/economy/card-values.service';
 import { Card } from '../../../core/models';
@@ -79,7 +80,7 @@ const spinTime = bezierTimeAt(0.05, 0.75, 0.12, 1);
  */
 @Component({
   selector: 'app-caja-ruleta',
-  imports: [RouterLink, CajaArtComponent],
+  imports: [RouterLink, CajaArtComponent, InspeccionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.data-phase]': 'phase()',
@@ -157,6 +158,9 @@ export class CajaRuletaComponent implements OnInit {
     };
   });
   protected readonly isNew = computed(() => this.wasNew());
+  /** Inspección 2.5D del arma que ha salido (tocando la imagen). */
+  protected readonly inspecting = signal(false);
+  protected readonly ownedCount = computed(() => this.collection.entries().get(this.pulled().card.id)?.count ?? 1);
   protected readonly dustValue = computed(() => {
     const p = this.pulled();
     return this.values.dust({ gameId: 'cs2', expansionId: p.card.expansionId, rarity: p.card.rarity, tier: p.tier }, !!p.reverse);

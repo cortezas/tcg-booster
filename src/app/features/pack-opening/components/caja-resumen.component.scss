@@ -420,3 +420,23 @@
     animation: none;
   }
 }
+
+/* Tocar un arma abre la inspección 2.5D. */
+button.tile,
+.rz-best__img {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+  border-radius: 11px;
+}
+.rz-best__img {
+  flex: none;
+  width: auto;
+}
+:host(.is-desk) .rz-best__img {
+  align-self: center;
+}

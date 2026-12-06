@@ -141,7 +141,25 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   En ordenador se escala con la pantalla (CSS `zoom`, base 1.400 × 720, ×1-×1,7), casillas apaisadas (`wide`) y la
   lista con altura máxima. Ruleta y resumen sin fondo propio (sobre el de la página). Armas siempre rectas en
   `app-arma-tile` (giradas, como en el diseño, se veían «tumbadas»; usuario, 06-12).
-- Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026). Falta: inventario con armas e inspección 2.5D.
+- **Inventario con armas**: la pestaña «Cartas» pasa a «Objetos» si tienes armas; las armas salen con
+  `<app-arma-tile>` (forma de carta, desgaste, ST, punto de nuevo en la esquina) y su valor en polvo (✦) en vez de €;
+  el resumen dice «✦ N en armas». Filtros extra «Armas» y «StatTrak™» (solo si tienes alguna). El float que se enseña
+  es el **mejor** que has sacado de esa skin (`bestFloats()` sobre `allOpenings()`, solo se pide si tienes armas):
+  la colección guarda copias, no objetos sueltos. «Por expansión» las agrupa en «Cajas de armas» con la caja dibujada
+  (`<app-caja-art>`) y enlaza a la página de la caja.
+- **Inspección 2.5D** (`shared/components/cs2/inspeccion.component.ts`): se abre al tocar un arma en el inventario,
+  en el revelado de la ruleta («Inspeccionar») y en el resumen ×10. Pivote detrás del arma
+  (`translate scale translateZ(-R) rotateY rotateX translateZ(R)`, R = 35 % del ancho), grosor con 3 copias oscuras,
+  reflejo en el suelo, brillo que se mueve con el giro y otro que barre (máscaras con la misma imagen: necesitan el
+  proxy `/cs2-img/`). Ratón/1 dedo gira (±70°/±28°), rueda o pellizco hace zoom (1-3,5) y con zoom arrastrar mueve;
+  doble clic o 0 centra; flechas, + y −; Esc cierra; foco atrapado. Los ★ entran girando («Repetir entrada»).
+  Caja de 4:3 (las imágenes de Steam lo son). En el móvil el escenario ocupa lo que deja la hoja de datos (se mide).
+  El resumen ×10 escala ahora su `.rz` interior (no el host): un `zoom` en un ancestro agrandaba también la inspección.
+- **Resto de la app**: el adaptador de CS2 marca las armas `fit: 'contain'` (fichas, buscador, mercadillo y perfil de
+  amigo las enseñan enteras) y `styles.scss` pone `object-fit: contain` a cualquier `<img>` de Steam o `/cs2-img/`
+  (miniaturas de cambios, duelos y mercadillo). Social con armas no se ha probado de verdad: sin cuenta no hay Social y
+  CS2 es solo de admin; revisarlo al publicarlo.
+- Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026), implementado entero.
 
 ### League of Legends · Skins (`adapters/lol`)
 

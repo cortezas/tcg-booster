@@ -84,13 +84,17 @@
         <span class="rv-wave rv-wave--2" aria-hidden="true"></span>
       }
       <div class="rv-body" [class.shake]="w.fx === 'wave'">
-        <div class="rv-big">
-          <img [src]="w.src" [alt]="w.weapon + ' | ' + w.skin" decoding="async" draggable="false" />
+        <button type="button" class="rv-big" [attr.aria-label]="'Inspeccionar ' + w.weapon + ' | ' + w.skin" (click)="inspecting.set(true)">
+          <img [src]="w.src" alt="" decoding="async" draggable="false" />
           @if (w.st) {
             <span class="rv-st mono">ST™</span>
           }
+          <span class="rv-zoom" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4M11 8v6M8 11h6" /></svg>
+            Inspeccionar
+          </span>
           <span class="bar"></span>
-        </div>
+        </button>
         <div class="rv-info">
           <div class="rv-title">
             <span class="rv-tier">{{ w.tierLabel }}</span>
@@ -145,6 +149,19 @@
         <div class="rv-flash rv-flash--gold" aria-hidden="true"></div>
       }
     </div>
+  }
+
+  @if (inspecting()) {
+    @let w = win();
+    <app-inspeccion
+      [card]="w.card"
+      [float]="w.float"
+      [stattrak]="w.st"
+      [count]="ownedCount()"
+      [expansionName]="pack().expansion.name"
+      [dust]="dustValue()"
+      (closed)="inspecting.set(false)"
+    />
   }
 
   @if (phase() === 'idle') {

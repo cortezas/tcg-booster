@@ -3,10 +3,12 @@ import { DUST_VALUE } from '../../core/economy/dust';
 import {
   EMPTY_FILTER,
   InvItem,
+  bestFloats,
   bulkDuplicates,
   dustSelection,
   filterItems,
   mapLimit,
+  matchesState,
   sortItems,
   summarizeExpansions,
 } from './inventory';
@@ -92,5 +94,23 @@ describe('inventario', () => {
     });
     expect(out).toEqual([10, 20, 30, 40, 50]);
     expect(max).toBe(2);
+  });
+
+  it('armas: filtros «Armas» y «StatTrak™»', () => {
+    const ak = item('ak', 'ultra', 1, { arma: { float: 0.1, st: true, dust: 120 } }, { gameId: 'cs2' });
+    const glock = item('gl', 'rare', 2, { arma: { float: null, st: false, dust: 10 } }, { gameId: 'cs2' });
+    const carta = item('c', 'rare', 1);
+    expect([ak, glock, carta].filter((i) => matchesState(i, 'arma')).map((i) => i.entry.cardId)).toEqual(['ak', 'gl']);
+    expect([ak, glock, carta].filter((i) => matchesState(i, 'st')).map((i) => i.entry.cardId)).toEqual(['ak']);
+  });
+
+  it('armas: mejor float (el más bajo) de cada una, solo de CS2', () => {
+    const f = bestFloats([
+      { gameId: 'cs2', cards: [{ cardId: 'ak', float: 0.3 }, { cardId: 'kn' }] },
+      { gameId: 'cs2', cards: [{ cardId: 'ak', float: 0.12 }] },
+      { gameId: 'pokemon', cards: [{ cardId: 'ak', float: 0.01 }] },
+    ]);
+    expect(f.get('ak')).toBe(0.12);
+    expect(f.has('kn')).toBeFalse();
   });
 });

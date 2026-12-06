@@ -17,6 +17,8 @@ export interface InvItem {
   favorite: boolean;
   /** Conseguida en los últimos 7 días. */
   isNew: boolean;
+  /** Arma de CS2: mejor float que has sacado (null = sin dato o sin desgaste), StatTrak™ y polvo por copia. */
+  arma?: { float: number | null; st: boolean; dust: number };
 }
 
 export type InvSort = 'value' | 'rarity' | 'recent' | 'copies' | 'name';
@@ -28,13 +30,17 @@ export const SORT_LABELS: Record<InvSort, string> = {
   name: 'Nombre',
 };
 
-export type InvState = 'dup' | 'gold' | 'new' | 'fav';
+export type InvState = 'dup' | 'gold' | 'new' | 'fav' | 'arma' | 'st';
 export const STATE_LABELS: Record<InvState, string> = {
   dup: 'Repetidas',
   gold: 'Fundidas',
   new: 'Nuevas',
   fav: 'Favoritas',
+  arma: 'Armas',
+  st: 'StatTrak™',
 };
+/** Estados que solo salen si tienes armas de CS2. */
+export const ARMA_STATES: ReadonlySet<InvState> = new Set(['arma', 'st']);
 
 export interface InvFilter {
   /** Vacío = todos. */
@@ -79,6 +85,10 @@ export function matchesState(item: InvItem, state: InvState): boolean {
       return item.isNew;
     case 'fav':
       return item.favorite;
+    case 'arma':
+      return !!item.arma;
+    case 'st':
+      return !!item.arma?.st;
   }
 }
 
@@ -137,6 +147,20 @@ export function dustSelection(
 /** "Todas las repetidas" del modo selección: sin fundidas y sin ultra o mejor (las buenas se eligen a mano). */
 export function bulkDuplicates(items: readonly InvItem[]): InvItem[] {
   return items.filter((i) => selectable(i) && tierScore(i.tier) < tierScore('ultra'));
+}
+
+/** Mejor float (el más bajo) de cada arma en el histórico de aperturas. */
+export function bestFloats(openings: Iterable<{ gameId: string; cards: readonly { cardId: string; float?: number }[] }>): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const o of openings) {
+    if (o.gameId !== 'cs2') continue;
+    for (const c of o.cards) {
+      if (c.float === undefined) continue;
+      const prev = out.get(c.cardId);
+      if (prev === undefined || c.float < prev) out.set(c.cardId, c.float);
+    }
+  }
+  return out;
 }
 
 /** Resumen de una expansión en la vista "Por expansión". */

@@ -111,6 +111,8 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
 
 ### Inventario (`features/inventory`, rediseño v2, `/inventario`)
 
+- Armas de CS2 (pestaña «Objetos», filtros Armas/StatTrak™, inspección 2.5D): `docs/arquitectura/juegos.md` → Cajas de armas.
+
 - Todas tus cartas de todos los juegos sin entrar en cada expansión. Resumen arriba: cartas, distintas, valor (€) y
   repetidas. Barra "Todo el juego": tus distintas / cartas de todos los juegos públicos; las dos cifras sin los juegos
   de pruebas (`adminOnly`: Fútbol y NBA), también para el admin (03-12-2026: antes tus cartas de fútbol sí contaban

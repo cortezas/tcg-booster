@@ -16,7 +16,11 @@ import { Card, Expansion, Game, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABE
 import { TradeDraftService } from '../../core/social/trade-draft.service';
 import { CardDetailComponent, cardNavOf, stepIn } from '../collection/components/card-detail.component';
 import { useCardPlaceholder } from '../../shared/card-placeholder';
+import { ArmaTileComponent } from '../../shared/components/cs2/arma-tile.component';
+import { CajaArtComponent } from '../../shared/components/cs2/caja-art.component';
+import { InspeccionComponent } from '../../shared/components/cs2/inspeccion.component';
 import {
+  ARMA_STATES,
   EMPTY_FILTER,
   ExpansionSummary,
   InvFilter,
@@ -25,6 +29,7 @@ import {
   InvState,
   SORT_LABELS,
   STATE_LABELS,
+  bestFloats,
   bulkDuplicates,
   dustSelection,
   filterItems,
@@ -51,7 +56,7 @@ const PAGE = 60;
  */
 @Component({
   selector: 'app-inventory-page',
-  imports: [DropdownComponent, RouterLink, CardDetailComponent, GameIconComponent, HoloCardComponent],
+  imports: [DropdownComponent, RouterLink, CardDetailComponent, GameIconComponent, HoloCardComponent, ArmaTileComponent, CajaArtComponent, InspeccionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory.page.html',
   styleUrl: './inventory.page.scss',
@@ -71,7 +76,20 @@ export class InventoryPage {
   protected readonly tierLabels = TIER_LABELS;
   protected readonly sortLabels = SORT_LABELS;
   protected readonly sorts = Object.keys(SORT_LABELS) as InvSort[];
-  protected readonly states = Object.keys(STATE_LABELS) as InvState[];
+  /** Estados del filtro: «Armas» y «StatTrak™» solo si tienes armas de CS2. */
+  protected readonly states = computed(() =>
+    (Object.keys(STATE_LABELS) as InvState[]).filter((s) => this.hasArmas() || !ARMA_STATES.has(s)),
+  );
+  /** Tienes armas de CS2: la pestaña pasa a llamarse «Objetos». */
+  protected readonly hasArmas = computed(() => {
+    for (const e of this.collection.entries().values()) if (e.gameId === 'cs2') return true;
+    return false;
+  });
+  /** Mejor float de cada arma (del histórico de aperturas; solo se pide si tienes armas). */
+  private readonly floats = resource({
+    params: () => (this.hasArmas() ? this.collection.packsOpened() : undefined),
+    loader: async () => bestFloats(await this.collection.allOpenings()),
+  });
   protected readonly stateLabels = STATE_LABELS;
 
   /** "Cartas" o "Por expansión". */
@@ -152,7 +170,18 @@ export class InventoryPage {
       const rev = Math.min(entry.reverseCount ?? 0, entry.count);
       const unit = p?.t ?? null;
       const revUnit = p ? (p.r ?? p.t) : null;
+      const isArma = entry.gameId === 'cs2';
+      const floats = this.floats.hasValue() ? this.floats.value() : null;
       out.push({
+        ...(isArma
+          ? {
+              arma: {
+                float: card.cs2?.float ? (floats?.get(entry.cardId) ?? null) : null,
+                st: rev > 0,
+                dust: this.values.dust({ gameId: entry.gameId, expansionId: entry.expansionId, rarity: card.rarity, tier: d.tierOf(card.rarity) }),
+              },
+            }
+          : {}),
         entry,
         card,
         tier: d.tierOf(card.rarity),
@@ -200,6 +229,8 @@ export class InventoryPage {
     for (const e of this.collection.entries().values()) n += Math.max(0, e.count - 1);
     return n;
   });
+  /** Lo que valen en polvo todas tus armas (no tienen precio en euros). */
+  protected readonly armaDust = computed(() => this.items().reduce((n, i) => n + (i.arma ? i.arma.dust * i.entry.count : 0), 0));
   protected readonly totalValue = computed(() => this.items().reduce((n, i) => n + i.value, 0));
 
   // ── Filtros y orden ──
@@ -234,7 +265,7 @@ export class InventoryPage {
   protected readonly tierDropdownValue = computed(() => (this.filter().tiers.size === 1 ? [...this.filter().tiers][0] : ''));
   protected readonly stateCounts = computed(() => {
     const out = {} as Record<InvState, number>;
-    for (const s of this.states) out[s] = this.items().filter((i) => matchesState(i, s)).length;
+    for (const s of this.states()) out[s] = this.items().filter((i) => matchesState(i, s)).length;
     return out;
   });
 
@@ -321,7 +352,36 @@ export class InventoryPage {
       this.confirmDust.set(false);
       return;
     }
-    this.detail.set(item);
+    if (item.arma) this.inspect.set(item);
+    else this.detail.set(item);
+  }
+
+  // ── Inspección de un arma ──
+  protected readonly inspect = signal<InvItem | null>(null);
+  /** Lo que se inspecciona, al día (después de convertir cambian las copias). */
+  protected readonly inspected = computed(() => {
+    const i = this.inspect();
+    return i ? (this.items().find((x) => x.entry.cardId === i.entry.cardId) ?? i) : null;
+  });
+  protected offerOne(item: InvItem): void {
+    this.drafts.draft.set({ gameId: item.entry.gameId, cardIds: [item.entry.cardId] });
+    void this.router.navigate(['/social'], { queryParams: { tab: 'amigos' } });
+  }
+  protected async convertOne(item: InvItem): Promise<void> {
+    const sel = dustSelection([item], (i) =>
+      this.values.dust({ gameId: i.entry.gameId, expansionId: i.entry.expansionId, rarity: i.card.rarity, tier: i.tier }),
+    );
+    if (!sel.items.length || this.busy()) return;
+    this.busy.set(true);
+    try {
+      await this.collection.dustDuplicates(sel.items);
+      this.msg.set({ ok: true, text: `Convertidas ${sel.copies.toLocaleString('es-ES')} copias en ${sel.dust.toLocaleString('es-ES')} de polvo.` });
+    } catch (err) {
+      console.error(err);
+      this.msg.set({ ok: false, text: 'No se pudo convertir en polvo. Inténtalo otra vez.' });
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   // ── Modo selección ──
@@ -412,7 +472,7 @@ export class InventoryPage {
       this.collection.entries().values(),
       (g, e) => {
         const m = meta.get(`${g}/${e}`);
-        return m ? { name: m.name, logo: m.logoUrl || m.coverUrl || null, releaseDate: m.releaseDate, total: m.totalCards } : null;
+        return m ? { name: m.name, logo: (g === 'cs2' ? m.coverUrl : m.logoUrl || m.coverUrl) || null, releaseDate: m.releaseDate, total: m.totalCards } : null;
       },
       (key) => (loaded.get(key)?.prices ? (values.get(key) ?? 0) : null),
     );
@@ -430,7 +490,7 @@ export class InventoryPage {
         return {
           gameId,
           game,
-          name: game?.name ?? gameId,
+          name: gameId === 'cs2' ? 'Cajas de armas' : (game?.name ?? gameId),
           color: game?.accentColor ?? '#888',
           abbr: game ? gameAbbr(game) : gameId,
           rows: rows.sort(sorter),
@@ -454,6 +514,12 @@ export class InventoryPage {
 
   protected ariaFor(i: InvItem): string {
     const parts = [i.card.name, TIER_LABELS[i.tier], i.expansionName, `${i.entry.count} ${i.entry.count === 1 ? 'copia' : 'copias'}`];
+    if (i.arma) {
+      const f = i.arma.float;
+      if (f !== null) parts.push(`float ${f.toFixed(4).replace('.', ',')}`);
+      if (i.arma.st) parts.push('StatTrak');
+      parts.push(`vale ${i.arma.dust.toLocaleString('es-ES')} de polvo`);
+    }
     if (i.golden) parts.push('fundida');
     if (i.price !== null) parts.push(euros(i.price));
     if (this.selecting()) parts.push(selectable(i) ? (this.selected().has(i.entry.cardId) ? 'seleccionada' : 'sin seleccionar') : 'no se puede seleccionar');

@@ -87,7 +87,8 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
   - [x] Parte 3 (06-12, en local): página de la caja `/cs2/:caja` (móvil y ordenador).
   - [x] Parte 4 (06-12, en local): ruleta y revelado por rareza (`app-caja-ruleta`), probador en `/armas`.
   - [x] Parte 5 (06-12, en local): abrir 10 con «Abrir todas» y resumen ×10 (`app-caja-resumen`).
-  - [ ] Parte 6 inventario con armas + inspección 2.5D; revisar mercadillo, cambios y duelos.
+  - [x] Parte 6 inventario con armas + inspección 2.5D; armas enteras en mercadillo, cambios y duelos.
+  - [ ] Al publicar CS2 (quitar `adminOnly`): probar Social con armas con una cuenta real (cambios, duelos, mercadillo).
   Prompts de Claude Design en `docs/rediseno/prompts-claude-design-cs2.md` (caja, ruleta, inventario + inspeccionar).
   El usuario quiere ver las armas/cuchillos «en 3D» en el inventario dándoles vueltas: solo hay imágenes 2D (API
   pública), así que inspección 2.5D (inclinar, girar en arco, zoom, luz que barre).

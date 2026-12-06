@@ -937,3 +937,24 @@ app-game-icon.abbr {
     }
   }
 }
+
+/* Armas de CS2 (diseño InvArmas*): tarjeta con forma de carta, precio en polvo y la caja en «Por expansión». */
+.item__card.is-arma app-arma-tile {
+  border-radius: 7px;
+}
+.item__dust {
+  color: #f7d774;
+}
+.set__logo.is-case {
+  width: 62px;
+  height: 48px;
+  overflow: visible;
+}
+.gold-dust { color: #f7d774; }
+/* En las armas, arriba a la derecha va «ST»: el punto de nuevo sale en la esquina. */
+.item__card.is-arma .item__new {
+  right: -3px;
+  top: -3px;
+  width: 11px;
+  height: 11px;
+}

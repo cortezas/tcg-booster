@@ -1226,3 +1226,12 @@ select option {
     min-height: 38px;
   }
 }
+
+/*
+ * Miniaturas sueltas de armas de CS2 (mercadillo, cambios, duelos usan un <img> con forma de carta y `cover`): el arma
+ * entera, sin recortar. Las imágenes vienen de Steam o del proxy `/cs2-img/`.
+ */
+img[src*='steamstatic.com/economy/image'],
+img[src^='/cs2-img/'] {
+  object-fit: contain !important;
+}
