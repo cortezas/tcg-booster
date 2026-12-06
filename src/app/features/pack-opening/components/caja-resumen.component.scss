@@ -1,6 +1,9 @@
 :host {
   display: block;
   width: 100%;
+  /* En pantallas anchas no se estira: las armas se veían enormes. */
+  max-width: 1180px;
+  margin: 0 auto;
   color: var(--text);
 }
 .mono {
@@ -323,6 +326,7 @@
 .rz-dust {
   height: 50px;
   border-radius: 14px;
+  white-space: nowrap;
 }
 .rz-inv {
   height: 46px;
@@ -380,10 +384,14 @@
   }
   .rz-actions {
     flex-direction: row;
-    .rz-again,
-    .rz-dust {
+    .rz-again {
       flex: 1;
       height: 56px;
+    }
+    .rz-dust {
+      flex: 1.2;
+      height: 56px;
+      padding: 0 14px;
     }
     .rz-inv {
       height: 56px;

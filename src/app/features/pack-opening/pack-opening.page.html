@@ -1,4 +1,6 @@
 <section class="page opening" [attr.data-stage]="stage()">
+  <!-- El resumen de las cajas trae su propia cabecera (con cerrar). -->
+  @if (!(isCs2() && stage() === 'summary')) {
   <header class="page-header op-head">
     <a class="back-link" [routerLink]="['/', gameId(), expansionId()]" aria-label="Cerrar y volver a la expansión"></a>
     <a class="op-close" [routerLink]="['/', gameId(), expansionId()]" aria-label="Cerrar y volver a la expansión">
@@ -16,6 +18,7 @@
       }
     </div>
   </header>
+  }
 
   <div class="stage">
     @switch (stage()) {
