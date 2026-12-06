@@ -53,8 +53,7 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
   de hoy a quien quieras. Ver `docs/arquitectura/economia.md`.
 - [ ] **Contratos**: hechos al estilo de CS2 (06-12-2026, en local): repetidas de una rareza → una de la siguiente
   (`/contratos`, armas y cartas). Ver `docs/arquitectura/economia.md` → Contratos.
-  - [ ] Con cuenta: aplicar `20261208000000_cs2_contracts_case_limit.sql` (`trade_up`, `contract_log`, límite de 300
-    cajas) — pedir permiso. Hasta entonces, con cuenta salen pero no se pueden firmar.
+  - [x] Con cuenta: `20261208000000_cs2_contracts_case_limit.sql` aplicada (06-12-2026). Se firman en la rama `admin`.
   - [x] Rediseño de Claude Design hecho en 4 partes (sello, «Puede salir», firma en su componente, estados) y repetidas
     a lo ancho con fotos en «Puede salir» (06-12-2026, en local).
 - [x] **Versión mejorada de una carta tocha**: fundir 10 copias en su versión dorada con diseño propio (marco de oro,
@@ -99,8 +98,9 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
   - [ ] Al publicar CS2 (quitar `adminOnly`): probar Social con armas con una cuenta real (cambios, duelos, mercadillo).
   - [x] Economía (06-12, en local): polvo de los ★ por grupo (5.000 → 1.175 ✦), límite propio de 300 cajas al día,
     comprar y vender armas desde la caja y contratos.
-  - [ ] Al subir: aplicar `supabase/card-values.sql` regenerado (valores nuevos de CS2) y
-    `20261208000000_cs2_contracts_case_limit.sql` (límite de 300 cajas y contratos) — pedir permiso.
+  - [x] Aplicados el 06-12-2026 con OK del usuario: `supabase/card-values.sql` regenerado (valores nuevos de CS2) y
+    `20261208000000_cs2_contracts_case_limit.sql` (límite de 300 cajas y contratos). El código sigue fuera de `main`:
+    se prueba en la rama `admin` (https://tcg-booster-git-admin-cortezas-projects.vercel.app, protegida con Vercel).
   Prompts de Claude Design en `docs/rediseno/prompts-claude-design-cs2.md` (caja, ruleta, inventario + inspeccionar).
   El usuario quiere ver las armas/cuchillos «en 3D» en el inventario dándoles vueltas: solo hay imágenes 2D (API
   pública), así que inspección 2.5D (inclinar, girar en arco, zoom, luz que barre).
