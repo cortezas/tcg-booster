@@ -13,6 +13,10 @@
   flex-direction: column;
   align-items: center;
   gap: 24px;
+
+  @media (max-width: 1023px) and (max-height: 800px) {
+    gap: 12px;
+  }
 }
 
 .pack {
@@ -24,6 +28,19 @@
   outline: none;
   animation: float 3.2s ease-in-out infinite;
   perspective: 1200px;
+
+  // Móvil: también limitado por el alto. Con la barra de estado del iPhone el sobre empujaba los botones fuera y había
+  // scroll. ~470 px = cabecera, avisos, selectores de sobres, pista, botón y racha.
+  @media (max-width: 1023px) {
+    width: min(
+      64vw,
+      260px,
+      max(200px, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 470px) / 1.72))
+    );
+  }
+  @media (min-width: 1024px) {
+    width: min(260px, max(220px, calc((100dvh - 470px) / 1.72)));
+  }
   // Sombra con box-shadow en las caras: un filter aquí aplanaría el 3D y rompería el giro.
 
   &:focus-visible {
