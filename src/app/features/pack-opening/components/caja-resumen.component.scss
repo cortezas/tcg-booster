@@ -2,7 +2,7 @@
   display: block;
   width: 100%;
   /* En pantallas anchas no se estira: las armas se veían enormes. */
-  max-width: 1180px;
+  max-width: 1320px;
   margin: 0 auto;
   color: var(--text);
 }
@@ -22,11 +22,8 @@
   color: #f7d774;
 }
 .rz {
-  border-radius: 22px;
-  padding: 16px 14px 20px;
-  background:
-    radial-gradient(90% 40% at 50% 20%, rgba(255, 93, 93, 0.14), transparent 70%),
-    #06070b;
+  /* Sin fondo propio: se funde con la página (dos fondos distintos quedaban raros). */
+  padding: 4px 0 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -343,10 +340,11 @@
 /* Ordenador */
 :host(.is-desk) {
   .rz {
-    padding: 28px 32px 32px;
-    background:
-      radial-gradient(45% 60% at 22% 50%, rgba(255, 93, 93, 0.14), transparent 70%),
-      #06070b;
+    /* Centrado en la pantalla en vez de arrinconado arriba. */
+    min-height: calc(100dvh - 140px);
+    justify-content: center;
+    padding: 24px 0 32px;
+    gap: 24px;
   }
   .rz-title h2 {
     font-size: 26px;
@@ -354,16 +352,17 @@
   .rz-body {
     flex-direction: row;
     gap: 40px;
-    align-items: flex-start;
+    align-items: stretch;
   }
   .rz-best {
     flex: none;
-    width: 380px;
+    width: 400px;
     padding: 40px 28px;
     flex-direction: column;
+    justify-content: center;
     gap: 26px;
     img {
-      width: 300px;
+      width: 320px;
     }
   }
   .rz-best__info {
