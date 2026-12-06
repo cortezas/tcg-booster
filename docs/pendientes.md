@@ -13,9 +13,10 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   importación), Mercadillo con la carta real del catálogo, inventario fluido con muchas doradas (cartas quietas en las
   rejillas), llamadas de Social y colección sin ida y vuelta al login, expansiones sin comunes que sacaban híper en los
   huecos de comunes (polvo infinito con la tienda) y reflejo holo/inverso sin el recuadro.
-- **06-12-2026** (en local, SIN subir ni aplicar): arreglo de la base de datos saturada con varios en Social (ver
-  `docs/arquitectura/social.md` → Base de datos saturada). Falta aplicar `20261207000000_social_snapshots.sql` (con OK)
-  y subir. Actualización gorda prevista para el viernes 11-12-2026.
+- **06-12-2026** (subido y aplicado ese día con OK del usuario): arreglo de la base de datos saturada con varios en
+  Social (ver `docs/arquitectura/social.md` → Base de datos saturada), sobres extra del admin, sobre sin hueco ni scroll
+  en el móvil y dorso del pase guardado en la cuenta (`20261209000000_profile_card_back.sql`, aplicada). Lo de CS2 y
+  contratos sigue fuera de `main` (rama `admin`). Actualización gorda prevista para el viernes 11-12-2026.
 - Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
   → Auditoría de trampas → Pendiente).
 

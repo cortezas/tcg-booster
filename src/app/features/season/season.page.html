@@ -197,6 +197,10 @@
       } @else {
         <p class="hint">Los dorsos se ponen en todas tus cartas boca abajo; los títulos salen en tu perfil.</p>
       }
+      @if (s.activeBack()) {
+        <!-- Siempre se puede volver al dorso de cada juego (aunque el dorso en uso ya no salga en la lista). -->
+        <button type="button" class="btn btn--ghost back-reset" (click)="s.useBack(null)">Volver al dorso normal</button>
+      }
     </div>
 
     <div class="panel panel--prize">

@@ -103,7 +103,10 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 - Premios (`REWARDS`): pista normal y élite (élite = 5 retos semanales en la temporada). Polvo, comodines
   (`wild_rare|ultra|special|star`: canjear por una carta que falte, botón en la ficha de la carta que falta), sobres con
   hit / dorados (chips al abrir un sobre: fuerzan ultra+ / especial+ con `minTier`), dorsos exclusivos (`season-*.jpg`,
-  `activeSeasonBack` en `season-cosmetics.ts` sustituye el dorso de todos los juegos), títulos (`profiles.title`, se ven en
+  `activeSeasonBack` en `season-cosmetics.ts` sustituye el dorso de todos los juegos; desde el 06-12 se guarda también en
+  la cuenta, `profiles.card_back`: null = nunca elegido, '' = sin dorso, y al cargar el pase manda lo de la cuenta; antes
+  solo iba en localStorage y quitarlo en Safari no lo quitaba en la app instalada. «Volver al dorso normal» sale siempre
+  que haya uno puesto, aunque no esté en la lista), títulos (`profiles.title`, se ven en
   Social) y en el 50 la carta exclusiva "Guardiana Estelar" (diseño propio en CSS) o un Comodín estelar.
 - Con cuenta: `season_claims` (lo reclamado), `season_uses` (lo gastado) y funciones `season_claim`, `season_use_pack`,
   `season_redeem_wildcard`. Sin cuenta (demo): localStorage `tb-season-s1`.
