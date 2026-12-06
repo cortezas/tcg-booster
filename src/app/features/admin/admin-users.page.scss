@@ -248,7 +248,45 @@
     }
   }
 
+  // Sobres de hoy: gastados / límite (+ extra) y botones para dar más. Solo hoy; mañana vuelve al límite normal.
+  &__packs {
+    order: 3;
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 0.875rem;
+    color: var(--text-dim);
+
+    .error {
+      flex-basis: 100%;
+      margin: 0;
+    }
+  }
+
+  &__extra {
+    margin-left: 6px;
+    color: var(--complete, #4cc38a);
+    font-weight: 700;
+  }
+
+  &__packs-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    .btn {
+      min-height: 40px;
+      padding: 0 12px;
+    }
+  }
+
   &__edit {
+    order: 4;
     flex-basis: 100%;
     display: flex;
     flex-direction: column;

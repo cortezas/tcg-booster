@@ -10,6 +10,12 @@ export interface AdminUser {
   lastSignInAt: string | null;
 }
 
+/** Sobres de hoy de una persona: gastados y extra que le ha dado un admin. */
+export interface PacksToday {
+  used: number;
+  extra: number;
+}
+
 type AdminRequest =
   | { action: 'list' }
   | { action: 'create'; username: string; password: string }
@@ -39,6 +45,30 @@ export class AdminUsersService {
 
   async remove(userId: string): Promise<void> {
     await this.call({ action: 'delete', userId });
+  }
+
+  /**
+   * Sobres gastados hoy y extra de cada persona (RPC `admin_packs_today`). null si el servidor aún no tiene la
+   * función (migración `20261207100000_admin_pack_bonus.sql` sin aplicar).
+   */
+  async packsToday(): Promise<Map<string, PacksToday> | null> {
+    const db = await this.supabase.client();
+    const { data, error } = await db.rpc('admin_packs_today');
+    if (error) {
+      if (error.code === 'PGRST202' || error.code === '42883') return null;
+      throw new Error('No se pudieron leer los sobres de hoy.');
+    }
+    const rows = (data ?? []) as { user_id: string; used: number; extra: number }[];
+    return new Map(rows.map((r) => [r.user_id, { used: r.used, extra: r.extra }]));
+  }
+
+  /** Suma (o resta, en negativo) sobres extra de hoy a alguien. Devuelve el extra que le queda. */
+  async grantPacks(userId: string, add: number): Promise<number> {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) throw new Error('Sin conexión.');
+    const db = await this.supabase.client();
+    const { data, error } = await db.rpc('admin_grant_packs', { p_user: userId, p_add: add });
+    if (error) throw new Error('No se pudieron dar los sobres. Inténtalo de nuevo.');
+    return data as number;
   }
 
   private async call<T>(body: AdminRequest): Promise<T> {
