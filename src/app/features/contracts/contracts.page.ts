@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { ContractInput } from '../../core/collection/collection.repository';
@@ -20,6 +20,7 @@ import { DropdownComponent } from '../../shared/components/dropdown/dropdown.com
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
 import { SelloContratoComponent, SelloVista } from '../../shared/components/contracts/sello-contrato.component';
 import { cs2Img } from '../../shared/components/cs2/cs2-img';
+import { ContratoFirmaComponent, FirmaDatos } from './components/contrato-firma.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { ToastService } from '../../shared/services/toast.service';
 
@@ -67,7 +68,7 @@ function shade(color: string, a: number): string {
  */
 @Component({
   selector: 'app-contracts-page',
-  imports: [RouterLink, DropdownComponent, ArmaTileComponent, HoloCardComponent, InspeccionComponent, SelloContratoComponent],
+  imports: [RouterLink, DropdownComponent, ArmaTileComponent, HoloCardComponent, InspeccionComponent, SelloContratoComponent, ContratoFirmaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contracts.page.html',
   styleUrl: './contracts.page.scss',
@@ -79,6 +80,7 @@ export class ContractsPage {
   private readonly values = inject(CardValuesService);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   /** `?juego=cs2&exp=…` (enlaces desde la caja y el inventario). */
   readonly juego = input<string | undefined>();
@@ -441,7 +443,6 @@ export class ContractsPage {
         : null,
     );
     const full = this.total() === this.need() && this.need() > 0;
-    const phase = this.phase();
     return {
       size: this.wide() ? 440 : 300,
       need: this.need(),
@@ -449,94 +450,115 @@ export class ContractsPage {
       inColor: this.fromColor(),
       outColor: this.toColor(),
       porciones: this.outcomes().map((o) => ({ p: o.p, color: o.color })),
-      centro: phase === 'idle' && full ? 'ready' : 'count',
+      centro: full ? 'ready' : 'count',
       sub: r ? `${this.rarityText(r.rung.from)} → ${this.rarityText(r.rung.to)}` : '',
       interactive: !this.signing(),
-      absorb: phase !== 'idle',
-      stamp: phase === 'stamp',
-      stampColor: this.stampColor(),
       glow: full ? `color-mix(in srgb, ${this.toColor()} 22%, transparent)` : 'transparent',
       date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }).replaceAll('/', '·'),
     };
   });
 
-  protected scrollDeal(): void {
-    document.getElementById('contrato')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
   // ── Firmar ──
   protected readonly signing = signal(false);
   protected readonly result = signal<ContractResult | null>(null);
-  /** Animación de la hoja: firma que se dibuja, sello y lo metido que se va al centro. */
-  protected readonly phase = signal<'idle' | 'sign' | 'stamp'>('idle');
-  /** Color del sello (el de lo que ha salido). */
-  protected readonly stampColor = signal('var(--accent)');
+  /** La firma en marcha (`ContratoFirmaComponent`): qué ha salido y el guardado. */
+  protected readonly firma = signal<{ datos: FirmaDatos; save: Promise<unknown>; res: ContractResult } | null>(null);
   protected readonly error = signal('');
-  private readonly reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private wait(ms: number): Promise<void> {
-    return new Promise((r) => setTimeout(r, this.reduced ? 0 : ms));
-  }
 
-  protected async sign(): Promise<void> {
+  /**
+   * Firmar: decide lo que sale (`contract.ts`), empieza a guardar y abre la firma, que solo gira el anillo cuando el
+   * guardado ha ido bien.
+   */
+  protected sign(): void {
     const rung = this.rung();
     const gameId = this.gameId();
     if (!rung || !gameId || this.signing() || !this.available() || this.total() !== this.need()) return;
-    this.signing.set(true);
     this.error.set('');
-    try {
-      const picks = this.pickedCandidates();
-      this.frozen.set(picks);
-      const inputs = picks.flatMap((p) => Array<{ expansionId: string }>(p.n).fill({ expansionId: p.c.exp.id }));
-      const exps = new Map(picks.map((p) => [p.c.exp.id, p.c.exp]));
-      const to = rung.rung.to;
-      const rng = { next: () => Math.random() };
-      const expId = pickContractExpansion(inputs, (id) => !!exps.get(id)?.cards.some((c) => c.rarity === to), rng);
-      const x = expId ? exps.get(expId) : undefined;
-      if (!x) throw new Error('Sin cartas de salida');
-      const pool = x.cards.filter((c) => c.rarity === to);
-      const card = pool[Math.floor(rng.next() * pool.length)];
-      const st = this.isCs2() && this.mode() === 'st' && card.cs2?.stattrak !== false;
-      const mean = this.isCs2() ? this.outFloat() : null;
-      const range = card.cs2?.float;
-      const float = mean === null || !range ? null : Math.round((range[0] + mean * (range[1] - range[0])) * 1e6) / 1e6;
-      const consume: ContractInput[] = picks.map((p) => {
-        const e = this.collection.entries().get(p.c.card.id)!;
-        const f = contractFree(e.count, e.reverseCount ?? 0);
-        if (this.isCs2()) return { cardId: p.c.card.id, normal: this.mode() === 'st' ? 0 : p.n, reverse: this.mode() === 'st' ? p.n : 0 };
-        const normal = Math.min(p.n, f.normal);
-        return { cardId: p.c.card.id, normal, reverse: p.n - normal };
-      });
-      this.phase.set('sign');
-      await Promise.all([
-        this.collection.tradeUp(consume, { cardId: card.id, gameId, expansionId: x.id, reverse: st }, rung.rung, float ?? undefined),
-        this.wait(900),
-      ]);
-      this.stampColor.set(this.colorOf(card.rarity, x.tierOf(card.rarity)));
-      this.phase.set('stamp');
-      await this.wait(900);
-      this.clear();
-      this.frozen.set(null);
-      this.phase.set('idle');
-      this.result.set({
-        card,
-        tier: x.tierOf(card.rarity),
-        expName: x.name,
-        float,
-        st,
-        count: this.collection.entries().get(card.id)?.count ?? 1,
-      });
-    } catch (err) {
-      console.error(err);
-      this.phase.set('idle');
-      this.frozen.set(null);
-      if (err instanceof ContractsUnavailableError) {
-        this.available.set(false);
-      } else {
-        this.error.set('No se pudo firmar el contrato. Revisa la conexión y vuelve a intentarlo.');
-      }
-    } finally {
-      this.signing.set(false);
+    const picks = this.pickedCandidates();
+    const inputs = picks.flatMap((p) => Array<{ expansionId: string }>(p.n).fill({ expansionId: p.c.exp.id }));
+    const exps = new Map(picks.map((p) => [p.c.exp.id, p.c.exp]));
+    const to = rung.rung.to;
+    const rng = { next: () => Math.random() };
+    const expId = pickContractExpansion(inputs, (id) => !!exps.get(id)?.cards.some((c) => c.rarity === to), rng);
+    const x = expId ? exps.get(expId) : undefined;
+    if (!x) {
+      this.error.set('No se pudo firmar el contrato: no hay nada que pueda salir.');
+      return;
     }
+    const pool = x.cards.filter((c) => c.rarity === to);
+    const card = pool[Math.floor(rng.next() * pool.length)];
+    const cs2 = this.isCs2();
+    const st = cs2 && this.mode() === 'st' && card.cs2?.stattrak !== false;
+    const mean = cs2 ? this.outFloat() : null;
+    const range = card.cs2?.float;
+    const float = mean === null || !range ? null : Math.round((range[0] + mean * (range[1] - range[0])) * 1e6) / 1e6;
+    const consume: ContractInput[] = picks.map((p) => {
+      const e = this.collection.entries().get(p.c.card.id)!;
+      const f = contractFree(e.count, e.reverseCount ?? 0);
+      if (cs2) return { cardId: p.c.card.id, normal: this.mode() === 'st' ? 0 : p.n, reverse: this.mode() === 'st' ? p.n : 0 };
+      const normal = Math.min(p.n, f.normal);
+      return { cardId: p.c.card.id, normal, reverse: p.n - normal };
+    });
+
+    const tier = x.tierOf(to);
+    const outs = this.outcomes();
+    const sello = this.sello();
+    const key = cs2 ? cs2RarityKey(to) : null;
+    const wear = float === null ? null : wearOf(float);
+    const datos: FirmaDatos = {
+      need: this.need(),
+      huecos: sello.huecos,
+      inColor: sello.inColor,
+      outColor: sello.outColor,
+      porciones: sello.porciones,
+      winner: Math.max(0, outs.findIndex((o) => o.card.id === card.id)),
+      card,
+      tier,
+      arma: cs2,
+      tierName: this.rarityText(to),
+      tierColor: this.colorOf(to, tier),
+      big: cs2 ? key === 'covert' || key === 'rare-special' : ['ultra', 'illustration', 'special', 'hyper'].includes(tier),
+      gold: cs2 ? key === 'rare-special' : tier === 'hyper',
+      expName: x.name,
+      float,
+      wearText: wear && float !== null ? `${wear.label} · ${floatText(float, 4)}` : null,
+      st,
+    };
+    this.signing.set(true);
+    this.frozen.set(picks);
+    const save = this.collection.tradeUp(consume, { cardId: card.id, gameId, expansionId: x.id, reverse: st }, rung.rung, float ?? undefined);
+    // La firma la espera; aquí solo se evita un «Unhandled rejection» si se cierra antes.
+    save.catch(() => undefined);
+    this.firma.set({ datos, save, res: { card, tier, expName: x.name, float, st, count: 0 } });
+  }
+
+  /** La firma terminó mal: no ha pasado nada (el guardado es de una vez). */
+  protected onFailed(err: unknown): void {
+    console.error(err);
+    this.firma.set(null);
+    this.frozen.set(null);
+    this.signing.set(false);
+    if (err instanceof ContractsUnavailableError) this.available.set(false);
+    else this.error.set('No se pudo firmar el contrato. No has perdido nada: revisa la conexión y vuelve a intentarlo.');
+  }
+  /** Cierra la firma y deja el contrato vacío para otro. */
+  private closeFirma(): ContractResult | null {
+    const f = this.firma();
+    this.firma.set(null);
+    this.frozen.set(null);
+    this.signing.set(false);
+    this.clear();
+    return f ? { ...f.res, count: this.collection.entries().get(f.res.card.id)?.count ?? 1 } : null;
+  }
+  protected onInspect(): void {
+    this.result.set(this.closeFirma());
+  }
+  protected onAgain(): void {
+    this.closeFirma();
+  }
+  protected onInventory(): void {
+    this.closeFirma();
+    void this.router.navigate(['/inventario']);
   }
 
   protected resultDust(r: ContractResult): number {

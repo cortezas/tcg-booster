@@ -202,7 +202,7 @@
     </div>
 
     <!-- Móvil: barra fija para rellenar y firmar sin subir -->
-    @if (phase() === 'idle') {
+    @if (!firma()) {
       <div class="mbar">
         <div class="mbar__count">
           <span class="num">{{ total() }} de {{ need() }}</span>
@@ -211,11 +211,23 @@
           </span>
         </div>
         <button type="button" class="btn btn--ghost" [disabled]="total() >= need() || !candidates().length || signing()" (click)="fill()">Rellenar</button>
-        <button type="button" class="btn btn--primary" [disabled]="!available() || total() !== need() || signing()" (click)="scrollDeal(); sign()">Firmar</button>
+        <button type="button" class="btn btn--primary" [disabled]="!available() || total() !== need() || signing()" (click)="sign()">Firmar</button>
       </div>
     }
   }
 </section>
+
+@if (firma(); as f) {
+  <app-contrato-firma
+    [d]="f.datos"
+    [save]="f.save"
+    [size]="wide() ? 520 : 320"
+    (failed)="onFailed($event)"
+    (inspect)="onInspect()"
+    (again)="onAgain()"
+    (inventory)="onInventory()"
+  />
+}
 
 @if (result(); as r) {
   @if (isCs2()) {

@@ -116,8 +116,17 @@ Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. 
   porqué («6 de 10 armas son de esta caja»), cada resultado con barra y %; el anillo lleva una porción por resultado
   y un tono por caja (color de salida, +34 % blanco, −32 % negro, +60 % blanco; en cartas, dos tonos alternos).
   Desgaste: media de lo que metes, cada una relativa al rango de su skin (0-1), con barra de tramos y categoría; al
-  firmar se lleva al rango de la skin que sale. Pendiente: la animación de firma en su componente
-  (`ContratoFirmaComponent`) y los estados (vacío, error, cuenta).
+  firmar se lleva al rango de la skin que sale.
+- Firma (`features/contracts/components/contrato-firma.component.ts`, aparte como la ruleta de las cajas; cuentas
+  puras en `contract-spin.ts`, con tests): lo que sale se decide al pulsar Firmar (`contract.ts`) y el guardado
+  (`tradeUp`) empieza a la vez. Se dibuja la firma (900 ms), los huecos se van al centro (120 ms entre uno y otro,
+  tic por hueco) y, **solo si el guardado ha ido bien**, el anillo da 5 vueltas (4,2 s) y se para en la porción de lo
+  que ha salido (45 %: se pasa 1,2° y vuelve con un empujón). Tics en cada borde que cruza el puntero (inversa de la
+  bezier), tinte del color de salida 1 s antes de parar, sello «Firmado» (+ temblor y vibración en Encubierto/★ o
+  ultra o mejor) y resultado con rayos si es ★: Inspeccionar (`app-inspeccion`), Otro contrato, Ver en el inventario.
+  «Saltar» o tocar va al resultado; con «reducir movimiento», directo. Si el guardado falla no gira nada y vuelve a
+  la página con el aviso «No has perdido nada». Ojo: `.res` es clase global (duelos); el resultado usa `.win`.
+  Pendiente: los estados (vacío, error en diálogo, cuenta).
 - Servidor: migración `20261208000000_cs2_contracts_case_limit.sql` (sin aplicar): `trade_up` + `contract_log` y el
   límite de 300 cajas (`daily_case_limit`, `pack_daily_game_counts`). Con cuenta y sin ella, el primer intento marca
   `trade_up` como ausente y la hoja dice que llega con la próxima actualización.
