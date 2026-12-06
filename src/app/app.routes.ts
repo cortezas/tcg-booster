@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Routes, UrlSegment } from '@angular/router';
 
 import { adminGuard, authGuard, gameGuard, guestGuard, socialGuard } from './core/auth/auth.guard';
 
@@ -112,6 +112,14 @@ export const routes: Routes = [
         title: 'Expansiones · TCG Booster',
         loadComponent: () =>
           import('./features/expansions/expansions-list.page').then((m) => m.ExpansionsListPage),
+      },
+      {
+        // Cajas de armas: su propia página (la colección genérica es para cartas).
+        path: ':gameId/:expansionId',
+        canMatch: [(_: unknown, segments: UrlSegment[]) => segments[0]?.path === 'cs2'],
+        canActivate: [gameGuard],
+        title: 'Caja de armas · TCG Booster',
+        loadComponent: () => import('./features/cs2-case/caja.page').then((m) => m.CajaPage),
       },
       {
         path: ':gameId/:expansionId',

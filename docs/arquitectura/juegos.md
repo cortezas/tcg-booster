@@ -119,7 +119,13 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 - **Imágenes por `/cs2-img/`** (`cs2Img(url, tamaño)`): proxy de `vercel.json` y `proxy.conf.json` hacia el CDN de Steam,
   que no manda CORS (la inspección usa la imagen como `mask-image`, que exige el mismo origen) y así el service worker
   las guarda. `256` pide la versión de 256 px (≈30 KB en vez de 72).
-- Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026). Falta: página de la caja, ruleta, abrir 10, inventario e
+- **Página de la caja** (`features/cs2-case/caja.page.ts`): ruta `/cs2/:caja` con `canMatch` antes de la colección
+  genérica. Selector de las 42 cajas (progreso solo de las que tienes algo: carga esas cartas), caja flotando, «Salió
+  el / Has sacado / Coste: Gratis», barra de colección por rareza, «Abrir caja» y «Abrir 10» (`?sobres=10`, sin coste
+  de polvo: el diseño pedía 250 ✦ y se cambió por el límite diario), banner del ×2, probabilidades (lo que te falta;
+  tachada la normal con el ×2), StatTrak™ y desgaste, y el contenido de mejor a peor + la tarjeta ★. Móvil una
+  columna; desde 960 px dos (380 px + contenido, 4-5 columnas).
+- Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026). Falta: ruleta, abrir 10 con su resumen, inventario e
   inspección 2.5D.
 
 ### League of Legends · Skins (`adapters/lol`)
