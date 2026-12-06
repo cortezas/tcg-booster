@@ -1,5 +1,8 @@
 <div class="rl" [class.is-reveal]="phase() === 'reveal'">
   <p class="rl-sub" aria-live="polite">{{ sub() }}</p>
+  @if (rest() > 0 && phase() !== 'reveal') {
+    <button type="button" class="rl-all" (click)="skipAll.emit()">Abrir todas</button>
+  }
   @if (running()) {
     <button type="button" class="rl-skip" (click)="skip()">
       Saltar
@@ -113,6 +116,9 @@
           }
           <div class="rv-actions">
             <button type="button" class="btn btn--primary rv-again" (click)="next()">{{ nextLabel() ?? 'Otra caja' }}</button>
+            @if (rest() > 0) {
+              <button type="button" class="btn btn--ghost rv-all" (click)="skipAll.emit()">Abrir las {{ rest() }} que quedan</button>
+            }
             @if (!isNew()) {
               <button
                 type="button"

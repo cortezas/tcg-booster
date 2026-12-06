@@ -50,6 +50,32 @@
   gap: 6px;
   cursor: pointer;
 }
+.rl-all {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 21;
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(18, 21, 30, 0.9);
+  box-shadow: inset 0 0 0 1px #2c3245;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* Antes de abrir, encima del botón grande. */
+:host([data-phase='idle']) .rl-all {
+  bottom: 136px;
+}
+.rv-all {
+  height: 48px;
+  border-radius: 14px;
+}
 .rl-skip-area {
   position: absolute;
   inset: 56px 0 0;
@@ -94,10 +120,10 @@
 }
 .rl-case.is-opening {
   .rl-case__art {
-    animation: rl-caseout 1s ease-in forwards;
+    animation: rl-caseout 0.85s ease-in forwards;
   }
   .rl-case__beam {
-    animation: rl-beam 0.85s ease-out 0.2s forwards;
+    animation: rl-beam 0.7s ease-out 0.15s forwards;
   }
 }
 .rl-whiteout {
@@ -107,7 +133,7 @@
   background: var(--accent);
   opacity: 0;
   pointer-events: none;
-  animation: rl-whiteout 1s ease-out forwards;
+  animation: rl-whiteout 0.85s ease-out forwards;
 }
 
 /* ── La tira ── */
@@ -267,7 +293,7 @@
   height: 420px;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(242, 193, 78, 0.55), rgba(242, 193, 78, 0.08) 60%, transparent);
-  animation: rv-core 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: rv-core 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 .rl-pause__star {
   position: relative;

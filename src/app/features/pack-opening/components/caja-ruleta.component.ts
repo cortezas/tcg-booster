@@ -38,11 +38,11 @@ interface Tile {
 const COUNT = 60;
 const WIN = 52;
 /** Duraciones (ms): abrir la caja, giro, empujón final, aterrizaje y pausa del ★. */
-const T_OPEN = 1000;
-const T_SPIN = 4600;
-const T_NUDGE = 550;
-const T_LAND = 750;
-const T_PAUSE = 1400;
+const T_OPEN = 850;
+const T_SPIN = 3600;
+const T_NUDGE = 450;
+const T_LAND = 600;
+const T_PAUSE = 1200;
 const SPIN_EASE = 'cubic-bezier(.05,.75,.12,1)';
 /** Rarezas de relleno de la tira (las de la caja: 79,92 / 15,98 / 3,2 / 0,64 / 0,26 %). */
 const FILL: readonly [string, number][] = [
@@ -101,6 +101,8 @@ export class CajaRuletaComponent implements OnInit {
   /** Texto del botón para seguir; null = caja suelta («Otra caja»). */
   readonly nextLabel = input<string | null>(null);
   readonly boosted = input(false);
+  /** Cajas que quedan en la tanda después de esta (0 = suelta o última). */
+  readonly rest = input(0);
   /** Ya guardada (hasta entonces no se puede convertir en polvo). */
   readonly saved = input(false);
 
@@ -108,6 +110,8 @@ export class CajaRuletaComponent implements OnInit {
   readonly started = output<void>();
   /** Otra caja (suelta) o la siguiente de la tanda. */
   readonly done = output<void>();
+  /** Abrir de golpe las que quedan de la tanda (sin ruleta) e ir al resumen. */
+  readonly skipAll = output<void>();
 
   protected readonly desk = typeof window !== 'undefined' && window.innerWidth >= 960;
   /** Medidas de cada objeto de la tira. */

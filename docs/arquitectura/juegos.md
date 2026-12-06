@@ -126,15 +126,19 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   tachada la normal con el ×2), StatTrak™ y desgaste, y el contenido de mejor a peor + la tarjeta ★. Móvil una
   columna; desde 960 px dos (380 px + contenido, 4-5 columnas).
 - **Ruleta** (`pack-opening/components/caja-ruleta.component.ts`): en `/cs2/:caja/open` la pantalla de apertura de
-  siempre (límite, eventos, guardado, tandas) cambia el sobre y el revelado por la ruleta. Fases idle → opening (1 s)
-  → spin (60 objetos, ganador en el 52, UNA transición de 4,6 s; el 45 % se queda en el borde y avanza 0,55 s) → land
-  (0,75 s) → pause (solo ★, 1,4 s) → reveal. Más rápida que el diseño (6,3 s) a petición del usuario (06-12). Tics con `FeedbackService.tick()` programados invirtiendo la curva.
+  siempre (límite, eventos, guardado, tandas) cambia el sobre y el revelado por la ruleta. Fases idle → opening (0,85 s)
+  → spin (60 objetos, ganador en el 52, UNA transición de 3,6 s; el 45 % se queda en el borde y avanza 0,45 s) → land
+  (0,6 s) → pause (solo ★, 1,2 s) → reveal. Más rápida que el diseño (6,3 s) a petición del usuario (06-12). Tics con `FeedbackService.tick()` programados invirtiendo la curva.
   Se guarda al pulsar «Abrir caja» (`started`). Revelado por rareza: destello (Restringido/Clasificado), onda roja con
   temblor (Encubierto), rayos y chispas doradas (★); ¡NUEVO!/Repetida, desgaste con float y StatTrak™; «Otra caja»
   (la siguiente empieza sola), «Convertir en polvo» si es repetida, «Ver en el inventario». En tandas, «Siguiente
   caja · 2 de 10». «Saltar», tocar y reducir movimiento van al revelado. Probador con rareza forzada en `/armas`.
-- Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026). Falta: abrir 10 con su resumen, inventario e inspección
-  2.5D.
+- **Abrir 10** (`?sobres=10`): cada caja con su ruleta («Siguiente caja · 2 de 10»), o «Abrir todas» (en la ruleta y
+  en el revelado) para guardar de golpe las que quedan sin ruleta (`caseSkipAll` en la página). Al final,
+  **`app-caja-resumen`** (diseño `ResumenDiez`): lo mejor, barra por rareza, nuevos / StatTrak™ / repetidos, colección
+  antes → después (skins de la caja), rejilla de `app-arma-tile` (punto = nuevo; en ordenador con nombre y polvo) o
+  lista, «Abrir 10 más», «Convertir los N repetidos» (polvo sin el extra de StatTrak™, como el servidor) e inventario.
+- Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026). Falta: inventario con armas e inspección 2.5D.
 
 ### League of Legends · Skins (`adapters/lol`)
 

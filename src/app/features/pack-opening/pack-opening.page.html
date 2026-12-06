@@ -7,7 +7,7 @@
     </a>
     <div class="op-title">
       <h1>
-        {{ pack()?.expansion?.name ?? 'Abrir sobre' }}@if (batchSize() > 1) {<span class="op-title__queue num"> · sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</span>}
+        {{ pack()?.expansion?.name ?? 'Abrir sobre' }}@if (batchSize() > 1) {<span class="op-title__queue num"> · {{ isCs2() ? 'caja' : 'sobre' }} {{ batchIndex() + 1 }} de {{ batchSize() }}</span>}
       </h1>
       @if (dots().length) {
         <div class="dots" aria-hidden="true">
@@ -30,7 +30,9 @@
       }
       @case ('sealed') {
         @if (isCs2()) {
-          @if (pack(); as p) {
+          @if (caseFast()) {
+            <p class="muted" role="status">Abriendo caja {{ batchIndex() + 1 }} de {{ batchSize() }}…</p>
+          } @else if (pack(); as p) {
             @if (caseCards.hasValue()) {
               @for (c of [p]; track c.seed) {
                 <app-caja-ruleta
@@ -40,8 +42,10 @@
                   [nextLabel]="caseNext()"
                   [boosted]="boosted()"
                   [saved]="saved()"
+                  [rest]="caseRest()"
                   (started)="onInteracted()"
                   (done)="caseDone()"
+                  (skipAll)="caseSkipAll()"
                 />
               }
             }
@@ -240,6 +244,15 @@
         @if (isDaily()) {
           <p class="mode-banner" role="status">¡Sobre del día abierto! <a routerLink="/social" [queryParams]="{ tab: 'hoy' }">Ver el ranking de hoy</a></p>
         }
+        @if (isCs2() && pack()) {
+          <app-caja-resumen
+            [items]="batchItems()"
+            [expansion]="pack()!.expansion"
+            [cards]="caseCards.hasValue() ? caseCards.value() : []"
+            [packs]="batchSize()"
+            (again)="again()"
+          />
+        } @else {
         <app-pack-summary
           [items]="batchItems()"
           [gameId]="gameId()"
@@ -252,6 +265,7 @@
           (again)="again()"
           (collection)="goToCollection()"
         />
+        }
       }
       @case ('error') {
         <p>{{ error() }}</p>

@@ -29,6 +29,7 @@ import { FanRevealComponent } from './components/fan-reveal.component';
 import { DuelRevealComponent } from './components/duel-reveal.component';
 import { DuelCard } from './duel-pairs';
 import { CajaRuletaComponent } from './components/caja-ruleta.component';
+import { CajaResumenComponent } from './components/caja-resumen.component';
 import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
 import { CardInfoService, euros } from '../../core/data/card-info.service';
@@ -42,7 +43,7 @@ type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, CajaRuletaComponent, SeriesLabelPipe, RarityLabelPipe],
+  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, CajaRuletaComponent, CajaResumenComponent, SeriesLabelPipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
@@ -541,6 +542,34 @@ export class PackOpeningPage {
     const i = this.batchIndex();
     return i + 1 < n ? `Siguiente caja · ${i + 2} de ${n}` : 'Ver resumen';
   });
+
+  /** Cajas que quedan en la tanda después de la actual. */
+  protected readonly caseRest = computed(() => (this.batchSize() > 1 ? this.batchSize() - this.batchIndex() - 1 : 0));
+  /** Abriendo de golpe las que quedan (sin ruleta). */
+  protected readonly caseFast = signal(false);
+
+  /** «Abrir todas»: guarda esta y las que quedan de la tanda una tras otra, sin ruleta, y va al resumen. */
+  protected async caseSkipAll(): Promise<void> {
+    if (this.caseFast()) return;
+    this.caseFast.set(true);
+    this.caseAuto.set(true);
+    try {
+      while (this.stage() === 'sealed') {
+        this.items.set(await this.save());
+        this.batchItems.update((all) => [...all, ...this.items()]);
+        if (this.batchIndex() + 1 >= this.batchSize()) {
+          this.stage.set('summary');
+          break;
+        }
+        this.batchIndex.update((i) => i + 1);
+        await this.prepare();
+      }
+    } catch (err) {
+      this.saveFailed(err);
+    } finally {
+      this.caseFast.set(false);
+    }
+  }
 
   /** Ruleta terminada: con la caja ya guardada, otra caja (suelta) o la siguiente de la tanda. */
   protected async caseDone(): Promise<void> {
