@@ -1,6 +1,6 @@
 import { CRAFT_COST, DustItem, dustFor, dustPlan, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, ContractInput, CraftOptions, InsufficientDustError, nextStarCost } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, CraftOptions, InsufficientDustError, nextStarCost } from './collection.repository';
 import { contractFree } from '../economy/contract';
 import { CardMark, MetaEntry, TcgDb } from './tcg-db';
 import { ShopTarget, shopKey } from '../economy/shop';
@@ -252,7 +252,7 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     });
   }
 
-  tradeUp(consume: readonly ContractInput[], output: CardToAdd, float?: number): Promise<CollectionEntry[]> {
+  tradeUp(consume: readonly ContractInput[], output: CardToAdd, _rarities: ContractRarities, float?: number): Promise<CollectionEntry[]> {
     return this.db.transaction('rw', this.db.collection, this.db.meta, async () => {
       const entries = new Map<string, CollectionEntry>();
       for (const item of consume) {

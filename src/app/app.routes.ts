@@ -68,7 +68,7 @@ export const routes: Routes = [
       },
       {
         path: 'contratos',
-        data: { main: 'Inventario' },
+        data: { main: 'Contratos' },
         title: 'Contratos · TCG Booster',
         loadComponent: () => import('./features/contracts/contracts.page').then((m) => m.ContractsPage),
       },

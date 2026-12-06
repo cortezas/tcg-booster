@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, ContractsUnavailableError, CraftOptions, InsufficientDustError } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, ContractsUnavailableError, CraftOptions, InsufficientDustError } from './collection.repository';
 import { LocalImportResult, importLocalCollection } from './local-import';
 import { CardMark, MarkKind } from './tcg-db';
 import { ShopTarget, shopKey } from '../economy/shop';
@@ -409,14 +409,52 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     if (b.error) throw b.error;
   }
 
-  /** Falta la función del servidor (migración pendiente de aprobar): de momento solo en local / modo demo. */
-  override readonly contractsAvailable = false;
-  tradeUp(): Promise<CollectionEntry[]> {
-    return Promise.reject(new ContractsUnavailableError());
+  /** Con la migración `*_cs2_contracts_case_limit.sql` (`trade_up`, `contract_log`); sin ella, no se pueden firmar. */
+  override contractsAvailable(): boolean {
+    return !knownMissing('trade_up');
+  }
+
+  async tradeUp(consume: readonly ContractInput[], output: CardToAdd, rarities: ContractRarities, float?: number): Promise<CollectionEntry[]> {
+    if (knownMissing('trade_up')) throw new ContractsUnavailableError();
+    const db = await this.client();
+    const { error } = await db.rpc('trade_up', {
+      p_game_id: output.gameId,
+      p_from_rarity: rarities.from,
+      p_to_rarity: rarities.to,
+      p_items: consume.map((c) => ({ card_id: c.cardId, normal: c.normal, reverse: c.reverse })),
+      p_out_card_id: output.cardId,
+      p_out_expansion_id: output.expansionId,
+      p_out_reverse: !!output.reverse,
+      p_float: float ?? null,
+    });
+    if (error) {
+      if (isMissingObject(error)) {
+        markMissing('trade_up');
+        throw new ContractsUnavailableError();
+      }
+      throw error;
+    }
+    const ids = [...new Set([...consume.map((c) => c.cardId), output.cardId])];
+    const { data, error: readError } = await db
+      .from('collections')
+      .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
+      .eq('user_id', await this.userId())
+      .in('card_id', ids);
+    if (readError) throw readError;
+    return (data as CollectionRow[]).map(toEntry);
   }
 
   async getContractFloats(): Promise<Record<string, number>> {
-    return {};
+    if (knownMissing('contract_log')) return {};
+    const db = await this.client();
+    const { data, error } = await db.from('contract_log').select('out_card_id, out_float').eq('user_id', await this.userId()).not('out_float', 'is', null);
+    if (error) {
+      if (isMissingObject(error)) markMissing('contract_log');
+      return {};
+    }
+    const out: Record<string, number> = {};
+    for (const r of data as { out_card_id: string; out_float: number }[]) out[r.out_card_id] = Math.min(out[r.out_card_id] ?? 1, r.out_float);
+    return out;
   }
 }
 

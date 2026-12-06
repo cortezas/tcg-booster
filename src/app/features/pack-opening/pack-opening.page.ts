@@ -15,7 +15,7 @@ import { dailySeed, todayKey } from '../../core/economy/daily';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
 import { boostExpansion, boostGame } from '../../core/economy/daily';
-import { CASE_LIMIT_MESSAGE, DAILY_PACK_LIMIT, isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
+import { CASE_LIMIT_MESSAGE, DAILY_PACK_LIMIT, isCaseLimitError, isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
 import { BOX_SIZE, boostRule, boxMinHits, hasHit, PITY_LIMIT, pityApplies } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
@@ -329,7 +329,8 @@ export class PackOpeningPage {
   private saveFailed(err: unknown): void {
     console.error(err);
     if (isPackLimitError(err)) {
-      this.collection.markPackLimitReached();
+      if (isCaseLimitError(err)) this.collection.markCaseLimitReached(this.gameId());
+      else this.collection.markPackLimitReached();
       this.showLimit();
       return;
     }

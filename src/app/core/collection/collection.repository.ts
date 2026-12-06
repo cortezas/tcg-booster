@@ -18,6 +18,12 @@ export interface ContractInput {
   reverse: number;
 }
 
+/** Rareza que se mete y la que sale (el servidor comprueba que la de salida vale más). */
+export interface ContractRarities {
+  from: string;
+  to: string;
+}
+
 /** Los contratos aún no están en el servidor (falta la migración con su función). */
 export class ContractsUnavailableError extends Error {
   constructor() {
@@ -98,10 +104,12 @@ export abstract class CollectionRepository {
   abstract craft(card: CardToAdd, tier: RarityTier, opts?: CraftOptions): Promise<{ wallet: Wallet; entry: CollectionEntry }>;
   /**
    * Contrato (`core/economy/contract.ts`): quita esas copias y suma la nueva (con su desgaste, si es un arma).
-   * Lanza si alguna ya no tiene copias libres. Con cuenta aún no: `ContractsUnavailableError`.
+   * Lanza si alguna ya no tiene copias libres. Con cuenta, sin la migración aplicada: `ContractsUnavailableError`.
    */
-  readonly contractsAvailable: boolean = true;
-  abstract tradeUp(consume: readonly ContractInput[], output: CardToAdd, float?: number): Promise<CollectionEntry[]>;
+  contractsAvailable(): boolean {
+    return true;
+  }
+  abstract tradeUp(consume: readonly ContractInput[], output: CardToAdd, rarities: ContractRarities, float?: number): Promise<CollectionEntry[]>;
   /** Mejor desgaste de las armas sacadas en contratos (no están en el histórico de sobres). */
   abstract getContractFloats(): Promise<Record<string, number>>;
 

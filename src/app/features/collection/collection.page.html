@@ -189,7 +189,7 @@
             </button>
             <div class="open-panel__qty">
               <span class="muted small" id="qty-label">{{ isCs2() ? '¿Cuántas cajas?' : '¿Cuántos sobres?' }}</span>
-              <div class="qty" role="radiogroup" aria-labelledby="qty-label">
+              <div class="qty" role="radiogroup" aria-labelledby="qty-label" [style.--qty-n]="qtyList().length">
                 @for (n of qtyList(); track n) {
                   <button
                     type="button"
@@ -212,9 +212,14 @@
                 {{ qty() === BOX_SIZE ? 'Abrir una caja (36 sobres)' : qty() === 1 ? (owned() === 0 ? 'Abrir tu primer sobre' : 'Abrir sobre') : 'Abrir ' + qty() + ' sobres' }}
               }
             </a>
+            @if (isCs2() && !de()) {
+              <a class="btn btn--ghost open-panel__contract" routerLink="/contratos" [queryParams]="{ juego: 'cs2' }">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 13h6M10 17h4" /></svg>
+                Hacer un contrato
+              </a>
+            }
             <span class="open-panel__hint">
               {{ isCs2() ? 'Las cajas son gratis: hasta 300 al día, y cuentan para el límite de hoy.' : 'Los sobres de las expansiones son gratis.' }}
-              @if (isCs2() && !de()) { <a class="hint-link" routerLink="/contratos" [queryParams]="{ juego: 'cs2' }">Contratos: 10 repetidas por 1 mejor</a> }
               @if (packsLeft.value(); as left) {
                 @if (left <= 100) { Te quedan <span class="num">{{ left }}</span> hoy. }
               }

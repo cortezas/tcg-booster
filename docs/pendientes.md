@@ -50,8 +50,9 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
 
 - [ ] **Contratos**: hechos al estilo de CS2 (06-12-2026, en local): repetidas de una rareza → una de la siguiente
   (`/contratos`, armas y cartas). Ver `docs/arquitectura/economia.md` → Contratos.
-  - [ ] Con cuenta: migración con la función del servidor (quitar copias, dar la nueva, guardar el desgaste) — pedir
-    permiso. Hasta entonces, con cuenta salen pero no se pueden firmar.
+  - [ ] Con cuenta: aplicar `20261208000000_cs2_contracts_case_limit.sql` (`trade_up`, `contract_log`, límite de 300
+    cajas) — pedir permiso. Hasta entonces, con cuenta salen pero no se pueden firmar.
+  - [ ] Darle otra vuelta con Claude Design: `docs/rediseno/prompts-claude-design-contratos.md`.
 - [x] **Versión mejorada de una carta tocha**: fundir 10 copias en su versión dorada con diseño propio (marco de oro,
       sello, tinte). Subido.
 - [ ] **Expansión de F1**.
@@ -94,8 +95,8 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
   - [ ] Al publicar CS2 (quitar `adminOnly`): probar Social con armas con una cuenta real (cambios, duelos, mercadillo).
   - [x] Economía (06-12, en local): polvo de los ★ por grupo (5.000 → 1.175 ✦), límite propio de 300 cajas al día,
     comprar y vender armas desde la caja y contratos.
-  - [ ] Al subir: aplicar `supabase/card-values.sql` regenerado (valores nuevos de CS2) y una migración con el límite de
-    300 cajas en el servidor (ahora solo lo mira el cliente) — pedir permiso.
+  - [ ] Al subir: aplicar `supabase/card-values.sql` regenerado (valores nuevos de CS2) y
+    `20261208000000_cs2_contracts_case_limit.sql` (límite de 300 cajas y contratos) — pedir permiso.
   Prompts de Claude Design en `docs/rediseno/prompts-claude-design-cs2.md` (caja, ruleta, inventario + inspeccionar).
   El usuario quiere ver las armas/cuchillos «en 3D» en el inventario dándoles vueltas: solo hay imágenes 2D (API
   pública), así que inspección 2.5D (inclinar, girar en arco, zoom, luz que barre).

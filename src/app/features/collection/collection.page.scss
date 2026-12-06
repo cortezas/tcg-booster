@@ -832,7 +832,7 @@ a:focus-visible {
   .qty {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(var(--qty-n, 4), 1fr);
 
     button {
       width: auto;
@@ -1347,11 +1347,16 @@ a:focus-visible {
   filter: none;
 }
 
-/* Enlace a los contratos bajo "Abrir caja". */
-.hint-link {
-  display: block;
-  margin-top: 4px;
-  color: var(--accent-2);
-  font-weight: 600;
+/* Contratos, bajo "Abrir caja" (cajas de CS2). */
+.open-panel__contract {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   text-decoration: none;
+  font-size: 0.875rem;
+}
+.open-panel.is-folded .open-panel__contract {
+  display: none;
 }

@@ -7,8 +7,8 @@ export const DAILY_PACK_LIMIT = 5000;
 
 /**
  * Límite propio de cajas de armas (CS2) por día (06-12-2026): además de contar para `DAILY_PACK_LIMIT`. Una caja
- * se abre en segundos y con ×10 se llegaba a los 5.000 enseguida. Por ahora solo en el cliente (el servidor aún no lo
- * comprueba: falta migración).
+ * se abre en segundos y con ×10 se llegaba a los 5.000 enseguida. El servidor lo comprueba con la migración
+ * `*_cs2_contracts_case_limit.sql` (`daily_case_limit()`): cambia los dos.
  */
 export const DAILY_CASE_LIMIT = 300;
 /** Juegos cuyo "sobre" es una caja con su propio límite diario. */
@@ -24,7 +24,13 @@ export function madridDay(date = new Date()): string {
 /** ¿El error es el del límite diario del servidor? */
 export function isPackLimitError(err: unknown): boolean {
   const msg = err && typeof err === 'object' && 'message' in err ? String((err as { message: unknown }).message) : String(err);
-  return msg.includes('daily_pack_limit');
+  return msg.includes('daily_pack_limit') || msg.includes('daily_case_limit');
+}
+
+/** ¿Es el límite de cajas (y no el de sobres)? */
+export function isCaseLimitError(err: unknown): boolean {
+  const msg = err && typeof err === 'object' && 'message' in err ? String((err as { message: unknown }).message) : String(err);
+  return msg.includes('daily_case_limit');
 }
 
 export const PACK_LIMIT_MESSAGE = `Has llegado al máximo de 5.000 sobres por hoy. Mañana más (a medianoche). El sobre del día no cuenta.`;

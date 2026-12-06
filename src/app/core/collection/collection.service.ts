@@ -5,7 +5,7 @@ import { CASE_GAMES, DAILY_CASE_LIMIT, DAILY_PACK_LIMIT } from '../economy/limit
 import type { OpeningDigest } from '../economy/opening-digest';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
 import { OpenedPack } from '../pack/pack.service';
-import { CardToAdd, CollectionRepository, ContractInput, CraftOptions } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, CraftOptions } from './collection.repository';
 import { CardMark, MarkKind } from './tcg-db';
 
 const markKey = (cardId: string, kind: MarkKind) => `${kind}:${cardId}`;
@@ -87,6 +87,12 @@ export class CollectionService {
       }
     }
     return Math.max(0, DAILY_CASE_LIMIT - (today.n[gameId] ?? 0));
+  }
+
+  markCaseLimitReached(gameId: GameId): void {
+    const day = new Date().toDateString();
+    const cur = this._casesToday();
+    this._casesToday.set({ day, n: { ...(cur?.day === day ? cur.n : {}), [gameId]: DAILY_CASE_LIMIT } });
   }
 
   /** El servidor ha dicho que se ha llegado al límite: se marca como agotado. */
@@ -416,11 +422,14 @@ export class CollectionService {
   }
 
   /** ¿Se pueden firmar contratos con este almacén? (con cuenta, aún no: falta la función del servidor). */
-  readonly contractsAvailable = this.repo.contractsAvailable;
+  /** ¿Se pueden firmar contratos? (con cuenta, solo si el servidor ya tiene `trade_up`). */
+  contractsAvailable(): boolean {
+    return this.repo.contractsAvailable();
+  }
 
   /** Firma un contrato: quita las copias y suma la nueva. */
-  async tradeUp(consume: readonly ContractInput[], output: CardToAdd, float?: number): Promise<void> {
-    this.merge(await this.repo.tradeUp(consume, output, float));
+  async tradeUp(consume: readonly ContractInput[], output: CardToAdd, rarities: ContractRarities, float?: number): Promise<void> {
+    this.merge(await this.repo.tradeUp(consume, output, rarities, float));
   }
 
   getContractFloats(): Promise<Record<string, number>> {

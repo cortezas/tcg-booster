@@ -4,7 +4,8 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { ContractInput } from '../../core/collection/collection.repository';
 import { CollectionService } from '../../core/collection/collection.service';
-import { cs2RarityLabel } from '../../core/data/adapters/cs2/cs2-rarities';
+import { cs2RarityKey, cs2RarityLabel } from '../../core/data/adapters/cs2/cs2-rarities';
+import { ContractsUnavailableError } from '../../core/collection/collection.repository';
 import { CatalogService } from '../../core/data/catalog.service';
 import { reverseName } from '../../core/data/reverse-name';
 import { CardValuesService } from '../../core/economy/card-values.service';
@@ -73,7 +74,9 @@ export class ContractsPage {
   readonly juego = input<string | undefined>();
   readonly exp = input<string | undefined>();
 
-  protected readonly available = this.collection.contractsAvailable;
+  /** Con cuenta, hasta que el servidor tenga `trade_up` no se puede firmar (se sabe al primer intento). */
+  protected readonly available = signal(this.collection.contractsAvailable());
+  protected readonly labelPipe = new RarityLabelPipe();
 
   /** Juegos con repetidas (las del contrato salen de ahí). */
   protected readonly gameOptions = computed(() => {
@@ -210,7 +213,10 @@ export class ContractsPage {
 
   // ── Lo que metes ──
   protected readonly picks = signal<ReadonlyMap<string, number>>(new Map());
-  protected readonly total = computed(() => [...this.picks().values()].reduce((s, n) => s + n, 0));
+  protected readonly total = computed(() => {
+    const f = this.frozen();
+    return f ? f.reduce((s, p) => s + p.n, 0) : [...this.picks().values()].reduce((s, n) => s + n, 0);
+  });
   protected readonly need = computed(() => this.rung()?.rung.need ?? 0);
   protected readonly slotList = computed(() => Array.from({ length: this.need() }, (_, i) => i));
   protected picked(id: string): number {
@@ -262,7 +268,10 @@ export class ContractsPage {
     this.clear();
   }
 
-  private readonly pickedCandidates = computed(() => {
+  /** Lo metido, congelado mientras se firma (la colección cambia al guardar y la hoja se vaciaría antes del sello). */
+  private readonly frozen = signal<{ c: Candidate; n: number }[] | null>(null);
+  private readonly pickedCandidates = computed(() => this.frozen() ?? this.livePicked());
+  private readonly livePicked = computed(() => {
     const byId = new Map(this.candidates().map((c) => [c.card.id, c]));
     return [...this.picks()].map(([id, n]) => ({ c: byId.get(id)!, n })).filter((p) => !!p.c);
   });
@@ -283,7 +292,7 @@ export class ContractsPage {
     }
     return out.sort((a, b) => b.p - a.p || a.card.name.localeCompare(b.card.name));
   });
-  protected readonly outcomesShown = computed(() => this.outcomes().slice(0, 12));
+  protected readonly outcomesShown = computed(() => (this.showAllOuts() ? this.outcomes() : this.outcomes().slice(0, 6)));
   protected pct(p: number): string {
     const v = p * 100;
     return (v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2)).replace('.', ',') + ' %';
@@ -301,8 +310,34 @@ export class ContractsPage {
   );
 
   protected rarityText(rarity: string): string {
-    return this.isCs2() ? cs2RarityLabel(rarity) : rarity;
+    return this.isCs2() ? cs2RarityLabel(rarity) : this.labelPipe.transform(rarity);
   }
+  /** Color de una rareza: el de CS2 (`--tier-cs-*`) o el del color de la carta. */
+  protected colorOf(rarity: string, tier: RarityTier | null | undefined): string {
+    return this.isCs2() ? `var(--tier-cs-${cs2RarityKey(rarity)})` : `var(--tier-${tier ?? 'common'})`;
+  }
+  protected readonly fromColor = computed(() => {
+    const r = this.rung();
+    const c = r ? this.candidates()[0] : undefined;
+    return r ? this.colorOf(r.rung.from, c?.tier ?? this.tierOfRarity(r.rung.from)) : 'var(--text-dim)';
+  });
+  protected readonly toColor = computed(() => {
+    const r = this.rung();
+    return r ? this.colorOf(r.rung.to, r.tier) : 'var(--text-dim)';
+  });
+  private tierOfRarity(rarity: string): RarityTier {
+    const x = this.scope()[0];
+    return x ? x.tierOf(rarity) : 'common';
+  }
+  protected rungFromColor(from: string): string {
+    return this.colorOf(from, this.tierOfRarity(from));
+  }
+  /** Huecos del contrato: lo metido, en orden, y los vacíos. */
+  protected readonly slots = computed(() => {
+    const filled = this.pickedCandidates().flatMap((p) => Array.from({ length: p.n }, () => p.c));
+    return Array.from({ length: this.need() }, (_, i) => filled[i] ?? null);
+  });
+  protected readonly showAllOuts = signal(false);
 
   protected scrollDeal(): void {
     document.getElementById('contrato')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -311,14 +346,25 @@ export class ContractsPage {
   // ── Firmar ──
   protected readonly signing = signal(false);
   protected readonly result = signal<ContractResult | null>(null);
+  /** Animación de la hoja: firma que se dibuja, sello y lo metido que se va al centro. */
+  protected readonly phase = signal<'idle' | 'sign' | 'stamp'>('idle');
+  /** Color del sello (el de lo que ha salido). */
+  protected readonly stampColor = signal('var(--accent)');
+  protected readonly error = signal('');
+  private readonly reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private wait(ms: number): Promise<void> {
+    return new Promise((r) => setTimeout(r, this.reduced ? 0 : ms));
+  }
 
   protected async sign(): Promise<void> {
     const rung = this.rung();
     const gameId = this.gameId();
-    if (!rung || !gameId || this.signing() || !this.available || this.total() !== this.need()) return;
+    if (!rung || !gameId || this.signing() || !this.available() || this.total() !== this.need()) return;
     this.signing.set(true);
+    this.error.set('');
     try {
       const picks = this.pickedCandidates();
+      this.frozen.set(picks);
       const inputs = picks.flatMap((p) => Array<{ expansionId: string }>(p.n).fill({ expansionId: p.c.exp.id }));
       const exps = new Map(picks.map((p) => [p.c.exp.id, p.c.exp]));
       const to = rung.rung.to;
@@ -337,8 +383,17 @@ export class ContractsPage {
         const normal = Math.min(p.n, f.normal);
         return { cardId: p.c.card.id, normal, reverse: p.n - normal };
       });
-      await this.collection.tradeUp(consume, { cardId: card.id, gameId, expansionId: x.id, reverse: st }, float ?? undefined);
+      this.phase.set('sign');
+      await Promise.all([
+        this.collection.tradeUp(consume, { cardId: card.id, gameId, expansionId: x.id, reverse: st }, rung.rung, float ?? undefined),
+        this.wait(900),
+      ]);
+      this.stampColor.set(this.colorOf(card.rarity, x.tierOf(card.rarity)));
+      this.phase.set('stamp');
+      await this.wait(900);
       this.clear();
+      this.frozen.set(null);
+      this.phase.set('idle');
       this.result.set({
         card,
         tier: x.tierOf(card.rarity),
@@ -349,7 +404,13 @@ export class ContractsPage {
       });
     } catch (err) {
       console.error(err);
-      this.toast.show('No se pudo firmar el contrato. Inténtalo otra vez.');
+      this.phase.set('idle');
+      this.frozen.set(null);
+      if (err instanceof ContractsUnavailableError) {
+        this.available.set(false);
+      } else {
+        this.error.set('No se pudo firmar el contrato. Revisa la conexión y vuelve a intentarlo.');
+      }
     } finally {
       this.signing.set(false);
     }

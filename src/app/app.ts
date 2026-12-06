@@ -64,6 +64,7 @@ const ICONS = {
   pass: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z',
   shop: 'M6 3h12l-1 4H7zM7 7v14h10V7M9 12h6',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  contract: 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16c1.5-1.6 2.6-1.6 3.2 0s1.6 1.4 2.8-.2',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   cog: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
   trade: 'M7 7h13l-3-3M17 17H4l3 3',
@@ -905,6 +906,7 @@ export class App {
       { label: 'Juegos', icon: ICONS.games, group: 'play', path: '/', exact: true, tab: 1 },
       { label: 'Inventario', icon: ICONS.inv, group: 'play', path: '/inventario', tab: 2 },
       { label: 'Buscar cartas', icon: ICONS.search, group: 'play', path: '/buscar' },
+      { label: 'Contratos', icon: ICONS.contract, group: 'play', path: '/contratos' },
     ];
     if (social) {
       items.push(

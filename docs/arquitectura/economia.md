@@ -85,7 +85,7 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   Fabricar (comprar) sigue siendo por objeto concreto: un cuchillo concreto cuesta 410.000–830.000 ✦.
 - **Límite de 300 cajas al día** (`DAILY_CASE_LIMIT`, `CASE_GAMES` en `limits.ts`), además de contar para los 5.000.
   `CollectionService.packsLeftToday(gameId)` devuelve el mínimo de los dos (`casesLeftToday`, con
-  `countGamePacksToday` del repositorio). Solo en el cliente: falta la migración del servidor.
+  `countGamePacksToday` del repositorio). En el servidor, con la migración `*_cs2_contracts_case_limit.sql` (sin aplicar aún).
 - **Comprar y vender desde la caja**: en la inspección de un arma de `/cs2/:caja`, «Comprar por ✦ N» (lo mismo que
   «Comprarla» en las cartas: `collection.craft` con el precio de `card-values.json`) y «Vender repetidas» (convierte las
   copias de sobra; se queda 1, la StatTrak™ si la hay). En el inventario, «Vender repetidas · ✦ N».
@@ -101,9 +101,19 @@ Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. 
   `meanFloats`). Normales o StatTrak™, sin mezclar; los guantes nunca salen StatTrak™.
 - Cartas: de una expansión; la nueva sale de ella, normal (se pueden meter inversas).
 - Repositorio: `tradeUp(consume, output, float)` (IndexedDB: una transacción; el desgaste de lo sacado en contratos va
-  en `meta` → `contract-floats`, que `bestFloats` mezcla con el del historial). **Supabase aún no**
-  (`ContractsUnavailableError`, `contractsAvailable = false`): falta una migración con la función del servidor.
-- Entradas: botón «Contratos» en el inventario y enlace bajo «Abrir caja» en las cajas de CS2.
+  en `meta` → `contract-floats`, que `bestFloats` mezcla con el del historial). Supabase: `trade_up`
+  (si aún no existe, `ContractsUnavailableError`).
+- Entradas: «Contratos» en el menú lateral (Jugar), botón en el inventario y «Hacer un contrato» bajo «Abrir caja» en
+  las cajas de CS2.
+- Pantalla (rediseño 06-12-2026): escalera de pasos arriba (cada paso une el color de entrada con el de salida); la
+  **hoja del contrato** en papel perla (`--paper`) con los huecos, «Puede salir», términos y línea de firma, fija a la
+  derecha en ordenador y arriba en el móvil (con barra «Firmar» abajo). Al firmar: se dibuja la firma, cae el sello
+  «Firmado» del color de lo que sale, lo metido se recoge y se abre la inspección. Lo metido se congela mientras dura
+  (`frozen`), porque la colección cambia al guardar. Prompt para darle otra vuelta en
+  `docs/rediseno/prompts-claude-design-contratos.md`.
+- Servidor: migración `20261208000000_cs2_contracts_case_limit.sql` (sin aplicar): `trade_up` + `contract_log` y el
+  límite de 300 cajas (`daily_case_limit`, `pack_daily_game_counts`). Con cuenta y sin ella, el primer intento marca
+  `trade_up` como ausente y la hoja dice que llega con la próxima actualización.
 
 ### Pase de temporada (`core/economy/season.ts`, `season.service.ts`, `features/season`, migración `*_season_pass.sql`)
 
