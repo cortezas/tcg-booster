@@ -138,6 +138,9 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   **`app-caja-resumen`** (diseño `ResumenDiez`): lo mejor, barra por rareza, nuevos / StatTrak™ / repetidos, colección
   antes → después (skins de la caja), rejilla de `app-arma-tile` (punto = nuevo; en ordenador con nombre y polvo) o
   lista, «Abrir 10 más», «Convertir los N repetidos» (polvo sin el extra de StatTrak™, como el servidor) e inventario.
+  En ordenador se escala con la pantalla (CSS `zoom`, base 1.400 × 720, ×1-×1,7), casillas apaisadas (`wide`) y la
+  lista con altura máxima. Ruleta y resumen sin fondo propio (sobre el de la página). Armas siempre rectas en
+  `app-arma-tile` (giradas, como en el diseño, se veían «tumbadas»; usuario, 06-12).
 - Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026). Falta: inventario con armas e inspección 2.5D.
 
 ### League of Legends · Skins (`adapters/lol`)

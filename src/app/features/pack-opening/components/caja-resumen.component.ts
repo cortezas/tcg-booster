@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CollectionService } from '../../../core/collection/collection.service';
@@ -21,7 +21,7 @@ const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
   selector: 'app-caja-resumen',
   imports: [RouterLink, ArmaTileComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.is-desk]': 'desk' },
+  host: { '[class.is-desk]': 'desk', '[style.zoom]': 'scale()' },
   template: `
     <div class="rz">
       <header class="rz-head">
@@ -86,7 +86,7 @@ const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
               @for (k of list(); track $index; let i = $index) {
                 <li [style.animation-delay.s]="i * 0.05" [attr.aria-label]="k.aria">
                   <div class="tile">
-                    <app-arma-tile [card]="k.card" [float]="k.floatNum" [stattrak]="k.st" />
+                    <app-arma-tile [card]="k.card" [float]="k.floatNum" [stattrak]="k.st" [wide]="desk" />
                     @if (k.isNew) {
                       <span class="dot-new" aria-hidden="true"></span>
                     }
@@ -151,6 +151,22 @@ export class CajaResumenComponent {
   readonly again = output<void>();
 
   protected readonly desk = typeof window !== 'undefined' && window.innerWidth >= 960;
+  /**
+   * En ordenador el resumen se escala con la pantalla (CSS `zoom`): con el navegador al 100 % en una pantalla
+   * grande se veía enano y con sitio de sobra a los lados. Base: 1.400 × 720 px; nunca más pequeño, como mucho ×1,7.
+   */
+  protected readonly scale = signal(this.fit());
+
+  private fit(): number {
+    if (!this.desk) return 1;
+    const s = Math.min(window.innerWidth / 1400, (window.innerHeight - 40) / 720);
+    return Math.round(Math.min(1.7, Math.max(1, s)) * 100) / 100;
+  }
+
+  @HostListener('window:resize')
+  protected onResize(): void {
+    this.scale.set(this.fit());
+  }
   protected readonly view = signal<'grid' | 'list'>('grid');
   protected readonly converting = signal(false);
   protected readonly converted = signal<number | null>(null);

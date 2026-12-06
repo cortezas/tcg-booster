@@ -13,9 +13,9 @@
   position: relative;
   width: 100%;
   min-height: min(640px, calc(100dvh - 190px));
-  border-radius: 22px;
   overflow: hidden;
-  background: radial-gradient(80% 50% at 50% 42%, #141a26, #06070b 75%);
+  /* Sin recuadro propio: solo un halo sobre el fondo de la página (dos fondos distintos quedaban raros). */
+  background: radial-gradient(60% 45% at 50% 42%, rgba(30, 38, 56, 0.55), transparent 75%);
 }
 :host(.is-desk) .rl {
   min-height: min(760px, calc(100dvh - 160px));
@@ -283,7 +283,7 @@
   position: absolute;
   inset: 0;
   z-index: 12;
-  background: rgba(6, 7, 11, 0.92);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
   display: grid;
   place-items: center;
 }
@@ -310,16 +310,12 @@
   inset: 0;
   z-index: 12;
   overflow: hidden;
-  background:
-    radial-gradient(90% 55% at 50% 36%, color-mix(in srgb, var(--cs) 33%, transparent), transparent 70%),
-    #06070b;
+  background: radial-gradient(90% 55% at 50% 36%, color-mix(in srgb, var(--cs) 33%, transparent), transparent 70%);
 }
 .rv[data-fx='gold'],
 .rv[data-fx='wave'],
 .rv[data-fx='flash'] {
-  background:
-    radial-gradient(90% 55% at 50% 36%, color-mix(in srgb, var(--cs) 40%, transparent), transparent 70%),
-    #06070b;
+  background: radial-gradient(90% 55% at 50% 36%, color-mix(in srgb, var(--cs) 40%, transparent), transparent 70%);
 }
 .rv-body {
   position: absolute;
@@ -619,9 +615,7 @@
     background: none;
   }
   .rv {
-    background:
-      radial-gradient(55% 70% at 34% 50%, color-mix(in srgb, var(--cs) 38%, transparent), transparent 70%),
-      #06070b;
+    background: radial-gradient(55% 70% at 34% 50%, color-mix(in srgb, var(--cs) 38%, transparent), transparent 70%);
   }
   .rv-big {
     width: 360px;

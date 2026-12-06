@@ -7,7 +7,7 @@ import { cs2Img } from './cs2-img';
 
 /**
  * Arma en una rejilla (inventario, resumen ×10), con la forma de una carta (63:88) para mezclarse con ellas
- * (diseño `docs/diseno-cajas/project/ArmaTile`): el arma girada sobre el color de su rareza, desgaste, ★ en cuchillos
+ * (diseño `docs/diseno-cajas/project/ArmaTile`): el arma recta sobre el color de su rareza, desgaste, ★ en cuchillos
  * y guantes, «ST» si es StatTrak™ y la barra de color abajo.
  */
 @Component({
@@ -19,6 +19,7 @@ import { cs2Img } from './cs2-img';
     '[attr.data-cs]': 'key()',
     '[class.is-special]': 'special()',
     '[class.is-missing]': 'missing()',
+    '[class.is-wide]': 'wide()',
   },
   template: `
     <span class="hatch" aria-hidden="true"></span>
@@ -52,6 +53,13 @@ import { cs2Img } from './cs2-img';
         inset 0 0 0 1px rgba(255, 255, 255, 0.09),
         0 10px 24px rgba(0, 0, 0, 0.5);
     }
+    /* Apaisada (resumen en ordenador): el arma luce más. */
+    :host(.is-wide) {
+      aspect-ratio: 4 / 3;
+    }
+    :host(.is-wide) img {
+      width: 86%;
+    }
     :host(.is-special) {
       box-shadow:
         inset 0 0 0 1.5px rgba(242, 193, 78, 0.75),
@@ -65,15 +73,16 @@ import { cs2Img } from './cs2-img';
       inset: 0;
       background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px);
     }
+    /* Arma recta (girada, como en el diseño, quedaba «tumbada»). */
     img {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 162%;
+      width: 118%;
       height: auto;
       aspect-ratio: 4 / 3;
       object-fit: contain;
-      transform: translate(-50%, -50%) rotate(-32deg);
+      transform: translate(-50%, -50%);
       filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6));
       user-select: none;
     }
@@ -127,6 +136,8 @@ export class ArmaTileComponent {
   readonly stattrak = input(false);
   /** Te falta (gris). */
   readonly missing = input(false);
+  /** Apaisada (4:3) en vez de con forma de carta. */
+  readonly wide = input(false);
 
   protected readonly key = computed(() => cs2RarityKey(this.card().rarity));
   protected readonly special = computed(() => this.card().rarity === 'Excepcional');

@@ -340,8 +340,6 @@
 /* Ordenador */
 :host(.is-desk) {
   .rz {
-    /* Centrado en la pantalla en vez de arrinconado arriba. */
-    min-height: calc(100dvh - 140px);
     justify-content: center;
     padding: 24px 0 32px;
     gap: 24px;
@@ -379,8 +377,16 @@
     gap: 22px;
   }
   .rz-grid {
-    gap: 20px 16px;
+    gap: 18px 14px;
   }
+  /* La lista no estira la tarjeta de la izquierda: altura máxima y su propio scroll. */
+  .rz-list {
+    max-height: 340px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-right: 4px;
+  }
+
   .rz-actions {
     flex-direction: row;
     .rz-again {
