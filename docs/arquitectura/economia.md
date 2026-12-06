@@ -117,7 +117,9 @@ Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. 
   «7/10» y aro del color de entrada al de salida, «Listo para firmar» al llenarse, anillo exterior con lo que puede
   salir y el sello «Firmado». Repetidas con `aria-pressed` y la insignia de sus huecos; Rellenar mete primero lo que
   menos polvo vale. Ordenador: repetidas | sello | «Puede salir» (330 | 440 | resto). Móvil: sello arriba, pestañas
-  «Tus repetidas / Puede salir» y barra fija con «7 de 10», puntos, Rellenar y Firmar. Lo metido se congela mientras
+  «Tus repetidas / Puede salir» y barra fija con «7 de 10», puntos, Rellenar y Firmar. Tocar una de «Puede salir» o
+  mantener pulsada una repetida (táctil, 450 ms) la abre en grande con `app-inspeccion` (`preview`); el zoom de la foto
+  al pasar el ratón va solo con `(hover: hover)`, porque en el iPhone se quedaba pegado. Lo metido se congela mientras
   se firma (`frozen`), porque la colección cambia al guardar. «Puede salir» (`saleGroups`): por caja, con su % y el
   porqué («6 de 10 armas son de esta caja»), cada resultado con barra y %; el anillo lleva una porción por resultado
   y un tono por caja (color de salida, +34 % blanco, −32 % negro, +60 % blanco; en cartas, dos tonos alternos).

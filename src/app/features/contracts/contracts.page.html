@@ -112,6 +112,7 @@
           <span class="num">{{ rung()?.have ?? 0 }}</span>
         </h2>
         @if (candidates().length) {
+          <p class="touch-hint">Toca para meterla · mantén pulsada para verla en grande</p>
           <ul class="grid" [class.grid--armas]="isCs2()">
             @for (c of candidates(); track c.card.id) {
               <li>
@@ -121,7 +122,12 @@
                   [attr.aria-pressed]="picked(c.card.id) > 0"
                   [disabled]="signing() || (total() >= need() && !picked(c.card.id)) || picked(c.card.id) >= c.free"
                   [attr.aria-label]="'Meter ' + c.card.name + (isCs2() ? ', ' + c.exp.name : '') + ' (' + picked(c.card.id) + ' de ' + c.free + ' libres)'"
-                  (click)="add(c)"
+                  (click)="tapCand(c)"
+                  (pointerdown)="pressStart(c, $event)"
+                  (pointerup)="pressCancel()"
+                  (pointercancel)="pressCancel()"
+                  (pointerleave)="pressCancel()"
+                  (contextmenu)="$event.preventDefault()"
                 >
                   <span class="cand__img">
                     @if (isCs2()) {
@@ -157,6 +163,7 @@
           <span class="sale__out">1 × <strong>{{ rarityText(rung()?.rung?.to ?? '') }}</strong></span>
         </h2>
         @if (saleGroups().length) {
+          <p class="touch-hint">Toca una para verla en grande</p>
           @for (g of saleGroups(); track g.x.id) {
             <article class="grp" [attr.aria-label]="g.x.name + ', ' + pct(g.p)">
               <header class="grp__head">
@@ -167,7 +174,14 @@
               <p class="grp__why">{{ g.why }}</p>
               <ul class="outs">
                 @for (o of showAllOuts() ? g.items : g.items.slice(0, 8); track o.card.id) {
-                  <li tabindex="0" [attr.aria-label]="o.card.name + ', ' + pct(o.p)">
+                  <li
+                    tabindex="0"
+                    role="button"
+                    [attr.aria-label]="'Ver ' + o.card.name + ', ' + pct(o.p)"
+                    (click)="showOut(o, g.x.name)"
+                    (keydown.enter)="showOut(o, g.x.name)"
+                    (keydown.space)="$event.preventDefault(); showOut(o, g.x.name)"
+                  >
                     <img class="outs__img" [class.is-carta]="!isCs2()" [src]="isCs2() ? cs2Img(o.card.imageSmall, 96) : o.card.imageSmall" alt="" loading="lazy" decoding="async" />
                     <span class="outs__name">
                       @if (o.weapon) { <span class="outs__w">{{ o.weapon }} | </span> }{{ o.skin }}
@@ -269,6 +283,30 @@
       [expansionName]="r.expName"
       [facts]="[{ label: 'Copias', value: '' + r.count }, { label: 'Al convertirla', value: '✦ ' + resultDust(r).toLocaleString('es-ES'), gold: true }]"
       (closed)="result.set(null)"
+    />
+  }
+}
+
+@if (preview(); as pv) {
+  @if (isCs2()) {
+    <app-inspeccion
+      [card]="pv.card"
+      [float]="pv.float"
+      [stattrak]="mode() === 'st'"
+      [count]="pv.count"
+      [expansionName]="pv.expName"
+      (closed)="preview.set(null)"
+    />
+  } @else {
+    <app-inspeccion
+      kind="carta"
+      [card]="pv.card"
+      [tier]="pv.tier"
+      [rarityText]="rarityText(pv.card.rarity)"
+      [count]="pv.count"
+      [expansionName]="pv.expName"
+      [facts]="pv.facts"
+      (closed)="preview.set(null)"
     />
   }
 }

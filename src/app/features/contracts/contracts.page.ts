@@ -234,6 +234,52 @@ export class ContractsPage {
   protected picked(id: string): number {
     return this.picks().get(id) ?? 0;
   }
+  /** Vista grande de una carta o arma: tocando una de «Puede salir» o manteniendo pulsada una repetida. */
+  protected readonly preview = signal<{
+    card: Card;
+    tier: RarityTier;
+    expName: string;
+    float: number | null;
+    count: number;
+    facts: { label: string; value: string }[];
+  } | null>(null);
+
+  protected showOut(o: { card: Card; tier: RarityTier; p: number }, expName: string): void {
+    const count = this.collection.entries().get(o.card.id)?.count ?? 0;
+    this.preview.set({ card: o.card, tier: o.tier, expName, float: null, count, facts: [{ label: 'Probabilidad', value: this.pct(o.p) }] });
+  }
+
+  protected showCand(c: Candidate): void {
+    const count = this.collection.entries().get(c.card.id)?.count ?? 0;
+    this.preview.set({ card: c.card, tier: c.tier, expName: c.exp.name, float: c.float, count, facts: [{ label: 'Libres', value: '' + c.free }] });
+  }
+
+  // Mantener pulsada una repetida (táctil) la enseña en grande; un toque normal la mete.
+  private pressTimer: ReturnType<typeof setTimeout> | null = null;
+  private longPressed = false;
+  protected pressStart(c: Candidate, ev: PointerEvent): void {
+    if (ev.pointerType === 'mouse') return;
+    this.pressCancel();
+    this.longPressed = false;
+    this.pressTimer = setTimeout(() => {
+      this.pressTimer = null;
+      this.longPressed = true;
+      navigator.vibrate?.(10);
+      this.showCand(c);
+    }, 450);
+  }
+  protected pressCancel(): void {
+    if (this.pressTimer) clearTimeout(this.pressTimer);
+    this.pressTimer = null;
+  }
+  protected tapCand(c: Candidate): void {
+    if (this.longPressed) {
+      this.longPressed = false;
+      return;
+    }
+    this.add(c);
+  }
+
   protected add(c: Candidate): void {
     if (this.total() >= this.need() || this.picked(c.card.id) >= c.free) return;
     this.picks.update((m) => new Map(m).set(c.card.id, (m.get(c.card.id) ?? 0) + 1));

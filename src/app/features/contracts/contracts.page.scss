@@ -8,7 +8,7 @@
   // El halo del sello es más grande que él: que no saque una barra de scroll horizontal.
   overflow-x: clip;
   margin: 0 auto;
-  padding: calc(18px + env(safe-area-inset-top)) var(--page-pad, 16px) 110px;
+  padding: calc(18px + var(--safe-top, env(safe-area-inset-top))) var(--page-pad, 16px) 110px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -335,6 +335,8 @@ a:focus-visible {
   position: relative;
   border-radius: 8px;
   outline: none;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 0.15s;
   &:hover,
   &:focus-visible {
@@ -354,7 +356,15 @@ a:focus-visible {
   transition:
     transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2),
     box-shadow 0.2s;
-  li:hover &,
+  // Solo con ratón: en el móvil el :hover se quedaba pegado al tocar (y tocar ya abre la vista grande).
+  @media (hover: hover) and (pointer: fine) {
+    li:hover & {
+      transform: scale(2.6);
+      position: relative;
+      z-index: 3;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
+    }
+  }
   li:focus-visible & {
     transform: scale(2.6);
     position: relative;
@@ -432,6 +442,14 @@ a:focus-visible {
   align-self: flex-start;
 }
 
+.touch-hint {
+  margin: -4px 0 10px;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  @media (hover: hover) and (pointer: fine) {
+    display: none;
+  }
+}
 .grid {
   margin: 0;
   padding: 0;
@@ -446,6 +464,9 @@ a:focus-visible {
 }
 .cand {
   width: 100%;
+  // Mantener pulsada abre la vista grande: sin el menú de iOS de la imagen ni selección de texto.
+  -webkit-touch-callout: none;
+  user-select: none;
   padding: 0;
   border: 0;
   background: none;
