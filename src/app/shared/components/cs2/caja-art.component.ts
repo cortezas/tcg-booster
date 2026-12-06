@@ -14,6 +14,7 @@ import { cs2Img } from './cs2-img';
     '[attr.aria-label]': "'Caja ' + name()",
     '[style.--w.px]': 'width()',
     '[style.--c]': 'color()',
+    '[style.--z]': 'zoom()',
     '[class.is-glow]': 'glow()',
   },
   template: `
@@ -51,6 +52,7 @@ import { cs2Img } from './cs2-img';
       width: 100%;
       height: 100%;
       object-fit: contain;
+      transform: scale(var(--z, 1));
       filter: drop-shadow(0 calc(var(--w) * 0.06) calc(var(--w) * 0.08) rgba(0, 0, 0, 0.55));
       user-select: none;
     }
@@ -114,6 +116,8 @@ export class CajaArtComponent {
   /** Color del halo y de la caja de reserva. */
   readonly color = input('#7fb2c9');
   readonly glow = input(true);
+  /** Amplía la foto dentro de su hueco (la de Steam trae mucho margen transparente). */
+  readonly zoom = input(1);
   /** Cabecera de la página: sin `loading="lazy"`. */
   readonly eager = input(false);
 

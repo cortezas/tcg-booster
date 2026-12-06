@@ -85,7 +85,7 @@ const dateEs = (iso: string) => {
             <div class="card-hero">
             <div class="hero">
               <span class="halo" aria-hidden="true"></span>
-              <app-caja-art class="float" [name]="v.exp.name" [image]="v.exp.coverUrl" [width]="heroWidth" color="#ff9f43" [eager]="true" />
+              <app-caja-art class="float" [name]="v.exp.name" [image]="v.exp.coverUrl" [width]="heroWidth" [zoom]="1.55" color="#ff9f43" [eager]="true" />
               <span class="eyebrow">Caja de armas · {{ v.skins.length }} skins + ★</span>
               <h2 class="name">{{ v.exp.name }}</h2>
               @if (v.done) {
@@ -226,7 +226,9 @@ export class CajaPage {
 
   readonly expansionId = input.required<string>();
 
-  protected readonly heroWidth = typeof window !== 'undefined' && window.innerWidth >= 960 ? 270 : 220;
+  /** La caja, grande: todo el ancho de la tarjeta (la foto de Steam trae mucho margen transparente). */
+  protected readonly heroWidth =
+    typeof window === 'undefined' ? 300 : window.innerWidth >= 960 ? 344 : Math.min(340, Math.max(240, window.innerWidth - 64));
   protected readonly wearBar = WEAR_BAR;
   protected readonly wears = WEARS.map((w) => ({
     ...w,

@@ -179,16 +179,17 @@
 .halo {
   position: absolute;
   left: 50%;
-  top: 4px;
-  width: 280px;
-  height: 190px;
-  margin-left: -140px;
+  top: 0;
+  width: 340px;
+  height: 240px;
+  margin-left: -170px;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 159, 67, 0.22), transparent);
   pointer-events: none;
 }
 .float {
-  margin-bottom: 6px;
+  /* La foto trae margen transparente arriba y abajo: se recoge para que la caja no quede flotando lejos del texto. */
+  margin: 2% 0 6%;
   animation: cj-float 3.4s ease-in-out infinite;
 }
 @keyframes cj-float {
