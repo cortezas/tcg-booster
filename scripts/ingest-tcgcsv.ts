@@ -6,7 +6,7 @@
  * Imágenes de tcgplayer-cdn por el proxy /tcgp-img/ (como Digimon, Dragon Ball, Yu-Gi-Oh! y Riftbound).
  * Para añadir un juego: una entrada en GAMES, su adaptador (copia de `adapters/tcgcsv-game.ts`), rarezas y sobre.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Card, Expansion } from '../src/app/core/models';
@@ -30,7 +30,7 @@ export const GAMES: Record<string, GameDef> = {
   'star-wars-unlimited': {
     category: 79,
     prefix: 'swu',
-    sets: ['SOR', 'SHD', 'TWI', 'JTL', 'LOF', 'SEC', 'LAW', 'ASH', 'HMW'],
+    sets: ['SOR', 'SHD', 'TWI', 'JTL', 'LOF', 'SEC', 'LAW', 'ASH', 'HMW', 'IC27'],
     rarity: (name, base, type) => {
       if (/token/i.test(type)) return null;
       // Los foil van aparte en TCGplayer: en la app el foil es la versión "inversa" de cada carta.
@@ -156,8 +156,14 @@ async function ingest(gameId: string, def: GameDef): Promise<void> {
     for (const c of cards) count[c.rarity] = (count[c.rarity] ?? 0) + 1;
     console.log(`[${gameId} ${i + 1}/${sets.length}] ${g.abbreviation} ${g.name}: ${cards.length} cartas ${JSON.stringify(count)}`);
   }
+  // Con --only se conservan las demás expansiones del sets.json que ya hay.
+  const indexFile = join(outDir, 'sets.json');
+  if (only && existsSync(indexFile)) {
+    const done = new Set(expansions.map((e) => e.id));
+    expansions.push(...(JSON.parse(readFileSync(indexFile, 'utf8')) as Expansion[]).filter((e) => !done.has(e.id)));
+  }
   expansions.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
-  writeFileSync(join(outDir, 'sets.json'), JSON.stringify(expansions));
+  writeFileSync(indexFile, JSON.stringify(expansions));
 }
 
 async function main(): Promise<void> {

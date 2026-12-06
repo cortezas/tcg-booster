@@ -207,6 +207,8 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   carta alternativa de una OP anterior. `treasureFix` la marca `Treasure Rare` aunque optcgapi aún no la etiquete
   (OP-18: Loki OP17-119 venía como SEC alternativa). Las imágenes «SAMPLE» son las de preventa de la fuente.
 - Yu-Gi-Oh!: `SIDE_SETS` incluye MAMS y GLVI (las Grand Master Rare no entran).
+- Star Wars: Unlimited: Icons 2027 Edition (`IC27`, 20-11-2026, 385 cartas) añadida; `ingest-tcgcsv.ts --only` ya
+  conserva las demás expansiones del `sets.json`.
 
 ### Star Wars: Unlimited, Disney Lorcana y Gundam (ingesta genérica de TCGCSV)
 
