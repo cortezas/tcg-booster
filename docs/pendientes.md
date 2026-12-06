@@ -17,6 +17,8 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   Social (ver `docs/arquitectura/social.md` → Base de datos saturada). `20261207000000_social_snapshots.sql` aplicada y
   `main` = `be16d96` (solo ese commit; lo de CS2 y contratos sigue en local). Actualización gorda prevista para el
   viernes 11-12-2026.
+- **06-12-2026**: el dorso del pase se guarda en la cuenta (`20261209000000_profile_card_back.sql`, pide OK para
+  aplicarla; sin ella el código sigue como antes, solo en el dispositivo).
 - Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
   → Auditoría de trampas → Pendiente).
 

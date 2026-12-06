@@ -226,6 +226,7 @@ export class SeasonService {
     if (this.supabase.enabled) {
       void this.loadDuelWins();
       void this.loadTitle();
+      void this.loadBack();
     } else {
       this.title.set(readLocal<string | null>(TITLE_KEY, null));
     }
@@ -348,8 +349,40 @@ export class SeasonService {
     this.eliteBought.set(true);
   }
 
+  /**
+   * Dorso en uso. Se guarda en este dispositivo y en la cuenta (`profiles.card_back`): antes solo se guardaba en el
+   * dispositivo, así que quitarlo en uno (o en Safari) no lo quitaba en la app instalada. '' en la cuenta = sin dorso.
+   */
   useBack(back: string | null): void {
     setSeasonBack(back);
+    if (this.supabase.enabled) void this.saveBack(back);
+  }
+
+  private async saveBack(back: string | null): Promise<void> {
+    try {
+      const db = await this.db();
+      const uid = await this.supabase.userId();
+      if (uid) await db.from('profiles').update({ card_back: back ?? '' }).eq('id', uid);
+    } catch {
+      /* se queda solo en este dispositivo */
+    }
+  }
+
+  /** Dorso guardado en la cuenta. null = nunca elegido desde que se guarda en la cuenta: se deja el del dispositivo. */
+  private async loadBack(): Promise<void> {
+    try {
+      const db = await this.db();
+      const uid = await this.supabase.userId();
+      if (!uid) return;
+      const res = await db.from('profiles').select('card_back').eq('id', uid).single();
+      if (res.error) return; // p. ej. la columna aún no existe en el servidor
+      const remote = (res.data as { card_back: string | null } | null)?.card_back ?? null;
+      if (remote === null) return;
+      const back = remote === '' ? null : remote;
+      if (back !== activeSeasonBack()) setSeasonBack(back);
+    } catch {
+      /* sin dorso de la cuenta */
+    }
   }
 
   async useTitle(title: string | null): Promise<void> {
