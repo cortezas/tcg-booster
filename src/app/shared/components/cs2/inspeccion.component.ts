@@ -167,7 +167,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
             <dd class="mono">{{ count() }}</dd>
           </div>
           <div>
-            <dt>Vale</dt>
+            <dt>Al convertirla</dt>
             <dd class="mono gold">✦ {{ dust().toLocaleString('es-ES') }}</dd>
           </div>
         </dl>

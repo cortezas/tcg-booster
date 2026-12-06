@@ -173,7 +173,9 @@ export class CardDetailComponent {
     const e = this.entry();
     const out: { label: string; value: string; gold?: boolean }[] = [{ label: 'Copias', value: String(e?.count ?? 0) }];
     if (e?.reverseCount) out.push({ label: this.revLabel(), value: String(e.reverseCount) });
-    out.push({ label: 'Vale', value: '✦ ' + this.dustEach().toLocaleString('es-ES'), gold: true });
+    // «Vale» confundía: 656 ✦ es lo que da convertirla; conseguirla con polvo cuesta mucho más.
+    out.push({ label: 'Al convertirla', value: '✦ ' + this.dustEach().toLocaleString('es-ES'), gold: true });
+    out.push({ label: 'Comprarla', value: '✦ ' + this.cost().toLocaleString('es-ES'), gold: true });
     return out;
   });
   protected readonly zoomBig = signal(false);
