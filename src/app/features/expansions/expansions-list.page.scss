@@ -220,6 +220,16 @@
   filter: invert(1) brightness(0.9);
 }
 
+.badge--fresh {
+  margin-left: 6px;
+  padding: 2px 8px;
+  color: #04140c;
+  background: linear-gradient(90deg, #5ef0a8, #4fd3f0);
+  box-shadow: 0 0 12px rgb(94 240 168 / 0.35);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
 .badge--flashback {
   margin-left: 6px;
   color: #1a1200;

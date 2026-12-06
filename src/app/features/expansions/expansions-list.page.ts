@@ -3,6 +3,7 @@ import { SeriesLabelPipe, seriesLabel } from '../../shared/pipes/series-label.pi
 import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
+import { isNewExpansion } from '../../core/data/new-expansion';
 import { CollectionService } from '../../core/collection/collection.service';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { Expansion, GameId } from '../../core/models';
@@ -23,6 +24,8 @@ interface SeriesGroup {
 export class ExpansionsListPage {
   private readonly catalog = inject(CatalogService);
   private readonly collection = inject(CollectionService);
+  /** Fecha de hoy al abrir la pantalla (para la etiqueta «Nueva»). */
+  private readonly today = new Date();
 
   /** Parámetro de ruta */
   readonly gameId = input.required<GameId>();
@@ -118,6 +121,11 @@ export class ExpansionsListPage {
 
   protected owned(expansionId: string): number {
     return this.collection.uniqueByExpansion().get(expansionId) ?? 0;
+  }
+
+  /** Salió hace poco (etiqueta «Nueva»). */
+  protected isNew(expansion: Expansion): boolean {
+    return isNewExpansion(expansion.releaseDate, this.today);
   }
 
   protected percent(expansion: Expansion): number {

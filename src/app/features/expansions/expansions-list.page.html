@@ -73,6 +73,9 @@
                         <img class="expansion__symbol" [src]="exp.symbolUrl" alt="" loading="lazy" (error)="hideImage($event)" />
                       }
                       <span>{{ exp.name }}</span>
+                      @if (isNew(exp)) {
+                        <span class="badge badge--fresh">Nueva</span>
+                      }
                       @if (exp.id === flashbackId()) {
                         <span class="badge badge--flashback">Flashback ×2</span>
                       }

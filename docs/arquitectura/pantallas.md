@@ -111,6 +111,11 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
   comodín, deseo y «La tienen nora y teo» → proponer cambio: `SocialService.holdersOf`, repetidas de otros, solo con
   cuenta). `craft-sheet` ya no existe. Toasts en favorita, deseo, Top 9, convertir, comprar y fundir.
 
+### Lista de expansiones (`features/expansions`)
+
+- Etiqueta «Nueva» (verde, `.badge--fresh`) en las expansiones que salieron hace ≤30 días
+  (`core/data/new-expansion.ts`, por `releaseDate`; las futuras no cuentan).
+
 ### Inventario (`features/inventory`, rediseño v2, `/inventario`)
 
 - Armas de CS2 (pestaña «Objetos», filtros Armas/StatTrak™, inspección 2.5D): `docs/arquitectura/juegos.md` → Cajas de armas.
