@@ -1,26 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 import { Card } from '../../../core/models';
+import { boxPlatform, isBoxPlatform, PLATFORMS } from '../../../core/data/platforms';
 
-/** Estilo de caja (consola): solo forma y colores, sin marcas. */
-export type BoxPlatform = 'ps2' | 'ps3' | 'ps4' | 'ps5' | 'x360' | 'xone' | 'xseries' | 'wii' | 'wiiu' | 'switch' | 'pc';
-/** Consolas de cada época (año del juego < límite). */
-const ERAS: [number, BoxPlatform[]][] = [
-  [2006, ['ps2', 'pc']],
-  [2013, ['ps3', 'x360', 'wii', 'pc']],
-  [2017, ['ps4', 'xone', 'wiiu', 'pc']],
-  [2020, ['ps4', 'xone', 'switch']],
-  [Infinity, ['ps5', 'xseries', 'switch']],
-];
-/** La caja de un juego: una consola de su época, la misma para todas sus ediciones (sale del id de Steam). */
-export function boxPlatform(year: string | undefined, key: string): BoxPlatform {
-  const y = Number(year) || 2020;
-  const list = ERAS.find(([max]) => y < max)![1];
-  let h = 0;
-  for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return list[h % list.length];
-}
+export { boxPlatform } from '../../../core/data/platforms';
 
 /**
  * Carta de videojuego (juego «Videojuegos»): arte oficial de Steam con un acabado por edición (la rareza).
@@ -33,8 +17,10 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
  * Ocupa todo el hueco de la carta (5:7); el brillo y el reflejo los pone `app-holo-card` por encima.
  * `boxed` (ficha, revelado, Inspeccionar): la carátula dentro de una caja de juego física en 3D (frente con franja,
  * lomo con el título, cantos y trasera con captura, texto, nota y código de barras). La caja cambia con la edición
- * imita la de una consola de la época del juego (`platform`: forma, color y franja; DVD, Blu-ray, cartucho estrecho,
- * caja blanca, transparente de PC), sin logos ni nombres de marcas; Steelbook es de metal y coleccionista una caja gruesa dorada.
+ * imita la de su consola (`videogame.platform`; sin ella, una de la época del juego): forma (DVD, Blu-ray, caja de cartón
+ * de cartucho, CD, estuche de DS, UMD…), colores y el logo oficial (`public/platforms`) en la franja y el lomo. Si la carátula
+ * ya es la caja de verdad (`boxArt`, las de Wikipedia) no lleva franja encima. Steelbook es de metal y coleccionista una
+ * caja gruesa dorada.
  */
 @Component({
   selector: 'app-game-card',
@@ -46,11 +32,13 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
       <div class="box">
         <div class="case" [class.still]="still()">
           <div class="side side--front">
-            <div class="band"><span>{{ band() }}</span><i>{{ card().subtypes?.[0] }}</i></div>
+            @if (!g().boxArt) {
+              <div class="band">@if (logoOk()) { <img class="band__logo" [src]="logoSrc()" [alt]="platformName()" draggable="false" (error)="noLogo.set(platform())" /> }<span>{{ band() }}</span></div>
+            }
             <div class="sleeve"><ng-container [ngTemplateOutlet]="front" /></div>
           </div>
           <div class="side side--spine">
-            <div class="band band--spine"></div>
+            <div class="band band--spine">@if (logoOk()) { <img class="band__logo" [src]="logoSrc()" alt="" draggable="false" (error)="noLogo.set(platform())" /> }</div>
             <b class="spine__title">{{ card().name }}</b>
             <span class="spine__studio">{{ card().typeLine }}</span>
           </div>
@@ -106,7 +94,7 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
               @if (g().logo) { <img class="logo" [src]="g().logo" alt="" draggable="false" /> } @else { <b class="title">{{ card().name }}</b> }
               <span class="plate__ed">{{ finish() === 'collector' ? 'Edición coleccionista' : 'Edición Deluxe' }}</span>
             </div>
-          } @else {
+          } @else if (!g().boxArt) {
             <div class="foot"><span>{{ meta() }}</span></div>
           }
         </div>
@@ -396,6 +384,7 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
       --w: 76cqw;
       --h: 107cqw;
       --ink-soft: rgb(255 255 255 / 0.68);
+      --logo-filter: brightness(0) invert(1);
     }
     .box {
       position: absolute;
@@ -495,16 +484,29 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
-    .band i {
-      font: 700 normal max(7px, 3cqw) / 1 var(--font-mono, monospace);
-      letter-spacing: 0;
-      opacity: 0.75;
+    .band__logo {
+      height: 4.4cqw;
+      max-width: 48cqw;
+      object-fit: contain;
+      object-position: left center;
+      filter: var(--logo-filter);
+    }
+    .band span {
+      margin-left: auto;
     }
     .band--spine {
       width: 100%;
       margin: 0;
+      padding: 1cqw;
       border-radius: 0;
-      height: 7cqw;
+      height: 12cqw;
+      justify-content: center;
+    }
+    .band--spine .band__logo {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-position: center;
     }
     .sleeve {
       position: relative;
@@ -582,7 +584,7 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
       background: repeating-linear-gradient(90deg, #111 0 0.5cqw, #fff 0.5cqw 0.9cqw, #111 0.9cqw 1.2cqw, #fff 1.2cqw 2cqw);
     }
 
-    /* ---------- Una caja por consola (forma y colores; sin logos ni nombres de marcas) ---------- */
+    /* ---------- Una caja por consola: forma, colores y tono del logo ---------- */
     /* Blu-ray: más baja y algo más fina. */
     :host([data-platform='ps3']),
     :host([data-platform='ps4']),
@@ -594,11 +596,125 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
       --h: 98cqw;
       --depth: 9cqw;
     }
-    /* Cartucho: estrecha y delgada. */
-    :host([data-platform='switch']) {
+    /* Estrechas y delgadas: cartucho de Switch y UMD de PSP. */
+    :host([data-platform='switch']),
+    :host([data-platform='psp']) {
       --w: 64cqw;
       --h: 104cqw;
       --depth: 7cqw;
+    }
+    :host([data-platform='vita']) {
+      --w: 66cqw;
+      --h: 84cqw;
+      --depth: 7cqw;
+    }
+    /* Estuche de DS / 3DS: casi cuadrado. */
+    :host([data-platform='ds']),
+    :host([data-platform='3ds']) {
+      --w: 76cqw;
+      --h: 84cqw;
+      --depth: 9cqw;
+    }
+    /* Caja de CD (jewel case): apaisada y fina. */
+    :host([data-platform='ps1']),
+    :host([data-platform='dreamcast']) {
+      --w: 84cqw;
+      --h: 76cqw;
+      --depth: 7cqw;
+    }
+    /* Cajas de cartón de cartucho: gruesas. */
+    :host([data-platform='nes']),
+    :host([data-platform='snes']) {
+      --w: 76cqw;
+      --h: 104cqw;
+      --depth: 16cqw;
+    }
+    :host([data-platform='n64']) {
+      --w: 88cqw;
+      --h: 66cqw;
+      --depth: 18cqw;
+    }
+    :host([data-platform='gb']),
+    :host([data-platform='gbc']),
+    :host([data-platform='gba']) {
+      --w: 74cqw;
+      --h: 76cqw;
+      --depth: 15cqw;
+    }
+    /* Estuche de bisagra de SEGA: algo más grueso. */
+    :host([data-platform='megadrive']),
+    :host([data-platform='sms']) {
+      --depth: 12cqw;
+    }
+    /* Cartón: sin brillo de plástico. */
+    :host([data-platform='nes']) .sleeve::after,
+    :host([data-platform='snes']) .sleeve::after,
+    :host([data-platform='n64']) .sleeve::after,
+    :host([data-platform='gb']) .sleeve::after,
+    :host([data-platform='gbc']) .sleeve::after,
+    :host([data-platform='gba']) .sleeve::after {
+      background: linear-gradient(115deg, rgb(255 255 255 / 0.06), transparent 40%);
+    }
+
+    :host([data-platform='nes']) {
+      --case: #1b1b1e;
+      --band: #0c0c0e;
+    }
+    :host([data-platform='snes']) {
+      --case: #d6d6da;
+      --case-edge: #a9a9b0;
+      --band: #2b2b31;
+      --logo-filter: none;
+      --ink-soft: #33363c;
+    }
+    :host([data-platform='n64']) {
+      --case: #111113;
+      --band: #0a0a0c;
+      --logo-filter: none;
+    }
+    :host([data-platform='gamecube']) {
+      --case: #121214;
+      --band: #1a1530;
+    }
+    :host([data-platform='gb']) {
+      --case: #e6e2d6;
+      --case-edge: #bdb8aa;
+      --band: #26262c;
+      --ink-soft: #3a3d44;
+    }
+    :host([data-platform='gbc']) {
+      --case: #f1f1f3;
+      --case-edge: #c9c9cf;
+      --band: #ffffff;
+      --band-ink: #1b1e24;
+      --logo-filter: none;
+      --ink-soft: #3a3d44;
+    }
+    :host([data-platform='gba']) {
+      --case: #2a2366;
+      --case-edge: #4b42a3;
+      --band: #1c174a;
+    }
+    :host([data-platform='ds']) {
+      --case: #e9eaee;
+      --case-edge: #c3c6cd;
+      --band: #f6f6f8;
+      --band-ink: #1b1e24;
+      --logo-filter: brightness(0);
+      --ink-soft: #3a3e45;
+    }
+    :host([data-platform='3ds']) {
+      --case: #f3f3f5;
+      --case-edge: #cfd2d8;
+      --band: #ffffff;
+      --band-ink: #c8102e;
+      --logo-filter: none;
+      --ink-soft: #3a3e45;
+    }
+    :host([data-platform='ps1']) {
+      --case: rgb(20 20 24 / 0.85);
+      --case-edge: rgb(255 255 255 / 0.25);
+      --band: #050506;
     }
     :host([data-platform='ps2']) {
       --case: #101012;
@@ -609,6 +725,7 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
       --case: #0e0e10;
       --band: linear-gradient(180deg, #eef0f3, #a9aeb6 55%, #d7dade);
       --band-ink: #18191c;
+      --logo-filter: brightness(0);
     }
     :host([data-platform='ps4']) {
       --case: #1d5bc4;
@@ -620,12 +737,27 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
       --case-edge: #4a86e8;
       --band: #f7f8fa;
       --band-ink: #101114;
+      --logo-filter: brightness(0);
+    }
+    :host([data-platform='psp']) {
+      --case: rgb(16 16 20 / 0.9);
+      --case-edge: rgb(255 255 255 / 0.22);
+      --band: #050506;
+    }
+    :host([data-platform='vita']) {
+      --case: #15171d;
+      --band: #0a0b0e;
+    }
+    :host([data-platform='xbox']) {
+      --case: #121212;
+      --case-edge: #2c2c2c;
+      --band: linear-gradient(180deg, #1a1a1a 80%, #5fb800 80%);
+      --logo-filter: none;
     }
     :host([data-platform='x360']) {
       --case: #2f8f2f;
       --case-edge: #59b84a;
       --band: linear-gradient(180deg, #8bd14a, #3f9a2a);
-      --band-ink: #fff;
     }
     :host([data-platform='xone']) {
       --case: #107c10;
@@ -643,10 +775,7 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
       --band: linear-gradient(180deg, #ffffff 80%, #9aa1ab 80%);
       --band-ink: #6b717a;
       --ink-soft: #3a3e45;
-    }
-    :host([data-platform='wii']) .back__body b,
-    :host([data-platform='wii']) .spine__title {
-      color: #1d2026;
+      --logo-filter: none;
     }
     :host([data-platform='wiiu']) {
       --case: #179ad6;
@@ -658,12 +787,57 @@ export function boxPlatform(year: string | undefined, key: string): BoxPlatform 
       --case-edge: #ff4d58;
       --band: #e60012;
     }
+    /* SEGA: Master System blanca con cuadrícula, Mega Drive negra con cuadrícula. */
+    :host([data-platform='sms']) {
+      --case: #f2f2f2;
+      --case-edge: #c9c9c9;
+      --band: repeating-linear-gradient(90deg, #fff 0 2.4cqw, #d8d8d8 2.4cqw 2.6cqw), #fff;
+      --band-ink: #c8102e;
+      --logo-filter: none;
+      --ink-soft: #3a3e45;
+    }
+    :host([data-platform='megadrive']) {
+      --case: #0f0f11;
+      --band: repeating-linear-gradient(90deg, #0a0a0b 0 2.4cqw, #2a2a2e 2.4cqw 2.6cqw), #0a0a0b;
+    }
+    :host([data-platform='saturn']) {
+      --case: #101014;
+      --band: #0a0a0d;
+    }
+    :host([data-platform='dreamcast']) {
+      --case: rgb(235 238 244 / 0.85);
+      --case-edge: #c9ced8;
+      --band: #f6f7f9;
+      --band-ink: #1d47a8;
+      --logo-filter: none;
+      --ink-soft: #3a3e45;
+    }
     /* PC: caja de DVD transparente con franja blanca. */
     :host([data-platform='pc']) {
       --case: rgb(210 220 235 / 0.22);
       --case-edge: rgb(255 255 255 / 0.4);
       --band: #e9edf2;
       --band-ink: #1b1e24;
+      --logo-filter: brightness(0);
+    }
+    /* Cajas claras: textos de la trasera y el lomo en oscuro. */
+    :host([data-platform='wii']) .back__body b,
+    :host([data-platform='wii']) .spine__title,
+    :host([data-platform='snes']) .back__body b,
+    :host([data-platform='snes']) .spine__title,
+    :host([data-platform='gb']) .back__body b,
+    :host([data-platform='gb']) .spine__title,
+    :host([data-platform='gbc']) .back__body b,
+    :host([data-platform='gbc']) .spine__title,
+    :host([data-platform='ds']) .back__body b,
+    :host([data-platform='ds']) .spine__title,
+    :host([data-platform='3ds']) .back__body b,
+    :host([data-platform='3ds']) .spine__title,
+    :host([data-platform='sms']) .back__body b,
+    :host([data-platform='sms']) .spine__title,
+    :host([data-platform='dreamcast']) .back__body b,
+    :host([data-platform='dreamcast']) .spine__title {
+      color: #1d2026;
     }
     /* Steelbook: de metal, sin franja. */
     :host(.boxed[data-finish='steelbook']) {
@@ -714,12 +888,17 @@ export class GameCardComponent {
   });
   protected readonly platform = computed(() => {
     const c = this.card();
-    return boxPlatform(c.subtypes?.[0], /^vg-(\d+)/.exec(c.id ?? '')?.[1] ?? c.name);
+    const own = this.g().platform;
+    return isBoxPlatform(own) ? own : boxPlatform(c.subtypes?.[0], /^vg-(\w+?)-/.exec(c.id ?? '')?.[1] ?? c.name);
   });
-  /** Texto de la franja de arriba de la caja: el formato del disco o la edición. */
+  protected readonly platformName = computed(() => PLATFORMS[this.platform()].name);
+  protected readonly logoSrc = computed(() => `platforms/${this.platform()}.svg`);
+  /** Consola cuyo logo no cargó (se oculta en vez de enseñar una imagen rota). */
+  protected readonly noLogo = signal<string | null>(null);
+  protected readonly logoOk = computed(() => this.noLogo() !== this.platform());
+  /** Texto de la franja de arriba de la caja: la edición (en la estándar, el soporte). */
   protected readonly band = computed(() => {
-    const p = this.platform();
-    const format = p === 'switch' ? 'Cartucho' : p === 'pc' ? 'PC · DVD' : ['ps2', 'x360', 'wii'].includes(p) ? 'DVD' : 'Blu-ray';
+    const format = PLATFORMS[this.platform()].format;
     return ({ standard: format, preorder: 'Reserva', deluxe: 'Deluxe', fullart: 'Arte completo', steelbook: 'Steelbook', collector: 'Coleccionista' })[this.finish()];
   });
   /** Contraportada: «De qué va» recortado. */

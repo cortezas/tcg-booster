@@ -31,7 +31,7 @@ const EXPANSIONS: { id: string; name: string; date: string; fill: { tags: string
   {
     id: 'mundos-abiertos',
     fill: { tags: ['Open World'] },
-    name: 'Mundos abiertos',
+    name: 'Open Worlds',
     date: '2026-12-01',
     games: [
       ['ELDEN RING', 1245620], ['The Witcher 3: Wild Hunt', 292030], ['Red Dead Redemption 2', 1174180], ['Grand Theft Auto V Legacy', 271590],
@@ -44,7 +44,7 @@ const EXPANSIONS: { id: string; name: string; date: string; fill: { tags: string
   {
     id: 'leyendas-indie',
     fill: { tags: ['Indie'], genre: 'Indie' },
-    name: 'Leyendas indie',
+    name: 'Indie Legends',
     date: '2026-12-02',
     games: [
       ['Hollow Knight', 367520], ['Celeste', 504230], ['Hades', 1145360], ['Stardew Valley', 413150], ['Undertale', 391540],
@@ -56,7 +56,7 @@ const EXPANSIONS: { id: string; name: string; date: string; fill: { tags: string
   {
     id: 'noches-de-terror',
     fill: { tags: ['Horror', 'Psychological Horror', 'Survival Horror'] },
-    name: 'Noches de terror',
+    name: 'Horror Nights',
     date: '2026-12-03',
     games: [
       ['Resident Evil 2', 883710], ['Resident Evil 4', 2050650], ['Resident Evil Village', 1196590], ['Dead Space', 1693980],
@@ -68,7 +68,7 @@ const EXPANSIONS: { id: string; name: string; date: string; fill: { tags: string
   {
     id: 'disparos-legendarios',
     fill: { tags: ['FPS', 'Shooter'] },
-    name: 'Disparos legendarios',
+    name: 'Legendary Shooters',
     date: '2026-12-04',
     games: [
       ['Half-Life 2', 220], ['Portal 2', 620], ['DOOM Eternal', 782330], ['Counter-Strike 2', 730], ['Halo: The Master Chief Collection', 976730],
@@ -79,7 +79,7 @@ const EXPANSIONS: { id: string; name: string; date: string; fill: { tags: string
   {
     id: 'rol-epico',
     fill: { tags: ['RPG', 'Action RPG', 'JRPG', 'CRPG', 'Souls-like'] },
-    name: 'Rol épico',
+    name: 'Epic RPGs',
     date: '2026-12-05',
     games: [
       ["Baldur's Gate 3", 1086940], ['Mass Effect Legendary Edition', 1328670], ['DARK SOULS III', 374320], ['Sekiro: Shadows Die Twice', 814380],
@@ -92,7 +92,7 @@ const EXPANSIONS: { id: string; name: string; date: string; fill: { tags: string
   {
     id: 'fiesta-y-velocidad',
     fill: { tags: ['Racing', 'Fighting', 'Party Game', 'Sports', 'Local Co-Op', 'Platformer'] },
-    name: 'Fiesta y velocidad',
+    name: 'Party & Racing',
     date: '2026-12-06',
     games: [
       ['Forza Horizon 5', 1551360], ['It Takes Two', 1426210], ['Split Fiction', 2001120], ['Among Us', 945360], ['Fall Guys', 1097150],
@@ -311,7 +311,9 @@ async function main(): Promise<void> {
     });
     console.log(`${exp.name}: ${games.length} juegos (${exp.games.length} fijos), ${cards.length} cartas · ${games.map((g) => cleanName(g.app.name)).join(' | ')}`);
   }
-  writeFileSync(join(outDir, 'sets.json'), JSON.stringify(expansions));
+  // Las de consolas (`ingest-videojuegos-consolas.ts`) se quedan.
+  const prev = existsSync(join(outDir, 'sets.json')) ? (JSON.parse(readFileSync(join(outDir, 'sets.json'), 'utf8')) as Expansion[]) : [];
+  writeFileSync(join(outDir, 'sets.json'), JSON.stringify([...expansions, ...prev.filter((e) => e.series === 'Consolas')]));
 }
 
 main().catch((err) => {

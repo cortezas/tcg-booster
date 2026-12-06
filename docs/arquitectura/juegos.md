@@ -427,8 +427,8 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 ### Videojuegos (prototipo, solo admin, 06-12-2026)
 
 - `npx tsx scripts/ingest-videojuegos.ts`: API pública de la tienda de Steam (`appdetails`, en español, sin clave; ~200
-  peticiones/5 min; caché en `scripts/.cache/steam`). 6 expansiones temáticas de 40 juegos (`TARGET`): Mundos abiertos,
-  Leyendas indie, Noches de terror, Disparos legendarios, Rol épico, Fiesta y velocidad. 15 fijos a mano por expansión
+  peticiones/5 min; caché en `scripts/.cache/steam`). 6 expansiones temáticas de 40 juegos (`TARGET`; nombres en inglés): Open Worlds,
+  Indie Legends, Horror Nights, Legendary Shooters, Epic RPGs, Party & Racing. 15 fijos a mano por expansión
   (`EXPANSIONS`, con su id de Steam) y el resto de relleno con SteamSpy (`request=tag`, los más valorados con la etiqueta;
   vale si la etiqueta está en su top 5 o por género de Steam; caché `scripts/.cache/steam/spy`). El relleno descarta lo
   que no es juego, contenido adulto (descriptores 3/4), programas (géneros de software), bandas sonoras/demos/POSTAL,
@@ -446,11 +446,20 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 - Caja 3D (`boxed`, en `app-holo-card` con `highRes` —revelado, ficha— y en Inspeccionar con `still`): la carátula como
   un juego físico, un cubo CSS (`preserve-3d`) con portada (banda de la edición + funda de plástico), lomo con el título,
   canto, tapas y contraportada (captura, sinopsis, nota y código de barras). Se balancea sola (`case-sway`) salvo en
-  Inspeccionar, que la gira el dedo. La caja imita la de una consola de la época del juego (`boxPlatform`: año + id de
-  Steam, la misma en todas sus ediciones): <2006 PS2/PC, <2013 PS3/360/Wii/PC, <2017 PS4/One/Wii U/PC, <2020
-  PS4/One/Switch, después PS5/Series/Switch. Solo forma y colores (DVD, Blu-ray más baja, cartucho estrecho y rojo, Wii
-  blanca, PC transparente), sin logos ni nombres de marcas; la franja dice el formato (DVD, Blu-ray, Cartucho, PC · DVD)
-  o la edición. Steelbook: metálica; coleccionista: más gruesa con cantos dorados.
+  Inspeccionar, que la gira el dedo. La caja es la de su consola (`videogame.platform`, `core/data/platforms.ts`: 28
+  consolas, de NES a PS5/Series y Switch, Game Boy, DS, PSP, Vita, SEGA y PC). Los de Steam no traen consola: una de la
+  época del juego (`boxPlatform`: año + id, la misma en todas sus ediciones). Cada una con su forma (DVD, Blu-ray, cartón
+  de cartucho NES/SNES/N64/Game Boy, CD apaisado de PS1/Dreamcast, estuche de DS, UMD de PSP, bisagra de SEGA), colores
+  y el logo oficial en la franja y el lomo (`public/platforms/<id>.svg`, de Wikimedia Commons con
+  `npx tsx scripts/fetch-platform-logos.ts`; tono con `--logo-filter`). Si la carátula ya es la caja de verdad
+  (`boxArt`, las de Wikipedia) no lleva franja encima. Steelbook: metálica; coleccionista: más gruesa con cantos dorados.
+- **Consolas** (`npx tsx scripts/ingest-videojuegos-consolas.ts`, después del de Steam; caché `scripts/.cache/wiki`): 13
+  expansiones (serie «Consolas», nombres en inglés: Nintendo Classics, N64 & GameCube, Game Boy, Nintendo DS & 3DS, Wii &
+  Wii U, Nintendo Switch, SEGA, PlayStation 1-5 & PSP, Xbox…) de 40 juegos. Wikidata (SPARQL): los juegos de cada consola por nº de Wikipedias (fama),
+  ×1,6 si es exclusivo, solo los que salieron en su vida (año ≥ lanzamiento: fuera la Consola Virtual), máx. 2 por saga,
+  sin repetir los de Steam; estudio, género, Metacritic y logo (Commons). Wikipedia: carátula de la ficha inglesa
+  (`pageimages`, `pilicense=any`, ~250 px) y resumen de la española. Wikimedia corta las ráfagas (429): esperas de 2,5 s y
+  reintentos de 30 s. El de Steam conserva las expansiones «Consolas» de `sets.json`.
   Dorso `public/backs/videojuegos.jpg` (generado con PIL).
 
 ### Vinilos (prototipo, solo admin, 06-12-2026)

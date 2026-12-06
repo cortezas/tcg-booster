@@ -52,6 +52,10 @@ export interface VideoGameInfo {
   art?: string;
   /** Nota de Metacritic. */
   score?: number;
+  /** Consola (`BoxPlatform` de `core/data/platforms.ts`); sin ella, una de la época del juego. */
+  platform?: string;
+  /** La carátula es la caja de verdad (ya trae la franja de la consola): no se le pone otra encima. */
+  boxArt?: boolean;
 }
 
 export interface VinylInfo {

@@ -24,8 +24,8 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   Star Wars: Unlimited Icons 2027 Edition añadida después (sus 15 filas de `card-values.sql` aplicadas el 06-12-2026). Próximas a
   vigilar: viernes 11-12 Digimon Ignition of X, Dragon Ball FW Reach the God, Union Arena My Hero Academia; 18-12
   Weiss Persona 30th, Godzilla BS5; 2027: OP-19, EB06, ME07, Lorcana Into the Inkdark…
-- **06-12-2026**: prototipo de **Videojuegos** (solo admin, en `admin`): 6 expansiones temáticas de 40 juegos con arte de
-  Steam, 6 ediciones y caja 3D; ver `docs/arquitectura/juegos.md` → Videojuegos. Sus filas de `card-values.sql` sin aplicar
+- **06-12-2026**: prototipo de **Videojuegos** (solo admin, en `admin`): 6 expansiones temáticas de Steam y 13 de consolas
+  (Wikidata/Wikipedia) de 40 juegos, 6 ediciones y caja 3D de su consola con logo oficial; ver `docs/arquitectura/juegos.md` → Videojuegos. Sus filas de `card-values.sql` sin aplicar
   (piden OK). No va a `main` hasta que lo diga el usuario.
 - **06-12-2026**: prototipo de **Vinilos** (solo admin, en `admin`): 34 artistas, canción al revelar, disco en todas las
   pantallas; ver `docs/arquitectura/juegos.md` → Vinilos. Ideas pendientes: ediciones reales con Discogs, sobre con

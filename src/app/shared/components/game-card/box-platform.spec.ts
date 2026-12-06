@@ -2,7 +2,7 @@ import { boxPlatform } from './game-card.component';
 
 describe('boxPlatform', () => {
   it('elige una consola de la época del juego', () => {
-    expect(['ps2', 'pc']).toContain(boxPlatform('2004', '220'));
+    expect(['ps2', 'xbox', 'gamecube', 'pc']).toContain(boxPlatform('2004', '220'));
     expect(['ps3', 'x360', 'wii', 'pc']).toContain(boxPlatform('2011', '72850'));
     expect(['ps5', 'xseries', 'switch']).toContain(boxPlatform('2022', '1245620'));
   });
