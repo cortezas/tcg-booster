@@ -21,7 +21,7 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
 - **06-12-2026**: expansiones nuevas OP-18 (One Piece), Magnificent Maestros y Glorious Victors (Yu-Gi-Oh!) y Forbidden
   Door (Weiss Schwarz). `supabase/card-values.sql` aplicado en producción
   el 06-12-2026 (45 filas nuevas). Falta subirlas a `main` (pide OK; ya se ven en `admin`). Firmas de Riftbound RAD: 3 de 15 imágenes ya cargan.
-  Star Wars: Unlimited Icons 2027 Edition añadida después (sus 15 filas de `card-values.sql` piden OK). Próximas a
+  Star Wars: Unlimited Icons 2027 Edition añadida después (sus 15 filas de `card-values.sql` aplicadas el 06-12-2026). Próximas a
   vigilar: viernes 11-12 Digimon Ignition of X, Dragon Ball FW Reach the God, Union Arena My Hero Academia; 18-12
   Weiss Persona 30th, Godzilla BS5; 2027: OP-19, EB06, ME07, Lorcana Into the Inkdark…
 - Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
