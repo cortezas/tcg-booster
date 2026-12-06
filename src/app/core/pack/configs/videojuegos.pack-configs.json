@@ -1,0 +1,24 @@
+{
+  "gameId": "videojuegos",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": { "Arte completo": 60, "Steelbook": 30, "Edición coleccionista": 10 },
+    "fallback": ["Edición Deluxe", "Edición reserva"]
+  },
+  "default": {
+    "id": "videojuegos-sobre",
+    "name": "Sobre de videojuegos (5)",
+    "slots": [
+      { "label": "Juegos", "count": 3, "weights": { "Edición estándar": 3, "Edición reserva": 1 }, "fallback": ["Edición estándar"] },
+      { "label": "Edición especial", "count": 1, "weights": { "Edición reserva": 3, "Edición Deluxe": 1 }, "fallback": ["Edición reserva", "Edición estándar"] },
+      {
+        "label": "Joya",
+        "count": 1,
+        "weights": { "Edición Deluxe": 62, "Arte completo": 30, "Steelbook": 6.5, "Edición coleccionista": 1.5 },
+        "fallback": ["Edición Deluxe", "Edición reserva", "Edición estándar"]
+      }
+    ]
+  },
+  "eras": {},
+  "expansions": {}
+}

@@ -282,7 +282,7 @@ export class CardDetailComponent {
     loader: ({ params }) => this.info.prices(params.game, params.exp),
   });
   /** Juegos sin precio de mercado (cómics y anime): en su lugar, fecha o datos de la carta. */
-  protected readonly noMarket = computed(() => this.gid() === 'comics' || this.gid() === 'anime' || this.gid() === 'vinilos');
+  protected readonly noMarket = computed(() => this.gid() === 'comics' || this.gid() === 'anime' || this.gid() === 'vinilos' || this.gid() === 'videojuegos');
   protected readonly marketSource = computed(() =>
     this.gid() === 'pokemon' || this.gid() === 'magic' ? 'Cardmarket' : 'Mercado · TCGplayer aprox.',
   );

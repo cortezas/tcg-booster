@@ -2,6 +2,8 @@
   <div class="holo__face">
     @if (vinylCard(); as vc) {
       <app-vinyl [card]="vc" [large]="highRes()" [spin]="highRes() && !missing()" />
+    } @else if (card().videogame) {
+      <app-game-card [card]="card()" [large]="highRes()" [boxed]="highRes()" />
     } @else {
     @if (contained() && !failed()) {
       <div class="holo__backdrop" [style.background-image]="'url(&quot;' + src() + '&quot;)'" aria-hidden="true"></div>

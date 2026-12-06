@@ -13,8 +13,9 @@ import {
 } from '@angular/core';
 
 import { cardPlaceholder } from '../../card-placeholder';
-import { RarityTier, VinylInfo } from '../../../core/models';
+import { RarityTier, VideoGameInfo, VinylInfo } from '../../../core/models';
 import { VinylComponent } from '../vinyl/vinyl.component';
+import { GameCardComponent } from '../game-card/game-card.component';
 import { vinylOf } from '../../../core/data/vinyl';
 import { TiltService } from '../../services/tilt.service';
 
@@ -32,6 +33,8 @@ export interface HoloCardData {
   photo?: boolean;
   /** Vinilo (juego «Vinilos»): se dibuja el disco con `<app-vinyl>` en vez de la imagen. */
   vinyl?: VinylInfo;
+  /** Videojuego: se dibuja con `<app-game-card>` (arte de Steam con su edición). */
+  videogame?: VideoGameInfo;
   typeLine?: string;
   subtypes?: string[];
 }
@@ -70,7 +73,7 @@ function offscreenObserver(): IntersectionObserver | null {
 
 @Component({
   selector: 'app-holo-card',
-  imports: [VinylComponent],
+  imports: [VinylComponent, GameCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './holo-card.component.html',
   styleUrl: './holo-card.component.scss',
@@ -83,6 +86,7 @@ function offscreenObserver(): IntersectionObserver | null {
     '[attr.data-stars]': 'golden() || null',
     '[class.is-foil]': 'hasFoil()',
     '[class.is-vinyl]': '!!vinylCard()',
+    '[class.is-boxed]': '!!card().videogame && highRes()',
     '[class.is-interactive]': 'interactive()',
     '[class.is-landscape]': 'isLandscape()',
     '[class.is-turned]': 'turned()',

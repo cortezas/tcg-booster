@@ -587,3 +587,8 @@
     transform: translateZ(-1px);
   }
 }
+
+// Videojuegos: la carta dibujada (arte de Steam con su edición), con las esquinas de carta.
+.entry app-game-card {
+  transform-style: preserve-3d;
+}

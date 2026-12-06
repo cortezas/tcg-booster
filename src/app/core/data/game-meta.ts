@@ -12,6 +12,7 @@ const CATEGORY: Partial<Record<string, GameCategory>> = {
   comics: 'Cómics',
   anime: 'Anime',
   vinilos: 'Música',
+  videojuegos: 'Videojuegos',
   lol: 'Videojuegos',
   riftbound: 'Videojuegos',
   cs2: 'Videojuegos',
@@ -37,6 +38,7 @@ const ABBR: Partial<Record<string, string>> = {
   anime: 'ANI',
   cs2: 'CS2',
   vinilos: 'VIN',
+  videojuegos: 'VG',
 };
 
 /** Categoría del juego (por defecto TCG: los automáticos de TCGCSV lo son). */

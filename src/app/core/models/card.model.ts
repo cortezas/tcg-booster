@@ -39,9 +39,21 @@ export interface Card {
   cs2?: Cs2Info;
   /** Vinilo (`scripts/ingest-vinyl.ts`): se dibuja como un disco con la portada (`<app-vinyl>`). */
   vinyl?: VinylInfo;
+  /** Videojuegos: edición y arte de Steam; se dibuja con `<app-game-card>`. */
+  videogame?: VideoGameInfo;
 }
 
 /** Acabado del vinilo (la rareza) y color del disco en los de color. */
+export interface VideoGameInfo {
+  finish: 'standard' | 'preorder' | 'deluxe' | 'fullart' | 'steelbook' | 'collector';
+  /** Logo del juego en PNG transparente. */
+  logo?: string;
+  /** Captura del juego (Arte completo). */
+  art?: string;
+  /** Nota de Metacritic. */
+  score?: number;
+}
+
 export interface VinylInfo {
   finish: 'black' | 'color' | 'clear' | 'picture' | 'gold' | 'signed';
   color?: string;

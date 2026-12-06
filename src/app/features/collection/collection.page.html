@@ -404,7 +404,7 @@
                     [attr.aria-disabled]="v.count === 0 && !!de()"
                     (click)="open(v)"
                   >
-                    @if (v.card.vinyl) { <app-vinyl [card]="v.card" /> } @else {
+                    @if (v.card.vinyl) { <app-vinyl [card]="v.card" /> } @else if (v.card.videogame) { <app-game-card [card]="v.card" /> } @else {
                     <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
                     }
                     @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
@@ -438,7 +438,7 @@
                   [attr.aria-disabled]="v.count === 0 && !!de()"
                   (click)="open(v)"
                 >
-                  @if (v.card.vinyl) { <app-vinyl [card]="v.card" /> } @else {
+                  @if (v.card.vinyl) { <app-vinyl [card]="v.card" /> } @else if (v.card.videogame) { <app-game-card [card]="v.card" /> } @else {
                   <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
                   }
                   @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }

@@ -16,6 +16,7 @@ import { Card } from '../../../core/models';
 import { floatText, wearOf } from '../../../core/pack/cs2-wear';
 import { cs2Img } from './cs2-img';
 import { VinylComponent } from '../vinyl/vinyl.component';
+import { GameCardComponent } from '../game-card/game-card.component';
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -29,7 +30,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 @Component({
   selector: 'app-inspeccion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [VinylComponent],
+  imports: [VinylComponent, GameCardComponent],
   host: {
     '[attr.data-cs]': 'carta() ? null : key()',
     '[attr.data-tier]': 'carta() ? tier() : null',
@@ -77,6 +78,8 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
                 @if (card().vinyl) {
                   <!-- Vinilos: la funda con el disco girando, no una carta. -->
                   <app-vinyl [card]="card()" [large]="true" [spin]="true" />
+                } @else if (card().videogame) {
+                  <app-game-card class="gc" [card]="card()" [large]="true" [boxed]="true" [still]="true" />
                 } @else {
                   <img class="mirror" [src]="src()" alt="" draggable="false" [style.transform]="'translateY(' + objH() * (carta() ? 1.03 : 0.62) + 'px) scaleY(-1)'" />
                   <img class="depth d3" [src]="src()" alt="" draggable="false" />

@@ -252,6 +252,14 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       vinyl('vin-12047952-gold', 'Abbey Road', 'Disco de oro', 'aa94ab293730bb7845d2aa8c672b2c29'),
     ],
   ],
+  // Videojuegos (prototipo): carátulas de Steam.
+  videojuegos: [
+    [
+      steam('vg-1245620-fullart', 'ELDEN RING', 'Arte completo', 1245620),
+      steam('vg-271590-collector', 'Grand Theft Auto V Legacy', 'Edición coleccionista', 271590),
+      steam('vg-367520-deluxe', 'Hollow Knight', 'Edición Deluxe', 367520),
+    ],
+  ],
   // Juegos automáticos: sus mejores cartas (generado).
   ...Object.fromEntries(AUTO_GAMES.filter((g) => g.showcase.length).map((g) => [g.id, g.showcase])),
 };
@@ -264,6 +272,11 @@ function wwe(id: string, name: string, rarity: string, cardsightId: string): Sho
 function comic(id: string, name: string, rarity: string, path: string): ShowcaseCard {
   const cv = 'https://comicvine.gamespot.com/a/uploads/';
   return { id, name, rarity, imageSmall: `${cv}scale_medium/${path}`, imageLarge: `${cv}scale_large/${path}` };
+}
+
+function steam(id: string, name: string, rarity: string, appid: number): ShowcaseCard {
+  const url = (f: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/${f}`;
+  return { id, name, rarity, imageSmall: url('library_600x900.jpg'), imageLarge: url('library_600x900_2x.jpg') };
 }
 
 function vinyl(id: string, name: string, rarity: string, hash: string): ShowcaseCard {

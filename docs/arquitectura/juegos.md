@@ -424,6 +424,35 @@ paralelos numerados /1…/249), pero sus condiciones prohíben copiar el catálo
 son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `numberedTo` de los paralelos). Plan gratis:
 750 llamadas al mes, 4 por segundo.
 
+### Videojuegos (prototipo, solo admin, 06-12-2026)
+
+- `npx tsx scripts/ingest-videojuegos.ts`: API pública de la tienda de Steam (`appdetails`, en español, sin clave; ~200
+  peticiones/5 min; caché en `scripts/.cache/steam`). 6 expansiones temáticas de 40 juegos (`TARGET`): Mundos abiertos,
+  Leyendas indie, Noches de terror, Disparos legendarios, Rol épico, Fiesta y velocidad. 15 fijos a mano por expansión
+  (`EXPANSIONS`, con su id de Steam) y el resto de relleno con SteamSpy (`request=tag`, los más valorados con la etiqueta;
+  vale si la etiqueta está en su top 5 o por género de Steam; caché `scripts/.cache/steam/spy`). El relleno descarta lo
+  que no es juego, contenido adulto (descriptores 3/4), programas (géneros de software), bandas sonoras/demos/POSTAL,
+  sin carátula vertical y otra versión del mismo juego (`baseName`: «GTA V Legacy» = «Enhanced»).
+- De Steam: carátula vertical `library_600x900(_2x).jpg` (imagen de la carta), primera captura, `logo.png`
+  transparente, año, estudio (`typeLine`), géneros, Metacritic, recomendaciones y descripción («De qué va»).
+- Ediciones (rarezas): Edición estándar (común) · Edición reserva (poco común) · Edición Deluxe (rara) · Arte completo
+  (ultra) en todos; Steelbook (especial) en los 3 más recomendados de la expansión; Edición coleccionista (hiper) en
+  el que más. Número `01-E/R/D/A/S/C`. Sobre «Sobre de videojuegos (5)».
+- `Card.videogame` ({finish, logo, art, score}) → `<app-game-card>` (`shared/components/game-card`): estándar = carátula
+  con nota de Metacritic y franja año·estudio; reserva = marco tornasolado y cinta; Deluxe = marco negro con filo dorado
+  y placa con el logo; arte completo = la captura a toda la carta con el logo grande; Steelbook = metal cepillado, arte
+  grabado y logo en relieve; coleccionista = marco de oro, sello y Nº. Se usa dentro de `app-holo-card` (que pone el
+  brillo de la rareza encima), en la rejilla de Colección y en Inspeccionar; las miniaturas usan la carátula.
+- Caja 3D (`boxed`, en `app-holo-card` con `highRes` —revelado, ficha— y en Inspeccionar con `still`): la carátula como
+  un juego físico, un cubo CSS (`preserve-3d`) con portada (banda de la edición + funda de plástico), lomo con el título,
+  canto, tapas y contraportada (captura, sinopsis, nota y código de barras). Se balancea sola (`case-sway`) salvo en
+  Inspeccionar, que la gira el dedo. La caja imita la de una consola de la época del juego (`boxPlatform`: año + id de
+  Steam, la misma en todas sus ediciones): <2006 PS2/PC, <2013 PS3/360/Wii/PC, <2017 PS4/One/Wii U/PC, <2020
+  PS4/One/Switch, después PS5/Series/Switch. Solo forma y colores (DVD, Blu-ray más baja, cartucho estrecho y rojo, Wii
+  blanca, PC transparente), sin logos ni nombres de marcas; la franja dice el formato (DVD, Blu-ray, Cartucho, PC · DVD)
+  o la edición. Steelbook: metálica; coleccionista: más gruesa con cantos dorados.
+  Dorso `public/backs/videojuegos.jpg` (generado con PIL).
+
 ### Vinilos (prototipo, solo admin, 06-12-2026)
 
 - `npx tsx scripts/ingest-vinyl.ts`: API pública de Deezer (sin clave; caché en `scripts/.cache/deezer`). Cada artista es

@@ -10,6 +10,7 @@ import { FOOTBALL_RARITY_TIERS } from '../src/app/core/data/adapters/football/fo
 import { GUNDAM_RARITY_TIERS } from '../src/app/core/data/adapters/gundam/gundam-rarities';
 import { ANIME_RARITY_TIERS } from '../src/app/core/data/adapters/anime/anime-rarities';
 import { VINILOS_RARITY_TIERS } from '../src/app/core/data/adapters/vinilos/vinilos-rarities';
+import { VIDEOJUEGOS_RARITY_TIERS } from '../src/app/core/data/adapters/videojuegos/videojuegos-rarities';
 import { COMICS_RARITY_TIERS } from '../src/app/core/data/adapters/comics/comics-rarities';
 import { LOL_RARITY_TIERS } from '../src/app/core/data/adapters/lol/lol-rarities';
 import { CS2_RARITY_TIERS } from '../src/app/core/data/adapters/cs2/cs2-rarities';
@@ -48,6 +49,7 @@ export const GAMES: { id: string; tierOf: (r: string) => RarityTier; configs: Pa
   { id: 'comics', tierOf: fromMap(COMICS_RARITY_TIERS), configs: cfg('comics') },
   { id: 'anime', tierOf: fromMap(ANIME_RARITY_TIERS), configs: cfg('anime') },
   { id: 'vinilos', tierOf: fromMap(VINILOS_RARITY_TIERS), configs: cfg('vinilos') },
+  { id: 'videojuegos', tierOf: fromMap(VIDEOJUEGOS_RARITY_TIERS), configs: cfg('videojuegos') },
   { id: 'cs2', tierOf: fromMap(CS2_RARITY_TIERS), configs: cfg('cs2') },
   ...AUTO_GAMES.map((g) => ({ id: g.id, tierOf: (r: string) => autoRarityTier(g.id, g.tiers, r), configs: g.packConfigs })),
 ];
