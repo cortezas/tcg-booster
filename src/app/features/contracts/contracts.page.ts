@@ -286,6 +286,7 @@ export class ContractsPage {
   }
 
   /** Móvil: pestaña de abajo («Tus repetidas» / «Puede salir»). */
+  protected readonly cs2Img = cs2Img;
   protected readonly tab = signal<'rep' | 'sale'>('rep');
   /** Ordenador (≥1024 px): sello grande y tres columnas. */
   private readonly wideMq = typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)') : null;

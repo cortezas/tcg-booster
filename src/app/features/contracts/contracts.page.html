@@ -161,10 +161,10 @@
               <ul class="outs">
                 @for (o of showAllOuts() ? g.items : g.items.slice(0, 8); track o.card.id) {
                   <li>
+                    <img class="outs__img" [class.is-carta]="!isCs2()" [src]="isCs2() ? cs2Img(o.card.imageSmall, 96) : o.card.imageSmall" alt="" loading="lazy" decoding="async" />
                     <span class="outs__name">
                       @if (o.weapon) { <span class="outs__w">{{ o.weapon }} | </span> }{{ o.skin }}
                     </span>
-                    <span class="outs__bar" aria-hidden="true"><i [style.width.%]="(o.p / maxP()) * 100" [style.background]="o.color"></i></span>
                     <span class="num outs__p">{{ pct(o.p) }}</span>
                   </li>
                 }

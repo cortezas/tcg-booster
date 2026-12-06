@@ -4,7 +4,7 @@
   display: block;
 }
 .ct {
-  max-width: 1480px;
+  max-width: 1880px;
   margin: 0 auto;
   padding: calc(18px + env(safe-area-inset-top)) var(--page-pad, 16px) 110px;
   display: flex;
@@ -314,7 +314,7 @@ a:focus-visible {
   gap: 4px;
   li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 60px 52px;
+    grid-template-columns: 40px minmax(0, 1fr) 52px;
     align-items: center;
     gap: 8px;
     min-height: 24px;
@@ -328,6 +328,17 @@ a:focus-visible {
 }
 .outs__w {
   color: var(--text-dim);
+}
+.outs__img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  &.is-carta {
+    width: 30px;
+    height: 42px;
+    justify-self: center;
+    border-radius: 3px;
+  }
 }
 .outs__bar {
   height: 4px;
@@ -565,7 +576,7 @@ a:focus-visible {
   }
   .body {
     display: grid;
-    grid-template-columns: 330px 440px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 440px minmax(300px, 360px);
     align-items: start;
     gap: 28px;
   }
@@ -575,13 +586,9 @@ a:focus-visible {
   .is-off {
     display: block;
   }
+  // Las repetidas usan todo el ancho que queda y el scroll de la página (nada de columna con scroll propio).
   .pool {
     order: 1;
-    padding: 18px;
-    border-radius: 20px;
-    background: var(--bg-elev);
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
   }
   .seal {
     order: 2;
@@ -594,6 +601,11 @@ a:focus-visible {
   }
   .sale {
     order: 3;
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -602,8 +614,5 @@ a:focus-visible {
   .mbar {
     display: none;
   }
-  .outs li {
-    grid-template-columns: minmax(0, 1fr) 40px 46px;
-    gap: 6px;
-  }
+
 }
