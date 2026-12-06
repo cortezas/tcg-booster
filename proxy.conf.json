@@ -14,5 +14,13 @@
     "pathRewrite": {
       "^/tcgp-img": ""
     }
+  },
+  "/cs2-img": {
+    "target": "https://community.akamai.steamstatic.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/cs2-img": "/economy/image"
+    }
   }
 }

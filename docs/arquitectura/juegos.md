@@ -112,6 +112,13 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 - Sin pity (la probabilidad de hit es baja: `pityApplies` lo descarta solo). Gratis como un sobre más (cuenta para el
   límite diario); el polvo sale de la regla de siempre (`npm run economy:values`: 16 / 57 / 171 / 950 / 5.000).
 - Probar en demo: `/?demo=pruebas` (demo con los juegos `adminOnly` a la vista, `isDemoTestGames`; solo local).
+- **Piezas** (`shared/components/cs2`, prueba en `/armas`): `app-caja-art` (foto real de la caja con halo; sin foto, la
+  caja dibujada del diseño con la abreviatura), `app-skin-card` (contenido de la caja: tienes/te falta, ST™, y la
+  tarjeta «★ Objeto excepcional» con `special`) y `app-arma-tile` (arma en rejilla, 63:88 como una carta: desgaste, ★,
+  ST). Colores: tokens `--tier-cs-*` y `--stattrak` en `styles.scss`; `data-cs` (`cs2RarityKey`) da `--cs`.
+- **Imágenes por `/cs2-img/`** (`cs2Img(url, tamaño)`): proxy de `vercel.json` y `proxy.conf.json` hacia el CDN de Steam,
+  que no manda CORS (la inspección usa la imagen como `mask-image`, que exige el mismo origen) y así el service worker
+  las guarda. `256` pide la versión de 256 px (≈30 KB en vez de 72).
 - Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026). Falta: página de la caja, ruleta, abrir 10, inventario e
   inspección 2.5D.
 

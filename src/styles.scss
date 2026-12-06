@@ -40,6 +40,13 @@
   --tier-illustration: #ff8a5b;
   --tier-special: #e9e4ff;
   --tier-hyper: #f2c14e;
+  // Cajas de armas (CS2, diseño `docs/diseno-cajas`): cuatro repiten color de carta; Encubierto y StatTrak™ son nuevos.
+  --tier-cs-milspec: #5b9bff; // = Rara
+  --tier-cs-restricted: #a77bff; // = Holo
+  --tier-cs-classified: #f06fc8; // = Ultra
+  --tier-cs-covert: #ff5d5d;
+  --tier-cs-rare-special: #f2c14e; // = Hiper (cuchillos y guantes ★)
+  --stattrak: #ff9f43; // = holo inverso
   --tier-special-fill: conic-gradient(from 200deg, #5bc8f5, #a77bff, #f06fc8, #f2c14e, #4cc38a, #5bc8f5);
   --tier-hyper-fill: linear-gradient(100deg, #b8860b, #f2c14e 35%, #fff1c2 50%, #f2c14e 65%, #b8860b);
   // Efectos de revelado (fase 7): auroras de la especial (nácar, azul, rosa, menta) y luz cálida de la ilustración.
@@ -86,6 +93,12 @@
 [data-tier='illustration'] { --tier: var(--tier-illustration); }
 [data-tier='special'] { --tier: var(--tier-special); --tier-fill: var(--tier-special-fill); }
 [data-tier='hyper'] { --tier: var(--tier-hyper); --tier-fill: var(--tier-hyper-fill); }
+// Armas de CS2: data-cs (ver `cs2RarityKey`) expone --cs, el color de su rareza.
+[data-cs] { --cs: var(--tier-cs-milspec); }
+[data-cs='restricted'] { --cs: var(--tier-cs-restricted); }
+[data-cs='classified'] { --cs: var(--tier-cs-classified); }
+[data-cs='covert'] { --cs: var(--tier-cs-covert); }
+[data-cs='rare-special'] { --cs: var(--tier-cs-rare-special); }
 
 *,
 *::before,

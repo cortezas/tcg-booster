@@ -51,6 +51,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/pieces-preview/pieces-preview.page').then((m) => m.PiecesPreviewPage),
       },
       {
+        path: 'armas',
+        title: 'Piezas de las cajas de armas · TCG Booster',
+        loadComponent: () => import('./features/cs2-preview/cs2-preview.page').then((m) => m.Cs2PreviewPage),
+      },
+      {
         path: 'efectos',
         title: 'Efectos por rareza · TCG Booster',
         loadComponent: () => import('./features/pack-opening/fx-preview.page').then((m) => m.FxPreviewPage),

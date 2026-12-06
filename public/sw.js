@@ -30,6 +30,9 @@ self.addEventListener('fetch', (event) => {
     target = req.url;
   } else if (url.hostname === 'optcgapi.com' && url.pathname.startsWith('/media/')) {
     target = self.location.origin + '/op-img/' + url.pathname.slice('/media/'.length) + url.search;
+  } else if (url.hostname === 'community.akamai.steamstatic.com' && url.pathname.startsWith('/economy/image/')) {
+    // Armas de CS2 (Steam, sin CORS): por el proxy /cs2-img/ de vercel.json.
+    target = self.location.origin + '/cs2-img/' + url.pathname.slice('/economy/image/'.length) + url.search;
   } else if (url.hostname === 'tcgplayer-cdn.tcgplayer.com') {
     // Dragon Ball (TCGplayer): sin CORS, por el proxy /tcgp-img/ de vercel.json.
     target = self.location.origin + '/tcgp-img' + url.pathname + url.search;
@@ -38,7 +41,7 @@ self.addEventListener('fetch', (event) => {
     target = req.url;
   } else if (
     url.origin === self.location.origin &&
-    (url.pathname.startsWith('/op-img/') || url.pathname.startsWith('/tcgp-img/'))
+    (url.pathname.startsWith('/op-img/') || url.pathname.startsWith('/tcgp-img/') || url.pathname.startsWith('/cs2-img/'))
   ) {
     target = req.url;
   }
