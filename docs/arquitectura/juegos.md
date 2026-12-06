@@ -203,6 +203,9 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 - `runner.ts` con `--only` conserva los campos anteriores de las demás expansiones en `sets.json` (portada,
   `printedTotal`); `ingest-yugioh.ts --only` también mezcla con el `sets.json` existente.
 - One Piece: las cartas SP se detectan por etiqueta (`sp`/`special`) → rareza `Special Card`. OP-18 = 20-11-2026.
+- One Piece: desde OP-10 cada sobre principal lleva reimpresiones de otras expansiones (SP) y una «Tesoro» que es una
+  carta alternativa de una OP anterior. `treasureFix` la marca `Treasure Rare` aunque optcgapi aún no la etiquete
+  (OP-18: Loki OP17-119 venía como SEC alternativa). Las imágenes «SAMPLE» son las de preventa de la fuente.
 - Yu-Gi-Oh!: `SIDE_SETS` incluye MAMS y GLVI (las Grand Master Rare no entran).
 
 ### Star Wars: Unlimited, Disney Lorcana y Gundam (ingesta genérica de TCGCSV)

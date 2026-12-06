@@ -1053,16 +1053,17 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('one-piece','EB-05','Leader',1600,16),
 ('one-piece','EB-05','Manga Rare',120000,394),
 ('one-piece','EB-05','Secret Rare',31000,33),
-('one-piece','OP-18','Special Card',67000,342),
-('one-piece','OP-18','Secret Alternate Art',120000,616),
+('one-piece','OP-18','Special Card',67000,343),
+('one-piece','OP-18','Treasure Rare',160000,822),
 ('one-piece','OP-18','Leader',2400,12),
-('one-piece','OP-18','Leader Alternate Art',16000,41),
+('one-piece','OP-18','Leader Alternate Art',16000,42),
 ('one-piece','OP-18','Uncommon',830,4),
 ('one-piece','OP-18','Common',530,3),
 ('one-piece','OP-18','Rare',1400,7),
-('one-piece','OP-18','Alternate Art',25000,41),
+('one-piece','OP-18','Alternate Art',25000,42),
 ('one-piece','OP-18','Super Rare',3700,19),
 ('one-piece','OP-18','Secret Rare',28000,46),
+('one-piece','OP-18','Secret Alternate Art',81000,411),
 ('magic','trk','Uncommon',3000,3),
 ('magic','trk','Common',1000,2),
 ('magic','trk','Rare',6800,4),
@@ -2004,9 +2005,9 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('yugioh','GFP2','Ultra Rare',1600,6),
 ('yugioh','GFP2','Ghost Rare',60000,219),
 ('yugioh','BACH','Ultra Rare',5900,37),
-('yugioh','BACH','Secret Rare',8200,51),
-('yugioh','BACH','Super Rare',1300,8);
+('yugioh','BACH','Secret Rare',8200,51);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('yugioh','BACH','Super Rare',1300,8),
 ('yugioh','BACH','Common',590,4),
 ('yugioh','BACH','Starlight Rare',49000,308),
 ('yugioh','GRCR','Rare',370,3),
@@ -3005,9 +3006,9 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('football','ligue-1-2021-22','Icono',43000,69),
 ('football','ligue-1-2021-22','Estrella',27000,43),
 ('football','ligue-1-2021-22','Crack',8500,14),
-('football','ligue-1-2021-22','Titular',3800,7),
-('football','ligue-1-2021-22','Base',3400,6);
+('football','ligue-1-2021-22','Titular',3800,7);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('football','ligue-1-2021-22','Base',3400,6),
 ('football','laliga-2020-21','Destacado',5500,9),
 ('football','laliga-2020-21','Titular',3900,6),
 ('football','laliga-2020-21','Base',3400,5),
@@ -4006,9 +4007,9 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('wwe','chrome-2026','Iconic Imprints',43000,105),
 ('wwe','finest-2025','Base',1600,5),
 ('wwe','finest-2025','Legend',7700,7),
-('wwe','finest-2025','Uncommon',7000,6),
-('wwe','finest-2025','Rare',78000,229);
+('wwe','finest-2025','Uncommon',7000,6);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('wwe','finest-2025','Rare',78000,229),
 ('wwe','sapphire-2025','Base',3100,9),
 ('wwe','sapphire-2025','Legend',3400,10),
 ('wwe','chrome-2025','Base',3100,4),
@@ -5007,9 +5008,9 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('union-arena','UE17BT','R',1000,6),
 ('union-arena','UE17BT','SR',29000,141),
 ('union-arena','UE17BT','SR*',27000,141),
-('union-arena','UE17BT','R*',950,6),
-('union-arena','UE17BT','U',830,5);
+('union-arena','UE17BT','R*',950,6);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('union-arena','UE17BT','U',830,5),
 ('union-arena','UE17BT','SR**',32000,155),
 ('union-arena','UE17BT','SR***',65000,357),
 ('union-arena','UE17BT','C*',370,2),
@@ -6008,9 +6009,9 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('dragon-ball-masters','DB1','Duo Power Rare',37000,161),
 ('dragon-ball-masters','DBS-B07','Common',710,3),
 ('dragon-ball-masters','DBS-B07','Uncommon',830,4),
-('dragon-ball-masters','DBS-B07','Rare',910,5),
-('dragon-ball-masters','DBS-B07','Super Rare',48000,111);
+('dragon-ball-masters','DBS-B07','Rare',910,5);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('dragon-ball-masters','DBS-B07','Super Rare',48000,111),
 ('dragon-ball-masters','DBS-B07','Special Rare',78000,404),
 ('dragon-ball-masters','DBS-B07','Special Rare Signature',830000,4291),
 ('dragon-ball-masters','DBS-B07','Infinite Saiyan Rare',44000,101),
@@ -7009,9 +7010,9 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('grand-archive','DOA-Alter','Common',1300,3),
 ('grand-archive','DOA-Alter','Collector Super Rare',50000,56),
 ('grand-archive','DOA-Alter','Rare',2300,6),
-('grand-archive','DOA-Alter','Uncommon',2100,5),
-('grand-archive','DOA-Alter','Super Rare',41000,46);
+('grand-archive','DOA-Alter','Uncommon',2100,5);
 insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('grand-archive','DOA-Alter','Super Rare',41000,46),
 ('grand-archive','DOA-Alter','Ultra Rare',45000,51),
 ('grand-archive','DOAp','Common',610,4),
 ('grand-archive','DOAp','Rare',900,6),
@@ -8300,7 +8301,7 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('one-piece','OP-18','hit',1000),
 ('one-piece','OP-18','mega',4000),
 ('one-piece','OP-18','gold',5000),
-('one-piece','OP-18','legend',54000),
+('one-piece','OP-18','legend',43000),
 ('magic','trk','hit',1000),
 ('magic','trk','mega',4000),
 ('magic','trk','gold',11000),

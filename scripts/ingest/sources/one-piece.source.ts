@@ -60,6 +60,19 @@ function kindOf(setId: string): { series: string; era: string } {
 }
 
 /**
+ * Desde OP-10 cada sobre principal trae una «Tesoro» (Treasure Rare) que es una carta alternativa de otra expansión
+ * OP. Recién salido, optcgapi a veces aún no la etiqueta como TR (OP-18: Loki OP17-119 venía como SEC alternativa).
+ */
+export function treasureFix(setId: string, card: Pick<OptcgCard, 'card_set_id' | 'card_image_id'>, rarity: string): string {
+  const setNum = /^OP-(\d+)$/.exec(setId)?.[1];
+  if (!setNum || Number(setNum) < 10) return rarity;
+  const alt = card.card_image_id !== card.card_set_id;
+  const fromOtherOp = /^OP\d+-/.test(card.card_set_id) && !card.card_set_id.startsWith(`OP${setNum}-`);
+  if (alt && fromOtherOp && rarity !== 'Special Card' && rarity !== 'Treasure Rare') return 'Treasure Rare';
+  return rarity;
+}
+
+/**
  * Rareza canónica de una carta de optcgapi. Las versiones alternativas comparten número
  * (card_set_id) pero tienen otro card_image_id y una etiqueta entre paréntesis en el nombre;
  * en sobres reales salen mucho menos que la normal, así que tienen rareza propia.
@@ -133,7 +146,7 @@ export class OnePieceSource implements IngestSource {
         expansionId: expansion.id,
         number: c.card_set_id,
         name: c.card_name,
-        rarity: onePieceRarity(c),
+        rarity: treasureFix(expansion.id, c, onePieceRarity(c)),
         imageSmall: c.card_image,
         imageLarge: c.card_image,
         supertype: c.card_type,
