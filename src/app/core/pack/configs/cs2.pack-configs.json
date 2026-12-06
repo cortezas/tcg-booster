@@ -3,6 +3,7 @@
   "default": {
     "id": "cs2-caja",
     "name": "Caja de armas (1 objeto)",
+    "groupDust": ["Excepcional"],
     "slots": [
       {
         "label": "Objeto",

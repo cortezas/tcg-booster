@@ -1346,3 +1346,12 @@ a:focus-visible {
 .slot--missing .cell--arma:focus-visible app-arma-tile {
   filter: none;
 }
+
+/* Enlace a los contratos bajo "Abrir caja". */
+.hint-link {
+  display: block;
+  margin-top: 4px;
+  color: var(--accent-2);
+  font-weight: 600;
+  text-decoration: none;
+}

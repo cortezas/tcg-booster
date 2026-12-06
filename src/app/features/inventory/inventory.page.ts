@@ -88,7 +88,10 @@ export class InventoryPage {
   /** Mejor float de cada arma (del histórico de aperturas; solo se pide si tienes armas). */
   private readonly floats = resource({
     params: () => (this.hasArmas() ? this.collection.packsOpened() : undefined),
-    loader: async () => bestFloats(await this.collection.allOpenings()),
+    loader: async () => {
+      const [openings, extra] = await Promise.all([this.collection.allOpenings(), this.collection.getContractFloats()]);
+      return bestFloats(openings, extra);
+    },
   });
   protected readonly stateLabels = STATE_LABELS;
 
@@ -366,6 +369,11 @@ export class InventoryPage {
   protected offerOne(item: InvItem): void {
     this.drafts.draft.set({ gameId: item.entry.gameId, cardIds: [item.entry.cardId] });
     void this.router.navigate(['/social'], { queryParams: { tab: 'amigos' } });
+  }
+  protected sellGain(item: InvItem): number {
+    return dustSelection([item], (i) =>
+      this.values.dust({ gameId: i.entry.gameId, expansionId: i.entry.expansionId, rarity: i.card.rarity, tier: i.tier }),
+    ).dust;
   }
   protected async convertOne(item: InvItem): Promise<void> {
     const sel = dustSelection([item], (i) =>

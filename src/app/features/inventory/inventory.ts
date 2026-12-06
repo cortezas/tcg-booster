@@ -150,8 +150,12 @@ export function bulkDuplicates(items: readonly InvItem[]): InvItem[] {
 }
 
 /** Mejor float (el más bajo) de cada arma en el histórico de aperturas. */
-export function bestFloats(openings: Iterable<{ gameId: string; cards: readonly { cardId: string; float?: number }[] }>): Map<string, number> {
-  const out = new Map<string, number>();
+export function bestFloats(
+  openings: Iterable<{ gameId: string; cards: readonly { cardId: string; float?: number }[] }>,
+  /** Armas sacadas en contratos (`getContractFloats`): no están en el histórico de sobres. */
+  extra: Readonly<Record<string, number>> = {},
+): Map<string, number> {
+  const out = new Map<string, number>(Object.entries(extra));
   for (const o of openings) {
     if (o.gameId !== 'cs2') continue;
     for (const c of o.cards) {

@@ -213,7 +213,8 @@
               }
             </a>
             <span class="open-panel__hint">
-              {{ isCs2() ? 'Las cajas son gratis y cuentan para el límite de hoy.' : 'Los sobres de las expansiones son gratis.' }}
+              {{ isCs2() ? 'Las cajas son gratis: hasta 300 al día, y cuentan para el límite de hoy.' : 'Los sobres de las expansiones son gratis.' }}
+              @if (isCs2() && !de()) { <a class="hint-link" routerLink="/contratos" [queryParams]="{ juego: 'cs2' }">Contratos: 10 repetidas por 1 mejor</a> }
               @if (packsLeft.value(); as left) {
                 @if (left <= 100) { Te quedan <span class="num">{{ left }}</span> hoy. }
               }
@@ -491,7 +492,15 @@
     [count]="v.count"
     [expansionName]="exp()?.name ?? ''"
     [dust]="inspectDust(v)"
-    (closed)="inspecting.set(null)"
+    [buyCost]="de() ? null : buyCost(v)"
+    [canBuy]="walletDust() >= buyCost(v)"
+    [wallet]="walletDust()"
+    [busy]="trading()"
+    [canConvert]="!de() && v.count > 1"
+    [sellGain]="sellGain(v)"
+    (buy)="buyArma(v)"
+    (convert)="sellArma(v)"
+    (closed)="inspectingId.set(null)"
   />
 }
 

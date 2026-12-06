@@ -5,6 +5,17 @@
  */
 export const DAILY_PACK_LIMIT = 5000;
 
+/**
+ * Límite propio de cajas de armas (CS2) por día (06-12-2026): además de contar para `DAILY_PACK_LIMIT`. Una caja
+ * se abre en segundos y con ×10 se llegaba a los 5.000 enseguida. Por ahora solo en el cliente (el servidor aún no lo
+ * comprueba: falta migración).
+ */
+export const DAILY_CASE_LIMIT = 300;
+/** Juegos cuyo "sobre" es una caja con su propio límite diario. */
+export const CASE_GAMES: readonly string[] = ['cs2'];
+
+export const CASE_LIMIT_MESSAGE = `Has llegado al máximo de 300 cajas por hoy. Mañana más (a medianoche). Los sobres de cartas siguen abiertos.`;
+
 /** Día de Madrid "AAAA-MM-DD" (el mismo que usa el servidor para el contador). */
 export function madridDay(date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);

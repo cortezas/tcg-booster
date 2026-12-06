@@ -11,6 +11,20 @@ export interface CraftOptions {
   cost?: number;
 }
 
+/** Copias que se meten en un contrato (de las libres: siempre se queda 1). */
+export interface ContractInput {
+  cardId: string;
+  normal: number;
+  reverse: number;
+}
+
+/** Los contratos aún no están en el servidor (falta la migración con su función). */
+export class ContractsUnavailableError extends Error {
+  constructor() {
+    super('contracts_unavailable');
+  }
+}
+
 export interface CardToAdd {
   cardId: string;
   gameId: GameId;
@@ -54,6 +68,8 @@ export abstract class CollectionRepository {
   abstract countOpenings(): Promise<number>;
   /** Sobres que cuentan para el límite diario abiertos hoy (sin el sobre del día). */
   abstract countPacksToday(): Promise<number>;
+  /** Lo mismo, solo de un juego (límite propio de las cajas de CS2). */
+  abstract countGamePacksToday(gameId: GameId): Promise<number>;
   /** Sobres abiertos desde una fecha (epoch ms), del más reciente al más antiguo. */
   abstract getOpeningsSince(since: number): Promise<PackOpening[]>;
   /** Lo mismo, resumido (XP y retos): con cuenta lo calcula el servidor y no viajan las cartas. */
@@ -80,6 +96,14 @@ export abstract class CollectionRepository {
   abstract dustDuplicates(items: readonly DustItem[]): Promise<{ wallet: Wallet; entries: CollectionEntry[] }>;
   /** Compra una carta con polvo (+1 copia). Lanza `InsufficientDustError` si no llega. */
   abstract craft(card: CardToAdd, tier: RarityTier, opts?: CraftOptions): Promise<{ wallet: Wallet; entry: CollectionEntry }>;
+  /**
+   * Contrato (`core/economy/contract.ts`): quita esas copias y suma la nueva (con su desgaste, si es un arma).
+   * Lanza si alguna ya no tiene copias libres. Con cuenta aún no: `ContractsUnavailableError`.
+   */
+  readonly contractsAvailable: boolean = true;
+  abstract tradeUp(consume: readonly ContractInput[], output: CardToAdd, float?: number): Promise<CollectionEntry[]>;
+  /** Mejor desgaste de las armas sacadas en contratos (no están en el histórico de sobres). */
+  abstract getContractFloats(): Promise<Record<string, number>>;
 
   // ── Tienda de sobres ──
   /** Sobres comprados sin abrir, por clave (`shopKey`: tipo, o tipo@juego/expansión si su precio depende de ella). */

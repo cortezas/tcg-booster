@@ -69,9 +69,12 @@ export function expansionValues(cards: readonly Card[], config: PackConfig, tier
     const v = pp > 0 ? count / pp : Infinity;
     return { rarity, tier: tierOf(rarity), cards: count, perPack: pp, packsPerCard: v, dust: 0, craft: 0 };
   });
+  // Rarezas con polvo de grupo (`groupDust`): para convertir cuentan como una sola carta (V = sobres por copia del grupo).
+  const grouped = new Set(config.groupDust ?? []);
+  const dustCards = (r: RarityValue) => (grouped.has(r.rarity) ? 1 : r.cards);
   // Σ copias por sobre × V = nº de cartas que salen en sobres: con dust = DUST_PER_PACK × V / esas cartas, un sobre
   // da DUST_PER_PACK de media en cualquier expansión (salvo redondeos, el mínimo de 1 y el tope de V).
-  const reachable = rows.reduce((s, r) => s + (Number.isFinite(r.packsPerCard) ? r.cards : 0), 0);
+  const reachable = rows.reduce((s, r) => s + (Number.isFinite(r.packsPerCard) ? dustCards(r) : 0), 0);
   const raw = new Map<RarityValue, number>();
   for (const r of rows) {
     if (!Number.isFinite(r.packsPerCard)) {
@@ -80,7 +83,7 @@ export function expansionValues(cards: readonly Card[], config: PackConfig, tier
       continue;
     }
     const v = Math.min(r.packsPerCard, MAX_PACKS);
-    raw.set(r, (DUST_PER_PACK * v) / reachable);
+    raw.set(r, (DUST_PER_PACK * Math.min((r.packsPerCard * dustCards(r)) / r.cards, MAX_PACKS)) / reachable);
     r.craft = Math.max(CRAFT_FLOOR[r.tier] ?? MIN_CRAFT, niceRound(Math.max(MIN_CRAFT, CRAFT_SHARE * v * DUST_PER_PACK)));
   }
   dustByTier(rows, raw);

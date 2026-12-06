@@ -12,7 +12,9 @@ import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABE
 import { SocialService } from '../../core/social/social.service';
 import { reverseName } from '../../core/data/reverse-name';
 import { CardInfoService, euros, reverseCheck } from '../../core/data/card-info.service';
-import { duplicatesOf } from '../../core/economy/dust';
+import { duplicatesOf, dustFor, dustPlan } from '../../core/economy/dust';
+import { InsufficientDustError } from '../../core/collection/collection.repository';
+import { ToastService } from '../../shared/services/toast.service';
 import { packSize, resolvePackConfig } from '../../core/pack/pack-config.resolver';
 import { boostOdds, expansionAbbr, oddsText, packOdds } from '../../core/pack/pack-odds';
 import { boostReason } from '../../core/economy/daily';
@@ -154,12 +156,64 @@ export class CollectionPage {
   /** Mejor float de cada arma que tienes (del histórico; solo en las cajas). */
   private readonly floats = resource({
     params: () => (this.isCs2() && !this.de() ? this.collection.packsOpened() : undefined),
-    loader: async () => bestFloats(await this.collection.allOpenings()),
+    loader: async () => {
+      const [openings, extra] = await Promise.all([this.collection.allOpenings(), this.collection.getContractFloats()]);
+      return bestFloats(openings, extra);
+    },
   });
   protected floatOf(id: string): number | null {
     return this.floats.hasValue() ? (this.floats.value().get(id) ?? null) : null;
   }
-  protected readonly inspecting = signal<CardView | null>(null);
+  /** Arma inspeccionada (por id: así se actualizan las copias al comprar o vender). */
+  protected readonly inspectingId = signal<string | null>(null);
+  protected readonly inspecting = computed(() => {
+    const id = this.inspectingId();
+    return id ? (this.views().find((v) => v.card.id === id) ?? null) : null;
+  });
+  private readonly toast = inject(ToastService);
+  protected readonly trading = signal(false);
+  protected readonly walletDust = computed(() => this.collection.wallet().dust);
+  private valueRef(v: CardView) {
+    return { gameId: 'cs2' as GameId, expansionId: this.expansionId(), rarity: v.card.rarity, tier: v.tier };
+  }
+  /** Comprar con polvo un arma de la caja (como "Comprarla" en las cartas; mismo precio que fabricar). */
+  protected buyCost(v: CardView): number {
+    return this.values.craft(this.valueRef(v));
+  }
+  /** Lo que da vender sus repetidas (se queda 1, la StatTrak™ si la hay). */
+  private sellPlan(v: CardView) {
+    return dustPlan(v.count, v.reverse, v.count - 1);
+  }
+  protected sellGain(v: CardView): number {
+    return dustFor(v.tier, this.sellPlan(v), this.inspectDust(v));
+  }
+  protected async buyArma(v: CardView): Promise<void> {
+    const cost = this.buyCost(v);
+    if (this.trading() || this.walletDust() < cost) return;
+    this.trading.set(true);
+    try {
+      await this.collection.craft({ cardId: v.card.id, gameId: 'cs2', expansionId: this.expansionId() }, v.tier, { rarity: v.card.rarity, cost });
+      this.toast.show(`¡${v.card.name} ya es tuya!`, 'check');
+    } catch (err) {
+      this.toast.show(err instanceof InsufficientDustError ? err.message : 'No se pudo comprar. Inténtalo otra vez.');
+    } finally {
+      this.trading.set(false);
+    }
+  }
+  protected async sellArma(v: CardView): Promise<void> {
+    const plan = this.sellPlan(v);
+    const qty = plan.normal + plan.reverse;
+    if (this.trading() || !qty) return;
+    this.trading.set(true);
+    try {
+      const gain = await this.collection.dustDuplicates([{ cardId: v.card.id, qty, tier: v.tier, rarity: v.card.rarity, value: this.inspectDust(v) }]);
+      this.toast.show(`Vendidas ${qty} por ✦ ${gain.toLocaleString('es-ES')}`, 'check');
+    } catch {
+      this.toast.show('No se pudo vender. Inténtalo otra vez.');
+    } finally {
+      this.trading.set(false);
+    }
+  }
   /** Ancho de la caja dibujada: como el sobre en el móvil y más grande en el panel del ordenador. */
   protected readonly caseW = typeof window !== 'undefined' && window.matchMedia('(min-width: 960px)').matches ? 270 : 140;
   protected readonly caseZoom = this.caseW > 200 ? 1.45 : 1;
@@ -369,7 +423,7 @@ export class CollectionPage {
   });
   protected readonly packsLeft = resource({
     params: () => (this.de() ? undefined : this.expansionId()),
-    loader: () => this.collection.packsLeftToday(),
+    loader: () => this.collection.packsLeftToday(this.gameId()),
   });
   protected qtyAllowed(n: number): boolean {
     const left = this.packsLeft.value();
@@ -390,7 +444,7 @@ export class CollectionPage {
   /** Tocar una carta abre su ficha (si te falta, la ficha para conseguirla; en la de un amigo, solo las suyas). */
   protected open(view: CardView): void {
     if (this.isCs2()) {
-      this.inspecting.set(view);
+      this.inspectingId.set(view.card.id);
       return;
     }
     if (view.count > 0 || !this.de()) this.selected.set(view);

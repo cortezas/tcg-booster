@@ -1,11 +1,13 @@
 import { CRAFT_COST, DustItem, dustFor, dustPlan, EMPTY_WALLET, Wallet } from '../economy/dust';
-import { CollectionEntry, PackOpening, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, CraftOptions, InsufficientDustError, nextStarCost } from './collection.repository';
+import { CollectionEntry, GameId, PackOpening, RarityTier } from '../models';
+import { CardToAdd, CollectionRepository, ContractInput, CraftOptions, InsufficientDustError, nextStarCost } from './collection.repository';
+import { contractFree } from '../economy/contract';
 import { CardMark, MetaEntry, TcgDb } from './tcg-db';
 import { ShopTarget, shopKey } from '../economy/shop';
 
 const WALLET_KEY = 'wallet';
 const SHOP_KEY = 'shop';
+const CONTRACT_FLOATS_KEY = 'contract-floats';
 const GOLDEN_KEY = 'golden';
 
 function readGolden(row: MetaEntry | undefined): Record<string, number> {
@@ -105,6 +107,16 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     const midnight = new Date();
     midnight.setHours(0, 0, 0, 0);
     return this.db.packOpenings.where('openedAt').aboveOrEqual(midnight.getTime()).filter((o) => o.kind !== 'daily').count();
+  }
+
+  countGamePacksToday(gameId: GameId): Promise<number> {
+    const midnight = new Date();
+    midnight.setHours(0, 0, 0, 0);
+    return this.db.packOpenings
+      .where('openedAt')
+      .aboveOrEqual(midnight.getTime())
+      .filter((o) => o.kind !== 'daily' && o.gameId === gameId)
+      .count();
   }
 
   async clear(): Promise<void> {
@@ -238,5 +250,37 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
       await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
       return { wallet, entry };
     });
+  }
+
+  tradeUp(consume: readonly ContractInput[], output: CardToAdd, float?: number): Promise<CollectionEntry[]> {
+    return this.db.transaction('rw', this.db.collection, this.db.meta, async () => {
+      const entries = new Map<string, CollectionEntry>();
+      for (const item of consume) {
+        const e = await this.db.collection.get(item.cardId);
+        const free = contractFree(e?.count ?? 0, e?.reverseCount ?? 0);
+        if (!e || item.normal < 0 || item.reverse < 0 || item.normal > free.normal || item.reverse > free.reverse) {
+          throw new Error('Ya no tienes esas copias libres.');
+        }
+        const updated = { ...e, count: e.count - item.normal - item.reverse, reverseCount: (e.reverseCount ?? 0) - item.reverse };
+        await this.db.collection.put(updated);
+        entries.set(e.cardId, updated);
+      }
+      const existing = entries.get(output.cardId) ?? (await this.db.collection.get(output.cardId));
+      const entry: CollectionEntry = existing
+        ? { ...existing, count: existing.count + 1, reverseCount: (existing.reverseCount ?? 0) + (output.reverse ? 1 : 0) }
+        : { cardId: output.cardId, gameId: output.gameId, expansionId: output.expansionId, count: 1, reverseCount: output.reverse ? 1 : 0, firstObtainedAt: Date.now() };
+      await this.db.collection.put(entry);
+      entries.set(entry.cardId, entry);
+      if (typeof float === 'number') {
+        const floats = readJson<Record<string, number>>(await this.db.meta.get(CONTRACT_FLOATS_KEY), {});
+        floats[output.cardId] = Math.min(floats[output.cardId] ?? 1, float);
+        await this.db.meta.put({ key: CONTRACT_FLOATS_KEY, value: JSON.stringify(floats) });
+      }
+      return [...entries.values()];
+    });
+  }
+
+  async getContractFloats(): Promise<Record<string, number>> {
+    return readJson<Record<string, number>>(await this.db.meta.get(CONTRACT_FLOATS_KEY), {});
   }
 }

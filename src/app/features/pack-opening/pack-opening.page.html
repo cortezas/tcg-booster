@@ -125,7 +125,7 @@
               <p class="batch-note muted small">Una caja: 36 sobres seguidos con hits asegurados (hasta 4 ultra o mejor; menos en los juegos de hits muy raros).</p>
             }
             @if (packsLeft() !== null && packsLeft()! <= 100) {
-              <p class="batch-note muted small num" role="status">Te quedan {{ packsLeft() }} sobres hoy (máximo 5.000 al día).</p>
+              <p class="batch-note muted small num" role="status">@if (isCs2()) { Te quedan {{ packsLeft() }} cajas hoy (máximo 300 al día). } @else { Te quedan {{ packsLeft() }} sobres hoy (máximo 5.000 al día). }</p>
             }
           } @else if (batchSize() > 1) {
             <p class="batch-progress num" role="status">Sobre {{ batchIndex() + 1 }} de {{ batchSize() }}</p>

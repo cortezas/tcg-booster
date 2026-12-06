@@ -33,6 +33,7 @@
         (changed)="setSort.set($any($event))"
       />
     }
+    <a class="btn btn--ghost contracts-link" routerLink="/contratos">Contratos</a>
     <div class="tabs" role="tablist" aria-label="Vista">
       <button type="button" role="tab" [attr.aria-selected]="view() === 'cards'" [class.active]="view() === 'cards'" (click)="view.set('cards')">{{ hasArmas() ? 'Objetos' : 'Cartas' }}</button>
       <button type="button" role="tab" [attr.aria-selected]="view() === 'sets'" [class.active]="view() === 'sets'" (click)="view.set('sets')">Por expansión</button>
@@ -292,7 +293,9 @@
     [expansionName]="a.expansionName"
     [dust]="a.arma?.dust ?? 0"
     [canOffer]="socialEnabled && selectable(a)"
-    [canConvert]="selectable(a) && !busy()"
+    [canConvert]="selectable(a) && a.entry.count > 1"
+    [sellGain]="sellGain(a)"
+    [busy]="busy()"
     (offer)="offerOne(a)"
     (convert)="convertOne(a)"
     (closed)="inspect.set(null)"

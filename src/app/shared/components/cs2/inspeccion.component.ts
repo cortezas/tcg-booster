@@ -167,18 +167,31 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
             <dd class="mono">{{ count() }}</dd>
           </div>
           <div>
-            <dt>Al convertirla</dt>
+            <dt>{{ sellGain() !== null ? 'Al venderla' : 'Al convertirla' }}</dt>
             <dd class="mono gold">✦ {{ dust().toLocaleString('es-ES') }}</dd>
           </div>
+          @if (buyCost(); as c) {
+            <div>
+              <dt>Comprarla</dt>
+              <dd class="mono gold">✦ {{ c.toLocaleString('es-ES') }}</dd>
+            </div>
+          }
         </dl>
         }
-        @if (canOffer() || canConvert()) {
+        @if (buyCost() !== null || canOffer() || canConvert()) {
           <div class="actions">
+            @if (buyCost(); as c) {
+              <button type="button" class="btn btn--primary" [disabled]="!canBuy() || busy()" (click)="buy.emit()">
+                {{ canBuy() ? 'Comprar por ✦ ' + c.toLocaleString('es-ES') : 'Te falta polvo (tienes ✦ ' + wallet().toLocaleString('es-ES') + ')' }}
+              </button>
+            }
             @if (canOffer()) {
               <button type="button" class="btn btn--ghost" (click)="offer.emit()">Ofrecer en un cambio</button>
             }
             @if (canConvert()) {
-              <button type="button" class="btn btn--ghost" (click)="convert.emit()">Convertir repetidas en polvo</button>
+              <button type="button" class="btn btn--ghost" [disabled]="busy()" (click)="convert.emit()">
+                {{ sellGain() !== null ? 'Vender repetidas · ✦ ' + sellGain()!.toLocaleString('es-ES') : 'Convertir repetidas en polvo' }}
+              </button>
             }
           </div>
         }
@@ -200,6 +213,16 @@ export class InspeccionComponent {
   readonly dust = input(0);
   readonly canOffer = input(false);
   readonly canConvert = input(false);
+  /** Precio en polvo para comprarla (null = no se ofrece). */
+  readonly buyCost = input<number | null>(null);
+  readonly canBuy = input(false);
+  /** Polvo que tienes (para el "te falta"). */
+  readonly wallet = input(0);
+  /** Comprando o vendiendo: botones desactivados. */
+  readonly busy = input(false);
+  readonly buy = output<void>();
+  /** Polvo por vender las repetidas (cambia el texto del botón de convertir). */
+  readonly sellGain = input<number | null>(null);
   /** «carta»: la misma inspección para cartas (imagen vertical, sin desgaste ni StatTrak™). */
   readonly kind = input<'arma' | 'carta'>('arma');
   /** Cartas: nivel de rareza (color, `data-tier`) y rareza en texto. */

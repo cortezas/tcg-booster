@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, CraftOptions, InsufficientDustError } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractsUnavailableError, CraftOptions, InsufficientDustError } from './collection.repository';
 import { LocalImportResult, importLocalCollection } from './local-import';
 import { CardMark, MarkKind } from './tcg-db';
 import { ShopTarget, shopKey } from '../economy/shop';
@@ -192,6 +192,21 @@ export class SupabaseCollectionRepository extends CollectionRepository {
       .maybeSingle();
     if (error) throw error;
     return (data as { n: number } | null)?.n ?? 0;
+  }
+
+  async countGamePacksToday(gameId: GameId): Promise<number> {
+    const db = await this.client();
+    const midnight = new Date();
+    midnight.setHours(0, 0, 0, 0);
+    const { count, error } = await db
+      .from('pack_openings')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', await this.userId())
+      .eq('game_id', gameId)
+      .gte('opened_at', midnight.toISOString())
+      .or('kind.is.null,kind.neq.daily');
+    if (error) throw error;
+    return count ?? 0;
   }
 
   async countOpenings(): Promise<number> {
@@ -392,6 +407,16 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     ]);
     if (a.error) throw a.error;
     if (b.error) throw b.error;
+  }
+
+  /** Falta la función del servidor (migración pendiente de aprobar): de momento solo en local / modo demo. */
+  override readonly contractsAvailable = false;
+  tradeUp(): Promise<CollectionEntry[]> {
+    return Promise.reject(new ContractsUnavailableError());
+  }
+
+  async getContractFloats(): Promise<Record<string, number>> {
+    return {};
   }
 }
 

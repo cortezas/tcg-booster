@@ -958,3 +958,11 @@ app-game-icon.abbr {
   width: 11px;
   height: 11px;
 }
+
+.contracts-link {
+  min-height: 38px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

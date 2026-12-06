@@ -48,7 +48,10 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
 
 ## Peticiones de la gente (30-11-2026)
 
-- [ ] **Contratos (tragaperras)**: eliges una rareza y metes repetidas tuyas para subir la probabilidad de esa rareza en un sobre.
+- [ ] **Contratos**: hechos al estilo de CS2 (06-12-2026, en local): repetidas de una rareza → una de la siguiente
+  (`/contratos`, armas y cartas). Ver `docs/arquitectura/economia.md` → Contratos.
+  - [ ] Con cuenta: migración con la función del servidor (quitar copias, dar la nueva, guardar el desgaste) — pedir
+    permiso. Hasta entonces, con cuenta salen pero no se pueden firmar.
 - [x] **Versión mejorada de una carta tocha**: fundir 10 copias en su versión dorada con diseño propio (marco de oro,
       sello, tinte). Subido.
 - [ ] **Expansión de F1**.
@@ -89,6 +92,10 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
   - [x] Parte 5 (06-12, en local): abrir 10 con «Abrir todas» y resumen ×10 (`app-caja-resumen`).
   - [x] Parte 6 inventario con armas + inspección 2.5D; armas enteras en mercadillo, cambios y duelos.
   - [ ] Al publicar CS2 (quitar `adminOnly`): probar Social con armas con una cuenta real (cambios, duelos, mercadillo).
+  - [x] Economía (06-12, en local): polvo de los ★ por grupo (5.000 → 1.175 ✦), límite propio de 300 cajas al día,
+    comprar y vender armas desde la caja y contratos.
+  - [ ] Al subir: aplicar `supabase/card-values.sql` regenerado (valores nuevos de CS2) y una migración con el límite de
+    300 cajas en el servidor (ahora solo lo mira el cliente) — pedir permiso.
   Prompts de Claude Design en `docs/rediseno/prompts-claude-design-cs2.md` (caja, ruleta, inventario + inspeccionar).
   El usuario quiere ver las armas/cuchillos «en 3D» en el inventario dándoles vueltas: solo hay imágenes 2D (API
   pública), así que inspección 2.5D (inclinar, girar en arco, zoom, luz que barre).

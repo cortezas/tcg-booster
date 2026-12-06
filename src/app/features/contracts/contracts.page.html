@@ -1,0 +1,185 @@
+<section class="page ct">
+  <header class="head">
+    <h1 class="head__title">Contratos</h1>
+    <p class="head__sub">
+      Mete repetidas de una rareza y llévate una de la siguiente.
+      {{ isCs2() ? 'Sale de una de las cajas de las armas que metes, con su desgaste medio.' : 'Sale de la misma expansión.' }}
+      Siempre te quedas 1 copia de cada.
+    </p>
+  </header>
+
+  @if (!available) {
+    <p class="notice" role="status">Con cuenta llegan pronto: falta activarlos en el servidor. Ya puedes probarlos en el modo demo.</p>
+  }
+
+  @if (!gameOptions().length) {
+    <div class="empty-state">
+      <p>Aún no tienes repetidas. Abre sobres o cajas y vuelve.</p>
+      <a class="btn btn--primary" routerLink="/">Ir a los juegos</a>
+    </div>
+  } @else {
+    <div class="pickers">
+      <app-dropdown class="pick" label="Juego" [options]="gameOptions()" [value]="gameId()" (changed)="setGame($event)" />
+      @if (!isCs2() && expOptions().length) {
+        <app-dropdown class="pick pick--wide" label="Expansión" [options]="expOptions()" [value]="expansionId()" (changed)="setExp($event)" />
+      }
+      @if (isCs2()) {
+        <div class="seg" role="radiogroup" aria-label="Acabado">
+          <button type="button" role="radio" [attr.aria-checked]="mode() === 'normal'" (click)="setMode('normal')">Normales</button>
+          <button type="button" role="radio" class="seg__st" [attr.aria-checked]="mode() === 'st'" (click)="setMode('st')">{{ finishName() }}</button>
+        </div>
+      }
+    </div>
+
+    @if (data.isLoading() && !rungs().length) {
+      <div class="sk skeleton" aria-hidden="true"></div>
+    } @else if (!rungs().length) {
+      <p class="muted">Ninguna rareza de aquí admite contratos.</p>
+    } @else {
+      <div class="rungs" role="radiogroup" aria-label="Contrato">
+        @for (r of rungs(); track r.rung.from) {
+          <button
+            type="button"
+            role="radio"
+            class="rung"
+            [attr.data-tier]="r.tier"
+            [attr.aria-checked]="rungFrom() === r.rung.from"
+            [class.is-short]="r.have < r.rung.need"
+            (click)="setRung(r.rung.from)"
+          >
+            <span class="rung__path">
+              @if (isCs2()) { {{ rarityText(r.rung.from) }} } @else { {{ r.rung.from | rarityLabel }} }
+              <span aria-hidden="true">→</span>
+              <strong>@if (isCs2()) { {{ rarityText(r.rung.to) }} } @else { {{ r.rung.to | rarityLabel }} }</strong>
+            </span>
+            <span class="rung__meta num">{{ r.rung.need }} por 1 · tienes {{ r.have }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="body">
+        <!-- Repetidas de la rareza de entrada -->
+        <div class="pool">
+          @if (candidates().length) {
+            <ul class="grid" [class.grid--armas]="isCs2()">
+              @for (c of candidates(); track c.card.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="cand"
+                    [class.is-in]="picked(c.card.id) > 0"
+                    [disabled]="total() >= need() && !picked(c.card.id)"
+                    [attr.aria-label]="'Meter ' + c.card.name + ' (' + picked(c.card.id) + ' de ' + c.free + ' libres)'"
+                    (click)="add(c)"
+                  >
+                    <span class="cand__img" [class.is-arma]="isCs2()">
+                      @if (isCs2()) {
+                        <app-arma-tile [card]="c.card" [float]="c.float" [stattrak]="mode() === 'st'" />
+                      } @else {
+                        <app-holo-card [card]="c.card" [tier]="c.tier" [interactive]="false" [gyro]="false" calm />
+                      }
+                      <span class="cand__qty num">{{ picked(c.card.id) }}/{{ c.free }}</span>
+                    </span>
+                    <span class="cand__name">{{ c.card.name }}</span>
+                    @if (isCs2()) { <span class="cand__set">{{ c.exp.name }}</span> }
+                  </button>
+                  @if (picked(c.card.id)) {
+                    <button type="button" class="cand__minus" [attr.aria-label]="'Sacar una ' + c.card.name" (click)="remove(c)">−</button>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">No tienes repetidas libres de esta rareza{{ isCs2() && mode() === 'st' ? ' en ' + finishName() : '' }}.</p>
+          }
+        </div>
+
+        <!-- El contrato -->
+        <aside class="deal" id="contrato" [attr.data-tier]="rung()?.tier">
+          <div class="deal__head">
+            <h2>Contrato</h2>
+            <span class="num">{{ total() }} / {{ need() }}</span>
+          </div>
+          <div class="slots" aria-hidden="true">
+            @for (i of slotList(); track $index) {
+              <span [class.on]="$index < total()"></span>
+            }
+          </div>
+          <div class="deal__btns">
+            <button type="button" class="btn btn--ghost" [disabled]="total() >= need() || !candidates().length" (click)="fill()">Rellenar</button>
+            <button type="button" class="btn btn--ghost" [disabled]="!total()" (click)="clear()">Vaciar</button>
+          </div>
+
+          @if (outcomes().length) {
+            <h3 class="deal__sub">Puede salir</h3>
+            <ul class="outs">
+              @for (o of outcomesShown(); track o.card.id) {
+                <li>
+                  <span class="outs__img" [class.is-arma]="isCs2()">
+                    @if (isCs2()) {
+                      <app-arma-tile [card]="o.card" [wide]="true" />
+                    } @else {
+                      <img [src]="o.card.imageSmall" alt="" loading="lazy" decoding="async" />
+                    }
+                  </span>
+                  <span class="outs__name">{{ o.card.name }}</span>
+                  <span class="outs__p num">{{ pct(o.p) }}</span>
+                </li>
+              }
+            </ul>
+            @if (outcomes().length > outcomesShown().length) {
+              <p class="muted small">y {{ outcomes().length - outcomesShown().length }} más</p>
+            }
+            <dl class="deal__facts">
+              @if (outFloat() !== null) {
+                <div><dt>Desgaste</dt><dd class="num">{{ outFloat()!.toFixed(4).replace('.', ',') }}</dd></div>
+              }
+              <div><dt>Convertidas darían</dt><dd class="num gold">✦ {{ inputDust().toLocaleString('es-ES') }}</dd></div>
+            </dl>
+          } @else {
+            <p class="muted small">Toca las repetidas para meterlas (o «Rellenar»).</p>
+          }
+
+          <button type="button" class="btn btn--primary sign" [disabled]="!available || total() !== need() || signing()" (click)="sign()">
+            {{ signing() ? 'Firmando…' : total() === need() ? 'Firmar contrato' : 'Faltan ' + (need() - total()) }}
+          </button>
+        </aside>
+      </div>
+      <!-- Móvil: el contrato se ve y se firma sin bajar hasta el panel. -->
+      @if (total()) {
+        <div class="mbar" [attr.data-tier]="rung()?.tier">
+          <span class="num mbar__n">{{ total() }}/{{ need() }}</span>
+          <button type="button" class="btn btn--ghost" (click)="scrollDeal()">Ver contrato</button>
+          <button type="button" class="btn btn--primary" [disabled]="!available || total() !== need() || signing()" (click)="sign()">
+            {{ total() === need() ? 'Firmar' : 'Faltan ' + (need() - total()) }}
+          </button>
+        </div>
+      }
+    }
+  }
+</section>
+
+@if (result(); as r) {
+  @if (isCs2()) {
+    <app-inspeccion
+      [card]="r.card"
+      [float]="r.float"
+      [stattrak]="r.st"
+      [count]="r.count"
+      [expansionName]="r.expName"
+      [dust]="resultDust(r)"
+      (closed)="result.set(null)"
+    />
+  } @else {
+    <app-inspeccion
+      kind="carta"
+      [card]="r.card"
+      [tier]="r.tier"
+      [rarityText]="r.card.rarity | rarityLabel"
+      [count]="r.count"
+      [expansionName]="r.expName"
+      [facts]="[{ label: 'Copias', value: '' + r.count }, { label: 'Al convertirla', value: '✦ ' + resultDust(r).toLocaleString('es-ES'), gold: true }]"
+      (closed)="result.set(null)"
+    />
+  }
+}

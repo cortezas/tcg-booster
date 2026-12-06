@@ -29,6 +29,12 @@ export interface PackConfig {
   id: string;
   name: string;
   slots: PackSlot[];
+  /**
+   * Rarezas cuyo polvo al convertir se calcula para el grupo entero, como si fueran una sola carta (CS2: los ★,
+   * cuchillos y guantes; 06-12-2026). Sin esto cada ★ concreto valía el tope (5.000 ✦) y una caja daba ~13 ✦ de ★
+   * de media. Fabricar sigue siendo por objeto concreto.
+   */
+  groupDust?: string[];
 }
 
 /** Estructura del JSON de configuración por juego. */

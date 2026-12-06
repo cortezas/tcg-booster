@@ -15,7 +15,7 @@ import { dailySeed, todayKey } from '../../core/economy/daily';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
 import { boostExpansion, boostGame } from '../../core/economy/daily';
-import { isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
+import { CASE_LIMIT_MESSAGE, DAILY_PACK_LIMIT, isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
 import { BOX_SIZE, boostRule, boxMinHits, hasHit, PITY_LIMIT, pityApplies } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
@@ -212,7 +212,7 @@ export class PackOpeningPage {
         seed = dailySeed(this.auth.user()?.id ?? null);
       } else {
         // Sin respuesta, no se bloquea: el servidor tiene la última palabra con el límite diario.
-        const left = await withTimeout(this.collection.packsLeftToday(), 3000, this.packsLeft() ?? 1);
+        const left = await withTimeout(this.collection.packsLeftToday(gameId), 3000, this.packsLeft() ?? 1);
         this.packsLeft.set(left);
         if (left <= 0) return this.showLimit();
       }
@@ -484,7 +484,7 @@ export class PackOpeningPage {
   private showLimit(): void {
     this.packsLeft.set(0);
     this.limitReached.set(true);
-    this.error.set(PACK_LIMIT_MESSAGE);
+    this.error.set(this.isCs2() && (this.collection.packsToday() ?? 0) < DAILY_PACK_LIMIT ? CASE_LIMIT_MESSAGE : PACK_LIMIT_MESSAGE);
     this.stage.set('error');
   }
 

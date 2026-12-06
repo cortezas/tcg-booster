@@ -1,11 +1,11 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
-import { DAILY_PACK_LIMIT } from '../economy/limits';
+import { CASE_GAMES, DAILY_CASE_LIMIT, DAILY_PACK_LIMIT } from '../economy/limits';
 import type { OpeningDigest } from '../economy/opening-digest';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
 import { OpenedPack } from '../pack/pack.service';
-import { CardToAdd, CollectionRepository, CraftOptions } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractInput, CraftOptions } from './collection.repository';
 import { CardMark, MarkKind } from './tcg-db';
 
 const markKey = (cardId: string, kind: MarkKind) => `${kind}:${cardId}`;
@@ -52,8 +52,12 @@ export class CollectionService {
    * Sobres que quedan hoy (límite diario). Lee el contador la primera vez de cada día y luego lo lleva en memoria.
    * Si no se puede leer (sin red…), no bloquea: el servidor tiene la última palabra.
    */
-  async packsLeftToday(): Promise<number> {
+  async packsLeftToday(gameId?: GameId): Promise<number> {
     const day = new Date().toDateString();
+    if (gameId && CASE_GAMES.includes(gameId)) {
+      const [all, cases] = await Promise.all([this.packsLeftToday(), this.casesLeftToday(gameId)]);
+      return Math.min(all, cases);
+    }
     if (this._packsToday()?.day !== day) {
       try {
         this._packsToday.set({ day, n: await this.repo.countPacksToday() });
@@ -63,6 +67,26 @@ export class CollectionService {
       }
     }
     return Math.max(0, DAILY_PACK_LIMIT - (this._packsToday()?.n ?? 0));
+  }
+
+  /** Cajas abiertas hoy por juego con límite propio (`DAILY_CASE_LIMIT`), con el día al que se refieren. */
+  private readonly _casesToday = signal<{ day: string; n: Record<string, number> } | null>(null);
+
+  /** Cajas que quedan hoy de un juego con límite propio. Si no se puede leer, no bloquea. */
+  async casesLeftToday(gameId: GameId): Promise<number> {
+    const day = new Date().toDateString();
+    let today = this._casesToday();
+    if (today?.day !== day || today.n[gameId] === undefined) {
+      try {
+        const n = await this.repo.countGamePacksToday(gameId);
+        today = { day, n: { ...(today?.day === day ? today.n : {}), [gameId]: n } };
+        this._casesToday.set(today);
+      } catch (err) {
+        console.warn('No se pudo leer el límite de cajas de hoy', err);
+        return DAILY_CASE_LIMIT;
+      }
+    }
+    return Math.max(0, DAILY_CASE_LIMIT - (today.n[gameId] ?? 0));
   }
 
   /** El servidor ha dicho que se ha llegado al límite: se marca como agotado. */
@@ -282,6 +306,10 @@ export class CollectionService {
     if (extra.kind !== 'daily') {
       const today = this._packsToday();
       if (today?.day === new Date().toDateString()) this._packsToday.set({ ...today, n: today.n + 1 });
+      const cases = this._casesToday();
+      if (cases?.day === new Date().toDateString() && cases.n[gameId] !== undefined) {
+        this._casesToday.set({ ...cases, n: { ...cases.n, [gameId]: cases.n[gameId] + 1 } });
+      }
     }
     const updated = await this.repo.addCards(
       pack.cards.map((p) => ({ cardId: p.card.id, gameId, expansionId: pack.expansion.id, reverse: p.reverse })),
@@ -385,6 +413,18 @@ export class CollectionService {
     this.merge([entry]);
     this._wallet.set(wallet);
     return entry;
+  }
+
+  /** ¿Se pueden firmar contratos con este almacén? (con cuenta, aún no: falta la función del servidor). */
+  readonly contractsAvailable = this.repo.contractsAvailable;
+
+  /** Firma un contrato: quita las copias y suma la nueva. */
+  async tradeUp(consume: readonly ContractInput[], output: CardToAdd, float?: number): Promise<void> {
+    this.merge(await this.repo.tradeUp(consume, output, float));
+  }
+
+  getContractFloats(): Promise<Record<string, number>> {
+    return this.repo.getContractFloats();
   }
 
   private merge(entries: readonly CollectionEntry[]): void {

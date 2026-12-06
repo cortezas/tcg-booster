@@ -76,6 +76,35 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   blanca; Dragon Ball FW `SR Alternate Art` → blanca; juegos automáticos en `auto/auto-tier-overrides.ts` (Union Arena,
   Vanguard, Hololive, Grand Archive…). Expansiones con colores amontonados o sin blanca/dorada: de 147 a 43.
 
+### Cajas de CS2: polvo por grupo, límite propio, comprar y vender (06-12-2026)
+
+- **Polvo de los ★ por grupo**: `PackConfig.groupDust` (en `cs2.pack-configs.json`: `["Excepcional"]`) hace que
+  `expansionValues` calcule el polvo de esa rareza como si todos los ★ fueran una sola carta (V = cajas por ★, ~192).
+  Antes cada cuchillo concreto valía el tope (5.000 ✦) y una caja daba ~13 ✦ solo de ★. Ahora: ★ 1.175, Encubierto 955,
+  Clasificado 286, Restringido 96, Grado militar 27 (una caja da de media lo mismo que un sobre, `DUST_PER_PACK`).
+  Fabricar (comprar) sigue siendo por objeto concreto: un cuchillo concreto cuesta 410.000–830.000 ✦.
+- **Límite de 300 cajas al día** (`DAILY_CASE_LIMIT`, `CASE_GAMES` en `limits.ts`), además de contar para los 5.000.
+  `CollectionService.packsLeftToday(gameId)` devuelve el mínimo de los dos (`casesLeftToday`, con
+  `countGamePacksToday` del repositorio). Solo en el cliente: falta la migración del servidor.
+- **Comprar y vender desde la caja**: en la inspección de un arma de `/cs2/:caja`, «Comprar por ✦ N» (lo mismo que
+  «Comprarla» en las cartas: `collection.craft` con el precio de `card-values.json`) y «Vender repetidas» (convierte las
+  copias de sobra; se queda 1, la StatTrak™ si la hay). En el inventario, «Vender repetidas · ✦ N».
+
+### Contratos (06-12-2026; `core/economy/contract.ts`, `features/contracts`, ruta `/contratos`)
+
+Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. Siempre se queda 1 copia de cada.
+- Escalera (`contractLadder`): rarezas que salen en sobres, ordenadas por color y, dentro del color, de la que más sale
+  a la que menos. Hacen falta `max(10, round(2 × p(entrada) / p(salida)))` (5 si la de salida va por grupo, los ★); en
+  CS2 da 10, 10, 10 y 5 Encubierto → ★. No se ofrece un escalón que pida más de 50.
+- Armas: de cajas distintas a la vez; el resultado sale de una de esas cajas con peso = armas metidas de cada una
+  (`pickContractExpansion`) y desgaste = media del de las que metes (media de sus floats en el historial,
+  `meanFloats`). Normales o StatTrak™, sin mezclar; los guantes nunca salen StatTrak™.
+- Cartas: de una expansión; la nueva sale de ella, normal (se pueden meter inversas).
+- Repositorio: `tradeUp(consume, output, float)` (IndexedDB: una transacción; el desgaste de lo sacado en contratos va
+  en `meta` → `contract-floats`, que `bestFloats` mezcla con el del historial). **Supabase aún no**
+  (`ContractsUnavailableError`, `contractsAvailable = false`): falta una migración con la función del servidor.
+- Entradas: botón «Contratos» en el inventario y enlace bajo «Abrir caja» en las cajas de CS2.
+
 ### Pase de temporada (`core/economy/season.ts`, `season.service.ts`, `features/season`, migración `*_season_pass.sql`)
 
 - **Temporadas** (`SEASONS` en `season.ts`; `SEASON` = la última que ya ha empezado, `MAX_LEVEL`/`REWARDS` salen de

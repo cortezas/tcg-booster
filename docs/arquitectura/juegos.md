@@ -157,6 +157,8 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   doble clic o 0 centra; flechas, + y −; Esc cierra; foco atrapado. Los ★ entran girando («Repetir entrada»).
   Caja de 4:3 (las imágenes de Steam lo son). En el móvil el escenario ocupa lo que deja la hoja de datos (se mide).
   El resumen ×10 escala ahora su `.rz` interior (no el host): un `zoom` en un ancestro agrandaba también la inspección.
+- Economía de las cajas (06-12-2026): polvo de los ★ por grupo, 300 cajas al día, comprar/vender en la inspección y
+  contratos: `docs/arquitectura/economia.md`.
 - **Resto de la app**: el adaptador de CS2 marca las armas `fit: 'contain'` (fichas, buscador, mercadillo y perfil de
   amigo las enseñan enteras) y `styles.scss` pone `object-fit: contain` a cualquier `<img>` de Steam o `/cs2-img/`
   (miniaturas de cambios, duelos y mercadillo). Social con armas no se ha probado de verdad: sin cuenta no hay Social y

@@ -1,0 +1,361 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { AuthService } from '../../core/auth/auth.service';
+import { ContractInput } from '../../core/collection/collection.repository';
+import { CollectionService } from '../../core/collection/collection.service';
+import { cs2RarityLabel } from '../../core/data/adapters/cs2/cs2-rarities';
+import { CatalogService } from '../../core/data/catalog.service';
+import { reverseName } from '../../core/data/reverse-name';
+import { CardValuesService } from '../../core/economy/card-values.service';
+import { contractFloat, contractFree, contractLadder, ContractRung, meanFloats, pickContractExpansion } from '../../core/economy/contract';
+import { Card, GameId, RarityTier } from '../../core/models';
+import { slotProbabilities } from '../../core/pack/pack-opener';
+import { PackService } from '../../core/pack/pack.service';
+import { ArmaTileComponent } from '../../shared/components/cs2/arma-tile.component';
+import { InspeccionComponent } from '../../shared/components/cs2/inspeccion.component';
+import { DropdownComponent } from '../../shared/components/dropdown/dropdown.component';
+import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
+import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
+import { ToastService } from '../../shared/services/toast.service';
+
+/** Una expansión con repetidas: sus cartas y su escalera de contratos. */
+interface ExpData {
+  id: string;
+  name: string;
+  cards: Card[];
+  byId: Map<string, Card>;
+  ladder: ContractRung[];
+  tierOf: (rarity: string) => RarityTier;
+}
+
+/** Una repetida que se puede meter. */
+interface Candidate {
+  card: Card;
+  exp: ExpData;
+  tier: RarityTier;
+  /** Copias libres (del acabado elegido). */
+  free: number;
+  float: number | null;
+}
+
+interface ContractResult {
+  card: Card;
+  tier: RarityTier;
+  expName: string;
+  float: number | null;
+  st: boolean;
+  count: number;
+}
+
+const CS2 = 'cs2';
+
+/**
+ * Contratos (06-12-2026): repetidas de una rareza → una de la siguiente (`core/economy/contract.ts`). Armas de cajas
+ * distintas a la vez; cartas, de una expansión. Con cuenta aún no (falta la función del servidor): solo en local.
+ */
+@Component({
+  selector: 'app-contracts-page',
+  imports: [RouterLink, DropdownComponent, ArmaTileComponent, HoloCardComponent, InspeccionComponent, RarityLabelPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './contracts.page.html',
+  styleUrl: './contracts.page.scss',
+})
+export class ContractsPage {
+  private readonly collection = inject(CollectionService);
+  private readonly catalog = inject(CatalogService);
+  private readonly packs = inject(PackService);
+  private readonly values = inject(CardValuesService);
+  private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+
+  /** `?juego=cs2&exp=…` (enlaces desde la caja y el inventario). */
+  readonly juego = input<string | undefined>();
+  readonly exp = input<string | undefined>();
+
+  protected readonly available = this.collection.contractsAvailable;
+
+  /** Juegos con repetidas (las del contrato salen de ahí). */
+  protected readonly gameOptions = computed(() => {
+    const dupes = new Map<string, number>();
+    for (const e of this.collection.entries().values()) {
+      if (e.count > 1) dupes.set(e.gameId, (dupes.get(e.gameId) ?? 0) + e.count - 1);
+    }
+    return [...dupes]
+      .filter(([id]) => !this.catalog.game(id)?.adminOnly || this.auth.isAdmin() || id === this.juego())
+      .sort((a, b) => b[1] - a[1])
+      .map(([id, n]) => ({ value: id, label: this.catalog.game(id)?.name ?? id, hint: `${n.toLocaleString('es-ES')} repetidas` }));
+  });
+  protected readonly gameId = linkedSignal<GameId | null>(() => (this.juego() as GameId) ?? (this.gameOptions()[0]?.value as GameId) ?? null);
+  protected readonly isCs2 = computed(() => this.gameId() === CS2);
+  protected readonly finishName = computed(() => reverseName(this.gameId() ?? undefined));
+
+  /** Expansiones del juego con repetidas, con sus cartas y escalera (las cajas de CS2 se mezclan). */
+  protected readonly data = resource({
+    params: () => {
+      const gameId = this.gameId();
+      if (!gameId) return undefined;
+      const ids = new Set<string>();
+      for (const e of this.collection.entries().values()) if (e.gameId === gameId && e.count > 1) ids.add(e.expansionId);
+      return { gameId, ids: [...ids].sort() };
+    },
+    loader: async ({ params }) => {
+      const adapter = this.catalog.adapter(params.gameId);
+      const tierOf = (r: string) => adapter.rarityTier(r);
+      const out = new Map<string, ExpData>();
+      await Promise.all(
+        params.ids.map(async (id) => {
+          const expansion = await this.catalog.expansion(params.gameId, id);
+          if (!expansion) return;
+          const cards = await this.catalog.cards(params.gameId, id);
+          const config = this.packs.configFor(params.gameId, expansion);
+          const perPack: Record<string, number> = {};
+          for (const slot of config.slots) {
+            for (const [r, q] of Object.entries(slotProbabilities(slot, cards, tierOf))) perPack[r] = (perPack[r] ?? 0) + q * slot.count;
+          }
+          const ladder = contractLadder(perPack, tierOf, new Set(config.groupDust ?? []));
+          out.set(id, { id, name: expansion.name, cards, byId: new Map(cards.map((c) => [c.id, c])), ladder, tierOf });
+        }),
+      );
+      return out;
+    },
+  });
+  private readonly exps = computed(() => (this.data.hasValue() ? (this.data.value() ?? new Map<string, ExpData>()) : new Map<string, ExpData>()));
+
+  /** Cartas: la expansión elegida (la de `?exp` o la de más repetidas). */
+  protected readonly expOptions = computed(() =>
+    [...this.exps().values()]
+      .map((x) => ({ x, n: this.freeIn(x) }))
+      .filter((o) => o.n > 0 && o.x.ladder.length > 0)
+      .sort((a, b) => b.n - a.n)
+      .map(({ x, n }) => ({ value: x.id, label: x.name, hint: `${n}` })),
+  );
+  protected readonly expansionId = linkedSignal<string | null>(() => {
+    const opts = this.expOptions();
+    const wanted = this.exp();
+    return opts.find((o) => o.value === wanted)?.value ?? opts[0]?.value ?? null;
+  });
+  /** Expansiones que entran: todas las cajas o la expansión elegida. */
+  private readonly scope = computed(() => {
+    if (this.isCs2()) return [...this.exps().values()];
+    const x = this.exps().get(this.expansionId() ?? '');
+    return x ? [x] : [];
+  });
+
+  /** CS2: normales o StatTrak™ (no se mezclan). Cartas: da igual (el resultado sale normal). */
+  protected readonly mode = signal<'normal' | 'st'>('normal');
+
+  /** Escalones con lo que tienes libre de la rareza de entrada. */
+  protected readonly rungs = computed(() => {
+    const map = new Map<string, { rung: ContractRung; have: number; tier: RarityTier }>();
+    for (const x of this.scope()) {
+      for (const rung of x.ladder) {
+        const cur = map.get(rung.from) ?? { rung, have: 0, tier: x.tierOf(rung.to) };
+        map.set(rung.from, cur);
+      }
+    }
+    for (const c of this.allCandidates()) {
+      const r = map.get(c.card.rarity);
+      if (r) r.have += c.free;
+    }
+    return [...map.values()];
+  });
+  protected readonly rungFrom = linkedSignal<string | null>(() => {
+    const list = this.rungs();
+    return (list.find((r) => r.have >= r.rung.need) ?? list[0])?.rung.from ?? null;
+  });
+  protected readonly rung = computed(() => this.rungs().find((r) => r.rung.from === this.rungFrom()) ?? null);
+
+  /** Desgaste medio de cada arma (para el del resultado). */
+  private readonly floats = resource({
+    params: () => (this.isCs2() ? this.collection.packsOpened() : undefined),
+    loader: async () => {
+      const [openings, extra] = await Promise.all([this.collection.allOpenings(), this.collection.getContractFloats()]);
+      const mean = meanFloats(openings.filter((o) => o.gameId === CS2));
+      for (const [id, f] of Object.entries(extra)) if (!mean.has(id)) mean.set(id, f);
+      return mean;
+    },
+  });
+
+  private freeOf(count: number, reverse: number): number {
+    const f = contractFree(count, reverse);
+    if (!this.isCs2()) return f.normal + f.reverse;
+    return this.mode() === 'st' ? f.reverse : f.normal;
+  }
+  private freeIn(x: ExpData): number {
+    let n = 0;
+    for (const e of this.collection.entries().values()) if (e.expansionId === x.id && e.gameId === this.gameId()) n += Math.max(0, e.count - 1);
+    return n;
+  }
+
+  /** Todas las repetidas libres del ámbito (cualquier rareza). */
+  private readonly allCandidates = computed<Candidate[]>(() => {
+    const out: Candidate[] = [];
+    const floats = this.floats.hasValue() ? this.floats.value() : undefined;
+    const scope = new Map(this.scope().map((x) => [x.id, x]));
+    for (const e of this.collection.entries().values()) {
+      const x = e.gameId === this.gameId() ? scope.get(e.expansionId) : undefined;
+      const card = x?.byId.get(e.cardId);
+      if (!x || !card) continue;
+      const free = this.freeOf(e.count, e.reverseCount ?? 0);
+      if (free > 0) out.push({ card, exp: x, tier: x.tierOf(card.rarity), free, float: floats?.get(card.id) ?? null });
+    }
+    return out;
+  });
+  protected readonly candidates = computed(() =>
+    this.allCandidates()
+      .filter((c) => c.card.rarity === this.rungFrom())
+      .sort((a, b) => b.free - a.free || a.card.name.localeCompare(b.card.name)),
+  );
+
+  // ── Lo que metes ──
+  protected readonly picks = signal<ReadonlyMap<string, number>>(new Map());
+  protected readonly total = computed(() => [...this.picks().values()].reduce((s, n) => s + n, 0));
+  protected readonly need = computed(() => this.rung()?.rung.need ?? 0);
+  protected readonly slotList = computed(() => Array.from({ length: this.need() }, (_, i) => i));
+  protected picked(id: string): number {
+    return this.picks().get(id) ?? 0;
+  }
+  protected add(c: Candidate): void {
+    if (this.total() >= this.need() || this.picked(c.card.id) >= c.free) return;
+    this.picks.update((m) => new Map(m).set(c.card.id, (m.get(c.card.id) ?? 0) + 1));
+  }
+  protected remove(c: Candidate): void {
+    this.picks.update((m) => {
+      const next = new Map(m);
+      const n = (next.get(c.card.id) ?? 0) - 1;
+      if (n > 0) next.set(c.card.id, n);
+      else next.delete(c.card.id);
+      return next;
+    });
+  }
+  /** Rellena con las que más copias libres tienes (las más fáciles de soltar). */
+  protected fill(): void {
+    const next = new Map(this.picks());
+    let left = this.need() - this.total();
+    for (const c of this.candidates()) {
+      while (left > 0 && (next.get(c.card.id) ?? 0) < c.free) {
+        next.set(c.card.id, (next.get(c.card.id) ?? 0) + 1);
+        left--;
+      }
+    }
+    this.picks.set(next);
+  }
+  protected clear(): void {
+    this.picks.set(new Map());
+  }
+  protected setGame(id: string): void {
+    this.gameId.set(id as GameId);
+    this.mode.set('normal');
+    this.clear();
+  }
+  protected setExp(id: string): void {
+    this.expansionId.set(id);
+    this.clear();
+  }
+  protected setRung(from: string): void {
+    this.rungFrom.set(from);
+    this.clear();
+  }
+  protected setMode(m: 'normal' | 'st'): void {
+    this.mode.set(m);
+    this.clear();
+  }
+
+  private readonly pickedCandidates = computed(() => {
+    const byId = new Map(this.candidates().map((c) => [c.card.id, c]));
+    return [...this.picks()].map(([id, n]) => ({ c: byId.get(id)!, n })).filter((p) => !!p.c);
+  });
+
+  /** Lo que puede salir, con su probabilidad (por caja: peso de lo que metes, y dentro de ella a partes iguales). */
+  protected readonly outcomes = computed(() => {
+    const to = this.rung()?.rung.to;
+    const picks = this.pickedCandidates();
+    const total = picks.reduce((s, p) => s + p.n, 0);
+    if (!to || !total) return [];
+    const weight = new Map<ExpData, number>();
+    for (const p of picks) if (p.c.exp.cards.some((c) => c.rarity === to)) weight.set(p.c.exp, (weight.get(p.c.exp) ?? 0) + p.n);
+    const sum = [...weight.values()].reduce((s, w) => s + w, 0);
+    const out: { card: Card; tier: RarityTier; p: number }[] = [];
+    for (const [x, w] of weight) {
+      const pool = x.cards.filter((c) => c.rarity === to);
+      for (const card of pool) out.push({ card, tier: x.tierOf(to), p: w / sum / pool.length });
+    }
+    return out.sort((a, b) => b.p - a.p || a.card.name.localeCompare(b.card.name));
+  });
+  protected readonly outcomesShown = computed(() => this.outcomes().slice(0, 12));
+  protected pct(p: number): string {
+    const v = p * 100;
+    return (v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2)).replace('.', ',') + ' %';
+  }
+  /** Desgaste que saldría (media de las armas que metes). */
+  protected readonly outFloat = computed(() =>
+    this.isCs2() ? (contractFloat(this.pickedCandidates().flatMap((p) => Array(p.n).fill(p.c.float ?? undefined))) ?? null) : null,
+  );
+  /** Polvo que darían las que metes si las convirtieras (para comparar). */
+  protected readonly inputDust = computed(() =>
+    this.pickedCandidates().reduce(
+      (s, p) => s + p.n * this.values.dust({ gameId: this.gameId()!, expansionId: p.c.exp.id, rarity: p.c.card.rarity, tier: p.c.tier }, this.mode() === 'st'),
+      0,
+    ),
+  );
+
+  protected rarityText(rarity: string): string {
+    return this.isCs2() ? cs2RarityLabel(rarity) : rarity;
+  }
+
+  protected scrollDeal(): void {
+    document.getElementById('contrato')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── Firmar ──
+  protected readonly signing = signal(false);
+  protected readonly result = signal<ContractResult | null>(null);
+
+  protected async sign(): Promise<void> {
+    const rung = this.rung();
+    const gameId = this.gameId();
+    if (!rung || !gameId || this.signing() || !this.available || this.total() !== this.need()) return;
+    this.signing.set(true);
+    try {
+      const picks = this.pickedCandidates();
+      const inputs = picks.flatMap((p) => Array<{ expansionId: string }>(p.n).fill({ expansionId: p.c.exp.id }));
+      const exps = new Map(picks.map((p) => [p.c.exp.id, p.c.exp]));
+      const to = rung.rung.to;
+      const rng = { next: () => Math.random() };
+      const expId = pickContractExpansion(inputs, (id) => !!exps.get(id)?.cards.some((c) => c.rarity === to), rng);
+      const x = expId ? exps.get(expId) : undefined;
+      if (!x) throw new Error('Sin cartas de salida');
+      const pool = x.cards.filter((c) => c.rarity === to);
+      const card = pool[Math.floor(rng.next() * pool.length)];
+      const st = this.isCs2() && this.mode() === 'st' && card.cs2?.stattrak !== false;
+      const float = this.isCs2() ? this.outFloat() : null;
+      const consume: ContractInput[] = picks.map((p) => {
+        const e = this.collection.entries().get(p.c.card.id)!;
+        const f = contractFree(e.count, e.reverseCount ?? 0);
+        if (this.isCs2()) return { cardId: p.c.card.id, normal: this.mode() === 'st' ? 0 : p.n, reverse: this.mode() === 'st' ? p.n : 0 };
+        const normal = Math.min(p.n, f.normal);
+        return { cardId: p.c.card.id, normal, reverse: p.n - normal };
+      });
+      await this.collection.tradeUp(consume, { cardId: card.id, gameId, expansionId: x.id, reverse: st }, float ?? undefined);
+      this.clear();
+      this.result.set({
+        card,
+        tier: x.tierOf(card.rarity),
+        expName: x.name,
+        float,
+        st,
+        count: this.collection.entries().get(card.id)?.count ?? 1,
+      });
+    } catch (err) {
+      console.error(err);
+      this.toast.show('No se pudo firmar el contrato. Inténtalo otra vez.');
+    } finally {
+      this.signing.set(false);
+    }
+  }
+
+  protected resultDust(r: ContractResult): number {
+    return this.values.dust({ gameId: this.gameId()!, expansionId: r.card.expansionId, rarity: r.card.rarity, tier: r.tier }, r.st);
+  }
+}
