@@ -37,6 +37,14 @@ export interface Card {
   photo?: boolean;
   /** Objeto de una caja de armas (CS2, `scripts/ingest-cs2.ts`). */
   cs2?: Cs2Info;
+  /** Vinilo (`scripts/ingest-vinyl.ts`): se dibuja como un disco con la portada (`<app-vinyl>`). */
+  vinyl?: VinylInfo;
+}
+
+/** Acabado del vinilo (la rareza) y color del disco en los de color. */
+export interface VinylInfo {
+  finish: 'black' | 'color' | 'clear' | 'picture' | 'gold' | 'signed';
+  color?: string;
 }
 
 /** Datos de un arma de CS2: arma y skin por separado, rango de desgaste (float) y si puede salir StatTrak™. */

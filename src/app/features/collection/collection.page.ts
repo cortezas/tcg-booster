@@ -1,3 +1,4 @@
+import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
 import { setWweViewAsUser, wweViewAsUser } from '../../core/data/adapters/wwe/wwe.adapter';
 import { AuthService } from '../../core/auth/auth.service';
 import { ChangeDetectionStrategy, Component, computed, HostListener, inject, input, resource, signal } from '@angular/core';
@@ -56,7 +57,7 @@ interface CardView {
 
 @Component({
   selector: 'app-collection-page',
-  imports: [RouterLink, CardDetailComponent, RarityLabelPipe, SeriesLabelPipe, PackThumbComponent, ArmaTileComponent, CajaArtComponent, InspeccionComponent],
+  imports: [RouterLink, CardDetailComponent, RarityLabelPipe, SeriesLabelPipe, PackThumbComponent, ArmaTileComponent, CajaArtComponent, InspeccionComponent, VinylComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection.page.html',
   styleUrl: './collection.page.scss',

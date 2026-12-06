@@ -244,6 +244,14 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       anime('anime-personajes-40', 'Luffy Monkey', 'Icono', 'character/large/b40-MNypXsxSRb1R.png'),
     ],
   ],
+  // Vinilos (prototipo): portadas de Deezer.
+  vinilos: [
+    [
+      vinyl('vin-72819-picture', 'Thriller', 'Con dibujo', '92a024220a9532489c75c9d994835697'),
+      vinyl('vin-1007321681-signed', 'A Night at the Opera', 'Firmado', '0b56f4eee05fa1ea753c5654b2cdb70c'),
+      vinyl('vin-12047952-gold', 'Abbey Road', 'Disco de oro', 'aa94ab293730bb7845d2aa8c672b2c29'),
+    ],
+  ],
   // Juegos automáticos: sus mejores cartas (generado).
   ...Object.fromEntries(AUTO_GAMES.filter((g) => g.showcase.length).map((g) => [g.id, g.showcase])),
 };
@@ -256,6 +264,11 @@ function wwe(id: string, name: string, rarity: string, cardsightId: string): Sho
 function comic(id: string, name: string, rarity: string, path: string): ShowcaseCard {
   const cv = 'https://comicvine.gamespot.com/a/uploads/';
   return { id, name, rarity, imageSmall: `${cv}scale_medium/${path}`, imageLarge: `${cv}scale_large/${path}` };
+}
+
+function vinyl(id: string, name: string, rarity: string, hash: string): ShowcaseCard {
+  const url = (size: number) => `https://cdn-images.dzcdn.net/images/cover/${hash}/${size}x${size}-000000-80-0-0.jpg`;
+  return { id, name, rarity, imageSmall: url(500), imageLarge: url(1000) };
 }
 
 function anime(id: string, name: string, rarity: string, path: string): ShowcaseCard {

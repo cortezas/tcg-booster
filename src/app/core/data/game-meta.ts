@@ -1,7 +1,7 @@
 import { Game } from '../models';
 
 /** Categorías de la portada ("Todos los juegos"). */
-export const GAME_CATEGORIES = ['TCG', 'Deportes', 'Videojuegos', 'Lucha', 'Cómics', 'Anime'] as const;
+export const GAME_CATEGORIES = ['TCG', 'Deportes', 'Videojuegos', 'Lucha', 'Cómics', 'Anime', 'Música'] as const;
 export type GameCategory = (typeof GAME_CATEGORIES)[number];
 
 const CATEGORY: Partial<Record<string, GameCategory>> = {
@@ -11,6 +11,7 @@ const CATEGORY: Partial<Record<string, GameCategory>> = {
   wwe: 'Lucha',
   comics: 'Cómics',
   anime: 'Anime',
+  vinilos: 'Música',
   lol: 'Videojuegos',
   riftbound: 'Videojuegos',
   cs2: 'Videojuegos',
@@ -35,6 +36,7 @@ const ABBR: Partial<Record<string, string>> = {
   comics: 'CMX',
   anime: 'ANI',
   cs2: 'CS2',
+  vinilos: 'VIN',
 };
 
 /** Categoría del juego (por defecto TCG: los automáticos de TCGCSV lo son). */

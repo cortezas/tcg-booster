@@ -13,7 +13,8 @@ import {
 } from '@angular/core';
 
 import { cardPlaceholder } from '../../card-placeholder';
-import { RarityTier } from '../../../core/models';
+import { RarityTier, VinylInfo } from '../../../core/models';
+import { VinylComponent } from '../vinyl/vinyl.component';
 import { TiltService } from '../../services/tilt.service';
 
 export interface HoloCardData {
@@ -28,6 +29,10 @@ export interface HoloCardData {
   landscape?: boolean;
   /** Foto real subida (ver `Card.photo`). */
   photo?: boolean;
+  /** Vinilo (juego «Vinilos»): se dibuja el disco con `<app-vinyl>` en vez de la imagen. */
+  vinyl?: VinylInfo;
+  typeLine?: string;
+  subtypes?: string[];
 }
 
 /**
@@ -64,6 +69,7 @@ function offscreenObserver(): IntersectionObserver | null {
 
 @Component({
   selector: 'app-holo-card',
+  imports: [VinylComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './holo-card.component.html',
   styleUrl: './holo-card.component.scss',
@@ -133,6 +139,11 @@ export class HoloCardComponent {
   }));
   protected readonly loaded = signal(false);
   protected readonly failed = signal(false);
+  /** Datos para `<app-vinyl>` (la imagen grande solo en la ficha). */
+  protected readonly vinylCard = computed(() => {
+    const c = this.card();
+    return { ...c, imageLarge: c.imageLarge ?? c.imageSmall };
+  });
   /** Carta de reserva si la imagen no existe. */
   protected readonly placeholder = computed(() => cardPlaceholder(this.card().name, (this.card() as { rarity?: string }).rarity ?? ''));
   protected readonly src = computed(() =>

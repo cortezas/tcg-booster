@@ -423,3 +423,17 @@ cuentan para el ranking (`POINT_GAMES`) ni salen en los selectores de juego. Par
 paralelos numerados /1…/249), pero sus condiciones prohíben copiar el catálogo a una base de datos propia, las imágenes
 son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `numberedTo` de los paralelos). Plan gratis:
 750 llamadas al mes, 4 por segundo.
+
+### Vinilos (prototipo, solo admin, 06-12-2026)
+
+- `npx tsx scripts/ingest-vinyl.ts`: API pública de Deezer (sin clave; caché en `scripts/.cache/deezer`). Cada artista es
+  una expansión (Michael Jackson, Queen, The Beatles, Madonna, ABBA, Bad Bunny) con su lista de discos clave y el año
+  ORIGINAL a mano en `ARTISTS` (Deezer da el de la reedición). De Deezer: portada, canciones, sello, género y fans.
+- Cada disco sale en varias ediciones (las rarezas): Vinilo negro (común) · Vinilo de color (poco común) · Vinilo
+  transparente (rara) · Con dibujo (ultra) en todos; Disco de oro (especial) en los 3 con más fans; Firmado (hiper) en
+  el que más. Número `01-N/C/T/D/O/F`. Sobre «Caja de vinilos (5)» en `vinilos.pack-configs.json`.
+- `Card.vinyl` ({finish, color}) → `<app-vinyl>` (`shared/components/vinyl`): funda con el disco y la portada de
+  etiqueta (con dibujo/firmado: portada en todo el disco). Se usa en `app-holo-card` (revelado, ficha; gira con
+  `highRes`) y en la rejilla de Colección; en el resto de pantallas sale la portada. Dorso `public/backs/vinilos.jpg`.
+- Otras fuentes vistas: iTunes (portadas y fragmentos de 30 s estables, CORS abierto), MusicBrainz + Cover Art Archive
+  (ediciones reales, 1 petición/s), Discogs (colores reales de cada edición, pide cuenta y clave).

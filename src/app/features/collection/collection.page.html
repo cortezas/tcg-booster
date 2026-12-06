@@ -404,7 +404,9 @@
                     [attr.aria-disabled]="v.count === 0 && !!de()"
                     (click)="open(v)"
                   >
+                    @if (v.card.vinyl) { <app-vinyl [card]="v.card" /> } @else {
                     <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
+                    }
                     @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
                     @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">{{ '★'.repeat(collection.goldenStars(v.card.id)) }}</span> }
                     @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }
@@ -436,7 +438,9 @@
                   [attr.aria-disabled]="v.count === 0 && !!de()"
                   (click)="open(v)"
                 >
+                  @if (v.card.vinyl) { <app-vinyl [card]="v.card" /> } @else {
                   <img [src]="v.card.imageSmall" alt="" loading="lazy" decoding="async" draggable="false" (error)="noImage($event, v.card.name, v.card.rarity)" />
+                  }
                   @if (v.count > 1) { <span class="cell__count num">×{{ v.count }}</span> }
                   @if (v.count > 0 && !de() && collection.golden().has(v.card.id)) { <span class="cell__gold" aria-hidden="true">{{ '★'.repeat(collection.goldenStars(v.card.id)) }}</span> }
                   @if (v.reverse > 0) { <span class="cell__rev num">INV{{ v.reverse > 1 ? ' ×' + v.reverse : '' }}</span> }

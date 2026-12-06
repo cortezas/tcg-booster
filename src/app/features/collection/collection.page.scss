@@ -952,7 +952,8 @@ a:focus-visible {
     background: var(--silhouette);
     box-shadow: inset 0 0 0 1px #262b3b;
 
-    img {
+    img,
+    app-vinyl {
       filter: grayscale(1) brightness(0.32) contrast(1.15);
       opacity: 0.85;
     }

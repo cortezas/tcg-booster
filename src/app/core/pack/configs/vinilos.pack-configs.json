@@ -1,0 +1,24 @@
+{
+  "gameId": "vinilos",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": { "Con dibujo": 60, "Disco de oro": 30, "Firmado": 10 },
+    "fallback": ["Vinilo transparente", "Vinilo de color"]
+  },
+  "default": {
+    "id": "vinilos-sobre",
+    "name": "Caja de vinilos (5)",
+    "slots": [
+      { "label": "Vinilos", "count": 3, "weights": { "Vinilo negro": 3, "Vinilo de color": 1 }, "fallback": ["Vinilo negro"] },
+      { "label": "Edición de color", "count": 1, "weights": { "Vinilo de color": 3, "Vinilo transparente": 1 }, "fallback": ["Vinilo de color", "Vinilo negro"] },
+      {
+        "label": "Joya",
+        "count": 1,
+        "weights": { "Vinilo transparente": 62, "Con dibujo": 30, "Disco de oro": 6.5, "Firmado": 1.5 },
+        "fallback": ["Vinilo transparente", "Vinilo de color", "Vinilo negro"]
+      }
+    ]
+  },
+  "eras": {},
+  "expansions": {}
+}
