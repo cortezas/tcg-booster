@@ -253,7 +253,7 @@ const ICONS = {
       </div>
       <ng-container *ngTemplateOutlet="groupsTpl; context: { inDrawer: true }" />
     </aside>
-    <main class="app-main">
+    <main class="app-main" [class.has-topbar]="!!mainTitle()">
       <router-outlet />
     </main>
   `,
@@ -372,6 +372,15 @@ const ICONS = {
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
+    }
+    /* Con la barra de arriba, ella ya deja el hueco de la barra de estado: las páginas no lo suman otra vez. */
+    .app-main.has-topbar {
+      --safe-top: 0px;
+    }
+    @media (min-width: 1024px) {
+      .app-main.has-topbar {
+        --safe-top: env(safe-area-inset-top);
+      }
     }
     .app-main {
       flex: 1;
