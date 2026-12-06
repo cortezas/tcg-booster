@@ -26,6 +26,11 @@ export class AppUpdateService {
 
   /** Hay una versión nueva descargada y lista para usar. */
   readonly ready = signal(false);
+  /**
+   * El servidor no deja comprobar versiones (p. ej. la vista previa de Vercel pide volver a iniciar sesión):
+   * la app seguiría con la versión guardada para siempre. Se avisa con «Volver a entrar».
+   */
+  readonly blocked = signal(false);
 
   start(): void {
     if (!this.sw.isEnabled) return;
@@ -44,6 +49,7 @@ export class AppUpdateService {
 
     const check = () => void this.sw.checkForUpdate().catch(() => undefined);
     check();
+    void this.reachServer().then((r) => this.blocked.set(r === 'blocked'));
     this.doc.addEventListener('visibilitychange', () => {
       if (this.doc.visibilityState === 'visible') check();
     });
@@ -56,6 +62,49 @@ export class AppUpdateService {
       await this.sw.activateUpdate();
     } finally {
       this.doc.defaultView?.location.reload();
+    }
+  }
+
+  /**
+   * «Deslizar para actualizar»: busca una versión nueva y recarga la app (con la nueva si la hay).
+   * Devuelve 'blocked' u 'offline' sin recargar cuando no llega al servidor.
+   */
+  async refresh(): Promise<'blocked' | 'offline' | void> {
+    const win = this.doc.defaultView;
+    if (!win) return;
+    if (!win.navigator.onLine) return 'offline';
+    if (this.sw.isEnabled) {
+      const reach = await this.reachServer();
+      this.blocked.set(reach === 'blocked');
+      if (reach !== 'ok') return reach;
+      try {
+        const found = await Promise.race([
+          this.sw.checkForUpdate(),
+          new Promise<boolean>((resolve) => win.setTimeout(() => resolve(false), 8000)),
+        ]);
+        if (found) await this.sw.activateUpdate();
+      } catch {
+        // Se recarga igualmente.
+      }
+    }
+    win.location.reload();
+  }
+
+  /** Carga la app saltándose el service worker (pasa por el inicio de sesión de Vercel si hace falta). */
+  reenter(): void {
+    const win = this.doc.defaultView;
+    if (win) win.location.href = `${win.location.origin}/?ngsw-bypass=true`;
+  }
+
+  /** ¿Responde el servidor con el manifiesto de versiones? (sin caché y sin pasar por el service worker). */
+  private async reachServer(): Promise<'ok' | 'blocked' | 'offline'> {
+    if (!this.sw.isEnabled) return 'ok';
+    try {
+      const res = await fetch(`ngsw.json?ngsw-bypass=true&t=${Date.now()}`, { cache: 'no-store', redirect: 'manual' });
+      if (res.type === 'opaqueredirect' || !res.ok) return 'blocked';
+      return (res.headers.get('content-type') ?? '').includes('json') ? 'ok' : 'blocked';
+    } catch {
+      return 'offline'; // Red caída o inestable: no es motivo para avisar.
     }
   }
 

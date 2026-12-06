@@ -111,6 +111,16 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
   comodín, deseo y «La tienen nora y teo» → proponer cambio: `SocialService.holdersOf`, repetidas de otros, solo con
   cuenta). `craft-sheet` ya no existe. Toasts en favorita, deseo, Top 9, convertir, comprar y fundir.
 
+### Deslizar para actualizar (`shared/components/pull-refresh`)
+
+- En el móvil, con la página arriba del todo, tirar hacia abajo y soltar (≥64 px amortiguados) llama a
+  `AppUpdateService.refresh()`: busca versión nueva, la activa si la hay y recarga. No actúa en `/open`, con el scroll
+  de la página bloqueado (hojas, menú), dentro de diálogos/visores/campos (`[data-no-pull]` para excluir más) ni en
+  zonas con scroll propio que no estén arriba. Los gestos horizontales (chips) se ignoran.
+- `AppUpdateService` comprueba al abrir que `ngsw.json` llega del servidor (sin caché ni service worker). Si no (p. ej. la
+  vista previa de Vercel caducó el inicio de sesión), la app se quedaría para siempre en la versión guardada: sale el
+  aviso «No se pueden buscar versiones nuevas · Volver a entrar», que abre `/?ngsw-bypass=true` desde el servidor.
+
 ### Lista de expansiones (`features/expansions`)
 
 - Etiqueta «Nueva» (verde, `.badge--fresh`) en las expansiones que salieron hace ≤30 días

@@ -18,6 +18,7 @@ import { SupabaseClientProvider } from './core/auth/supabase-client';
 import { ZoomGuardService } from './shared/services/zoom-guard.service';
 import { WheelScrollService } from './shared/services/wheel-scroll.service';
 import { AppUpdateService } from './shared/services/app-update.service';
+import { PullRefreshComponent } from './shared/components/pull-refresh/pull-refresh.component';
 import { exitDemoMode, isDemoMode } from './core/config/demo-mode';
 import { ImportNotice } from './core/collection/collection.service';
 import { AuthService } from './core/auth/auth.service';
@@ -76,7 +77,7 @@ const ICONS = {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, ToastHostComponent, LaunchGateComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, ToastHostComponent, LaunchGateComponent, PullRefreshComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.immersive]': 'immersive()', '(document:keydown.escape)': 'closeMenu()' },
   template: `
@@ -105,8 +106,17 @@ const ICONS = {
         <span><strong>Nueva versión disponible.</strong></span>
         <button type="button" class="btn btn--primary notice__action" (click)="updates.apply()">Actualizar</button>
       </div>
+    } @else if (updates.blocked() && online()) {
+      <div class="notice notice--update" role="status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" />
+        </svg>
+        <span><strong>No se pueden buscar versiones nuevas.</strong> Vuelve a entrar para cargar la última.</span>
+        <button type="button" class="btn btn--primary notice__action" (click)="updates.reenter()">Volver a entrar</button>
+      </div>
     }
     <app-toast-host />
+    <app-pull-refresh />
     <app-launch-gate />
     @if (season.notice(); as n) {
       @if (!immersive()) {
