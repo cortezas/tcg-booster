@@ -25,8 +25,9 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   vigilar: viernes 11-12 Digimon Ignition of X, Dragon Ball FW Reach the God, Union Arena My Hero Academia; 18-12
   Weiss Persona 30th, Godzilla BS5; 2027: OP-19, EB06, ME07, Lorcana Into the Inkdark…
 - **06-12-2026**: prototipo de **Videojuegos** (solo admin, en `admin`): 6 expansiones temáticas de Steam y 13 de consolas
-  (Wikidata/Wikipedia) de 40 juegos, 6 ediciones y caja 3D de su consola con logo oficial; ver `docs/arquitectura/juegos.md` → Videojuegos. Sus filas de `card-values.sql` sin aplicar
-  (piden OK). No va a `main` hasta que lo diga el usuario.
+  (Wikidata/Wikipedia) de 40 juegos, 6 ediciones y caja 3D de su consola con logo oficial; ver `docs/arquitectura/juegos.md` → Videojuegos. Valores de polvo aplicados en producción (07-12-2026).
+  Faltan 13 logos de consola (PS2-PS5, Vita, Xbox, Master System, Mega Drive, Saturn, PC): Wikimedia devolvía 429;
+  reintentar `npx tsx scripts/fetch-platform-logos.ts` (solo baja los que faltan) y subirlos. No va a `main` hasta que lo diga el usuario.
 - **06-12-2026**: prototipo de **Vinilos** (solo admin, en `admin`): 34 artistas, canción al revelar, disco en todas las
   pantallas; ver `docs/arquitectura/juegos.md` → Vinilos. Ideas pendientes: ediciones reales con Discogs, sobre con
   diseño propio (ahora la foto del artista). No va a `main` hasta que lo diga el usuario.
