@@ -62,15 +62,13 @@
 }
 
 // Móvil: el sobre y la carta arriba y a la MISMA altura (centrados en la pantalla dejaban hueco encima y, al pasar del
-// sobre a las cartas, todo saltaba). Encima de la carta va el contador (44 px + 14 de hueco): el sobre baja lo mismo.
+// sobre a las cartas, todo saltaba). El sobre ya no baja para alinearse con la carta: ese hueco se notaba y obligaba a
+// hacer scroll.
 @media (max-width: 1023px) {
   [data-stage='sealed'] .stage,
   [data-stage='revealing'] .stage {
     justify-content: flex-start;
     padding-top: 4px;
-  }
-  [data-stage='sealed'] .stage {
-    padding-top: 62px;
   }
   // La pila (contador + carta + nombre) es más baja que el sobre con sus pistas: centrada en vertical, como se ve el
   // sobre, en vez de pegada arriba con hueco debajo. Con margin auto (no justify-content) si no cabe se queda arriba.
