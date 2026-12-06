@@ -45,8 +45,10 @@ export class CollectionService {
   readonly wallet = this._wallet.asReadonly();
 
   /** Sobres de hoy que cuentan para el límite (null = sin leer) y el día al que se refieren. */
-  private readonly _packsToday = signal<{ day: string; n: number } | null>(null);
+  private readonly _packsToday = signal<{ day: string; n: number; extra?: number } | null>(null);
   readonly packsToday = computed(() => this._packsToday()?.n ?? null);
+  /** Límite de hoy: el de todos más los sobres extra que haya dado un admin (`pack_daily_bonus`). */
+  readonly packLimitToday = computed(() => DAILY_PACK_LIMIT + (this._packsToday()?.extra ?? 0));
 
   /**
    * Sobres que quedan hoy (límite diario). Lee el contador la primera vez de cada día y luego lo lleva en memoria.
@@ -60,13 +62,14 @@ export class CollectionService {
     }
     if (this._packsToday()?.day !== day) {
       try {
-        this._packsToday.set({ day, n: await this.repo.countPacksToday() });
+        const [n, extra] = await Promise.all([this.repo.countPacksToday(), this.repo.packBonusToday().catch(() => 0)]);
+        this._packsToday.set({ day, n, extra });
       } catch (err) {
         console.warn('No se pudo leer el límite de sobres de hoy', err);
         return DAILY_PACK_LIMIT;
       }
     }
-    return Math.max(0, DAILY_PACK_LIMIT - (this._packsToday()?.n ?? 0));
+    return Math.max(0, this.packLimitToday() - (this._packsToday()?.n ?? 0));
   }
 
   /** Cajas abiertas hoy por juego con límite propio (`DAILY_CASE_LIMIT`), con el día al que se refieren. */
@@ -97,7 +100,8 @@ export class CollectionService {
 
   /** El servidor ha dicho que se ha llegado al límite: se marca como agotado. */
   markPackLimitReached(): void {
-    this._packsToday.set({ day: new Date().toDateString(), n: DAILY_PACK_LIMIT });
+    const cur = this._packsToday();
+    this._packsToday.set({ day: new Date().toDateString(), n: this.packLimitToday(), extra: cur?.extra });
   }
 
   /** Nº de cartas distintas por expansión. */

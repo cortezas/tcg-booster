@@ -167,7 +167,7 @@
               <p class="grp__why">{{ g.why }}</p>
               <ul class="outs">
                 @for (o of showAllOuts() ? g.items : g.items.slice(0, 8); track o.card.id) {
-                  <li>
+                  <li tabindex="0" [attr.aria-label]="o.card.name + ', ' + pct(o.p)">
                     <img class="outs__img" [class.is-carta]="!isCs2()" [src]="isCs2() ? cs2Img(o.card.imageSmall, 96) : o.card.imageSmall" alt="" loading="lazy" decoding="async" />
                     <span class="outs__name">
                       @if (o.weapon) { <span class="outs__w">{{ o.weapon }} | </span> }{{ o.skin }}

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, resource, signal } from '@a
 import { RouterLink } from '@angular/router';
 
 import { AdminUser, AdminUsersService } from '../../core/auth/admin-users.service';
+import { DAILY_PACK_LIMIT } from '../../core/economy/limits';
 import { AuthService } from '../../core/auth/auth.service';
 
 /** Credenciales recién creadas/cambiadas, para pasárselas al colega. */
@@ -25,6 +26,40 @@ export class AdminUsersPage {
   protected readonly auth = inject(AuthService);
 
   protected readonly users = resource({ loader: () => this.api.list() });
+  /** Sobres de hoy de cada uno (gastados y extra). null = el servidor aún no tiene sobres extra. */
+  protected readonly packs = resource({ loader: () => this.api.packsToday() });
+  protected readonly packLimit = DAILY_PACK_LIMIT;
+  /** Persona a la que se le están dando sobres ahora mismo, y el último error. */
+  protected readonly packBusy = signal<string | null>(null);
+  protected readonly packError = signal<{ id: string; text: string } | null>(null);
+
+  protected packsOf(id: string): { used: number; extra: number } {
+    const map = this.packs.hasValue() ? this.packs.value() : null;
+    return map?.get(id) ?? { used: 0, extra: 0 };
+  }
+
+  /** Dar (o quitar, en negativo) sobres extra de hoy. Se puede deshacer con «Quitar extra». */
+  protected async grant(user: AdminUser, add: number): Promise<void> {
+    if (this.packBusy()) return;
+    this.packBusy.set(user.id);
+    this.packError.set(null);
+    try {
+      const extra = await this.api.grantPacks(user.id, add);
+      const cur = this.packs.hasValue() ? this.packs.value() : null;
+      const next = new Map(cur ?? []);
+      next.set(user.id, { used: this.packsOf(user.id).used, extra });
+      this.packs.set(next);
+    } catch (err) {
+      this.packError.set({ id: user.id, text: err instanceof Error ? err.message : 'No se pudieron dar los sobres.' });
+    } finally {
+      this.packBusy.set(null);
+    }
+  }
+
+  protected fmt(n: number): string {
+    // Miles con punto siempre (es-ES no agrupa los números de 4 cifras).
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
 
   // Alta
   protected readonly newUsername = signal('');

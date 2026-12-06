@@ -208,9 +208,9 @@
     <div class="limit" [class.is-low]="packsLeft()! <= 100" [class.is-empty]="packsLeft() === 0">
       <p class="limit__text">
         @if (packsLeft() === 0) {
-          Has abierto los <strong class="num">{{ fmt(packLimit) }}</strong> sobres de hoy. Mañana más (a medianoche).
+          Has abierto los <strong class="num">{{ fmt(packLimit()) }}</strong> sobres de hoy. Mañana más (a medianoche).
         } @else {
-          Hoy te quedan <strong class="num">{{ fmt(packsLeft()!) }}</strong> de <span class="num">{{ fmt(packLimit) }}</span> sobres
+          Hoy te quedan <strong class="num">{{ fmt(packsLeft()!) }}</strong> de <span class="num">{{ fmt(packLimit()) }}</span> sobres
         }
       </p>
       <div
@@ -218,9 +218,9 @@
         role="progressbar"
         aria-label="Sobres que te quedan hoy"
         aria-valuemin="0"
-        [attr.aria-valuemax]="packLimit"
+        [attr.aria-valuemax]="packLimit()"
         [attr.aria-valuenow]="packsLeft()"
-        [attr.aria-valuetext]="fmt(packsLeft()!) + ' sobres de ' + fmt(packLimit)"
+        [attr.aria-valuetext]="fmt(packsLeft()!) + ' sobres de ' + fmt(packLimit())"
       >
         <span class="limit__fill" [style.width.%]="packsLeftPct()"></span>
       </div>

@@ -120,6 +120,23 @@
               }
             </span>
           </div>
+          @if (packs.hasValue() && packs.value() !== null) {
+            @let p = packsOf(u.id);
+            <div class="user__packs" role="group" [attr.aria-label]="'Sobres de hoy de ' + u.username">
+              <span class="user__packs-text">
+                Hoy <span class="num">{{ fmt(p.used) }}</span> de <span class="num">{{ fmt(packLimit + p.extra) }}</span> sobres
+                @if (p.extra) { <span class="user__extra num">+{{ fmt(p.extra) }} extra</span> }
+              </span>
+              <span class="user__packs-btns">
+                <button type="button" class="btn btn--ghost small" [disabled]="packBusy() === u.id" (click)="grant(u, 500)" [attr.aria-label]="'Dar 500 sobres más hoy a ' + u.username">+500</button>
+                <button type="button" class="btn btn--ghost small" [disabled]="packBusy() === u.id" (click)="grant(u, 1000)" [attr.aria-label]="'Dar 1.000 sobres más hoy a ' + u.username">+1.000</button>
+                @if (p.extra) {
+                  <button type="button" class="btn btn--ghost small" [disabled]="packBusy() === u.id" (click)="grant(u, -p.extra)">Quitar extra</button>
+                }
+              </span>
+              @if (packError()?.id === u.id) { <p class="error" role="alert">{{ packError()!.text }}</p> }
+            </div>
+          }
           @if (editing()?.id !== u.id) {
             <div class="user__actions">
               <button type="button" class="btn btn--ghost small" (click)="startEdit(u, 'password')">Contraseña</button>

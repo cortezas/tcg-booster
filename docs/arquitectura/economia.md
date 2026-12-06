@@ -9,6 +9,12 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   lleva un contador aparte (`pack_daily_counts`, día de Madrid; borrar sobres no lo baja) que sube con un trigger
   antes de insertar en `pack_openings` y falla con `daily_pack_limit` al pasarse. El sobre del día no cuenta.
   `registerPack` guarda primero el sobre y luego las cartas (si el límite salta, no se suma nada).
+- **Sobres extra de hoy (admin)** (06-12-2026; migración `20261207100000_admin_pack_bonus.sql`, SIN aplicar): en
+  Admin → usuarios, cada persona enseña «Hoy N de 5.000 sobres» y botones +500 / +1.000 / Quitar extra. Se guarda en
+  `pack_daily_bonus` (persona + día de Madrid) y el trigger `pack_limit_check` permite `daily_pack_limit()` + el extra
+  de hoy; al día siguiente vuelve al límite normal. RPC `admin_grant_packs(p_user, p_add)` y `admin_packs_today()`,
+  solo admin. El cliente suma el extra al límite (`CollectionService.packLimitToday`, barra de la portada). Sin la
+  migración, el panel no enseña la fila y la app sigue con 5.000.
   `CollectionService.packsLeftToday()` lee el contador una vez al día y luego lo lleva en memoria; la apertura
   apaga las tandas más grandes que lo que queda, avisa con ≤100 y al llegar enseña el mensaje (`PACK_LIMIT_MESSAGE`).
   En local/demo cuenta desde la medianoche local.

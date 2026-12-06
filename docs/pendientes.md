@@ -49,6 +49,8 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
 
 ## Peticiones de la gente (30-11-2026)
 
+- [ ] **Sobres extra desde Admin** (06-12-2026, en local): +500 / +1.000 sobres de hoy a quien quieras. Falta aplicar
+  `20261207100000_admin_pack_bonus.sql` (pedir permiso) y subirlo. Ver `docs/arquitectura/economia.md`.
 - [ ] **Contratos**: hechos al estilo de CS2 (06-12-2026, en local): repetidas de una rareza → una de la siguiente
   (`/contratos`, armas y cartas). Ver `docs/arquitectura/economia.md` → Contratos.
   - [ ] Con cuenta: aplicar `20261208000000_cs2_contracts_case_limit.sql` (`trade_up`, `contract_log`, límite de 300

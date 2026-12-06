@@ -194,6 +194,19 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return (data as { n: number } | null)?.n ?? 0;
   }
 
+  override async packBonusToday(): Promise<number> {
+    const db = await this.client();
+    const { data, error } = await db
+      .from('pack_daily_bonus')
+      .select('extra')
+      .eq('user_id', await this.userId())
+      .eq('day', madridDay())
+      .maybeSingle();
+    // Sin la tabla todavía (migración sin aplicar): sin extra.
+    if (error) return 0;
+    return (data as { extra: number } | null)?.extra ?? 0;
+  }
+
   async countGamePacksToday(gameId: GameId): Promise<number> {
     const db = await this.client();
     const midnight = new Date();

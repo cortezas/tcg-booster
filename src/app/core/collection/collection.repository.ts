@@ -74,6 +74,10 @@ export abstract class CollectionRepository {
   abstract countOpenings(): Promise<number>;
   /** Sobres que cuentan para el límite diario abiertos hoy (sin el sobre del día). */
   abstract countPacksToday(): Promise<number>;
+  /** Sobres extra de hoy que le ha dado un admin (encima del límite diario). Sin cuenta, 0. */
+  packBonusToday(): Promise<number> {
+    return Promise.resolve(0);
+  }
   /** Lo mismo, solo de un juego (límite propio de las cajas de CS2). */
   abstract countGamePacksToday(gameId: GameId): Promise<number>;
   /** Sobres abiertos desde una fecha (epoch ms), del más reciente al más antiguo. */

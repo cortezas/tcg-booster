@@ -5,6 +5,8 @@
 }
 .ct {
   max-width: 1880px;
+  // El halo del sello es más grande que él: que no saque una barra de scroll horizontal.
+  overflow-x: clip;
   margin: 0 auto;
   padding: calc(18px + env(safe-area-inset-top)) var(--page-pad, 16px) 110px;
   display: flex;
@@ -329,10 +331,36 @@ a:focus-visible {
 .outs__w {
   color: var(--text-dim);
 }
+.outs li {
+  position: relative;
+  border-radius: 8px;
+  outline: none;
+  transition: background-color 0.15s;
+  &:hover,
+  &:focus-visible {
+    background: var(--bg-elev-2, #1a1e2a);
+    z-index: 2;
+  }
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent-2);
+  }
+}
+// Al pasar el ratón (o con el teclado), la foto crece para verla bien.
 .outs__img {
   width: 40px;
   height: 40px;
   object-fit: contain;
+  transform-origin: left center;
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    box-shadow 0.2s;
+  li:hover &,
+  li:focus-visible & {
+    transform: scale(2.6);
+    position: relative;
+    z-index: 3;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
+  }
   &.is-carta {
     width: 30px;
     height: 42px;
@@ -574,11 +602,12 @@ a:focus-visible {
     margin: 0;
     padding: 2px 0 4px;
   }
+  // Ordenador normal: repetidas | (sello encima de «Puede salir»). Así las repetidas tienen sitio para varias columnas.
   .body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 440px minmax(300px, 360px);
+    grid-template-columns: minmax(0, 1fr) 440px;
     align-items: start;
-    gap: 28px;
+    gap: 24px 28px;
   }
   .tabs {
     display: none;
@@ -588,33 +617,49 @@ a:focus-visible {
   }
   // Las repetidas usan todo el ancho que queda y el scroll de la página (nada de columna con scroll propio).
   .pool {
-    order: 1;
+    grid-column: 1;
+    grid-row: 1 / span 2;
   }
   .seal {
-    order: 2;
-    position: sticky;
-    top: 24px;
+    grid-column: 2;
+    grid-row: 1;
   }
   .seal__sign {
     display: inline-flex;
     justify-content: center;
   }
   .sale {
-    order: 3;
-    position: sticky;
-    top: 24px;
-    max-height: calc(100vh - 48px);
-    overflow-y: auto;
-    scrollbar-width: thin;
+    grid-column: 2;
+    grid-row: 2;
   }
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
     gap: 16px 12px;
   }
   .mbar {
     display: none;
   }
-
+}
+// Pantallas anchas: repetidas | sello | «Puede salir», los dos de la derecha fijos al bajar.
+@media (min-width: 1700px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) 440px minmax(300px, 360px);
+  }
+  .seal,
+  .sale {
+    grid-row: 1;
+    position: sticky;
+    top: 24px;
+  }
+  .pool {
+    grid-row: 1;
+  }
+  .sale {
+    grid-column: 3;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
 }
 
 // ── Estados ──
@@ -670,5 +715,11 @@ a:focus-visible {
   .btn {
     flex: 1;
     min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outs__img {
+    transition: none;
   }
 }

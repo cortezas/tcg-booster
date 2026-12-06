@@ -15,7 +15,7 @@ import { dailySeed, todayKey } from '../../core/economy/daily';
 import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extras.service';
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
 import { boostExpansion, boostGame } from '../../core/economy/daily';
-import { CASE_LIMIT_MESSAGE, DAILY_PACK_LIMIT, isCaseLimitError, isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
+import { CASE_LIMIT_MESSAGE, isCaseLimitError, isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
 import { BOX_SIZE, boostRule, boxMinHits, hasHit, PITY_LIMIT, pityApplies } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
@@ -485,7 +485,7 @@ export class PackOpeningPage {
   private showLimit(): void {
     this.packsLeft.set(0);
     this.limitReached.set(true);
-    this.error.set(this.isCs2() && (this.collection.packsToday() ?? 0) < DAILY_PACK_LIMIT ? CASE_LIMIT_MESSAGE : PACK_LIMIT_MESSAGE);
+    this.error.set(this.isCs2() && (this.collection.packsToday() ?? 0) < this.collection.packLimitToday() ? CASE_LIMIT_MESSAGE : PACK_LIMIT_MESSAGE);
     this.stage.set('error');
   }
 

@@ -14,7 +14,6 @@ import { Game, GameId } from '../../core/models';
 import { activeEvent, upcomingHitsHour } from '../../core/economy/events';
 import { boostExpansion, boostGame, dailyExpansion, dailyGame, todayKey } from '../../core/economy/daily';
 import { SeasonService } from '../../core/economy/season.service';
-import { DAILY_PACK_LIMIT } from '../../core/economy/limits';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
 import { showcaseFan } from './showcase';
 import { pullScore } from '../../core/pack/pack-opener';
@@ -85,12 +84,12 @@ export class GamesListPage {
    * Sobres que quedan hoy (límite diario). Al entrar se lee el contador (una vez al día; luego CollectionService lo
    * lleva en memoria y lo sube con cada sobre). null = aún sin leer: la barra no se enseña.
    */
-  protected readonly packLimit = DAILY_PACK_LIMIT;
+  protected readonly packLimit = this.collection.packLimitToday;
   protected readonly packsLeft = computed(() => {
     const n = this.collection.packsToday();
-    return n === null ? null : Math.max(0, DAILY_PACK_LIMIT - n);
+    return n === null ? null : Math.max(0, this.packLimit() - n);
   });
-  protected readonly packsLeftPct = computed(() => ((this.packsLeft() ?? 0) / DAILY_PACK_LIMIT) * 100);
+  protected readonly packsLeftPct = computed(() => ((this.packsLeft() ?? 0) / this.packLimit()) * 100);
   private readonly _readLimit = void this.collection.packsLeftToday();
   /** Miles con punto siempre (es-ES no agrupa los números de 4 cifras). */
   protected fmt(n: number): string {
