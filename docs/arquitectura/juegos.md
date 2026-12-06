@@ -193,6 +193,17 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   `auto: true` → portada en "Más juegos" (tarjetas compactas), sin selector en Social ni "Maestro de…", pero sí
   cuentan para los puntos (`POINT_GAMES`). Naruto (categoría 93) aún sin cartas en el catálogo.
 - Rarezas en inglés salvo las que ya traduce el pipe. Dorso propio por juego.
+- **Weiss Schwarz: NO relanzar entero.** TCGCSV renombró sus rarezas a códigos (RR, SR…) y un reingreso completo
+  cambiaría la rareza de todas las cartas ya guardadas. Las expansiones nuevas se añaden solas a mano (así entró
+  Forbidden Door `FD-` el 06-12-2026, sin AGR/TDP/TDSP) sin regenerar `auto-games.generated.ts`.
+
+### Notas de ingesta (06-12-2026)
+
+- TCGCSV exige cabecera `User-Agent` (sin ella responde una página "Ahoy!" en vez de JSON).
+- `runner.ts` con `--only` conserva los campos anteriores de las demás expansiones en `sets.json` (portada,
+  `printedTotal`); `ingest-yugioh.ts --only` también mezcla con el `sets.json` existente.
+- One Piece: las cartas SP se detectan por etiqueta (`sp`/`special`) → rareza `Special Card`. OP-18 = 20-11-2026.
+- Yu-Gi-Oh!: `SIDE_SETS` incluye MAMS y GLVI (las Grand Master Rare no entran).
 
 ### Star Wars: Unlimited, Disney Lorcana y Gundam (ingesta genérica de TCGCSV)
 

@@ -1053,6 +1053,16 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('one-piece','EB-05','Leader',1600,16),
 ('one-piece','EB-05','Manga Rare',120000,394),
 ('one-piece','EB-05','Secret Rare',31000,33),
+('one-piece','OP-18','Special Card',67000,342),
+('one-piece','OP-18','Secret Alternate Art',120000,616),
+('one-piece','OP-18','Leader',2400,12),
+('one-piece','OP-18','Leader Alternate Art',16000,41),
+('one-piece','OP-18','Uncommon',830,4),
+('one-piece','OP-18','Common',530,3),
+('one-piece','OP-18','Rare',1400,7),
+('one-piece','OP-18','Alternate Art',25000,41),
+('one-piece','OP-18','Super Rare',3700,19),
+('one-piece','OP-18','Secret Rare',28000,46),
 ('magic','trk','Uncommon',3000,3),
 ('magic','trk','Common',1000,2),
 ('magic','trk','Rare',6800,4),
@@ -1777,6 +1787,15 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('magic','lea','Common',750,2),
 ('magic','lea','Uncommon',2100,5),
 ('magic','lea','Basic Land',780,2),
+('yugioh','GLVI','Ultra Rare',3800,16),
+('yugioh','GLVI','Starlight Rare',100000,716),
+('yugioh','GLVI','Collector''s Rare',57000,403),
+('yugioh','GLVI','Rare',390,3),
+('yugioh','GLVI','Super Rare',2600,15),
+('yugioh','GLVI','Secret Rare',4200,18),
+('yugioh','MAMS','Ultra Rare',1400,4),
+('yugioh','MAMS','Starlight Rare',210000,570),
+('yugioh','MAMS','Secret Rare',11000,30),
 ('yugioh','BETB','Super Rare',1500,8),
 ('yugioh','BETB','Starlight Rare',250000,1210),
 ('yugioh','BETB','Common',590,3),
@@ -1986,7 +2005,8 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('yugioh','GFP2','Ghost Rare',60000,219),
 ('yugioh','BACH','Ultra Rare',5900,37),
 ('yugioh','BACH','Secret Rare',8200,51),
-('yugioh','BACH','Super Rare',1300,8),
+('yugioh','BACH','Super Rare',1300,8);
+insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
 ('yugioh','BACH','Common',590,4),
 ('yugioh','BACH','Starlight Rare',49000,308),
 ('yugioh','GRCR','Rare',370,3),
@@ -2005,8 +2025,7 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('yugioh','BODE','Starlight Rare',49000,310),
 ('yugioh','DAMA','Secret Rare',8200,52),
 ('yugioh','DAMA','Common',590,4),
-('yugioh','DAMA','Super Rare',1300,8);
-insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('yugioh','DAMA','Super Rare',1300,8),
 ('yugioh','DAMA','Ultra Rare',5600,35),
 ('yugioh','DAMA','Starlight Rare',49000,310),
 ('yugioh','KICO','Ultra Rare',3400,29),
@@ -2987,7 +3006,8 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('football','ligue-1-2021-22','Estrella',27000,43),
 ('football','ligue-1-2021-22','Crack',8500,14),
 ('football','ligue-1-2021-22','Titular',3800,7),
-('football','ligue-1-2021-22','Base',3400,6),
+('football','ligue-1-2021-22','Base',3400,6);
+insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
 ('football','laliga-2020-21','Destacado',5500,9),
 ('football','laliga-2020-21','Titular',3900,6),
 ('football','laliga-2020-21','Base',3400,5),
@@ -3006,8 +3026,7 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('football','serie-a-2020-21','Base',3600,6),
 ('football','serie-a-2020-21','Icono',43000,65),
 ('football','serie-a-2020-21','Estrella',28000,43),
-('football','bundesliga-2020-21','Titular',4200,6);
-insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('football','bundesliga-2020-21','Titular',4200,6),
 ('football','bundesliga-2020-21','Base',3700,5),
 ('football','bundesliga-2020-21','Destacado',6000,9),
 ('football','bundesliga-2020-21','Crack',9200,14),
@@ -3988,7 +4007,8 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('wwe','finest-2025','Base',1600,5),
 ('wwe','finest-2025','Legend',7700,7),
 ('wwe','finest-2025','Uncommon',7000,6),
-('wwe','finest-2025','Rare',78000,229),
+('wwe','finest-2025','Rare',78000,229);
+insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
 ('wwe','sapphire-2025','Base',3100,9),
 ('wwe','sapphire-2025','Legend',3400,10),
 ('wwe','chrome-2025','Base',3100,4),
@@ -4007,8 +4027,7 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('dragon-ball-fw','FB11','UC',960,4),
 ('dragon-ball-fw','FB11','UC Alternate Art',20000,20),
 ('dragon-ball-fw','FB11','C',470,2),
-('dragon-ball-fw','FB11','R Alternate Art',24000,65);
-insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('dragon-ball-fw','FB11','R Alternate Art',24000,65),
 ('dragon-ball-fw','FB11','SCR',26000,71),
 ('dragon-ball-fw','FB11','SCR Alternate Art',110000,305),
 ('dragon-ball-fw','FB11','Super Alternate Art',160000,712),
@@ -4989,7 +5008,8 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('union-arena','UE17BT','SR',29000,141),
 ('union-arena','UE17BT','SR*',27000,141),
 ('union-arena','UE17BT','R*',950,6),
-('union-arena','UE17BT','U',830,5),
+('union-arena','UE17BT','U',830,5);
+insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
 ('union-arena','UE17BT','SR**',32000,155),
 ('union-arena','UE17BT','SR***',65000,357),
 ('union-arena','UE17BT','C*',370,2),
@@ -5008,8 +5028,7 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('union-arena','UE16BT','AP',2300,12),
 ('union-arena','UE15BT','C',470,2),
 ('union-arena','UE15BT','C*',730,2),
-('union-arena','UE15BT','U',1100,5);
-insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('union-arena','UE15BT','U',1100,5),
 ('union-arena','UE15BT','U*',800,3),
 ('union-arena','UE15BT','R',1600,8),
 ('union-arena','UE15BT','R*',1200,6),
@@ -5990,7 +6009,8 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('dragon-ball-masters','DBS-B07','Common',710,3),
 ('dragon-ball-masters','DBS-B07','Uncommon',830,4),
 ('dragon-ball-masters','DBS-B07','Rare',910,5),
-('dragon-ball-masters','DBS-B07','Super Rare',48000,111),
+('dragon-ball-masters','DBS-B07','Super Rare',48000,111);
+insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
 ('dragon-ball-masters','DBS-B07','Special Rare',78000,404),
 ('dragon-ball-masters','DBS-B07','Special Rare Signature',830000,4291),
 ('dragon-ball-masters','DBS-B07','Infinite Saiyan Rare',44000,101),
@@ -6002,6 +6022,16 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('dragon-ball-masters','DBS-B06','Special Rare',85000,462),
 ('dragon-ball-masters','DBS-B06','Destruction Rare',44000,72),
 ('dragon-ball-masters','DBS-B06','Secret Rare',280000,1528),
+('weiss-schwarz','FD-','RR',41000,109),
+('weiss-schwarz','FD-','SR',51000,136),
+('weiss-schwarz','FD-','SSP',830000,2226),
+('weiss-schwarz','FD-','R',1900,5),
+('weiss-schwarz','FD-','SP',140000,377),
+('weiss-schwarz','FD-','U',770,2),
+('weiss-schwarz','FD-','C',330,1),
+('weiss-schwarz','FD-','CR',14000,37),
+('weiss-schwarz','FD-','RRR',7000,19),
+('weiss-schwarz','FD-','TD',5600,15),
 ('weiss-schwarz','UMA2','Double Rare',65000,218),
 ('weiss-schwarz','UMA2','Special Rare',1600,5),
 ('weiss-schwarz','UMA2','Super Rare',77000,256),
@@ -6009,8 +6039,7 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('weiss-schwarz','UMA2','Uncommon',770,3),
 ('weiss-schwarz','UMA2','Common',330,1),
 ('weiss-schwarz','UMA2','Climax Rare',4600,15),
-('weiss-schwarz','UMA2','Triple Rare',2000,7);
-insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('weiss-schwarz','UMA2','Triple Rare',2000,7),
 ('weiss-schwarz','SBY-','Double Rare',69000,209),
 ('weiss-schwarz','SBY-','Secret Rare',830000,2264),
 ('weiss-schwarz','SBY-','Super Rare',93000,282),
@@ -6981,7 +7010,8 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('grand-archive','DOA-Alter','Collector Super Rare',50000,56),
 ('grand-archive','DOA-Alter','Rare',2300,6),
 ('grand-archive','DOA-Alter','Uncommon',2100,5),
-('grand-archive','DOA-Alter','Super Rare',41000,46),
+('grand-archive','DOA-Alter','Super Rare',41000,46);
+insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
 ('grand-archive','DOA-Alter','Ultra Rare',45000,51),
 ('grand-archive','DOAp','Common',610,4),
 ('grand-archive','DOAp','Rare',900,6),
@@ -7010,8 +7040,7 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('force-of-will','QSK','Uber Rare',7000,21),
 ('force-of-will','QSK','Rare',4000,12),
 ('force-of-will','QSK','Normal',660,2),
-('force-of-will','QSK','Ruler Rare',760,3);
-insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('force-of-will','QSK','Ruler Rare',760,3),
 ('force-of-will','QSK','Marvel Rare',140000,413),
 ('force-of-will','QSK','Super Rare',65000,196),
 ('force-of-will','QSK','XR',700000,2097),
@@ -8268,6 +8297,10 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('one-piece','EB-05','mega',4000),
 ('one-piece','EB-05','gold',5000),
 ('one-piece','EB-05','legend',54000),
+('one-piece','OP-18','hit',1000),
+('one-piece','OP-18','mega',4000),
+('one-piece','OP-18','gold',5000),
+('one-piece','OP-18','legend',54000),
 ('magic','trk','hit',1000),
 ('magic','trk','mega',4000),
 ('magic','trk','gold',11000),
@@ -8567,12 +8600,12 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('magic','wwk','hit',1000),
 ('magic','wwk','mega',4000),
 ('magic','wwk','gold',5000),
-('magic','wwk','legend',10000),
+('magic','wwk','legend',10000);
+insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('magic','zen','hit',1000),
 ('magic','zen','mega',4000),
 ('magic','zen','gold',5000),
-('magic','zen','legend',10000);
-insert into public.shop_values (game_id, expansion_id, kind, price) values
+('magic','zen','legend',10000),
 ('magic','m10','hit',1000),
 ('magic','m10','mega',4000),
 ('magic','m10','gold',5000),
@@ -8821,6 +8854,14 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('magic','lea','mega',4000),
 ('magic','lea','gold',5000),
 ('magic','lea','legend',10000),
+('yugioh','GLVI','hit',1000),
+('yugioh','GLVI','mega',4000),
+('yugioh','GLVI','gold',13000),
+('yugioh','GLVI','legend',13000),
+('yugioh','MAMS','hit',1000),
+('yugioh','MAMS','mega',4000),
+('yugioh','MAMS','gold',5000),
+('yugioh','MAMS','legend',10000),
 ('yugioh','BETB','hit',1000),
 ('yugioh','BETB','mega',4000),
 ('yugioh','BETB','gold',13000),
@@ -9560,7 +9601,8 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('football','serie-a-2026-27','hit',1000),
 ('football','serie-a-2026-27','mega',4000),
 ('football','serie-a-2026-27','gold',5000),
-('football','serie-a-2026-27','legend',14000),
+('football','serie-a-2026-27','legend',14000);
+insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('football','bundesliga-2026-27','hit',1000),
 ('football','bundesliga-2026-27','mega',4000),
 ('football','bundesliga-2026-27','gold',5000),
@@ -9572,8 +9614,7 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('football','primeira-2026-27','hit',1000),
 ('football','primeira-2026-27','mega',4000),
 ('football','primeira-2026-27','gold',5000),
-('football','primeira-2026-27','legend',14000);
-insert into public.shop_values (game_id, expansion_id, kind, price) values
+('football','primeira-2026-27','legend',14000),
 ('football','laliga-2025-26','hit',1000),
 ('football','laliga-2025-26','mega',4000),
 ('football','laliga-2025-26','gold',5000),
@@ -10561,7 +10602,8 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('comics','fantastic-four-1961','hit',6800),
 ('comics','fantastic-four-1961','mega',13000),
 ('comics','fantastic-four-1961','gold',340000),
-('comics','fantastic-four-1961','legend',1100000),
+('comics','fantastic-four-1961','legend',1100000);
+insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('comics','fantastic-four-1961-301','hit',1000),
 ('comics','fantastic-four-1961-301','mega',4000),
 ('comics','fantastic-four-1961-301','gold',33000),
@@ -10573,8 +10615,7 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('comics','amazing-spider-man-1963-301','hit',220000),
 ('comics','amazing-spider-man-1963-301','mega',330000),
 ('comics','amazing-spider-man-1963-301','gold',220000),
-('comics','amazing-spider-man-1963-301','legend',220000);
-insert into public.shop_values (game_id, expansion_id, kind, price) values
+('comics','amazing-spider-man-1963-301','legend',220000),
 ('comics','amazing-spider-man-1963-500','hit',1000),
 ('comics','amazing-spider-man-1963-500','mega',4000),
 ('comics','amazing-spider-man-1963-500','gold',11000),
@@ -11562,7 +11603,8 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('final-fantasy','OP5','hit',1500),
 ('final-fantasy','OP5','mega',4800),
 ('final-fantasy','OP5','gold',40000),
-('final-fantasy','OP5','legend',40000),
+('final-fantasy','OP5','legend',40000);
+insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('final-fantasy','OP4','hit',1500),
 ('final-fantasy','OP4','mega',4800),
 ('final-fantasy','OP4','gold',40000),
@@ -11574,8 +11616,7 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('final-fantasy','OP1','hit',1500),
 ('final-fantasy','OP1','mega',4800),
 ('final-fantasy','OP1','gold',40000),
-('final-fantasy','OP1','legend',40000);
-insert into public.shop_values (game_id, expansion_id, kind, price) values
+('final-fantasy','OP1','legend',40000),
 ('final-fantasy','OP2','hit',1500),
 ('final-fantasy','OP2','mega',4800),
 ('final-fantasy','OP2','gold',40000),
@@ -11720,6 +11761,10 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('dragon-ball-masters','DBS-B06','mega',4800),
 ('dragon-ball-masters','DBS-B06','gold',190000),
 ('dragon-ball-masters','DBS-B06','legend',190000),
+('weiss-schwarz','FD-','hit',1000),
+('weiss-schwarz','FD-','mega',4000),
+('weiss-schwarz','FD-','gold',30000),
+('weiss-schwarz','FD-','legend',990000),
 ('weiss-schwarz','UMA2','hit',1200),
 ('weiss-schwarz','UMA2','mega',4300),
 ('weiss-schwarz','UMA2','gold',5000),

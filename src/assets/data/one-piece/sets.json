@@ -297,5 +297,18 @@
     "totalCards": 87,
     "coverUrl": "https://optcgapi.com/media/static/Card_Images/EB05-014_p2.jpg",
     "printedTotal": 72
+  },
+  {
+    "id": "OP-18",
+    "gameId": "one-piece",
+    "name": "The Dominance of God",
+    "series": "Booster",
+    "era": "OP",
+    "releaseDate": "2026-11-20",
+    "logoUrl": "",
+    "symbolUrl": "",
+    "totalCards": 144,
+    "coverUrl": "https://optcgapi.com/media/static/Card_Images/OP17-119_p1_8sqsTQb.jpg",
+    "printedTotal": 122
   }
 ]

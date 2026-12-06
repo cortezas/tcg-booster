@@ -4,7 +4,7 @@
  * (YGOPRODeck pide no enlazar sus imágenes; TCGplayer sí se usa por el proxy /tcgp-img/, como Digimon.)
  *   npx tsx scripts/ingest-yugioh.ts [--only=INFO,ROTA]
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Card, Expansion } from '../src/app/core/models';
@@ -33,6 +33,8 @@ const SIDE_SETS = new Set([
   'BLLR', 'BLRR', 'BLHR', 'BLAR', 'BLCR', 'BLMR', 'BLC1', 'BLTR', 'BLMM',
   'RA01', 'RA02', 'RA03', 'RA04', 'RA05', 'MP22', 'MP23', 'MP24', 'MP25',
   'GFTP', 'GFP2', 'KICO', 'FIGA', 'DRL2', 'DRL3', 'DUPO', 'MAGO',
+  // 2026: Magnificent Maestros (solo Ultra o mejor, tipo Maximum Gold) y Glorious Victors (tipo Legendary Duelists).
+  'MAMS', 'GLVI',
 ]);
 
 const RARITIES = new Set([
@@ -134,8 +136,14 @@ async function main(): Promise<void> {
     for (const c of cards) count[c.rarity] = (count[c.rarity] ?? 0) + 1;
     console.log(`[${i + 1}/${sets.length}] ${g.abbreviation} ${g.name}: ${cards.length} cartas ${JSON.stringify(count)}`);
   }
+  // Con --only se añaden/actualizan esas y se conservan las demás (antes se quedaba solo con las de --only).
+  const setsPath = join(outDir, 'sets.json');
+  if (only && existsSync(setsPath)) {
+    const fresh = new Set(expansions.map((e) => e.id));
+    expansions.push(...(JSON.parse(readFileSync(setsPath, 'utf8')) as Expansion[]).filter((e) => !fresh.has(e.id)));
+  }
   expansions.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
-  writeFileSync(join(outDir, 'sets.json'), JSON.stringify(expansions));
+  writeFileSync(setsPath, JSON.stringify(expansions));
 }
 
 main().catch((err) => {

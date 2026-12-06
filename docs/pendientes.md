@@ -17,8 +17,10 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   Social (ver `docs/arquitectura/social.md` → Base de datos saturada). `20261207000000_social_snapshots.sql` aplicada y
   `main` = `be16d96` (solo ese commit; lo de CS2 y contratos sigue en local). Actualización gorda prevista para el
   viernes 11-12-2026.
-- **06-12-2026**: el dorso del pase se guarda en la cuenta (`20261209000000_profile_card_back.sql`, pide OK para
-  aplicarla; sin ella el código sigue como antes, solo en el dispositivo).
+- **06-12-2026**: el dorso del pase se guarda en la cuenta (`20261209000000_profile_card_back.sql`, aplicada y en `main`).
+- **06-12-2026**: expansiones nuevas OP-18 (One Piece), Magnificent Maestros y Glorious Victors (Yu-Gi-Oh!) y Forbidden
+  Door (Weiss Schwarz). Falta aplicar `supabase/card-values.sql` (45 filas nuevas; hasta entonces el servidor usa los
+  valores por rareza) y subirlas a `main` (piden OK). Firmas de Riftbound RAD: 3 de 15 imágenes ya cargan.
 - Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
   → Auditoría de trampas → Pendiente).
 
@@ -126,7 +128,7 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
           (las reacciones antiguas 😱 y 👏 siguen en la BD pero ya no se ven).
         - Filtro **Colecciones** (expansión completada): no hay fecha de cuándo se completó; sin datos.
         - **Fundidas con estrellas** en el muro: llegan con la migración de estrellas (fase de fundidas).
-        - `social_best_pulls` tarda >8 s (timeout): convendría reescribirla o indexarla (migración, con permiso).
+        - `social_best_pulls`: resuelto con la caché `social_snapshot` (60 s) del 06-12-2026.
         - "Añadir amigo" del diseño: las cuentas las crea el admin; en su lugar va el botón de Mercadillo.
   - [x] 5 · Expansión (sobre `SobreArt`, progreso, probabilidades reales por sobre, pestañas con contador, 1/5/10 →
         apertura con la tanda elegida, barra fija en el móvil y panel de 340 px en el ordenador). Al quitar el límite de
@@ -200,7 +202,8 @@ Lo que se ha dejado a propósito mientras se hacen las fases; repasar antes de l
       límite." y se quita "Te quedan N hoy" y los 5/10 desactivados.
 - [x] ~~Social: comentarios en el muro~~ (descartado 03-12-2026); filtro "Colecciones" (no hay fecha de expansión
       completada). Fundidas con estrellas en el muro: hecho (falta aplicar la migración).
-- [ ] Social: reescribir o indexar `social_best_pulls` (>8 s, la corta el servidor). Migración con permiso.
+- [x] Social: `social_best_pulls` lenta → resuelto con la caché `social_snapshot` (06-12-2026). Queda un índice
+      duplicado (`pack_openings_user_opened_idx`) que se podría borrar con una migración.
 - [x] Social: comprobar con cuentas reales aceptar/rechazar cambios y duelos desde el muro y la columna derecha.
 - [x] Inventario: probar "Ofrecer en un cambio" con una cuenta real (va bien, 03-12-2026).
 - [x] Apertura (ordenador): la cola de la izquierda ya es el sobre real en pequeño (`.qpack`).

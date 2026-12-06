@@ -56,12 +56,17 @@ export async function runIngest(source: IngestSource, opts: IngestOptions): Prom
 
 /** Escribe sets.json con las expansiones que tienen cartas (ajustando totalCards). */
 function writeSetsIndex(path: string, expansions: Expansion[], cardsDir: string): number {
+  // Lo que se calcula al bajar las cartas (portada, total impreso) solo existe en las expansiones bajadas en ESTA
+  // ingesta: con --only se perdía en las demás. Se conserva lo que ya había en sets.json.
+  const previous = new Map<string, Expansion>(
+    existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Expansion[]).map((e) => [e.id, e]) : [],
+  );
   const available: Expansion[] = [];
   for (const e of expansions) {
     const file = join(cardsDir, `${e.id}.json`);
     if (!existsSync(file)) continue;
     const count = (JSON.parse(readFileSync(file, 'utf8')) as unknown[]).length;
-    if (count > 0) available.push({ ...e, totalCards: count });
+    if (count > 0) available.push({ ...previous.get(e.id), ...e, totalCards: count });
   }
   writeFileSync(path, JSON.stringify(available, null, 2) + '\n');
   return available.length;

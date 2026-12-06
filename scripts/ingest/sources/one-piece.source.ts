@@ -48,6 +48,7 @@ const RELEASE: Record<string, string> = {
   'OP15-EB04': '2026-04-03',
   'OP-16': '2026-06-05',
   'OP-17': '2026-08-21',
+  'OP-18': '2026-11-20',
   'EB-05': '2026-10-16',
 };
 
@@ -73,7 +74,8 @@ export function onePieceRarity(card: Pick<OptcgCard, 'card_name' | 'rarity' | 'c
   if (base === 'TR' || has('tr', 'treasure')) return 'Treasure Rare';
   if (alt && has('manga')) return 'Manga Rare';
   if (alt && has('spr', 'super parallel')) return 'Super Parallel';
-  if (alt && tags.some((t) => t === 'sp' || t.includes('special'))) return 'Special Card';
+  // (SP) siempre es Special Card: en OP-18 optcgapi aún no les ha puesto su id de imagen propio (sin «_p»).
+  if ((alt || has('sp')) && tags.some((t) => t === 'sp' || t.includes('special'))) return 'Special Card';
   const tag = tags.at(-1) ?? '';
   if (!alt) {
     return { C: 'Common', UC: 'Uncommon', R: 'Rare', SR: 'Super Rare', SEC: 'Secret Rare', L: 'Leader', PR: 'Promo' }[base] ?? base;
