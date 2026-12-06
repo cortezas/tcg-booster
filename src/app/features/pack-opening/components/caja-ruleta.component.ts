@@ -38,11 +38,11 @@ interface Tile {
 const COUNT = 60;
 const WIN = 52;
 /** Duraciones (ms): abrir la caja, giro, empujón final, aterrizaje y pausa del ★. */
-const T_OPEN = 1300;
-const T_SPIN = 6300;
-const T_NUDGE = 700;
-const T_LAND = 950;
-const T_PAUSE = 1700;
+const T_OPEN = 1000;
+const T_SPIN = 4600;
+const T_NUDGE = 550;
+const T_LAND = 750;
+const T_PAUSE = 1400;
 const SPIN_EASE = 'cubic-bezier(.05,.75,.12,1)';
 /** Rarezas de relleno de la tira (las de la caja: 79,92 / 15,98 / 3,2 / 0,64 / 0,26 %). */
 const FILL: readonly [string, number][] = [
