@@ -50,6 +50,13 @@
   padding-bottom: calc(16px + env(safe-area-inset-bottom));
 }
 
+// Caja de CS2: la ruleta ocupa todo el alto que queda (con un alto fijo sobraba hueco arriba y había scroll).
+.opening .stage.stage--case {
+  padding-top: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
 [data-stage='summary'] .stage {
   justify-content: flex-start;
 }

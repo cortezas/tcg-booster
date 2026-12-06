@@ -1,5 +1,7 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   width: 100%;
   color: var(--text);
 }
@@ -12,13 +14,14 @@
 .rl {
   position: relative;
   width: 100%;
-  min-height: min(640px, calc(100dvh - 190px));
+  flex: 1;
+  min-height: 520px;
   overflow: hidden;
   /* Sin recuadro propio: solo un halo sobre el fondo de la página (dos fondos distintos quedaban raros). */
   background: radial-gradient(60% 45% at 50% 42%, rgba(30, 38, 56, 0.55), transparent 75%);
 }
 :host(.is-desk) .rl {
-  min-height: min(760px, calc(100dvh - 160px));
+  min-height: 600px;
 }
 
 /* ── Cabecera de la fase ── */
@@ -313,7 +316,8 @@
   inset: 0;
   z-index: 12;
   overflow: hidden;
-  background: radial-gradient(90% 55% at 50% 36%, color-mix(in srgb, var(--cs) 33%, transparent), transparent 70%);
+  /* closest-side: el brillo se apaga antes de los bordes (si no, se veía el recuadro cortado). */
+  background: radial-gradient(closest-side at 50% 40%, color-mix(in srgb, var(--cs) 36%, transparent), transparent);
 }
 .rv[data-fx='gold'],
 .rv[data-fx='wave'],

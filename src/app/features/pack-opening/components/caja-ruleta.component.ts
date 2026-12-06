@@ -175,7 +175,7 @@ export class CajaRuletaComponent implements OnInit {
       case 'spin':
         return 'Toca en cualquier sitio para saltar';
       case 'reveal':
-        return this.win().tierLabel;
+        return ''; // La rareza ya sale encima del nombre.
       default:
         return '…';
     }

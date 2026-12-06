@@ -20,7 +20,7 @@
   </header>
   }
 
-  <div class="stage">
+  <div class="stage" [class.stage--case]="isCs2() && stage() === 'sealed' && !caseFast()">
     @switch (stage()) {
       @case ('loading') {
         <p class="muted" role="status">Preparando sobre…</p>

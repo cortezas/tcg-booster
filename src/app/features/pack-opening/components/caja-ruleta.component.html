@@ -1,5 +1,7 @@
 <div class="rl" [class.is-reveal]="phase() === 'reveal'">
-  <p class="rl-sub" aria-live="polite">{{ sub() }}</p>
+  @if (sub()) {
+    <p class="rl-sub" aria-live="polite">{{ sub() }}</p>
+  }
   @if (rest() > 0 && phase() !== 'reveal') {
     <button type="button" class="rl-all" (click)="skipAll.emit()">Abrir todas</button>
   }
