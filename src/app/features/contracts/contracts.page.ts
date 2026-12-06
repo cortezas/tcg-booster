@@ -185,7 +185,7 @@ export class ContractsPage {
   private readonly floats = resource({
     params: () => (this.isCs2() ? this.collection.packsOpened() : undefined),
     loader: async () => {
-      const [openings, extra] = await Promise.all([this.collection.allOpenings(), this.collection.getContractFloats()]);
+      const [openings, extra] = await Promise.all([this.collection.gameOpenings('cs2'), this.collection.getContractFloats()]);
       const mean = meanFloats(openings.filter((o) => o.gameId === CS2));
       for (const [id, f] of Object.entries(extra)) if (!mean.has(id)) mean.set(id, f);
       return mean;

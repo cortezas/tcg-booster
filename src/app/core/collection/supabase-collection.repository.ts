@@ -126,6 +126,16 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return rows.map(toOpening);
   }
 
+  /** Solo los sobres de ese juego: antes las armas bajaban TODO el histórico (miles de sobres con sus cartas). */
+  override async getGameOpenings(gameId: GameId): Promise<PackOpening[]> {
+    const db = await this.client();
+    const uid = await this.userId();
+    const rows = await fetchAllPages<PackOpeningRow>((from, to) =>
+      db.from('pack_openings').select('*').eq('user_id', uid).eq('game_id', gameId).order('opened_at', { ascending: false }).order('id').range(from, to),
+    );
+    return rows.map(toOpening);
+  }
+
   override async getRecentOpeningsLight(limit: number): Promise<PackOpening[]> {
     const db = await this.client();
     const { data, error } = await db

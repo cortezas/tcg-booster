@@ -327,9 +327,11 @@ export class CollectionService {
     );
     this.lastOpeningId.set(saved.id ?? null);
     this.lastOpening.set(saved);
-    if (this.recent || this.all) {
+    if (this.recent || this.all || this.byGame.size) {
       if (this.recent) this.recent = [saved, ...this.recent].slice(0, RECENT_MAX);
       if (this.all) this.all = [saved, ...this.all];
+      const mine = this.byGame.get(saved.gameId);
+      if (mine) this.byGame.set(saved.gameId, [saved, ...mine]);
       this.recentGen++;
     } else {
       this.forgetRecent();
@@ -384,6 +386,20 @@ export class CollectionService {
     return this.all;
   }
 
+  /** Histórico de un juego, una vez por sesión (CS2: desgaste de cada arma), sin bajar el de los demás juegos. */
+  async gameOpenings(gameId: GameId): Promise<PackOpening[]> {
+    if (this.all) return this.all.filter((o) => o.gameId === gameId);
+    let list = this.byGame.get(gameId);
+    if (!list) {
+      const gen = this.recentGen;
+      list = await this.repo.getGameOpenings(gameId);
+      if (gen !== this.recentGen) return this.gameOpenings(gameId);
+      this.byGame.set(gameId, list);
+    }
+    return list;
+  }
+
+  private byGame = new Map<GameId, PackOpening[]>();
   private all: PackOpening[] | null = null;
   private recent: PackOpening[] | null = null;
   private recentGen = 0;
@@ -391,6 +407,7 @@ export class CollectionService {
   private forgetRecent(): void {
     this.recent = null;
     this.all = null;
+    this.byGame.clear();
     this.recentGen++;
   }
 

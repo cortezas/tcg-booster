@@ -71,6 +71,10 @@ export abstract class CollectionRepository {
   getRecentOpeningsLight(limit: number): Promise<PackOpening[]> {
     return this.getOpenings(limit);
   }
+  /** Histórico de sobres de un juego (las armas de CS2 sacan de ahí su desgaste). Por defecto, filtrando todos. */
+  async getGameOpenings(gameId: GameId): Promise<PackOpening[]> {
+    return (await this.getOpenings()).filter((o) => o.gameId === gameId);
+  }
   abstract countOpenings(): Promise<number>;
   /** Sobres que cuentan para el límite diario abiertos hoy (sin el sobre del día). */
   abstract countPacksToday(): Promise<number>;

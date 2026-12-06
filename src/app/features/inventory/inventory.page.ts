@@ -89,7 +89,7 @@ export class InventoryPage {
   private readonly floats = resource({
     params: () => (this.hasArmas() ? this.collection.packsOpened() : undefined),
     loader: async () => {
-      const [openings, extra] = await Promise.all([this.collection.allOpenings(), this.collection.getContractFloats()]);
+      const [openings, extra] = await Promise.all([this.collection.gameOpenings('cs2'), this.collection.getContractFloats()]);
       return bestFloats(openings, extra);
     },
   });

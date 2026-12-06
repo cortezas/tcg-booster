@@ -157,7 +157,7 @@ export class CollectionPage {
   private readonly floats = resource({
     params: () => (this.isCs2() && !this.de() ? this.collection.packsOpened() : undefined),
     loader: async () => {
-      const [openings, extra] = await Promise.all([this.collection.allOpenings(), this.collection.getContractFloats()]);
+      const [openings, extra] = await Promise.all([this.collection.gameOpenings('cs2'), this.collection.getContractFloats()]);
       return bestFloats(openings, extra);
     },
   });
