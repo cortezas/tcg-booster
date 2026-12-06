@@ -19,8 +19,8 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   viernes 11-12-2026.
 - **06-12-2026**: el dorso del pase se guarda en la cuenta (`20261209000000_profile_card_back.sql`, aplicada y en `main`).
 - **06-12-2026**: expansiones nuevas OP-18 (One Piece), Magnificent Maestros y Glorious Victors (Yu-Gi-Oh!) y Forbidden
-  Door (Weiss Schwarz). Falta aplicar `supabase/card-values.sql` (45 filas nuevas; hasta entonces el servidor usa los
-  valores por rareza) y subirlas a `main` (piden OK). Firmas de Riftbound RAD: 3 de 15 imágenes ya cargan.
+  Door (Weiss Schwarz). `supabase/card-values.sql` aplicado en producción
+  el 06-12-2026 (45 filas nuevas). Falta subirlas a `main` (pide OK; ya se ven en `admin`). Firmas de Riftbound RAD: 3 de 15 imágenes ya cargan.
 - Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
   → Auditoría de trampas → Pendiente).
 
