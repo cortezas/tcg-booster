@@ -439,7 +439,7 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 - `Card.vinyl` ({finish, color, track, preview}) → `<app-vinyl>` (`shared/components/vinyl`): NO parece una carta: funda
   cuadrada con la portada abajo y el disco asomando por arriba (cabe en el hueco 5:7; al revelar sale de la funda y
   gira). Portada de etiqueta (con dibujo/firmado: en todo el disco; firmado lleva la firma en la funda, oro una
-  pegatina). `app-holo-card` y las celdas de Colección quitan su marco con `.is-vinyl` / `:has(app-vinyl)`. Se usa en `app-holo-card` (revelado, ficha, inventario,
+  pegatina). `app-holo-card` y las celdas de Colección quitan su marco con `.is-vinyl` / `:has(app-vinyl)`; Inspeccionar (`app-inspeccion`) también pinta el vinilo. Se usa en `app-holo-card` (revelado, ficha, inventario,
   mercadillo; gira con `highRes`) y en la rejilla de Colección. Las miniaturas (Buscador, Social, cambios, duelos,
   mercadillo, tira del revelado) usan `<app-vinyl mini class="…">` si `rareza | isVinyl`: la clase de quien la usa pone
   el tamaño. Las cartas ligeras (feed, cambios) no traen `vinyl`: `vinylOf()` (`core/data/vinyl.ts`) saca el acabado

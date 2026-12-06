@@ -15,6 +15,7 @@ import { cs2RarityKey, cs2RarityLabel } from '../../../core/data/adapters/cs2/cs
 import { Card } from '../../../core/models';
 import { floatText, wearOf } from '../../../core/pack/cs2-wear';
 import { cs2Img } from './cs2-img';
+import { VinylComponent } from '../vinyl/vinyl.component';
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -28,6 +29,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 @Component({
   selector: 'app-inspeccion',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [VinylComponent],
   host: {
     '[attr.data-cs]': 'carta() ? null : key()',
     '[attr.data-tier]': 'carta() ? tier() : null',
@@ -72,13 +74,18 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
           <div class="pivot" [style.transform]="transform()" [style.transition]="trans()">
             <div class="sway" [class.on]="!touched()">
               <div class="entry" [class.kd-a]="entry() > 0 && entry() % 2 === 1" [class.kd-b]="entry() > 0 && entry() % 2 === 0">
-                <img class="mirror" [src]="src()" alt="" draggable="false" [style.transform]="'translateY(' + objH() * (carta() ? 1.03 : 0.62) + 'px) scaleY(-1)'" />
-                <img class="depth d3" [src]="src()" alt="" draggable="false" />
-                <img class="depth d2" [src]="src()" alt="" draggable="false" />
-                <img class="depth d1" [src]="src()" alt="" draggable="false" />
-                <img class="main" [src]="src()" [alt]="card().name" draggable="false" />
-                <div class="shine" aria-hidden="true" [style.mask-image]="mask()" [style.-webkit-mask-image]="mask()" [style.background-position]="refl() + '% 0'" [style.transition]="trans()"></div>
-                <div class="sweep" aria-hidden="true" [style.mask-image]="mask()" [style.-webkit-mask-image]="mask()"></div>
+                @if (card().vinyl) {
+                  <!-- Vinilos: la funda con el disco girando, no una carta. -->
+                  <app-vinyl [card]="card()" [large]="true" [spin]="true" />
+                } @else {
+                  <img class="mirror" [src]="src()" alt="" draggable="false" [style.transform]="'translateY(' + objH() * (carta() ? 1.03 : 0.62) + 'px) scaleY(-1)'" />
+                  <img class="depth d3" [src]="src()" alt="" draggable="false" />
+                  <img class="depth d2" [src]="src()" alt="" draggable="false" />
+                  <img class="depth d1" [src]="src()" alt="" draggable="false" />
+                  <img class="main" [src]="src()" [alt]="card().name" draggable="false" />
+                  <div class="shine" aria-hidden="true" [style.mask-image]="mask()" [style.-webkit-mask-image]="mask()" [style.background-position]="refl() + '% 0'" [style.transition]="trans()"></div>
+                  <div class="sweep" aria-hidden="true" [style.mask-image]="mask()" [style.-webkit-mask-image]="mask()"></div>
+                }
               </div>
             </div>
           </div>
