@@ -17,6 +17,8 @@ import { ArmaTileComponent } from '../../shared/components/cs2/arma-tile.compone
 import { InspeccionComponent } from '../../shared/components/cs2/inspeccion.component';
 import { DropdownComponent } from '../../shared/components/dropdown/dropdown.component';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
+import { SelloContratoComponent, SelloVista } from '../../shared/components/contracts/sello-contrato.component';
+import { cs2Img } from '../../shared/components/cs2/cs2-img';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
 import { ToastService } from '../../shared/services/toast.service';
 
@@ -57,7 +59,7 @@ const CS2 = 'cs2';
  */
 @Component({
   selector: 'app-contracts-page',
-  imports: [RouterLink, DropdownComponent, ArmaTileComponent, HoloCardComponent, InspeccionComponent, RarityLabelPipe],
+  imports: [RouterLink, DropdownComponent, ArmaTileComponent, HoloCardComponent, InspeccionComponent, SelloContratoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contracts.page.html',
   styleUrl: './contracts.page.scss',
@@ -235,11 +237,16 @@ export class ContractsPage {
       return next;
     });
   }
-  /** Rellena con las que más copias libres tienes (las más fáciles de soltar). */
+  /** Polvo de una copia (lo que vale soltarla). */
+  private unitDust(c: Candidate): number {
+    return this.values.dust({ gameId: this.gameId()!, expansionId: c.exp.id, rarity: c.card.rarity, tier: c.tier }, this.isCs2() && this.mode() === 'st');
+  }
+  /** Rellena con lo que menos vale (y, a igual valor, con lo que más copias libres tienes). */
   protected fill(): void {
     const next = new Map(this.picks());
     let left = this.need() - this.total();
-    for (const c of this.candidates()) {
+    const order = [...this.candidates()].sort((a, b) => this.unitDust(a) - this.unitDust(b) || b.free - a.free);
+    for (const c of order) {
       while (left > 0 && (next.get(c.card.id) ?? 0) < c.free) {
         next.set(c.card.id, (next.get(c.card.id) ?? 0) + 1);
         left--;
@@ -249,6 +256,32 @@ export class ContractsPage {
   }
   protected clear(): void {
     this.picks.set(new Map());
+  }
+  /** Tocar un hueco del sello: saca lo que hay en él. */
+  protected removeAt(i: number): void {
+    const c = this.slots()[i];
+    if (c && !this.signing()) this.remove(c);
+  }
+  /** Huecos (1, 2…) que ocupa una repetida, para su insignia. */
+  protected readonly slotNums = computed(() => {
+    const m = new Map<string, number[]>();
+    this.slots().forEach((c, i) => {
+      if (c) m.set(c.card.id, [...(m.get(c.card.id) ?? []), i + 1]);
+    });
+    return m;
+  });
+  protected slotText(id: string): string {
+    const n = this.slotNums().get(id) ?? [];
+    return n.length > 2 ? `${n[0]}…${n[n.length - 1]}` : n.join(' · ');
+  }
+
+  /** Móvil: pestaña de abajo («Tus repetidas» / «Puede salir»). */
+  protected readonly tab = signal<'rep' | 'sale'>('rep');
+  /** Ordenador (≥1024 px): sello grande y tres columnas. */
+  private readonly wideMq = typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)') : null;
+  protected readonly wide = signal(this.wideMq?.matches ?? false);
+  constructor() {
+    this.wideMq?.addEventListener('change', (e) => this.wide.set(e.matches));
   }
   protected setGame(id: string): void {
     this.gameId.set(id as GameId);
@@ -338,6 +371,43 @@ export class ContractsPage {
     return Array.from({ length: this.need() }, (_, i) => filled[i] ?? null);
   });
   protected readonly showAllOuts = signal(false);
+
+  /** Lo que dibuja el sello. */
+  protected readonly sello = computed<SelloVista>(() => {
+    const r = this.rung();
+    const cs2 = this.isCs2();
+    const huecos = this.slots().map((c) =>
+      c
+        ? {
+            img: cs2 ? cs2Img(c.card.imageSmall, 96) : c.card.imageSmall,
+            color: this.colorOf(c.card.rarity, c.tier),
+            label: cs2 ? `${c.card.name}, ${c.exp.name}` : c.card.name,
+            arma: cs2,
+          }
+        : null,
+    );
+    const full = this.total() === this.need() && this.need() > 0;
+    const phase = this.phase();
+    // Una porción por caja/expansión de la que puede salir (el detalle llega con «Puede salir»).
+    const byExp = new Map<string, number>();
+    for (const o of this.outcomes()) byExp.set(o.card.expansionId, (byExp.get(o.card.expansionId) ?? 0) + o.p);
+    return {
+      size: this.wide() ? 440 : 300,
+      need: this.need(),
+      huecos,
+      inColor: this.fromColor(),
+      outColor: this.toColor(),
+      porciones: [...byExp.values()].map((p) => ({ p, color: this.toColor() })),
+      centro: phase === 'idle' && full ? 'ready' : 'count',
+      sub: r ? `${this.rarityText(r.rung.from)} → ${this.rarityText(r.rung.to)}` : '',
+      interactive: !this.signing(),
+      absorb: phase !== 'idle',
+      stamp: phase === 'stamp',
+      stampColor: this.stampColor(),
+      glow: full ? `color-mix(in srgb, ${this.toColor()} 22%, transparent)` : 'transparent',
+      date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }).replaceAll('/', '·'),
+    };
+  });
 
   protected scrollDeal(): void {
     document.getElementById('contrato')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

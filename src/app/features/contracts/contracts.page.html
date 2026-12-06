@@ -51,105 +51,57 @@
             <span class="step__from">{{ rarityText(r.rung.from) }}</span>
             <span class="step__to">{{ rarityText(r.rung.to) }}</span>
           </span>
-          <span class="step__meta"><span class="num">{{ r.rung.need }}</span> por 1 · tienes <span class="num">{{ r.have }}</span></span>
+          <span class="step__meta">
+            @if (r.have < r.rung.need) {
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+              Te faltan <span class="num">{{ r.rung.need - r.have }}</span>
+            } @else {
+              <span class="num">{{ r.rung.need }}</span> por 1 · tienes <span class="num">{{ r.have }}</span>
+            }
+          </span>
         </button>
       }
     </nav>
 
-    <div class="body">
-      <!-- La hoja del contrato -->
-      <article
-        class="sheet"
-        id="contrato"
-        [style.--from]="fromColor()"
-        [style.--to]="toColor()"
-        [style.--stamp]="stampColor()"
-        [class.is-signing]="phase() !== 'idle'"
-        [class.is-stamped]="phase() === 'stamp'"
-        aria-label="Contrato"
-      >
-        <header class="sheet__head">
-          <h2>Contrato</h2>
-          <p>
-            <span class="num">{{ need() }}</span> × {{ rarityText(rung()?.rung?.from ?? '') }}
-            <span class="sheet__arrow" aria-hidden="true">⟶</span>
-            1 × <strong>{{ rarityText(rung()?.rung?.to ?? '') }}</strong>
-          </p>
-        </header>
-
-        <div class="slots-wrap">
-        <ol class="slots" [class.is-cartas]="!isCs2()" aria-label="Lo que metes">
-          @for (s of slots(); track $index) {
-            <li [class.is-full]="!!s" [style.--i]="$index">
-              @if (s) {
-                <button type="button" class="slot" [attr.aria-label]="'Sacar ' + s.card.name" (click)="remove(s)" [disabled]="signing()">
-                  <img [src]="s.card.imageSmall" alt="" decoding="async" [class.is-arma]="isCs2()" />
-                </button>
-              } @else {
-                <span class="slot slot--empty num" aria-hidden="true">{{ $index + 1 }}</span>
-              }
-            </li>
-          }
-        </ol>
-        <div class="stamp" aria-hidden="true"><span>Firmado</span></div>
+    <div class="body" [style.--from]="fromColor()" [style.--to]="toColor()">
+      <!-- El sello: lo metido alrededor, lo que puede salir en el anillo -->
+      <section class="seal" id="contrato" aria-label="Contrato">
+        <app-sello-contrato [v]="sello()" (removeAt)="removeAt($event)" />
+        <p class="seal__terms">
+          <span class="num">{{ need() }}</span> {{ rarityText(rung()?.rung?.from ?? '') }} → 1
+          <strong>{{ rarityText(rung()?.rung?.to ?? '') }}</strong>
+        </p>
+        <div class="seal__tools">
+          <button type="button" class="btn btn--ghost" [disabled]="total() >= need() || !candidates().length || signing()" (click)="fill()">Rellenar</button>
+          <button type="button" class="btn btn--ghost" [disabled]="!total() || signing()" (click)="clear()">Vaciar</button>
         </div>
-        <div class="sheet__tools">
-          <span class="num sheet__count">{{ total() }} de {{ need() }}</span>
-          <button type="button" class="link" [disabled]="total() >= need() || !candidates().length || signing()" (click)="fill()">Rellenar</button>
-          <button type="button" class="link" [disabled]="!total() || signing()" (click)="clear()">Vaciar</button>
-        </div>
+        @if (!available()) {
+          <p class="seal__note" role="status">Con cuenta, los contratos se activan con la próxima actualización del servidor. Ya puedes probarlos en el modo demo.</p>
+        }
+        @if (error()) {
+          <p class="seal__note seal__note--err" role="alert">{{ error() }}</p>
+        }
+        <button type="button" class="btn btn--primary seal__sign" [disabled]="!available() || total() !== need() || signing()" (click)="sign()">
+          {{ signing() ? 'Firmando…' : total() === need() ? 'Firmar contrato' : 'Faltan ' + (need() - total()) + ' para firmar' }}
+        </button>
+      </section>
 
-        <section class="odds" aria-label="Lo que puede salir">
-          <h3>Puede salir</h3>
-          @if (outcomes().length) {
-            <ul class="odds__list" [class.is-armas]="isCs2()">
-              @for (o of outcomesShown(); track o.card.id) {
-                <li>
-                  <img [src]="o.card.imageSmall" alt="" loading="lazy" decoding="async" />
-                  <span class="odds__name">{{ o.card.name }}</span>
-                  <span class="odds__p num">{{ pct(o.p) }}</span>
-                </li>
-              }
-            </ul>
-            @if (outcomes().length > 6) {
-              <button type="button" class="link" (click)="showAllOuts.set(!showAllOuts())">
-                {{ showAllOuts() ? 'Ver menos' : 'Ver las ' + outcomes().length }}
-              </button>
-            }
-            <dl class="terms">
-              @if (outFloat() !== null) {
-                <div><dt>Desgaste del resultado</dt><dd class="num">{{ outFloat()!.toFixed(4).replace('.', ',') }}</dd></div>
-              }
-              <div><dt>Si las convirtieras</dt><dd class="num">✦ {{ inputDust().toLocaleString('es-ES') }}</dd></div>
-            </dl>
-          } @else {
-            <p class="odds__empty">Toca tus repetidas para meterlas en el contrato y aquí verás qué puede salir y con qué probabilidad.</p>
-          }
-        </section>
-
-        <footer class="sign">
-          <div class="sign__line" aria-hidden="true">
-            <svg viewBox="0 0 240 60" preserveAspectRatio="none">
-              <path d="M6 44c18-30 30-34 34-20s-8 22 2 10 22-30 28-16-6 22 6 12 18-20 30-18 4 16 16 10 26-16 40-14 10 10 22 8 26-8 46-10" />
-            </svg>
-            <span>Firma</span>
-          </div>
-          @if (!available()) {
-            <p class="sign__note" role="status">Con cuenta, los contratos se activan con la próxima actualización del servidor. Ya puedes probarlos en el modo demo.</p>
-          }
-          @if (error()) {
-            <p class="sign__note sign__note--err" role="alert">{{ error() }}</p>
-          }
-          <button type="button" class="btn btn--primary sign__btn" [disabled]="!available() || total() !== need() || signing()" (click)="sign()">
-            {{ signing() ? 'Firmando…' : total() === need() ? 'Firmar contrato' : 'Faltan ' + (need() - total()) + ' para firmar' }}
-          </button>
-        </footer>
-      </article>
+      <!-- Móvil: pestañas -->
+      <div class="tabs" role="tablist" aria-label="Qué ver">
+        <button type="button" role="tab" id="tab-rep" aria-controls="panel-rep" [attr.aria-selected]="tab() === 'rep'" (click)="tab.set('rep')">
+          Tus repetidas <span class="num">{{ rung()?.have ?? 0 }}</span>
+        </button>
+        <button type="button" role="tab" id="tab-sale" aria-controls="panel-sale" [attr.aria-selected]="tab() === 'sale'" (click)="tab.set('sale')">
+          Puede salir @if (outcomes().length) { <span class="num">{{ outcomes().length }}</span> }
+        </button>
+      </div>
 
       <!-- Tus repetidas de la rareza de entrada -->
-      <section class="pool" aria-label="Tus repetidas">
-        <h2 class="pool__title">
-          Tus repetidas de {{ rarityText(rung()?.rung?.from ?? '') }}
+      <section class="pool" id="panel-rep" role="tabpanel" aria-labelledby="tab-rep" [class.is-off]="tab() !== 'rep'">
+        <h2 class="col__title">
+          Tus repetidas
           <span class="num">{{ rung()?.have ?? 0 }}</span>
         </h2>
         @if (candidates().length) {
@@ -159,9 +111,9 @@
                 <button
                   type="button"
                   class="cand"
-                  [class.is-in]="picked(c.card.id) > 0"
+                  [attr.aria-pressed]="picked(c.card.id) > 0"
                   [disabled]="signing() || (total() >= need() && !picked(c.card.id)) || picked(c.card.id) >= c.free"
-                  [attr.aria-label]="'Meter ' + c.card.name + ' (' + picked(c.card.id) + ' de ' + c.free + ' libres)'"
+                  [attr.aria-label]="'Meter ' + c.card.name + (isCs2() ? ', ' + c.exp.name : '') + ' (' + picked(c.card.id) + ' de ' + c.free + ' libres)'"
                   (click)="add(c)"
                 >
                   <span class="cand__img">
@@ -169,6 +121,9 @@
                       <app-arma-tile [card]="c.card" [float]="c.float" [stattrak]="mode() === 'st'" />
                     } @else {
                       <app-holo-card [card]="c.card" [tier]="c.tier" [interactive]="false" [gyro]="false" calm />
+                    }
+                    @if (picked(c.card.id)) {
+                      <span class="cand__slot num" aria-hidden="true">{{ slotText(c.card.id) }}</span>
                     }
                     <span class="cand__qty num">{{ picked(c.card.id) ? picked(c.card.id) + ' de ' + c.free : c.free + ' libres' }}</span>
                   </span>
@@ -187,16 +142,48 @@
           <p class="muted">No tienes repetidas libres de esta rareza{{ isCs2() && mode() === 'st' ? ' en ' + finishName() : '' }}.</p>
         }
       </section>
+
+      <!-- Lo que puede salir (provisional: el reparto por caja llega en la parte 2) -->
+      <section class="sale" id="panel-sale" role="tabpanel" aria-labelledby="tab-sale" [class.is-off]="tab() !== 'sale'">
+        <h2 class="col__title">Puede salir</h2>
+        @if (outcomes().length) {
+          <ul class="odds__list" [class.is-armas]="isCs2()">
+            @for (o of outcomesShown(); track o.card.id) {
+              <li>
+                <img [src]="o.card.imageSmall" alt="" loading="lazy" decoding="async" />
+                <span class="odds__name">{{ o.card.name }}</span>
+                <span class="odds__p num">{{ pct(o.p) }}</span>
+              </li>
+            }
+          </ul>
+          @if (outcomes().length > 6) {
+            <button type="button" class="link" (click)="showAllOuts.set(!showAllOuts())">
+              {{ showAllOuts() ? 'Ver menos' : 'Ver las ' + outcomes().length }}
+            </button>
+          }
+          <dl class="terms">
+            @if (outFloat() !== null) {
+              <div><dt>Desgaste del resultado</dt><dd class="num">{{ outFloat()!.toFixed(4).replace('.', ',') }}</dd></div>
+            }
+            <div><dt>Si las convirtieras</dt><dd class="num">✦ {{ inputDust().toLocaleString('es-ES') }}</dd></div>
+          </dl>
+        } @else {
+          <p class="muted">Mete repetidas en el sello y aquí verás qué puede salir y con qué probabilidad.</p>
+        }
+      </section>
     </div>
 
-    <!-- Móvil: el contrato se ve y se firma sin subir -->
-    @if (total() && phase() === 'idle') {
-      <div class="mbar" [style.--to]="toColor()">
-        <span class="num mbar__n">{{ total() }}/{{ need() }}</span>
-        <button type="button" class="btn btn--ghost" (click)="scrollDeal()">Ver contrato</button>
-        <button type="button" class="btn btn--primary" [disabled]="!available() || total() !== need() || signing()" (click)="scrollDeal(); sign()">
-          {{ total() === need() ? 'Firmar' : 'Faltan ' + (need() - total()) }}
-        </button>
+    <!-- Móvil: barra fija para rellenar y firmar sin subir -->
+    @if (phase() === 'idle') {
+      <div class="mbar">
+        <div class="mbar__count">
+          <span class="num">{{ total() }} de {{ need() }}</span>
+          <span class="pips" aria-hidden="true">
+            @for (s of slots(); track $index) { <i [class.on]="!!s"></i> }
+          </span>
+        </div>
+        <button type="button" class="btn btn--ghost" [disabled]="total() >= need() || !candidates().length || signing()" (click)="fill()">Rellenar</button>
+        <button type="button" class="btn btn--primary" [disabled]="!available() || total() !== need() || signing()" (click)="scrollDeal(); sign()">Firmar</button>
       </div>
     }
   }

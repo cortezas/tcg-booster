@@ -105,12 +105,15 @@ Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. 
   (si aún no existe, `ContractsUnavailableError`).
 - Entradas: «Contratos» en el menú lateral (Jugar), botón en el inventario y «Hacer un contrato» bajo «Abrir caja» en
   las cajas de CS2.
-- Pantalla (rediseño 06-12-2026): escalera de pasos arriba (cada paso une el color de entrada con el de salida); la
-  **hoja del contrato** en papel perla (`--paper`) con los huecos, «Puede salir», términos y línea de firma, fija a la
-  derecha en ordenador y arriba en el móvil (con barra «Firmar» abajo). Al firmar: se dibuja la firma, cae el sello
-  «Firmado» del color de lo que sale, lo metido se recoge y se abre la inspección. Lo metido se congela mientras dura
-  (`frozen`), porque la colección cambia al guardar. Prompt para darle otra vuelta en
-  `docs/rediseno/prompts-claude-design-contratos.md`.
+- Pantalla (diseño de Claude Design, `Downloads/contratos-diseno`; se hace por partes): escalera de pasos arriba
+  (candado y «Te faltan N» si no llegas). El **sello** (`shared/components/contracts/sello-contrato.component.ts`,
+  solo dibuja; la página le pasa una `SelloVista`): huecos en círculo con lo metido (tocar uno lo saca), núcleo con
+  «7/10» y aro del color de entrada al de salida, «Listo para firmar» al llenarse, anillo exterior con lo que puede
+  salir y el sello «Firmado». Repetidas con `aria-pressed` y la insignia de sus huecos; Rellenar mete primero lo que
+  menos polvo vale. Ordenador: repetidas | sello | «Puede salir» (330 | 440 | resto). Móvil: sello arriba, pestañas
+  «Tus repetidas / Puede salir» y barra fija con «7 de 10», puntos, Rellenar y Firmar. Lo metido se congela mientras
+  se firma (`frozen`), porque la colección cambia al guardar. Pendiente: «Puede salir» por caja, la animación de
+  firma en su componente (`ContratoFirmaComponent`) y los estados (vacío, error, cuenta).
 - Servidor: migración `20261208000000_cs2_contracts_case_limit.sql` (sin aplicar): `trade_up` + `contract_log` y el
   límite de 300 cajas (`daily_case_limit`, `pack_daily_game_counts`). Con cuenta y sin ella, el primer intento marca
   `trade_up` como ausente y la hoja dice que llega con la próxima actualización.

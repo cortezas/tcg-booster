@@ -1,12 +1,7 @@
-// Contratos. Lo memorable es la hoja: un papel perla sobre la bóveda, con huecos, términos y firma. Todo lo demás,
+// Contratos. Lo memorable es el sello: lo que metes alrededor, lo que puede salir en el anillo. Todo lo demás,
 // tranquilo y en la tinta de la app; el color, solo el de las rarezas.
 :host {
   display: block;
-  --paper: #ece8df;
-  --paper-2: #e2ddd1;
-  --ink: #16181f;
-  --ink-2: #5a5d68;
-  --ink-3: #8a8c94;
 }
 .ct {
   max-width: 1480px;
@@ -165,123 +160,95 @@ a:focus-visible {
   color: var(--text-dim);
 }
 
-// ── Cuerpo ──
+
+// ── Cuerpo: sello arriba (móvil) o en el centro (ordenador) ──
 .body {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
 }
-
-// ── La hoja ──
-.sheet {
-  position: relative;
-  overflow: hidden;
-  padding: 20px 18px 18px;
-  border-radius: 6px 6px 18px 18px;
-  background:
-    linear-gradient(180deg, transparent 0 calc(100% - 1px), rgba(22, 24, 31, 0.05) 0) 0 0 / 100% 28px,
-    var(--paper);
-  color: var(--ink);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.4) inset,
-    0 24px 50px -20px rgba(0, 0, 0, 0.7);
-  // borde de arriba en el color de salida, como el lacre de un sobre
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 6px;
-    background: var(--to);
-  }
+.seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  scroll-margin-top: 16px;
 }
-.sheet__head {
-  h2 {
-    margin: 0;
-    font: 700 1.5rem/1 var(--font-display);
-    letter-spacing: -0.02em;
-  }
-  p {
-    margin: 8px 0 0;
-    font-size: 0.875rem;
-    color: var(--ink-2);
-  }
+.seal__terms {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-dim);
   strong {
-    color: var(--ink);
-    box-shadow: inset 0 -0.45em 0 color-mix(in srgb, var(--to) 45%, transparent);
+    color: var(--to);
   }
 }
-.sheet__arrow {
-  margin: 0 4px;
+.seal__tools {
+  display: flex;
+  gap: 8px;
+  .btn {
+    min-height: 40px;
+  }
+}
+.seal__note {
+  margin: 0;
+  max-width: 40ch;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-dim);
+  &--err {
+    color: var(--danger, #ff7a7a);
+  }
+}
+.seal__sign {
+  display: none;
+  min-height: 48px;
+  min-width: 240px;
+}
+.col__title {
+  margin: 0 0 12px;
+  font: 700 1.05rem var(--font-display);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  .num {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
 }
 
-.slots {
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  li {
-    min-width: 0;
-  }
-}
-.slot {
-  width: 100%;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  padding: 4px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--paper-2);
-  cursor: pointer;
-  img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border-radius: 3px;
-    &.is-arma {
-      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+// Pestañas del móvil
+.tabs {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg-elev);
+  button {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-dim);
+    font: 600 0.875rem var(--font-body);
+    cursor: pointer;
+    .num {
+      margin-left: 4px;
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+    &[aria-selected='true'] {
+      background: var(--bg-elev-3, #232838);
+      color: var(--text);
     }
   }
 }
-.is-cartas .slot {
-  aspect-ratio: 63 / 88;
-  padding: 3px;
-}
-.is-full .slot {
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--from) 40%, var(--paper-2)), var(--paper-2) 75%);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--from) 70%, transparent);
-  animation: slot-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3);
-}
-.slot--empty {
-  cursor: default;
-  font-size: 0.75rem;
-  color: var(--ink-3);
-  background: transparent;
-  border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent);
-}
-.sheet__tools {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 8px;
-  color: var(--ink-2);
-}
-.sheet__count {
-  margin-right: auto;
-  font-size: 0.8125rem;
+.is-off {
+  display: none;
 }
 
-.odds {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(22, 24, 31, 0.12);
-  h3 {
-    margin: 0 0 10px;
-    font: 700 0.9375rem var(--font-display);
-  }
-}
+// ── Puede salir (provisional) ──
 .odds__list {
   margin: 0;
   padding: 0;
@@ -317,13 +284,13 @@ a:focus-visible {
 }
 .odds__p {
   font-size: 0.8125rem;
-  color: var(--ink-2);
+  color: var(--text-dim);
 }
 .odds__empty {
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--text-dim);
 }
 .terms {
   margin: 10px 0 0;
@@ -337,152 +304,13 @@ a:focus-visible {
     gap: 10px;
   }
   dt {
-    color: var(--ink-2);
+    color: var(--text-dim);
   }
   dd {
     margin: 0;
   }
 }
 
-.sign {
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.sign__line {
-  position: relative;
-  height: 54px;
-  border-bottom: 1.5px solid var(--ink);
-  svg {
-    position: absolute;
-    left: 6%;
-    bottom: 2px;
-    width: 62%;
-    height: 48px;
-    overflow: visible;
-  }
-  path {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 420;
-    stroke-dashoffset: 420;
-  }
-  span {
-    position: absolute;
-    right: 0;
-    bottom: 4px;
-    font-size: 0.75rem;
-    color: var(--ink-3);
-  }
-}
-.sign__note {
-  margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: var(--ink-2);
-  &--err {
-    color: #b3261e;
-  }
-}
-.sign__btn {
-  min-height: 52px;
-  border-radius: 12px;
-  font-size: 0.95rem;
-  background: var(--ink);
-  color: var(--paper);
-  &:disabled {
-    background: color-mix(in srgb, var(--ink) 30%, var(--paper));
-    color: color-mix(in srgb, var(--ink) 55%, var(--paper));
-  }
-}
-
-// Sello, sobre los huecos
-.slots-wrap {
-  position: relative;
-}
-.stamp {
-  position: absolute;
-  left: 50%;
-  top: 55%;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -50%) rotate(-14deg) scale(2.2);
-  span {
-    display: block;
-    padding: 8px 20px;
-    border: 4px solid var(--stamp);
-    border-radius: 10px;
-    color: var(--stamp);
-    font: 800 1.7rem/1 var(--font-display);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    background: color-mix(in srgb, var(--paper) 70%, transparent);
-    filter: drop-shadow(0 0 1px var(--stamp));
-  }
-}
-
-// Firmando: la firma se dibuja; luego sello y lo metido se va al centro
-.sheet.is-signing .sign__line path {
-  animation: draw 0.85s cubic-bezier(0.5, 0, 0.3, 1) forwards;
-}
-.sheet.is-stamped {
-  .sign__line path {
-    stroke-dashoffset: 0;
-    animation: none;
-  }
-  .stamp {
-    animation: stamp 0.38s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
-  }
-  .slots .is-full .slot {
-    animation: collapse 0.5s cubic-bezier(0.6, 0, 0.8, 0.4) forwards;
-    animation-delay: calc(var(--i) * 25ms);
-  }
-}
-
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes stamp {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(-14deg) scale(2.2);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(-14deg) scale(1);
-  }
-}
-@keyframes collapse {
-  to {
-    opacity: 0;
-    transform: scale(0.3) translateY(30px);
-  }
-}
-@keyframes slot-in {
-  from {
-    transform: scale(0.7);
-  }
-}
-
-// ── Tus repetidas ──
-.pool__title {
-  margin: 0 0 12px;
-  font: 700 1.05rem var(--font-display);
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  .num {
-    font-size: 0.85rem;
-    color: var(--text-dim);
-    font-weight: 400;
-  }
-}
 .grid {
   margin: 0;
   padding: 0;
@@ -509,7 +337,7 @@ a:focus-visible {
   &:disabled {
     cursor: default;
   }
-  &:disabled:not(.is-in) .cand__img {
+  &:disabled:not([aria-pressed='true']) .cand__img {
     opacity: 0.4;
   }
 }
@@ -521,7 +349,7 @@ a:focus-visible {
   .cand:not(:disabled):hover & {
     transform: translateY(-2px);
   }
-  .is-in & {
+  [aria-pressed='true'] & {
     box-shadow: 0 0 0 2px var(--accent);
   }
 }
@@ -533,7 +361,7 @@ a:focus-visible {
   border-radius: 999px;
   background: rgba(8, 10, 16, 0.85);
   font-size: 0.6875rem;
-  .is-in & {
+  [aria-pressed='true'] & {
     background: var(--accent);
     color: var(--bg);
     font-weight: 700;
@@ -569,6 +397,23 @@ a:focus-visible {
   cursor: pointer;
 }
 
+.cand__slot {
+  position: absolute;
+  left: 5px;
+  bottom: 7px;
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--to);
+  color: var(--bg);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-align: center;
+}
+.cand[aria-pressed='true'] .cand__img {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
 // ── Barra del móvil ──
 .mbar {
   position: sticky;
@@ -582,22 +427,39 @@ a:focus-visible {
   background: rgba(14, 16, 24, 0.94);
   backdrop-filter: blur(10px);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--to) 45%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--to, #fff) 35%, transparent),
     0 10px 30px rgba(0, 0, 0, 0.5);
   .btn {
     min-height: 44px;
   }
   .btn--primary {
-    flex: 1;
+    min-width: 96px;
   }
 }
-.mbar__n {
-  font-size: 0.95rem;
-  color: var(--to);
-  margin-right: auto;
+.mbar__count {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.875rem;
+}
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--bg-elev-3, #232838);
+    &.on {
+      background: var(--accent);
+    }
+  }
 }
 
-// ── Ordenador: hoja a la derecha, fija; repetidas a la izquierda ──
+// ── Ordenador: repetidas | sello | puede salir ──
 @media (min-width: 1024px) {
   .ct {
     padding: 36px 48px 48px;
@@ -620,44 +482,42 @@ a:focus-visible {
     padding: 2px 0 4px;
   }
   .body {
-    flex-direction: row-reverse;
-    align-items: flex-start;
-    gap: 32px;
+    display: grid;
+    grid-template-columns: 330px 440px minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
   }
-  .sheet {
-    flex: none;
-    width: 400px;
-    position: sticky;
-    top: 24px;
-    padding: 26px 24px 22px;
+  .tabs {
+    display: none;
+  }
+  .is-off {
+    display: block;
   }
   .pool {
-    flex: 1;
-    min-width: 0;
+    order: 1;
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--bg-elev);
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+  }
+  .seal {
+    order: 2;
+    position: sticky;
+    top: 24px;
+  }
+  .seal__sign {
+    display: inline-flex;
+    justify-content: center;
+  }
+  .sale {
+    order: 3;
   }
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 18px 14px;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 16px 12px;
   }
   .mbar {
     display: none;
-  }
-}
-@media (min-width: 1500px) {
-  .sheet {
-    width: 440px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet.is-signing .sign__line path,
-  .sheet.is-stamped .stamp,
-  .sheet.is-stamped .slots .is-full .slot,
-  .is-full .slot {
-    animation: none;
-  }
-  .sheet.is-stamped .stamp {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(-14deg);
   }
 }
