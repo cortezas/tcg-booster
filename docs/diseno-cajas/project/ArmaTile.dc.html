@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Arma en la rejilla del inventario</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mono{font-family:'JetBrains Mono',monospace}
+</style>
+</helmet>
+<div role="img" aria-label="{{alt}}" style="position:relative;width:100%;aspect-ratio:63/88;border-radius:11px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#EEF0F6;background:radial-gradient(95% 55% at 50% 58%,{{glow}},transparent 72%),linear-gradient(180deg,{{bgA}},{{bgB}});box-shadow:inset 0 0 0 {{ringW}}px {{ring}},0 10px 24px rgba(0,0,0,.5)">
+<div aria-hidden="true" style="position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px)"></div>
+<div aria-hidden="true" style="position:absolute;left:50%;top:50%;width:132%;margin-left:-66%;transform:translateY(-50%) rotate(-32deg)">
+<svg viewBox="0 0 120 48" style="display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))"><path d="{{gun}}" fill="{{fill}}" stroke="{{stroke}}" stroke-width="1" stroke-linejoin="round" fill-rule="evenodd"></path></svg>
+</div>
+<div style="position:absolute;left:6%;top:5%;display:flex;gap:3px">
+<sc-if value="{{special}}" hint-placeholder-val="{{ false }}"><span style="height:17px;padding:0 4px;border-radius:5px;background:rgba(10,12,18,.82);color:#F7D774;font-size:10px;font-weight:800;display:flex;align-items:center">★</span></sc-if>
+<span class="mono" title="{{wearName}}" style="height:17px;padding:0 5px;border-radius:5px;background:rgba(10,12,18,.82);font-size:9.5px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center">{{wear}}</span>
+</div>
+<sc-if value="{{st}}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;right:6%;top:5%;height:17px;padding:0 5px;border-radius:5px;background:rgba(10,12,18,.82);box-shadow:inset 0 0 0 1px rgba(255,159,67,.6);color:#FF9F43;font-size:9.5px;font-weight:700;display:flex;align-items:center">ST</span></sc-if>
+<span style="position:absolute;left:0;right:0;bottom:0;height:4px;background:{{tier}}"></span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"arma":{"editor":null,"default":"AK-47"},"skin":{"editor":null,"default":"Tormenta Áurea"},"kind":{"editor":"enum","options":["rifle","pistol","smg","sniper","shotgun","knife","glove"],"default":"rifle"},"tier":{"editor":"color","default":"#FF5D5D"},"tierName":{"editor":null,"default":"Encubierto"},"wear":{"editor":"enum","options":["RF","CN","AD","BD","DP"],"default":"CN"},"st":{"editor":"boolean","default":true},"$preview":{"width":150,"height":210}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const GUN = {
+      rifle: 'M2 22 L24 18 H64 L66 15 H76 V18 H110 V21 H118 V24 H110 V26 H80 L77 28 H71 L66 41 L58 39 L62 28 H56 L53 36 H46 L48 28 H30 L24 33 H2 Z',
+      pistol: 'M22 10 H94 V16 H98 V24 H58 L55 28 H49 L43 44 H29 L35 26 H30 L27 22 H22 Z',
+      smg: 'M8 20 H24 L28 16 H80 V20 H104 V24 H98 V27 H80 L78 30 H72 L69 44 H61 L63 30 H55 L53 42 H45 L47 30 H30 L26 34 H8 Z',
+      sniper: 'M2 24 L22 19 H54 L56 15 H76 V19 H118 V22 H76 V25 H70 L67 28 H61 L57 38 H50 L53 28 H24 L20 32 H2 Z M50 9 H78 V14 H50 Z',
+      shotgun: 'M2 23 L26 18 H106 V21 H118 V24 H106 V26 H62 L60 29 H52 L46 40 H38 L43 29 H26 L22 33 H2 Z M66 27 H88 V31 H66 Z',
+      knife: 'M8 30 Q8 25 14 25 H46 L52 23 Q84 16 114 6 Q104 24 78 32 L54 35 L50 38 H14 Q8 37 8 30 Z M18 28 H40 V32 H18 Z',
+      glove: 'M26 42 V22 Q26 14 34 14 H56 L60 8 H68 L66 14 H78 L82 8 H90 L88 15 Q100 18 108 26 Q112 31 106 33 L94 32 V42 Z'
+    };
+    const mix = (h, t, a) => { const p = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = p(h), B = p(t); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * a).toString(16).padStart(2, '0')).join(''); };
+    const tier = this.props.tier ?? '#FF5D5D';
+    const kind = this.props.kind ?? 'rifle';
+    const special = kind === 'knife' || kind === 'glove';
+    const wear = this.props.wear ?? 'CN';
+    const WN = { RF: 'Recién fabricado', CN: 'Casi nuevo', AD: 'Algo desgastado', BD: 'Bastante desgastado', DP: 'Deplorable' };
+    const st = !!(this.props.st ?? true);
+    return {
+      gun: GUN[kind] || GUN.rifle, fill: mix(tier, '#FFFFFF', 0.28), stroke: mix(tier, '#000000', 0.6),
+      bgA: mix(tier, '#0A0C12', 0.66), bgB: mix(tier, '#0A0C12', 0.9), glow: tier + '55', tier,
+      ring: special ? 'rgba(242,193,78,.75)' : 'rgba(255,255,255,.09)', ringW: special ? 1.5 : 1,
+      special, wear, wearName: WN[wear], st,
+      alt: `${this.props.arma ?? 'AK-47'} | ${this.props.skin ?? 'Tormenta Áurea'}, ${this.props.tierName ?? 'Encubierto'}, ${WN[wear]}${st ? ', StatTrak' : ''}`
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta de skin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mono{font-family:'JetBrains Mono',monospace}
+</style>
+</helmet>
+<div style="width:100%;font-family:Inter,system-ui,sans-serif;color:#EEF0F6">
+<sc-if value="{{normal}}" hint-placeholder-val="{{ true }}">
+<div role="img" aria-label="{{alt}}" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:#12151E;box-shadow:inset 0 0 0 1px {{edge}}">
+<div style="position:relative;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 85% at 50% 100%,{{glow}},transparent 72%),linear-gradient(180deg,{{bgTop}},{{bgBot}});filter:{{imgFilter}};opacity:{{imgOp}}">
+<svg viewBox="0 0 120 48" aria-hidden="true" style="width:84%;height:auto;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))"><path d="{{gun}}" fill="{{fill}}" stroke="{{stroke}}" stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd"></path></svg>
+</div>
+<sc-if value="{{st}}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;left:6px;top:6px;height:18px;padding:0 5px;border-radius:5px;background:rgba(10,12,18,.82);box-shadow:inset 0 0 0 1px rgba(255,159,67,.6);color:#FF9F43;font-size:9.5px;font-weight:700;display:flex;align-items:center">ST™</span></sc-if>
+<sc-if value="{{have}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;background:#F4F1EA;display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A0C12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+<sc-if value="{{miss}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:1.5px solid #3A4055"></span></sc-if>
+<div style="height:3px;background:{{bar}}"></div>
+<div style="padding:7px 9px 9px;min-height:32px;font-size:12px;line-height:1.3;color:{{skinC}}"><span style="color:{{armaC}}">{{arma}} | </span>{{skin}}</div>
+</div>
+</sc-if>
+<sc-if value="{{special}}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="{{altSpecial}}" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#1E1A10,#12151E);box-shadow:inset 0 0 0 1px rgba(242,193,78,.6),0 0 18px rgba(242,193,78,.16)">
+<div style="position:relative;aspect-ratio:16/10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:radial-gradient(60% 80% at 50% 55%,rgba(242,193,78,.34),transparent 72%)">
+<span style="font-size:12px;color:#F2C14E;line-height:1">★</span>
+<span style="font-family:Unbounded,sans-serif;font-weight:700;font-size:34px;line-height:1.05;color:#F7D774;text-shadow:0 0 18px rgba(242,193,78,.55)">?</span>
+</div>
+<sc-if value="{{have}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;background:#F4F1EA;display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A0C12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+<div style="height:3px;background:#F2C14E"></div>
+<div style="padding:7px 9px 9px;min-height:32px;display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3"><strong style="color:#F7D774;font-weight:700">★ Objeto excepcional</strong><span style="color:#A3AABD;font-size:11px">{{sub}}</span></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"arma":{"editor":null,"default":"AK-47"},"skin":{"editor":null,"default":"Tormenta Áurea"},"kind":{"editor":"enum","options":["rifle","pistol","smg","sniper","shotgun"],"default":"rifle"},"tier":{"editor":"color","default":"#FF5D5D"},"tierName":{"editor":null,"default":"Encubierto"},"have":{"editor":"boolean","default":true},"st":{"editor":"boolean","default":true},"special":{"editor":"boolean","default":false},"sub":{"editor":null,"default":"Cuchillo o guante"},"$preview":{"width":170,"height":170}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = {
+      rifle: 'M2 22 L24 18 H64 L66 15 H76 V18 H110 V21 H118 V24 H110 V26 H80 L77 28 H71 L66 41 L58 39 L62 28 H56 L53 36 H46 L48 28 H30 L24 33 H2 Z',
+      pistol: 'M22 10 H94 V16 H98 V24 H58 L55 28 H49 L43 44 H29 L35 26 H30 L27 22 H22 Z',
+      smg: 'M8 20 H24 L28 16 H80 V20 H104 V24 H98 V27 H80 L78 30 H72 L69 44 H61 L63 30 H55 L53 42 H45 L47 30 H30 L26 34 H8 Z',
+      sniper: 'M2 24 L22 19 H54 L56 15 H76 V19 H118 V22 H76 V25 H70 L67 28 H61 L57 38 H50 L53 28 H24 L20 32 H2 Z M50 9 H78 V14 H50 Z',
+      shotgun: 'M2 23 L26 18 H106 V21 H118 V24 H106 V26 H62 L60 29 H52 L46 40 H38 L43 29 H26 L22 33 H2 Z M66 27 H88 V31 H66 Z'
+    };
+    const mix = (h, t, a) => { const p = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = p(h), B = p(t); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * a).toString(16).padStart(2, '0')).join(''); };
+    const tier = this.props.tier ?? '#FF5D5D';
+    const have = this.props.have ?? true;
+    const special = this.props.special ?? false;
+    const arma = this.props.arma ?? 'AK-47';
+    const skin = this.props.skin ?? 'Tormenta Áurea';
+    const tn = this.props.tierName ?? 'Encubierto';
+    return {
+      normal: !special, special, have: !!have, miss: !have, st: !!(this.props.st ?? true) && !!have,
+      arma, skin, sub: this.props.sub ?? 'Cuchillo o guante',
+      gun: P[this.props.kind ?? 'rifle'] || P.rifle,
+      fill: mix(tier, '#FFFFFF', 0.28), stroke: mix(tier, '#000000', 0.6),
+      bgTop: mix(tier, '#0A0C12', 0.62), bgBot: mix(tier, '#0A0C12', 0.88), glow: tier + '70',
+      imgFilter: have ? 'none' : 'grayscale(1) brightness(.5)', imgOp: have ? 1 : 0.7,
+      bar: have ? tier : tier + '40', edge: have ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.04)',
+      armaC: have ? '#A3AABD' : '#7D849A', skinC: have ? '#EEF0F6' : '#8A90A4',
+      alt: `${arma} | ${skin}, ${tn}, ${have ? 'la tienes' : 'te falta'}`,
+      altSpecial: `Objeto excepcional: cuchillo o guante sorpresa${have ? ', ya tienes uno' : ''}`
+    };
+  }
+}
+</script>
+</body>
+</html>

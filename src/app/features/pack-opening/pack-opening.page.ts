@@ -16,7 +16,7 @@ import { extrasErrorMessage, SocialExtrasService } from '../../core/social/extra
 import { activeEvent, eventBoosts, flashbackExpansionId } from '../../core/economy/events';
 import { boostExpansion, boostGame } from '../../core/economy/daily';
 import { isPackLimitError, PACK_LIMIT_MESSAGE } from '../../core/economy/limits';
-import { BOX_SIZE, boxMinHits, hasHit, PITY_LIMIT, pityApplies } from '../../core/pack/pack-boost';
+import { BOX_SIZE, boostRule, boxMinHits, hasHit, PITY_LIMIT, pityApplies } from '../../core/pack/pack-boost';
 import { CardBackService } from '../../shared/components/card-back/card-back.service';
 import { FeedbackService } from '../../shared/services/feedback.service';
 import { TiltService } from '../../shared/services/tilt.service';
@@ -427,7 +427,7 @@ export class PackOpeningPage {
       const cards = await this.catalog.cards(params.gameId, params.exp.id);
       const base = packOdds(resolvePackConfig(adapter.packConfigs, params.exp), cards, (r) => adapter.rarityTier(r));
       // Con doble de hits (hora de hits, flashback, expansión del día), las del ×2.
-      const odds = params.boost ? boostOdds(base) : base;
+      const odds = params.boost ? boostOdds(base, boostRule(params.gameId)) : base;
       const ids = new Map<string, string[]>();
       for (const c of cards) ids.set(c.rarity, [...(ids.get(c.rarity) ?? []), c.id]);
       return odds.byRarity.map((o) => ({ tier: o.tier, rarity: o.rarity, text: oddsText(o.p), ids: ids.get(o.rarity) ?? [] }));

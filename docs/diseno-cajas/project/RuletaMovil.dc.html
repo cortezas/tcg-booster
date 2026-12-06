@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apertura de caja — ruleta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+@keyframes rl-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes rl-lid{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-8px) rotate(0)}100%{transform:translateY(-90px) rotate(-16deg);opacity:0}}
+@keyframes rl-beam{0%{opacity:0;transform:scaleY(.05)}35%{opacity:1}100%{opacity:0;transform:scaleY(1.7)}}
+@keyframes rl-caseout{0%,58%{transform:none;opacity:1}100%{transform:translateY(30px) scale(.72);opacity:0}}
+@keyframes rl-whiteout{0%,50%{opacity:0}68%{opacity:.55}100%{opacity:0}}
+@keyframes rl-stripin{0%{opacity:0;transform:scaleY(.6)}100%{opacity:1;transform:none}}
+@keyframes tk-a{0%{box-shadow:0 0 22px 5px rgba(244,241,234,.95);background:#FFFFFF}100%{box-shadow:0 0 10px 1px rgba(244,241,234,.4);background:#F4F1EA}}
+@keyframes tk-b{0%{box-shadow:0 0 22px 5px rgba(244,241,234,.95);background:#FFFFFF}100%{box-shadow:0 0 10px 1px rgba(244,241,234,.4);background:#F4F1EA}}
+@keyframes tks-a{0%{opacity:1;transform:scale(1.15)}100%{opacity:.35;transform:none}}
+@keyframes tks-b{0%{opacity:1;transform:scale(1.15)}100%{opacity:.35;transform:none}}
+@keyframes rv-in{0%{transform:scale(.55) translateY(30px);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:none}}
+@keyframes rv-up{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes rv-flash{0%{opacity:0}14%{opacity:.8}100%{opacity:0}}
+@keyframes rv-wave{0%{transform:scale(.15);opacity:.95}100%{transform:scale(3.4);opacity:0}}
+@keyframes rv-shake{0%,100%{transform:translate(0,0)}12%{transform:translate(-7px,3px)}24%{transform:translate(6px,-4px)}36%{transform:translate(-5px,-2px)}48%{transform:translate(4px,3px)}62%{transform:translate(-2px,1px)}78%{transform:translate(1px,-1px)}}
+@keyframes rv-rays{to{transform:rotate(360deg)}}
+@keyframes rv-rise{0%{transform:translateY(0) scale(1);opacity:0}12%{opacity:1}100%{transform:translateY(-560px) scale(.35);opacity:0}}
+@keyframes rv-core{0%{transform:scale(.25);opacity:.2}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1.4);opacity:1}}
+@keyframes rv-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.rl-float{animation:rl-float 3.4s ease-in-out infinite}
+.tk-a{animation-name:tk-a}.tk-b{animation-name:tk-b}.tks-a{animation-name:tks-a}.tks-b{animation-name:tks-b}
+.fxs{animation:rv-shake .55s ease-out .05s}
+.rm *,.rm{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="{{rmCls}}" style="position:relative;width:{{cw}}px;height:{{chh}}px;overflow:hidden;background:radial-gradient(80% 50% at 50% 42%,#141A26,#06070B 75%);color:#EEF0F6;font-family:Inter,system-ui,sans-serif">
+
+<header style="position:absolute;left:0;right:0;top:0;z-index:20;padding:{{hdrPad}};display:flex;align-items:center;gap:12px">
+<a href="#" aria-label="Cerrar" style="width:44px;height:44px;flex:none;border-radius:12px;background:rgba(18,21,30,.85);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<div style="flex:1;display:flex;flex-direction:column;min-width:0;align-items:{{hdrAlign}}"><span style="font-family:Unbounded,sans-serif;font-size:{{hdrSize}}px;font-weight:700">Caja Vendaval</span><span style="font-size:11.5px;color:#A3AABD">{{hdrSub}}</span></div>
+<sc-if value="{{canSkip}}" hint-placeholder-val="{{ false }}"><button onClick="{{skip}}" style="height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(18,21,30,.9);box-shadow:inset 0 0 0 1px #2C3245;color:#EEF0F6;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px">Saltar<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"></path></svg></button></sc-if>
+<sc-if value="{{noSkip}}" hint-placeholder-val="{{ true }}"><span style="width:44px;flex:none"></span></sc-if>
+</header>
+
+<sc-if value="{{showCase}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:50%;top:{{caseTop}}px;width:240px;height:240px;margin-left:-120px;transform:scale({{caseScale}});transform-origin:50% 50%">
+<div aria-hidden="true" style="position:absolute;left:-60px;top:-40px;width:360px;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(127,178,201,.3),transparent)"></div>
+<div class="{{floatCls}}" style="position:absolute;inset:0">
+<div style="position:absolute;inset:0;{{caseOut}}">
+<div aria-hidden="true" style="position:absolute;left:40px;top:-170px;width:160px;height:280px;transform-origin:50% 100%;background:linear-gradient(0deg,rgba(244,241,234,.85),rgba(170,215,235,.35) 45%,transparent);clip-path:polygon(30% 100%,70% 100%,100% 0,0 0);filter:blur(4px);opacity:0;{{beam}}"></div>
+<div role="img" aria-label="Caja Vendaval" style="position:absolute;left:14px;top:96px;width:212px;height:118px;border-radius:8px 8px 18px 18px;background:linear-gradient(165deg,#9BC3D6,#7FB2C9 34%,#24323B);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2),inset 0 -10px 0 rgba(0,0,0,.24),0 22px 50px rgba(0,0,0,.6)">
+<span style="position:absolute;left:22px;top:12px;width:5px;height:88px;border-radius:3px;background:rgba(0,0,0,.2)"></span>
+<span style="position:absolute;right:22px;top:12px;width:5px;height:88px;border-radius:3px;background:rgba(0,0,0,.2)"></span>
+<span style="position:absolute;left:76px;top:26px;width:60px;height:60px;border-radius:15px;background:#0A0C12;box-shadow:inset 0 0 0 1.5px #C2DCE8;display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:18px;color:#C2DCE8">VD</span>
+</div>
+<div style="position:absolute;left:8px;top:50px;width:224px;height:52px;transform-origin:15% 100%;{{lid}}">
+<span style="position:absolute;left:78px;top:-20px;width:68px;height:26px;border-radius:14px 14px 0 0;box-shadow:inset 0 0 0 6px #2A3A44"></span>
+<span style="position:absolute;inset:0;border-radius:18px 18px 6px 6px;background:linear-gradient(170deg,#C2DCE8,#8FBDD2 40%,#4F7586);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3),0 4px 0 rgba(6,7,11,.5)"></span>
+<span style="position:absolute;left:34px;top:34px;width:26px;height:20px;border-radius:4px;background:#1A1E2A;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)"></span>
+<span style="position:absolute;right:34px;top:34px;width:26px;height:20px;border-radius:4px;background:#1A1E2A;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)"></span>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isOpening}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;inset:0;z-index:15;background:#F4F1EA;opacity:0;pointer-events:none;animation:rl-whiteout 1.3s ease-out forwards"></div></sc-if>
+
+<sc-if value="{{showStrip}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;top:{{stripTop}}px;height:{{trackH}}px;animation:rl-stripin .45s cubic-bezier(.2,.8,.2,1)">
+<div aria-hidden="true" style="position:absolute;left:0;right:0;top:12px;bottom:12px;background:linear-gradient(180deg,rgba(18,21,30,0),rgba(18,21,30,.9) 20%,rgba(18,21,30,.9) 80%,rgba(18,21,30,0))"></div>
+<div style="position:absolute;left:0;right:0;top:20px;height:{{H}}px;overflow:visible;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)">
+<div role="list" aria-label="Objetos de la caja pasando por el marcador" style="display:flex;gap:{{G}}px;height:{{H}}px;transform:translateX({{x}}px);transition:{{trans}};will-change:transform">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+<div role="listitem" aria-label="{{it.alt}}" style="position:relative;flex:none;width:{{it.w}}px;height:{{it.h}}px;border-radius:10px;overflow:hidden;background:radial-gradient(70% 85% at 50% 100%,{{it.glow}},transparent 72%),linear-gradient(180deg,{{it.bgA}},{{it.bgB}});box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,box-shadow .45s;{{it.land}}">
+<sc-if value="{{it.normal}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 120 48" aria-hidden="true" style="width:84%;height:auto;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))"><path d="{{it.gun}}" fill="{{it.fill}}" stroke="{{it.stroke}}" stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd"></path></svg></sc-if>
+<sc-if value="{{it.gold}}" hint-placeholder-val="{{ false }}"><span style="font-size:{{it.star}}px;line-height:1;color:#F7D774;text-shadow:0 0 16px rgba(242,193,78,.8)">★</span></sc-if>
+<span style="position:absolute;left:0;right:0;bottom:0;height:4px;background:{{it.bar}}"></span>
+</div>
+</sc-for>
+</div>
+</div>
+<div aria-hidden="true" class="{{tkCls}}" style="position:absolute;left:50%;top:4px;bottom:4px;width:3px;margin-left:-1.5px;border-radius:2px;background:#F4F1EA;box-shadow:0 0 10px 1px rgba(244,241,234,.4);z-index:3;animation-duration:.2s;animation-timing-function:ease-out"></div>
+<div aria-hidden="true" style="position:absolute;left:50%;top:0;margin-left:-8px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #F4F1EA;z-index:3"></div>
+<div aria-hidden="true" style="position:absolute;left:50%;bottom:0;margin-left:-8px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid #F4F1EA;z-index:3"></div>
+</div>
+<div style="position:absolute;left:0;right:0;top:{{belowTop}}px;display:flex;flex-direction:column;align-items:center;gap:10px">
+<span class="{{tkSndCls}}" style="height:28px;padding:0 12px;border-radius:999px;background:rgba(18,21,30,.9);box-shadow:inset 0 0 0 1px #2C3245;display:flex;align-items:center;gap:7px;font-size:12px;color:#A3AABD;animation-duration:.22s"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>tic <span class="mono" style="color:#EEF0F6">{{tick}}</span></span>
+<span style="font-size:12.5px;color:#7D849A">{{belowHint}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{canSkip}}" hint-placeholder-val="{{ false }}"><button onClick="{{skip}}" aria-label="Saltar al resultado" style="position:absolute;left:0;right:0;top:110px;bottom:0;z-index:10;border:0;background:transparent;cursor:pointer"></button></sc-if>
+
+<sc-if value="{{isPause}}" hint-placeholder-val="{{ false }}">
+<div aria-live="polite" style="position:absolute;inset:0;z-index:12;background:rgba(6,7,11,.92);display:flex;align-items:center;justify-content:center">
+<div aria-hidden="true" style="position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,193,78,.55),rgba(242,193,78,.08) 60%,transparent);animation:rv-core 1.6s cubic-bezier(.4,0,.2,1) forwards"></div>
+<span style="position:relative;font-size:64px;line-height:1;color:#F7D774;text-shadow:0 0 30px rgba(242,193,78,.9);animation:rv-beat .55s ease-in-out infinite">★</span>
+<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Ha salido algo excepcional</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isReveal}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:12;background:{{rvBg}}">
+<sc-if value="{{fxGold}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position:absolute;left:50%;top:{{rayTop}}px;width:1600px;height:1600px;margin:-800px 0 0 -800px;background:repeating-conic-gradient(from 0deg,rgba(242,193,78,.3) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(closest-side,#000 18%,transparent 62%);mask-image:radial-gradient(closest-side,#000 18%,transparent 62%);animation:rv-rays 22s linear infinite"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden">
+<sc-for list="{{parts}}" as="p" hint-placeholder-count="30"><span style="position:absolute;left:{{p.l}}%;bottom:-20px;width:{{p.s}}px;height:{{p.s}}px;border-radius:50%;background:{{p.c}};box-shadow:0 0 8px {{p.c}};opacity:0;animation:rv-rise {{p.d}}s linear {{p.dl}}s infinite"></span></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{fxWave}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position:absolute;left:50%;top:{{rayTop}}px;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;box-shadow:0 0 0 6px rgba(255,93,93,.9),0 0 50px 10px rgba(255,93,93,.6);opacity:0;animation:rv-wave 1.1s cubic-bezier(.2,.7,.3,1) .05s"></div>
+<div aria-hidden="true" style="position:absolute;left:50%;top:{{rayTop}}px;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,93,93,.7);opacity:0;animation:rv-wave 1.3s cubic-bezier(.2,.7,.3,1) .3s"></div>
+</sc-if>
+<div class="{{shakeCls}}" style="position:absolute;inset:0;display:flex;flex-direction:{{rvDir}};align-items:center;justify-content:center;gap:{{rvGap}}px;padding:{{rvPad}};box-sizing:border-box;animation-duration:.55s">
+<div style="position:relative;flex:none;width:{{bigW}}px;height:{{bigH}}px;border-radius:18px;overflow:hidden;background:radial-gradient(70% 85% at 50% 100%,{{wGlow}},transparent 72%),linear-gradient(180deg,{{wA}},{{wB}});box-shadow:inset 0 0 0 1.5px {{wEdge}},0 0 60px {{wHalo}},0 30px 60px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;animation:rv-in .7s cubic-bezier(.2,.9,.25,1.1) both">
+<svg viewBox="0 0 120 48" role="img" aria-label="{{wAlt}}" style="width:86%;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))"><path d="{{wGun}}" fill="{{wFill}}" stroke="{{wStroke}}" stroke-width="1" stroke-linejoin="round" fill-rule="evenodd"></path></svg>
+<sc-if value="{{wSt}}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;left:12px;top:12px;height:24px;padding:0 8px;border-radius:6px;background:rgba(10,12,18,.85);box-shadow:inset 0 0 0 1px rgba(255,159,67,.65);color:#FF9F43;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px">ST™ <span style="color:#EEF0F6">0000</span></span></sc-if>
+<span style="position:absolute;left:0;right:0;bottom:0;height:6px;background:{{wC}}"></span>
+</div>
+<div style="display:flex;flex-direction:column;align-items:{{infoAlign}};gap:14px;max-width:{{infoW}}px;text-align:{{infoText}};animation:rv-up .5s .35s ease-out both">
+<div style="display:flex;flex-direction:column;align-items:{{infoAlign}};gap:6px">
+<span style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:{{wC}}">{{wTier}}</span>
+<h2 style="margin:0;font-family:Unbounded,sans-serif;font-size:{{titleSize}}px;line-height:1.2;font-weight:700"><span style="color:#A3AABD">{{wArma}} |</span> {{wSkin}}</h2>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:{{infoAlign}}">
+<sc-if value="{{wNew}}" hint-placeholder-val="{{ true }}"><span style="height:28px;padding:0 10px;border-radius:999px;background:#F4F1EA;color:#0A0C12;font-size:12px;font-weight:800;display:flex;align-items:center">¡NUEVO!</span></sc-if>
+<span style="height:28px;padding:0 10px;border-radius:999px;background:rgba(18,21,30,.9);box-shadow:inset 0 0 0 1px #2C3245;font-size:12px;display:flex;align-items:center;gap:7px">{{wWear}} <span class="mono" style="color:#A3AABD">{{wFloat}}</span></span>
+<sc-if value="{{wSt}}" hint-placeholder-val="{{ false }}"><span style="height:28px;padding:0 10px;border-radius:999px;background:rgba(255,159,67,.12);box-shadow:inset 0 0 0 1px rgba(255,159,67,.6);color:#FF9F43;font-size:12px;font-weight:700;display:flex;align-items:center">StatTrak™</span></sc-if>
+</div>
+<div role="img" aria-label="{{floatAlt}}" style="position:relative;width:{{floatW}}px;height:6px;border-radius:999px;background:linear-gradient(90deg,#EEF0F6 0 7%,#C3C8D6 7% 15%,#8C93A8 15% 38%,#5E6579 38% 45%,#3A4055 45% 100%)"><span style="position:absolute;left:{{floatPct}}%;top:-5px;width:2px;height:16px;margin-left:-1px;border-radius:1px;background:#F4F1EA;box-shadow:0 0 6px rgba(244,241,234,.8)"></span></div>
+<div style="display:flex;flex-direction:{{btnDir}};gap:10px;width:{{btnW}};margin-top:6px">
+<button onClick="{{again}}" style="height:54px;padding:0 22px;border:0;border-radius:15px;background:#F4F1EA;color:#0A0C12;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px">Otra caja<span class="mono" style="font-size:12px;font-weight:500;padding:3px 8px;border-radius:999px;background:rgba(10,12,18,.08)">✦ 250</span></button>
+<button onClick="{{convert}}" aria-pressed="{{converted}}" style="height:48px;padding:0 18px;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1px #2C3245;color:#EEF0F6;font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px">{{convLabel}}<span class="mono" style="font-size:12px;font-weight:500;color:#F7D774">{{convDust}}</span></button>
+<a href="#" style="height:44px;padding:0 10px;border-radius:12px;color:#EEF0F6;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">Ver en el inventario<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+</div>
+</div>
+</div>
+<sc-if value="{{fxFlash}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 50% 40%,#FFFFFF,{{wC}} 55%,transparent);opacity:0;animation:rv-flash .75s ease-out"></div></sc-if>
+<sc-if value="{{fxGold}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 55% at 50% 40%,#FFF6D8,rgba(242,193,78,.7) 50%,transparent);opacity:0;animation:rv-flash 1s ease-out"></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isIdle}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:5;padding:{{idlePad}};display:flex;flex-direction:column;align-items:center;gap:12px">
+<sc-if value="{{forced}}" hint-placeholder-val="{{ false }}"><span style="height:26px;padding:0 10px;border-radius:999px;box-shadow:inset 0 0 0 1px #2C3245;font-size:11.5px;color:#A3AABD;display:flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:{{forcedC}}"></span>Prototipo · forzando {{forcedN}}</span></sc-if>
+<button onClick="{{open}}" style="width:{{openW}};height:58px;border:0;border-radius:18px;background:#F4F1EA;color:#0A0C12;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 32px rgba(244,241,234,.16),inset 0 -2px 0 rgba(0,0,0,.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0C12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"></rect><path d="M3 12h18M9 8V5h6v3"></path></svg>Abrir caja<span class="mono" style="font-size:12px;font-weight:500;padding:3px 8px;border-radius:999px;background:rgba(10,12,18,.08)">✦ 250</span></button>
+<span style="font-size:12px;color:#7D849A">Grado militar 79,92 % · ★ 0,26 %</span>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"modo":{"editor":"enum","options":["movil","escritorio"],"default":"movil"},"forzar":{"editor":"enum","options":["aleatoria","mil","res","cla","cov","exc"],"default":"aleatoria"},"reducir":{"editor":"boolean","default":false},"runKey":{"editor":null,"default":0},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.timers = [];
+    this.state = { phase: 'idle', items: [], x: 0, trans: 'none', tick: 0, win: null, converted: false };
+  }
+  componentWillUnmount() { this.clear(); }
+  componentDidUpdate(prev) { if ((prev.runKey ?? 0) !== (this.props.runKey ?? 0)) this.start(); }
+  clear() { this.timers.forEach((t) => clearTimeout(t)); this.timers = []; }
+  after(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+  dims() {
+    const d = (this.props.modo ?? 'movil') === 'escritorio';
+    return d ? { d, cw: 1440, ch: 900, W: 172, H: 132, G: 8 } : { d, cw: 390, ch: 844, W: 112, H: 88, G: 6 };
+  }
+  reduced() {
+    if (this.props.reducir) return true;
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  tiers() {
+    return {
+      mil: { n: 'Grado militar', c: '#5B9BFF', dust: 10 },
+      res: { n: 'Restringido', c: '#A77BFF', dust: 40 },
+      cla: { n: 'Clasificado', c: '#F06FC8', dust: 120 },
+      cov: { n: 'Encubierto', c: '#FF5D5D', dust: 400 },
+      exc: { n: '★ Objeto excepcional', c: '#F2C14E', dust: 2500 }
+    };
+  }
+  pool() {
+    return [
+      ['AK-47', 'Tormenta Áurea', 'rifle', 'cov', 0], ['AWP', 'Ojo de Halcón', 'sniper', 'cov', 0],
+      ['M4A1', 'Cristal Polar', 'rifle', 'cla', 0], ['Desert Eagle', 'Brasa Viva', 'pistol', 'cla', 1], ['P90', 'Circuito', 'smg', 'cla', 0],
+      ['FAMAS', 'Medianoche', 'rifle', 'res', 1], ['MP7', 'Coral', 'smg', 'res', 1], ['USP-S', 'Relámpago', 'pistol', 'res', 1], ['Nova', 'Basalto', 'shotgun', 'res', 0],
+      ['Glock-18', 'Ondas', 'pistol', 'mil', 1], ['MAC-10', 'Neón Ácido', 'smg', 'mil', 1], ['Galil AR', 'Duna', 'rifle', 'mil', 1], ['SSG 08', 'Musgo', 'sniper', 'mil', 0], ['XM1014', 'Óxido', 'shotgun', 'mil', 1], ['P250', 'Grafito', 'pistol', 'mil', 1],
+      ['★ Cuchillo mariposa', 'Ocaso', 'knife', 'exc', 0], ['★ Karambit', 'Aurora', 'knife', 'exc', 0], ['★ Guantes de conductor', 'Brasa', 'glove', 'exc', 0]
+    ];
+  }
+  roll() {
+    const r = Math.random() * 100;
+    if (r < 0.26) return 'exc';
+    if (r < 0.90) return 'cov';
+    if (r < 4.10) return 'cla';
+    if (r < 20.08) return 'res';
+    return 'mil';
+  }
+  make(t) {
+    const opts = this.pool().filter((s) => s[3] === t);
+    const s = opts[Math.floor(Math.random() * opts.length)];
+    return { arma: s[0], skin: s[1], kind: s[2], tier: t, owned: !!s[4] };
+  }
+  rollWear() {
+    const C = [['Recién fabricado', 0, 0.07, 10], ['Casi nuevo', 0.07, 0.15, 25], ['Algo desgastado', 0.15, 0.38, 35], ['Bastante desgastado', 0.38, 0.45, 15], ['Deplorable', 0.45, 1, 15]];
+    let r = Math.random() * 100;
+    for (const c of C) { r -= c[3]; if (r < 0) { const f = c[1] + Math.random() * (c[2] - c[1]); return { n: c[0], f }; } }
+    return { n: 'Deplorable', f: 0.71 };
+  }
+  sampler(a, b, c, d) {
+    const N = 900, xs = [], ys = [];
+    for (let i = 0; i <= N; i++) { const s = i / N, m = 1 - s; xs.push(3 * m * m * s * a + 3 * m * s * s * c + s * s * s); ys.push(3 * m * m * s * b + 3 * m * s * s * d + s * s * s); }
+    return (p) => { for (let i = 0; i <= N; i++) if (ys[i] >= p) return xs[i]; return 1; };
+  }
+  start() {
+    this.clear();
+    const f = this.props.forzar ?? 'aleatoria';
+    const wt = f === 'aleatoria' ? this.roll() : f;
+    const WIN = 52;
+    const items = Array.from({ length: 60 }, (_, i) => this.make(i === WIN ? wt : this.roll()));
+    for (let i = 0; i < 60; i++) if (i !== WIN && Math.abs(i - WIN) > 2 && items[i].tier === 'exc') items[i] = this.make('mil');
+    if (wt !== 'exc' && Math.random() < 0.6) items[WIN + (Math.random() < 0.5 ? -1 : 1)] = this.make('exc');
+    if (Math.random() < 0.5) { const j = WIN + (Math.random() < 0.5 ? 2 : -2); if (items[j].tier === 'mil') items[j] = this.make('cov'); }
+    const w = items[WIN];
+    const win = { ...w, wear: this.rollWear(), st: Math.random() < 0.1, isNew: !w.owned };
+    const nudge = Math.random() < 0.45;
+    const { cw, W, G } = this.dims(); const P = W + G;
+    const pos0 = 2 * P + W / 2;
+    const base = { items, win, nudge, tick: 0, converted: false };
+    if (this.reduced()) { this.setState({ ...base, phase: 'reveal', x: cw / 2 - (WIN * P + W / 2), trans: 'none' }); return; }
+    this.setState({ ...base, phase: 'opening', x: cw / 2 - pos0, trans: 'none' });
+    this.after(1300, () => this.spin());
+  }
+  spin() {
+    const { cw, W, G } = this.dims(); const P = W + G; const WIN = 52;
+    const nudge = this.state.nudge;
+    const pos0 = 2 * P + W / 2; const winLeft = WIN * P;
+    const pos1 = nudge ? winLeft - G / 2 - 1 - Math.random() * 2 : winLeft + W * (0.18 + Math.random() * 0.64);
+    const pos2 = winLeft + 7 + Math.random() * W * 0.16;
+    const X = (p) => cw / 2 - p;
+    const D1 = 6300, D2 = 700, T0 = 60;
+    this.setState({ phase: 'spin', x: X(pos0), trans: 'none' });
+    this.after(T0, () => this.setState({ x: X(pos1), trans: `transform ${D1}ms cubic-bezier(.05,.75,.12,1)` }));
+    const ease = this.sampler(0.05, 0.75, 0.12, 1);
+    for (let k = 3; k * P <= pos1; k++) { const p = (k * P - pos0) / (pos1 - pos0); this.after(T0 + ease(p) * D1, () => this.tickOnce()); }
+    if (nudge) {
+      const t1 = T0 + D1 + 260;
+      this.after(t1, () => this.setState({ x: X(pos2), trans: `transform ${D2}ms cubic-bezier(.45,0,.2,1)` }));
+      this.after(t1 + D2 * 0.42, () => this.tickOnce());
+      this.after(t1 + D2 + 150, () => this.land());
+    } else this.after(T0 + D1 + 220, () => this.land());
+  }
+  tickOnce() { this.setState({ tick: this.state.tick + 1 }); }
+  land() {
+    this.setState({ phase: 'land' });
+    const gold = this.state.win && this.state.win.tier === 'exc';
+    this.after(950, () => { if (gold) { this.setState({ phase: 'pause' }); this.after(1700, () => this.reveal()); } else this.reveal(); });
+  }
+  reveal() {
+    this.clear();
+    this.setState({ phase: 'reveal' });
+    if (this.state.win && this.state.win.tier === 'cov' && !this.reduced()) { try { navigator.vibrate && navigator.vibrate([70, 40, 120]); } catch (e) {} }
+  }
+  skip() {
+    this.clear();
+    const { cw, W, G } = this.dims();
+    this.setState({ phase: 'reveal', x: cw / 2 - (52 * (W + G) + W / 2), trans: 'none' });
+  }
+  renderVals() {
+    const { d, cw, ch, W, H, G } = this.dims();
+    const st = this.state; const ph = st.phase;
+    const TI = this.tiers();
+    const mix = (h, t, a) => { const p = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = p(h), B = p(t); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * a).toString(16).padStart(2, '0')).join(''); };
+    const GUN = {
+      rifle: 'M2 22 L24 18 H64 L66 15 H76 V18 H110 V21 H118 V24 H110 V26 H80 L77 28 H71 L66 41 L58 39 L62 28 H56 L53 36 H46 L48 28 H30 L24 33 H2 Z',
+      pistol: 'M22 10 H94 V16 H98 V24 H58 L55 28 H49 L43 44 H29 L35 26 H30 L27 22 H22 Z',
+      smg: 'M8 20 H24 L28 16 H80 V20 H104 V24 H98 V27 H80 L78 30 H72 L69 44 H61 L63 30 H55 L53 42 H45 L47 30 H30 L26 34 H8 Z',
+      sniper: 'M2 24 L22 19 H54 L56 15 H76 V19 H118 V22 H76 V25 H70 L67 28 H61 L57 38 H50 L53 28 H24 L20 32 H2 Z M50 9 H78 V14 H50 Z',
+      shotgun: 'M2 23 L26 18 H106 V21 H118 V24 H106 V26 H62 L60 29 H52 L46 40 H38 L43 29 H26 L22 33 H2 Z M66 27 H88 V31 H66 Z',
+      knife: 'M8 30 Q8 25 14 25 H46 L52 23 Q84 16 114 6 Q104 24 78 32 L54 35 L50 38 H14 Q8 37 8 30 Z M18 28 H40 V32 H18 Z',
+      glove: 'M26 42 V22 Q26 14 34 14 H56 L60 8 H68 L66 14 H78 L82 8 H90 L88 15 Q100 18 108 26 Q112 31 106 33 L94 32 V42 Z'
+    };
+    const landing = ph === 'land' || ph === 'pause' || ph === 'reveal';
+    const items = st.items.map((it, i) => {
+      const t = TI[it.tier]; const isWin = i === 52;
+      return {
+        w: W, h: H, gun: GUN[it.kind], fill: mix(t.c, '#FFFFFF', 0.28), stroke: mix(t.c, '#000000', 0.6),
+        bgA: mix(t.c, '#0A0C12', 0.55), bgB: mix(t.c, '#0A0C12', 0.86), glow: t.c + '66', bar: t.c,
+        gold: it.tier === 'exc', normal: it.tier !== 'exc', star: Math.round(H * 0.5),
+        land: landing ? (isWin ? `transform:scale(1.14) translateY(-6px);box-shadow:0 0 0 2px ${t.c},0 0 30px ${t.c}aa;z-index:2` : 'opacity:.25') : '',
+        alt: it.tier === 'exc' ? 'Objeto excepcional' : `${it.arma} | ${it.skin}, ${t.n}`
+      };
+    });
+    const win = st.win || { arma: 'AK-47', skin: 'Tormenta Áurea', kind: 'rifle', tier: 'cov', wear: { n: 'Casi nuevo', f: 0.0874 }, st: false, isNew: true };
+    const wt = TI[win.tier]; const wc = wt.c;
+    const bigW = d ? 360 : 260; const bigH = Math.round(bigW * 0.72);
+    const forced = (this.props.forzar ?? 'aleatoria') !== 'aleatoria';
+    const parts = Array.from({ length: 30 }, (_, i) => ({ l: (i * 37) % 100, s: 3 + (i * 7) % 6, d: 2.6 + (i % 5) * 0.5, dl: ((i * 13) % 30) / 10, c: i % 3 ? '#F7D774' : '#FFF3C4' }));
+    const running = ph === 'opening' || ph === 'spin' || ph === 'land' || ph === 'pause';
+    const stripTop = d ? 330 : 300;
+    const trackH = H + 40;
+    const fl = win.wear.f;
+    return {
+      cw, chh: ch, W, H, G, items, x: st.x, trans: st.trans, tick: st.tick,
+      rmCls: this.reduced() ? 'rm' : '',
+      hdrPad: d ? '28px 40px' : '44px 16px 0', hdrAlign: d ? 'flex-start' : 'center', hdrSize: d ? 20 : 15,
+      hdrSub: { idle: 'Caja de armas · 15 skins + ★', opening: 'Abriendo…', spin: 'Toca en cualquier sitio para saltar', land: '…', pause: '…', reveal: wt.n }[ph],
+      canSkip: running, noSkip: !running,
+      isIdle: ph === 'idle', isOpening: ph === 'opening', isPause: ph === 'pause', isReveal: ph === 'reveal',
+      showCase: ph === 'idle' || ph === 'opening', caseTop: d ? 250 : 230, caseScale: d ? 1.35 : 1,
+      floatCls: ph === 'idle' ? 'rl-float' : '',
+      lid: ph === 'opening' ? 'animation:rl-lid .75s cubic-bezier(.3,.6,.3,1) .1s forwards' : '',
+      beam: ph === 'opening' ? 'animation:rl-beam 1.1s ease-out .3s forwards' : '',
+      caseOut: ph === 'opening' ? 'animation:rl-caseout 1.3s ease-in forwards' : '',
+      showStrip: ph === 'spin' || ph === 'land' || ph === 'pause',
+      stripTop, trackH, belowTop: stripTop + trackH + 24,
+      belowHint: ph === 'land' ? '¡Ya está!' : 'Cada tic es un objeto que cruza el marcador',
+      tkCls: st.tick % 2 ? 'tk-a' : 'tk-b', tkSndCls: st.tick % 2 ? 'tks-a' : 'tks-b',
+      skip: () => this.skip(), open: () => this.start(), again: () => this.start(),
+      convert: () => this.setState({ converted: true }), converted: st.converted ? 'true' : 'false',
+      convLabel: st.converted ? 'Convertido en polvo' : 'Convertir en polvo', convDust: '+' + String(wt.dust).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ✦',
+      forced, forcedN: forced ? TI[this.props.forzar].n : '', forcedC: forced ? TI[this.props.forzar].c : '#232838',
+      openW: d ? '360px' : '100%', idlePad: d ? '0 40px 80px' : '0 16px 44px',
+      rvBg: `radial-gradient(${d ? '55% 70%' : '90% 55%'} at ${d ? '34% 50%' : '50% 36%'},${wc}${win.tier === 'mil' ? '33' : '55'},transparent 70%),#06070B`,
+      rayTop: d ? 450 : 300,
+      fxFlash: win.tier === 'res' || win.tier === 'cla', fxWave: win.tier === 'cov', fxGold: win.tier === 'exc',
+      shakeCls: win.tier === 'cov' ? 'fxs' : '', parts,
+      rvDir: d ? 'row' : 'column', rvGap: d ? 64 : 22, rvPad: d ? '100px 120px' : '120px 20px 36px',
+      bigW, bigH, wC: wc, wGlow: wc + '88', wA: mix(wc, '#0A0C12', 0.5), wB: mix(wc, '#0A0C12', 0.85), wEdge: wc + 'aa', wHalo: wc + '55',
+      wGun: GUN[win.kind], wFill: mix(wc, '#FFFFFF', 0.3), wStroke: mix(wc, '#000000', 0.6),
+      wAlt: `${win.arma} | ${win.skin}`, wTier: wt.n, wArma: win.arma, wSkin: win.skin,
+      wNew: win.isNew, wSt: win.st, wWear: win.wear.n, wFloat: fl.toFixed(4).replace('.', ','),
+      floatPct: Math.round(fl * 1000) / 10, floatAlt: `Float ${fl.toFixed(4).replace('.', ',')} en la escala de desgaste`,
+      floatW: d ? 300 : 220,
+      infoAlign: d ? 'flex-start' : 'center', infoText: d ? 'left' : 'center', infoW: d ? 520 : 350, titleSize: d ? 30 : 21,
+      btnDir: d ? 'row' : 'column', btnW: d ? 'auto' : '100%'
+    };
+  }
+}
+</script>
+</body>
+</html>

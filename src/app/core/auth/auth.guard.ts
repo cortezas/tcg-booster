@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
+import { isDemoTestGames } from '../config/demo-mode';
 import { GAMES } from '../data/games';
 import { AuthService } from './auth.service';
 
@@ -35,7 +36,7 @@ export const adminGuard: CanActivateFn = async () => {
 /** Juegos en pruebas (`adminOnly`): solo el admin entra; el resto vuelve al inicio. */
 export const gameGuard: CanActivateFn = async (route) => {
   const game = GAMES.find((g) => g.id === route.paramMap.get('gameId'));
-  if (!game?.adminOnly) return true;
+  if (!game?.adminOnly || isDemoTestGames()) return true;
   const auth = inject(AuthService);
   const home = inject(Router).createUrlTree(['/']);
   if (!auth.enabled) return home;

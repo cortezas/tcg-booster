@@ -11,6 +11,7 @@ import { GUNDAM_RARITY_TIERS } from '../src/app/core/data/adapters/gundam/gundam
 import { ANIME_RARITY_TIERS } from '../src/app/core/data/adapters/anime/anime-rarities';
 import { COMICS_RARITY_TIERS } from '../src/app/core/data/adapters/comics/comics-rarities';
 import { LOL_RARITY_TIERS } from '../src/app/core/data/adapters/lol/lol-rarities';
+import { CS2_RARITY_TIERS } from '../src/app/core/data/adapters/cs2/cs2-rarities';
 import { LORCANA_RARITY_TIERS } from '../src/app/core/data/adapters/lorcana/lorcana-rarities';
 import { magicRarityTier } from '../src/app/core/data/adapters/magic/magic-rarities';
 import { onePieceRarityTier } from '../src/app/core/data/adapters/one-piece/one-piece-rarities';
@@ -45,6 +46,7 @@ export const GAMES: { id: string; tierOf: (r: string) => RarityTier; configs: Pa
   { id: 'dragon-ball-fw', tierOf: dragonBallRarityTier, configs: cfg('dragon-ball-fw') },
   { id: 'comics', tierOf: fromMap(COMICS_RARITY_TIERS), configs: cfg('comics') },
   { id: 'anime', tierOf: fromMap(ANIME_RARITY_TIERS), configs: cfg('anime') },
+  { id: 'cs2', tierOf: fromMap(CS2_RARITY_TIERS), configs: cfg('cs2') },
   ...AUTO_GAMES.map((g) => ({ id: g.id, tierOf: (r: string) => autoRarityTier(g.id, g.tiers, r), configs: g.packConfigs })),
 ];
 

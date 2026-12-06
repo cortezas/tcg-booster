@@ -260,6 +260,7 @@ export class CollectionService {
         isNew,
         imageSmall: p.card.imageSmall,
         ...(p.serial ? { serial: p.serial } : {}),
+        ...(p.float !== undefined ? { float: p.float } : {}),
       };
     });
 

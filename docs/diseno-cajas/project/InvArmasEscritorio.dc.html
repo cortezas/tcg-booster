@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inventario con armas — ordenador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+a{color:#5BC8F5}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+input::placeholder{color:#7D849A}
+input[type=checkbox]{accent-color:#F4F1EA;width:16px;height:16px;margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1000px;overflow:hidden;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex">
+
+<aside style="width:240px;flex:none;box-sizing:border-box;padding:28px 14px;background:#0D1017;box-shadow:inset -1px 0 0 #1F2433;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 10px;margin-bottom:14px"><span style="width:34px;height:34px;border-radius:10px;background:#F4F1EA;color:#0A0C12;display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-weight:700;font-size:12px">TB</span><span style="font-family:Unbounded,sans-serif;font-weight:600;font-size:16px">TCG Booster</span></div>
+<sc-for list="{{groups}}" as="grp" hint-placeholder-count="3">
+<nav aria-label="{{grp.t}}" style="display:flex;flex-direction:column;gap:2px">
+<span style="padding:4px 12px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7D849A;font-weight:700">{{grp.t}}</span>
+<sc-for list="{{grp.items}}" as="it" hint-placeholder-count="3">
+<a href="#" aria-current="{{it.cur}}" style="text-decoration:none;display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:12px;background:{{it.bg}};color:{{it.fg}};font-size:14px;font-weight:{{it.fw}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"></path></svg><span style="flex:1">{{it.l}}</span><sc-if value="{{it.hasTag}}" hint-placeholder-val="{{ false }}"><span style="padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,122,122,.15);color:#FF9C9C">{{it.tag}}</span></sc-if></a>
+</sc-for>
+</nav>
+</sc-for>
+</aside>
+
+<sc-if value="{{isObj}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Filtros" style="width:268px;flex:none;box-sizing:border-box;padding:30px 22px;box-shadow:inset -1px 0 0 #1A1E2A;display:flex;flex-direction:column;gap:20px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:15px;font-weight:700">Filtros</h2><button style="border:0;background:none;color:#5BC8F5;font-size:12px;font-weight:600;padding:0">Limpiar</button></div>
+<sc-for list="{{facets}}" as="fc" hint-placeholder-count="4">
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<legend style="padding:0 0 8px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7D849A;font-weight:700">{{fc.t}}</legend>
+<sc-for list="{{fc.opts}}" as="o" hint-placeholder-count="4">
+<label style="display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer"><input type="checkbox" defaultChecked="{{o.on}}"><span style="width:8px;height:8px;border-radius:50%;background:{{o.c}};flex:none"></span><span style="flex:1">{{o.l}}</span><span class="mono" style="font-size:11.5px;color:#7D849A">{{o.n}}</span></label>
+</sc-for>
+</fieldset>
+</sc-for>
+</section>
+</sc-if>
+
+<main style="flex:1;min-width:0;padding:30px 36px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;align-items:center;gap:16px">
+<div style="flex:1;display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:30px;font-weight:700;letter-spacing:-0.02em">Inventario</h1>
+<span style="font-size:13px;color:#A3AABD"><span class="mono" style="color:#EEF0F6">4.131</span> objetos · <span class="mono" style="color:#EEF0F6">2.896</span> distintos · <span class="mono" style="color:#6FD6A3">1.284 €</span> · <span class="mono" style="color:#F7D774">✦ 18.320</span> en armas · <span class="mono" style="color:#EEF0F6">1.236</span> repetidos</span>
+</div>
+<div role="tablist" aria-label="Vista" style="display:flex;padding:4px;border-radius:12px;background:#12151E">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="2"><button role="tab" aria-selected="{{v.on}}" onClick="{{v.pick}}" style="height:34px;padding:0 14px;border:0;border-radius:9px;background:{{v.bg}};color:{{v.fg}};font-size:13px;font-weight:600">{{v.l}}</button></sc-for>
+</div>
+<label style="display:flex;align-items:center;gap:10px;width:260px;height:42px;padding:0 14px;border-radius:12px;background:#12151E;box-shadow:inset 0 0 0 1px #2C3245"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A3AABD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input aria-label="Buscar en mis objetos" placeholder="Buscar en mis objetos" style="flex:1;border:0;background:transparent;color:#EEF0F6;font:inherit;font-size:14px;outline:none"></label>
+</div>
+
+<sc-if value="{{isObj}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 16px">
+<sc-for list="{{items}}" as="k" hint-placeholder-count="12">
+<a href="{{k.href}}" aria-label="{{k.aria}}" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:7px;min-width:0">
+<div style="position:relative;display:flex;justify-content:center">
+<sc-if value="{{k.isCard}}" hint-placeholder-val="{{ true }}"><dc-import name="FundidaCard" stars="{{k.stars}}" finish="{{k.finish}}" tier="{{k.tier}}" w="{{ 124 }}" card-name="{{k.n}}" art="{{k.art}}" mini="{{ true }}" hint-size="124px,173px"></dc-import></sc-if>
+<sc-if value="{{k.isArma}}" hint-placeholder-val="{{ false }}"><div style="width:124px"><dc-import name="ArmaTile" arma="{{k.arma}}" skin="{{k.skin}}" kind="{{k.kind}}" tier="{{k.tier}}" tier-name="{{k.tn}}" wear="{{k.wear}}" st="{{k.st}}" hint-size="124px,173px"></dc-import></div></sc-if>
+<sc-if value="{{k.dup}}" hint-placeholder-val="{{ false }}"><span class="mono" style="position:absolute;right:calc(50% - 54px);bottom:10px;padding:1px 7px;border-radius:6px;background:rgba(6,7,11,.85);font-size:11px">×{{k.q}}</span></sc-if>
+</div>
+<span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{k.n}}</span>
+<span style="display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:#A3AABD"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{k.g}}</span><span class="mono" style="flex:none;color:{{k.priceC}}">{{k.price}}</span></span>
+</a>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isExp}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:26px">
+<sc-for list="{{expGroups}}" as="g" hint-placeholder-count="2">
+<section style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;gap:12px"><h2 style="margin:0;font-size:16px;font-weight:700">{{g.t}}</h2><span style="font-size:12.5px;color:#A3AABD">{{g.n}}</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+<a href="#" aria-label="{{r.alt}}" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:16px;padding:16px;border-radius:18px;background:radial-gradient(60% 90% at 12% 50%,{{r.halo}},transparent 70%),#12151E">
+<div style="width:108px;height:80px;flex:none;display:flex;align-items:center;justify-content:center">
+<sc-if value="{{r.isCase}}" hint-placeholder-val="{{ true }}"><dc-import name="CajaArt" w="{{ 104 }}" c="{{r.c}}" ab="{{r.ab}}" case-name="{{r.n}}" hint-size="104px,75px"></dc-import></sc-if>
+<sc-if value="{{r.isPack}}" hint-placeholder-val="{{ false }}"><span style="width:52px;height:78px;border-radius:7px;background:linear-gradient(160deg,{{r.c}},#140E14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-family:Unbounded,sans-serif;font-size:11px;font-weight:700">{{r.ab}}</span></sc-if>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px">
+<strong style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.n}}</strong>
+<div style="display:flex;justify-content:space-between;font-size:12.5px"><span style="color:#A3AABD">{{r.sub}}</span><span class="mono" style="color:{{r.pc}}">{{r.prog}}</span></div>
+<div role="img" aria-label="{{r.alt}}" style="display:flex;gap:2px;height:6px"><sc-for list="{{r.segs}}" as="s" hint-placeholder-count="3"><span style="flex:{{s.f}};border-radius:3px;background:{{s.c}}"></span></sc-for></div>
+</div>
+</a>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vista":{"editor":"enum","options":["objetos","expansion"],"default":"objetos"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { vista: p.vista ?? 'objetos' }; }
+  renderVals() {
+    const I = {
+      games: 'M4 3h11v15H4zM18 6.5l2 .6-3.6 12.6-7.5-2.1', inv: 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
+      search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', social: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M19 8a3 3 0 0 1 0 6',
+      trade: 'M7 7h13l-3-3M17 17H4l3 3', duel: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2',
+      pass: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z', shop: 'M6 3h12l-1 4H7zM7 7v14h10V7M9 12h6',
+      user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'
+    };
+    const mk = (l, d, cur, tag) => ({ l, d, cur: cur ? 'page' : 'false', bg: cur ? '#1A1E2A' : 'transparent', fg: cur ? '#EEF0F6' : '#A3AABD', fw: cur ? 600 : 500, hasTag: !!tag, tag });
+    const TN = { '#FF5D5D': 'Encubierto', '#F06FC8': 'Clasificado', '#A77BFF': 'Restringido', '#5B9BFF': 'Grado militar', '#F2C14E': 'Objeto excepcional' };
+    const WN = { RF: 'Recién fabricado', CN: 'Casi nuevo', AD: 'Algo desgastado', BD: 'Bastante desgastado', DP: 'Deplorable' };
+    const raw = [
+      ['c', 'Corona Solar', 'Llama Obsidiana', '184,00 €', 1, 3, 'gold', '#F2C14E', 'ember'],
+      ['a', '★ Karambit', 'Aurora', 'knife', '#F2C14E', 'RF', false, 1, '✦ 2.500'],
+      ['c', 'Vórtice ex', 'Llama Obsidiana', '42,50 €', 4, 0, 'gold', '#F06FC8', 'violet'],
+      ['a', 'AK-47', 'Tormenta Áurea', 'rifle', '#FF5D5D', 'CN', true, 1, '✦ 400'],
+      ['c', 'Brasa', 'Base Set', '31,20 €', 1, 1, 'obsidian', '#FF8A5B', 'ember'],
+      ['a', 'Desert Eagle', 'Brasa Viva', 'pistol', '#F06FC8', 'AD', false, 2, '✦ 120'],
+      ['c', 'Shanks', 'Romance Dawn', '28,90 €', 2, 0, 'gold', '#F2C14E', 'ember'],
+      ['a', 'FAMAS', 'Medianoche', 'rifle', '#A77BFF', 'BD', true, 1, '✦ 40'],
+      ['c', 'Abisal', 'Mareas', '19,40 €', 1, 2, 'chrome', '#5B9BFF', 'ocean'],
+      ['a', 'MP7', 'Coral', 'smg', '#A77BFF', 'DP', false, 3, '✦ 40'],
+      ['a', 'USP-S', 'Relámpago', 'pistol', '#A77BFF', 'CN', false, 1, '✦ 40'],
+      ['c', 'Galerna', 'Mareas', '9,80 €', 1, 0, 'gold', '#A77BFF', 'leaf'],
+      ['a', 'MAC-10', 'Neón Ácido', 'smg', '#5B9BFF', 'RF', true, 2, '✦ 10'],
+      ['c', 'Nebulón', 'Base Set', '6,10 €', 2, 0, 'gold', '#F06FC8', 'violet'],
+      ['a', 'Glock-18', 'Ondas', 'pistol', '#5B9BFF', 'CN', false, 4, '✦ 10'],
+      ['c', 'Zoro', 'Romance Dawn', '4,30 €', 1, 0, 'gold', '#F06FC8', 'violet'],
+      ['a', 'XM1014', 'Óxido', 'shotgun', '#5B9BFF', 'AD', false, 1, '✦ 10'],
+      ['a', 'P250', 'Grafito', 'pistol', '#5B9BFF', 'BD', false, 2, '✦ 10']
+    ];
+    const items = raw.map((r) => r[0] === 'c'
+      ? { isCard: true, isArma: false, n: r[1], g: r[2], price: r[3], priceC: '#6FD6A3', q: r[4], dup: r[4] > 1, stars: r[5], finish: r[6], tier: r[7], art: r[8], href: '#', aria: `${r[1]}, ${r[2]}, ${r[3]}` }
+      : { isCard: false, isArma: true, arma: r[1], skin: r[2], kind: r[3], tier: r[4], tn: TN[r[4]], wear: r[5], st: r[6], q: r[7], dup: r[7] > 1, price: r[8], priceC: '#F7D774', n: `${r[1]} | ${r[2]}`, g: 'Caja Vendaval', href: 'InspeccionEscritorio.dc.html', aria: `${r[1]} | ${r[2]}, ${TN[r[4]]}, ${WN[r[5]]}${r[6] ? ', StatTrak' : ''}. Abrir inspección` });
+    const v = this.state.vista;
+    const T = ['#FF5D5D', '#F06FC8', '#A77BFF', '#5B9BFF'];
+    const segOf = (own, tot) => { const s = own.map((f, i) => ({ f, c: T[i] })).filter((x) => x.f > 0); const h = own.reduce((a, b) => a + b, 0); if (h < tot) s.push({ f: tot - h, c: '#232838' }); return s; };
+    const cases = [['Vendaval', '#7FB2C9', 'VD', [0, 1, 3, 5], 15, 0], ['Ascua', '#C98A5B', 'AS', [2, 3, 4, 6], 15, 1], ['Eclipse', '#8C7BD1', 'EC', [1, 2, 3, 5], 15, 0], ['Nocturna', '#7A8299', 'NC', [0, 1, 3, 5], 15, 0], ['Medusa', '#5FB8A5', 'MD', [0, 0, 2, 4], 16, 0], ['Cobalto', '#5A7FD6', 'CB', [0, 0, 0, 3], 17, 0]];
+    const packs = [['Llama Obsidiana', '#FF8A5B', 'OB', 142, 197], ['Mareas', '#5B9BFF', 'MR', 88, 160], ['Base Set', '#F2C14E', 'BS', 61, 102]];
+    return {
+      groups: [
+        { t: 'Jugar', items: [mk('Juegos', I.games), mk('Inventario', I.inv, true), mk('Buscar', I.search)] },
+        { t: 'Comunidad', items: [mk('Social', I.social, false, '3'), mk('Cambios', I.trade, false, '1'), mk('Duelos', I.duel)] },
+        { t: 'Progreso', items: [mk('Pase', I.pass), mk('Tienda', I.shop), mk('Perfil', I.user)] }
+      ],
+      isObj: v === 'objetos', isExp: v === 'expansion',
+      views: [['objetos', 'Objetos'], ['expansion', 'Por expansión']].map(([k, l]) => { const on = v === k; return { l, on: on ? 'true' : 'false', pick: () => this.setState({ vista: k }), bg: on ? '#232838' : 'transparent', fg: on ? '#EEF0F6' : '#A3AABD' }; }),
+      facets: [
+        { t: 'Juego', opts: [['Pokémon TCG', '2.874', true, '#FF8A5B'], ['One Piece', '412', true, '#F06FC8'], ['Magic', '388', false, '#4CC38A'], ['Cajas de armas', '231', true, '#EEF0F6']].map(([l, n, on, c]) => ({ l, n, on, c })) },
+        { t: 'Rareza de armas', opts: [['★ Excepcional', '1', true, '#F2C14E'], ['Encubierto', '3', true, '#FF5D5D'], ['Clasificado', '14', true, '#F06FC8'], ['Restringido', '52', true, '#A77BFF'], ['Grado militar', '161', true, '#5B9BFF']].map(([l, n, on, c]) => ({ l, n, on, c })) },
+        { t: 'Desgaste', opts: [['RF · Recién fabricado', '19', false, '#EEF0F6'], ['CN · Casi nuevo', '48', false, '#C3C8D6'], ['AD · Algo desgastado', '87', false, '#8C93A8'], ['BD · Bastante desg.', '33', false, '#5E6579'], ['DP · Deplorable', '44', false, '#3A4055']].map(([l, n, on, c]) => ({ l, n, on, c })) },
+        { t: 'Extras', opts: [['StatTrak™', '9', false, '#FF9F43'], ['Repetidos', '1.236', false, '#A3AABD'], ['Nuevos (7 días)', '27', false, '#F4F1EA']].map(([l, n, on, c]) => ({ l, n, on, c })) }
+      ],
+      items,
+      expGroups: [
+        { t: 'Cajas de armas', n: '42 cajas · 2 completas · ★ 1', rows: cases.map(([n, c, ab, own, tot, k]) => { const h = own.reduce((a, b) => a + b, 0); return { isCase: true, isPack: false, n: 'Caja ' + n, c, ab, halo: c + '33', segs: segOf(own, tot), prog: h === tot ? '✓ completa' : `${h}/${tot}`, pc: h === tot ? '#EEF0F6' : '#A3AABD', sub: k ? `★ ${k} excepcional` : (h === tot ? 'Colección completa' : `Te faltan ${tot - h}`), alt: `Caja ${n}, ${h} de ${tot}` }; }) },
+        { t: 'Pokémon TCG', n: '14 expansiones', rows: packs.map(([n, c, ab, h, t]) => ({ isCase: false, isPack: true, n, c, ab, halo: c + '22', segs: [{ f: h, c: '#F4F1EA' }, { f: t - h, c: '#232838' }], prog: `${h}/${t}`, pc: '#A3AABD', sub: `Te faltan ${t - h}`, alt: `${n}, ${h} de ${t}` })) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

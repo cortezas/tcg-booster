@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Arte de caja</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="img" aria-label="{{alt}}" style="position:relative;width:{{w}}px;height:{{h}}px;font-family:Unbounded,sans-serif">
+<div style="position:absolute;left:0;top:0;width:200px;height:144px;transform:scale({{s}});transform-origin:0 0">
+<div style="position:absolute;left:68px;top:2px;width:64px;height:24px;border-radius:13px 13px 0 0;box-shadow:inset 0 0 0 6px {{dark}}"></div>
+<div style="position:absolute;left:6px;top:18px;width:188px;height:122px;border-radius:16px;background:linear-gradient(165deg,{{light}} 0%,{{c}} 34%,{{dark}} 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2),inset 0 -10px 0 rgba(0,0,0,.24),0 18px 40px rgba(0,0,0,.55)"></div>
+<div style="position:absolute;left:6px;top:18px;width:188px;height:34px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0))"></div>
+<div style="position:absolute;left:6px;top:54px;width:188px;height:3px;background:rgba(6,7,11,.5)"></div>
+<div style="position:absolute;left:24px;top:64px;width:5px;height:62px;border-radius:3px;background:rgba(0,0,0,.2)"></div>
+<div style="position:absolute;left:171px;top:64px;width:5px;height:62px;border-radius:3px;background:rgba(0,0,0,.2)"></div>
+<div style="position:absolute;left:38px;top:46px;width:24px;height:18px;border-radius:4px;background:#1A1E2A;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)"></div>
+<div style="position:absolute;left:138px;top:46px;width:24px;height:18px;border-radius:4px;background:#1A1E2A;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)"></div>
+<div style="position:absolute;left:72px;top:70px;width:56px;height:56px;border-radius:14px;background:#0A0C12;box-shadow:inset 0 0 0 1.5px {{light}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:{{light}}">{{ab}}</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":"int","default":240,"min":40,"max":400},"c":{"editor":"color","default":"#7FB2C9"},"ab":{"editor":null,"default":"VD"},"caseName":{"editor":null,"default":"Vendaval"},"$preview":{"width":240,"height":173}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const w = this.props.w ?? 240;
+    const c = this.props.c ?? '#7FB2C9';
+    const mix = (h, t, a) => { const p = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = p(h), B = p(t); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * a).toString(16).padStart(2, '0')).join(''); };
+    return {
+      w, h: Math.round(w * 0.72), s: w / 200, c,
+      light: mix(c, '#FFFFFF', 0.45), dark: mix(c, '#0A0C12', 0.7),
+      ab: this.props.ab ?? 'VD',
+      alt: 'Caja ' + (this.props.caseName ?? 'Vendaval')
+    };
+  }
+}
+</script>
+</body>
+</html>

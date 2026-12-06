@@ -35,4 +35,16 @@ export interface Card {
   landscape?: boolean;
   /** Foto real subida por el admin (WWE, NBA): el holo va en toda la carta (no hay ventana de ilustración). */
   photo?: boolean;
+  /** Objeto de una caja de armas (CS2, `scripts/ingest-cs2.ts`). */
+  cs2?: Cs2Info;
+}
+
+/** Datos de un arma de CS2: arma y skin por separado, rango de desgaste (float) y si puede salir StatTrak™. */
+export interface Cs2Info {
+  weapon: string;
+  skin: string;
+  /** Rango de float de esa skin (p. ej. [0, 0.08]); sin él, no tiene desgaste (cuchillo de serie). */
+  float?: [number, number];
+  stattrak: boolean;
+  kind?: 'knife' | 'glove';
 }

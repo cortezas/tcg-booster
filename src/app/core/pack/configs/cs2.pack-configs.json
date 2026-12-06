@@ -1,0 +1,23 @@
+{
+  "gameId": "cs2",
+  "default": {
+    "id": "cs2-caja",
+    "name": "Caja de armas (1 objeto)",
+    "slots": [
+      {
+        "label": "Objeto",
+        "count": 1,
+        "weights": {
+          "Grado militar": 79.92,
+          "Restringido": 15.98,
+          "Clasificado": 3.2,
+          "Encubierto": 1.0666667,
+          "Excepcional": 0.52
+        },
+        "reverseChance": 0.1,
+        "fallback": ["Grado militar", "Restringido"]
+      }
+    ]
+  },
+  "eras": {}
+}

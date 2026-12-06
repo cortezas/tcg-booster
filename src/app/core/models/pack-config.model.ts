@@ -16,6 +16,11 @@ export interface PackSlot {
    * se marcan como "reverse holo" (p. ej. ["Common","Uncommon","Rare"]).
    */
   reverseFor?: string[];
+  /**
+   * Probabilidad (0..1) de que cada carta del slot salga inversa al azar (CS2: StatTrak™ al 10 %). Las que no pueden
+   * (`card.cs2.stattrak === false`, guantes) nunca. Tira el RNG una vez más por carta, solo si está.
+   */
+  reverseChance?: number;
   /** Rarezas a probar si ninguna de `weights` existe en la expansión. */
   fallback?: string[];
 }

@@ -4,6 +4,15 @@ import { createRng } from './rng';
 
 /** Desde qué nivel cuenta como "hit" (ultra o mejor). */
 export const HIT_SCORE = tierScore('ultra');
+/**
+ * Regla del ×2 de cada juego: se tira otra vez si no sale `minTier` o mejor (por defecto, ultra). Cajas de CS2 (un solo
+ * objeto, diseño de `docs/diseno-cajas`): si sale Grado militar (rara) se tira otra vez → Restringido o mejor.
+ * `exclusive`: un objeto por sobre (las rarezas se excluyen), para calcular bien las probabilidades del ×2.
+ */
+export function boostRule(gameId: string): { minTier: RarityTier; exclusive: boolean } {
+  return gameId === 'cs2' ? { minTier: 'holo', exclusive: true } : { minTier: 'ultra', exclusive: false };
+}
+
 /** Sobres seguidos sin hit tras los que el siguiente trae uno seguro (pity). */
 export const PITY_LIMIT = 30;
 /** Hits mínimos en una caja de 36 sobres. */

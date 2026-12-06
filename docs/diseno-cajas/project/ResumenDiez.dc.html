@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Resumen tras abrir 10 cajas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06070B}
+a{color:#5BC8F5}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.noscroll::-webkit-scrollbar{display:none}
+@keyframes rz-in{0%{opacity:0;transform:translateY(14px) scale(.94)}100%{opacity:1;transform:none}}
+.rz-in{animation:rz-in .45s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.rz-in{animation:none}}
+</style>
+</helmet>
+<div style="position:relative;width:{{cw}}px;height:{{ch}}px;overflow:hidden;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;background:radial-gradient({{bgSize}} at {{bgAt}},rgba(255,93,93,.18),transparent 70%),#06070B">
+
+<header style="position:absolute;left:0;right:0;top:0;z-index:5;padding:{{hdrPad}};display:flex;align-items:center;gap:12px">
+<a href="#" aria-label="Cerrar el resumen" style="width:44px;height:44px;flex:none;border-radius:12px;background:#12151E;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<div style="flex:1;display:flex;flex-direction:column;min-width:0"><h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:{{h1}}px;font-weight:700">10 cajas abiertas</h1><span style="font-size:12px;color:#A3AABD">Caja Vendaval · <span class="mono">✦ 2.500</span> gastados</span></div>
+<div role="tablist" aria-label="Vista del resumen" style="display:flex;padding:3px;border-radius:11px;background:#12151E">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="2"><button role="tab" aria-selected="{{v.on}}" aria-label="{{v.l}}" onClick="{{v.pick}}" style="width:40px;height:36px;border:0;border-radius:9px;background:{{v.bg}};color:{{v.fg}};display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{v.d}}"></path></svg></button></sc-for>
+</div>
+</header>
+
+<div style="position:absolute;{{bodyPos}};display:flex;flex-direction:{{bodyDir}};gap:{{bodyGap}}px">
+
+<section aria-label="Lo mejor de la tirada" class="rz-in" style="position:relative;flex:none;width:{{heroW}};box-sizing:border-box;padding:{{heroPad}};border-radius:22px;overflow:hidden;background:radial-gradient(80% 70% at 50% 40%,rgba(255,93,93,.32),transparent 72%),linear-gradient(180deg,#2A1216,#12151E);box-shadow:inset 0 0 0 1px rgba(255,93,93,.55),0 0 40px rgba(255,93,93,.18);display:flex;flex-direction:{{heroDir}};align-items:center;gap:{{heroGap}}px">
+<a href="{{inspHref}}" aria-label="Inspeccionar AK-47 | Tormenta Áurea" style="flex:none;width:{{heroImgW}}px;display:block"><img src="/_blob/dd3f9c7218ecb0a9536d183876269bb3" alt="" style="display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6)) drop-shadow(0 0 20px rgba(255,93,93,.35));transform:rotate(-6deg)"></a>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;align-items:{{heroAlign}};text-align:{{heroText}}">
+<span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#FF5D5D">Lo mejor · Encubierto</span>
+<strong style="font-family:Unbounded,sans-serif;font-size:{{heroTitle}}px;line-height:1.2"><span style="color:#A3AABD">AK-47 |</span> Tormenta Áurea</strong>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:{{heroAlign}}">
+<span style="height:26px;padding:0 9px;border-radius:999px;background:#F4F1EA;color:#0A0C12;font-size:11.5px;font-weight:800;display:flex;align-items:center">¡NUEVO!</span>
+<span style="height:26px;padding:0 9px;border-radius:999px;background:rgba(10,12,18,.8);font-size:11.5px;display:flex;align-items:center;gap:6px">Casi nuevo <span class="mono" style="color:#A3AABD">0,0874</span></span>
+<span style="height:26px;padding:0 9px;border-radius:999px;background:rgba(255,159,67,.12);box-shadow:inset 0 0 0 1px rgba(255,159,67,.6);color:#FF9F43;font-size:11.5px;font-weight:700;display:flex;align-items:center">StatTrak™</span>
+</div>
+</div>
+</section>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:{{colGap}}px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div role="img" aria-label="1 Encubierto, 1 Clasificado, 3 Restringido y 5 Grado militar" style="display:flex;gap:3px;height:8px"><span style="flex:1;border-radius:4px;background:#FF5D5D"></span><span style="flex:1;border-radius:4px;background:#F06FC8"></span><span style="flex:3;border-radius:4px;background:#A77BFF"></span><span style="flex:5;border-radius:4px;background:#5B9BFF"></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#A3AABD"><span><span class="mono" style="color:#EEF0F6">4</span> nuevos</span><span><span class="mono" style="color:#FF9F43">2</span> StatTrak™</span><span><span class="mono" style="color:#EEF0F6">6</span> repetidos</span><span>Colección <span class="mono" style="color:#EEF0F6">9 → 13</span>/15</span></div>
+</div>
+
+<sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}">
+<ol aria-label="Los 10 resultados, de mejor a peor" style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:{{gridGap}}">
+<sc-for list="{{items}}" as="k" hint-placeholder-count="10">
+<li class="rz-in" style="min-width:0;animation-delay:{{k.delay}}s">
+<a href="{{k.href}}" aria-label="{{k.aria}}" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:5px">
+<div style="position:relative">
+<dc-import name="ArmaTile" arma="{{k.arma}}" skin="{{k.skin}}" kind="{{k.kind}}" tier="{{k.tier}}" tier-name="{{k.tn}}" wear="{{k.wear}}" st="{{k.st}}" hint-size="100%,{{tileH}}px"></dc-import>
+<sc-if value="{{k.isNew}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#F4F1EA;box-shadow:0 0 0 2px #06070B"></span></sc-if>
+</div>
+<sc-if value="{{showNames}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{k.n}}</span><span style="display:flex;justify-content:space-between;font-size:11px;color:#A3AABD"><span>{{k.tag}}</span><span class="mono" style="color:#F7D774">✦ {{k.dust}}</span></span></sc-if>
+</a>
+</li>
+</sc-for>
+</ol>
+<sc-if value="{{showLegend}}" hint-placeholder-val="{{ true }}"><span style="font-size:11.5px;color:#7D849A;display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#F4F1EA"></span>Nuevo en tu colección · toca uno para inspeccionarlo</span></sc-if>
+</sc-if>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+<ol class="noscroll" aria-label="Los 10 resultados, de mejor a peor" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-height:{{listH}}px;overflow-y:auto">
+<sc-for list="{{items}}" as="k" hint-placeholder-count="10">
+<li>
+<a href="{{k.href}}" aria-label="{{k.aria}}" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px;padding:6px 12px 6px 6px;border-radius:14px;background:#12151E">
+<div style="width:40px;flex:none"><dc-import name="ArmaTile" arma="{{k.arma}}" skin="{{k.skin}}" kind="{{k.kind}}" tier="{{k.tier}}" tier-name="{{k.tn}}" wear="{{k.wear}}" st="{{ false }}" hint-size="40px,56px"></dc-import></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:#A3AABD">{{k.arma}} |</span> {{k.skin}}</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#A3AABD"><span style="width:7px;height:7px;border-radius:50%;background:{{k.tier}}"></span>{{k.tn}} · {{k.wearName}}<sc-if value="{{k.st}}" hint-placeholder-val="{{ false }}"><span class="mono" style="color:#FF9F43;font-weight:700">· ST™</span></sc-if></span>
+</div>
+<sc-if value="{{k.isNew}}" hint-placeholder-val="{{ false }}"><span style="height:22px;padding:0 7px;border-radius:999px;background:#F4F1EA;color:#0A0C12;font-size:10.5px;font-weight:800;display:flex;align-items:center">NUEVO</span></sc-if>
+<sc-if value="{{k.dupe}}" hint-placeholder-val="{{ false }}"><span class="mono" style="font-size:12px;color:#F7D774">+{{k.dust}} ✦</span></sc-if>
+</a>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+
+<div style="display:flex;flex-direction:{{btnDir}};gap:10px;margin-top:{{btnMt}}">
+<button style="flex:{{btnFlex}};height:56px;padding:0 20px;border:0;border-radius:16px;background:#F4F1EA;color:#0A0C12;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px">Abrir 10 más<span class="mono" style="font-size:12px;font-weight:500;padding:3px 8px;border-radius:999px;background:rgba(10,12,18,.08)">✦ 2.500</span></button>
+<button onClick="{{convert}}" aria-pressed="{{converted}}" style="flex:{{btnFlex}};height:50px;padding:0 18px;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1px #2C3245;color:#EEF0F6;font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px">{{convLabel}}<span class="mono" style="font-size:12px;font-weight:500;color:#F7D774">+120 ✦</span></button>
+<a href="{{invHref}}" style="flex:none;height:46px;padding:0 12px;border-radius:12px;color:#EEF0F6;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">Ver en el inventario<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"modo":{"editor":"enum","options":["movil","escritorio"],"default":"movil"},"vista":{"editor":"enum","options":["rejilla","lista"],"default":"rejilla"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { vista: p.vista ?? 'rejilla', converted: false }; }
+  renderVals() {
+    const d = (this.props.modo ?? 'movil') === 'escritorio';
+    const st = this.state;
+    const TI = { cov: ['#FF5D5D', 'Encubierto', 400], cla: ['#F06FC8', 'Clasificado', 120], res: ['#A77BFF', 'Restringido', 40], mil: ['#5B9BFF', 'Grado militar', 10] };
+    const WN = { RF: 'Recién fabricado', CN: 'Casi nuevo', AD: 'Algo desgastado', BD: 'Bastante desgastado', DP: 'Deplorable' };
+    const raw = [
+      ['AK-47', 'Tormenta Áurea', 'rifle', 'cov', 'CN', true, true],
+      ['P90', 'Circuito', 'smg', 'cla', 'AD', false, true],
+      ['Nova', 'Basalto', 'shotgun', 'res', 'CN', false, true],
+      ['USP-S', 'Relámpago', 'pistol', 'res', 'BD', false, false],
+      ['MP7', 'Coral', 'smg', 'res', 'DP', false, false],
+      ['SSG 08', 'Musgo', 'sniper', 'mil', 'CN', false, true],
+      ['Glock-18', 'Ondas', 'pistol', 'mil', 'RF', false, false],
+      ['MAC-10', 'Neón Ácido', 'smg', 'mil', 'AD', true, false],
+      ['XM1014', 'Óxido', 'shotgun', 'mil', 'BD', false, false],
+      ['P250', 'Grafito', 'pistol', 'mil', 'DP', false, false]
+    ];
+    const inspHref = d ? 'InspeccionEscritorio.dc.html' : 'Inspeccion.dc.html';
+    const items = raw.map(([arma, skin, kind, t, wear, sT, isNew], i) => ({
+      arma, skin, kind, tier: TI[t][0], tn: TI[t][1], dust: TI[t][2], wear, wearName: WN[wear], st: sT, isNew, dupe: !isNew,
+      n: `${arma} | ${skin}`, tag: isNew ? 'Nuevo' : 'Repetido', delay: (i * 0.05).toFixed(2), href: inspHref,
+      aria: `${i + 1}. ${arma} | ${skin}, ${TI[t][1]}, ${WN[wear]}${sT ? ', StatTrak' : ''}${isNew ? ', nuevo' : ', repetido'}`
+    }));
+    const v = st.vista;
+    return {
+      cw: d ? 1440 : 390, ch: d ? 900 : 844, h1: d ? 26 : 18,
+      bgSize: d ? '45% 60%' : '90% 40%', bgAt: d ? '22% 50%' : '50% 26%',
+      hdrPad: d ? '32px 48px' : '44px 16px 0',
+      views: [['rejilla', 'Rejilla', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['lista', 'Lista', 'M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0']].map(([k, l, dd]) => { const on = v === k; return { l, d: dd, on: on ? 'true' : 'false', pick: () => this.setState({ vista: k }), bg: on ? '#232838' : 'transparent', fg: on ? '#EEF0F6' : '#A3AABD' }; }),
+      bodyPos: d ? 'left:48px;right:48px;top:128px;bottom:48px' : 'left:16px;right:16px;top:108px;bottom:28px',
+      bodyDir: d ? 'row' : 'column', bodyGap: d ? 40 : 16,
+      heroW: d ? '420px' : 'auto', heroPad: d ? '40px 32px' : '16px', heroDir: d ? 'column' : 'row', heroGap: d ? 26 : 12,
+      heroImgW: d ? 340 : 150, heroAlign: d ? 'center' : 'flex-start', heroText: d ? 'center' : 'left', heroTitle: d ? 24 : 15,
+      colGap: d ? 22 : 14,
+      isGrid: v === 'rejilla', isList: v === 'lista', items,
+      showNames: d, showLegend: !d, gridGap: d ? '20px 16px' : '10px 7px', tileH: d ? 230 : 92,
+      listH: d ? 470 : 290,
+      btnDir: d ? 'row' : 'column', btnFlex: d ? '1' : 'none', btnMt: d ? 'auto' : 'auto',
+      convert: () => this.setState({ converted: true }), converted: st.converted ? 'true' : 'false',
+      convLabel: st.converted ? 'Repetidos convertidos' : 'Convertir los 6 repetidos',
+      inspHref, invHref: d ? 'InvArmasEscritorio.dc.html' : 'InvArmasMovil.dc.html'
+    };
+  }
+}
+</script>
+</body>
+</html>

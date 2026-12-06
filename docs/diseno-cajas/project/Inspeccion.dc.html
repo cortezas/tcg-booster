@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inspeccionar arma</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07080C}
+a{color:#5BC8F5}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+.m-ak{-webkit-mask:url(/_blob/dd3f9c7218ecb0a9536d183876269bb3) center/100% 100% no-repeat;mask:url(/_blob/dd3f9c7218ecb0a9536d183876269bb3) center/100% 100% no-repeat}
+.m-kn{-webkit-mask:url(/_blob/3ebed89cbc59d4a6b701ccc0feeb62a4) center/100% 100% no-repeat;mask:url(/_blob/3ebed89cbc59d4a6b701ccc0feeb62a4) center/100% 100% no-repeat}
+@keyframes in-sweep{0%{background-position:160% 0}55%,100%{background-position:-60% 0}}
+@keyframes in-sway{0%,100%{transform:rotateY(-16deg) rotateX(5deg)}50%{transform:rotateY(16deg) rotateX(-3deg)}}
+@keyframes kd-a{0%{transform:translate(180px,320px) rotateZ(-620deg) rotateY(160deg) scale(.3);opacity:0}12%{opacity:1}62%{transform:translate(0,-26px) rotateZ(14deg) rotateY(-24deg) scale(1.1)}80%{transform:translate(0,4px) rotateZ(-5deg) rotateY(6deg) scale(.98)}100%{transform:none}}
+@keyframes kd-b{0%{transform:translate(180px,320px) rotateZ(-620deg) rotateY(160deg) scale(.3);opacity:0}12%{opacity:1}62%{transform:translate(0,-26px) rotateZ(14deg) rotateY(-24deg) scale(1.1)}80%{transform:translate(0,4px) rotateZ(-5deg) rotateY(6deg) scale(.98)}100%{transform:none}}
+@keyframes kr-a{0%,55%{transform:scale(.2);opacity:0}62%{opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes kr-b{0%,55%{transform:scale(.2);opacity:0}62%{opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes in-fade{0%{opacity:0;transform:translateY(16px) scale(.96)}100%{opacity:1;transform:none}}
+.sway{animation:in-sway 7s ease-in-out infinite}
+.sweep{animation:in-sweep 4.8s ease-in-out infinite}
+.kd-a{animation:kd-a 1.6s cubic-bezier(.2,.75,.25,1) both}.kd-b{animation:kd-b 1.6s cubic-bezier(.2,.75,.25,1) both}
+.kr-a{animation:kr-a 1.6s ease-out both}.kr-b{animation:kr-b 1.6s ease-out both}
+.fade{animation:in-fade .6s cubic-bezier(.2,.8,.2,1) both}
+.rm *,.rm{animation:none!important}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="{{rmCls}}" style="position:relative;width:{{cw}}px;height:{{ch}}px;overflow:hidden;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;background:radial-gradient({{bgSize}} at {{bgAt}},{{tierSoft}},transparent 70%),linear-gradient(180deg,#0C0E15 0%,#0A0C12 {{horizon}}%,#06070A 100%)">
+
+<div aria-hidden="true" style="position:absolute;left:0;width:{{stageW}}px;top:{{floorTop}}px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)"></div>
+<div aria-hidden="true" style="position:absolute;left:{{spotL}}px;top:{{spotT}}px;width:{{spotW}}px;height:{{spotH}}px;border-radius:50%;background:radial-gradient(closest-side,{{tierFloor}},transparent)"></div>
+
+<div tabindex="0" role="img" aria-roledescription="visor de inspección" aria-label="{{stageAlt}}" onPointerDown="{{pd}}" onPointerMove="{{pm}}" onPointerUp="{{pu}}" onPointerCancel="{{pu}}" onWheel="{{wheel}}" onDoubleClick="{{reset}}" onKeyDown="{{key}}" style="position:absolute;left:0;top:{{stageT}}px;width:{{stageW}}px;height:{{stageH}}px;touch-action:none;cursor:{{cursor}};outline-offset:-4px">
+<div aria-hidden="true" style="position:absolute;left:50%;top:{{shTop}}px;width:{{shW}}px;height:{{shH}}px;margin-left:{{shML}}px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,0));filter:blur(6px);opacity:{{shOp}};transform:translateX({{shX}}px);transition:{{trans}}"></div>
+<div style="position:absolute;left:50%;top:{{sceneTop}}px;width:{{objW}}px;height:{{objH}}px;margin-left:{{objML}}px;perspective:1100px">
+<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:translate({{px}}px,{{py}}px) scale({{zoom}}) translateZ({{negR}}px) rotateY({{ry}}deg) rotateX({{rx}}deg) translateZ({{R}}px);transition:{{trans}}">
+<div class="{{swayCls}}" style="position:absolute;inset:0;transform-style:preserve-3d">
+<div class="{{entryCls}}" style="position:absolute;inset:0;transform-style:preserve-3d">
+<img src="{{src}}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;transform:translateY({{mirY}}px) scaleY(-1);opacity:.13;-webkit-mask-image:linear-gradient(0deg,rgba(0,0,0,.9),transparent 65%);mask-image:linear-gradient(0deg,rgba(0,0,0,.9),transparent 65%);pointer-events:none">
+<img src="{{src}}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;transform:translateZ(-7px);filter:brightness(.12);pointer-events:none">
+<img src="{{src}}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;transform:translateZ(-4.5px);filter:brightness(.2);pointer-events:none">
+<img src="{{src}}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;transform:translateZ(-2px);filter:brightness(.32);pointer-events:none">
+<img src="{{src}}" alt="{{imgAlt}}" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 18px {{tierGlow}})">
+<div class="{{maskCls}}" aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.5) 48%,rgba(255,255,255,.08) 56%,transparent 66%);background-size:280% 100%;background-position:{{refl}}% 0;mix-blend-mode:screen;transition:{{trans}};pointer-events:none"></div>
+<div class="{{maskCls}} sweep" aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(100deg,transparent 42%,rgba(255,250,235,.7) 50%,transparent 58%);background-size:260% 100%;mix-blend-mode:overlay;pointer-events:none"></div>
+</div>
+</div>
+</div>
+<sc-if value="{{isKnife}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" class="{{ringCls}}" style="position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;box-shadow:0 0 0 3px rgba(247,215,116,.9),0 0 40px 8px rgba(242,193,78,.55);opacity:0;pointer-events:none"></div></sc-if>
+</div>
+</div>
+
+<header style="position:absolute;left:0;top:0;width:{{stageW}}px;box-sizing:border-box;padding:{{hdrPad}};display:flex;align-items:center;gap:10px;z-index:5;pointer-events:none">
+<a href="{{closeHref}}" aria-label="Cerrar la inspección" style="pointer-events:auto;width:44px;height:44px;flex:none;border-radius:12px;background:rgba(18,21,30,.85);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<div style="flex:1;display:flex;flex-direction:column;min-width:0"><span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:700">Inspeccionar</span><span style="font-size:13px;font-weight:600">{{shortName}}</span></div>
+<sc-if value="{{isKnife}}" hint-placeholder-val="{{ false }}"><button onClick="{{replay}}" style="pointer-events:auto;height:40px;padding:0 12px;border:0;border-radius:999px;background:rgba(18,21,30,.88);box-shadow:inset 0 0 0 1px rgba(242,193,78,.5);color:#F7D774;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"></path></svg>Repetir entrada</button></sc-if>
+</header>
+
+<sc-if value="{{showHint}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position:absolute;left:0;width:{{stageW}}px;top:{{hintTop}}px;display:flex;justify-content:center;pointer-events:none;z-index:4"><span style="height:30px;padding:0 12px;border-radius:999px;background:rgba(18,21,30,.85);font-size:12px;color:#A3AABD;display:flex;align-items:center;gap:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EEF0F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-2a1.5 1.5 0 0 1 3 0V12M14 10.5a1.5 1.5 0 0 1 3 0V12M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.5 15a1.5 1.5 0 0 1 2.4-1.8L8 14.5"></path></svg>{{hint}}</span></div>
+</sc-if>
+
+<div role="toolbar" aria-label="Zoom" style="position:absolute;left:{{tbL}}px;top:{{tbT}}px;display:flex;align-items:center;gap:4px;padding:4px;border-radius:14px;background:rgba(18,21,30,.88);box-shadow:inset 0 0 0 1px #2C3245;z-index:4">
+<button onClick="{{zoomOut}}" aria-label="Alejar" style="width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#EEF0F6;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span class="mono" aria-live="polite" style="min-width:46px;text-align:center;font-size:12.5px">{{zoomLabel}}</span>
+<button onClick="{{zoomIn}}" aria-label="Acercar" style="width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#EEF0F6;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"></path></svg></button>
+<button onClick="{{reset}}" aria-label="Centrar la vista" style="width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#EEF0F6;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"></path></svg></button>
+</div>
+
+<section aria-label="Datos del objeto" class="fade" style="position:absolute;{{panelPos}};box-sizing:border-box;padding:{{panelPad}};display:flex;flex-direction:column;gap:{{panelGap}}px;background:{{panelBg}};box-shadow:{{panelShadow}};border-radius:{{panelRadius}};z-index:6">
+<div style="display:flex;flex-direction:column;gap:5px">
+<span style="font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:{{tier}}">{{tierName}}</span>
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:{{titleSize}}px;line-height:1.2;font-weight:700"><span style="color:#A3AABD">{{arma}} |</span> {{skin}}</h1>
+<span style="font-size:12.5px;color:#A3AABD">{{caja}} · tienes <span class="mono" style="color:#EEF0F6">1</span></span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:600">{{wearName}} <span class="mono" style="color:#A3AABD;font-weight:500">· {{wear}}</span></span><span class="mono" style="font-size:13px">{{floatStr}}</span></div>
+<div role="img" aria-label="{{floatAlt}}" style="position:relative;height:8px;border-radius:999px;background:linear-gradient(90deg,#EEF0F6 0 7%,#C3C8D6 7% 15%,#8C93A8 15% 38%,#5E6579 38% 45%,#3A4055 45% 100%)"><span style="position:absolute;left:{{floatPct}}%;top:-6px;width:3px;height:20px;margin-left:-1.5px;border-radius:2px;background:#FFFFFF;box-shadow:0 0 0 2px #0A0C12,0 0 10px rgba(255,255,255,.8)"></span></div>
+<div aria-hidden="true" class="mono" style="position:relative;height:12px;font-size:9.5px;color:#7D849A"><span style="position:absolute;left:0">RF</span><span style="position:absolute;left:8%">CN</span><span style="position:absolute;left:24%">AD</span><span style="position:absolute;left:38.5%">BD</span><span style="position:absolute;left:70%">DP</span><span style="position:absolute;right:0">1,00</span></div>
+</div>
+<dl style="margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div style="padding:10px;border-radius:12px;background:rgba(10,12,18,.8);display:flex;flex-direction:column;gap:3px"><dt style="font-size:11px;color:#A3AABD">StatTrak™</dt><dd class="mono" style="margin:0;font-size:13.5px;color:{{stC}}">{{stVal}}</dd></div>
+<div style="padding:10px;border-radius:12px;background:rgba(10,12,18,.8);display:flex;flex-direction:column;gap:3px"><dt style="font-size:11px;color:#A3AABD">Patrón</dt><dd class="mono" style="margin:0;font-size:13.5px">#{{pattern}}</dd></div>
+<div style="padding:10px;border-radius:12px;background:rgba(10,12,18,.8);display:flex;flex-direction:column;gap:3px"><dt style="font-size:11px;color:#A3AABD">Vale</dt><dd class="mono" style="margin:0;font-size:13.5px;color:#F7D774">✦ {{dust}}</dd></div>
+</dl>
+<div style="display:flex;flex-direction:{{btnDir}};gap:10px">
+<button style="flex:1;height:50px;padding:0 16px;border:0;border-radius:14px;background:#F4F1EA;color:#0A0C12;font-size:14.5px;font-weight:700">Ofrecer en un cambio</button>
+<button style="flex:1;height:50px;padding:0 16px;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1px #2C3245;color:#EEF0F6;font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px">Convertir en polvo</button>
+</div>
+<sc-if value="{{isDesk}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:12px;line-height:1.5;color:#7D849A">Arrastra para girarla, usa la rueda para acercarte y, con zoom, arrastra para moverte por la imagen. Doble clic o la tecla 0 la centran.</p></sc-if>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"modo":{"editor":"enum","options":["movil","escritorio"],"default":"movil"},"objeto":{"editor":"enum","options":["ak","cuchillo"],"default":"ak"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.ptrs = {}; this.g = null;
+    this.state = { ry: 0, rx: 0, zoom: 1, px: 0, py: 0, drag: false, touched: false, entry: 0 };
+  }
+  componentDidMount() { if ((this.props.objeto ?? 'ak') === 'cuchillo') this.setState({ entry: 1 }); }
+  reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  dims() {
+    const d = (this.props.modo ?? 'movil') === 'escritorio';
+    const kn = (this.props.objeto ?? 'ak') === 'cuchillo';
+    const objW = d ? 760 : 340; const objH = Math.round(objW * (kn ? 220 : 210) / 600);
+    return d ? { d, kn, cw: 1440, ch: 900, stageT: 0, stageW: 980, stageH: 900, objW, objH } : { d, kn, cw: 390, ch: 844, stageT: 90, stageW: 390, stageH: 420, objW, objH };
+  }
+  clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  zoomTo(z) {
+    const { objW, objH } = this.dims(); z = this.clamp(z, 1, 3.5);
+    const mx = (z - 1) * objW / 2, my = (z - 1) * objH / 2 + 40 * (z - 1);
+    this.setState({ zoom: z, touched: true, px: z <= 1.01 ? 0 : this.clamp(this.state.px, -mx, mx), py: z <= 1.01 ? 0 : this.clamp(this.state.py, -my, my) });
+  }
+  panTo(x, y) {
+    const { objW, objH } = this.dims(); const z = this.state.zoom;
+    const mx = (z - 1) * objW / 2, my = (z - 1) * objH / 2 + 40 * (z - 1);
+    this.setState({ px: this.clamp(x, -mx, mx), py: this.clamp(y, -my, my) });
+  }
+  startG(x, y) { const s = this.state; this.g = { mode: s.zoom > 1.05 ? 'pan' : 'rot', x0: x, y0: y, ry0: s.ry, rx0: s.rx, px0: s.px, py0: s.py }; }
+  pd(e) {
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    this.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(this.ptrs);
+    if (ids.length >= 2) { const a = this.ptrs[ids[0]], b = this.ptrs[ids[1]]; this.g = { mode: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.state.zoom }; }
+    else this.startG(e.clientX, e.clientY);
+    this.setState({ drag: true, touched: true });
+  }
+  pm(e) {
+    if (!this.ptrs[e.pointerId] || !this.g) return;
+    this.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const g = this.g;
+    if (g.mode === 'pinch') { const ids = Object.keys(this.ptrs); if (ids.length < 2) return; const a = this.ptrs[ids[0]], b = this.ptrs[ids[1]]; this.zoomTo(g.z0 * Math.hypot(a.x - b.x, a.y - b.y) / g.d0); return; }
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    if (g.mode === 'pan') this.panTo(g.px0 + dx, g.py0 + dy);
+    else this.setState({ ry: this.clamp(g.ry0 + dx * 0.4, -70, 70), rx: this.clamp(g.rx0 - dy * 0.3, -28, 28) });
+  }
+  pu(e) {
+    delete this.ptrs[e.pointerId];
+    const ids = Object.keys(this.ptrs);
+    if (!ids.length) { this.g = null; this.setState({ drag: false }); }
+    else { const p = this.ptrs[ids[0]]; this.startG(p.x, p.y); }
+  }
+  renderVals() {
+    const { d, kn, cw, ch, stageT, stageW, stageH, objW, objH } = this.dims();
+    const s = this.state;
+    const O = kn
+      ? { arma: '★ Karambit', skin: 'Aurora', tier: '#F2C14E', tierName: '★ Objeto excepcional', wear: 'RF', wearName: 'Recién fabricado', fl: 0.0312, st: false, pattern: 412, dust: '2.500', src: '/_blob/3ebed89cbc59d4a6b701ccc0feeb62a4', mask: 'm-kn' }
+      : { arma: 'AK-47', skin: 'Tormenta Áurea', tier: '#FF5D5D', tierName: 'Encubierto', wear: 'CN', wearName: 'Casi nuevo', fl: 0.0874, st: true, pattern: 661, dust: '400', src: '/_blob/dd3f9c7218ecb0a9536d183876269bb3', mask: 'm-ak' };
+    const rm = this.reduced();
+    const sceneTop = Math.round(stageH * (d ? 0.42 : 0.44) - objH / 2);
+    const R = Math.round(objW * 0.35);
+    const cosY = Math.cos(s.ry * Math.PI / 180);
+    const shW = Math.round((objW * 0.78 * Math.abs(cosY) + objW * 0.18) * s.zoom);
+    const fs = (v) => v.toFixed(4).replace('.', ',');
+    const step = (dz) => () => this.zoomTo(this.state.zoom * dz);
+    return {
+      rmCls: rm ? 'rm' : '', isDesk: d, isKnife: kn,
+      cw, ch, stageT, stageW, stageH, objW, objH, objML: -objW / 2, sceneTop,
+      bgSize: d ? '50% 60%' : '90% 45%', bgAt: d ? '34% 42%' : '50% 32%', tierSoft: O.tier + '38', tierFloor: O.tier + '30', tierGlow: O.tier + '40',
+      horizon: d ? 62 : 52, floorTop: stageT + sceneTop + objH + 70, spotL: Math.round(stageW / 2 - objW * 0.6), spotT: stageT + sceneTop + objH + 30, spotW: Math.round(objW * 1.2), spotH: d ? 120 : 80,
+      cursor: s.drag ? 'grabbing' : 'grab',
+      px: Math.round(s.px), py: Math.round(s.py), zoom: s.zoom.toFixed(3), ry: s.ry.toFixed(2), rx: s.rx.toFixed(2), R, negR: -R,
+      trans: s.drag ? 'none' : 'transform .5s cubic-bezier(.2,.8,.2,1),background-position .5s,width .5s',
+      swayCls: s.touched || rm ? '' : 'sway', entryCls: s.entry && !rm ? (s.entry % 2 ? 'kd-a' : 'kd-b') : '', ringCls: s.entry && !rm ? (s.entry % 2 ? 'kr-a' : 'kr-b') : '',
+      mirY: Math.round(objH * 0.92), src: O.src, maskCls: O.mask, refl: Math.round(50 - s.ry * 1.1 + s.rx * 0.7),
+      shTop: sceneTop + Math.round(objH / 2 + objH / 2 * s.zoom) + 34, shW, shML: -shW / 2, shH: Math.round((d ? 34 : 22) * (1 + Math.abs(s.rx) / 40)), shX: Math.round(s.ry * 1.3 + s.px * 0.6), shOp: (0.75 - Math.abs(s.rx) / 120).toFixed(2),
+      imgAlt: `${O.arma} | ${O.skin}`, stageAlt: `${O.arma} | ${O.skin}. Arrastra o usa las flechas para girarla, más y menos para el zoom, 0 para centrarla.`,
+      showHint: !s.touched, hint: d ? 'Arrastra para girar · rueda para zoom' : 'Arrastra para girar · pellizca para zoom', hintTop: d ? 800 : stageT + stageH - 76,
+      tbL: d ? 40 : 190, tbT: d ? 828 : stageT + 6,
+      zoomLabel: '×' + s.zoom.toFixed(1).replace('.', ','), zoomIn: step(1.25), zoomOut: step(1 / 1.25),
+      reset: () => this.setState({ ry: 0, rx: 0, zoom: 1, px: 0, py: 0 }),
+      replay: () => this.setState({ entry: this.state.entry + 1, ry: 0, rx: 0, zoom: 1, px: 0, py: 0 }),
+      pd: (e) => this.pd(e), pm: (e) => this.pm(e), pu: (e) => this.pu(e),
+      wheel: (e) => this.zoomTo(this.state.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)),
+      key: (e) => {
+        const st = this.state; const k = e.key; let used = true;
+        if (k === 'ArrowLeft') this.setState({ ry: this.clamp(st.ry - 8, -70, 70), touched: true });
+        else if (k === 'ArrowRight') this.setState({ ry: this.clamp(st.ry + 8, -70, 70), touched: true });
+        else if (k === 'ArrowUp') this.setState({ rx: this.clamp(st.rx + 5, -28, 28), touched: true });
+        else if (k === 'ArrowDown') this.setState({ rx: this.clamp(st.rx - 5, -28, 28), touched: true });
+        else if (k === '+' || k === '=') this.zoomTo(st.zoom * 1.25);
+        else if (k === '-') this.zoomTo(st.zoom / 1.25);
+        else if (k === '0') this.setState({ ry: 0, rx: 0, zoom: 1, px: 0, py: 0 });
+        else used = false;
+        if (used) e.preventDefault();
+      },
+      closeHref: d ? 'InvArmasEscritorio.dc.html' : 'InvArmasMovil.dc.html',
+      shortName: `${O.arma} | ${O.skin}`,
+      arma: O.arma, skin: O.skin, tier: O.tier, tierName: O.tierName, caja: 'Caja Vendaval',
+      wear: O.wear, wearName: O.wearName, floatStr: fs(O.fl), floatPct: Math.round(O.fl * 1000) / 10,
+      floatAlt: `Float ${fs(O.fl)}: ${O.wearName}, en la escala de 0 a 1`,
+      stVal: O.st ? '1.284 bajas' : 'No', stC: O.st ? '#FF9F43' : '#7D849A', pattern: O.pattern, dust: O.dust,
+      panelPos: d ? 'right:0;top:0;bottom:0;width:460px' : 'left:0;right:0;bottom:0',
+      panelPad: d ? '120px 40px 40px' : '20px 16px 28px', panelGap: d ? 24 : 14,
+      panelBg: d ? 'rgba(13,16,23,.94)' : 'rgba(14,17,24,.96)', panelShadow: d ? 'inset 1px 0 0 #1F2433' : 'inset 0 1px 0 #1F2433,0 -14px 40px rgba(0,0,0,.5)',
+      panelRadius: d ? '0' : '24px 24px 0 0', titleSize: d ? 28 : 19, btnDir: d ? 'column' : 'row'
+    };
+  }
+}
+</script>
+</body>
+</html>

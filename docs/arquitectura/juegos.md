@@ -93,6 +93,28 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   atribución obligatoria). Rareza por fama (nº de Wikipedias) dentro de cada temporada: Icono, Estrella, Crack,
   Destacado, Titular, Base. Sobre de 8 (fútbol) y 6 (NBA). Imágenes de thumb/upload.wikimedia.org (CORS sí; en `sw.js`).
 
+### Cajas de armas · CS2 (`adapters/cs2`, en pruebas: `adminOnly`)
+
+- `npx tsx scripts/ingest-cs2.ts`: **CSGO-API** (ByMykel, GitHub; datos del juego ordenados, imágenes del CDN de Steam,
+  PNG transparente ~512×384). Cada caja (42, tipo `Case`) es una expansión con sus skins y su bote ★ (cuchillos y
+  guantes; se repiten entre cajas y van una vez por caja: 657 skins y 1.851 ★). Solo hay inglés: nombre de arma y skin
+  tal cual, rarezas en español. Ids `cs2-<caja>-<skin>[-fase]`. `Card.cs2`: arma, skin, rango de float, StatTrak y si es
+  cuchillo o guante. `totalCards` cuenta también los ★ (la página de la caja enseña aparte «skins» y «★»).
+- Rarezas → tier (`cs2-rarities.ts`, como el diseño): Grado militar = rara, Restringido = holo, Clasificado = ultra,
+  Encubierto = especial, ★ Excepcional = hiper. Caja de 1 objeto (`cs2.pack-configs.json`) con las probabilidades del
+  juego (79,92 / 15,98 / 3,2 / 0,64 / 0,26 %): Encubierto y Excepcional van con peso 1,0667 y 0,52 para compensar
+  `TIER_RATE_SCALE` (especial ×0,6, hiper ×0,5) y que salgan las reales.
+- **StatTrak™** = holo inverso: `PackSlot.reverseChance` 0,1 (los guantes nunca, `cs2.stattrak === false`).
+- **Desgaste**: `core/pack/cs2-wear.ts`. `cs2Float(semilla, posición, rango)` → float reproducible (tramos RF 3 %, CN
+  24 %, AD 33 %, BD 24 %, DP 16 %, reescalado al rango de la skin); se guarda en `PulledCardRecord.float`. `wearOf`.
+- **×2** (`boostRule` en `pack-boost.ts`): en las cajas se vuelve a tirar si sale Grado militar (no si falta una ultra
+  como en los sobres): 63,87 / 28,75 / 5,76 / 1,15 / 0,47 %. `boostOdds(odds, regla)` con `exclusive` (un objeto).
+- Sin pity (la probabilidad de hit es baja: `pityApplies` lo descarta solo). Gratis como un sobre más (cuenta para el
+  límite diario); el polvo sale de la regla de siempre (`npm run economy:values`: 16 / 57 / 171 / 950 / 5.000).
+- Probar en demo: `/?demo=pruebas` (demo con los juegos `adminOnly` a la vista, `isDemoTestGames`; solo local).
+- Diseño: `docs/diseno-cajas/` (Claude Design, 06-12-2026). Falta: página de la caja, ruleta, abrir 10, inventario e
+  inspección 2.5D.
+
 ### League of Legends · Skins (`adapters/lol`)
 
 - `npx tsx scripts/ingest-lol.ts`: una carta por skin (~2.100) con el arte de pantalla de carga de **Data Dragon** (Riot;

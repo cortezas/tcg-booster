@@ -81,9 +81,17 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
   - [ ] Probar con una cuenta real: comprar, abrir y fundir.
   - Diseño de la dorada: se sube con `gold`; las estrellas y el diseño final llegan con el rediseño (`FundidaCard`).
 - [ ] Cajas de CS2 (Counter-Strike) con animación nueva de ruleta y abrir 10 (para la actualización del 11-12-2026).
+  - [x] Parte 1 (06-12, en local): datos de las 42 cajas reales, motor (1 objeto, StatTrak, float, ×2 propio), polvo y
+    `?demo=pruebas`. Ver `docs/arquitectura/juegos.md` → Cajas de armas. Falta aplicar `card-values.sql` al subir.
+  - [ ] Parte 2 tokens y componentes · 3 página de la caja · 4 ruleta · 5 abrir 10 · 6 inventario + inspección.
   Prompts de Claude Design en `docs/rediseno/prompts-claude-design-cs2.md` (caja, ruleta, inventario + inspeccionar).
   El usuario quiere ver las armas/cuchillos «en 3D» en el inventario dándoles vueltas: solo hay imágenes 2D (API
   pública), así que inspección 2.5D (inclinar, girar en arco, zoom, luz que barre).
+  Investigado el 06-12-2026: el 3D de verdad existe en visores de tiendas (CS.MONEY 3d.cs.money, Skin.Land, LIS-SKINS,
+  csmarketcap/steamanalyst con enlace de inspección) y en Skinshotter (skinshotter.com, Babylon.js + WebGPU, gratis,
+  sin código abierto ni API pública). Sacar modelos propios exige extraer los archivos del juego (ValveResourceFormat →
+  glTF) y son de Valve: no. Opción barata: botón «Ver en 3D» que abre un visor externo. Imágenes 2D: CSGO-API
+  (ByMykel) `public/api/en/skins.json`, PNG transparente ~512×384 del CDN de Steam.
 - [x] **Hotfix 01-12-2026** (subido): máximo 1.000 sobres al día por persona, especial ×0,6, hiper ×0,5, sobre dios
       1/4000, numeradas 1/40. Migración aplicada.
 - [x] **Rediseño completo v2** (subido el 04-12-2026) (`docs/prompt-claude-code-rediseno-v2.md` + prototipos en `docs/diseno-v2/`): estilos

@@ -9,6 +9,8 @@ export interface PulledCard {
   slotIndex: number;
   /** Carta numerada: su número de serie (1..10, "07/10"). Muy rara, solo en hits. */
   serial?: number;
+  /** Armas de CS2: desgaste (float), ver `cs2-wear.ts`. */
+  float?: number;
 }
 
 export interface OpenPackInput {
@@ -114,8 +116,9 @@ export function createPackOpener(
       for (let i = 0; i < slot.count; i++) {
         const rarity = weights.length > 0 ? weightedPick(weights, rng) : undefined;
         const pool = rarity ? (byRarity.get(rarity) ?? cards) : cards;
-        const reverse = rarity !== undefined && reverseFor.has(rarity);
+        let reverse = rarity !== undefined && reverseFor.has(rarity);
         const card = pickUnused(pool, reverse, used, rng);
+        if (!reverse && slot.reverseChance && rng.next() < slot.reverseChance && card.cs2?.stattrak !== false) reverse = true;
         used.add(usedKey(card, reverse));
         pulled.push({ card, tier: tierOf(card.rarity), reverse, slotIndex });
       }

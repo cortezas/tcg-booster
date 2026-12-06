@@ -5,7 +5,8 @@ import { CatalogService } from '../data/catalog.service';
 import { Expansion, GameId, PackConfig, RARITY_TIER_ORDER, RarityTier, tierScore } from '../models';
 import { godPackConfig, isGodPack } from './god-pack';
 import { resolvePackConfig } from './pack-config.resolver';
-import { boostedPack, packHitChance, serialsFor } from './pack-boost';
+import { boostedPack, boostRule, packHitChance, serialsFor } from './pack-boost';
+import { cs2Float } from './cs2-wear';
 import { openPack, PulledCard } from './pack-opener';
 import { createRng, randomSeed } from './rng';
 
@@ -83,6 +84,8 @@ export class PackService {
       options = { ...options, minTier: undefined, boost: true };
       premiumBoost = true;
     }
+    // ×2 de las cajas de CS2: se vuelve a tirar si sale Grado militar (no si no hay ultra, como en los sobres).
+    if (options.boost && !options.minTier && boostRule(gameId).minTier !== 'ultra') options = { ...options, minTier: boostRule(gameId).minTier };
     if (options.minTier === 'top') {
       const best = Math.max(...cards.map((c) => tierScore(adapter.rarityTier(c.rarity))));
       min = RARITY_TIER_ORDER.find((t) => tierScore(t) === best) ?? 'ultra';
@@ -104,7 +107,12 @@ export class PackService {
     const god = godFor(seed);
     const config = god ? godPackConfig(base, adapter.packConfigs.godPack!) : base;
     const serials = serialsFor(seed, boosted.cards);
-    const pulled = boosted.cards.map((p, i) => (serials[i] ? { ...p, serial: serials[i] } : p));
+    const pulled = boosted.cards.map((p, i) => {
+      const range = p.card.cs2?.float;
+      // Armas de CS2: desgaste propio de cada objeto (reproducible con la semilla).
+      const extra = { ...(serials[i] ? { serial: serials[i] } : {}), ...(range ? { float: cs2Float(seed, i, range) } : {}) };
+      return Object.keys(extra).length ? { ...p, ...extra } : p;
+    });
     // Sin versión holo inversa real (dato de TCGdex en los precios), sale normal.
     const noReverse = await this.cardsWithoutReverse(gameId, expansionId);
     const fixed = noReverse ? pulled.map((p) => (p.reverse && noReverse(p.card.id) ? { ...p, reverse: false } : p)) : pulled;

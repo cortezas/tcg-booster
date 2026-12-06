@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inspeccionar arma — ordenador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07080C}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;background:#07080C">
+<dc-import name="Inspeccion" modo="escritorio" objeto="{{objeto}}" hint-size="1440px,900px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"objeto":{"editor":"enum","options":["ak","cuchillo"],"default":"cuchillo"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { objeto: this.props.objeto ?? 'cuchillo' }; }
+}
+</script>
+</body>
+</html>

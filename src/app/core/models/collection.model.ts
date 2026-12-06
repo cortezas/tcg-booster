@@ -24,6 +24,8 @@ export interface PulledCardRecord {
   imageSmall: string;
   /** Numerada (n/10). */
   serial?: number;
+  /** Armas de CS2: desgaste (float 0-1, ver `core/pack/cs2-wear.ts`). */
+  float?: number;
 }
 
 export interface PackOpening {

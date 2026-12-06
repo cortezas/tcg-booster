@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Probador de la ruleta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C12}
+.mono{font-family:'JetBrains Mono',monospace}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #5BC8F5;outline-offset:3px}
+</style>
+</helmet>
+<div style="position:relative;width:1610px;height:940px;box-sizing:border-box;padding:32px;background:#0A0C12;color:#EEF0F6;font-family:Inter,system-ui,sans-serif;display:flex;gap:32px">
+
+<section aria-label="Controles del prototipo" style="width:300px;flex:none;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A3AABD;font-weight:700">Prototipo</span>
+<h1 style="margin:0;font-family:Unbounded,sans-serif;font-size:22px;font-weight:700">Probador de la ruleta</h1>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#A3AABD">Elige qué rareza sale y pulsa Reproducir: se abre la caja en móvil y en ordenador a la vez. «Aleatoria» usa las probabilidades reales.</p>
+</div>
+<div role="radiogroup" aria-label="Rareza que saldrá" style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="6">
+<button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="height:44px;padding:0 14px;border:0;border-radius:12px;background:{{o.bg}};box-shadow:inset 0 0 0 1px {{o.ring}};color:{{o.fg}};font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;text-align:left"><span style="width:10px;height:10px;border-radius:50%;background:{{o.c}}"></span><span style="flex:1">{{o.n}}</span><span class="mono" style="font-size:11.5px;opacity:.75">{{o.p}}</span></button>
+</sc-for>
+</div>
+<label style="display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:12px;background:#12151E;font-size:13.5px;cursor:pointer"><input type="checkbox" checked="{{reducir}}" onChange="{{toggle}}" style="width:18px;height:18px;accent-color:#F4F1EA">Simular «reducir movimiento»</label>
+<button onClick="{{play}}" style="height:58px;border:0;border-radius:18px;background:#F4F1EA;color:#0A0C12;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 32px rgba(244,241,234,.16)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0A0C12" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Reproducir</button>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#7D849A">Durante la tirada, «Saltar» o un toque en cualquier sitio va directo al resultado.</p>
+</section>
+
+<div style="flex:none;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;color:#A3AABD;font-weight:600">Móvil · 390</span>
+<div style="width:390px;height:844px;border-radius:28px;overflow:hidden;box-shadow:0 0 0 1px #1F2433,0 30px 60px rgba(0,0,0,.5)">
+<dc-import name="RuletaMovil" modo="movil" forzar="{{forzar}}" reducir="{{reducir}}" run-key="{{runKey}}" hint-size="390px,844px"></dc-import>
+</div>
+</div>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;color:#A3AABD;font-weight:600">Ordenador · 1440 (al 55 %)</span>
+<div style="width:792px;height:495px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #1F2433,0 30px 60px rgba(0,0,0,.5)">
+<div style="width:1440px;height:900px;transform:scale(.55);transform-origin:0 0">
+<dc-import name="RuletaMovil" modo="escritorio" forzar="{{forzar}}" reducir="{{reducir}}" run-key="{{runKey}}" hint-size="1440px,900px"></dc-import>
+</div>
+</div>
+<section aria-labelledby="rv-guia" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+<h2 id="rv-guia" style="margin:0;font-size:14px;font-weight:700">Cómo se revela cada rareza</h2>
+<sc-for list="{{guide}}" as="g" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:10px 150px minmax(0,1fr);gap:12px;align-items:baseline;font-size:13px"><span style="width:10px;height:10px;border-radius:50%;background:{{g.c}}"></span><strong>{{g.n}}</strong><span style="color:#A3AABD;line-height:1.45">{{g.t}}</span></div>
+</sc-for>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1610,"height":940}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { forzar: 'aleatoria', reducir: false, runKey: 0 }; }
+  renderVals() {
+    const st = this.state;
+    const O = [['aleatoria', 'Aleatoria', 'real', '#EEF0F6'], ['mil', 'Grado militar', '79,92 %', '#5B9BFF'], ['res', 'Restringido', '15,98 %', '#A77BFF'], ['cla', 'Clasificado', '3,20 %', '#F06FC8'], ['cov', 'Encubierto', '0,64 %', '#FF5D5D'], ['exc', '★ Excepcional', '0,26 %', '#F2C14E']];
+    return {
+      forzar: st.forzar, reducir: st.reducir, runKey: st.runKey,
+      opts: O.map(([k, n, p, c]) => { const on = st.forzar === k; return { n, p, c, on: on ? 'true' : 'false', pick: () => this.setState({ forzar: k }), bg: on ? '#1A1E2A' : '#12151E', ring: on ? '#F4F1EA' : 'transparent', fg: on ? '#EEF0F6' : '#A3AABD' }; }),
+      toggle: () => this.setState({ reducir: !st.reducir }),
+      play: () => this.setState({ runKey: st.runKey + 1 }),
+      guide: [
+        ['#5B9BFF', 'Grado militar', 'Sobrio: fondo azul tenue y la tarjeta entra sin efectos.'],
+        ['#A77BFF', 'Restringido', 'Destello de luz morada al aparecer.'],
+        ['#F06FC8', 'Clasificado', 'Destello rosa, igual que Restringido.'],
+        ['#FF5D5D', 'Encubierto', 'Dos ondas de luz roja, la pantalla tiembla y el móvil vibra.'],
+        ['#F2C14E', '★ Excepcional', 'La tira se apaga, pausa con una estrella que late y luego rayos dorados, partículas y destello a pantalla completa.']
+      ].map(([c, n, t]) => ({ c, n, t }))
+    };
+  }
+}
+</script>
+</body>
+</html>

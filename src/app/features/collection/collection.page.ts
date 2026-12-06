@@ -18,7 +18,7 @@ import { boostOdds, expansionAbbr, oddsText, packOdds } from '../../core/pack/pa
 import { boostReason } from '../../core/economy/daily';
 import { coverCard, dominantColor, proxiedImage } from '../../core/pack/pack-art';
 import { PackThumbComponent } from '../../shared/components/pack-thumb/pack-thumb.component';
-import { BOX_SIZE } from '../../core/pack/pack-boost';
+import { BOX_SIZE, boostRule } from '../../core/pack/pack-boost';
 
 function readView(): ViewMode {
   try {
@@ -284,7 +284,7 @@ export class CollectionPage {
     const config = resolvePackConfig(adapter.packConfigs, exp);
     const cards = this.data.value()!.cards.map((c) => c.card);
     const base = packOdds(config, cards, (r) => adapter.rarityTier(r));
-    const odds = this.boost.value() ? boostOdds(base) : base;
+    const odds = this.boost.value() ? boostOdds(base, boostRule(this.gameId())) : base;
     return {
       size: packSize(config),
       abbr: expansionAbbr(exp.name),

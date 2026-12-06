@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { User } from '@supabase/supabase-js';
 
 import { APP_CONFIG } from '../config/app-config';
+import { isDemoTestGames } from '../config/demo-mode';
 import { SupabaseClientProvider } from './supabase-client';
 
 /**
@@ -33,7 +34,8 @@ export class AuthService {
    * Admin = app_metadata.role 'admin' (solo lo escribe la service key). Es solo para
    * mostrar la UI: la Edge Function admin-users lo vuelve a comprobar en el servidor.
    */
-  readonly isAdmin = computed(() => this._user()?.app_metadata?.['role'] === 'admin');
+  /** Admin de verdad, o la demo con juegos en pruebas (`?demo=pruebas`: solo para VER esos juegos, sin servidor). */
+  readonly isAdmin = computed(() => this._user()?.app_metadata?.['role'] === 'admin' || isDemoTestGames());
 
   /** Carga la sesión guardada (idempotente). */
   whenReady(): Promise<void> {

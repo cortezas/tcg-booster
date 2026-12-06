@@ -78,8 +78,11 @@ export function expansionAbbr(name: string): string {
  * - «rara o más» / «holo o más» (por debajo de hit): p' = h + (1 − h) · h + (1 − h) · (p − h);
  * - rarezas por debajo de hit: igual (de media salen lo mismo).
  */
-export function boostOdds(odds: { atLeast: TierOdds[]; byRarity: RarityOdds[] }): { atLeast: TierOdds[]; byRarity: RarityOdds[] } {
-  const hitScore = tierScore('ultra');
+export function boostOdds(
+  odds: { atLeast: TierOdds[]; byRarity: RarityOdds[] },
+  rule: { minTier: RarityTier; exclusive: boolean } = { minTier: 'ultra', exclusive: false },
+): { atLeast: TierOdds[]; byRarity: RarityOdds[] } {
+  const hitScore = tierScore(rule.minTier);
   const h = odds.atLeast.find((o) => tierScore(o.tier) >= hitScore)?.p ?? 0;
   if (h <= 0) return odds;
   const hit = (p: number) => Math.min(1, p + (1 - h) * p);
@@ -88,7 +91,8 @@ export function boostOdds(odds: { atLeast: TierOdds[]; byRarity: RarityOdds[] })
       tierScore(o.tier) >= hitScore ? { ...o, p: hit(o.p) } : { ...o, p: Math.min(1, h + (1 - h) * h + (1 - h) * (o.p - h)) },
     ),
     byRarity: odds.byRarity
-      .map((o) => (tierScore(o.tier) >= hitScore ? { ...o, p: hit(o.p) } : o))
+      // Un solo objeto (cajas): lo de debajo solo queda si sale también en la segunda tirada.
+      .map((o) => (tierScore(o.tier) >= hitScore ? { ...o, p: hit(o.p) } : rule.exclusive ? { ...o, p: (1 - h) * o.p } : o))
       .sort((a, b) => b.p - a.p || tierScore(a.tier) - tierScore(b.tier)),
   };
 }
