@@ -143,32 +143,60 @@
         }
       </section>
 
-      <!-- Lo que puede salir (provisional: el reparto por caja llega en la parte 2) -->
+      <!-- Lo que puede salir: por caja, con su probabilidad y por qué -->
       <section class="sale" id="panel-sale" role="tabpanel" aria-labelledby="tab-sale" [class.is-off]="tab() !== 'sale'">
-        <h2 class="col__title">Puede salir</h2>
-        @if (outcomes().length) {
-          <ul class="odds__list" [class.is-armas]="isCs2()">
-            @for (o of outcomesShown(); track o.card.id) {
-              <li>
-                <img [src]="o.card.imageSmall" alt="" loading="lazy" decoding="async" />
-                <span class="odds__name">{{ o.card.name }}</span>
-                <span class="odds__p num">{{ pct(o.p) }}</span>
-              </li>
-            }
-          </ul>
-          @if (outcomes().length > 6) {
-            <button type="button" class="link" (click)="showAllOuts.set(!showAllOuts())">
-              {{ showAllOuts() ? 'Ver menos' : 'Ver las ' + outcomes().length }}
-            </button>
+        <h2 class="col__title">
+          Puede salir
+          <span class="sale__out">1 × <strong>{{ rarityText(rung()?.rung?.to ?? '') }}</strong></span>
+        </h2>
+        @if (saleGroups().length) {
+          @for (g of saleGroups(); track g.x.id) {
+            <article class="grp" [attr.aria-label]="g.x.name + ', ' + pct(g.p)">
+              <header class="grp__head">
+                <span class="grp__sw" aria-hidden="true" [style.background]="g.color"></span>
+                <h3>{{ g.x.name }}</h3>
+                <span class="num grp__p">{{ pct(g.p) }}</span>
+              </header>
+              <p class="grp__why">{{ g.why }}</p>
+              <ul class="outs">
+                @for (o of showAllOuts() ? g.items : g.items.slice(0, 8); track o.card.id) {
+                  <li>
+                    <span class="outs__name">
+                      @if (o.weapon) { <span class="outs__w">{{ o.weapon }} | </span> }{{ o.skin }}
+                    </span>
+                    <span class="outs__bar" aria-hidden="true"><i [style.width.%]="(o.p / maxP()) * 100" [style.background]="o.color"></i></span>
+                    <span class="num outs__p">{{ pct(o.p) }}</span>
+                  </li>
+                }
+              </ul>
+              @if (g.items.length > 8) {
+                <button type="button" class="link" (click)="showAllOuts.set(!showAllOuts())">
+                  {{ showAllOuts() ? 'Ver menos' : 'Ver las ' + g.items.length }}
+                </button>
+              }
+            </article>
           }
-          <dl class="terms">
-            @if (outFloat() !== null) {
-              <div><dt>Desgaste del resultado</dt><dd class="num">{{ outFloat()!.toFixed(4).replace('.', ',') }}</dd></div>
-            }
-            <div><dt>Si las convirtieras</dt><dd class="num">✦ {{ inputDust().toLocaleString('es-ES') }}</dd></div>
-          </dl>
+          @if (wear(); as w) {
+            <div class="box wear">
+              <div class="wear__head">
+                <strong>Desgaste que saldría</strong>
+                <span>{{ w.label }} <span class="num muted">· {{ w.code }} · {{ w.text }}</span></span>
+              </div>
+              <div class="wear__bar" role="img" [attr.aria-label]="'Desgaste medio ' + w.text + ': ' + w.label">
+                <i [style.left.%]="w.pos"></i>
+              </div>
+              <p class="box__note">Es la media de las {{ total() }} armas que metes. El float exacto se ajusta al rango de la skin que salga.</p>
+            </div>
+          }
+          @if (!isCs2()) {
+            <p class="box box__note">Sale en versión normal, aunque metas inversas.</p>
+          }
+          <div class="box dust">
+            <span class="muted">Si las conviertes en polvo</span>
+            <span class="num dust__n">+{{ inputDust().toLocaleString('es-ES') }} ✦</span>
+          </div>
         } @else {
-          <p class="muted">Mete repetidas en el sello y aquí verás qué puede salir y con qué probabilidad.</p>
+          <p class="box box__note">Mete {{ isCs2() ? 'armas' : 'cartas' }} y aquí verás todo lo que puede salir, con su probabilidad.</p>
         }
       </section>
     </div>

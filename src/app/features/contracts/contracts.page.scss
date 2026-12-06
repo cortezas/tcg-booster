@@ -248,8 +248,64 @@ a:focus-visible {
   display: none;
 }
 
-// ── Puede salir (provisional) ──
-.odds__list {
+// ── Puede salir ──
+.sale {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  .col__title {
+    margin: 0;
+    justify-content: space-between;
+  }
+}
+.sale__out {
+  font: 400 0.75rem var(--font-body);
+  color: var(--text-dim);
+  strong {
+    color: var(--to);
+  }
+}
+.grp,
+.box {
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+}
+.grp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.grp__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  h3 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font: 700 0.8125rem var(--font-body);
+  }
+}
+.grp__sw {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.grp__p {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.grp__why {
+  margin: -2px 0 2px;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.outs {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -257,58 +313,84 @@ a:focus-visible {
   flex-direction: column;
   gap: 4px;
   li {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 60px 52px;
     align-items: center;
-    gap: 10px;
-    min-height: 40px;
-  }
-  img {
-    flex: none;
-    width: 30px;
-    height: 40px;
-    object-fit: contain;
-    border-radius: 3px;
-  }
-  &.is-armas img {
-    width: 52px;
-    height: 39px;
+    gap: 8px;
+    min-height: 24px;
+    font-size: 0.8125rem;
   }
 }
-.odds__name {
-  flex: 1;
-  min-width: 0;
-  font-size: 0.8125rem;
+.outs__name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.odds__p {
-  font-size: 0.8125rem;
+.outs__w {
   color: var(--text-dim);
 }
-.odds__empty {
+.outs__bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bg-elev-3, #232838);
+  overflow: hidden;
+  i {
+    display: block;
+    height: 100%;
+  }
+}
+.outs__p {
+  text-align: right;
+}
+.box__note {
   margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--text-dim);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-faint);
 }
-.terms {
-  margin: 10px 0 0;
+.wear {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
+}
+.wear__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
   font-size: 0.8125rem;
-  div {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
+}
+// Tramos de desgaste: RF 0-0,07 · CN -0,15 · AD -0,38 · BD -0,45 · DP -1
+.wear__bar {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #eef0f6 0 7%, #c3c8d6 7% 15%, #8c93a8 15% 38%, #5e6579 38% 45%, #3a4055 45% 100%);
+  i {
+    position: absolute;
+    top: -6px;
+    width: 3px;
+    height: 20px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow:
+      0 0 0 2px var(--bg),
+      0 0 8px rgba(255, 255, 255, 0.7);
+    transition: left 0.3s;
   }
-  dt {
-    color: var(--text-dim);
-  }
-  dd {
-    margin: 0;
-  }
+}
+.dust {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+.dust__n {
+  color: var(--dust);
+}
+.link {
+  align-self: flex-start;
 }
 
 .grid {
@@ -519,5 +601,9 @@ a:focus-visible {
   }
   .mbar {
     display: none;
+  }
+  .outs li {
+    grid-template-columns: minmax(0, 1fr) 40px 46px;
+    gap: 6px;
   }
 }

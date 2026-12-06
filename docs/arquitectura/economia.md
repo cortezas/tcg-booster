@@ -112,8 +112,12 @@ Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. 
   salir y el sello «Firmado». Repetidas con `aria-pressed` y la insignia de sus huecos; Rellenar mete primero lo que
   menos polvo vale. Ordenador: repetidas | sello | «Puede salir» (330 | 440 | resto). Móvil: sello arriba, pestañas
   «Tus repetidas / Puede salir» y barra fija con «7 de 10», puntos, Rellenar y Firmar. Lo metido se congela mientras
-  se firma (`frozen`), porque la colección cambia al guardar. Pendiente: «Puede salir» por caja, la animación de
-  firma en su componente (`ContratoFirmaComponent`) y los estados (vacío, error, cuenta).
+  se firma (`frozen`), porque la colección cambia al guardar. «Puede salir» (`saleGroups`): por caja, con su % y el
+  porqué («6 de 10 armas son de esta caja»), cada resultado con barra y %; el anillo lleva una porción por resultado
+  y un tono por caja (color de salida, +34 % blanco, −32 % negro, +60 % blanco; en cartas, dos tonos alternos).
+  Desgaste: media de lo que metes, cada una relativa al rango de su skin (0-1), con barra de tramos y categoría; al
+  firmar se lleva al rango de la skin que sale. Pendiente: la animación de firma en su componente
+  (`ContratoFirmaComponent`) y los estados (vacío, error, cuenta).
 - Servidor: migración `20261208000000_cs2_contracts_case_limit.sql` (sin aplicar): `trade_up` + `contract_log` y el
   límite de 300 cajas (`daily_case_limit`, `pack_daily_game_counts`). Con cuenta y sin ella, el primer intento marca
   `trade_up` como ausente y la hoja dice que llega con la próxima actualización.

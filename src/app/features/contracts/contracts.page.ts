@@ -13,6 +13,7 @@ import { contractFloat, contractFree, contractLadder, ContractRung, meanFloats, 
 import { Card, GameId, RarityTier } from '../../core/models';
 import { slotProbabilities } from '../../core/pack/pack-opener';
 import { PackService } from '../../core/pack/pack.service';
+import { floatText, wearOf } from '../../core/pack/cs2-wear';
 import { ArmaTileComponent } from '../../shared/components/cs2/arma-tile.component';
 import { InspeccionComponent } from '../../shared/components/cs2/inspeccion.component';
 import { DropdownComponent } from '../../shared/components/dropdown/dropdown.component';
@@ -52,6 +53,13 @@ interface ContractResult {
 }
 
 const CS2 = 'cs2';
+
+/** Tono de cada caja en el anillo: el color de salida, aclarado (+) u oscurecido (−). */
+const CASE_SHADES = [0, 0.34, -0.32, 0.6];
+function shade(color: string, a: number): string {
+  if (!a) return color;
+  return `color-mix(in srgb, ${color}, ${a > 0 ? '#fff' : '#000'} ${Math.round(Math.abs(a) * 100)}%)`;
+}
 
 /**
  * Contratos (06-12-2026): repetidas de una rareza → una de la siguiente (`core/economy/contract.ts`). Armas de cajas
@@ -309,31 +317,77 @@ export class ContractsPage {
     return [...this.picks()].map(([id, n]) => ({ c: byId.get(id)!, n })).filter((p) => !!p.c);
   });
 
-  /** Lo que puede salir, con su probabilidad (por caja: peso de lo que metes, y dentro de ella a partes iguales). */
-  protected readonly outcomes = computed(() => {
-    const to = this.rung()?.rung.to;
+  /**
+   * Lo que puede salir, por caja (o expansión): su peso son las que metes de ella y, dentro, todo igual de probable
+   * (lo mismo que `pickContractExpansion` al firmar). Cada caja lleva un tono del color de salida.
+   */
+  protected readonly saleGroups = computed(() => {
+    const r = this.rung();
+    const to = r?.rung.to;
     const picks = this.pickedCandidates();
-    const total = picks.reduce((s, p) => s + p.n, 0);
-    if (!to || !total) return [];
+    const N = picks.reduce((s, p) => s + p.n, 0);
+    if (!r || !to || !N) return [];
     const weight = new Map<ExpData, number>();
     for (const p of picks) if (p.c.exp.cards.some((c) => c.rarity === to)) weight.set(p.c.exp, (weight.get(p.c.exp) ?? 0) + p.n);
     const sum = [...weight.values()].reduce((s, w) => s + w, 0);
-    const out: { card: Card; tier: RarityTier; p: number }[] = [];
-    for (const [x, w] of weight) {
-      const pool = x.cards.filter((c) => c.rarity === to);
-      for (const card of pool) out.push({ card, tier: x.tierOf(to), p: w / sum / pool.length });
-    }
-    return out.sort((a, b) => b.p - a.p || a.card.name.localeCompare(b.card.name));
+    const base = this.colorOf(to, r.tier);
+    const cs2 = this.isCs2();
+    const one = cs2 ? 'armas' : 'cartas';
+    return [...weight]
+      .sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name))
+      .map(([x, w], gi) => {
+        const pool = x.cards.filter((c) => c.rarity === to).sort((a, b) => a.name.localeCompare(b.name));
+        const p = w / sum;
+        const color = cs2 ? shade(base, CASE_SHADES[gi % CASE_SHADES.length]) : base;
+        const why = !cs2
+          ? `${pool.length} cartas posibles, todas igual de probables`
+          : weight.size === 1
+            ? `Todas las ${one} son de esta caja`
+            : `${w} de ${N} ${one} son de esta caja`;
+        return {
+          x,
+          p,
+          color,
+          why,
+          items: pool.map((card, i) => ({
+            card,
+            tier: x.tierOf(to),
+            p: p / pool.length,
+            // Cartas: una sola expansión, así que se alternan dos tonos para ver las porciones.
+            color: cs2 ? color : i % 2 ? shade(base, 0.3) : base,
+            weapon: card.cs2 ? card.cs2.weapon : '',
+            skin: card.cs2 ? card.cs2.skin : card.name,
+          })),
+        };
+      });
   });
-  protected readonly outcomesShown = computed(() => (this.showAllOuts() ? this.outcomes() : this.outcomes().slice(0, 6)));
+  protected readonly outcomes = computed(() => this.saleGroups().flatMap((g) => g.items));
+  /** Barra de cada resultado, relativa al más probable. */
+  protected readonly maxP = computed(() => Math.max(0, ...this.outcomes().map((o) => o.p)));
   protected pct(p: number): string {
     const v = p * 100;
     return (v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2)).replace('.', ',') + ' %';
   }
-  /** Desgaste que saldría (media de las armas que metes). */
-  protected readonly outFloat = computed(() =>
-    this.isCs2() ? (contractFloat(this.pickedCandidates().flatMap((p) => Array(p.n).fill(p.c.float ?? undefined))) ?? null) : null,
-  );
+  /**
+   * Desgaste que saldría, de 0 a 1: la media de lo que metes, cada una relativa al rango de su skin. Al firmar se
+   * lleva al rango de la skin que sale.
+   */
+  protected readonly outFloat = computed(() => {
+    if (!this.isCs2()) return null;
+    const rel = this.pickedCandidates().flatMap((p) => {
+      const f = p.c.float;
+      const [min, max] = p.c.card.cs2?.float ?? [0, 1];
+      const v = f === null ? undefined : max > min ? (f - min) / (max - min) : f;
+      return Array<number | undefined>(p.n).fill(v);
+    });
+    return contractFloat(rel) ?? null;
+  });
+  protected readonly wear = computed(() => {
+    const f = this.outFloat();
+    if (f === null) return null;
+    const w = wearOf(f);
+    return { f, text: floatText(f, 4), label: w.label, code: w.code, pos: Math.round(f * 1000) / 10 };
+  });
   /** Polvo que darían las que metes si las convirtieras (para comparar). */
   protected readonly inputDust = computed(() =>
     this.pickedCandidates().reduce(
@@ -388,16 +442,13 @@ export class ContractsPage {
     );
     const full = this.total() === this.need() && this.need() > 0;
     const phase = this.phase();
-    // Una porción por caja/expansión de la que puede salir (el detalle llega con «Puede salir»).
-    const byExp = new Map<string, number>();
-    for (const o of this.outcomes()) byExp.set(o.card.expansionId, (byExp.get(o.card.expansionId) ?? 0) + o.p);
     return {
       size: this.wide() ? 440 : 300,
       need: this.need(),
       huecos,
       inColor: this.fromColor(),
       outColor: this.toColor(),
-      porciones: [...byExp.values()].map((p) => ({ p, color: this.toColor() })),
+      porciones: this.outcomes().map((o) => ({ p: o.p, color: o.color })),
       centro: phase === 'idle' && full ? 'ready' : 'count',
       sub: r ? `${this.rarityText(r.rung.from)} → ${this.rarityText(r.rung.to)}` : '',
       interactive: !this.signing(),
@@ -445,7 +496,9 @@ export class ContractsPage {
       const pool = x.cards.filter((c) => c.rarity === to);
       const card = pool[Math.floor(rng.next() * pool.length)];
       const st = this.isCs2() && this.mode() === 'st' && card.cs2?.stattrak !== false;
-      const float = this.isCs2() ? this.outFloat() : null;
+      const mean = this.isCs2() ? this.outFloat() : null;
+      const range = card.cs2?.float;
+      const float = mean === null || !range ? null : Math.round((range[0] + mean * (range[1] - range[0])) * 1e6) / 1e6;
       const consume: ContractInput[] = picks.map((p) => {
         const e = this.collection.entries().get(p.c.card.id)!;
         const f = contractFree(e.count, e.reverseCount ?? 0);
