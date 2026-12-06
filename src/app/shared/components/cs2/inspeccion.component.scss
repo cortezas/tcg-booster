@@ -587,10 +587,3 @@
     transform: translateZ(-1px);
   }
 }
-/* En las cartas el brillo va más suave: en las doradas lo quemaba todo. */
-:host(.is-carta) .shine {
-  opacity: 0.4;
-}
-:host(.is-carta) .sweep {
-  opacity: 0.45;
-}
