@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -287,12 +287,23 @@ export class ContractsPage {
 
   /** Móvil: pestaña de abajo («Tus repetidas» / «Puede salir»). */
   protected readonly cs2Img = cs2Img;
+  /** Cuántas repetidas faltan para el paso elegido (0 si llegas). */
+  protected readonly shortBy = computed(() => {
+    const r = this.rung();
+    return r ? Math.max(0, r.rung.need - r.have) : 0;
+  });
+  /** Se pueden abrir cajas (CS2 no está oculto para esta cuenta). */
+  protected readonly canCases = computed(() => !!this.catalog.game(CS2) && (!this.catalog.game(CS2)?.adminOnly || this.auth.isAdmin()));
   protected readonly tab = signal<'rep' | 'sale'>('rep');
   /** Ordenador (≥1024 px): sello grande y tres columnas. */
   private readonly wideMq = typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)') : null;
   protected readonly wide = signal(this.wideMq?.matches ?? false);
   constructor() {
     this.wideMq?.addEventListener('change', (e) => this.wide.set(e.matches));
+    // El aviso de error es un diálogo: se lleva el foco al abrirse.
+    effect(() => {
+      if (this.error()) setTimeout(() => (document.querySelector('.dlg .btn') as HTMLElement | null)?.focus());
+    });
   }
   protected setGame(id: string): void {
     this.gameId.set(id as GameId);
@@ -483,7 +494,7 @@ export class ContractsPage {
     const expId = pickContractExpansion(inputs, (id) => !!exps.get(id)?.cards.some((c) => c.rarity === to), rng);
     const x = expId ? exps.get(expId) : undefined;
     if (!x) {
-      this.error.set('No se pudo firmar el contrato: no hay nada que pueda salir.');
+      this.error.set('En esta rareza no hay nada que pueda salir de lo que has metido.');
       return;
     }
     const pool = x.cards.filter((c) => c.rarity === to);
@@ -540,7 +551,7 @@ export class ContractsPage {
     this.frozen.set(null);
     this.signing.set(false);
     if (err instanceof ContractsUnavailableError) this.available.set(false);
-    else this.error.set('No se pudo firmar el contrato. No has perdido nada: revisa la conexión y vuelve a intentarlo.');
+    else this.error.set('Revisa la conexión y vuelve a intentarlo.');
   }
   /** Cierra la firma y deja el contrato vacío para otro. */
   private closeFirma(): ContractResult | null {

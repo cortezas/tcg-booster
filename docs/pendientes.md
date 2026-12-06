@@ -13,9 +13,10 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   importación), Mercadillo con la carta real del catálogo, inventario fluido con muchas doradas (cartas quietas en las
   rejillas), llamadas de Social y colección sin ida y vuelta al login, expansiones sin comunes que sacaban híper en los
   huecos de comunes (polvo infinito con la tienda) y reflejo holo/inverso sin el recuadro.
-- **06-12-2026** (en local, SIN subir ni aplicar): arreglo de la base de datos saturada con varios en Social (ver
-  `docs/arquitectura/social.md` → Base de datos saturada). Falta aplicar `20261207000000_social_snapshots.sql` (con OK)
-  y subir. Actualización gorda prevista para el viernes 11-12-2026.
+- **06-12-2026** (subido y aplicado ese día con OK del usuario): arreglo de la base de datos saturada con varios en
+  Social (ver `docs/arquitectura/social.md` → Base de datos saturada). `20261207000000_social_snapshots.sql` aplicada y
+  `main` = `be16d96` (solo ese commit; lo de CS2 y contratos sigue en local). Actualización gorda prevista para el
+  viernes 11-12-2026.
 - Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
   → Auditoría de trampas → Pendiente).
 
@@ -52,7 +53,8 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
   (`/contratos`, armas y cartas). Ver `docs/arquitectura/economia.md` → Contratos.
   - [ ] Con cuenta: aplicar `20261208000000_cs2_contracts_case_limit.sql` (`trade_up`, `contract_log`, límite de 300
     cajas) — pedir permiso. Hasta entonces, con cuenta salen pero no se pueden firmar.
-  - [ ] Darle otra vuelta con Claude Design: `docs/rediseno/prompts-claude-design-contratos.md`.
+  - [x] Rediseño de Claude Design hecho en 4 partes (sello, «Puede salir», firma en su componente, estados) y repetidas
+    a lo ancho con fotos en «Puede salir» (06-12-2026, en local).
 - [x] **Versión mejorada de una carta tocha**: fundir 10 copias en su versión dorada con diseño propio (marco de oro,
       sello, tinte). Subido.
 - [ ] **Expansión de F1**.

@@ -126,7 +126,12 @@ Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. 
   ultra o mejor) y resultado con rayos si es ★: Inspeccionar (`app-inspeccion`), Otro contrato, Ver en el inventario.
   «Saltar» o tocar va al resultado; con «reducir movimiento», directo. Si el guardado falla no gira nada y vuelve a
   la página con el aviso «No has perdido nada». Ojo: `.res` es clase global (duelos); el resultado usa `.win`.
-  Pendiente: los estados (vacío, error en diálogo, cuenta).
+- Estados: sin repetidas («Aún no tienes repetidas» con Abrir sobres y, si se ve CS2, Abrir cajas); paso al que no
+  llegas (candado, «Te faltan N repetidas de …» y Firmar desactivado); error al guardar en un `alertdialog` («No has
+  perdido nada», Reintentar / Cerrar, foco al abrirse, Escape); con cuenta y sin `trade_up`, aviso de que llega con la
+  próxima actualización del servidor.
+- Ordenador: repetidas a la izquierda usando todo el ancho y el scroll de la página; sello y «Puede salir» (con foto
+  de cada resultado) fijos a su derecha (`1fr | 440 | 300-360`).
 - Servidor: migración `20261208000000_cs2_contracts_case_limit.sql` (sin aplicar): `trade_up` + `contract_log` y el
   límite de 300 cajas (`daily_case_limit`, `pack_daily_game_counts`). Con cuenta y sin ella, el primer intento marca
   `trade_up` como ausente y la hoja dice que llega con la próxima actualización.

@@ -26,8 +26,12 @@
 
   @if (!gameOptions().length) {
     <div class="empty-state">
-      <p>Para firmar un contrato necesitas repetidas. Abre sobres o cajas y vuelve.</p>
-      <a class="btn btn--primary" routerLink="/">Ir a los juegos</a>
+      <h2>Aún no tienes repetidas</h2>
+      <p>Un contrato cambia repetidas de una rareza por una de la siguiente. Abre sobres{{ canCases() ? ' o cajas' : '' }} y, cuando te salgan repetidas, vuelve aquí.</p>
+      <div class="empty-state__actions">
+        <a class="btn btn--primary" routerLink="/">Abrir sobres</a>
+        @if (canCases()) { <a class="btn btn--ghost" routerLink="/cs2">Abrir cajas</a> }
+      </div>
     </div>
   } @else if (data.isLoading() && !rungs().length) {
     <div class="sk skeleton" aria-hidden="true"></div>
@@ -80,8 +84,11 @@
         @if (!available()) {
           <p class="seal__note" role="status">Con cuenta, los contratos se activan con la próxima actualización del servidor. Ya puedes probarlos en el modo demo.</p>
         }
-        @if (error()) {
-          <p class="seal__note seal__note--err" role="alert">{{ error() }}</p>
+        @if (shortBy() > 0) {
+          <p class="seal__note" role="status">
+            Te faltan <span class="num">{{ shortBy() }}</span> repetidas de {{ rarityText(rung()?.rung?.from ?? '') }} para este contrato.
+            Prueba con otro paso o abre más {{ isCs2() ? 'cajas' : 'sobres' }}.
+          </p>
         }
         <button type="button" class="btn btn--primary seal__sign" [disabled]="!available() || total() !== need() || signing()" (click)="sign()">
           {{ signing() ? 'Firmando…' : total() === need() ? 'Firmar contrato' : 'Faltan ' + (need() - total()) + ' para firmar' }}
@@ -216,6 +223,18 @@
     }
   }
 </section>
+
+@if (error()) {
+  <div class="dlg-bg" (click)="error.set('')"></div>
+  <div class="dlg" role="alertdialog" (keydown.escape)="error.set('')" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-d">
+    <h2 id="dlg-t">No se pudo firmar el contrato</h2>
+    <p id="dlg-d">No has perdido nada: tus repetidas siguen donde estaban. {{ error() }}</p>
+    <div class="dlg__actions">
+      <button type="button" class="btn btn--primary" (click)="error.set(''); sign()" [disabled]="total() !== need()">Reintentar</button>
+      <button type="button" class="btn btn--ghost" (click)="error.set('')">Cerrar</button>
+    </div>
+  </div>
+}
 
 @if (firma(); as f) {
   <app-contrato-firma
