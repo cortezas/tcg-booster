@@ -12,6 +12,8 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
     sección y polvo). El menú (`.drawer`, 304 px, desde la izquierda; Esc o tocar fuera lo cierra) lleva cabecera con
     avatar y anillo del progreso del pase, título · nivel, polvo y racha (días seguidos de la temporada,
     `SeasonService.activeDays`) y los grupos.
+    La barra ya deja el hueco de la barra de estado del iPhone: con ella, `.app-main.has-topbar` pone `--safe-top: 0px`
+    y las páginas usan `var(--safe-top, env(safe-area-inset-top))` (antes el hueco salía doble).
   - Escritorio (≥1024 px): carril FIJO de 240 px (`--rail-w`) con los grupos y el usuario abajo; sin barra ni menú.
   - El carril y las barras se ocultan en `/…/open` y en el login (`immersive`).
   - Rutas nuevas: `/perfil` (antes `/stats`, que redirige), `/inventario` (ver Inventario) y `/ajustes` (el mismo

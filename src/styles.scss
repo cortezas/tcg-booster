@@ -179,7 +179,8 @@ h3 {
 
 // ───────────── Página ─────────────
 .page {
-  padding: calc(24px + env(safe-area-inset-top)) var(--page-pad) 24px;
+  // --safe-top = hueco de la barra de estado; 0 si ya lo deja la barra de arriba de la app (ver app.ts).
+  padding: calc(24px + var(--safe-top, env(safe-area-inset-top))) var(--page-pad) 24px;
   max-width: 1200px;
   margin: 0 auto;
 
