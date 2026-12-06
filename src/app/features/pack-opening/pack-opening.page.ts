@@ -29,6 +29,7 @@ import { FanRevealComponent } from './components/fan-reveal.component';
 import { DuelRevealComponent } from './components/duel-reveal.component';
 import { DuelCard } from './duel-pairs';
 import { CajaRuletaComponent } from './components/caja-ruleta.component';
+import { FitPackDirective } from './fit-pack.directive';
 import { CajaResumenComponent } from './components/caja-resumen.component';
 import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
 import { SeriesLabelPipe } from '../../shared/pipes/series-label.pipe';
@@ -43,7 +44,7 @@ type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, CajaRuletaComponent, CajaResumenComponent, SeriesLabelPipe, RarityLabelPipe],
+  imports: [RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, CajaRuletaComponent, CajaResumenComponent, FitPackDirective, SeriesLabelPipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',

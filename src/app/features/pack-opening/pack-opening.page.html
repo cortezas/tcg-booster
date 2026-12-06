@@ -55,7 +55,7 @@
           }
         } @else {
         @if (pack(); as p) {
-          <div class="desk desk--sealed">
+          <div class="desk desk--sealed" appFitPack>
           <!-- Ordenador: cola de sobres a la izquierda. -->
           <aside class="desk__queue" [class.is-empty]="batchSize() <= 1" aria-label="Sobres en cola">
             @if (batchSize() > 1) {
