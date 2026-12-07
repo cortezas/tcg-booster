@@ -251,7 +251,7 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   `core/grading/grading-config.ts` (provisional): precio = máx(20, 10 % del coste de fabricarla), Exprés ×2 y al
   momento, normal 1 h; «Acabar ya» cobra otra vez el precio normal. Notas: 1 1,5 % · 2 3 · 3 5 · 4 10 · 5 15 · 6 22 ·
   7 24 · 8 15 · 9 4 · 10 0,5 %. Multiplicador para el mercadillo (fase 3): 10 ×8, 9 ×3, 7-8 ×1,5, resto ×1,1.
-- Servidor: migración `20261210000000_grading.sql` (tabla `graded_cards`, nº de certificado desde 10000001,
+- Servidor: migración `20261210000000_grading.sql`, aplicada en producción el 07-12-2026 (tabla `graded_cards`, nº de certificado desde 10000001,
   `grade_card`, `rush_grading`, `reveal_grading`, `my_gradings`). La nota se tira en el servidor y no se puede leer
   hasta `ready_at` (sin grant de columna; solo `my_gradings` la da cuando toca). Sin la migración aplicada, la cuenta
   ve la tasación como no disponible (`knownMissing('grade_card')`). En modo demo/IndexedDB va en `meta` (`gradings`).
