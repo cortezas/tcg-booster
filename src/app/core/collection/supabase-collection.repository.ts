@@ -4,7 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, ContractsUnavailableError, CraftOptions, InsufficientDustError } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, ContractsUnavailableError, CraftOptions, GradingInput, GradingUnavailableError, InsufficientDustError } from './collection.repository';
+import { Grade, Grading, Subgrades } from '../grading/grading';
 import { LocalImportResult, importLocalCollection } from './local-import';
 import { CardMark, MarkKind } from './tcg-db';
 import { ShopTarget, shopKey } from '../economy/shop';
@@ -433,6 +434,58 @@ export class SupabaseCollectionRepository extends CollectionRepository {
   }
 
   /** Con la migración `*_cs2_contracts_case_limit.sql` (`trade_up`, `contract_log`); sin ella, no se pueden firmar. */
+  // ── Tasación (migración *_grading.sql; sin ella, no disponible) ──
+  override gradingAvailable(): boolean {
+    return !knownMissing('grade_card');
+  }
+
+  async getGradings(): Promise<Grading[]> {
+    if (knownMissing('grade_card')) return [];
+    const { data, error } = await (await this.client()).rpc('my_gradings');
+    if (error) {
+      if (!isMissingObject(error)) throw error;
+      markMissing('grade_card');
+      return [];
+    }
+    return ((data ?? []) as GradingRow[]).map(toGrading);
+  }
+
+  /** Errores del servidor → mensajes de la app. */
+  private gradingError(error: { message: string; hint?: string }): never {
+    if (isMissingObject(error)) {
+      markMissing('grade_card');
+      throw new GradingUnavailableError();
+    }
+    if (/insuficiente|insufficient/i.test(`${error.message} ${error.hint ?? ''}`)) throw new InsufficientDustError();
+    throw new Error(error.message);
+  }
+
+  async startGrading(input: GradingInput): Promise<{ wallet: Wallet; grading: Grading }> {
+    if (knownMissing('grade_card')) throw new GradingUnavailableError();
+    const { data, error } = await (await this.client()).rpc('grade_card', {
+      p_card_id: input.cardId,
+      p_tier: input.tier,
+      p_rarity: input.rarity,
+      p_express: input.express,
+    });
+    if (error) this.gradingError(error);
+    const res = data as { wallet: WalletRow; grading: GradingRow };
+    return { wallet: toWallet(res.wallet), grading: toGrading(res.grading) };
+  }
+
+  async rushGrading(id: string): Promise<{ wallet: Wallet; grading: Grading }> {
+    const { data, error } = await (await this.client()).rpc('rush_grading', { p_id: Number(id) });
+    if (error) this.gradingError(error);
+    const res = data as { wallet: WalletRow; grading: GradingRow };
+    return { wallet: toWallet(res.wallet), grading: toGrading(res.grading) };
+  }
+
+  async revealGrading(id: string): Promise<Grading> {
+    const { data, error } = await (await this.client()).rpc('reveal_grading', { p_id: Number(id) });
+    if (error) this.gradingError(error);
+    return toGrading(data as GradingRow);
+  }
+
   override contractsAvailable(): boolean {
     return !knownMissing('trade_up');
   }
@@ -485,6 +538,38 @@ interface WalletRow {
   dust: number;
   crafted: number;
   dusted: number;
+}
+
+interface GradingRow {
+  id: number;
+  card_id: string;
+  game_id: string;
+  expansion_id: string;
+  cert: number;
+  express: boolean;
+  price: number;
+  created_at: string;
+  ready_at: string;
+  revealed_at: string | null;
+  grade: number | null;
+  subgrades: Subgrades | null;
+}
+
+function toGrading(r: GradingRow): Grading {
+  return {
+    id: String(r.id),
+    cardId: r.card_id,
+    gameId: r.game_id,
+    expansionId: r.expansion_id,
+    cert: String(r.cert),
+    express: r.express,
+    price: r.price,
+    createdAt: Date.parse(r.created_at),
+    readyAt: Date.parse(r.ready_at),
+    ...(r.revealed_at ? { revealedAt: Date.parse(r.revealed_at) } : {}),
+    ...(r.grade ? { grade: r.grade as Grade } : {}),
+    ...(r.subgrades ? { subgrades: r.subgrades } : {}),
+  };
 }
 
 function toWallet(row: WalletRow | null): Wallet {

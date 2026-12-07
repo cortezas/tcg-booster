@@ -246,6 +246,22 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   `flipButton`, `startRx/startRy`; `flip()` público.
 - `<app-graded-slab-thumb>`: miniatura sin 3D para rejillas (brillo fijo, etiqueta con la nota, pie opcional con chip).
 - Página de pruebas `/tasacion` (como `/doradas`): cualquier carta y nota, precinto y vista despiezada.
+- Fase 2 (hecha, 07-12-2026): tasar una **repetida** (la copia del álbum no se toca; la tasada sale de `collections`
+  y no se puede convertir ni fundir). Solo juegos de cartas (fuera vinilos, videojuegos y CS2). Reglas en
+  `core/grading/grading-config.ts` (provisional): precio = máx(20, 10 % del coste de fabricarla), Exprés ×2 y al
+  momento, normal 1 h; «Acabar ya» cobra otra vez el precio normal. Notas: 1 1,5 % · 2 3 · 3 5 · 4 10 · 5 15 · 6 22 ·
+  7 24 · 8 15 · 9 4 · 10 0,5 %. Multiplicador para el mercadillo (fase 3): 10 ×8, 9 ×3, 7-8 ×1,5, resto ×1,1.
+- Servidor: migración `20261210000000_grading.sql` (tabla `graded_cards`, nº de certificado desde 10000001,
+  `grade_card`, `rush_grading`, `reveal_grading`, `my_gradings`). La nota se tira en el servidor y no se puede leer
+  hasta `ready_at` (sin grant de columna; solo `my_gradings` la da cuando toca). Sin la migración aplicada, la cuenta
+  ve la tasación como no disponible (`knownMissing('grade_card')`). En modo demo/IndexedDB va en `meta` (`gradings`).
+- UI: `GradingService` (lista, temporizador de 1 s mientras hay alguna en curso), `features/grading/grading-sheet`
+  (hoja «Tasar carta» / «Mis tasaciones»: abajo en el móvil, panel derecho en el ordenador) y `grading-reveal`
+  (pantalla completa: mantener pulsado 1,5 s —o Espacio/Intro—, se pierde al soltar; efectos oro 10, plata 9,
+  perla 5-8, calma 1-4; respeta `prefers-reduced-motion`). En la ficha: botón «Tasar una copia» junto a
+  Vender/Convertir y enlace «Mis tasaciones» debajo. Cambios sobre el diseño: los mensajes del revelado no dicen
+  que sale en el muro (llega en la fase 3) y sin «Compartir en el muro» ni «Ver en mi vitrina» todavía.
+- Fase 3 (pendiente): vender/cambiar fundas, vitrina del perfil, filtro «Tasadas» del inventario, muro con 9-10.
 
 ### Auditoría de trampas (05-12-2026)
 

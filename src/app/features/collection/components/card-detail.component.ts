@@ -32,6 +32,9 @@ import { reverseName } from '../../../core/data/reverse-name';
 import { dustFor, dustPlan } from '../../../core/economy/dust';
 import { CardValuesService } from '../../../core/economy/card-values.service';
 import { InspeccionComponent } from '../../../shared/components/cs2/inspeccion.component';
+import { GradingService, GradingTarget } from '../../../core/grading/grading.service';
+import { GradingRevealComponent } from '../../grading/grading-reveal.component';
+import { GradingSheetComponent, GradingSheetMode } from '../../grading/grading-sheet.component';
 import { WILDCARD_NAME, wildcardFor } from '../../../core/economy/season';
 import { SeasonService } from '../../../core/economy/season.service';
 import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../../core/models';
@@ -119,7 +122,7 @@ const STAR_TEXT = ['', '★', '★★', '★★★'];
  */
 @Component({
   selector: 'app-card-detail',
-  imports: [HoloCardComponent, CardBackComponent, DatePipe, RarityLabelPipe, RouterLink, StageTiltDirective, InspeccionComponent],
+  imports: [HoloCardComponent, CardBackComponent, DatePipe, RarityLabelPipe, RouterLink, StageTiltDirective, InspeccionComponent, GradingSheetComponent, GradingRevealComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card-detail.component.html',
   styleUrl: './card-detail.component.scss',
@@ -186,6 +189,7 @@ export class CardDetailComponent {
   protected readonly error = signal('');
 
   constructor() {
+    if (this.grading.available()) this.grading.ensureLoaded(); // para «Mis tasaciones» bajo las repetidas
     // Al cambiar de carta (anterior/siguiente) se vuelve a la vista normal.
     effect(() => {
       this.card();
@@ -448,6 +452,37 @@ export class CardDetailComponent {
   /** Precio sugerido: la mitad de lo que cuesta comprarla con polvo. */
   protected readonly defaultPrice = computed(() => this.values.suggested(this.valueRef()));
   protected readonly selling = signal(false);
+
+  // ── Tasación (Bóveda · Tasación): una repetida va a una funda con nota ──
+  protected readonly grading = inject(GradingService);
+  protected readonly canGrade = computed(() => this.grading.available(this.gid()));
+  protected readonly gradePrice = computed(() => this.grading.price(this.valueRef(), false));
+  protected readonly gradingTarget = computed<GradingTarget>(() => ({
+    cardId: this.card().id,
+    gameId: this.gid(),
+    expansionId: this.card().expansionId,
+    rarity: this.card().rarity,
+    tier: this.tier(),
+  }));
+  /** Hoja abierta («Tasar carta» o «Mis tasaciones»). */
+  protected readonly gradingSheet = signal<GradingSheetMode | null>(null);
+  /** Tasación que se está revelando a pantalla completa. */
+  protected readonly revealId = signal<string | null>(null);
+
+  protected openGrading(mode: GradingSheetMode): void {
+    this.grading.ensureLoaded();
+    this.gradingSheet.set(mode);
+  }
+
+  protected openReveal(id: string): void {
+    this.gradingSheet.set(null);
+    this.revealId.set(id);
+  }
+
+  protected revealToList(): void {
+    this.revealId.set(null);
+    this.gradingSheet.set('list');
+  }
   protected readonly sellBusy = signal(false);
   protected readonly sellPrice = signal(0);
   protected readonly convertConfirm = signal(false);
@@ -843,7 +878,7 @@ export class CardDetailComponent {
     const t = e.target as HTMLElement | null;
     const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
     // Con la inspección abierta, el teclado es suyo (flechas giran, Esc la cierra).
-    if (this.inspecting()) return;
+    if (this.inspecting() || this.gradingSheet() || this.revealId()) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       if (this.zoomed()) {

@@ -317,6 +317,13 @@
                   <span class="lbl">{{ convertConfirm() ? '¿Seguro? Toca otra vez' : 'Convertir repetidas' }}</span>
                   <span class="sub num dustc">+{{ num(dustGain()) }}</span>
                 </button>
+                @if (canGrade()) {
+                  <button type="button" class="btn btn--ghost" (click)="openGrading('form')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M8 6h8M9 11h6v7H9z" /></svg>
+                    <span class="lbl">Tasar<span class="hide-m"> una copia</span></span>
+                    <span class="sub num dustc">{{ num(gradePrice()) }}</span>
+                  </button>
+                }
               </div>
               @if (convertConfirm()) {
                 <p class="faint small">Es una carta buena: te quedas con 1 copia y pierdes el progreso para fundirla.</p>
@@ -332,6 +339,16 @@
                 </form>
               }
             </div>
+          }
+          @if (canGrade() && grading.list().length) {
+            <button type="button" class="grading-link" (click)="openGrading('list')">
+              Mis tasaciones
+              @if (grading.ready().length) {
+                <span class="badge badge--new">{{ grading.ready().length }} lista{{ grading.ready().length === 1 ? '' : 's' }}</span>
+              } @else if (grading.inProgress().length) {
+                <span class="faint small num">· {{ grading.inProgress().length }} en curso</span>
+              }
+            </button>
           }
         </div>
       }
@@ -554,4 +571,18 @@
     [facts]="inspectFacts()"
     (closed)="inspecting.set(false)"
   />
+}
+
+@if (gradingSheet(); as mode) {
+  <app-grading-sheet
+    [card]="card()"
+    [target]="duplicates() > 0 ? gradingTarget() : null"
+    [count]="count()"
+    [mode]="mode"
+    (closed)="gradingSheet.set(null)"
+    (reveal)="openReveal($event)"
+  />
+}
+@if (revealId(); as id) {
+  <app-grading-reveal [gradingId]="id" (closed)="revealId.set(null)" (showList)="revealToList()" />
 }

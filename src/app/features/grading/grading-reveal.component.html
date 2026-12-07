@@ -1,0 +1,96 @@
+<section
+  class="rev"
+  [class]="phase() === 'resultado' ? 'fx-' + fx() : ''"
+  [class.reduced]="reduced"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Revelación de la nota"
+>
+  <button type="button" class="x" aria-label="Cerrar" (click)="close()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+  </button>
+
+  <div class="revtop">
+    <p class="eyebrow">{{ eyebrow() }}</p>
+    <p class="titulo" aria-live="polite">{{ phase() === 'resultado' ? title() : '' }}</p>
+  </div>
+
+  <div class="escena" [class.tension]="phase() === 'tension'" [style.--k]="k()">
+    <div class="rayos" aria-hidden="true"></div>
+    <div class="halo" aria-hidden="true"></div>
+    @if (data.hasValue()) {
+      @let d = data.value();
+      <div class="caida">
+        <app-graded-slab
+          [card]="d.card"
+          [tier]="d.tier"
+          [gameId]="d.gameId"
+          [grade]="grade()"
+          [label]="d.label"
+          [width]="wide ? 280 : 236"
+          [sealed]="phase() !== 'resultado' && phase() !== 'abriendo'"
+          [still]="phase() !== 'resultado'"
+          [flipButton]="false"
+          [startRx]="4"
+          [startRy]="-12"
+        />
+      </div>
+    } @else if (data.error()) {
+      <p class="warn">No se ha podido cargar la carta.</p>
+    } @else {
+      <div class="slab-skel skeleton" aria-hidden="true"></div>
+    }
+    <div class="vin" aria-hidden="true"></div>
+    @if (phase() === 'resultado' && !reduced) {
+      <div class="flash" aria-hidden="true"></div>
+      @if (fx() === 'oro' || fx() === 'plata') {
+        <div class="chispas" aria-hidden="true">
+          @for (c of sparks; track $index) {
+            <span
+              [style.width.px]="c.s"
+              [style.height.px]="c.s"
+              [style.margin.px]="-c.s / 2"
+              [style.--dx]="c.dx + 'px'"
+              [style.--dy]="c.dy + 'px'"
+              [style.animation-delay.ms]="c.d"
+            ></span>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  @if (phase() === 'resultado') {
+    <p class="msg">{{ message() }}</p>
+    <div class="perks">
+      <span class="nchip">{{ mult() }} en el mercadillo</span>
+      <span class="nchip num">Nº {{ cert() }}</span>
+    </div>
+    <div class="fin">
+      <button type="button" class="btn btn--primary" (click)="showList.emit()">Ver mis tasaciones</button>
+      <button type="button" class="btn btn--ghost" (click)="close()">Cerrar</button>
+    </div>
+  } @else {
+    <div class="abajo">
+      @if (error()) {
+        <p class="warn" role="alert">{{ error() }}</p>
+      }
+      <button
+        type="button"
+        class="hold"
+        [style.--k]="k()"
+        [disabled]="phase() === 'abriendo' || !data.hasValue()"
+        (pointerdown)="holdStart($event)"
+        (pointerup)="holdEnd()"
+        (pointerleave)="holdEnd()"
+        (pointercancel)="holdEnd()"
+        (keydown)="keyDown($event)"
+        (keyup)="keyUp($event)"
+        (contextmenu)="$event.preventDefault()"
+      >
+        <span>{{ phase() === 'tension' || phase() === 'abriendo' ? 'Revelando…' : 'Mantén pulsado para revelar' }}</span>
+      </button>
+      <p class="hint">La etiqueta está precintada. Suelta y la tensión se pierde.</p>
+    </div>
+  }
+</section>

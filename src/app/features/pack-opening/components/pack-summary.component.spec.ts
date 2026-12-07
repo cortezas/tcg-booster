@@ -31,7 +31,7 @@ describe('PackSummaryComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: CollectionService, useValue: { entries: signal(new Map()), favorites: signal(new Set()), wishlist: signal(new Set()), golden: signal(new Map()), wallet: signal({ dust: 0, crafted: 0, dusted: 0 }) } },
+        { provide: CollectionService, useValue: { entries: signal(new Map()), favorites: signal(new Set()), wishlist: signal(new Set()), golden: signal(new Map()), wallet: signal({ dust: 0, crafted: 0, dusted: 0 }), gradingAvailable: () => false } },
         { provide: CardInfoService, useValue: { details: () => Promise.resolve(null), prices: () => Promise.resolve(null) } },
         { provide: SeasonService, useValue: { items: signal([]) } },
         { provide: SocialExtrasService, useValue: { enabled: false, binder: signal([]) } },

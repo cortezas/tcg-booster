@@ -66,3 +66,93 @@ export function shortGameName(name: string): string {
 export function slabName(name: string): string {
   return name.replace(/\s*\([^)]*\)/g, '').trim() || name;
 }
+
+// ── Tasaciones (fase 2) ──
+
+/** Subnotas (de 0,5 en 0,5; la más baja es la nota). */
+export interface Subgrades {
+  centering: number;
+  corners: number;
+  edges: number;
+  surface: number;
+}
+
+export const SUBGRADE_LABELS: Record<keyof Subgrades, string> = {
+  centering: 'Centrado',
+  corners: 'Esquinas',
+  edges: 'Bordes',
+  surface: 'Superficie',
+};
+
+/**
+ * Una copia concreta tasada. Sale de la colección normal al mandarla (por eso no se puede convertir ni fundir).
+ * `grade` y `subgrades` no llegan del servidor hasta que está lista (`readyAt`).
+ */
+export interface Grading {
+  id: string;
+  cardId: string;
+  gameId: string;
+  expansionId: string;
+  cert: string;
+  express: boolean;
+  /** Polvo pagado (la tasación normal; «Acabar ya» cobra otra vez lo mismo). */
+  price: number;
+  createdAt: number;
+  readyAt: number;
+  revealedAt?: number;
+  grade?: Grade;
+  subgrades?: Subgrades;
+}
+
+/** En tasación, lista para revelar o ya revelada. */
+export type GradingStatus = 'grading' | 'ready' | 'revealed';
+
+export function gradingStatus(g: Grading, now = Date.now()): GradingStatus {
+  if (g.revealedAt) return 'revealed';
+  return now >= g.readyAt && g.grade ? 'ready' : 'grading';
+}
+
+/** Nota al azar con las probabilidades de `odds` (`rand` en [0, 1)). */
+export function rollGrade(odds: Record<Grade, number>, rand: () => number = Math.random): Grade {
+  const total = Object.values(odds).reduce((a, b) => a + b, 0);
+  let r = rand() * total;
+  for (let n = 1 as Grade; n <= 10; n = (n + 1) as Grade) {
+    r -= odds[n];
+    if (r < 0) return n;
+  }
+  return 10;
+}
+
+/**
+ * Subnotas coherentes con la nota: una de ellas (al azar) es justo la nota y el resto la superan en 0, 0,5 o 1
+ * (hasta 10). Igual que `grading_subgrades` del servidor.
+ */
+export function subgradesFor(grade: Grade, rand: () => number = Math.random): Subgrades {
+  const keys: (keyof Subgrades)[] = ['centering', 'corners', 'edges', 'surface'];
+  const low = keys[Math.min(3, Math.floor(rand() * 4))];
+  const out = {} as Subgrades;
+  for (const k of keys) out[k] = k === low ? grade : Math.min(10, grade + Math.floor(rand() * 3) * 0.5);
+  return out;
+}
+
+/** Precio de tasar una carta que cuesta `craft` de fabricar. */
+export function gradingPrice(craft: number, express: boolean, cfg: { priceShare: number; minPrice: number; expressFactor: number }): number {
+  const base = Math.max(cfg.minPrice, Math.round(craft * cfg.priceShare));
+  return express ? base * cfg.expressFactor : base;
+}
+
+/** Por qué no se puede tasar (o null si se puede). */
+export function gradingBlock(gameId: string, count: number, cfg: { excludedGames: readonly string[]; minCopies: number }): string | null {
+  if (cfg.excludedGames.includes(gameId)) return 'Solo se tasan cartas de juegos de cartas.';
+  if (count < cfg.minCopies) return 'Necesitas una repetida: la copia del álbum no se toca.';
+  return null;
+}
+
+/** «12:05» para una cuenta atrás en segundos. */
+export function formatCountdown(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  const h = Math.floor(s / 3600);
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}

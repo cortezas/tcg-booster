@@ -1,6 +1,8 @@
 import { CRAFT_COST, DustItem, dustFor, dustPlan, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, CraftOptions, InsufficientDustError, nextStarCost } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, CraftOptions, GradingInput, InsufficientDustError, nextStarCost } from './collection.repository';
+import { GRADING_CONFIG } from '../grading/grading-config';
+import { Grading, gradingBlock, rollGrade, subgradesFor } from '../grading/grading';
 import { contractFree } from '../economy/contract';
 import { CardMark, MetaEntry, TcgDb } from './tcg-db';
 import { ShopTarget, shopKey } from '../economy/shop';
@@ -9,6 +11,8 @@ const WALLET_KEY = 'wallet';
 const SHOP_KEY = 'shop';
 const CONTRACT_FLOATS_KEY = 'contract-floats';
 const GOLDEN_KEY = 'golden';
+const GRADINGS_KEY = 'gradings';
+const GRADING_CERT_KEY = 'grading-cert';
 
 function readGolden(row: MetaEntry | undefined): Record<string, number> {
   const raw = readJson<unknown>(row, {});
@@ -124,6 +128,7 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
       await this.db.collection.clear();
       await this.db.packOpenings.clear();
       await this.db.meta.delete(WALLET_KEY);
+      await this.db.meta.delete(GRADINGS_KEY);
     });
   }
 
@@ -211,6 +216,83 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
       await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
       await this.db.meta.put({ key, value: JSON.stringify(true) });
       return wallet;
+    });
+  }
+
+  // ── Tasación (local: la nota se sortea aquí al mandarla y se esconde hasta que está lista) ──
+  private async readGradings(): Promise<Grading[]> {
+    return readJson<Grading[]>(await this.db.meta.get(GRADINGS_KEY), []);
+  }
+
+  /** Lo que se enseña: sin la nota mientras no está lista (igual que el servidor). */
+  private shown(g: Grading): Grading {
+    if (Date.now() >= g.readyAt) return g;
+    const { grade: _g, subgrades: _s, ...rest } = g;
+    return rest;
+  }
+
+  async getGradings(): Promise<Grading[]> {
+    return (await this.readGradings()).sort((a, b) => b.createdAt - a.createdAt).map((g) => this.shown(g));
+  }
+
+  startGrading(input: GradingInput): Promise<{ wallet: Wallet; grading: Grading }> {
+    return this.db.transaction('rw', this.db.collection, this.db.meta, async () => {
+      const e = await this.db.collection.get(input.cardId);
+      const block = gradingBlock(input.gameId, e?.count ?? 0, GRADING_CONFIG);
+      if (block || !e) throw new Error(block ?? 'No tienes esa carta');
+      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
+      if (wallet.dust < input.price) throw new InsufficientDustError();
+      const count = e.count - 1;
+      await this.db.collection.put({ ...e, count, reverseCount: Math.min(e.reverseCount ?? 0, count) });
+      wallet.dust -= input.price;
+      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
+      const cert = readJson<number>(await this.db.meta.get(GRADING_CERT_KEY), 10_000_000) + 1;
+      await this.db.meta.put({ key: GRADING_CERT_KEY, value: JSON.stringify(cert) });
+      const now = Date.now();
+      const grade = rollGrade(GRADING_CONFIG.odds);
+      const grading: Grading = {
+        id: `${now}-${cert}`,
+        cardId: input.cardId,
+        gameId: input.gameId,
+        expansionId: input.expansionId,
+        cert: String(cert),
+        express: input.express,
+        price: input.express ? input.price / GRADING_CONFIG.expressFactor : input.price,
+        createdAt: now,
+        readyAt: input.express ? now : now + GRADING_CONFIG.minutes * 60_000,
+        grade,
+        subgrades: subgradesFor(grade),
+      };
+      await this.db.meta.put({ key: GRADINGS_KEY, value: JSON.stringify([...(await this.readGradings()), grading]) });
+      return { wallet, grading: this.shown(grading) };
+    });
+  }
+
+  rushGrading(id: string): Promise<{ wallet: Wallet; grading: Grading }> {
+    return this.db.transaction('rw', this.db.meta, async () => {
+      const list = await this.readGradings();
+      const g = list.find((x) => x.id === id);
+      if (!g) throw new Error('No existe esa tasación');
+      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
+      if (Date.now() >= g.readyAt) return { wallet, grading: this.shown(g) };
+      if (wallet.dust < g.price) throw new InsufficientDustError();
+      wallet.dust -= g.price;
+      g.readyAt = Date.now();
+      g.express = true;
+      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
+      await this.db.meta.put({ key: GRADINGS_KEY, value: JSON.stringify(list) });
+      return { wallet, grading: this.shown(g) };
+    });
+  }
+
+  revealGrading(id: string): Promise<Grading> {
+    return this.db.transaction('rw', this.db.meta, async () => {
+      const list = await this.readGradings();
+      const g = list.find((x) => x.id === id);
+      if (!g || Date.now() < g.readyAt) throw new Error('Aún no está lista');
+      g.revealedAt ??= Date.now();
+      await this.db.meta.put({ key: GRADINGS_KEY, value: JSON.stringify(list) });
+      return g;
     });
   }
 

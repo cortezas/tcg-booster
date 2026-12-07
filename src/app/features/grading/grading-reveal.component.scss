@@ -1,0 +1,386 @@
+// Revelado de la nota a pantalla completa. Colores del lienzo pasados a tokens; el oro es --tier-hyper.
+:host {
+  display: contents;
+}
+
+.rev {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: calc(56px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  background: radial-gradient(80% 55% at 50% 42%, var(--bg-elev), var(--bg) 70%);
+  animation: aparece var(--dur-3) ease both;
+
+  @media (min-width: 1024px) {
+    padding: 40px 40px 36px;
+    gap: 12px;
+  }
+}
+
+.x {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 10px;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-elev-2);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.x:focus-visible,
+.hold:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+.revtop {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  min-height: 44px;
+
+  .eyebrow {
+    margin: 0;
+  }
+}
+
+.titulo {
+  margin: 0;
+  min-height: 1em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-align: center;
+
+  &:not(:empty) {
+    animation: sube 0.7s ease both;
+  }
+  @media (min-width: 1024px) {
+    font-size: 40px;
+  }
+}
+.fx-oro .titulo {
+  background: var(--tier-hyper-fill);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sube 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.escena {
+  --k: 0;
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 320px;
+  height: 450px;
+  max-width: 100%;
+
+  @media (min-width: 1024px) {
+    width: 380px;
+    height: 530px;
+  }
+}
+
+.caida {
+  position: relative;
+  z-index: 2;
+  animation: caida 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+.escena.tension .caida {
+  animation: tiembla 0.08s linear infinite;
+}
+
+.slab-skel {
+  width: 236px;
+  aspect-ratio: 3.1 / 5.4;
+  border-radius: 14px;
+}
+
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 120%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(calc(0.7 + var(--k) * 0.3));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(236 232 223 / calc(0.05 + var(--k) * 0.16)), transparent);
+  z-index: 0;
+  pointer-events: none;
+}
+.fx-oro .halo {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tier-hyper) 40%, transparent), transparent);
+}
+.fx-plata .halo {
+  background: radial-gradient(closest-side, rgb(220 226 236 / 0.28), transparent);
+}
+.fx-perla .halo {
+  background: radial-gradient(closest-side, rgb(236 232 223 / 0.16), transparent);
+}
+.fx-calma .halo {
+  background: radial-gradient(closest-side, rgb(236 214 190 / 0.12), transparent);
+}
+
+.vin {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(closest-side circle at 50% 45%, transparent 30%, rgb(0 0 0 / 0.85) 70%);
+  opacity: calc(var(--k) * 0.9);
+}
+
+.rayos,
+.flash,
+.chispas {
+  position: absolute;
+  pointer-events: none;
+}
+.rayos {
+  left: 50%;
+  top: 48%;
+  width: 170%;
+  aspect-ratio: 1;
+  z-index: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--tier-hyper) 16%, transparent) 0 6deg,
+    transparent 6deg 20deg
+  );
+  -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 72%);
+  mask: radial-gradient(closest-side, #000 15%, transparent 72%);
+}
+.fx-oro .rayos {
+  opacity: 1;
+  animation:
+    girar 26s linear infinite,
+    aparece 1.2s ease both;
+}
+.fx-plata .rayos {
+  opacity: 0.6;
+  background: repeating-conic-gradient(rgb(220 226 236 / 0.12) 0 4deg, transparent 4deg 24deg);
+  animation:
+    girar 26s linear infinite,
+    aparece 1.2s ease both;
+}
+
+.flash {
+  inset: -30%;
+  z-index: 4;
+  opacity: 0;
+  background: radial-gradient(closest-side, rgb(255 250 235 / 0.95), transparent);
+}
+.fx-oro .flash,
+.fx-plata .flash {
+  animation: flash 0.9s ease-out both;
+}
+
+.chispas {
+  left: 50%;
+  top: 48%;
+  width: 0;
+  height: 0;
+  z-index: 4;
+
+  span {
+    --pc: var(--accent);
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    background: var(--pc);
+    box-shadow: 0 0 8px var(--pc);
+    opacity: 0;
+    animation: chispa 1.7s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+  }
+}
+.fx-oro .chispas span {
+  --pc: var(--tier-hyper);
+}
+
+.msg {
+  position: relative;
+  z-index: 5;
+  margin: 0;
+  max-width: 320px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-dim);
+  text-align: center;
+  animation: sube 0.7s ease 0.15s both;
+}
+
+.perks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  animation: sube 0.7s ease 0.3s both;
+}
+.nchip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fin,
+.abajo {
+  position: relative;
+  z-index: 5;
+  margin-top: auto;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  .btn {
+    width: 100%;
+  }
+}
+
+.hold {
+  --k: 0;
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  height: 56px;
+  border: 0;
+  border-radius: 999px;
+  padding: 2px;
+  background: conic-gradient(var(--accent) calc(var(--k) * 360deg), rgb(236 232 223 / 0.16) 0);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  &:disabled {
+    cursor: default;
+  }
+}
+.hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-faint);
+  text-align: center;
+}
+.warn {
+  margin: 0;
+  color: var(--danger-text, #ff9b9b);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+@keyframes caida {
+  from {
+    transform: translateY(-70px) scale(0.92);
+    opacity: 0;
+  }
+}
+@keyframes tiembla {
+  25% {
+    transform: translate(calc(var(--k) * -2.5px), calc(var(--k) * 1px));
+  }
+  50% {
+    transform: translate(calc(var(--k) * 2px), calc(var(--k) * -1.5px));
+  }
+  75% {
+    transform: translate(calc(var(--k) * -1px), calc(var(--k) * 2px));
+  }
+}
+@keyframes girar {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes flash {
+  12% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes chispa {
+  0% {
+    transform: translate(0, 0) scale(1.2);
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes sube {
+  from {
+    transform: translateY(12px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+// Sin movimiento: sin caída, temblor, rayos girando ni subidas (los fogonazos ya no se pintan).
+.rev.reduced {
+  .caida,
+  .escena.tension .caida,
+  .titulo,
+  .msg,
+  .perks,
+  .rayos {
+    animation: none !important;
+  }
+}

@@ -56,9 +56,9 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
          (Delibird, Stantler, Snover…), Lorcana «Winterspell»; expansión limitada hasta Reyes. El usuario (07-12):
          pueden ser de cualquier juego de cartas, aunque no esté en la app.
    - [ ] Ambiente: nieve en la portada, aviso del evento.
-2. [ ] **Tasar cartas** (estilo PSA, diseño propio): prompts de Claude Design en
-   `docs/rediseno/prompts-claude-design-tasar-misiones.md` (A1 funda 3D con reflejo del metacrilato, A2 flujo y
-   revelación de la nota). Mecánica (precio, tiempo, notas) a cerrar con el usuario.
+2. [ ] **Tasar cartas** (estilo PSA, diseño propio): fases 1 (funda 3D) y 2 (tasar, Mis tasaciones, revelado) hechas;
+   detalle en `docs/arquitectura/economia.md`. Falta: **aplicar en producción `20261210000000_grading.sql`** (pedir
+   permiso), fase 3 (vender/cambiar fundas, vitrina, filtro «Tasadas», muro con 9-10) y fase 4 (Misiones).
 3. [ ] **Misiones**: pantalla nueva en la barra lateral (Progreso) con cientos de retos de colección de todos los
    juegos (cruzados, por rareza, por juego, temporales). Prompt B del mismo archivo.
 4. [ ] «Tu año en TCG Booster» (resumen estilo Wrapped), si da tiempo.

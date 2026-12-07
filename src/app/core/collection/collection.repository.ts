@@ -4,6 +4,7 @@ import type { CardMark } from './tcg-db';
 import { digestOf, OpeningDigest } from '../economy/opening-digest';
 import type { LocalImportResult } from './local-import';
 import type { ShopTarget } from '../economy/shop';
+import type { Grading } from '../grading/grading';
 
 /** Fabricar con el valor de su expansión: la rareza (servidor) y el precio ya calculado (local). */
 export interface CraftOptions {
@@ -28,6 +29,24 @@ export interface ContractRarities {
 export class ContractsUnavailableError extends Error {
   constructor() {
     super('contracts_unavailable');
+  }
+}
+
+/** Mandar a tasar una copia (fase 2 de la tasación). `price`: lo que cobra el almacén local (el servidor lo calcula). */
+export interface GradingInput {
+  cardId: string;
+  gameId: GameId;
+  expansionId: string;
+  tier: RarityTier;
+  rarity: string;
+  express: boolean;
+  price: number;
+}
+
+/** La tasación no está disponible (con cuenta, falta la migración `*_grading.sql`). */
+export class GradingUnavailableError extends Error {
+  constructor() {
+    super('La tasación aún no está disponible');
   }
 }
 
@@ -117,6 +136,20 @@ export abstract class CollectionRepository {
   contractsAvailable(): boolean {
     return true;
   }
+
+  // ── Tasación (`core/grading`) ──
+  /** ¿Se puede tasar con este almacén? (con cuenta, solo si el servidor ya tiene `grade_card`). */
+  gradingAvailable(): boolean {
+    return true;
+  }
+  /** Mis tasaciones, las más recientes primero. La nota solo viene si ya está lista. */
+  abstract getGradings(): Promise<Grading[]>;
+  /** Manda a tasar una copia repetida: cobra el polvo y la saca de la colección normal. */
+  abstract startGrading(input: GradingInput): Promise<{ wallet: Wallet; grading: Grading }>;
+  /** Acabar ya con Exprés (cobra otra vez el precio normal). */
+  abstract rushGrading(id: string): Promise<{ wallet: Wallet; grading: Grading }>;
+  /** Marca como revelada (después de la revelación). */
+  abstract revealGrading(id: string): Promise<Grading>;
   abstract tradeUp(consume: readonly ContractInput[], output: CardToAdd, rarities: ContractRarities, float?: number): Promise<CollectionEntry[]>;
   /** Mejor desgaste de las armas sacadas en contratos (no están en el histórico de sobres). */
   abstract getContractFloats(): Promise<Record<string, number>>;

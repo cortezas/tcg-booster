@@ -1,0 +1,497 @@
+// Hoja «Tasar carta» / «Mis tasaciones». Móvil: hoja inferior; ordenador: panel a la derecha.
+:host {
+  display: contents;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: rgb(4 5 8 / 0.62);
+}
+
+.sheet {
+  position: fixed;
+  z-index: 95;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 64px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px 22px 0 0;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-2);
+  animation: sheet-up var(--dur-3) var(--ease-out);
+  font-family: var(--font-body);
+  color: var(--text);
+  text-align: left;
+
+  &__body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px var(--page-pad, 18px) 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    > * {
+      flex-shrink: 0;
+    }
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      outline: none;
+    }
+  }
+
+  &__foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px var(--page-pad, 18px) calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-soft);
+    text-align: center;
+
+    .btn--primary {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    top: 0;
+    left: auto;
+    width: 480px;
+    border-radius: 22px 0 0 22px;
+    animation-name: sheet-left;
+  }
+}
+
+.handle {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 4px;
+  border-radius: 2px;
+  background: var(--border);
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+.icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-elev-2);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 2px;
+  }
+}
+
+.eyebrow {
+  margin: 6px 0 0;
+}
+.small {
+  font-size: 0.82rem;
+}
+.faint {
+  color: var(--text-faint);
+  margin: 0;
+}
+.warn {
+  margin: 0;
+  color: var(--danger-text, #ff9b9b);
+}
+
+// Resumen de la carta.
+.resumen {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--bg);
+
+  &__img {
+    width: 56px;
+    aspect-ratio: 5 / 7;
+    object-fit: cover;
+    border-radius: 6px;
+    flex: none;
+  }
+  &__t {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+
+    b {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    span {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+  }
+}
+
+// Normal / Exprés.
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 44px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-2) ease,
+    background var(--dur-2) ease;
+
+  span {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+  }
+  em {
+    font-style: normal;
+    color: var(--dust, var(--accent));
+    font-size: 0.85rem;
+  }
+  &.on {
+    border-color: var(--accent);
+    background: var(--bg-elev-2);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 2px;
+  }
+}
+
+// Gráfico de notas.
+.dist {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  align-items: end;
+  height: 120px;
+  padding: 8px 6px 0;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 100%;
+
+  small {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-faint);
+  }
+  i {
+    display: block;
+    flex-shrink: 0;
+    width: 100%;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--bg-elev-3);
+  }
+  b {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding-bottom: 6px;
+    color: var(--text-dim);
+  }
+  &.top i {
+    background: var(--accent);
+  }
+  &.top b {
+    color: var(--text);
+  }
+  &:last-child i {
+    background: var(--tier-hyper-fill);
+  }
+}
+.rar {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+// Qué cambia con la nota.
+.tabla {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.fila {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+
+  & + & {
+    border-top: 1px solid var(--border-soft);
+  }
+  .n {
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  .x {
+    color: var(--text-dim);
+  }
+  &.oro .n,
+  &.oro .x {
+    color: var(--tier-hyper);
+  }
+}
+
+.aviso {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+
+  svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: var(--accent);
+  }
+  b {
+    color: var(--text);
+  }
+}
+
+// Bandeja de la tasación en curso.
+.bandeja {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--bg);
+  text-align: center;
+
+  .eyebrow {
+    margin: 0;
+  }
+  .btn {
+    width: 100%;
+  }
+}
+.tray {
+  position: relative;
+  width: 132px;
+  aspect-ratio: 5 / 7;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 6px var(--bg-elev-2), var(--shadow-2);
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.6) brightness(0.85);
+  }
+  &__name {
+    font-size: 0.95rem;
+  }
+}
+.scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 30%;
+  top: -30%;
+  background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.28), transparent);
+  animation: scan 2.4s linear infinite;
+}
+.cd {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.pasos {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.paso {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: var(--text-faint);
+
+  i {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--bg-elev-3);
+    overflow: hidden;
+  }
+  span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+  &.on {
+    color: var(--text);
+  }
+}
+
+// Listas.
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.it {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--bg);
+
+  &__t {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    b {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.92rem;
+    }
+    small {
+      color: var(--text-dim);
+      font-size: 0.78rem;
+    }
+  }
+}
+.mini {
+  width: 40px;
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  border-radius: 4px;
+  flex: none;
+}
+.mini-slab {
+  width: 46px;
+  flex: none;
+}
+.nchip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-elev-2);
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  font-weight: 600;
+
+  &--btn {
+    min-height: 44px;
+    color: var(--text);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+  }
+  &.gold {
+    border-color: transparent;
+    background: var(--tier-hyper-fill);
+    color: #1a1406;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes sheet-left {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@keyframes scan {
+  to {
+    top: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+  .scan {
+    animation: none;
+    display: none;
+  }
+}

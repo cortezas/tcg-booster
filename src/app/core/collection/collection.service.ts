@@ -5,7 +5,8 @@ import { CASE_GAMES, DAILY_CASE_LIMIT, DAILY_PACK_LIMIT } from '../economy/limit
 import type { OpeningDigest } from '../economy/opening-digest';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
 import { OpenedPack } from '../pack/pack.service';
-import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, CraftOptions } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, CraftOptions, GradingInput } from './collection.repository';
+import type { Grading } from '../grading/grading';
 import { CardMark, MarkKind } from './tcg-db';
 
 const markKey = (cardId: string, kind: MarkKind) => `${kind}:${cardId}`;
@@ -455,6 +456,37 @@ export class CollectionService {
 
   getContractFloats(): Promise<Record<string, number>> {
     return this.repo.getContractFloats();
+  }
+
+  // ── Tasación: la copia sale de la colección y el polvo baja (lo demás, `GradingService`) ──
+  gradingAvailable(): boolean {
+    return this.repo.gradingAvailable();
+  }
+
+  getGradings(): Promise<Grading[]> {
+    return this.repo.getGradings();
+  }
+
+  async startGrading(input: GradingInput): Promise<Grading> {
+    const { wallet, grading } = await this.repo.startGrading(input);
+    this._wallet.set(wallet);
+    this._entries.update((map) => {
+      const e = map.get(input.cardId);
+      if (!e) return map;
+      const count = Math.max(1, e.count - 1);
+      return new Map(map).set(e.cardId, { ...e, count, reverseCount: Math.min(e.reverseCount ?? 0, count) });
+    });
+    return grading;
+  }
+
+  async rushGrading(id: string): Promise<Grading> {
+    const { wallet, grading } = await this.repo.rushGrading(id);
+    this._wallet.set(wallet);
+    return grading;
+  }
+
+  revealGrading(id: string): Promise<Grading> {
+    return this.repo.revealGrading(id);
   }
 
   private merge(entries: readonly CollectionEntry[]): void {

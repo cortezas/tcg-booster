@@ -1,0 +1,172 @@
+<div class="scrim" aria-hidden="true" (click)="closed.emit()"></div>
+<aside class="sheet" role="dialog" aria-modal="true" [attr.aria-labelledby]="'grading-h'">
+  @if (view() === 'form' && target(); as t) {
+    <div class="sheet__body">
+      <div class="handle" aria-hidden="true"></div>
+      <div class="sheet__top">
+        <h2 id="grading-h" tabindex="-1">Tasar carta</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="closed.emit()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+
+      <div class="resumen">
+        @if (card(); as c) {
+          <img class="resumen__img" [src]="c.imageSmall" alt="" />
+          <div class="resumen__t">
+            <b>{{ c.name }} · {{ c.number }}</b>
+            <span>Cuesta el {{ sharePct }} % del valor de la carta ({{ fmt(value()) }} polvo).</span>
+          </div>
+        }
+      </div>
+
+      <p class="eyebrow">Velocidad</p>
+      <div class="seg" role="group" aria-label="Velocidad de la tasación">
+        <button type="button" class="opt" [class.on]="!express()" [attr.aria-pressed]="!express()" (click)="express.set(false)">
+          <b>Normal</b><span>Lista en {{ minutes === 60 ? '1 hora' : minutes + ' min' }}</span><em class="num">{{ fmt(priceNormal()) }} polvo</em>
+        </button>
+        <button type="button" class="opt" [class.on]="express()" [attr.aria-pressed]="express()" (click)="express.set(true)">
+          <b>Exprés</b><span>Al momento</span><em class="num">{{ fmt(priceExpress()) }} polvo</em>
+        </button>
+      </div>
+
+      <p class="eyebrow">Notas posibles</p>
+      <div class="dist" role="img" [attr.aria-label]="'Probabilidad de cada nota: la más común es 7; el 10 sale en 1 de cada ' + oneIn + ' tasaciones'">
+        @for (d of dist(); track d.n) {
+          <div class="col" [class.top]="d.top"><small>{{ d.pct }}</small><i [style.height.%]="d.h * 0.7"></i><b>{{ d.n }}</b></div>
+        }
+      </div>
+      <p class="rar">Un 10 es rarísimo: sale en 1 de cada {{ oneIn }} tasaciones.</p>
+
+      <p class="eyebrow">Qué cambia con la nota</p>
+      <div class="tabla">
+        @for (p of perks; track p.n) {
+          <div class="fila" [class.oro]="p.gold"><span class="n">{{ p.n }}</span><span>{{ p.t }}</span><span class="x num">{{ p.x }}</span></div>
+        }
+      </div>
+      <p class="faint small">El multiplicador sube el precio sugerido al vender la funda en el mercadillo (llega pronto).</p>
+
+      <div class="aviso">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+        <span>Se tasa una <b>repetida</b>: la copia del álbum no se toca. La tasada queda <b>sellada</b> en su funda: no se puede convertir ni fundir.</span>
+      </div>
+    </div>
+
+    <div class="sheet__foot">
+      @if (block(); as b) {
+        <p class="warn small" role="status">{{ b }}</p>
+      } @else if (left() < 0) {
+        <p class="warn small" role="status">Te faltan {{ fmt(-left()) }} polvo.</p>
+      }
+      @if (error()) {
+        <p class="warn small" role="alert">{{ error() }}</p>
+      }
+      <button type="button" class="btn btn--primary" [disabled]="busy() || !!block() || left() < 0" (click)="confirm()">
+        {{ busy() ? 'Mandando…' : 'Tasar por ' + fmt(price()) + ' polvo' + (express() ? ' · al momento' : '') }}
+      </button>
+      <small class="num">Tienes {{ fmt(dust()) }} polvo · te quedarán {{ fmt(left() < 0 ? 0 : left()) }}</small>
+      @if (grading.pending().length) {
+        <button type="button" class="btn btn--ghost" (click)="view.set('list')">Mis tasaciones · {{ grading.pending().length }}</button>
+      }
+    </div>
+  } @else {
+    <div class="sheet__body">
+      <div class="handle" aria-hidden="true"></div>
+      <div class="sheet__top">
+        <h2 id="grading-h" tabindex="-1">Mis tasaciones</h2>
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="closed.emit()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+
+      @if (error()) {
+        <p class="warn small" role="alert">{{ error() }}</p>
+      }
+
+      @if (current(); as g) {
+        <div class="bandeja">
+          <p class="eyebrow">En tasación · {{ g.express ? 'Exprés' : 'Normal' }}</p>
+          <div class="tray">
+            @if (cardOf(g); as c) {
+              <img class="tray__img" [src]="c.imageSmall" alt="" />
+            } @else {
+              <div class="tray__img skeleton"></div>
+            }
+            <div class="scan" aria-hidden="true"></div>
+          </div>
+          @if (cardOf(g); as c) {
+            <b class="tray__name">{{ c.name }}</b>
+          }
+          <div class="cd num" role="timer" aria-label="Tiempo restante">{{ countdown() }}</div>
+          <div class="pasos">
+            @for (s of steps(); track s.t) {
+              <div class="paso" [class.on]="s.on"><i><span [style.width.%]="s.w"></span></i>{{ s.t }}</div>
+            }
+          </div>
+          <button type="button" class="btn btn--ghost" [disabled]="busy()" (click)="rush(g)">
+            Acabar ya con Exprés · +{{ fmt(g.price) }} polvo
+          </button>
+        </div>
+      }
+
+      @if (grading.ready().length) {
+        <p class="eyebrow">Listas para revelar</p>
+        <ul class="lista">
+          @for (g of grading.ready(); track g.id) {
+            <li class="it">
+              @if (cardOf(g); as c) {
+                <img class="mini" [src]="c.imageSmall" alt="" />
+                <div class="it__t"><b>{{ c.name }}</b><small class="num">Nº {{ cert(g.cert) }}</small></div>
+              }
+              <button type="button" class="btn btn--primary btn--sm" (click)="reveal.emit(g.id)">Revelar</button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (others().length) {
+        <p class="eyebrow">En curso</p>
+        <ul class="lista">
+          @for (g of others(); track g.id) {
+            <li class="it">
+              @if (cardOf(g); as c) {
+                <img class="mini" [src]="c.imageSmall" alt="" />
+                <div class="it__t"><b>{{ c.name }}</b><small class="num">Lista en {{ countdownOf(g) }}</small></div>
+              }
+              <span class="nchip">En curso</span>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (grading.revealed().length) {
+        <p class="eyebrow">Tasadas</p>
+        <ul class="lista">
+          @for (g of grading.revealed(); track g.id) {
+            <li class="it">
+              @if (cardOf(g); as c) {
+                <app-graded-slab-thumb class="mini-slab" [image]="c.imageSmall" [name]="c.name" [grade]="g.grade ?? 1" />
+                <div class="it__t"><b>{{ c.name }}</b><small>{{ ago(g) }}</small></div>
+              }
+              <button type="button" class="nchip nchip--btn" [class.gold]="g.grade === 10" (click)="reveal.emit(g.id)" [attr.aria-label]="'Ver la funda: ' + words[g.grade ?? 1] + ' ' + g.grade">
+                {{ words[g.grade ?? 1] }} {{ g.grade }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (grading.loaded() && !grading.list().length) {
+        <div class="empty-state">
+          <p>Aún no has tasado ninguna carta.</p>
+          <p class="faint small">Abre una carta de la que tengas repetidas y pulsa «Tasar».</p>
+        </div>
+      }
+    </div>
+    @if (target()) {
+      <div class="sheet__foot">
+        <button type="button" class="btn btn--ghost" (click)="view.set('form')">Tasar otra copia</button>
+      </div>
+    }
+  }
+</aside>

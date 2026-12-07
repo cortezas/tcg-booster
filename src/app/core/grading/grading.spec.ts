@@ -1,4 +1,17 @@
-import { GRADE_WORDS, clampGrade, formatCert, gradeLook, shortGameName, slabName } from './grading';
+import {
+  GRADE_WORDS,
+  clampGrade,
+  formatCert,
+  formatCountdown,
+  gradeLook,
+  gradingBlock,
+  gradingPrice,
+  gradingStatus,
+  rollGrade,
+  shortGameName,
+  slabName,
+  subgradesFor,
+} from './grading';
 
 describe('grading', () => {
   it('palabra y aspecto de cada nota', () => {
@@ -28,5 +41,71 @@ describe('grading', () => {
     expect(shortGameName('One Piece Card Game')).toBe('One Piece');
     expect(slabName('Monkey.D.Luffy (061) (Alternate Art)')).toBe('Monkey.D.Luffy');
     expect(slabName('Charizard ex')).toBe('Charizard ex');
+  });
+});
+
+describe('grading · tasaciones', () => {
+  // RNG determinista (mulberry32) para las pruebas estadísticas.
+  function rng(seed: number): () => number {
+    let a = seed;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  it('la nota sale con las probabilidades de la configuración', async () => {
+    const { GRADING_CONFIG } = await import('./grading-config');
+    const r = rng(42);
+    const counts = new Map<number, number>();
+    const N = 50_000;
+    for (let i = 0; i < N; i++) {
+      const g = rollGrade(GRADING_CONFIG.odds, r);
+      counts.set(g, (counts.get(g) ?? 0) + 1);
+    }
+    for (const [n, p] of Object.entries(GRADING_CONFIG.odds)) {
+      const share = ((counts.get(Number(n)) ?? 0) / N) * 100;
+      expect(Math.abs(share - p)).toBeLessThan(Math.max(0.35, p * 0.08));
+    }
+  });
+
+  it('los extremos del azar dan 1 y 10', () => {
+    const odds = { 1: 1.5, 2: 3, 3: 5, 4: 10, 5: 15, 6: 22, 7: 24, 8: 15, 9: 4, 10: 0.5 } as const;
+    expect(rollGrade(odds, () => 0)).toBe(1);
+    expect(rollGrade(odds, () => 0.99999)).toBe(10);
+  });
+
+  it('subnotas: la más baja es la nota y ninguna pasa de 10', () => {
+    const r = rng(7);
+    for (let g = 1; g <= 10; g++) {
+      const s = subgradesFor(g as never, r);
+      const vals = Object.values(s);
+      expect(Math.min(...vals)).toBe(g);
+      expect(Math.max(...vals)).toBeLessThanOrEqual(10);
+      for (const v of vals) expect((v * 2) % 1).toBe(0);
+    }
+  });
+
+  it('precio: 10 % del valor con mínimo, y exprés el doble', () => {
+    const cfg = { priceShare: 0.1, minPrice: 20, expressFactor: 2 };
+    expect(gradingPrice(15_000, false, cfg)).toBe(1_500);
+    expect(gradingPrice(15_000, true, cfg)).toBe(3_000);
+    expect(gradingPrice(40, false, cfg)).toBe(20);
+  });
+
+  it('estado y bloqueos', () => {
+    const base = { id: '1', cardId: 'c', gameId: 'pokemon', expansionId: 'e', cert: '1', express: false, price: 20, createdAt: 0, readyAt: 1000 };
+    expect(gradingStatus(base, 500)).toBe('grading');
+    expect(gradingStatus({ ...base, grade: 8 }, 1500)).toBe('ready');
+    expect(gradingStatus({ ...base, grade: 8, revealedAt: 2000 }, 3000)).toBe('revealed');
+    const cfg = { excludedGames: ['vinilos'], minCopies: 2 };
+    expect(gradingBlock('vinilos', 5, cfg)).toContain('juegos de cartas');
+    expect(gradingBlock('pokemon', 1, cfg)).toContain('repetida');
+    expect(gradingBlock('pokemon', 2, cfg)).toBeNull();
+    expect(formatCountdown(3600)).toBe('1:00:00');
+    expect(formatCountdown(2538)).toBe('42:18');
   });
 });
