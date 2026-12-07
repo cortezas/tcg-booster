@@ -9,7 +9,7 @@
  *   no como conversión tardía (llegó a esa consola 2+ años después).
  * - Wikipedia: la carátula de la ficha inglesa (la imagen del cuadro, la caja de verdad con su franja) y el resumen de
  *   la española («De qué va»; si no hay, el de la inglesa). Nombre en español si la ficha existe.
- * Mismas ediciones (rarezas) que las de Steam; la carta guarda su consola (`videogame.platform`) y `boxArt` (la
+ * Mismas ediciones (rarezas) que las de Steam (`videojuegos-editions.ts`, por fama en la expansión); la carta guarda su consola (`videogame.platform`) y `boxArt` (la
  * carátula ya trae la franja de la consola).
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -18,13 +18,14 @@ import { createHash } from 'node:crypto';
 
 import type { Card, Expansion, VideoGameInfo } from '../src/app/core/models';
 import { PLATFORMS, type BoxPlatform } from '../src/app/core/data/platforms';
+import { editionsFor, GAMES_PER_EXPANSION } from './videojuegos-editions';
 
 const root = process.cwd();
 const outDir = join(root, 'src/assets/data/videojuegos');
 const cacheDir = join(root, 'scripts/.cache/wiki');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const H = { headers: { 'User-Agent': 'card-ingest/1.0 (personal non-commercial collection app)' } };
-const TARGET = 40;
+const TARGET = GAMES_PER_EXPANSION;
 
 /** Consolas: id de Wikidata y año de su primer lanzamiento (Japón incluido). */
 const CONSOLES: Record<Exclude<BoxPlatform, 'pc'>, [qid: string, launch: number]> = {
@@ -294,7 +295,7 @@ async function main(): Promise<void> {
         pool.set(c.qid, { ...c, platform: p, score: c.sitelinks * exclusive * (c.pc ? 0.55 : 1) });
       }
     }
-    const ranked = [...pool.values()].sort((a, b) => b.score - a.score).slice(0, 160);
+    const ranked = [...pool.values()].sort((a, b) => b.score - a.score).slice(0, 240);
     const art = await covers(ranked.map((c) => c.en));
     const picked: typeof ranked = [];
     const perSeries = new Map<string, number>();
@@ -318,21 +319,13 @@ async function main(): Promise<void> {
     const enText = await extracts('en', picked.filter((c) => !c.es || !esText.has(c.es)).map((c) => c.en));
 
     const byFame = [...picked].sort((a, b) => b.score - a.score);
-    const steel = new Set(byFame.slice(0, 3).map((c) => c.qid));
-    const top = byFame[0]?.qid;
+    const rank = new Map(byFame.map((c, i) => [c.qid, i]));
     const cards: Card[] = [];
     picked.forEach((c, i) => {
       const d = info.get(c.qid) ?? { genres: [] };
       const cover = art.get(c.en)!;
       const about = (c.es && esText.get(c.es)) || enText.get(c.en) || '';
-      const editions: [string, VideoGameInfo['finish']][] = [
-        ['Edición estándar', 'standard'],
-        ['Edición reserva', 'preorder'],
-        ['Edición Deluxe', 'deluxe'],
-        ['Arte completo', 'fullart'],
-      ];
-      if (steel.has(c.qid)) editions.push(['Steelbook', 'steelbook']);
-      if (c.qid === top) editions.push(['Edición coleccionista', 'collector']);
+      const editions = editionsFor(rank.get(c.qid)!);
       const genres = d.genres.slice(0, 2).map((g) => g[0].toUpperCase() + g.slice(1)).join(', ');
       for (const [rarity, finish] of editions) {
         cards.push({

@@ -5,14 +5,15 @@
  * Cada expansión es un tema con 15 juegos (EXPANSIONS). De Steam: carátula vertical (library_600x900), una captura,
  * el logo en PNG transparente, año, estudio, géneros, nota de Metacritic, descripción y recomendaciones.
  * Cada juego sale en varias ediciones, que son las rarezas:
- *   Edición estándar · Edición reserva · Edición Deluxe · Arte completo en todos;
- *   Steelbook en los 3 más recomendados de la expansión; Edición coleccionista en el que más.
+ *   según lo recomendado que está en la expansión (`videojuegos-editions.ts`): los 12 primeros en estándar y
+ *   Deluxe (y los de arriba en arte completo, Steelbook y coleccionista); el resto, una sola (reserva o estándar).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
 import type { Card, Expansion, VideoGameInfo } from '../src/app/core/models';
+import { editionsFor, GAMES_PER_EXPANSION } from './videojuegos-editions';
 
 const root = process.cwd();
 const outDir = join(root, 'src/assets/data/videojuegos');
@@ -26,7 +27,7 @@ const ASSETS = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/ap
  * Además de su lista fija, cada expansión se rellena hasta TARGET juegos con los mejor valorados de Steam (SteamSpy) que
  * encajan en su tema: con alguna de sus etiquetas entre las 5 más votadas del juego, o con su género de la tienda.
  */
-const TARGET = 40;
+const TARGET = GAMES_PER_EXPANSION;
 const EXPANSIONS: { id: string; name: string; date: string; fill: { tags: string[]; genre?: string }; games: (string | [string, number])[] }[] = [
   {
     id: 'mundos-abiertos',
@@ -234,7 +235,7 @@ async function main(): Promise<void> {
     const candidates = [...pool].sort((a, b) => b[1] - a[1]).map(([id]) => id);
     let looked = 0;
     for (const id of candidates) {
-      if (games.length >= TARGET || looked >= 220) break;
+      if (games.length >= TARGET || looked >= 320) break;
       if (used.has(id)) continue;
       looked++;
       const info = await spy<{ tags?: Record<string, number> | [] }>(`request=appdetails&appid=${id}`);
@@ -252,19 +253,11 @@ async function main(): Promise<void> {
     }
     if (!games.every((g) => g.logo)) console.warn(`  ${exp.name}: sin logo: ${games.filter((g) => !g.logo).map((g) => cleanName(g.app.name)).join(', ')}`);
     const byLove = [...games].sort((a, b) => (b.app.recommendations?.total ?? 0) - (a.app.recommendations?.total ?? 0));
-    const steel = new Set(byLove.slice(0, 3).map((g) => g.app.steam_appid));
-    const top = byLove[0]?.app.steam_appid;
+    const rank = new Map(byLove.map((g, i) => [g.app.steam_appid, i]));
     const cards: Card[] = [];
     games.forEach((g, i) => {
       const { app } = g;
-      const editions: [string, VideoGameInfo['finish']][] = [
-        ['Edición estándar', 'standard'],
-        ['Edición reserva', 'preorder'],
-        ['Edición Deluxe', 'deluxe'],
-        ['Arte completo', 'fullart'],
-      ];
-      if (steel.has(app.steam_appid)) editions.push(['Steelbook', 'steelbook']);
-      if (app.steam_appid === top) editions.push(['Edición coleccionista', 'collector']);
+      const editions = editionsFor(rank.get(app.steam_appid)!);
       const studio = app.developers?.[0] ?? '';
       const genres = (app.genres ?? []).map((x) => x.description).filter((x) => !/acceso anticipado|free to play|gratuito/i.test(x)).slice(0, 2).join(', ');
       for (const [rarity, finish] of editions) {
