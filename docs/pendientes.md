@@ -28,6 +28,10 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   (Wikidata/Wikipedia) de 40 juegos, 6 ediciones y caja 3D de su consola con logo oficial; ver `docs/arquitectura/juegos.md` → Videojuegos. Valores de polvo aplicados en producción (07-12-2026).
   Los 28 logos de consola ya están en `public/platforms` (los 13 últimos bajados el 07-12-2026). Ideas pendientes:
   carátulas de más resolución (las de Wikipedia van a ~250 px), Vita solo tiene 5 juegos. No va a `main` hasta que lo diga el usuario.
+  **07-12-2026**: menos carátulas repetidas (60 juegos y 84 cartas por expansión, ediciones por fama:
+  `scripts/videojuegos-editions.ts`) y al girar la ficha se ve la caja por detrás (vinilos: la contraportada).
+  `supabase/card-values.sql` regenerado y aplicado en producción con OK del usuario (solo cambian filas de videojuegos).
+  Rama local `claude/admin-local` (admin + main), sin subir a `admin`.
 - **06-12-2026**: prototipo de **Vinilos** (solo admin, en `admin`): 34 artistas, canción al revelar, disco en todas las
   pantallas; ver `docs/arquitectura/juegos.md` → Vinilos. Ideas pendientes: ediciones reales con Discogs, sobre con
   diseño propio (ahora la foto del artista). No va a `main` hasta que lo diga el usuario.
