@@ -79,13 +79,25 @@ input:focus-visible {
   .tabs button {
     white-space: nowrap;
   }
+  // Con la pestaña «Tasadas» no caben las tres junto a «Contratos» en un móvil: las pestañas bajan a su fila.
+  @media (max-width: 559px) {
+    &:has(.tabs--3) {
+      flex-wrap: wrap;
+
+      .tabs {
+        flex: 1 1 100%;
+        order: 2;
+      }
+    }
+  }
 }
 .set-sort {
   flex: none;
 }
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   padding: 4px;
   border-radius: 12px;
   background: var(--bg-elev);

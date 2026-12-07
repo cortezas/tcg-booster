@@ -34,9 +34,12 @@
       />
     }
     <a class="btn btn--ghost contracts-link" routerLink="/contratos">Contratos</a>
-    <div class="tabs" role="tablist" aria-label="Vista">
+    <div class="tabs" [class.tabs--3]="showGraded()" role="tablist" aria-label="Vista">
       <button type="button" role="tab" [attr.aria-selected]="view() === 'cards'" [class.active]="view() === 'cards'" (click)="view.set('cards')">{{ hasArmas() ? 'Objetos' : 'Cartas' }}</button>
       <button type="button" role="tab" [attr.aria-selected]="view() === 'sets'" [class.active]="view() === 'sets'" (click)="view.set('sets')">Por expansión</button>
+      @if (showGraded()) {
+        <button type="button" role="tab" [attr.aria-selected]="view() === 'graded'" [class.active]="view() === 'graded'" (click)="view.set('graded')">Tasadas</button>
+      }
     </div>
     </div>
   </header>
@@ -233,6 +236,9 @@
         }
       </div>
     }
+  } @else if (view() === 'graded') {
+    <!-- Tasadas: tus fundas (no están en la colección: salen de ella al tasarlas). -->
+    <app-graded-grid [gradings]="gradedList()" (open)="grading.openReveal($event.id)" />
   } @else {
     <!-- Por expansión: cuántas cartas tienes de cada una. -->
     @for (g of sets(); track g.gameId) {

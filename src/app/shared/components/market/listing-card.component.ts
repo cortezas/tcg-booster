@@ -5,6 +5,7 @@ import { RarityLabelPipe } from '../../pipes/rarity-label.pipe';
 import { TimeAgoPipe } from '../../pipes/time-ago.pipe';
 import { PriceButtonComponent } from './price-button.component';
 import { ListingView, listingFlag } from './market';
+import { GRADE_WORDS, clampGrade } from '../../../core/grading/grading';
 
 /**
  * Carta en venta (fase 13): la carta con su holo, `flag` (Te falta / La tienes ×N / Tu anuncio) y Chollo, nombre,
@@ -18,10 +19,13 @@ import { ListingView, listingFlag } from './market';
   host: { '[class.gone]': 'gone()', '[class.is-flying]': 'flying()' },
   template: `
     @let l = listing();
-    <button type="button" class="lst" [class.fly]="flying()" [attr.aria-label]="'Ver ' + l.name + ', ' + flagText() + (l.deal ? ', chollo' : '')" (click)="open.emit()">
+    <button type="button" class="lst" [class.fly]="flying()" [attr.aria-label]="'Ver ' + l.name + (l.grade ? ', funda tasada ' + gradeText() : '') + ', ' + flagText() + (l.deal ? ', chollo' : '')" (click)="open.emit()">
       <app-holo-card [card]="l" [tier]="l.tier" [reverse]="l.reverse" [gyro]="false" calm />
       <span class="flag" [class]="'flag flag--' + flag()" aria-hidden="true">{{ flagText() }}</span>
       @if (l.deal && !l.mine) { <span class="flag flag--deal" aria-hidden="true">Chollo</span> }
+      @if (l.grade) {
+        <span class="grade" [class.grade--gold]="l.grade === 10" [class.grade--silver]="l.grade === 9" aria-hidden="true">{{ gradeText() }}</span>
+      }
       @if (flying()) { <span class="stamp stamp-in" aria-hidden="true">¡Comprada!</span> }
     </button>
     <div class="info">
@@ -72,6 +76,28 @@ import { ListingView, listingFlag } from './market';
         outline: 2px solid var(--accent-2);
         outline-offset: 4px;
       }
+    }
+    .grade {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      z-index: 8;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgb(10 12 18 / 0.86);
+      box-shadow: inset 0 0 0 1px var(--border);
+      color: var(--text);
+      font: 800 11px var(--font-display);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .grade--gold {
+      background: var(--tier-hyper-fill);
+      box-shadow: none;
+      color: #1a1406;
+    }
+    .grade--silver {
+      box-shadow: inset 0 0 0 1px rgb(220 226 236 / 0.8);
     }
     .stamp {
       position: absolute;
@@ -159,6 +185,10 @@ export class ListingCardComponent {
   readonly buy = output<void>();
 
   protected readonly flag = computed(() => listingFlag(this.listing()));
+  protected readonly gradeText = computed(() => {
+    const n = clampGrade(this.listing().grade ?? 1);
+    return `${GRADE_WORDS[n].toUpperCase()} ${n}`;
+  });
   protected readonly flagText = computed(() => {
     const l = this.listing();
     return this.flag() === 'mine' ? 'Tu anuncio' : this.flag() === 'need' ? 'Te falta' : `La tienes ×${l.owned}`;

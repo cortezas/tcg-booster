@@ -14,6 +14,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { CollectionService } from '../../core/collection/collection.service';
+import { GRADE_WORDS, clampGrade } from '../../core/grading/grading';
+import { GradingService } from '../../core/grading/grading.service';
 import { CardInfoService } from '../../core/data/card-info.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { CatalogService } from '../../core/data/catalog.service';
@@ -70,6 +72,8 @@ function toView(l: MarketListing, me: string, owned: number, deal: boolean, expN
     mine: l.seller.id === me,
     owned,
     deal,
+    grade: l.graded?.grade ?? null,
+    cert: l.graded?.cert ?? null,
   };
 }
 
@@ -96,6 +100,10 @@ function toView(l: MarketListing, me: string, owned: number, deal: boolean, expN
 export class MarketTabComponent {
   private readonly extras = inject(SocialExtrasService);
   protected readonly collection = inject(CollectionService);
+  private readonly grading = inject(GradingService);
+  protected gradeWord(n: number): string {
+    return GRADE_WORDS[clampGrade(n)];
+  }
   private readonly catalog = inject(CatalogService);
   private readonly values = inject(CardValuesService);
   /** Valor de la carta de un anuncio (su expansión y rareza). */
@@ -165,11 +173,14 @@ export class MarketTabComponent {
   protected readonly fTier = computed(() => this.qp().get('rareza') ?? '');
   protected readonly fMissing = computed(() => this.qp().get('faltan') === '1');
   protected readonly fReverse = computed(() => this.qp().get('inverso') === '1');
+  /** Fundas tasadas: '1' = solo tasadas, '9' = nota 9 o más. */
+  protected readonly fGraded = computed(() => this.qp().get('tasadas') ?? '');
+  protected readonly hasGraded = computed(() => this.rows().some((r) => r.v.grade));
   protected readonly fSort = computed(() => (SORTS.some((s) => s.value === this.qp().get('orden')) ? (this.qp().get('orden') as Sort) : 'recent'));
   protected readonly q = linkedSignal(() => this.qp().get('q') ?? '');
   protected readonly sorts = SORTS;
   protected readonly activeFilters = computed(
-    () => [this.fGame(), this.fExp(), this.fTier(), this.fMissing(), this.fReverse()].filter(Boolean).length,
+    () => [this.fGame(), this.fExp(), this.fTier(), this.fMissing(), this.fReverse(), this.fGraded()].filter(Boolean).length,
   );
 
   protected setParam(key: string, value: string | null): void {
@@ -184,7 +195,7 @@ export class MarketTabComponent {
   protected clearFilters(): void {
     this.q.set('');
     void this.router.navigate([], {
-      queryParams: { juego: null, exp: null, rareza: null, faltan: null, inverso: null, q: null },
+      queryParams: { juego: null, exp: null, rareza: null, faltan: null, inverso: null, tasadas: null, q: null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -210,7 +221,7 @@ export class MarketTabComponent {
   });
   /** El escaparate se pinta de 48 en 48 («Ver más»): con cientos de anuncios no se cargan todas las cartas de golpe. */
   protected readonly gridLimit = linkedSignal({
-    source: () => [this.q(), this.fGame(), this.fExp(), this.fTier(), this.fMissing(), this.fReverse(), this.fSort()],
+    source: () => [this.q(), this.fGame(), this.fExp(), this.fTier(), this.fMissing(), this.fReverse(), this.fGraded(), this.fSort()],
     computation: () => 48,
   });
   protected readonly gridShown = computed(() => this.filtered().slice(0, this.gridLimit()));
@@ -228,6 +239,7 @@ export class MarketTabComponent {
         (!this.fTier() || r.v.tier === this.fTier()) &&
         (!this.fMissing() || (!r.v.mine && r.v.owned === 0)) &&
         (!this.fReverse() || r.v.reverse) &&
+        (!this.fGraded() || (!!r.v.grade && (this.fGraded() !== '9' || r.v.grade >= 9))) &&
         (!q || r.v.name.toLocaleLowerCase('es').includes(q)),
     );
     const by: Record<Sort, (a: Row, b: Row) => number> = {
@@ -335,7 +347,8 @@ export class MarketTabComponent {
         this.flyId.set(null);
         this.boughtHere.update((s) => new Set([...s, r.v.id]));
         await this.collection.refresh();
-        this.toast.show(`¡Comprada! ${r.v.name} ya está en tu inventario`, 'check');
+        if (r.v.grade) await this.grading.load().catch(() => undefined);
+        this.toast.show(r.v.grade ? `¡Comprada! La funda de ${r.v.name} ya está en tus tasadas` : `¡Comprada! ${r.v.name} ya está en tu inventario`, 'check');
         this.list.reload();
       }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1700);
     } catch (err) {
@@ -405,8 +418,9 @@ export class MarketTabComponent {
     try {
       await this.extras.cancelListing(r.v.id);
       await this.collection.refresh();
+      if (r.v.grade) await this.grading.load().catch(() => undefined);
       this.list.reload();
-      this.toast.show(`${r.v.name} ha vuelto a tu colección`, 'check');
+      this.toast.show(r.v.grade ? `La funda de ${r.v.name} ha vuelto a tus tasadas` : `${r.v.name} ha vuelto a tu colección`, 'check');
     } catch (err) {
       this.mineErr.set(extrasErrorMessage(err));
     } finally {

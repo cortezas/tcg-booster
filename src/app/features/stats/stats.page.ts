@@ -15,6 +15,8 @@ import { MAX_LEVEL, XP } from '../../core/economy/season';
 import { SeasonService } from '../../core/economy/season.service';
 import { Card, Game, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
 import { BinderCard, SocialExtrasService } from '../../core/social/extras.service';
+import { GradingService } from '../../core/grading/grading.service';
+import { GradedShowcaseComponent } from '../grading/graded-showcase.component';
 import { PushService } from '../../core/social/push.service';
 import { SocialService } from '../../core/social/social.service';
 import { GameIconComponent } from '../../shared/components/game-icon/game-icon.component';
@@ -64,7 +66,7 @@ const ACH_ICONS: Record<string, string> = {
 
 @Component({
   selector: 'app-stats-page',
-  imports: [RouterLink, HoloCardComponent, GameIconComponent],
+  imports: [RouterLink, HoloCardComponent, GameIconComponent, GradedShowcaseComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './stats.page.html',
   styleUrl: './stats.page.scss',
@@ -79,6 +81,7 @@ export class StatsPage {
   protected readonly cardLang = inject(CardLanguageService);
   protected readonly push = inject(PushService);
   protected readonly extras = inject(SocialExtrasService);
+  protected readonly grading = inject(GradingService);
   private readonly social = inject(SocialService);
   protected readonly season = inject(SeasonService);
   protected readonly pushError = signal<string | null>(null);
@@ -92,6 +95,7 @@ export class StatsPage {
     void this.season.load();
     void this.extras.loadClaims().catch(() => undefined);
     void this.extras.loadBinder().catch(() => undefined);
+    if (this.grading.available()) this.grading.ensureLoaded();
   }
 
   // ── Ficha de jugador ──

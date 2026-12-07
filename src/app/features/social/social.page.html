@@ -78,6 +78,9 @@
             <button type="button" [class.active]="feedFilter() === 'all'" [attr.aria-pressed]="feedFilter() === 'all'" (click)="feedFilter.set('all')">Todo</button>
             <button type="button" [class.active]="feedFilter() === 'pull'" [attr.aria-pressed]="feedFilter() === 'pull'" (click)="feedFilter.set('pull')">Tiradas</button>
             <button type="button" [class.active]="feedFilter() === 'golden'" [attr.aria-pressed]="feedFilter() === 'golden'" (click)="feedFilter.set('golden')">Fundidas</button>
+            @if (graded.hasValue() && graded.value().length) {
+              <button type="button" [class.active]="feedFilter() === 'graded'" [attr.aria-pressed]="feedFilter() === 'graded'" (click)="feedFilter.set('graded')">Tasadas</button>
+            }
           </div>
           @if (feedMsg(); as m) { <p class="msg msg--error" role="alert">{{ m }}</p> }
           @if (duelMsg(); as m) { <p class="msg msg--error" role="alert">{{ m }}</p> }
@@ -113,6 +116,7 @@
                             @case ('golden') { {{ item.golden.stars > 1 ? (isMe(item.user.id) ? 'has subido una fundida a ' : 'ha subido una fundida a ') + '★'.repeat(item.golden.stars) : (isMe(item.user.id) ? 'has fundido una carta' : 'ha fundido una carta') }} }
                             @case ('trade') { te propone un cambio }
                             @case ('duel') { te reta a un duelo de sobres }
+                            @case ('graded') { {{ (isMe(item.user.id) ? 'has sacado un ' : 'ha sacado un ') + item.graded.grade + ' en ' + item.graded.name }} }
                           }
                         </span>
                         <span class="post__when">{{ item.at | timeAgo }}</span>
@@ -123,6 +127,7 @@
                           @case ('golden') { Fundida }
                           @case ('trade') { Cambio }
                           @case ('duel') { Duelo }
+                          @case ('graded') { Tasación }
                         }
                       </span>
                     </div>
@@ -179,6 +184,21 @@
                           </div>
                         </div>
                       }
+                      @case ('graded') {
+                        <div class="post__body">
+                          <button type="button" class="slab-btn" [attr.aria-label]="'Ver la funda de ' + item.graded.name" (click)="viewGraded(item.graded)">
+                            <app-graded-slab-thumb [image]="item.graded.imageSmall" [name]="item.graded.name" [grade]="item.graded.grade" [tier]="item.graded.tier" />
+                          </button>
+                          <div class="post__card">
+                            <span class="eyebrow">Bóveda · Tasación</span>
+                            <strong class="post__name graded-title" [class.is-gold]="item.graded.grade === 10">{{ gradeWord(item.graded.grade) }} {{ item.graded.grade }}</strong>
+                            <span class="muted small">{{ item.graded.name }} · {{ item.graded.expansionName }}</span>
+                            <span class="muted small">{{ item.graded.grade === 10 ? 'Solo 1 de cada 200 tasaciones llega aquí.' : 'Casi perfecta.' }}</span>
+                            <span class="muted tiny num">Nº {{ cert(item.graded.cert) }}</span>
+                            <button type="button" class="btn btn--ghost btn--sm" (click)="viewGraded(item.graded)">Ver funda</button>
+                          </div>
+                        </div>
+                      }
                       @case ('trade') {
                         <div class="swap">
                           <div class="swap__side">
@@ -215,6 +235,7 @@
                 <li class="empty-state">
                   @switch (feedFilter()) {
                     @case ('golden') { <h2>Nadie ha fundido aún</h2><p>Con 10 copias de una carta tocha puedes fundirla en oro.</p> }
+                    @case ('graded') { <h2>Aún no hay ningún 9 ni 10</h2><p>Tasa una repetida desde su ficha: las mejores notas salen aquí.</p> }
                     @default { <h2>Aún no hay nada</h2><p>Cuando alguien saque una holo o algo mejor, aparecerá aquí.</p> }
                   }
                 </li>

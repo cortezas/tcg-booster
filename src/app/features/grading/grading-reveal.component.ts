@@ -17,8 +17,10 @@ import {
 import { CatalogService } from '../../core/data/catalog.service';
 import { GAMES } from '../../core/data/games';
 import { GRADING_CONFIG } from '../../core/grading/grading-config';
-import { GRADE_WORDS, Grade, SlabLabel, formatCert, shortGameName, slabName } from '../../core/grading/grading';
+import { GRADE_WORDS, Grade, Grading, SlabLabel, formatCert, shortGameName, slabName } from '../../core/grading/grading';
 import { GradingService } from '../../core/grading/grading.service';
+import { CardValuesService } from '../../core/economy/card-values.service';
+import { SocialExtrasService, extrasErrorMessage } from '../../core/social/extras.service';
 import { GameId } from '../../core/models';
 import { GradedSlabComponent } from '../../shared/components/graded-slab/graded-slab.component';
 import { RarityLabelPipe } from '../../shared/pipes/rarity-label.pipe';
@@ -31,8 +33,8 @@ const DECAY_MS = 400;
 const OPEN_MS = 1350;
 
 const MESSAGES: Record<Fx, string> = {
-  oro: 'Solo 1 de cada 200 tasaciones llega aquí. Es la nota más alta que existe.',
-  plata: 'Casi perfecta. Muy pocas fundas llegan a esta nota.',
+  oro: 'Solo 1 de cada 200 tasaciones llega aquí. Saldrá en el muro para que lo vea todo el mundo.',
+  plata: 'Casi perfecta. Sale en el muro.',
   perla: 'Bien conservada, ya sellada y protegida. Vale más en el mercadillo.',
   calma: 'Sellada y protegida para siempre. Cada funda cuenta la historia de su carta.',
 };
@@ -60,12 +62,17 @@ const SPARKS = Array.from({ length: 28 }, (_, i) => {
 })
 export class GradingRevealComponent implements OnInit {
   private readonly catalog = inject(CatalogService);
-  private readonly grading = inject(GradingService);
+  private readonly service = inject(GradingService);
   private readonly zone = inject(NgZone);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly rarityLabel = new RarityLabelPipe();
 
-  readonly gradingId = input.required<string>();
+  /** Tasación propia (se busca en `GradingService`). */
+  readonly gradingId = input('');
+  /** O una funda ya revelada de otro (vitrina, muro): solo se mira. */
+  readonly grading = input<Grading | null>(null);
+  /** Quién la tiene (para la cabecera si es de otro). */
+  readonly owner = input<string | null>(null);
   readonly closed = output<void>();
   readonly showList = output<void>();
 
@@ -76,7 +83,9 @@ export class GradingRevealComponent implements OnInit {
   protected readonly reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   protected readonly wide = typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches;
 
-  protected readonly item = computed(() => this.grading.byId(this.gradingId()));
+  protected readonly item = computed(() => this.grading() ?? this.service.byId(this.gradingId()));
+  /** Funda de otro: sin «Ver mis tasaciones». */
+  protected readonly foreign = computed(() => !!this.grading());
   protected readonly grade = computed<Grade>(() => this.item()?.grade ?? 1);
   protected readonly fx = computed<Fx>(() => {
     const n = this.grade();
@@ -96,7 +105,7 @@ export class GradingRevealComponent implements OnInit {
       case 'abriendo':
         return 'Retirando el precinto…';
       case 'resultado':
-        return `${this.data.hasValue() ? this.data.value().label.name : 'Tu carta'} · Bóveda · Tasación`;
+        return `${this.owner() ? 'De ' + this.owner() + ' · ' : ''}${this.data.hasValue() ? this.data.value().label.name : 'Tu carta'} · Bóveda · Tasación`;
       default:
         return 'Ha llegado tu funda';
     }
@@ -127,6 +136,58 @@ export class GradingRevealComponent implements OnInit {
       return { card, label, gameId: params.gameId, tier: this.catalog.adapter(params.gameId).rarityTier(card.rarity) };
     },
   });
+
+  // ── Vender la funda (mercadillo; solo con cuenta y la migración aplicada) ──
+  private readonly extras = inject(SocialExtrasService);
+  private readonly values = inject(CardValuesService);
+  protected readonly wallFrom = GRADING_CONFIG.wallFrom;
+  protected readonly selling = signal(false);
+  protected readonly sellBusy = signal(false);
+  protected readonly sellError = signal<string | null>(null);
+  protected readonly sellPrice = signal(0);
+  protected readonly sold = signal(false);
+  protected readonly fmt = (n: number) => n.toLocaleString('es-ES');
+  private readonly factor = computed(() => GRADING_CONFIG.marketFactor[this.grade()] ?? GRADING_CONFIG.marketBase);
+  protected readonly multText = computed(() => String(this.factor()).replace('.', ','));
+  protected readonly suggested = computed(() => {
+    if (!this.data.hasValue()) return 0;
+    const d = this.data.value();
+    const base = this.values.suggested({ gameId: d.gameId, expansionId: d.card.expansionId, rarity: d.card.rarity, tier: d.tier });
+    return Math.min(5_000_000, Math.max(1, Math.round(base * this.factor())));
+  });
+  protected readonly canSell = computed(
+    () => !this.foreign() && !!this.item()?.revealedAt && !this.item()?.listingId && !this.sold() && this.extras.canListGraded(),
+  );
+
+  protected openSell(): void {
+    this.sellPrice.set(this.suggested());
+    this.sellError.set(null);
+    this.selling.set(true);
+  }
+
+  protected async sell(): Promise<void> {
+    const g = this.item();
+    if (!g || !this.data.hasValue() || this.sellBusy()) return;
+    const d = this.data.value();
+    this.sellBusy.set(true);
+    this.sellError.set(null);
+    try {
+      await this.extras.listGraded(g.id, this.sellPrice(), {
+        name: d.card.name,
+        rarity: d.card.rarity,
+        tier: d.tier,
+        imageSmall: d.card.imageSmall,
+        expansionName: d.label.expansion,
+      });
+      this.selling.set(false);
+      this.sold.set(true);
+      void this.service.load().catch(() => undefined);
+    } catch (err) {
+      this.sellError.set(extrasErrorMessage(err));
+    } finally {
+      this.sellBusy.set(false);
+    }
+  }
 
   private holding = false;
   private raf = 0;
@@ -213,7 +274,7 @@ export class GradingRevealComponent implements OnInit {
     this.phase.set('abriendo');
     const wait = new Promise((r) => (this.timer = setTimeout(r, this.reduced ? 200 : OPEN_MS)));
     try {
-      await Promise.all([this.grading.reveal(this.gradingId()), wait]);
+      await Promise.all([this.service.reveal(this.gradingId()), wait]);
       this.k.set(0);
       this.phase.set('resultado');
       setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.fin .btn')?.focus());

@@ -551,6 +551,7 @@ interface GradingRow {
   created_at: string;
   ready_at: string;
   revealed_at: string | null;
+  listing_id?: number | null;
   grade: number | null;
   subgrades: Subgrades | null;
 }
@@ -567,6 +568,7 @@ function toGrading(r: GradingRow): Grading {
     createdAt: Date.parse(r.created_at),
     readyAt: Date.parse(r.ready_at),
     ...(r.revealed_at ? { revealedAt: Date.parse(r.revealed_at) } : {}),
+    ...(r.listing_id ? { listingId: String(r.listing_id) } : {}),
     ...(r.grade ? { grade: r.grade as Grade } : {}),
     ...(r.subgrades ? { subgrades: r.subgrades } : {}),
   };

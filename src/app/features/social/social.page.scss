@@ -1163,3 +1163,43 @@ input:focus-visible {
     transition: none;
   }
 }
+
+// Tasación en el muro (9 y 10).
+.post[data-kind='graded'] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-hyper) 35%, transparent);
+}
+.kind[data-kind='graded'] {
+  --k: var(--tier-hyper);
+}
+.slab-btn {
+  flex: none;
+  width: 96px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 10px;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 3px;
+  }
+  @media (min-width: 1024px) {
+    width: 120px;
+  }
+}
+.graded-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+
+  &.is-gold {
+    background: var(--tier-hyper-fill);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+.post[data-kind='graded'] .post__card .btn {
+  align-self: flex-start;
+  margin-top: 4px;
+}

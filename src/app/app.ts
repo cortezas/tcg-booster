@@ -25,6 +25,8 @@ import { AuthService } from './core/auth/auth.service';
 import { SeasonService } from './core/economy/season.service';
 import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
+import { GradingService } from './core/grading/grading.service';
+import { GradingRevealComponent } from './features/grading/grading-reveal.component';
 
 type NavGroupId = 'play' | 'community' | 'progress' | 'more';
 type NavAction = 'logout' | 'exit-demo';
@@ -77,7 +79,7 @@ const ICONS = {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, ToastHostComponent, LaunchGateComponent, PullRefreshComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, ToastHostComponent, LaunchGateComponent, PullRefreshComponent, GradingRevealComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.immersive]': 'immersive()', '(document:keydown.escape)': 'closeMenu()' },
   template: `
@@ -138,6 +140,33 @@ const ICONS = {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
+      }
+    }
+    @if (grading.notice(); as g) {
+      @if (!immersive() && !season.notice()) {
+        <!-- Aviso de tasación lista: la misma tarjeta flotante que el de nivel. -->
+        <div class="lvl-toast" role="status">
+          <span class="lvl-toast__badge lvl-toast__badge--slab" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M8 6h8M9 11h6v7H9z" /></svg>
+          </span>
+          <span class="lvl-toast__text">
+            <strong>{{ g.count > 1 ? '¡Ya están tasadas!' : '¡Ya está tasada!' }}</strong>
+            <span>{{ g.count > 1 ? g.count + ' fundas listas para revelar' : (g.name ? g.name + ' · ' : '') + 'Ha llegado tu funda' }}</span>
+          </span>
+          <button type="button" class="lvl-toast__go" (click)="grading.openReveal(g.id)">Revelar</button>
+          <button type="button" class="lvl-toast__close" aria-label="Cerrar aviso" (click)="grading.dismissNotice()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+      }
+    }
+    @if (grading.revealing(); as id) {
+      @defer {
+        <app-grading-reveal [gradingId]="id" (closed)="grading.closeReveal()" (showList)="gradingList()" />
+      }
+    } @else if (grading.viewing(); as v) {
+      @defer {
+        <app-grading-reveal [grading]="v.grading" [owner]="v.owner" (closed)="grading.closeReveal()" />
       }
     }
     @if (imported(); as done) {
@@ -298,6 +327,13 @@ const ICONS = {
       box-shadow:
         inset 0 0 0 1.5px var(--dust),
         0 0 18px color-mix(in srgb, var(--dust) 30%, transparent);
+    }
+    .lvl-toast__badge--slab {
+      color: var(--dust);
+    }
+    .lvl-toast__go {
+      border: 0;
+      cursor: pointer;
     }
     .lvl-toast__badge small {
       font-size: 0.5rem;
@@ -908,6 +944,13 @@ export class App {
 
   protected readonly online = signal(this.doc.defaultView?.navigator.onLine ?? true);
   protected readonly season = inject(SeasonService);
+  protected readonly grading = inject(GradingService);
+
+  /** «Ver mis tasaciones» desde el revelado global: inventario → Tasadas. */
+  protected gradingList(): void {
+    this.grading.closeReveal();
+    void this.router.navigate(['/inventario'], { queryParams: { ver: 'tasadas' } });
+  }
   private readonly auth = inject(AuthService);
 
   private readonly collection = inject(CollectionService);
@@ -1060,6 +1103,8 @@ export class App {
       .then(() => {
         if (this.auth.enabled && !this.auth.user()) return;
         void this.season.load();
+        // Tasaciones: para avisar de las que quedan listas estés donde estés.
+        if (this.grading.available()) this.grading.ensureLoaded();
         // Contador de cambios por responder (pestaña Social y "Cambios" del menú).
         if (this.socialEnabled) void this.trades.load().catch(() => undefined);
       })

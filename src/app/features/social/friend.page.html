@@ -202,6 +202,16 @@
         }
       </section>
 
+      @if (slabs.hasValue() && slabs.value().length) {
+        <section class="panel">
+          <div class="panel__h">
+            <h2 class="display">Sus mejores fundas</h2>
+            <span class="faint small">Bóveda · Tasación</span>
+          </div>
+          <app-graded-showcase [gradings]="slabs.value()" [owner]="d.profile.username" />
+        </section>
+      }
+
       <div class="cols">
         <section class="panel">
           <div class="panel__h">

@@ -17,13 +17,31 @@ export interface GoldenPost {
   stars: number;
 }
 
+/** Un 9 o un 10 recién revelado (Bóveda · Tasación), con la carta ya resuelta. */
+export interface GradedPost {
+  id: string;
+  user: Profile;
+  cardId: string;
+  gameId: string;
+  expansionId: string;
+  name: string;
+  rarity: string;
+  tier: RarityTier;
+  imageSmall: string;
+  expansionName: string;
+  grade: number;
+  cert: string;
+  revealedAt: number;
+}
+
 export type FeedItem =
   | { kind: 'pull'; key: string; at: number; user: Profile; pull: ActivityItem }
   | { kind: 'golden'; key: string; at: number; user: Profile; golden: GoldenPost }
   | { kind: 'trade'; key: string; at: number; user: Profile; trade: Trade }
-  | { kind: 'duel'; key: string; at: number; user: Profile; duel: Duel };
+  | { kind: 'duel'; key: string; at: number; user: Profile; duel: Duel }
+  | { kind: 'graded'; key: string; at: number; user: Profile; graded: GradedPost };
 
-export type FeedFilter = 'all' | 'pull' | 'golden';
+export type FeedFilter = 'all' | 'pull' | 'golden' | 'graded';
 
 /**
  * Muro: tiradas (holo o mejor), fundidas, cambios que esperan tu respuesta y retos de duelo que te han hecho,
@@ -35,6 +53,7 @@ export function buildFeed(
   trades: readonly Trade[],
   duels: readonly Duel[],
   me: string | undefined,
+  graded: readonly GradedPost[] = [],
 ): FeedItem[] {
   const items: FeedItem[] = [
     ...pulls.map((p): FeedItem => ({ kind: 'pull', key: `p${p.id}`, at: p.openedAt, user: p.user, pull: p })),
@@ -45,6 +64,7 @@ export function buildFeed(
     ...duels
       .filter((d) => d.status === 'pending' && d.opponent.id === me && d.opponentScore === null)
       .map((d): FeedItem => ({ kind: 'duel', key: `d${d.id}`, at: d.createdAt, user: d.challenger, duel: d })),
+    ...graded.map((g): FeedItem => ({ kind: 'graded', key: `s${g.id}`, at: g.revealedAt, user: g.user, graded: g })),
   ];
   return items.sort((a, b) => b.at - a.at);
 }

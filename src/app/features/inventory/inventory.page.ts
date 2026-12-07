@@ -1,6 +1,6 @@
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { CardValuesService } from '../../core/economy/card-values.service';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, resource, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, resource, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { SupabaseClientProvider } from '../../core/auth/supabase-client';
@@ -19,6 +19,8 @@ import { useCardPlaceholder } from '../../shared/card-placeholder';
 import { ArmaTileComponent } from '../../shared/components/cs2/arma-tile.component';
 import { CajaArtComponent } from '../../shared/components/cs2/caja-art.component';
 import { InspeccionComponent } from '../../shared/components/cs2/inspeccion.component';
+import { GradingService } from '../../core/grading/grading.service';
+import { GradedGridComponent } from '../grading/graded-grid.component';
 import {
   ARMA_STATES,
   EMPTY_FILTER,
@@ -56,7 +58,7 @@ const PAGE = 60;
  */
 @Component({
   selector: 'app-inventory-page',
-  imports: [DropdownComponent, RouterLink, CardDetailComponent, GameIconComponent, HoloCardComponent, ArmaTileComponent, CajaArtComponent, InspeccionComponent],
+  imports: [DropdownComponent, RouterLink, CardDetailComponent, GameIconComponent, HoloCardComponent, ArmaTileComponent, CajaArtComponent, InspeccionComponent, GradedGridComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory.page.html',
   styleUrl: './inventory.page.scss',
@@ -95,8 +97,14 @@ export class InventoryPage {
   });
   protected readonly stateLabels = STATE_LABELS;
 
-  /** "Cartas" o "Por expansión". */
-  protected readonly view = signal<'cards' | 'sets'>('cards');
+  /** "Cartas", "Por expansión" o "Tasadas". */
+  protected readonly view = signal<'cards' | 'sets' | 'graded'>('cards');
+  /** `?ver=tasadas` (aviso push, «Ver mis tasaciones»). */
+  readonly ver = input<string>();
+  protected readonly grading = inject(GradingService);
+  /** Fundas reveladas (las del mercadillo también, marcadas «En venta»). */
+  protected readonly gradedList = computed(() => this.grading.revealed());
+  protected readonly showGraded = computed(() => this.grading.available() && (this.gradedList().length > 0 || this.view() === 'graded'));
 
   // ── Carga: metadatos de expansiones (rápido) y cartas + precios de cada expansión (poco a poco) ──
   private readonly meta = signal<ReadonlyMap<string, Expansion>>(new Map());
@@ -114,6 +122,10 @@ export class InventoryPage {
 
   constructor() {
     void this.collection.load();
+    if (this.grading.available()) this.grading.ensureLoaded();
+    effect(() => {
+      if (this.ver() === 'tasadas') untracked(() => this.view.set('graded'));
+    });
     // Cada vez que aparece una expansión nueva en la colección, se cargan sus datos.
     effect(() => {
       const keys = this.expansionKeys().filter((k) => !this.requested.has(k));

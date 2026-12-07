@@ -4,6 +4,9 @@ import {
   formatCert,
   formatCountdown,
   gradeLook,
+  gradedStats,
+  showcaseTop,
+  sortGraded,
   gradingBlock,
   gradingPrice,
   gradingStatus,
@@ -12,6 +15,7 @@ import {
   slabName,
   subgradesFor,
 } from './grading';
+import type { Grade } from './grading';
 
 describe('grading', () => {
   it('palabra y aspecto de cada nota', () => {
@@ -107,5 +111,28 @@ describe('grading · tasaciones', () => {
     expect(gradingBlock('pokemon', 2, cfg)).toBeNull();
     expect(formatCountdown(3600)).toBe('1:00:00');
     expect(formatCountdown(2538)).toBe('42:18');
+  });
+});
+
+describe('tasación · fase 3', () => {
+  const g = (grade: number | undefined, at: number) => ({ grade: grade as Grade | undefined, revealedAt: at, createdAt: at });
+
+  it('resume tasadas, gemas y nota media (sin contar las que no tienen nota)', () => {
+    expect(gradedStats([g(10, 1), g(9, 2), g(5, 3), g(undefined, 4)])).toEqual({ total: 3, gems: 1, avg: 8 });
+    expect(gradedStats([])).toEqual({ total: 0, gems: 0, avg: 0 });
+  });
+
+  it('ordena por nota y, a igual nota, la más reciente primero', () => {
+    const list = [g(7, 1), g(9, 2), g(7, 3)];
+    expect(sortGraded(list, 'grade-desc').map((x) => x.revealedAt)).toEqual([2, 3, 1]);
+    expect(sortGraded(list, 'grade-asc').map((x) => x.revealedAt)).toEqual([3, 1, 2]);
+    expect(sortGraded(list, 'recent').map((x) => x.revealedAt)).toEqual([3, 2, 1]);
+  });
+
+  it('ordena por valor y elige las 3 mejores de la vitrina', () => {
+    const list = [g(9, 1), g(9, 2), g(10, 3), g(4, 4)];
+    const val = (x: { revealedAt: number }) => x.revealedAt * 10;
+    expect(sortGraded(list, 'value', val).map((x) => x.revealedAt)).toEqual([4, 3, 2, 1]);
+    expect(showcaseTop(list, val).map((x) => x.revealedAt)).toEqual([3, 2, 1]);
   });
 });

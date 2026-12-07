@@ -261,7 +261,24 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   perla 5-8, calma 1-4; respeta `prefers-reduced-motion`). En la ficha: botón «Tasar una copia» junto a
   Vender/Convertir y enlace «Mis tasaciones» debajo. Cambios sobre el diseño: los mensajes del revelado no dicen
   que sale en el muro (llega en la fase 3) y sin «Compartir en el muro» ni «Ver en mi vitrina» todavía.
-- Fase 3 (pendiente): vender/cambiar fundas, vitrina del perfil, filtro «Tasadas» del inventario, muro con 9-10.
+- Fase 3 (hecha, 07-12-2026; migración `20261211000000_grading_social.sql`, **sin aplicar**):
+  - Inventario: pestaña «Tasadas» (`features/grading/graded-grid`; `?ver=tasadas`): resumen (tasadas, gemas, nota media),
+    juego, orden por nota/recientes/valor; al tocar una funda se abre el revelado en modo resultado. En el móvil, con
+    tres pestañas, bajan a su propia fila.
+  - Vitrina: «Tus 3 mejores fundas» en Perfil y «Sus mejores fundas» en el perfil del amigo (`graded-showcase`; nota y,
+    a igualdad, valor). Las de otros se leen con `graded_showcase(usuario)` (solo reveladas y no en venta).
+  - Mercadillo: «Vender en el mercadillo» en la ficha de la funda (precio sugerido × multiplicador de la nota),
+    `list_graded`; `buy_listing`/`cancel_listing` mueven la funda (`graded_cards.listing_id`, `market_listings.graded_id`).
+    En el anuncio, chip «GEMA 10»; filtros «Solo tasadas» y «Nota 9 o más» (`?tasadas=1|9`). Los cambios entre amigos
+    no llevan fundas.
+  - Muro: publicación automática de los 9 y 10 (`graded_feed()`, de todos, como las fundidas), filtro «Tasadas» y
+    «Ver funda». Sin reacciones (van por sobre abierto).
+  - Aviso «Ya está tasada»: tarjeta flotante de la shell como la de subir de nivel (`GradingService.notice`; no se
+    repite: ids vistos en localStorage `tb-graded-seen`) y revelado global (`revealing`/`viewing`, con `@defer`).
+    Push: `graded_to_notify()` + Edge Function `notify` (`kind: 'graded'`), llamada por pg_cron cada minuto
+    (`tcg-tasadas`, creada por la migración copiando la llamada de `tcg-racha`; solo llama si hay alguna lista sin
+    avisar). Las exprés no avisan.
+  - Las medallas de tasación del diseño quedan para más adelante.
 
 ### Auditoría de trampas (05-12-2026)
 

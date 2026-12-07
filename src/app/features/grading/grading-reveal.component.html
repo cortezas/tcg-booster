@@ -64,11 +64,36 @@
     <p class="msg">{{ message() }}</p>
     <div class="perks">
       <span class="nchip">{{ mult() }} en el mercadillo</span>
+      @if (grade() >= wallFrom && !foreign()) { <span class="nchip">Sale en el muro</span> }
+      @if (item()?.listingId) { <span class="nchip nchip--on">En venta en el mercadillo</span> }
       <span class="nchip num">Nº {{ cert() }}</span>
     </div>
     <div class="fin">
-      <button type="button" class="btn btn--primary" (click)="showList.emit()">Ver mis tasaciones</button>
-      <button type="button" class="btn btn--ghost" (click)="close()">Cerrar</button>
+      @if (selling()) {
+        <form class="sell" (submit)="$event.preventDefault(); sell()">
+          <label class="sell__field">
+            <span>Precio en polvo</span>
+            <input type="number" inputmode="numeric" min="1" max="5000000" [value]="sellPrice()" (input)="sellPrice.set(+$any($event.target).value)" />
+          </label>
+          <small class="hint">Sugerido {{ fmt(suggested()) }} (×{{ multText() }} por la nota). La funda sale de tus tasadas hasta que se venda o la retires.</small>
+          @if (sellError(); as e) { <p class="warn" role="alert">{{ e }}</p> }
+          <div class="row">
+            <button type="button" class="btn btn--ghost" (click)="selling.set(false)">Cancelar</button>
+            <button type="submit" class="btn btn--primary" [disabled]="sellBusy() || sellPrice() < 1">{{ sellBusy() ? 'Publicando…' : 'Publicar' }}</button>
+          </div>
+        </form>
+      } @else {
+        @if (sold()) {
+          <p class="hint" role="status">Puesta a la venta en el mercadillo.</p>
+        }
+        @if (!foreign()) {
+          <button type="button" class="btn btn--primary" (click)="showList.emit()">Ver mis tasaciones</button>
+          @if (canSell()) {
+            <button type="button" class="btn btn--ghost" (click)="openSell()">Vender en el mercadillo</button>
+          }
+        }
+        <button type="button" class="btn btn--ghost" (click)="close()">Cerrar</button>
+      }
     </div>
   } @else {
     <div class="abajo">

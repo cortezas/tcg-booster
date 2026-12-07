@@ -58,7 +58,8 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
    - [ ] Ambiente: nieve en la portada, aviso del evento.
 2. [ ] **Tasar cartas** (estilo PSA, diseño propio): fases 1 (funda 3D) y 2 (tasar, Mis tasaciones, revelado) hechas;
    detalle en `docs/arquitectura/economia.md`. Migración `20261210000000_grading.sql` aplicada en
-   producción el 07-12-2026. Falta: fase 3 (vender/cambiar fundas, vitrina, filtro «Tasadas», muro con 9-10) y fase 4 (Misiones).
+   producción el 07-12-2026. Fase 3 hecha (falta aplicar `20261211000000_grading_social.sql` y desplegar la Edge
+   Function `notify`). Falta: medallas de tasación y fase 4 (Misiones).
 3. [ ] **Misiones**: pantalla nueva en la barra lateral (Progreso) con cientos de retos de colección de todos los
    juegos (cruzados, por rareza, por juego, temporales). Prompt B del mismo archivo.
 4. [ ] «Tu año en TCG Booster» (resumen estilo Wrapped), si da tiempo.

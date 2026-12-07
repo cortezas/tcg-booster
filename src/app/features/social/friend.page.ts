@@ -21,6 +21,7 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { computePoints, countsFromEntries, totalsOf } from '../../core/economy/points';
 import { Card, CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS } from '../../core/models';
 import { SocialExtrasService } from '../../core/social/extras.service';
+import { GradedShowcaseComponent } from '../grading/graded-showcase.component';
 import { compareCollections, SocialService } from '../../core/social/social.service';
 import { TradeDraftService } from '../../core/social/trade-draft.service';
 import { tradeErrorMessage, TradeLine, TradeService } from '../../core/social/trade.service';
@@ -69,6 +70,7 @@ const COMPS_FIRST = 10;
   imports: [
     DropdownComponent,
     DuelSheetComponent,
+    GradedShowcaseComponent,
     GroupHeaderComponent,
     HoloCardComponent,
     PickCardComponent,
@@ -155,6 +157,11 @@ export class FriendPage {
     },
   });
   protected readonly profileOk = computed(() => (this.data.hasValue() ? this.data.value() : null));
+  /** Sus fundas reveladas (vitrina de tasación). */
+  protected readonly slabs = resource({
+    params: () => this.profileOk()?.profile.id,
+    loader: ({ params }) => this.extras.gradedShowcase(params),
+  });
 
   /** Su puesto en el ranking por puntos (no bloquea: si falla, no sale). */
   protected readonly rank = resource({

@@ -100,6 +100,8 @@ export interface Grading {
   createdAt: number;
   readyAt: number;
   revealedAt?: number;
+  /** En el mercadillo (id del anuncio). */
+  listingId?: string;
   grade?: Grade;
   subgrades?: Subgrades;
 }
@@ -155,4 +157,62 @@ export function formatCountdown(seconds: number): string {
   const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
   const ss = String(s % 60).padStart(2, '0');
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+// ── Fase 3: dónde se ve la nota ──
+
+/** Resumen de unas fundas reveladas: «12 tasadas · 2 gemas · nota media 7,8». */
+export interface GradedStats {
+  total: number;
+  gems: number;
+  /** Nota media con un decimal (0 si no hay). */
+  avg: number;
+}
+
+export function gradedStats(list: readonly Pick<Grading, 'grade'>[]): GradedStats {
+  const graded = list.filter((g) => g.grade);
+  const sum = graded.reduce((a, g) => a + (g.grade ?? 0), 0);
+  return {
+    total: graded.length,
+    gems: graded.filter((g) => g.grade === 10).length,
+    avg: graded.length ? Math.round((sum / graded.length) * 10) / 10 : 0,
+  };
+}
+
+export type GradedSort = 'grade-desc' | 'grade-asc' | 'recent' | 'value';
+export const GRADED_SORT_LABELS: Record<GradedSort, string> = {
+  'grade-desc': 'Nota, de mayor a menor',
+  'grade-asc': 'Nota, de menor a mayor',
+  recent: 'Más recientes',
+  value: 'Valor',
+};
+
+/** Ordena fundas; a igual nota, la más reciente primero. `valueOf` solo para «Valor». */
+export function sortGraded<T extends Pick<Grading, 'grade' | 'revealedAt' | 'createdAt'>>(
+  list: readonly T[],
+  sort: GradedSort,
+  valueOf: (g: T) => number = () => 0,
+): T[] {
+  const when = (g: T) => g.revealedAt ?? g.createdAt;
+  const grade = (g: T) => g.grade ?? 0;
+  const out = [...list];
+  switch (sort) {
+    case 'grade-desc':
+      return out.sort((a, b) => grade(b) - grade(a) || when(b) - when(a));
+    case 'grade-asc':
+      return out.sort((a, b) => grade(a) - grade(b) || when(b) - when(a));
+    case 'recent':
+      return out.sort((a, b) => when(b) - when(a));
+    case 'value':
+      return out.sort((a, b) => valueOf(b) - valueOf(a) || grade(b) - grade(a));
+  }
+}
+
+/** Las 3 mejores para la vitrina: nota y, a igualdad, valor. */
+export function showcaseTop<T extends Pick<Grading, 'grade' | 'revealedAt' | 'createdAt'>>(
+  list: readonly T[],
+  valueOf: (g: T) => number = () => 0,
+  n = 3,
+): T[] {
+  return [...list].sort((a, b) => (b.grade ?? 0) - (a.grade ?? 0) || valueOf(b) - valueOf(a)).slice(0, n);
 }

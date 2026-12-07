@@ -6,6 +6,8 @@
 // POST { kind: 'duel', duelId }            → reto recibido o resultado del duelo (JWT de una de las partes)
 // POST { kind: 'streak' }                 → recordatorio de racha a quien lo necesite
 //                                           (cabecera x-cron-secret = secreto CRON_SECRET; lo llama pg_cron)
+// POST { kind: 'graded' }                 → «ya está tasada» a quien tenga tasaciones recién listas
+//                                           (igual que streak: secreto CRON_SECRET; pg_cron cada minuto)
 //
 // Secretos (npx supabase secrets set …): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto: o https:),
 // CRON_SECRET. Sin claves VAPID la función responde 503 y la app no ofrece los avisos.
@@ -75,6 +77,26 @@ Deno.serve(async (req) => {
   }
 
   const body = await req.json().catch(() => ({}));
+
+  // ── Tasaciones listas: pg_cron cada minuto (solo llama si hay alguna) ──
+  if (body.kind === 'graded') {
+    const secret = Deno.env.get('CRON_SECRET');
+    if (!secret || req.headers.get('x-cron-secret') !== secret) return json({ error: 'No autorizado.' }, 401);
+    const { data, error } = await admin.rpc('graded_to_notify');
+    if (error) return json({ error: error.message }, 500);
+    let sent = 0;
+    for (const r of (data ?? []) as { user_id: string; n: number }[]) {
+      sent += await send(
+        r.user_id,
+        payload(
+          r.n === 1 ? 'Ya está tasada' : `Ya están tasadas ${r.n} cartas`,
+          r.n === 1 ? 'Ha llegado tu funda. Entra y mantén pulsado para ver la nota.' : 'Han llegado tus fundas. Entra y mantén pulsado para ver las notas.',
+          '/inventario?ver=tasadas',
+        ),
+      );
+    }
+    return json({ users: data?.length ?? 0, sent });
+  }
 
   // ── Tarea diaria: no usa JWT sino un secreto compartido con pg_cron ──
   if (body.kind === 'streak') {

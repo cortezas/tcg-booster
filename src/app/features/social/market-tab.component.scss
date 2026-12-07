@@ -579,3 +579,10 @@
     animation: none;
   }
 }
+
+// Funda tasada en la hoja de compra.
+.graded-pill {
+  margin-left: 6px;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border);
+}

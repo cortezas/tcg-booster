@@ -53,6 +53,13 @@ describe('social-feed', () => {
     expect(filterFeed(feed, 'pull').map((f) => f.key)).toEqual(['p2', 'p1']);
   });
 
+  it('mete los 9 y 10 tasados en su sitio y se filtran con «Tasadas»', () => {
+    const g = { id: '7', user: marta, cardId: 'c', gameId: 'pokemon', expansionId: 'sv1', name: 'C', rarity: 'Rare', tier: 'rare' as const, imageSmall: '', expansionName: 'SV', grade: 10, cert: '10000001', revealedAt: 200 };
+    const feed = buildFeed([pull(1, 100), pull(2, 300)], [], [], [], me.id, [g]);
+    expect(feed.map((f) => f.key)).toEqual(['p2', 's7', 'p1']);
+    expect(filterFeed(feed, 'graded').map((f) => f.key)).toEqual(['s7']);
+  });
+
   it('en línea solo si abrió un sobre hace menos de 10 minutos', () => {
     expect(isOnline(null, 1e9)).toBeFalse();
     expect(isOnline(1e9 - 60_000, 1e9)).toBeTrue();

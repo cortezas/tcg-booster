@@ -7,6 +7,7 @@ import { PushService } from './push.service';
 import { isMissingObject, knownMissing, markMissing } from './db-missing';
 import { Wallet } from '../economy/dust';
 import { Card, GameId, PulledCardRecord, RarityTier } from '../models';
+import { Grade, Grading, clampGrade } from '../grading/grading';
 
 /** Una tirada de un amigo (sus mejores cartas recientes). */
 export interface FriendPull {
@@ -47,6 +48,20 @@ export interface MarketListing {
   card: { name: string; rarity: string; tier: RarityTier; imageSmall: string; expansionName: string };
   status: 'open' | 'sold' | 'cancelled';
   createdAt: number;
+  /** Funda tasada a la venta (nota y certificado los pone el servidor). */
+  graded: { id: string; grade: Grade; cert: string } | null;
+}
+
+/** Un 9 o un 10 revelado de alguien (muro). */
+export interface GradedPostRow {
+  id: string;
+  user: { id: string; username: string };
+  cardId: string;
+  gameId: GameId;
+  expansionId: string;
+  grade: Grade;
+  cert: string;
+  revealedAt: number;
 }
 
 export interface Duel {
@@ -291,6 +306,50 @@ export class SocialExtrasService {
     if (error) throw error;
   }
 
+  /** Pone a la venta una funda revelada (migración `*_grading_social.sql`). */
+  async listGraded(gradingId: string, price: number, card: MarketListing['card']): Promise<void> {
+    const { error } = await (await this.db()).rpc('list_graded', { p_id: Number(gradingId), p_price: price, p_card: card });
+    if (error) {
+      if (isMissingObject(error)) markMissing('list_graded');
+      throw error;
+    }
+  }
+
+  /** ¿Se pueden vender fundas? (false si falta la migración). */
+  canListGraded(): boolean {
+    return this.enabled && !knownMissing('list_graded');
+  }
+
+  // ── Tasación: vitrina de un usuario y 9-10 del muro ──
+  async gradedShowcase(userId: string): Promise<Grading[]> {
+    if (!this.enabled || knownMissing('graded_showcase')) return [];
+    const { data, error } = await (await this.db()).rpc('graded_showcase', { p_user: userId });
+    if (error) {
+      if (isMissingObject(error)) markMissing('graded_showcase');
+      return [];
+    }
+    return ((data ?? []) as Record<string, unknown>[]).map(toShowcaseGrading);
+  }
+
+  async gradedFeed(limit = 20): Promise<GradedPostRow[]> {
+    if (!this.enabled || knownMissing('graded_feed')) return [];
+    const { data, error } = await (await this.db()).rpc('graded_feed', { p_limit: limit });
+    if (error) {
+      if (isMissingObject(error)) markMissing('graded_feed');
+      return [];
+    }
+    return ((data ?? []) as Record<string, unknown>[]).map((r) => ({
+      id: String(r['id']),
+      user: r['user'] as { id: string; username: string },
+      cardId: r['card_id'] as string,
+      gameId: r['game_id'] as GameId,
+      expansionId: r['expansion_id'] as string,
+      grade: clampGrade(Number(r['grade'])),
+      cert: String(r['cert']),
+      revealedAt: Date.parse(r['revealed_at'] as string),
+    }));
+  }
+
   async buy(id: number): Promise<Wallet> {
     const { data, error } = await (await this.db()).rpc('buy_listing', { p_id: id });
     if (error) throw error;
@@ -487,6 +546,31 @@ function toListing(r: Record<string, unknown>): MarketListing {
     card: r['card'] as MarketListing['card'],
     status: r['status'] as MarketListing['status'],
     createdAt: Date.parse(r['created_at'] as string),
+    graded: r['graded_id'] != null
+      ? {
+          id: String(r['graded_id']),
+          grade: clampGrade(Number((r['card'] as { grade?: number } | null)?.grade ?? 1)),
+          cert: String((r['card'] as { cert?: string } | null)?.cert ?? ''),
+        }
+      : null,
+  };
+}
+
+function toShowcaseGrading(r: Record<string, unknown>): Grading {
+  const t = (k: string) => (r[k] ? Date.parse(r[k] as string) : 0);
+  return {
+    id: String(r['id']),
+    cardId: r['card_id'] as string,
+    gameId: r['game_id'] as string,
+    expansionId: r['expansion_id'] as string,
+    cert: String(r['cert']),
+    express: !!r['express'],
+    price: 0,
+    createdAt: t('created_at'),
+    readyAt: t('ready_at'),
+    revealedAt: t('revealed_at'),
+    grade: clampGrade(Number(r['grade'])),
+    subgrades: r['subgrades'] as Grading['subgrades'],
   };
 }
 

@@ -46,6 +46,7 @@ import {
 import {
   avatarTier,
   buildFeed,
+  GradedPost,
   deltaText,
   FeedFilter,
   filterFeed,
@@ -56,6 +57,9 @@ import {
 } from './social-feed';
 import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
 import { IsVinylPipe } from '../../shared/pipes/is-vinyl.pipe';
+import { GRADE_WORDS, clampGrade, formatCert } from '../../core/grading/grading';
+import { GradingService } from '../../core/grading/grading.service';
+import { GradedSlabThumbComponent } from '../../shared/components/graded-slab/graded-slab-thumb.component';
 
 type Tab = 'muro' | 'ranking' | 'cambios' | 'duelos' | 'mercadillo';
 type Period = 'week' | 'season' | 'all' | 'today';
@@ -106,7 +110,7 @@ export interface BoardRow {
 
 @Component({
   selector: 'app-social-page',
-  imports: [VinylComponent, IsVinylPipe, DropdownComponent, RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent, DuelsTabComponent, MarketTabComponent],
+  imports: [GradedSlabThumbComponent, VinylComponent, IsVinylPipe, DropdownComponent, RouterLink, RarityLabelPipe, TimeAgoPipe, TradesInboxComponent, DuelsTabComponent, MarketTabComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './social.page.html',
   styleUrl: './social.page.scss',
@@ -152,6 +156,7 @@ export class SocialPage {
       (tables) => {
         if (tables.has('pack_openings') || tables.has('golden_cards')) this.activity.reload();
         if (tables.has('golden_cards')) this.golden.reload();
+        if (tables.has('pack_openings')) this.graded.reload();
         if (tables.has('duels')) {
           this.duels.reload();
           this.duelsTab()?.reload();
@@ -259,6 +264,63 @@ export class SocialPage {
     },
   });
 
+  /** 9 y 10 revelados recientes (migración `*_grading_social.sql`; sin ella, nada). */
+  protected readonly graded = resource({
+    loader: async (): Promise<GradedPost[]> => {
+      const rows = await this.extras.gradedFeed();
+      const posts = await Promise.all(
+        rows.map(async (r) => {
+          const [cards, exp] = await Promise.all([
+            this.catalog.cards(r.gameId, r.expansionId).catch(() => []),
+            this.catalog.expansion(r.gameId, r.expansionId).catch(() => undefined),
+          ]);
+          const card = cards.find((c) => c.id === r.cardId);
+          if (!card) return null;
+          return {
+            id: r.id,
+            user: r.user,
+            cardId: r.cardId,
+            gameId: r.gameId,
+            expansionId: r.expansionId,
+            name: card.name,
+            rarity: card.rarity,
+            tier: this.catalog.adapter(r.gameId).rarityTier(card.rarity),
+            imageSmall: card.imageSmall,
+            expansionName: exp?.name ?? '',
+            grade: r.grade,
+            cert: r.cert,
+            revealedAt: r.revealedAt,
+          } satisfies GradedPost;
+        }),
+      );
+      return posts.filter((p) => p !== null);
+    },
+  });
+  private readonly gradingService = inject(GradingService);
+  protected gradeWord(n: number): string {
+    return GRADE_WORDS[clampGrade(n)].toUpperCase();
+  }
+  protected readonly cert = formatCert;
+  /** Abre la funda del muro (solo para mirarla). */
+  protected viewGraded(p: GradedPost): void {
+    this.gradingService.view(
+      {
+        id: p.id,
+        cardId: p.cardId,
+        gameId: p.gameId,
+        expansionId: p.expansionId,
+        cert: p.cert,
+        express: false,
+        price: 0,
+        createdAt: p.revealedAt,
+        readyAt: p.revealedAt,
+        revealedAt: p.revealedAt,
+        grade: clampGrade(p.grade),
+      },
+      this.isMe(p.user.id) ? null : p.user.username,
+    );
+  }
+
   private readonly duelsTab = viewChild(DuelsTabComponent);
   private readonly marketTab = viewChild(MarketTabComponent);
   protected readonly duels = resource({
@@ -273,6 +335,7 @@ export class SocialPage {
       this.trades.trades(),
       this.duels.value() ?? [],
       this.auth.user()?.id,
+      this.graded.hasValue() ? this.graded.value() : [],
     ),
   );
   protected readonly shownFeed = computed(() => filterFeed(this.feed(), this.feedFilter()));

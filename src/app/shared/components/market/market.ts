@@ -20,6 +20,10 @@ export interface ListingView {
   /** Copias que ya tengo (0 = me falta). */
   owned: number;
   deal: boolean;
+  /** Funda tasada (nota 1-10) o nada. */
+  grade?: number | null;
+  /** Certificado de la funda. */
+  cert?: string | null;
 }
 
 export type ListingFlag = 'need' | 'have' | 'mine';

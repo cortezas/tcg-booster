@@ -52,6 +52,10 @@
     <div class="chip-row filters__chips">
       <button type="button" class="chip" [class.active]="fMissing()" [attr.aria-pressed]="fMissing()" (click)="setParam('faltan', fMissing() ? null : '1')"><span class="lg">Solo las que me faltan</span><span class="sm">Me faltan</span></button>
       <button type="button" class="chip" [class.active]="fReverse()" [attr.aria-pressed]="fReverse()" (click)="setParam('inverso', fReverse() ? null : '1')">Holo inverso</button>
+      @if (hasGraded() || fGraded()) {
+        <button type="button" class="chip" [class.active]="fGraded() === '1'" [attr.aria-pressed]="fGraded() === '1'" (click)="setParam('tasadas', fGraded() === '1' ? null : '1')">Solo tasadas</button>
+        <button type="button" class="chip" [class.active]="fGraded() === '9'" [attr.aria-pressed]="fGraded() === '9'" (click)="setParam('tasadas', fGraded() === '9' ? null : '9')">Nota 9 o más</button>
+      }
     </div>
     <app-dropdown class="filters__sort" label="Ordenar por" [options]="sorts" [value]="fSort()" (changed)="setParam('orden', $event === 'recent' ? null : $event)" />
   </div>
@@ -136,11 +140,14 @@
               <div>
                 <h2 id="mb-h" class="display">{{ r.v.name }}</h2>
                 <span class="rarity-pill" [attr.data-tier]="r.v.tier">{{ r.v.rarity | rarityLabel }}@if (r.v.reverse) { · holo inverso }</span>
+                @if (r.v.grade) { <span class="rarity-pill graded-pill">Funda tasada · {{ gradeWord(r.v.grade) }} {{ r.v.grade }}@if (r.v.cert) { · Nº {{ r.v.cert }} }</span> }
                 <p class="dim small">{{ r.v.expansionName }} · vende {{ r.v.seller }}</p>
               </div>
               <button type="button" class="msheet__x" aria-label="Cerrar" (click)="closeSheet()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
             </header>
-            @if (r.v.owned === 0) { <span class="flag-in">Te falta</span> } @else { <span class="flag-in flag-in--have">La tienes ×{{ r.v.owned }}</span> }
+            @if (r.v.grade) {
+              <span class="flag-in flag-in--have">Llega en su funda, con su nota y su certificado</span>
+            } @else if (r.v.owned === 0) { <span class="flag-in">Te falta</span> } @else { <span class="flag-in flag-in--have">La tienes ×{{ r.v.owned }}</span> }
             <dl class="rows">
               <div><dt>Precio</dt><dd class="num dustc">✦ {{ fmt(r.v.price) }}</dd></div>
               <div><dt>Tu polvo</dt><dd class="num">{{ fmt(dust()) }}</dd></div>

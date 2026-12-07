@@ -182,6 +182,15 @@
         <p class="hint">Elige cartas desde su ficha («Top 9»). Tus amigos las ven en tu perfil; las fundidas salen doradas.</p>
       </section>
 
+      @if (grading.available()) {
+        <section class="showcase" aria-labelledby="slab-title">
+          <div class="sec-head">
+            <h2 id="slab-title">Tus 3 mejores fundas</h2>
+          </div>
+          <app-graded-showcase [gradings]="grading.shelf()" />
+        </section>
+      }
+
       <div class="pair">
         <section class="block" aria-labelledby="ch-title">
           <div class="sec-head">
