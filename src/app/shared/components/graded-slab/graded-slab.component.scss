@@ -1,0 +1,654 @@
+// Funda tasada. Variables del bucle (en .root): --srx/--sry giro, --gp/--gq franja de reflejo, --la bisel,
+// --hx/--hy luz. Medidas: --W ancho, --H alto, --D grosor, --r radio, --e despiece (0..1), --bh hueco del botón.
+// Los blancos translúcidos son el material (plástico y canto), no colores de la UI.
+
+:host {
+  display: block;
+  --srx: 0deg;
+  --sry: 0deg;
+  --gp: 50%;
+  --gq: 40%;
+  --la: 135deg;
+  --hx: 50%;
+  --hy: 50%;
+  --silver: color-mix(in srgb, var(--text-dim) 85%, white);
+  --gold-ink: color-mix(in srgb, var(--tier-hyper) 55%, white);
+}
+
+.root {
+  position: relative;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: var(--radius-lg);
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 4px;
+  }
+}
+
+:host(.is-still) .root {
+  cursor: default;
+  touch-action: auto;
+}
+
+.stage {
+  position: absolute;
+  inset: 0 0 var(--bh) 0;
+  perspective: calc(var(--W) * 4.2);
+  perspective-origin: 50% 45%;
+}
+
+// Fuera del preserve-3d: un filter dentro lo aplanaría.
+.shadow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--W) * 0.95);
+  height: calc(var(--W) * 0.14);
+  margin-left: calc(var(--W) * -0.475);
+  margin-top: calc(var(--H) * 0.5 + var(--W) * 0.05);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
+  filter: blur(7px);
+  opacity: calc(1 - var(--e));
+}
+
+.slab {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--W);
+  height: var(--H);
+  margin: calc(var(--H) / -2) 0 0 calc(var(--W) / -2);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--srx)) rotateY(var(--sry));
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+.ly,
+.dos {
+  position: absolute;
+}
+
+.ly {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.dos {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+// Brillo que se desplaza con --gp (lo comparten trasera y cristal).
+@mixin streak($a1, $a2) {
+  background:
+    linear-gradient(
+      105deg,
+      transparent calc(var(--gp) - 16%),
+      rgba(255, 255, 255, $a1) calc(var(--gp) - 3%),
+      rgba(255, 255, 255, $a2) var(--gp),
+      rgb(255 255 255 / 0.06) calc(var(--gp) + 6%),
+      transparent calc(var(--gp) + 14%)
+    ),
+    rgb(205 214 230 / 0.06);
+}
+
+// 1 · Trasera
+.back {
+  inset: 0;
+  border-radius: var(--r);
+  transform: translateZ(calc(var(--D) * -0.5 - var(--e) * 90px)) rotateY(180deg);
+  @include streak(0.22, 0.3);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    inset 0 0 calc(var(--W) * 0.06) rgb(255 255 255 / 0.08);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--W) * 0.035);
+    border-radius: calc(var(--r) * 0.6);
+    border: 1px solid rgb(255 255 255 / 0.12);
+  }
+}
+
+.engrave {
+  position: absolute;
+  left: 50%;
+  width: calc(var(--W) * 0.44);
+  height: calc(var(--W) * 0.44);
+  margin-left: calc(var(--W) * -0.22);
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.13);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(0 0 0 / 0.45);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 9%;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgb(255 255 255 / 0.14) 0 2deg, transparent 2deg 15deg);
+    mask: radial-gradient(closest-side, transparent 78%, #000 80% 100%);
+  }
+
+  span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 800 calc(var(--W) * 0.12) / 1 var(--font-display);
+    color: rgb(255 255 255 / 0.08);
+    text-shadow:
+      0 1px 0 rgb(255 255 255 / 0.1),
+      0 -1px 0 rgb(0 0 0 / 0.6);
+  }
+}
+
+.brand {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  font: 700 calc(var(--W) * 0.03) / 1 var(--font-display);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.12);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+}
+
+// 2 · Dorso de la etiqueta
+.lb {
+  transform: translateZ(calc(var(--D) * 0.12 - 0.6px + var(--e) * 60px)) rotateY(180deg);
+  border-radius: calc(var(--W) * 0.022);
+  background: color-mix(in srgb, var(--accent) 92%, var(--accent-ink));
+  color: var(--accent-ink);
+  padding: calc(var(--W) * 0.03) calc(var(--W) * 0.035);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--W) * 0.04);
+  overflow: hidden;
+}
+
+.holo-seal {
+  flex: none;
+  width: calc(var(--W) * 0.25);
+  height: calc(var(--W) * 0.25);
+  border-radius: 50%;
+  position: relative;
+  background: linear-gradient(115deg, #c9d3e6 0%, #fff 14%, #9aa6bd 28%, #f2dcff 42%, #bfe8ff 56%, #fff4c9 70%, #aab4c6 84%, #fff 100%)
+    var(--gp) 50% / 320% 100% no-repeat;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 0 0 1px rgb(0 0 0 / 0.2);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    border: 1px solid rgb(20 22 28 / 0.45);
+    background: repeating-conic-gradient(rgb(20 22 28 / 0.28) 0 2deg, transparent 2deg 12deg);
+    mask: radial-gradient(closest-side, transparent 74%, #000 76% 100%);
+  }
+
+  span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 800 calc(var(--W) * 0.06) / 1 var(--font-display);
+    color: rgb(20 22 28 / 0.6);
+  }
+}
+
+.lb-tx {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--W) * 0.014);
+  min-width: 0;
+
+  b {
+    font: 700 calc(var(--W) * 0.03) / 1 var(--font-display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  span {
+    font: 500 calc(var(--W) * 0.026) / 1.3 var(--font-body);
+    opacity: 0.75;
+  }
+
+  em {
+    font: 500 calc(var(--W) * 0.03) / 1 var(--font-mono);
+    font-style: normal;
+    letter-spacing: 0.04em;
+  }
+}
+
+// 3-4 · Carta
+.cb,
+.cf {
+  border-radius: calc(var(--W) * 0.03);
+  overflow: hidden;
+}
+
+.cb {
+  transform: translateZ(-0.6px) rotateY(180deg);
+
+  app-card-back {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.cf {
+  transform: translateZ(0.6px);
+
+  app-holo-card {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// 5 · Soporte interior y pozo de la etiqueta
+.holder {
+  transform: translateZ(calc(1.2px + var(--e) * 30px));
+  border-radius: calc(var(--W) * 0.045);
+  border: calc(var(--W) * 0.028) solid rgb(196 206 222 / 0.12);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    inset 0 0 calc(var(--W) * 0.03) rgb(0 0 0 / 0.5);
+}
+
+.well {
+  transform: translateZ(calc(var(--D) * 0.05 + var(--e) * 45px));
+  border-radius: calc(var(--W) * 0.03);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+}
+
+// 6 · Etiqueta
+.lf {
+  transform: translateZ(calc(var(--D) * 0.12 + var(--e) * 60px));
+  border-radius: calc(var(--W) * 0.022);
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: calc(var(--W) * 0.026) calc(var(--W) * 0.034);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  column-gap: calc(var(--W) * 0.03);
+  row-gap: calc(var(--W) * 0.01);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3);
+}
+
+.r1 {
+  grid-column: 1 / 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 700 calc(var(--W) * 0.023) / 1 var(--font-body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+
+  .mono {
+    font: 500 calc(var(--W) * 0.025) / 1 var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+}
+
+.mini-seal {
+  display: inline-block;
+  width: calc(var(--W) * 0.03);
+  height: calc(var(--W) * 0.03);
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  margin-right: calc(var(--W) * 0.014);
+  vertical-align: -18%;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 28%;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.izq {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--W) * 0.008);
+  min-width: 0;
+}
+
+.l1 {
+  font: 700 calc(var(--W) * 0.025) / 1.15 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nm {
+  font: 700 calc(var(--W) * 0.05) / 1.05 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.l3,
+.l4 {
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.l3 {
+  font: 600 calc(var(--W) * 0.025) / 1.15 var(--font-body);
+  letter-spacing: 0.06em;
+}
+
+.l4 {
+  font: 600 calc(var(--W) * 0.023) / 1.15 var(--font-body);
+  letter-spacing: 0.1em;
+  opacity: 0.62;
+}
+
+.der {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding-left: calc(var(--W) * 0.03);
+  border-left: 1.5px solid currentColor;
+}
+
+.word {
+  font: 800 calc(var(--W) * 0.029) / 1 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.grade {
+  font: 800 calc(var(--W) * 0.14) / 0.82 var(--font-display);
+  letter-spacing: -0.03em;
+  margin-top: calc(var(--W) * 0.01);
+}
+
+.r3 {
+  grid-column: 1 / 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bc {
+  display: block;
+  width: calc(var(--W) * 0.34);
+  height: calc(var(--W) * 0.038);
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 2px,
+    currentColor 2px 4px,
+    transparent 4px 5px,
+    currentColor 5px 6px,
+    transparent 6px 9px,
+    currentColor 9px 10px,
+    transparent 10px 11px
+  );
+}
+
+.qr {
+  display: block;
+  width: calc(var(--W) * 0.045);
+  height: calc(var(--W) * 0.045);
+  background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 0 0 / 34% 34%;
+  outline: 1.5px solid currentColor;
+  outline-offset: 1px;
+}
+
+// 9: perla con filo plateado
+.lf.is-silver {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    inset 0 0 0 calc(var(--W) * 0.006) var(--silver);
+}
+
+// 10: etiqueta Oro (tinta, filo dorado y banda holográfica que se mueve con el reflejo)
+.lf.is-gold {
+  background: var(--bg-elev);
+  color: var(--gold-ink);
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 0 calc(var(--W) * 0.006) var(--tier-hyper),
+    inset 0 0 0 calc(var(--W) * 0.011) var(--bg-elev),
+    inset 0 0 0 calc(var(--W) * 0.014) color-mix(in srgb, var(--tier-hyper) 55%, black);
+
+  .grade {
+    background: var(--tier-hyper-fill);
+    background-size: 100% 300%;
+    background-position: 50% var(--gq);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .word {
+    color: var(--tier-hyper);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent calc(var(--gp) - 22%),
+      color-mix(in srgb, var(--tier-ultra) 22%, transparent) calc(var(--gp) - 11%),
+      color-mix(in srgb, var(--tier-hyper) 34%, transparent) var(--gp),
+      color-mix(in srgb, var(--tier-uncommon) 22%, transparent) calc(var(--gp) + 8%),
+      color-mix(in srgb, var(--tier-rare) 22%, transparent) calc(var(--gp) + 15%),
+      transparent calc(var(--gp) + 26%)
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+}
+
+// Precinto sobre la nota: se despega al revelar.
+.seal {
+  position: absolute;
+  inset: calc(var(--W) * -0.01) calc(var(--W) * -0.04) calc(var(--W) * -0.01) calc(var(--W) * -0.006);
+  border-radius: calc(var(--W) * 0.012) 0 0 calc(var(--W) * 0.012);
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 2px, transparent 2px 7px),
+    var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--W) * 0.012);
+  box-shadow: -2px 0 6px rgb(0 0 0 / 0.4);
+  transition:
+    transform 1.15s cubic-bezier(0.7, 0, 0.25, 1),
+    opacity 0.5s ease 0.75s;
+  z-index: 2;
+
+  // Borde troquelado.
+  &::before {
+    content: '';
+    position: absolute;
+    left: -3px;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: radial-gradient(circle at 3px 50%, var(--accent) 0 1.6px, transparent 2px) 0 0 / 6px 7px repeat-y;
+  }
+
+  b {
+    font: 800 calc(var(--W) * 0.03) / 1 var(--font-body);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  span {
+    font: 500 calc(var(--W) * 0.022) / 1 var(--font-mono);
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+
+  &.is-off {
+    transform: translateX(130%) rotate(6deg);
+    opacity: 0;
+  }
+}
+
+// 7 · Cristal delantero
+.glass {
+  inset: 0;
+  border-radius: var(--r);
+  transform: translateZ(calc(var(--D) * 0.5 + 0.6px + var(--e) * 100px));
+  pointer-events: none;
+  background:
+    linear-gradient(
+      105deg,
+      transparent calc(var(--gp) - 18%),
+      rgb(255 255 255 / 0.05) calc(var(--gp) - 10%),
+      rgb(255 255 255 / 0.26) calc(var(--gp) - 3%),
+      rgb(255 255 255 / 0.36) var(--gp),
+      rgb(255 255 255 / 0.07) calc(var(--gp) + 5%),
+      transparent calc(var(--gp) + 11%)
+    ),
+    linear-gradient(105deg, transparent calc(var(--gp) + 15%), rgb(255 255 255 / 0.12) calc(var(--gp) + 18%), transparent calc(var(--gp) + 21%)),
+    radial-gradient(60% 40% at var(--gp) var(--gq), rgb(255 255 255 / 0.08), transparent 70%),
+    rgb(205 214 230 / 0.035);
+
+  // Costura.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--W) * 0.035);
+    border-radius: calc(var(--r) * 0.6);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+  }
+}
+
+// Brillo del bisel: un anillo (máscara) cuyo degradado gira con --la.
+.bevel {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+  padding: calc(var(--W) * 0.028);
+  background: linear-gradient(
+    var(--la),
+    rgb(255 255 255 / 0.62) 0%,
+    rgb(255 255 255 / 0.06) 26%,
+    transparent 48%,
+    rgb(255 255 255 / 0.1) 70%,
+    rgb(255 255 255 / 0.5) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+// Cresta entre la cámara de la etiqueta y la de la carta.
+.ridge {
+  position: absolute;
+  left: calc(var(--W) * 0.05);
+  right: calc(var(--W) * 0.05);
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(0 0 0 / 0.35));
+}
+
+// 8 · Canto
+.edge {
+  background: linear-gradient(
+    90deg,
+    rgb(240 244 250 / 0.5) 0%,
+    rgb(170 180 196 / 0.22) 22%,
+    rgb(120 130 146 / 0.16) 50%,
+    rgb(170 180 196 / 0.22) 78%,
+    rgb(240 244 250 / 0.5) 100%
+  );
+  opacity: calc(1 - var(--e) * 1.6);
+}
+
+.edge--h {
+  background: linear-gradient(
+    180deg,
+    rgb(240 244 250 / 0.5) 0%,
+    rgb(170 180 196 / 0.22) 22%,
+    rgb(120 130 146 / 0.16) 50%,
+    rgb(170 180 196 / 0.22) 78%,
+    rgb(240 244 250 / 0.5) 100%
+  );
+}
+
+.slice {
+  inset: 0;
+  border-radius: var(--r);
+  border: 1.5px solid rgb(226 232 244 / 0.15);
+  opacity: calc(1 - var(--e) * 1.6);
+  pointer-events: none;
+}
+
+.tag {
+  font: 700 12px/1 var(--font-body);
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 5px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+.flip {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal {
+    transition: opacity 0.3s ease;
+
+    &.is-off {
+      transform: none;
+    }
+  }
+}

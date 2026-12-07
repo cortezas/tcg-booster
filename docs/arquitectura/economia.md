@@ -227,6 +227,26 @@ Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. 
 - Diseño propio en holo-card (`golden` → `.holo__gold-tint`, `.holo__gold-frame` con esquinas de filigrana, sello con
   estrella; sustituye al marco de su rareza) y en la colección (`.cell.golden` + `.cell__gold`). Barra "Dorada N/10" en la ficha.
 
+### Tasación «Bóveda · Tasación» (07-12-2026, en curso; diseño de Claude Design)
+
+Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación» y «Misiones»). Fases: 1 funda,
+2 flujo de tasar, 3 dónde se ve la nota, 4 Misiones.
+
+- Fase 1 (hecha): `core/grading/grading.ts` (notas 1-10 con su palabra: Gema, Impecable, Casi nueva, Muy buena, Buena+,
+  Buena, Correcta, Usada, Gastada, Dañada; aspecto de la etiqueta: 10 Oro, 9 perla con filo plateado, resto perla;
+  `SlabLabel`, `formatCert`, `shortGameName`, `slabName`).
+- `<app-graded-slab>` (`shared/components/graded-slab`): funda de 3,1 × 5,4 en CSS 3D con sus capas (trasera, dorso de
+  la etiqueta con holograma, dorso y cara de la carta, soporte, etiqueta, cristal con reflejo y bisel, canto de 4 planos
+  + 8 láminas). La carta es `app-holo-card` con `driven` (nuevo: sin inclinación propia; la funda le escribe
+  --px/--py/--bgx/--bgy/--strength). Bucle rAF fuera de Angular que escribe --srx/--sry (giro; no --rx/--ry, que son de
+  holo-card), --gp/--gq, --la y --hx/--hy: arrastre en dos ejes con inercia, vuelta a la cara más cercana en
+  horizontal y siempre derecha en vertical (cambio sobre el diseño: boca abajo quedaba rara), balanceo, giroscopio
+  (`TiltService`, permiso de iOS en el primer toque), flechas e Intro, `prefers-reduced-motion`. Entradas: `grade`,
+  `card`, `tier`, `gameId` (dorso), `label`, `width`, `sealed` (precinto que se despega), `still`, `exploded`,
+  `flipButton`, `startRx/startRy`; `flip()` público.
+- `<app-graded-slab-thumb>`: miniatura sin 3D para rejillas (brillo fijo, etiqueta con la nota, pie opcional con chip).
+- Página de pruebas `/tasacion` (como `/doradas`): cualquier carta y nota, precinto y vista despiezada.
+
 ### Auditoría de trampas (05-12-2026)
 
 Producción revisada: las cartas de cada usuario cuadran con sus sobres (+ comprados, cambios, mercadillo), nadie ha

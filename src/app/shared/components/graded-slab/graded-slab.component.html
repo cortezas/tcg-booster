@@ -1,0 +1,123 @@
+@let gm = geo();
+<div
+  #root
+  class="root"
+  role="img"
+  [attr.tabindex]="still() ? null : 0"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-roledescription]="still() ? null : 'funda que se gira con las flechas'"
+  [style.width.px]="gm.rootW"
+  [style.height.px]="gm.rootH"
+  [style.--W.px]="gm.W"
+  [style.--H.px]="gm.H"
+  [style.--D.px]="gm.D"
+  [style.--r.px]="gm.R"
+  [style.--bh.px]="gm.bh"
+  [style.--e]="e()"
+  (pointerdown)="onDown($event)"
+  (pointermove)="onMove($event)"
+  (pointerup)="onUp()"
+  (pointercancel)="onUp()"
+  (keydown)="onKey($event)"
+>
+  <div class="stage" aria-hidden="true">
+    <div class="shadow"></div>
+    <div class="slab">
+      <!-- 1 · Trasera -->
+      <div class="ly back">
+        <div class="engrave" [style.top.px]="gm.engrave"><span>B</span></div>
+        <div class="brand" [style.bottom.px]="gm.brand">Bóveda · Tasación</div>
+      </div>
+
+      <!-- 2 · Dorso de la etiqueta -->
+      <div
+        class="ly lb"
+        [style.left.px]="gm.label.l"
+        [style.top.px]="gm.label.t"
+        [style.width.px]="gm.label.w"
+        [style.height.px]="gm.label.h"
+      >
+        <div class="holo-seal"><span>B</span></div>
+        <div class="lb-tx">
+          <b>Bóveda · Tasación</b>
+          <em>Nº {{ cert() }}</em>
+          <span>Holograma de autenticidad. Verifica el certificado en la app.</span>
+        </div>
+      </div>
+
+      <!-- 3-4 · Carta (dorso y cara) -->
+      <div class="ly cb" [style.left.px]="gm.card.l" [style.top.px]="gm.card.t" [style.width.px]="gm.card.w" [style.height.px]="gm.card.h">
+        <app-card-back [gameId]="gameId()" />
+      </div>
+      <div class="ly cf" [style.left.px]="gm.card.l" [style.top.px]="gm.card.t" [style.width.px]="gm.card.w" [style.height.px]="gm.card.h">
+        <app-holo-card [card]="card()" [tier]="tier()" [interactive]="false" [gyro]="false" [highRes]="gm.W >= 200" driven />
+      </div>
+
+      <!-- 5 · Soporte interior y pozo de la etiqueta -->
+      <div class="dos holder" [style.left.px]="gm.holder.l" [style.top.px]="gm.holder.t" [style.width.px]="gm.holder.w" [style.height.px]="gm.holder.h"></div>
+      <div class="dos well" [style.left.px]="gm.well.l" [style.top.px]="gm.well.t" [style.width.px]="gm.well.w" [style.height.px]="gm.well.h"></div>
+
+      <!-- 6 · Etiqueta -->
+      <div
+        class="ly lf"
+        [class.is-gold]="look() === 'gold'"
+        [class.is-silver]="look() === 'silver'"
+        [style.left.px]="gm.label.l"
+        [style.top.px]="gm.label.t"
+        [style.width.px]="gm.label.w"
+        [style.height.px]="gm.label.h"
+      >
+        <div class="r1">
+          <span><i class="mini-seal"></i>Bóveda · Tasación</span>
+          <span class="mono">Nº {{ cert() }}</span>
+        </div>
+        <div class="izq">
+          <div class="l1">{{ line1() }}</div>
+          <div class="nm">{{ label().name }}</div>
+          <div class="l3">{{ label().expansion }} · {{ label().number }}</div>
+          <div class="l4">{{ label().rarity }}</div>
+        </div>
+        <div class="der">
+          <div class="word">{{ word() }}</div>
+          <div class="grade">{{ g() }}</div>
+          <div class="seal" [class.is-off]="!sealed()" aria-hidden="true"><b>Sellado</b><span>Bóveda</span></div>
+        </div>
+        <div class="r3"><span class="bc"></span><span class="qr"></span></div>
+      </div>
+
+      <!-- 7 · Cristal delantero -->
+      <div class="ly glass">
+        <div class="ridge" [style.top.px]="gm.ridge"></div>
+        <div class="bevel"></div>
+      </div>
+
+      <!-- 8 · Canto: 4 planos y 8 láminas para las esquinas -->
+      <div class="dos edge" [style.left.px]="gm.edgeV.l" [style.top.px]="gm.R" [style.width.px]="gm.D" [style.height.px]="gm.edgeV.h"
+        [style.transform]="'translateX(' + gm.edgeV.off + 'px) rotateY(90deg)'"></div>
+      <div class="dos edge" [style.left.px]="gm.edgeV.l" [style.top.px]="gm.R" [style.width.px]="gm.D" [style.height.px]="gm.edgeV.h"
+        [style.transform]="'translateX(-' + gm.edgeV.off + 'px) rotateY(90deg)'"></div>
+      <div class="dos edge edge--h" [style.left.px]="gm.R" [style.top.px]="gm.edgeH.t" [style.width.px]="gm.edgeH.w" [style.height.px]="gm.D"
+        [style.transform]="'translateY(-' + gm.edgeH.off + 'px) rotateX(90deg)'"></div>
+      <div class="dos edge edge--h" [style.left.px]="gm.R" [style.top.px]="gm.edgeH.t" [style.width.px]="gm.edgeH.w" [style.height.px]="gm.D"
+        [style.transform]="'translateY(' + gm.edgeH.off + 'px) rotateX(90deg)'"></div>
+      @for (z of gm.slices; track $index) {
+        <div class="dos slice" [style.transform]="'translateZ(' + z + 'px)'"></div>
+      }
+
+      @if (e() > 0) {
+        @for (t of tags(); track t.t) {
+          <div class="dos tag" [style.left.px]="t.l" [style.top.px]="t.top" [style.transform]="'translateZ(' + t.z + ')'">{{ t.t }}</div>
+        }
+      }
+    </div>
+  </div>
+
+  @if (flipButton() && !still()) {
+    <button type="button" class="btn btn--ghost flip" (click)="flip()" aria-label="Girar la funda">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" />
+      </svg>
+      Girar
+    </button>
+  }
+</div>

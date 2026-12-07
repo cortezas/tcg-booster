@@ -56,6 +56,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/cs2-preview/cs2-preview.page').then((m) => m.Cs2PreviewPage),
       },
       {
+        path: 'tasacion',
+        title: 'Funda tasada · TCG Booster',
+        loadComponent: () => import('./features/grading-preview/grading-preview.page').then((m) => m.GradingPreviewPage),
+      },
+      {
         path: 'efectos',
         title: 'Efectos por rareza · TCG Booster',
         loadComponent: () => import('./features/pack-opening/fx-preview.page').then((m) => m.FxPreviewPage),

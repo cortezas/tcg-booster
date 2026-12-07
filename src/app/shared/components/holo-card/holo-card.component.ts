@@ -95,6 +95,7 @@ function offscreenObserver(): IntersectionObserver | null {
     '[class.is-photo]': '!!card().photo || !!card().landscape',
     '[class.touch-tilt]': 'touchTilt()',
     '[class.is-calm]': 'calm()',
+    '[class.is-driven]': 'driven()',
     '(pointermove)': 'onPointerMove($event)',
     '(pointerleave)': 'onPointerLeave()',
     '(pointercancel)': 'onPointerLeave()',
@@ -137,6 +138,11 @@ export class HoloCardComponent {
   readonly missing = input(false, { transform: booleanAttribute });
   /** Cara de atrás de la ficha: la caja del videojuego por detrás o la contraportada del vinilo. */
   readonly backSide = input(false, { transform: booleanAttribute });
+  /**
+   * El brillo lo mueve quien la contiene (la funda tasada escribe --px/--py/--bgx/--bgy/--strength en este elemento):
+   * sin inclinación propia, sin puntero ni giroscopio.
+   */
+  readonly driven = input(false, { transform: booleanAttribute });
 
   /** Estrellas del emblema y chispas de ★★★ (fijas). */
   protected readonly starList = computed(() => Array.from({ length: this.golden() }, (_, i) => i));
@@ -182,6 +188,8 @@ export class HoloCardComponent {
       destroyRef.onDestroy(() => io.unobserve(el));
     });
     afterNextRender(() => {
+      // Con `driven`, el brillo siempre encendido: lo coloca la funda (sin tocar las clases que pone `apply`).
+      if (this.driven()) return void this.host.nativeElement.classList.add('is-active');
       this.apply(0.5, 0.5, 0);
       const unsubscribe = this.tiltService.subscribe((t) => {
         if (!this.pointerActive && this.interactive() && this.gyro()) {
@@ -196,7 +204,7 @@ export class HoloCardComponent {
   }
 
   protected onPointerMove(e: PointerEvent): void {
-    if (!this.interactive()) return;
+    if (!this.interactive() || this.driven()) return;
     if (e.pointerType === 'touch' && !this.touchTilt()) return;
     const rect = this.host.nativeElement.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
