@@ -38,6 +38,7 @@ import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../../c
 import { extrasErrorMessage, SocialExtrasService } from '../../../core/social/extras.service';
 import { SocialService } from '../../../core/social/social.service';
 import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
+import { vinylOf } from '../../../core/data/vinyl';
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
 import { StageTiltDirective } from '../../../shared/directives/stage-tilt.directive';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
@@ -242,6 +243,8 @@ export class CardDetailComponent {
   protected readonly backPreview = signal<string | null>(null);
   protected readonly isLandscape = isLandscapeUrl;
   private readonly preview = signal<string | null>(null);
+  /** Videojuegos y vinilos: al girar se ve el objeto por detrás (caja o funda), no un dorso de carta. */
+  protected readonly objectBack = computed(() => !!this.card().videogame || !!vinylOf(this.card()));
   protected readonly shownCard = computed(() => {
     const p = this.preview();
     if (!p) return this.card();

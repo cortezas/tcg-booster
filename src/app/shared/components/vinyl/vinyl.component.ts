@@ -22,7 +22,24 @@ import { vinylOf } from '../../../core/data/vinyl';
         <div class="disc__label"></div>
         <i class="disc__hole"></i>
       </div>
-      @if (!mini()) {
+      @if (!mini() && back()) {
+        <!-- Contraportada: la funda por detrás (artista, disco, año, sello, canción estrella y código de barras). -->
+        <div class="jacket jacket--back">
+          <i class="jacket__wear"></i>
+          <div class="jb">
+            <b class="jb__artist">{{ card().typeLine }}</b>
+            <span class="jb__album">{{ card().name }}</span>
+            <ol class="jb__list">
+              @if (card().vinyl?.track; as t) { <li><span>Estrella</span><b>{{ t }} <em>★</em></b></li> }
+              @for (f of backFacts(); track f.label) { <li><span>{{ f.label }}</span><b>{{ f.value }}</b></li> }
+            </ol>
+            <div class="jb__foot">
+              <span>33⅓ RPM · Estéreo</span>
+              <span class="barcode" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      } @else if (!mini()) {
         <div class="jacket">
           <i class="jacket__wear"></i>
           @if (finish() === 'signed') {
@@ -72,6 +89,80 @@ import { vinylOf } from '../../../core/data/vinyl';
       height: 5cqw;
       border-radius: 1.2cqw 1.2cqw 0 0;
       background: linear-gradient(180deg, rgb(0 0 0 / 0.55), transparent);
+    }
+    /* Contraportada: cartón oscuro teñido con la portada, texto en columna. */
+    .jacket--back {
+      background:
+        linear-gradient(180deg, rgb(12 12 16 / 0.82), rgb(12 12 16 / 0.94)),
+        var(--cover) center / 260% no-repeat,
+        #15161b;
+      color: #f4f1ea;
+    }
+    .jb {
+      position: absolute;
+      inset: 0;
+      padding: 8cqw 7cqw 6cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 1.6cqw;
+      text-align: left;
+    }
+    .jb__artist {
+      font: 700 6.4cqw/1.05 var(--font-display, system-ui);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .jb__album {
+      font-size: 4.4cqw;
+      color: rgb(255 255 255 / 0.72);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .jb__list {
+      list-style: none;
+      margin: 3cqw 0 0;
+      padding: 3cqw 0 0;
+      border-top: 1px solid rgb(255 255 255 / 0.18);
+      display: grid;
+      gap: 1.8cqw;
+      font-size: 3.8cqw;
+      line-height: 1.2;
+    }
+    .jb__list li {
+      display: grid;
+      grid-template-columns: 22cqw 1fr;
+      gap: 2cqw;
+      white-space: nowrap;
+    }
+    .jb__list b {
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .jb__list span {
+      color: rgb(255 255 255 / 0.55);
+      font-family: var(--font-mono, monospace);
+      font-size: 3.2cqw;
+    }
+    .jb__list em {
+      font-style: normal;
+      color: #e5b84a;
+    }
+    .jb__foot {
+      margin-top: auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      font: 3.2cqw var(--font-mono, monospace);
+      color: rgb(255 255 255 / 0.6);
+    }
+    .barcode {
+      width: 20cqw;
+      height: 9cqw;
+      padding: 1cqw;
+      background: #fff content-box repeating-linear-gradient(90deg, #111 0 0.5cqw, transparent 0.5cqw 0.9cqw, #111 0.9cqw 1.6cqw, transparent 1.6cqw 2cqw);
+      border-radius: 0.6cqw;
     }
     .jacket__wear {
       position: absolute;
@@ -239,7 +330,13 @@ import { vinylOf } from '../../../core/data/vinyl';
   `,
 })
 export class VinylComponent {
-  readonly card = input.required<Pick<Card, 'name' | 'imageSmall'> & Partial<Pick<Card, 'rarity' | 'imageLarge' | 'typeLine' | 'subtypes' | 'vinyl'>> & { id?: string | number; cardId?: string }>();
+  readonly card = input.required<Pick<Card, 'name' | 'imageSmall'> & Partial<Pick<Card, 'rarity' | 'imageLarge' | 'typeLine' | 'subtypes' | 'vinyl' | 'facts'>> & { id?: string | number; cardId?: string }>();
+  /** Contraportada (cara de atrás de la ficha al girarla). */
+  readonly back = input(false);
+  /** Datos de la contraportada (la canción estrella ya va arriba). */
+  protected readonly backFacts = computed(() =>
+    (this.card().facts ?? []).filter((f) => ['Año', 'Canciones', 'Sello', 'Género'].includes(f.label)),
+  );
   /** Portada grande (ficha). */
   readonly large = input(false);
   readonly spin = input(false);

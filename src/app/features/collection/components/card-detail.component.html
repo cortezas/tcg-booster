@@ -51,7 +51,10 @@
             <span class="stage__glare" aria-hidden="true"></span>
           </div>
           <div class="face face--back">
-            @if (backPreview() || card().imageBack; as back) {
+            @if (objectBack()) {
+              <!-- Videojuegos y vinilos: la caja por detrás o la contraportada de la funda, no un dorso de carta. -->
+              <app-holo-card [card]="shownCard()" [tier]="tier()" [missing]="missing()" [interactive]="false" [gyro]="false" highRes landscape backSide />
+            } @else if (backPreview() || card().imageBack; as back) {
               <!-- Carta de doble cara (su otra cara) o dorso propio subido por el admin (WWE, NBA). -->
               <img class="other-face" [class.is-missing]="missing()" [class.landscape]="isLandscape(back)" [src]="back" [alt]="card().name + ' (por detrás)'" draggable="false" />
             } @else {

@@ -1,9 +1,9 @@
 <div class="holo__rotator">
   <div class="holo__face">
     @if (vinylCard(); as vc) {
-      <app-vinyl [card]="vc" [large]="highRes()" [spin]="highRes() && !missing()" />
+      <app-vinyl [card]="vc" [large]="highRes()" [spin]="highRes() && !missing() && !backSide()" [back]="backSide()" />
     } @else if (card().videogame) {
-      <app-game-card [card]="card()" [large]="highRes()" [boxed]="highRes()" />
+      <app-game-card [card]="card()" [large]="highRes()" [boxed]="highRes()" [back]="backSide()" />
     } @else {
     @if (contained() && !failed()) {
       <div class="holo__backdrop" [style.background-image]="'url(&quot;' + src() + '&quot;)'" aria-hidden="true"></div>

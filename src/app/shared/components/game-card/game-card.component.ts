@@ -30,7 +30,7 @@ export { boxPlatform } from '../../../core/data/platforms';
   template: `
     @if (boxed()) {
       <div class="box">
-        <div class="case" [class.still]="still()">
+        <div class="case" [class.still]="still()" [class.is-back]="back()">
           <div class="side side--front">
             @if (!g().boxArt) {
               <div class="band">@if (logoOk()) { <img class="band__logo" [src]="logoSrc()" [alt]="platformName()" draggable="false" (error)="noLogo.set(platform())" /> }<span>{{ band() }}</span></div>
@@ -52,6 +52,7 @@ export { boxPlatform } from '../../../core/data/platforms';
               <p>{{ blurb() }}</p>
               <div class="back__foot">
                 @if (g().score; as s) { <i class="mc" [attr.data-mc]="mcBand()">{{ s }}</i> }
+                @if (logoOk()) { <span class="back__logo"><img [src]="logoSrc()" [alt]="platformName()" draggable="false" (error)="noLogo.set(platform())" /></span> }
                 <span class="barcode" aria-hidden="true"></span>
               </div>
             </div>
@@ -411,6 +412,20 @@ export { boxPlatform } from '../../../core/data/platforms';
       from { transform: rotateX(-4deg) rotateY(22deg); }
       to { transform: rotateX(-1deg) rotateY(40deg); }
     }
+    /* Trasera (al girar la ficha): la misma caja vista por detrás, con el lomo al otro lado. */
+    .case.is-back {
+      margin-left: 0;
+      margin-right: 6cqw;
+      transform: rotateX(-3deg) rotateY(202deg);
+      animation-name: case-sway-back;
+    }
+    .case.is-back.still {
+      transform: rotateY(180deg);
+    }
+    @keyframes case-sway-back {
+      from { transform: rotateX(-4deg) rotateY(202deg); }
+      to { transform: rotateX(-1deg) rotateY(220deg); }
+    }
     @media (prefers-reduced-motion: reduce) {
       .case { animation: none; }
     }
@@ -569,13 +584,39 @@ export { boxPlatform } from '../../../core/data/platforms';
       display: -webkit-box;
       -webkit-line-clamp: 6;
       -webkit-box-orient: vertical;
+      /* En las cajas bajas (Game Boy, DS…) se recorta antes de meterse bajo el pie. */
+      min-height: 0;
+    }
+    :host([data-platform='gb']) .back__body p,
+    :host([data-platform='gbc']) .back__body p,
+    :host([data-platform='gba']) .back__body p,
+    :host([data-platform='ds']) .back__body p,
+    :host([data-platform='3ds']) .back__body p {
+      -webkit-line-clamp: 4;
     }
     .back__foot {
+      flex-shrink: 0;
       margin-top: auto;
       margin-bottom: 1.4cqw;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
+    }
+    /* Logo de la consola en la trasera, sobre una placa con el color de la franja (así siempre contrasta). */
+    .back__logo {
+      display: flex;
+      align-items: center;
+      padding: 1.6cqw 2.4cqw;
+      background: var(--band);
+      border-radius: 1cqw;
+    }
+    .back__logo img {
+      display: block;
+      height: 5.4cqw;
+      width: auto;
+      max-width: 26cqw;
+      object-fit: contain;
+      filter: var(--logo-filter);
     }
     .barcode {
       width: 22cqw;
@@ -876,6 +917,8 @@ export class GameCardComponent {
   readonly boxed = input(false);
   /** Sin balanceo (Inspeccionar, donde la gira el dedo). */
   readonly still = input(false);
+  /** La caja vista por detrás (cara de atrás de la ficha al girarla). */
+  readonly back = input(false);
 
   protected readonly g = computed(() => this.card().videogame ?? { finish: 'standard' as const });
   protected readonly finish = computed(() => this.g().finish);

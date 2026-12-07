@@ -37,6 +37,8 @@ export interface HoloCardData {
   videogame?: VideoGameInfo;
   typeLine?: string;
   subtypes?: string[];
+  /** Ficha técnica: la contraportada del vinilo y la trasera de la caja sacan de aquí sus datos. */
+  facts?: { label: string; value: string }[];
 }
 
 /**
@@ -133,6 +135,8 @@ export class HoloCardComponent {
   readonly calm = input(false, { transform: booleanAttribute });
   /** Te falta: gris y apagada (el texto «Te falta» lo pone quien la usa). */
   readonly missing = input(false, { transform: booleanAttribute });
+  /** Cara de atrás de la ficha: la caja del videojuego por detrás o la contraportada del vinilo. */
+  readonly backSide = input(false, { transform: booleanAttribute });
 
   /** Estrellas del emblema y chispas de ★★★ (fijas). */
   protected readonly starList = computed(() => Array.from({ length: this.golden() }, (_, i) => i));

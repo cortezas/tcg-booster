@@ -460,7 +460,10 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   sin repetir los de Steam; estudio, género, Metacritic y logo (Commons). Wikipedia: carátula de la ficha inglesa
   (`pageimages`, `pilicense=any`, ~250 px) y resumen de la española. Wikimedia corta las ráfagas (429): esperas de 2,5 s y
   reintentos de 30 s. El de Steam conserva las expansiones «Consolas» de `sets.json`.
-  Dorso `public/backs/videojuegos.jpg` (generado con PIL).
+  Dorso `public/backs/videojuegos.jpg` (generado con PIL); en la ficha NO se usa: al girarla (botón, F o arrastrando)
+  se ve la misma caja por detrás (`app-holo-card backSide` → `app-game-card [back]`, `case-sway-back`), porque la caja
+  3D se aplana dentro de `holo__face` y la cara de atrás de la ficha es otro elemento (07-12-2026). La contraportada
+  lleva el logo de la consola en una placa con el color de la franja (las carátulas de Wikipedia no tienen franja).
 
 ### Vinilos (prototipo, solo admin, 06-12-2026)
 
@@ -481,6 +484,8 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   mercadillo; gira con `highRes`) y en la rejilla de Colección. Las miniaturas (Buscador, Social, cambios, duelos,
   mercadillo, tira del revelado) usan `<app-vinyl mini class="…">` si `rareza | isVinyl`: la clase de quien la usa pone
   el tamaño. Las cartas ligeras (feed, cambios) no traen `vinyl`: `vinylOf()` (`core/data/vinyl.ts`) saca el acabado
-  de la rareza y el color del id (`vin-<álbum>-<acabado>`). Dorso `public/backs/vinilos.jpg`.
+  de la rareza y el color del id (`vin-<álbum>-<acabado>`). Dorso `public/backs/vinilos.jpg`, salvo en la ficha: al
+  girarla se ve la contraportada de la funda (`<app-vinyl [back]>`: artista, disco, canción estrella, año, canciones,
+  sello, género y código de barras; 07-12-2026).
 - Otras fuentes vistas: iTunes (portadas y fragmentos de 30 s estables, CORS abierto), MusicBrainz + Cover Art Archive
   (ediciones reales, 1 petición/s), Discogs (colores reales de cada edición, pide cuenta y clave).
