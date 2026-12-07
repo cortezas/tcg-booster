@@ -57,7 +57,8 @@
                 landscape
               />
             </div>
-            @if (item.isNew && isFaceUp(i)) {
+            <!-- Solo en la de delante: las de debajo también van boca arriba y su cartel asomaba (¡NUEVA! ×3). -->
+            @if (item.isNew && isFaceUp(i) && i === index()) {
               <span class="badge-new">¡NUEVA!</span>
             }
           </div>

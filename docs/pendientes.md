@@ -31,12 +31,38 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
   **07-12-2026**: menos carátulas repetidas (60 juegos y 84 cartas por expansión, ediciones por fama:
   `scripts/videojuegos-editions.ts`) y al girar la ficha se ve la caja por detrás (vinilos: la contraportada).
   `supabase/card-values.sql` regenerado y aplicado en producción con OK del usuario (solo cambian filas de videojuegos).
-  Rama local `claude/admin-local` (admin + main), sin subir a `admin`.
+  Después: 100 juegos por expansión (124 cartas; PS4/5 y Xbox One/Series se quedan en 65-77) y vinilos por género
+  (10 géneros, 841 discos, 1.081 vinilos; antes uno por artista). `card-values.sql` regenerado: **falta aplicarlo en
+  producción** (pedir permiso). Los vinilos antiguos que tenga alguien (solo admin) se quedan sin ficha.
+  Rama local `claude/admin-local` (admin + main).
 - **06-12-2026**: prototipo de **Vinilos** (solo admin, en `admin`): 34 artistas, canción al revelar, disco en todas las
   pantallas; ver `docs/arquitectura/juegos.md` → Vinilos. Ideas pendientes: ediciones reales con Discogs, sobre con
   diseño propio (ahora la foto del artista). No va a `main` hasta que lo diga el usuario.
 - Siguiente gordo (aparcado por el usuario el 05-12): abrir los sobres en el servidor (ver `docs/arquitectura/economia.md`
   → Auditoría de trampas → Pendiente).
+
+## Lo siguiente (el usuario, 07-12-2026)
+
+1. [ ] **Evento de Navidad** (decidido el 07-12): temporada 3 navideña + calendario de adviento. Fases:
+   - [x] Horas de hits navideñas (`HOLIDAY_HITS` en `core/economy/events.ts`, mandan sobre las del fin de semana):
+         Nochebuena 20-24, Navidad 12-14, Nochevieja 22-24, Año Nuevo 0-2, Reyes 10-13. Solo cliente.
+   - [ ] Temporada 3 invernal desde el 18-12 (la 2 acaba el 17-12): dorsos, títulos y carta del nivel 100 navideños,
+         premios en `season.ts` y regenerar `season_rewards` (migración, con permiso).
+   - [ ] Calendario de adviento (8-12 → 6-01, un regalo al día; los días pasados se pueden recoger mientras dure):
+         polvo, sobres con hit, comodines, dorsos y título navideños, premio grande el 24, 25, 31 y 6. Tabla
+         `advent_claims` + función `advent_claim` que valida fecha y premio en el servidor (migración, con permiso).
+   - [ ] Sobre navideño gratis al día: cartas de todos los juegos con un hit asegurado.
+   - [ ] Cartas navideñas reales: Magic «Happy Holidays» de Wizards (Scryfall), Pokémon de invierno del catálogo
+         (Delibird, Stantler, Snover…), Lorcana «Winterspell»; expansión limitada hasta Reyes. El usuario (07-12):
+         pueden ser de cualquier juego de cartas, aunque no esté en la app.
+   - [ ] Ambiente: nieve en la portada, aviso del evento.
+2. [ ] **Tasar cartas** (estilo PSA, diseño propio): prompts de Claude Design en
+   `docs/rediseno/prompts-claude-design-tasar-misiones.md` (A1 funda 3D con reflejo del metacrilato, A2 flujo y
+   revelación de la nota). Mecánica (precio, tiempo, notas) a cerrar con el usuario.
+3. [ ] **Misiones**: pantalla nueva en la barra lateral (Progreso) con cientos de retos de colección de todos los
+   juegos (cruzados, por rareza, por juego, temporales). Prompt B del mismo archivo.
+4. [ ] «Tu año en TCG Booster» (resumen estilo Wrapped), si da tiempo.
+5. [ ] Tocadiscos y estantería (pinchar tus vinilos, cajas de videojuegos en una estantería 3D).
 
 ## Prioridades (el usuario, 03-12-2026) — por este orden
 

@@ -1272,4 +1272,13 @@ $art-window: ellipse 50% 27% at 50% calc((var(--art-top) + var(--art-bottom)) / 
   box-shadow: none !important;
   &::after { display: none; }
 }
-:host(:is(.is-vinyl, .is-boxed)) :is(.holo__shine, .holo__glare, .holo__frame) { display: none; }
+// Sin reflejo ni brillo de carta (al tocar pintaba un rectángulo con forma de carta detrás de la caja o la funda).
+// Selectores sueltos: `:host(:is(…))` no lo traduce bien el encapsulado de Angular y no se aplicaba.
+:host(.is-vinyl) .holo__shine,
+:host(.is-vinyl) .holo__glare,
+:host(.is-vinyl) .holo__frame,
+:host(.is-boxed) .holo__shine,
+:host(.is-boxed) .holo__glare,
+:host(.is-boxed) .holo__frame {
+  display: none;
+}

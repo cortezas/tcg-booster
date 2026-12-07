@@ -16,11 +16,38 @@ export interface PackEvent {
 /** Hora de hits por día de la semana (0 = domingo): [hora de inicio, hora de fin). */
 export const HITS_HOURS: Partial<Record<number, [number, number]>> = { 6: [20, 21], 0: [13, 14] };
 
+/**
+ * Horas de hits de las fiestas de Navidad (07-12-2026), por fecha «MM-DD»: [inicio, fin, nombre]. Mandan sobre las del
+ * fin de semana ese día. Fin 24 = hasta medianoche.
+ */
+export const HOLIDAY_HITS: Record<string, [number, number, string]> = {
+  '12-24': [20, 24, 'Nochebuena'],
+  '12-25': [12, 14, 'Navidad'],
+  '12-31': [22, 24, 'Nochevieja'],
+  '01-01': [0, 2, 'Año Nuevo'],
+  '01-06': [10, 13, 'Reyes'],
+};
+
+/** Hora de hits de ese día: la de la fiesta si la hay, si no la del fin de semana. */
+export function hitsHoursOf(date: Date): { from: number; to: number; holiday?: string } | null {
+  const key = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const h = HOLIDAY_HITS[key];
+  if (h) return { from: h[0], to: h[1], holiday: h[2] };
+  const w = HITS_HOURS[date.getDay()];
+  return w ? { from: w[0], to: w[1] } : null;
+}
+
+const hourText = (h: number) => (h >= 24 ? 'medianoche' : `las ${h}:00`);
+
 export function activeEvent(date = new Date()): PackEvent | null {
   const day = date.getDay();
-  const hours = HITS_HOURS[day];
-  if (hours && date.getHours() >= hours[0] && date.getHours() < hours[1]) {
-    return { id: 'hits', title: '¡Hora de hits!', text: `Hasta las ${hours[1]}:00, doble de probabilidad de sacar ultra o mejor en todos los sobres.` };
+  const hours = hitsHoursOf(date);
+  if (hours && date.getHours() >= hours.from && date.getHours() < hours.to) {
+    return {
+      id: 'hits',
+      title: hours.holiday ? `¡Hora de hits de ${hours.holiday}!` : '¡Hora de hits!',
+      text: `Hasta ${hourText(hours.to)}, doble de probabilidad de sacar ultra o mejor en todos los sobres.`,
+    };
   }
   if (day === 3) {
     return { id: 'flashback', title: 'Miércoles flashback', text: 'Cada juego tiene hoy una expansión antigua con doble de hits.' };
@@ -30,9 +57,10 @@ export function activeEvent(date = new Date()): PackEvent | null {
 
 /** Aviso de la hora de hits de hoy que aún no ha empezado (para la portada), o null. */
 export function upcomingHitsHour(date = new Date()): string | null {
-  const hours = HITS_HOURS[date.getDay()];
-  if (!hours || date.getHours() >= hours[0]) return null;
-  return `Hoy de ${hours[0]}:00 a ${hours[1]}:00: hora de hits, doble de probabilidad de ultra o mejor.`;
+  const hours = hitsHoursOf(date);
+  if (!hours || date.getHours() >= hours.from) return null;
+  const what = hours.holiday ? `hora de hits de ${hours.holiday}` : 'hora de hits';
+  return `Hoy de ${hours.from}:00 a ${hours.to >= 24 ? '00:00' : `${hours.to}:00`}: ${what}, doble de probabilidad de ultra o mejor.`;
 }
 
 /** Día local como número (para elegir lo mismo todo el día). */

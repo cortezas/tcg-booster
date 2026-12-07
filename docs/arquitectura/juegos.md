@@ -427,7 +427,7 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 ### Videojuegos (prototipo, solo admin, 06-12-2026)
 
 - `npx tsx scripts/ingest-videojuegos.ts`: API pública de la tienda de Steam (`appdetails`, en español, sin clave; ~200
-  peticiones/5 min; caché en `scripts/.cache/steam`). 6 expansiones temáticas de 60 juegos (`GAMES_PER_EXPANSION`; nombres en inglés): Open Worlds,
+  peticiones/5 min; caché en `scripts/.cache/steam`). 6 expansiones temáticas de hasta 100 juegos (`GAMES_PER_EXPANSION`, 07-12-2026; antes 60; nombres en inglés): Open Worlds,
   Indie Legends, Horror Nights, Legendary Shooters, Epic RPGs, Party & Racing. 15 fijos a mano por expansión
   (`EXPANSIONS`, con su id de Steam) y el resto de relleno con SteamSpy (`request=tag`, los más valorados con la etiqueta;
   vale si la etiqueta está en su top 5 o por género de Steam; caché `scripts/.cache/steam/spy`). El relleno descarta lo
@@ -438,8 +438,8 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 - Ediciones (rarezas) según el puesto de fama del juego en su expansión (`scripts/videojuegos-editions.ts`, igual en
   Steam y consolas; 07-12-2026, antes las 4 primeras iban en todos y repetían carátula: 160 cartas con 40 imágenes):
   puestos 1-12 Edición estándar (común) + Edición Deluxe (rara), 1-8 también Arte completo (ultra), 1-3 Steelbook
-  (especial), 1 Edición coleccionista (hiper); 13-30 solo Edición reserva (poco común); 31-60 solo Edición estándar.
-  60 juegos → 84 cartas por expansión. Número `01-E/R/D/A/S/C`. Sobre «Sobre de videojuegos (5)».
+  (especial), 1 Edición coleccionista (hiper); 13-40 solo Edición reserva (poco común); 41-100 solo Edición estándar.
+  100 juegos → 124 cartas por expansión. Número `01-E/R/D/A/S/C`. Sobre «Sobre de videojuegos (5)».
 - `Card.videogame` ({finish, logo, art, score}) → `<app-game-card>` (`shared/components/game-card`): estándar = carátula
   con nota de Metacritic y franja año·estudio; reserva = marco tornasolado y cinta; Deluxe = marco negro con filo dorado
   y placa con el logo; arte completo = la captura a toda la carta con el logo grande; Steelbook = metal cepillado, arte
@@ -457,7 +457,8 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   (`boxArt`, las de Wikipedia) no lleva franja encima. Steelbook: metálica; coleccionista: más gruesa con cantos dorados.
 - **Consolas** (`npx tsx scripts/ingest-videojuegos-consolas.ts`, después del de Steam; caché `scripts/.cache/wiki`): 13
   expansiones (serie «Consolas», nombres en inglés: Nintendo Classics, N64 & GameCube, Game Boy, Nintendo DS & 3DS, Wii &
-  Wii U, Nintendo Switch, SEGA, PlayStation 1-5 & PSP, Xbox…) de 60 juegos. Wikidata (SPARQL): los juegos de cada consola por nº de Wikipedias (fama),
+  Wii U, Nintendo Switch, SEGA, PlayStation 1-5 & PSP, Xbox…) de hasta 100 juegos (las de PS4/5 y Xbox One/Series
+  se quedan en 65-77: no hay más con carátula y datos). Wikidata (SPARQL): los juegos de cada consola por nº de Wikipedias (fama),
   ×1,6 si es exclusivo, solo los que salieron en su vida (año ≥ lanzamiento: fuera la Consola Virtual), máx. 2 por saga,
   sin repetir los de Steam; estudio, género, Metacritic y logo (Commons). Wikipedia: carátula de la ficha inglesa
   (`pageimages`, `pilicense=any`, ~250 px) y resumen de la española. Wikimedia corta las ráfagas (429): esperas de 2,5 s y
@@ -469,16 +470,22 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 
 ### Vinilos (prototipo, solo admin, 06-12-2026)
 
-- `npx tsx scripts/ingest-vinyl.ts`: API pública de Deezer (sin clave; caché en `scripts/.cache/deezer`). Cada artista es
-  una expansión (34 artistas: Michael Jackson, Queen, Beatles, Taylor Swift, ROSALÍA, Pink Floyd, Héroes del Silencio…)
-  con su lista de discos clave y el año ORIGINAL a mano en `ARTISTS` (Deezer da el de la reedición). De Deezer:
-  portada, canciones, sello, género, fans y la canción más escuchada del disco («Canción estrella»).
+- `npx tsx scripts/ingest-vinyl.ts`: API pública de Deezer (sin clave; caché en `scripts/.cache/deezer`). Cada **género**
+  es una expansión (07-12-2026; antes una por artista, con pocos discos y la misma portada en 4-6 acabados): 10 géneros
+  (`GENRES`, serie «Géneros»: Pop, Rock clásico, Rock alternativo e indie, Metal, Hip-hop y rap, Latino y reguetón,
+  Música española, Electrónica, R&B y soul, Jazz, blues y reggae) de 14-22 artistas con sus 5 discos (`ALBUMS_PER_ARTIST`):
+  841 discos, 1.081 vinilos. Artistas de `ARTISTS`: su lista de discos con el año ORIGINAL a mano (Deezer da el de la
+  reedición); el resto, sus álbumes de estudio (fuera directos, recopilatorios, remezclas… con `NOT_STUDIO`), con el año
+  más antiguo de las versiones con la misma portada. Sin repetir disco ni portada entre géneros. `ICONIC`: los
+  imprescindibles (Thriller, Abbey Road, Nevermind, El Mal Querer…) entran siempre y van primero en las rarezas, porque
+  los fans de Deezer premian reediciones y discos recientes. De Deezer: portada, canciones, sello, género, fans y la
+  canción más escuchada del disco («Canción estrella»).
 - Su fragmento de 30 s sale de la búsqueda de iTunes (enlaces estables; los de Deezer caducan; `HIT` elige a mano el éxito donde Deezer no acierta), ~20 búsquedas/min, caché
   en `scripts/.cache/itunes`. Se guarda en `vinyl.track`/`vinyl.preview`: suena ~12 s al revelarlo
   (`FeedbackService.song`, respeta el sonido; reveal-stack: la que queda delante boca arriba, también las comunes; fan-reveal) y la ficha tiene «Escuchar «canción»».
-- Cada disco sale en varias ediciones (las rarezas): Vinilo negro (común) · Vinilo de color (poco común) · Vinilo
-  transparente (rara) · Con dibujo (ultra) en todos; Disco de oro (especial) en los 3 con más fans; Firmado (hiper) en
-  el que más. Número `01-N/C/T/D/O/F`. Sobre «Caja de vinilos (5)» en `vinilos.pack-configs.json`.
+- Ediciones (rarezas) según el puesto de fama del disco en su género (`vinylEditions`): puestos 1-12 Vinilo negro
+  (común) + Vinilo transparente (rara), 1-8 también Con dibujo (ultra), 1-3 Disco de oro (especial), 1 Firmado (hiper);
+  13-36 solo Vinilo de color (poco común); el resto solo Vinilo negro. Número `01-N/C/T/D/O/F`. Sobre «Caja de vinilos (5)» en `vinilos.pack-configs.json`.
 - `Card.vinyl` ({finish, color, track, preview}) → `<app-vinyl>` (`shared/components/vinyl`): NO parece una carta: funda
   cuadrada con la portada abajo y el disco asomando por arriba (cabe en el hueco 5:7; al revelar sale de la funda y
   gira). Portada de etiqueta (con dibujo/firmado: en todo el disco; firmado lleva la firma en la funda, oro una

@@ -247,9 +247,9 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
   // Vinilos (prototipo): portadas de Deezer.
   vinilos: [
     [
-      vinyl('vin-72819-picture', 'Thriller', 'Con dibujo', '92a024220a9532489c75c9d994835697'),
-      vinyl('vin-1007321681-signed', 'A Night at the Opera', 'Firmado', '0b56f4eee05fa1ea753c5654b2cdb70c'),
-      vinyl('vin-12047952-gold', 'Abbey Road', 'Disco de oro', 'aa94ab293730bb7845d2aa8c672b2c29'),
+      vinyl('vin-96126-picture', 'Thriller', 'Con dibujo', 'f01e09ceb8ad1e96707c1b4aadb5911b'),
+      vinyl('vin-73227952-signed', 'El Mal Querer', 'Firmado', '10440b4fc8b5b8f3392702a2ef213ab1'),
+      vinyl('vin-12114240-gold', 'The Dark Side of the Moon', 'Disco de oro', 'e635a8510c1a74bc089b3566ebbb9cb8'),
     ],
   ],
   // Videojuegos (prototipo): carátulas de Steam.

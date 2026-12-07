@@ -3,12 +3,12 @@
  *   npx tsx scripts/ingest-vinyl.ts
  * Las respuestas se guardan en `scripts/.cache/deezer` (fuera del repo): volver a ejecutarlo no gasta peticiones.
  *
- * Cada artista es una expansión con su lista de discos clave (ARTISTS, con el año original); de Deezer salen la
- * portada, canciones, sello y fans. Cada disco sale en varias ediciones de vinilo, que son las rarezas:
- *   Vinilo negro · Vinilo de color · Vinilo transparente · Con dibujo (portada impresa) en todos;
- *   Disco de oro en los 3 con más fans; Firmado en el que más.
+ * Cada género es una expansión (GENRES) con sus artistas y los ALBUMS_PER_ARTIST discos más escuchados de cada uno;
+ * ARTISTS guarda la lista de discos con el año original de los que la tienen. De Deezer salen la portada, canciones,
+ * sello y fans. Los acabados de vinilo son las rarezas y van por fans en el género (`vinylEditions`): los 12 primeros
+ * en negro y transparente (y los de arriba con dibujo, de oro y firmado), del 13 al 36 de color y el resto en negro.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
@@ -25,7 +25,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const ARTISTS: { slug: string; name: string; albums: [string, number][] }[] = [
   { slug: 'michael-jackson', name: 'Michael Jackson', albums: [['Got to Be There', 1972], ['Ben', 1972], ['Off the Wall', 1979], ['Thriller', 1982], ['Bad', 1987], ['Dangerous', 1991], ['HIStory', 1995], ['Blood on the Dance Floor', 1997], ['Invincible', 2001], ['Michael', 2010], ['Xscape', 2014]] },
   { slug: 'queen', name: 'Queen', albums: [['Queen', 1973], ['Queen II', 1974], ['Sheer Heart Attack', 1974], ['A Night at the Opera', 1975], ['A Day at the Races', 1976], ['News of the World', 1977], ['Jazz', 1978], ['The Game', 1980], ['Hot Space', 1982], ['The Works', 1984], ['A Kind of Magic', 1986], ['The Miracle', 1989], ['Innuendo', 1991]] },
-  { slug: 'the-beatles', name: 'The Beatles', albums: [['Please Please Me', 1963], ['With the Beatles', 1963], ["A Hard Day's Night", 1964], ['Help!', 1965], ['Rubber Soul', 1965], ['Revolver', 1966], ["Sgt. Pepper's Lonely Hearts Club Band", 1967], ['Magical Mystery Tour', 1967], ['The Beatles', 1968], ['Abbey Road', 1969], ['Let It Be', 1970], ['1', 2000]] },
+  { slug: 'the-beatles', name: 'The Beatles', albums: [['Please Please Me', 1963], ['With the Beatles', 1963], ["A Hard Day's Night", 1964], ['Help!', 1965], ['Rubber Soul', 1965], ['Revolver', 1966], ["Sgt. Pepper's Lonely Hearts Club Band", 1967], ['Magical Mystery Tour', 1967], ['The Beatles', 1968], ['Abbey Road', 1969], ['Let It Be', 1970]] },
   { slug: 'madonna', name: 'Madonna', albums: [['Madonna', 1983], ['Like a Virgin', 1984], ['True Blue', 1986], ['Like a Prayer', 1989], ['Erotica', 1992], ['Bedtime Stories', 1994], ['Ray of Light', 1998], ['Music', 2000], ['American Life', 2003], ['Confessions on a Dance Floor', 2005], ['Hard Candy', 2008], ['MDNA', 2012]] },
   { slug: 'abba', name: 'ABBA', albums: [['Ring Ring', 1973], ['Waterloo', 1974], ['ABBA', 1975], ['Arrival', 1976], ['The Album', 1977], ['Voulez-Vous', 1979], ['Super Trouper', 1980], ['The Visitors', 1981], ['Voyage', 2021]] },
   { slug: 'bad-bunny', name: 'Bad Bunny', albums: [['X 100PRE', 2018], ['YHLQMDLG', 2020], ['Las que no iban a salir', 2020], ['El Último Tour del Mundo', 2020], ['Un Verano Sin Ti', 2022], ['Nadie sabe lo que va a pasar mañana', 2023], ['Debí tirar más fotos', 2025]] },
@@ -57,6 +57,16 @@ const ARTISTS: { slug: string; name: string; albums: [string, number][] }[] = [
   { slug: 'radiohead', name: 'Radiohead', albums: [['Pablo Honey', 1993], ['The Bends', 1995], ['OK Computer', 1997], ['Kid A', 2000], ['Amnesiac', 2001], ['Hail To the Thief', 2003], ['In Rainbows', 2007]] },
   { slug: 'alejandro-sanz', name: 'Alejandro Sanz', albums: [['Viviendo Deprisa', 1991], ['3', 1995], ['Más', 1997], ['El Alma al Aire', 2000], ['No Es Lo Mismo', 2003], ['Paraíso Express', 2009]] },
   { slug: 'heroes-del-silencio', name: 'Héroes Del Silencio', albums: [['El Mar No Cesa', 1988], ['Senderos De Traición', 1990], ['El Espíritu Del Vino', 1993], ['Avalancha', 1995]] },
+  // 07-12-2026: más artistas.
+  { slug: 'mecano', name: 'Mecano', albums: [['Mecano', 1982], ['¿Dónde Está el País de las Hadas?', 1983], ['Ya Viene el Sol', 1984], ['Entre el Cielo y el Suelo', 1986], ['Descanso Dominical', 1988], ['Aidalai', 1991]] },
+  { slug: 'estopa', name: 'Estopa', albums: [['Estopa', 1999], ['Destrangis', 2001], ['¿La Calle Es Tuya?', 2004], ['Voces de Ultrarrumba', 2005], ['Allenrok', 2008], ['Estopa 2.0', 2011], ['Rumba a lo Desconocido', 2015], ['Fuego', 2019]] },
+  { slug: 'rihanna', name: 'Rihanna', albums: [['Music of the Sun', 2005], ['A Girl Like Me', 2006], ['Good Girl Gone Bad', 2007], ['Rated R', 2009], ['Loud', 2010], ['Talk That Talk', 2011], ['Unapologetic', 2012], ['ANTI', 2016]] },
+  { slug: 'lady-gaga', name: 'Lady Gaga', albums: [['The Fame', 2008], ['The Fame Monster', 2009], ['Born This Way', 2011], ['ARTPOP', 2013], ['Joanne', 2016], ['Chromatica', 2020], ['MAYHEM', 2025]] },
+  { slug: 'bruno-mars', name: 'Bruno Mars', albums: [['Doo-Wops & Hooligans', 2010], ['Unorthodox Jukebox', 2012], ['24K Magic', 2016]] },
+  { slug: 'linkin-park', name: 'Linkin Park', albums: [['Hybrid Theory', 2000], ['Meteora', 2003], ['Minutes to Midnight', 2007], ['A Thousand Suns', 2010], ['Living Things', 2012], ['The Hunting Party', 2014], ['One More Light', 2017], ['From Zero', 2024]] },
+  { slug: 'arctic-monkeys', name: 'Arctic Monkeys', albums: [["Whatever People Say I Am, That's What I'm Not", 2006], ['Favourite Worst Nightmare', 2007], ['Humbug', 2009], ['Suck It and See', 2011], ['AM', 2013], ['Tranquility Base Hotel & Casino', 2018], ['The Car', 2022]] },
+  { slug: 'u2', name: 'U2', albums: [['Boy', 1980], ['War', 1983], ['The Unforgettable Fire', 1984], ['The Joshua Tree', 1987], ['Achtung Baby', 1991], ['Zooropa', 1993], ["All That You Can't Leave Behind", 2000], ['How To Dismantle An Atomic Bomb', 2004]] },
+  { slug: 'karol-g', name: 'KAROL G', albums: [['Unstoppable', 2017], ['Ocean', 2019], ['KG0516', 2021], ['MAÑANA SERÁ BONITO', 2023], ['Tropicoqueta', 2025]] },
 ];
 
 
@@ -177,36 +187,170 @@ export function baseTitle(title: string): string {
     .trim();
 }
 
-type Chosen = DzAlbum & { year: number; track?: string; preview?: string };
+type Chosen = DzAlbum & { year: number; artistName: string; artistSlug: string; iconic: boolean; track?: string; preview?: string };
 
-function vinylCards(artistSlug: string, artistName: string, albums: Chosen[]): Card[] {
-  const byFans = [...albums].sort((a, b) => b.fans - a.fans);
-  const gold = new Set(byFans.slice(0, 3).map((a) => a.id));
-  const signed = byFans[0]?.id;
+/**
+ * Discos imprescindibles: entran siempre en el género de su artista y se ordenan por delante en las rarezas (los fans
+ * de Deezer premian a veces reediciones y discos recientes por encima de los clásicos).
+ */
+const ICONIC: Record<string, string[]> = {
+  'Michael Jackson': ['Thriller', 'Bad'],
+  Madonna: ['Like a Prayer'],
+  'Taylor Swift': ['1989'],
+  Adele: ['21'],
+  'Whitney Houston': ['Whitney'],
+  Queen: ['A Night at the Opera'],
+  'The Beatles': ['Abbey Road', "Sgt. Pepper's Lonely Hearts Club Band", 'Revolver'],
+  'The Rolling Stones': ['Sticky Fingers'],
+  'Led Zeppelin': ['Led Zeppelin IV'],
+  'Pink Floyd': ['The Dark Side of the Moon', 'The Wall'],
+  'David Bowie': ['The Rise and Fall of Ziggy Stardust and the Spiders from Mars'],
+  'AC/DC': ['Back In Black'],
+  'Fleetwood Mac': ['Rumours'],
+  Nirvana: ['Nevermind'],
+  Radiohead: ['OK Computer'],
+  Oasis: ["(What's the Story) Morning Glory?"],
+  Metallica: ['Metallica', 'Master of Puppets'],
+  'Iron Maiden': ['The Number of the Beast'],
+  'Black Sabbath': ['Paranoid'],
+  Eminem: ['The Marshall Mathers LP'],
+  'Kendrick Lamar': ['good kid, m.A.A.d city'],
+  'Dr. Dre': ['2001'],
+  'Bad Bunny': ['Un Verano Sin Ti'],
+  Shakira: ['Pies Descalzos', '¿Dónde Están los Ladrones?'],
+  'Daddy Yankee': ['Barrio Fino'],
+  'ROSALÍA': ['El Mal Querer'],
+  'Héroes Del Silencio': ['Senderos de traición'],
+  'Alejandro Sanz': ['Más'],
+  Mecano: ['Entre el cielo y el suelo'],
+  'Daft Punk': ['Discovery', 'Random Access Memories'],
+  'Amy Winehouse': ['Back To Black'],
+  'Marvin Gaye': ["What's Going On"],
+  'Stevie Wonder': ['Songs in the Key of Life'],
+  'Miles Davis': ['Kind of Blue'],
+  'John Coltrane': ['A Love Supreme'],
+  'Bob Marley & The Wailers': ['Legend', 'Exodus'],
+};
+const isIconic = (artist: string, title: string) =>
+  (ICONIC[artist] ?? []).some((t) => baseTitle(t) === baseTitle(title));
+/** Orden de fama dentro del género: primero los imprescindibles, luego por fans. */
+const byFame = (a: Chosen, b: Chosen) => Number(b.iconic) - Number(a.iconic) || b.fans - a.fans;
+
+/**
+ * Colecciones por género (07-12-2026; antes, una por artista con pocos discos y cada uno en 4-6 acabados con la misma
+ * portada). Cada género junta a sus artistas con sus ALBUMS_PER_ARTIST discos más escuchados en Deezer. Los artistas
+ * de ARTISTS usan su lista con el año original; el resto, sus álbumes de estudio (sin directos ni recopilatorios) y el
+ * año más antiguo entre las versiones del disco (Deezer suele dar el de la reedición).
+ */
+const GENRES: { slug: string; name: string; artists: string[] }[] = [
+  {
+    slug: 'pop',
+    name: 'Pop',
+    artists: ['Michael Jackson', 'Madonna', 'Taylor Swift', 'Lady Gaga', 'Rihanna', 'Beyoncé', 'Dua Lipa', 'The Weeknd', 'Billie Eilish', 'Bruno Mars', 'Adele', 'Whitney Houston', 'ABBA', 'Ed Sheeran', 'Harry Styles', 'Ariana Grande', 'Katy Perry', 'Britney Spears', 'Justin Bieber', 'Sabrina Carpenter', 'Olivia Rodrigo', 'Elton John'],
+  },
+  {
+    slug: 'rock-clasico',
+    name: 'Rock clásico',
+    artists: ['Queen', 'The Beatles', 'The Rolling Stones', 'Led Zeppelin', 'Pink Floyd', 'David Bowie', 'AC/DC', 'Fleetwood Mac', 'The Doors', 'Jimi Hendrix', 'Bruce Springsteen', 'Eagles', 'Dire Straits', 'Bon Jovi', "Guns N' Roses", 'U2', 'The Who', 'Elvis Presley', 'Prince'],
+  },
+  {
+    slug: 'rock-alternativo',
+    name: 'Rock alternativo e indie',
+    artists: ['Nirvana', 'Radiohead', 'Oasis', 'Coldplay', 'Arctic Monkeys', 'Linkin Park', 'Red Hot Chili Peppers', 'Foo Fighters', 'Pearl Jam', 'The Killers', 'Muse', 'Green Day', 'The Strokes', 'Imagine Dragons', 'Blur', 'The Cure', 'R.E.M.', 'Tame Impala'],
+  },
+  {
+    slug: 'metal',
+    name: 'Metal',
+    artists: ['Metallica', 'Iron Maiden', 'Black Sabbath', 'Slipknot', 'System Of A Down', 'Megadeth', 'Judas Priest', 'Rammstein', 'Avenged Sevenfold', 'Pantera', 'Ghost', 'Gojira', 'Motörhead', 'Korn', 'Bring Me The Horizon'],
+  },
+  {
+    slug: 'hip-hop',
+    name: 'Hip-hop y rap',
+    artists: ['Eminem', 'Kendrick Lamar', 'Drake', 'Kanye West', 'Travis Scott', 'JAY-Z', '2Pac', 'The Notorious B.I.G.', 'Nas', 'Snoop Dogg', '50 Cent', 'Dr. Dre', 'OutKast', 'J. Cole', 'Tyler, The Creator', 'Post Malone', 'Mac Miller'],
+  },
+  {
+    slug: 'latino',
+    name: 'Latino y reguetón',
+    artists: ['Bad Bunny', 'KAROL G', 'Shakira', 'J Balvin', 'Daddy Yankee', 'Rauw Alejandro', 'Ozuna', 'Feid', 'Anuel AA', 'Myke Towers', 'Peso Pluma', 'Maluma', 'Romeo Santos', 'Ricky Martin', 'Juanes', 'Marc Anthony', 'Don Omar', 'Wisin & Yandel'],
+  },
+  {
+    slug: 'espanola',
+    name: 'Música española',
+    artists: ['ROSALÍA', 'Alejandro Sanz', 'Héroes Del Silencio', 'Mecano', 'Estopa', 'Extremoduro', 'Fito & Fitipaldis', 'La Oreja de Van Gogh', 'Melendi', 'Joaquín Sabina', 'Vetusta Morla', 'Aitana', 'C. Tangana', 'Pablo Alborán', 'Quevedo', 'El Canto del Loco', 'Amaral', 'Leiva', 'Raphael', 'Love of Lesbian'],
+  },
+  {
+    slug: 'electronica',
+    name: 'Electrónica',
+    artists: ['Daft Punk', 'Avicii', 'Calvin Harris', 'David Guetta', 'The Chemical Brothers', 'deadmau5', 'Skrillex', 'Swedish House Mafia', 'Martin Garrix', 'Justice', 'Disclosure', 'Kygo', 'Fred again..', 'The Prodigy', 'Moby', 'Aphex Twin', 'Massive Attack'],
+  },
+  {
+    slug: 'rnb-soul',
+    name: 'R&B y soul',
+    artists: ['Amy Winehouse', 'Stevie Wonder', 'Marvin Gaye', 'Aretha Franklin', 'Frank Ocean', 'SZA', 'Alicia Keys', 'Usher', 'Earth, Wind & Fire', 'James Brown', 'Lauryn Hill', 'Erykah Badu', 'Childish Gambino', 'Daniel Caesar', 'Mariah Carey', 'Janet Jackson'],
+  },
+  {
+    slug: 'jazz-blues-reggae',
+    name: 'Jazz, blues y reggae',
+    artists: ['Miles Davis', 'John Coltrane', 'Frank Sinatra', 'Nina Simone', 'Ella Fitzgerald', 'Louis Armstrong', 'B.B. King', 'Bob Marley & The Wailers', 'Ray Charles', 'Billie Holiday', 'Norah Jones', 'Chet Baker', 'Etta James', 'Dave Brubeck', 'Peter Tosh'],
+  },
+];
+
+/** Discos de cada artista (sus más escuchados). */
+const ALBUMS_PER_ARTIST = 5;
+
+/**
+ * Acabados (rarezas) de un disco según su puesto de fans en el género (0 = el que más):
+ *   puestos 1-12: negro + transparente (1-8 también con dibujo; 1-3 disco de oro; 1 firmado)
+ *   puestos 13-36: de color
+ *   resto: negro
+ */
+export function vinylEditions(rank: number, albumId: number): [string, VinylInfo][] {
+  if (rank >= 36) return [['Vinilo negro', { finish: 'black' }]];
+  if (rank >= 12) return [['Vinilo de color', { finish: 'color', color: vinylColor(albumId) }]];
+  const out: [string, VinylInfo][] = [
+    ['Vinilo negro', { finish: 'black' }],
+    ['Vinilo transparente', { finish: 'clear' }],
+  ];
+  if (rank < 8) out.push(['Con dibujo', { finish: 'picture' }]);
+  if (rank < 3) out.push(['Disco de oro', { finish: 'gold' }]);
+  if (rank === 0) out.push(['Firmado', { finish: 'signed' }]);
+  return out;
+}
+
+/** Huella de la portada (el md5 de su URL en Deezer): dos versiones con la misma portada son el mismo disco. */
+function coverKey(a: { cover_big: string }): string {
+  return /\/cover\/([0-9a-f]+)\//.exec(a.cover_big)?.[1] ?? a.cover_big;
+}
+
+const slugOf = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/** Directos, recopilatorios y demás: no son discos de estudio. */
+const NOT_STUDIO = /karaoke|\blive\b|en directo|en vivo|ao vivo|remix|instrumental|tribute|greatest hits|best of|\bhits\b|collection|essential|anthology|the very best|lo mejor|grandes [eé]xitos|unplugged|acoustic|sessions|b-sides|rarities|soundtrack|edici[oó]n especial gira|track by track|commentary|\bultimate\b/i;
+
+function vinylCards(genreSlug: string, albums: Chosen[]): Card[] {
+  const rank = new Map([...albums].sort(byFame).map((a, i) => [a.id, i]));
   const cards: Card[] = [];
   albums.forEach((a, i) => {
     const year = String(a.year);
-    const editions: [string, VinylInfo][] = [
-      ['Vinilo negro', { finish: 'black' }],
-      ['Vinilo de color', { finish: 'color', color: vinylColor(a.id) }],
-      ['Vinilo transparente', { finish: 'clear' }],
-      ['Con dibujo', { finish: 'picture' }],
-    ];
-    if (gold.has(a.id)) editions.push(['Disco de oro', { finish: 'gold' }]);
-    if (a.id === signed) editions.push(['Firmado', { finish: 'signed' }]);
-    for (const [rarity, finish] of editions) {
+    for (const [rarity, finish] of vinylEditions(rank.get(a.id)!, a.id)) {
       const vinyl: VinylInfo = { ...finish, ...(a.preview ? { track: a.track, preview: a.preview } : {}) };
       cards.push({
         id: `vin-${a.id}-${vinyl.finish}`,
-        expansionId: artistSlug,
-        number: `${String(i + 1).padStart(2, '0')}-${FINISH_CODE[vinyl.finish]}`,
+        expansionId: genreSlug,
+        number: `${String(i + 1).padStart(3, '0')}-${FINISH_CODE[vinyl.finish]}`,
         name: a.title,
         rarity,
         imageSmall: a.cover_big,
         imageLarge: a.cover_xl,
         supertype: 'Álbum',
         subtypes: [year],
-        typeLine: artistName,
+        typeLine: a.artistName,
         facts: [
           { label: 'Año', value: year },
           { label: 'Canciones', value: String(a.nb_tracks) },
@@ -221,64 +365,121 @@ function vinylCards(artistSlug: string, artistName: string, albums: Chosen[]): C
   return cards;
 }
 
+/** Artista de Deezer por nombre: el de nombre exacto con más fans (o el primero). */
+async function findArtist(name: string): Promise<DzArtist> {
+  const found = await get<{ data: DzArtist[] }>(`/search/artist?q=${encodeURIComponent(name)}&limit=10`);
+  const exact = found.data.filter((a) => a.name.toLowerCase() === name.toLowerCase()).sort((a, b) => b.nb_fan - a.nb_fan);
+  return exact[0] ?? found.data[0];
+}
+
+async function allAlbums(artistId: number): Promise<DzAlbumLite[]> {
+  const own: DzAlbumLite[] = [];
+  for (let index = 0; ; index += 100) {
+    const page = await get<{ data: DzAlbumLite[]; next?: string }>(`/artist/${artistId}/albums?limit=100&index=${index}`);
+    own.push(...page.data);
+    if (!page.next) break;
+  }
+  return own;
+}
+
+/** Canción estrella del disco (la más escuchada, o la elegida a mano en HIT) y su fragmento de iTunes. */
+async function star(artistSlug: string, artistName: string, title: string, full: DzAlbum): Promise<{ track?: string; preview?: string }> {
+  const top = [...(full.tracks?.data ?? [])].sort((x, y) => y.rank - x.rank)[0];
+  const track = HIT[`${artistSlug}/${title}`] ?? (top ? (top.title_short || top.title).replace(/\s*[([].*$/, '').replace(/\s+-\s+.*$/, '') : undefined);
+  const preview = track ? await itunesPreview(artistName, track) : undefined;
+  if (track && !preview) console.warn(`  ${artistName}: sin fragmento de «${track}»`);
+  return { track, preview };
+}
+
+/** Los discos de un artista para su género. */
+async function artistAlbums(name: string, usedIds: Set<number>, usedCovers: Set<string>): Promise<Chosen[]> {
+  const artist = await findArtist(name);
+  if (!artist) {
+    console.warn(`  no encuentro a ${name}`);
+    return [];
+  }
+  const known = ARTISTS.find((a) => a.name.toLowerCase() === name.toLowerCase());
+  const artistSlug = known?.slug ?? slugOf(name);
+  const own = (await allAlbums(artist.id)).filter((a) => !usedIds.has(a.id));
+  const studio = own.filter((a) => a.record_type === 'album' && !NOT_STUDIO.test(a.title));
+  const firstYear = (lite: DzAlbumLite) => {
+    const want = baseTitle(lite.title);
+    const years = own.filter((a) => baseTitle(a.title) === want && coverKey(a) === coverKey(lite)).map((a) => Number(a.release_date?.slice(0, 4))).filter((y) => y > 1900);
+    return years.length ? Math.min(...years) : 0;
+  };
+
+  // Candidatos: los de su lista (con año) o sus álbumes de estudio, una versión por título (la de nombre más corto).
+  const cands: { lite: DzAlbumLite; title: string; year: number }[] = [];
+  const titles = new Set<string>();
+  if (known) {
+    for (const [title, year] of known.albums) {
+      const want = baseTitle(title);
+      const hit =
+        studio.filter((a) => baseTitle(a.title) === want).sort((a, b) => a.title.length - b.title.length)[0] ??
+        own.filter((a) => baseTitle(a.title) === want).sort((a, b) => a.title.length - b.title.length)[0];
+      if (hit && !titles.has(want)) (titles.add(want), cands.push({ lite: hit, title, year }));
+    }
+  } else {
+    for (const a of [...studio].sort((x, y) => x.title.length - y.title.length)) {
+      const want = baseTitle(a.title);
+      if (!want || titles.has(want)) continue;
+      titles.add(want);
+      cands.push({ lite: a, title: a.title.replace(/\s*[([][^)\]]*(deluxe|remaster|edition|version|expanded|anniversary|explicit)[^)\]]*[)\]]/gi, '').replace(/\s+-?\s*deluxe( edition)?$/i, '').trim(), year: firstYear(a) });
+    }
+  }
+  // Los imprescindibles, primero (si no, el corte de 16 candidatos podría dejarlos fuera).
+  cands.sort((a, b) => Number(isIconic(name, b.title)) - Number(isIconic(name, a.title)));
+  const full: (DzAlbum & { title2: string; year: number })[] = [];
+  for (const c of cands.slice(0, 16)) {
+    const f = await get<DzAlbum>(`/album/${c.lite.id}`);
+    if (!c.year || usedCovers.has(coverKey(f))) continue;
+    full.push({ ...f, title2: c.title, year: c.year });
+  }
+  const iconic = (f: { title2: string }) => isIconic(artist.name, f.title2) || isIconic(name, f.title2);
+  full.sort((a, b) => Number(iconic(b)) - Number(iconic(a)) || b.fans - a.fans);
+  const out: Chosen[] = [];
+  for (const f of full.slice(0, ALBUMS_PER_ARTIST)) {
+    const s = await star(artistSlug, artist.name, f.title2, f);
+    out.push({ ...f, title: f.title2, year: f.year, artistName: artist.name, artistSlug, iconic: iconic(f), ...s });
+    usedIds.add(f.id);
+    usedCovers.add(coverKey(f));
+  }
+  return out;
+}
+
 async function main(): Promise<void> {
   mkdirSync(join(outDir, 'cards'), { recursive: true });
   const expansions: Expansion[] = [];
-  for (const def of ARTISTS) {
-    const found = await get<{ data: DzArtist[] }>(`/search/artist?q=${encodeURIComponent(def.name)}&limit=5`);
-    const artist = found.data.find((a) => a.name.toLowerCase() === def.name.toLowerCase()) ?? found.data[0];
+  const usedIds = new Set<number>();
+  const usedCovers = new Set<string>();
+  for (const genre of GENRES) {
     const chosen: Chosen[] = [];
-    // Todos sus discos en Deezer (paginado); si no está en la lista, se busca.
-    const own: DzAlbumLite[] = [];
-    for (let index = 0; ; index += 100) {
-      const page = await get<{ data: DzAlbumLite[]; next?: string }>(`/artist/${artist.id}/albums?limit=100&index=${index}`);
-      own.push(...page.data);
-      if (!page.next) break;
+    for (const name of genre.artists) {
+      const albums = await artistAlbums(name, usedIds, usedCovers);
+      if (!albums.length) console.warn(`  ${genre.name}: ${name} sin discos`);
+      chosen.push(...albums);
     }
-    const clean = (list: DzAlbumLite[]) => list.filter((a) => !/karaoke|live|remix|instrumental|tribute/i.test(a.title));
-    for (const [title, year] of def.albums) {
-      const want = baseTitle(title);
-      const pick = (list: DzAlbumLite[]): DzAlbumLite | undefined =>
-        clean(list).filter((a) => baseTitle(a.title) === want).sort((a, b) => (a.record_type === 'album' ? -1 : 0) - (b.record_type === 'album' ? -1 : 0))[0];
-      let hit = pick(own);
-      // Títulos más largos o más cortos en Deezer («Blood on the Dance Floor / HIStory in the Mix», «Gold»).
-      hit ??= clean(own).find((a) => { const b = baseTitle(a.title); return b.startsWith(want + ' ') || want.startsWith(b + ' '); });
-      if (!hit) {
-        const q = `artist:"${def.name}" album:"${title}"`;
-        const res = await get<{ data: (DzAlbumLite & { artist: { id: number } })[] }>(`/search/album?q=${encodeURIComponent(q)}&limit=25`);
-        hit = pick(res.data.filter((a) => a.artist.id === artist.id));
-      }
-      if (!hit) {
-        console.warn(`  ${def.name}: no encuentro «${title}»`);
-        continue;
-      }
-      const full = await get<DzAlbum>(`/album/${hit.id}`);
-      // Nombre limpio (sin «Remastered 2009», «Deluxe»…): el de la lista.
-      // La canción más escuchada del disco y su fragmento.
-      const top = [...(full.tracks?.data ?? [])].sort((x, y) => y.rank - x.rank)[0];
-      const track = HIT[`${def.slug}/${title}`] ?? (top ? (top.title_short || top.title).replace(/\s*[([].*$/, '').replace(/\s+-\s+.*$/, '') : undefined);
-      const preview = track ? await itunesPreview(def.name, track) : undefined;
-      if (track && !preview) console.warn(`  ${def.name}: sin fragmento de «${track}»`);
-      chosen.push({ ...full, title, year, track, preview });
-    }
-    chosen.sort((a, b) => a.year - b.year);
-    const cards = vinylCards(def.slug, artist.name, chosen);
-    writeFileSync(join(outDir, 'cards', `${def.slug}.json`), JSON.stringify(cards));
+    chosen.sort((a, b) => a.year - b.year || a.artistName.localeCompare(b.artistName));
+    const cards = vinylCards(genre.slug, chosen);
+    writeFileSync(join(outDir, 'cards', `${genre.slug}.json`), JSON.stringify(cards));
+    const top = [...chosen].sort(byFame)[0];
     expansions.push({
-      id: def.slug,
+      id: genre.slug,
       gameId: 'vinilos',
-      name: artist.name,
-      series: 'Artistas',
+      name: genre.name,
+      series: 'Géneros',
       era: 'MAIN',
-      releaseDate: `${Math.max(...chosen.map((a) => a.year))}-01-01`,
+      releaseDate: '2026-12-07',
       logoUrl: '',
       symbolUrl: '',
-      coverUrl: artist.picture_xl,
+      coverUrl: top?.cover_xl ?? '',
       totalCards: cards.length,
     });
-    console.log(`${artist.name}: ${chosen.length}/${def.albums.length} discos, ${cards.length} vinilos`);
+    console.log(`${genre.name}: ${chosen.length} discos de ${new Set(chosen.map((a) => a.artistName)).size} artistas, ${cards.length} vinilos`);
   }
-  expansions.sort((a, b) => a.name.localeCompare(b.name));
+  // Las colecciones antiguas (una por artista) se borran.
+  const keep = new Set(GENRES.map((g) => `${g.slug}.json`));
+  for (const f of readdirSync(join(outDir, 'cards'))) if (!keep.has(f)) unlinkSync(join(outDir, 'cards', f));
   writeFileSync(join(outDir, 'sets.json'), JSON.stringify(expansions));
 }
 

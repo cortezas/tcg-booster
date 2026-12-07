@@ -12,6 +12,19 @@ describe('eventos', () => {
     expect(activeEvent(new Date(2026, 10, 24))).toBeNull(); // martes
   });
 
+  it('horas de hits de Navidad: mandan sobre las del fin de semana y avisan con su nombre', () => {
+    // Nochebuena 2026 (jueves): de 20 a medianoche.
+    expect(activeEvent(new Date(2026, 11, 24, 23, 30))?.title).toContain('Nochebuena');
+    expect(activeEvent(new Date(2026, 11, 24, 19))).toBeNull();
+    expect(upcomingHitsHour(new Date(2026, 11, 24, 10))).toContain('20:00 a 00:00');
+    // Navidad (viernes) de 12 a 14; Año Nuevo de 0 a 2.
+    expect(activeEvent(new Date(2026, 11, 25, 13))?.id).toBe('hits');
+    expect(activeEvent(new Date(2027, 0, 1, 1))?.title).toContain('Año Nuevo');
+    // Reyes 2027 cae en miércoles: a las 11 hay hits; por la tarde, el flashback de siempre.
+    expect(activeEvent(new Date(2027, 0, 6, 11))?.id).toBe('hits');
+    expect(activeEvent(new Date(2027, 0, 6, 18))?.id).toBe('flashback');
+  });
+
   it('la expansión flashback es antigua y la misma todo el día', () => {
     const exps = Array.from({ length: 10 }, (_, i) => ({ id: `e${i}`, releaseDate: `20${10 + i}-01-01` }) as Expansion);
     const a = flashbackExpansionId('pokemon', exps, new Date(2026, 10, 25, 9));
