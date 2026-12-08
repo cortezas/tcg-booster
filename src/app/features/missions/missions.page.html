@@ -1,0 +1,378 @@
+<section class="page mis" aria-labelledby="mis-title">
+  <!-- Cabecera: en el móvil el título y el polvo van en la barra de arriba (aquí solo para lectores de pantalla). -->
+  <header class="cab">
+    <div>
+      <p class="eyebrow">Progreso</p>
+      <h1 id="mis-title" class="display">Misiones</h1>
+    </div>
+    <span class="saldo" aria-label="Tu polvo: {{ dust().toLocaleString('es-ES') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor" /></svg>
+      <b class="num">{{ dust().toLocaleString('es-ES') }}</b>
+    </span>
+  </header>
+
+  <div class="resumen">
+    <div class="st"><small>En curso</small><b class="num">{{ missions.loaded() ? enCurso().length : '–' }}</b></div>
+    <div class="st st--r"><small>Por reclamar</small><b class="num">{{ missions.claimableCount() }}</b></div>
+    <div class="st"><small>Completadas</small><b class="num">{{ totalCompleted() }}</b></div>
+  </div>
+
+  <div class="filtros">
+    <app-dropdown class="filtros__juego" label="Juego" [options]="gameOptions()" [value]="game()" (changed)="game.set($event)" />
+    <div class="chip-row tipos" role="group" aria-label="Tipo de misión">
+      @for (t of typeKeys; track t) {
+        <button type="button" class="chip" [class.active]="type() === t" [attr.aria-pressed]="type() === t" (click)="type.set(t)">{{ typeNames[t] }}</button>
+      }
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Estado de las misiones" (keydown)="onTabKey($event)">
+    <button type="button" role="tab" id="mtab-curso" [attr.aria-selected]="tab() === 'curso'" [attr.tabindex]="tab() === 'curso' ? 0 : -1" aria-controls="mis-panel" [class.on]="tab() === 'curso'" (click)="setTab('curso')">
+      En curso <span class="num">{{ enCurso().length }}</span>
+    </button>
+    <button type="button" role="tab" id="mtab-reclamar" [attr.aria-selected]="tab() === 'reclamar'" [attr.tabindex]="tab() === 'reclamar' ? 0 : -1" aria-controls="mis-panel" [class.on]="tab() === 'reclamar'" (click)="setTab('reclamar')">
+      Para reclamar <span class="num" [class.alerta]="porReclamar().length > 0">{{ porReclamar().length }}</span>
+    </button>
+    <button type="button" role="tab" id="mtab-hechas" [attr.aria-selected]="tab() === 'hechas'" [attr.tabindex]="tab() === 'hechas' ? 0 : -1" aria-controls="mis-panel" [class.on]="tab() === 'hechas'" (click)="setTab('hechas')">
+      Completadas <span class="num">{{ hechas().n }}</span>
+    </button>
+  </div>
+
+  <div id="mis-panel" role="tabpanel" [attr.aria-labelledby]="'mtab-' + tab()" [attr.aria-busy]="loadingView()">
+    @if (missions.error(); as err) {
+      <div class="empty-state">
+        <p>{{ err }}</p>
+        <button type="button" class="btn btn--ghost" (click)="missions.ensureLoaded()">Reintentar</button>
+      </div>
+    } @else if (loadingView()) {
+      <p class="visually-hidden">Cargando misiones…</p>
+      <div class="sk-dest" aria-hidden="true">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="mc sk"><i style="width: 40%"></i><i style="width: 85%"></i><i style="width: 60%"></i><i class="sk-bar"></i></div>
+        }
+      </div>
+      <div class="lista" aria-hidden="true">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="mc sk"><i style="width: 30%"></i><i style="width: 75%"></i><i class="sk-bar"></i></div>
+        }
+      </div>
+    } @else {
+      @switch (tab()) {
+        @case ('curso') {
+          @if (enCurso().length === 0) {
+            @if (game() !== 'todos' && hechas().n === 0 && porReclamar().length === 0) {
+              <div class="vacio">
+                <span class="glifo" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></svg>
+                </span>
+                <h2>Aún no hay misiones de {{ gameName(game()) }}</h2>
+                <p>Las misiones salen de las expansiones que ya has empezado. Abre algún sobre de {{ gameName(game()) }} y aparecerán aquí.</p>
+                <button type="button" class="btn btn--ghost" (click)="resetFilters()">Ver misiones de todos los juegos</button>
+              </div>
+            } @else if (porReclamar().length > 0 || hechas().n > 0) {
+              <div class="vacio todo">
+                <span class="glifo" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                </span>
+                <h2>Lo tienes todo{{ game() !== 'todos' ? ' de ' + gameName(game()) : '' }}</h2>
+                <p>Has completado todas las misiones de este filtro. Cada expansión nueva que empieces trae misiones nuevas.</p>
+                <div class="vacio__btns">
+                  @if (porReclamar().length > 0) {
+                    <button type="button" class="btn btn--primary" (click)="setTab('reclamar')">Reclamar premios</button>
+                  } @else {
+                    <button type="button" class="btn btn--ghost" (click)="setTab('hechas')">Ver completadas</button>
+                  }
+                  <button type="button" class="btn btn--ghost" (click)="resetFilters()">Otros juegos</button>
+                </div>
+              </div>
+            } @else {
+              <div class="vacio">
+                <span class="glifo" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+                </span>
+                <h2>Todavía no hay misiones</h2>
+                <p>Salen de tu colección: abre tus primeros sobres y aquí tendrás retos de cada expansión, personaje y rareza.</p>
+                @if (game() !== 'todos' || type() !== 'todas') {
+                  <button type="button" class="btn btn--ghost" (click)="resetFilters()">Quitar filtros</button>
+                } @else {
+                  <a class="btn btn--primary" routerLink="/">Abrir sobres</a>
+                }
+              </div>
+            }
+          } @else {
+            <div class="sec-h">
+              <h2>A punto de terminar</h2>
+              <span>Las 3 más cerca</span>
+            </div>
+            <div class="dest">
+              @for (m of top(); track m.id) {
+                <ng-container *ngTemplateOutlet="card; context: { $implicit: m, dest: true }" />
+              }
+            </div>
+            @if (list().length > 0) {
+              <div class="sec-h">
+                <h2>Más misiones en curso</h2>
+                <span><span class="num">{{ list().length }}</span> · ordenadas por lo que te falta</span>
+              </div>
+            }
+          }
+        }
+        @case ('reclamar') {
+          @if (porReclamar().length === 0) {
+            <div class="vacio">
+              <span class="glifo" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z" /></svg>
+              </span>
+              <h2>Nada por reclamar</h2>
+              <p>Cuando completes una misión, su premio te espera aquí.</p>
+            </div>
+          } @else {
+            <div class="sec-h">
+              <h2>Premios esperándote</h2>
+              <span><span class="num">{{ porReclamar().length }}</span> por reclamar</span>
+            </div>
+          }
+        }
+        @case ('hechas') {
+          @if (hechas().n === 0) {
+            <div class="vacio">
+              <span class="glifo" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 20h8" /></svg>
+              </span>
+              <h2>Aún no has completado ninguna</h2>
+              <p>Las misiones que reclames se quedan aquí.</p>
+            </div>
+          } @else {
+            <div class="sec-h">
+              <h2>Completadas</h2>
+              <span><span class="num">{{ hechas().n }}</span> en total</span>
+            </div>
+            <ul class="hechas">
+              @for (m of hechas().weekly; track m.id) {
+                <li class="hecha">
+                  <span class="hecha__ic" aria-hidden="true">✓</span>
+                  <span class="hecha__t"><b>{{ m.title }}</b><small>Reto semanal · se recoge en el pase</small></span>
+                  <a class="btn btn--ghost hecha__go" routerLink="/temporada">Ir al pase</a>
+                </li>
+              }
+              @for (c of hechas().claimed; track c.id) {
+                <li class="hecha">
+                  <span class="hecha__ic" aria-hidden="true">✓</span>
+                  <span class="hecha__t"><b>{{ c.title }}</b><small>{{ dateOf(c) }}</small></span>
+                  <span class="hecha__r num">+{{ c.reward.toLocaleString('es-ES') }}</span>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+
+      @if (visible().length > 0) {
+        <div class="lista">
+          @for (m of visible(); track m.id) {
+            <ng-container *ngTemplateOutlet="card; context: { $implicit: m, dest: false }" />
+          }
+        </div>
+        @if (list().length > visible().length) {
+          <button type="button" class="btn btn--ghost mas" (click)="more()">
+            Ver más · quedan <span class="num">{{ list().length - visible().length }}</span>
+          </button>
+        }
+      }
+    }
+  </div>
+</section>
+
+<ng-template #card let-m let-dest="dest">
+  <button type="button" class="mc" [class.mc--dest]="dest" [class.mc--r]="m.state === 'reclamar'" [attr.aria-label]="ariaOf(m)" (click)="open(m)">
+    <span class="mc__top">
+      <span class="badges" aria-hidden="true">
+        @for (g of m.games.slice(0, 3); track g) {
+          <span class="jb">{{ gameMark(g) }}</span>
+        }
+      </span>
+      <span class="mc__tipo">{{ typeLabel(m.type) }}</span>
+      @if (m.deadline) {
+        <span class="mc__plazo">{{ m.deadline }}</span>
+      }
+    </span>
+    <span class="mc__t">{{ m.title }}</span>
+    <span class="mc__prog">
+      <span class="bar" aria-hidden="true"><span [style.width.%]="pct(m)"></span></span>
+      <span class="num mc__n">{{ m.have.toLocaleString('es-ES') }}/{{ m.total.toLocaleString('es-ES') }}</span>
+    </span>
+    @if (dest && m.state === 'curso' && m.missing[0]?.card) {
+      <span class="minis" aria-hidden="true">
+        @for (f of m.missing.slice(0, 5); track f.key) {
+          @if (f.card?.image; as img) {
+            <img class="mini" [src]="img" alt="" loading="lazy" decoding="async" />
+          } @else {
+            <i class="mini"></i>
+          }
+        }
+        @if (m.total - m.have > 5) {
+          <span class="minis__mas num">+{{ m.total - m.have - 5 }}</span>
+        }
+      </span>
+    }
+    <span class="mc__pie">
+      <span class="premio">
+        @if (m.reward > 0) {
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor" /></svg>
+        }
+        {{ rewardText(m) }}
+      </span>
+      @if (m.state === 'reclamar') {
+        <span class="mc__cta">Reclamar</span>
+      } @else if (m.state === 'curso') {
+        <span class="mc__faltan">Faltan <span class="num">{{ (m.total - m.have).toLocaleString('es-ES') }}</span></span>
+      }
+    </span>
+  </button>
+</ng-template>
+
+@if (selected(); as d) {
+  <div class="scrim" (click)="close()" aria-hidden="true"></div>
+  <div #detail class="det" role="dialog" aria-modal="true" aria-labelledby="det-title">
+    <div class="det__top">
+      <button type="button" class="det__close" aria-label="Cerrar la misión" (click)="close()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      </button>
+      <span class="mc__tipo">{{ typeLabel(d.type) }}</span>
+      @if (d.deadline) {
+        <span class="mc__plazo">{{ d.deadline }}</span>
+      }
+    </div>
+    <div class="det__body">
+      <p class="det__juegos">
+        <span class="badges" aria-hidden="true">
+          @for (g of d.games.slice(0, 3); track g) {
+            <span class="jb">{{ gameMark(g) }}</span>
+          }
+        </span>
+        {{ gamesText(d) }}
+      </p>
+      <h2 id="det-title" class="det__t">{{ d.title }}</h2>
+      <p class="det__desc">{{ d.desc }}</p>
+
+      <div class="big">
+        <b class="num">{{ d.have.toLocaleString('es-ES') }}<span>/{{ d.total.toLocaleString('es-ES') }}</span></b>
+        <em>{{ d.have >= d.total ? 'Completa' : 'Te faltan ' + (d.total - d.have).toLocaleString('es-ES') }}</em>
+      </div>
+      <div class="bar bar--big" role="progressbar" [attr.aria-valuenow]="d.have" aria-valuemin="0" [attr.aria-valuemax]="d.total" [attr.aria-label]="'Progreso de la misión'">
+        <span [style.width.%]="pct(d)"></span>
+      </div>
+
+      <div class="pfila">
+        <small>Premio</small>
+        <span class="pfila__it">
+          <span class="ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor" /></svg>
+          </span>
+          {{ rewardText(d) }}
+        </span>
+      </div>
+
+      @if (d.owned.length > 0 || d.missing.length > 0) {
+        @if (d.owned.length > 0) {
+          <div class="seg" role="group" aria-label="Qué cartas ver">
+            <button type="button" [class.on]="seg() === 'f'" [attr.aria-pressed]="seg() === 'f'" (click)="seg.set('f')">Me faltan · <span class="num">{{ (d.total - d.have).toLocaleString('es-ES') }}</span></button>
+            <button type="button" [class.on]="seg() === 't'" [attr.aria-pressed]="seg() === 't'" (click)="seg.set('t')">Tengo · <span class="num">{{ d.owned.length.toLocaleString('es-ES') }}</span></button>
+          </div>
+        }
+        @if (seg() === 'f' || d.owned.length === 0) {
+          @if (d.missing.length === 0) {
+            <p class="det__ok">No te falta nada. {{ d.claimElsewhere ? 'Recógelo en el pase.' : 'Ya puedes reclamar el premio.' }}</p>
+          } @else {
+            @if (d.missing[0].card) {
+              <p class="det__nota">Te vale cualquiera: van de la más fácil a la más difícil.</p>
+            }
+            <ul class="faltan">
+              @for (f of d.missing.slice(0, missingShown()); track f.key) {
+                <li class="frow">
+                  @if (f.card?.image; as img) {
+                    <img class="mini" [src]="img" alt="" loading="lazy" decoding="async" />
+                  } @else {
+                    <i class="mini mini--paso" aria-hidden="true"></i>
+                  }
+                  <span class="frow__t">
+                    <b>{{ f.name }}</b>
+                    <small>{{ f.info }}</small>
+                    @if (f.cost) {
+                      <small class="frow__coste">Fabricar · <span class="num">{{ f.cost.toLocaleString('es-ES') }}</span> polvo</small>
+                    }
+                  </span>
+                  @if (f.go) {
+                    <button type="button" class="btn btn--ghost frow__go" [attr.aria-label]="f.go.label + ': ' + f.name" (click)="go(f.go.route, f.go.query)">{{ f.card ? 'Ver' : f.go.label }}</button>
+                  }
+                </li>
+              }
+            </ul>
+            @if (d.missing.length > missingShown()) {
+              <button type="button" class="btn btn--ghost mas" (click)="missingShown.set(missingShown() + 30)">
+                Ver más · quedan <span class="num">{{ d.missing.length - missingShown() }}</span>
+              </button>
+            }
+          }
+        } @else {
+          <ul class="tgrid" aria-label="Cartas que ya tienes">
+            @for (c of d.owned.slice(0, 48); track c.cardId) {
+              <li><img [src]="c.image" [alt]="c.name" loading="lazy" decoding="async" /></li>
+            }
+          </ul>
+          @if (d.owned.length > 48) {
+            <p class="det__nota">y <span class="num">{{ d.owned.length - 48 }}</span> más en tu colección</p>
+          }
+        }
+      }
+    </div>
+    <div class="det__pie">
+      @if (claimError(); as e) {
+        <p class="det__err" role="alert">{{ e }}</p>
+      }
+      @if (d.state === 'reclamar') {
+        <button type="button" class="btn btn--primary" [disabled]="claiming() || !missions.canClaim()" (click)="claim(d)">
+          {{ claiming() ? 'Reclamando…' : 'Reclamar premio' }}
+        </button>
+        @if (!missions.canClaim()) {
+          <small>Los premios de misiones llegan muy pronto.</small>
+        }
+      } @else if (d.state === 'hecha' && d.claimElsewhere) {
+        <button type="button" class="btn btn--primary" (click)="go(d.claimElsewhere.route)">{{ d.claimElsewhere.label }}</button>
+      } @else if (d.shortcut; as s) {
+        <button type="button" class="btn btn--primary" (click)="go(s.route, s.query)">{{ s.label }}</button>
+        @if (s.sub) {
+          <small>{{ s.sub }}</small>
+        }
+      }
+    </div>
+  </div>
+}
+
+@if (celebrated(); as c) {
+  <div class="claim" role="dialog" aria-modal="true" aria-labelledby="claim-title">
+    <div class="claim__in">
+      <span class="sello" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </span>
+      <p class="eyebrow">Misión completada</p>
+      <h2 id="claim-title" class="claim__t">{{ c.title }}</h2>
+      <div class="cl-it">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" fill="currentColor" /></svg></span>
+        <b class="num">+{{ c.reward.toLocaleString('es-ES') }}</b>
+        <span>polvo</span>
+      </div>
+      <p class="claim__resto">{{ restText() }}</p>
+      <div class="cl-btns">
+        @if (missions.claimableCount() > 0) {
+          <button type="button" class="btn btn--primary" (click)="seeClaimable()">Reclamar el siguiente</button>
+          <button type="button" class="btn btn--ghost" (click)="closeCelebration()">Seguir</button>
+        } @else {
+          <button type="button" class="btn btn--primary" (click)="closeCelebration()">Seguir</button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<p class="visually-hidden" aria-live="polite">{{ live() }}</p>

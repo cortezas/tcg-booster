@@ -2,7 +2,7 @@ import { GameCardComponent } from '../../shared/components/game-card/game-card.c
 import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
 import { setWweViewAsUser, wweViewAsUser } from '../../core/data/adapters/wwe/wwe.adapter';
 import { AuthService } from '../../core/auth/auth.service';
-import { ChangeDetectionStrategy, Component, computed, HostListener, inject, input, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, input, resource, signal, untracked } from '@angular/core';
 import { CardValuesService } from '../../core/economy/card-values.service';
 import { useCardPlaceholder } from '../../shared/card-placeholder';
 import { OfflineService } from '../../core/data/offline.service';
@@ -98,6 +98,18 @@ export class CollectionPage {
   readonly expansionId = input.required<string>();
   /** Query param `?de=usuario`: ver la colección de un amigo (solo lectura). */
   readonly de = input<string>();
+  /** Query param `?carta=<id>`: abre su ficha al cargar (atajo desde Misiones: ver o fabricar la que falta). */
+  readonly carta = input<string>();
+  private cartaOpened: string | null = null;
+  private readonly openCarta = effect(() => {
+    const id = this.carta();
+    const list = this.views();
+    if (!id || id === this.cartaOpened || list.length === 0) return;
+    const v = list.find((x) => x.card.id === id);
+    if (!v) return;
+    this.cartaOpened = id;
+    untracked(() => this.open(v));
+  });
 
   /** Colección del amigo en esta expansión (null = la mía). */
   protected readonly friend = resource({

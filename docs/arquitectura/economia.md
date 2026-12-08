@@ -280,6 +280,29 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
     avisar). Las exprés no avisan.
   - Las medallas de tasación del diseño quedan para más adelante.
 
+### Misiones (08-12-2026, fase 4 de «Bóveda · Tasación»; `core/missions`, `features/missions`, ruta `/misiones`)
+
+- **Motor puro** (`missions.ts`, con tests): `generateMissions` recibe el catálogo cargado (solo juegos y expansiones
+  que ya tienes empezados), la colección, las doradas, las tasaciones y lo reclamado. Ids estables
+  (`xt:<juego>:<exp>:<rareza>`, `ch:<juego>:<personaje>:<n>`…). Plantillas: por expansión (la mitad, completa y «todas
+  las <rareza>»), rareza en un juego (escalera 3→500), cartas distintas del juego, expansiones completas, holo inverso,
+  personajes (`CHARACTERS`, lista por juego; se buscan por nombre con límites de palabra), personaje en varios juegos
+  (`CROSS_CHARACTERS`), ilustradores (juegos con `artist` real), una de cada era y de cada año, doradas, notas ≥ 8 y
+  dieces. Las escaleras enseñan solo el siguiente peldaño sin reclamar. Solo salen misiones que se pueden completar con
+  lo cargado. Premio = polvo según la rareza de lo que pide (`MISSION_WEIGHT`, mín. 100, máx. 3.000).
+- **Retos semanales del pase** salen como misiones «Temporal» (con plazo); se recogen en el pase, no aquí.
+- **Servicio** (`missions.service.ts`): carga el catálogo de lo empezado (6 expansiones a la vez, caché del service
+  worker), y la shell lo pide 8 s después de entrar (contador del menú y aviso). Al abrir un sobre añade esa expansión.
+  Aviso flotante verde «¡Misión completada!» (solo cuando algo pasa de en curso a completa con todo ya cargado; no
+  sale en `/misiones`). Avisos de la shell por color: nivel = polvo, tasada = perla, misión = verde (`data-kind`).
+- **Reclamar**: con cuenta, `mission_claim(p_id, p_title, p_reward)` (migración `20261213000000_missions.sql`: tabla
+  `mission_claims`, una vez por misión, ≤ 3.000 por misión y ≤ 30.000 al día; mismo límite conocido que el pase: el
+  progreso lo calcula el cliente). Sin cuenta, localStorage `tb-missions` (`tb-missions-demo` en demo).
+- **Pantalla**: resumen, juego (`<app-dropdown>`), chips de tipo, pestañas En curso / Para reclamar / Completadas,
+  «Las 3 más cerca» y lista de 24 en 24. Detalle (pantalla completa en el móvil, panel de 560 px en el ordenador) con
+  «Me faltan» (de la más barata a la más cara, coste de fabricar y «Ver» → `/<juego>/<exp>?carta=<id>`, que abre su
+  ficha) y «Tengo». Pantalla de premio con sello y `aria-live`.
+
 ### Auditoría de trampas (05-12-2026)
 
 Producción revisada: las cartas de cada usuario cuadran con sus sobres (+ comprados, cambios, mercadillo), nadie ha

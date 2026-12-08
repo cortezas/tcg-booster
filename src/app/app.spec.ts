@@ -9,6 +9,7 @@ import { SeasonService } from './core/economy/season.service';
 import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
 import { EMPTY_WALLET } from './core/economy/dust';
+import { MissionsService } from './core/missions/missions.service';
 
 function config(supabase: boolean): AppConfig {
   return {
@@ -31,6 +32,7 @@ describe('App (navegación v2)', () => {
         { provide: APP_CONFIG, useValue: config(supabase) },
         { provide: CollectionService, useValue: { wallet: signal({ ...EMPTY_WALLET, dust: 12450 }) } },
         { provide: TradeService, useValue: { incomingPending: signal(0), load: () => Promise.resolve([]) } },
+        { provide: MissionsService, useValue: { notice: signal(null), claimableCount: signal(0), ensureLoaded: () => Promise.resolve(), dismissNotice: () => undefined } },
         // El pase depende de la colección: en este test basta con su cara pública.
         {
           provide: SeasonService,
@@ -76,7 +78,7 @@ describe('App (navegación v2)', () => {
     expect(text('.drawer .nav-link__label')).toEqual([
       'Juegos', 'Inventario', 'Buscar cartas', 'Contratos',
       'Social', 'Cambios', 'Duelos', 'Mercadillo',
-      'Pase de temporada', 'Tienda', 'Perfil',
+      'Pase de temporada', 'Misiones', 'Tienda', 'Perfil',
       'Ajustes', 'Cerrar sesión',
     ]);
   });

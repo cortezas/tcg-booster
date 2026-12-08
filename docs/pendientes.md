@@ -58,10 +58,13 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
    - [ ] Ambiente: nieve en la portada, aviso del evento.
 2. [ ] **Tasar cartas** (estilo PSA, diseño propio): fases 1 (funda 3D) y 2 (tasar, Mis tasaciones, revelado) hechas;
    detalle en `docs/arquitectura/economia.md`. Migración `20261210000000_grading.sql` aplicada en
-   producción el 07-12-2026. Fase 3 hecha (falta aplicar `20261211000000_grading_social.sql` y desplegar la Edge
-   Function `notify`). Falta: medallas de tasación y fase 4 (Misiones).
-3. [ ] **Misiones**: pantalla nueva en la barra lateral (Progreso) con cientos de retos de colección de todos los
-   juegos (cruzados, por rareza, por juego, temporales). Prompt B del mismo archivo.
+   producción el 07-12-2026. Fase 3 hecha y en producción (migración `20261211000000_grading_social.sql` aplicada y
+   `notify` desplegada el 07-12). Falta: medallas de tasación.
+3. [~] **Misiones** (fase 4, 08-12-2026, en `admin`): pantalla `/misiones` con cientos de misiones generadas del
+   catálogo; detalle en `docs/arquitectura/economia.md`. Falta: aplicar `20261213000000_missions.sql` (sin ella, con
+   cuenta no se puede reclamar), probar con una cuenta real, y más plantillas que piden datos nuevos (151 primeros con
+   nº de Pokédex, discografías, equipos/bandas, tipo/color, evento de Navidad, sociales) y premios de sobre/título/dorso.
+   - [x] Horas x2 de hits del admin (08-12-2026, en producción: `main` y migración `hit_boosts` aplicada).
 4. [ ] «Tu año en TCG Booster» (resumen estilo Wrapped), si da tiempo.
 5. [ ] Tocadiscos y estantería (pinchar tus vinilos, cajas de videojuegos en una estantería 3D).
 

@@ -27,6 +27,7 @@ import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
 import { GradingService } from './core/grading/grading.service';
 import { HitBoostsService } from './core/economy/hit-boosts.service';
+import { MissionsService } from './core/missions/missions.service';
 import { GradingRevealComponent } from './features/grading/grading-reveal.component';
 
 type NavGroupId = 'play' | 'community' | 'progress' | 'more';
@@ -76,6 +77,7 @@ const ICONS = {
   market: 'M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6',
   admin: 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z',
   out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  mission: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
 };
 
 @Component({
@@ -124,7 +126,7 @@ const ICONS = {
     @if (season.notice(); as n) {
       @if (!immersive()) {
         <!-- Aviso de subida de nivel: tarjeta flotante (abajo en el móvil, arriba a la derecha en el ordenador). -->
-        <div class="lvl-toast" role="status">
+        <div class="lvl-toast" data-kind="level" role="status">
           <span class="lvl-toast__badge" aria-hidden="true"><small>NIVEL</small><b class="num">{{ n.level }}</b></span>
           <span class="lvl-toast__text">
             <strong>¡Has subido al nivel {{ n.level }}!</strong>
@@ -145,8 +147,8 @@ const ICONS = {
     }
     @if (grading.notice(); as g) {
       @if (!immersive() && !season.notice()) {
-        <!-- Aviso de tasación lista: la misma tarjeta flotante que el de nivel. -->
-        <div class="lvl-toast" role="status">
+        <!-- Aviso de tasación lista: la misma tarjeta flotante que el de nivel, en perla. -->
+        <div class="lvl-toast" data-kind="graded" role="status">
           <span class="lvl-toast__badge lvl-toast__badge--slab" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M8 6h8M9 11h6v7H9z" /></svg>
           </span>
@@ -156,6 +158,24 @@ const ICONS = {
           </span>
           <button type="button" class="lvl-toast__go" (click)="grading.openReveal(g.id)">Revelar</button>
           <button type="button" class="lvl-toast__close" aria-label="Cerrar aviso" (click)="grading.dismissNotice()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+      }
+    }
+    @if (missions.notice(); as m) {
+      @if (!immersive() && !season.notice() && !grading.notice() && !onMissions()) {
+        <!-- Aviso de misión completada: la misma tarjeta flotante, en verde. -->
+        <div class="lvl-toast" data-kind="mission" role="status">
+          <span class="lvl-toast__badge lvl-toast__badge--icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
+          <span class="lvl-toast__text">
+            <strong>{{ m.count > 1 ? '¡' + m.count + ' misiones completadas!' : '¡Misión completada!' }}</strong>
+            <span>{{ m.count > 1 ? 'Tienes premios por reclamar' : m.title }}</span>
+          </span>
+          <a class="lvl-toast__go" routerLink="/misiones" (click)="missions.dismissNotice()">Reclamar</a>
+          <button type="button" class="lvl-toast__close" aria-label="Cerrar aviso" (click)="missions.dismissNotice()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
@@ -298,6 +318,19 @@ const ICONS = {
     </main>
   `,
   styles: `
+    /* Color de cada aviso: nivel = polvo, tasada = perla, misión = verde. */
+    .lvl-toast {
+      --toast-c: var(--dust);
+      --toast-ink: #2a1e00;
+    }
+    .lvl-toast[data-kind='graded'] {
+      --toast-c: var(--accent);
+      --toast-ink: var(--accent-ink);
+    }
+    .lvl-toast[data-kind='mission'] {
+      --toast-c: var(--success);
+      --toast-ink: #062615;
+    }
     .lvl-toast {
       position: fixed;
       z-index: 90;
@@ -311,7 +344,7 @@ const ICONS = {
       border-radius: 18px;
       background: var(--bg-elev);
       box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--dust) 35%, var(--border)),
+        inset 0 0 0 1px color-mix(in srgb, var(--toast-c) 35%, var(--border)),
         0 18px 40px rgb(0 0 0 / 0.55);
       animation: lvl-in 0.45s var(--ease-out);
     }
@@ -326,11 +359,12 @@ const ICONS = {
       justify-content: center;
       background: var(--bg);
       box-shadow:
-        inset 0 0 0 1.5px var(--dust),
-        0 0 18px color-mix(in srgb, var(--dust) 30%, transparent);
+        inset 0 0 0 1.5px var(--toast-c),
+        0 0 18px color-mix(in srgb, var(--toast-c) 30%, transparent);
     }
-    .lvl-toast__badge--slab {
-      color: var(--dust);
+    .lvl-toast__badge--slab,
+    .lvl-toast__badge--icon {
+      color: var(--toast-c);
     }
     .lvl-toast__go {
       border: 0;
@@ -340,7 +374,7 @@ const ICONS = {
       font-size: 0.5rem;
       letter-spacing: 0.12em;
       font-weight: 700;
-      color: var(--dust);
+      color: var(--toast-c);
     }
     .lvl-toast__badge b {
       font-family: var(--font-display);
@@ -367,8 +401,8 @@ const ICONS = {
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
-      background: var(--dust);
-      color: #2a1e00;
+      background: var(--toast-c);
+      color: var(--toast-ink);
       font-size: 0.8rem;
       font-weight: 700;
       text-decoration: none;
@@ -947,6 +981,7 @@ export class App {
   protected readonly season = inject(SeasonService);
   protected readonly grading = inject(GradingService);
   private readonly hitBoosts = inject(HitBoostsService);
+  protected readonly missions = inject(MissionsService);
 
   /** «Ver mis tasaciones» desde el revelado global: inventario → Tasadas. */
   protected gradingList(): void {
@@ -966,6 +1001,7 @@ export class App {
     const social = this.socialEnabled;
     const pending = social ? this.trades.incomingPending() : 0;
     const claimable = this.season.claimable().length;
+    const missionsReady = this.missions.claimableCount();
     const items: NavItem[] = [
       { label: 'Juegos', icon: ICONS.games, group: 'play', path: '/', exact: true, tab: 1 },
       { label: 'Inventario', icon: ICONS.inv, group: 'play', path: '/inventario', tab: 2 },
@@ -996,6 +1032,13 @@ export class App {
         // Sin Social (demo), el pase ocupa su pestaña.
         ...(social ? {} : { tab: 3 }),
         ...(claimable ? { tag: { text: 'Nivel', sr: `: ${claimable} premios por reclamar`, kind: 'new' as const } } : {}),
+      },
+      {
+        label: 'Misiones',
+        icon: ICONS.mission,
+        group: 'progress',
+        path: '/misiones',
+        ...(missionsReady ? { tag: { text: String(missionsReady), sr: ' premios de misiones por reclamar', kind: 'alert' as const } } : {}),
       },
       { label: 'Tienda', icon: ICONS.shop, group: 'progress', path: '/tienda' },
       { label: 'Perfil', icon: ICONS.user, group: 'progress', path: '/perfil', tab: 4 },
@@ -1029,6 +1072,8 @@ export class App {
     ),
     { initialValue: this.router.url },
   );
+  /** En Misiones no hace falta el aviso flotante de misión completada. */
+  protected readonly onMissions = computed(() => this.currentUrl().startsWith('/misiones'));
   /** Social: marcada en /social salvo con una pestaña que tiene su propia entrada (Cambios, Duelos, Mercadillo). */
   protected activeExcept(item: NavItem): boolean {
     const url = new URL(this.currentUrl(), 'http://x');
@@ -1108,6 +1153,9 @@ export class App {
         // Tasaciones: para avisar de las que quedan listas estés donde estés.
         if (this.grading.available()) this.grading.ensureLoaded();
         this.hitBoosts.start();
+        // Misiones: el catálogo de lo empezado se carga sin prisa (está en caché del service worker), para el contador
+        // del menú y el aviso de «¡Misión completada!» al abrir sobres.
+        setTimeout(() => void this.missions.ensureLoaded(), 8000);
         // Contador de cambios por responder (pestaña Social y "Cambios" del menú).
         if (this.socialEnabled) void this.trades.load().catch(() => undefined);
       })

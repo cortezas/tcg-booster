@@ -84,6 +84,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/season/season.page').then((m) => m.SeasonPage),
       },
       {
+        path: 'misiones',
+        data: { main: 'Misiones' },
+        title: 'Misiones · TCG Booster',
+        loadComponent: () => import('./features/missions/missions.page').then((m) => m.MissionsPage),
+      },
+      {
         path: 'buscar',
         data: { main: 'Buscar' },
         title: 'Buscar · TCG Booster',
