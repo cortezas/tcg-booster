@@ -1497,3 +1497,17 @@ label.btn:focus-within {
     outline-offset: 3px;
   }
 }
+
+// Videojuego: una sola caja 3D de verdad (cubo CSS). Al girar la ficha se ven su lomo, cantos y trasera de verdad;
+// la cara de atrás sobra. Toda la cadena hasta la caja va en `preserve-3d` (si no, la caja se aplanaba como una lámina).
+.flip.is-solid {
+  .face--front {
+    transform-style: preserve-3d;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    visibility: visible;
+  }
+  .face--back {
+    display: none;
+  }
+}

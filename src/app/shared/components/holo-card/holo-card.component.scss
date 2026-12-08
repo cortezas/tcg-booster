@@ -1287,3 +1287,17 @@ $art-window: ellipse 50% 27% at 50% calc((var(--art-top) + var(--art-bottom)) / 
 // Bolsa de LEGO: el SVG ya es la bolsa (plástico translúcido sobre fondo transparente).
 :host(.is-bag) .holo__img { object-fit: contain; }
 :host(.is-bag) :is(.holo__shine, .holo__glare, .holo__frame, .holo__sparkles, .holo__streak) { display: none; }
+
+// Caja de videojuego: la cadena hasta el cubo CSS va en `preserve-3d` y sin `filter`/`isolation` (aplanan el 3D: al
+// girar la ficha la caja salía como una lámina). El gris de «Te falta» lo pinta la caja en cada cara (`--case-filter`).
+:host(.is-boxed) {
+  transform-style: preserve-3d;
+}
+:host(.is-boxed) .holo__face {
+  transform-style: preserve-3d;
+  isolation: auto;
+  filter: none !important;
+}
+:host(.is-boxed.is-missing) {
+  --case-filter: grayscale(1) brightness(0.5);
+}

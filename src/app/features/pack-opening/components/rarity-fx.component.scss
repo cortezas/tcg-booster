@@ -660,7 +660,13 @@
   }
 }
 
-// Cajas de videojuego: sin el filo con forma de carta alrededor.
-:host(.no-rim) .rim {
+// Caja de videojuego (`box`): ocupa ~76 % de la carta y va algo a la derecha (`app-game-card` `.case`). La luz y las
+// partículas se encogen a ella; el filo, el contorno y lo recortado a la carta (barridos, escáner) no se pintan: con la
+// caja girada quedaba un rectángulo de carta detrás o encima.
+:host(.is-box) {
+  scale: 0.76;
+  translate: 2% 0;
+}
+:host(.is-box) :is(.rim, .inner, .trace) {
   display: none;
 }

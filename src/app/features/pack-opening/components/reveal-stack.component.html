@@ -39,10 +39,10 @@
         <!-- Firma de la rareza: capas detrás de la carta (preaviso de la de debajo, o la fase de la actual). -->
         @if (fxPhase(i); as ph) {
           @for (k of [fxKey(i)]; track k) {
-            <app-rarity-fx layer="back" [noRim]="!!item.pulled.card.videogame" [tier]="item.pulled.tier" [phase]="ph" />
+            <app-rarity-fx layer="back" [box]="!!item.pulled.card.videogame" [tier]="item.pulled.tier" [phase]="ph" />
           }
         } @else if (isNextHit(i)) {
-          <app-rarity-fx layer="back" [noRim]="!!item.pulled.card.videogame" [tier]="item.pulled.tier" phase="omen" />
+          <app-rarity-fx layer="back" [box]="!!item.pulled.card.videogame" [tier]="item.pulled.tier" phase="omen" />
         }
         <div class="flipper" [class.is-face-up]="isFaceUp(i)">
           @if (item.pulled.card.bloques) {
@@ -73,7 +73,7 @@
         </div>
         @if (fxPhase(i); as ph) {
           @for (k of [fxKey(i)]; track k) {
-            <app-rarity-fx layer="front" [noRim]="!!item.pulled.card.videogame" [tier]="item.pulled.tier" [phase]="ph" />
+            <app-rarity-fx layer="front" [box]="!!item.pulled.card.videogame" [tier]="item.pulled.tier" [phase]="ph" />
           }
         }
       </div>

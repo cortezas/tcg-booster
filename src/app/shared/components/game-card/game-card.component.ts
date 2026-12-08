@@ -440,6 +440,7 @@ export { boxPlatform } from '../../../core/data/platforms';
     .side {
       position: absolute;
       backface-visibility: hidden;
+      filter: var(--case-filter, none);
       background: var(--case);
     }
     .side--front,

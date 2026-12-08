@@ -12,14 +12,14 @@ import { FxPhase, fxSpec } from './rarity-fx';
 @Component({
   selector: 'app-rarity-fx',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'aria-hidden': 'true', '[attr.data-layer]': 'layer()', '[class.no-rim]': 'noRim()' },
+  host: { 'aria-hidden': 'true', '[attr.data-layer]': 'layer()', '[class.is-box]': 'box()' },
   templateUrl: './rarity-fx.component.html',
   styleUrl: './rarity-fx.component.scss',
 })
 export class RarityFxComponent {
   readonly tier = input.required<RarityTier>();
-  /** Sin el filo con forma de carta (cajas de videojuego: no son cartas). */
-  readonly noRim = input(false);
+  /** Caja de videojuego (no es una carta): los efectos se encogen a la caja y sin las capas con forma de carta. */
+  readonly box = input(false);
   readonly phase = input.required<FxPhase>();
   readonly layer = input<'back' | 'front'>('front');
 
