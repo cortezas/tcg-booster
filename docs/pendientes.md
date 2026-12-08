@@ -95,7 +95,7 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
      coleccionista, Arquitectura, Skylines, Castillo, Piratas, Harry Potter, El Señor de los Anillos), modelos en
      `.mpd.gz` y fotos estáticas. No hay Piratas del Caribe ni One Piece en el OMR; Dragon Wagon (6056) se quedó fuera
      (le falta una pieza en la biblioteca).
-   - [ ] `card-values.sql` con las 11 expansiones de LEGO: **pendiente de aplicar** en producción (pedir OK).
+   - [x] `card-values.sql` con las 11 expansiones de LEGO **aplicado** en producción el 08-12-2026 (con OK).
    - [ ] Quedan en el OMR: Town 260, Technic 184, Creator 148, Space 128, Racers 84, City 71, Train 68, BrickHeadz 76…
      (mismo proceso; ver `docs/arquitectura/juegos.md` → LEGO).
    - [ ] Del diseño falta: revelado propio de bolsas (rasgar cada bolsa y que caigan las piezas), inventario de
