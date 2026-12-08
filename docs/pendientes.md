@@ -85,7 +85,7 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
    - [x] LEGO como colección (08-12-2026, solo admin): bolsas en el «Sobre de LEGO», ficha con «Tus bolsas x/y»,
      `/montar/<set>` bloqueado hasta tener todas, misiones por set y **Vitrina** en el menú lateral. Las bolsas se ven
      como bolsas (rejilla, sobre, revelado). Ver `docs/arquitectura/juegos.md` → LEGO.
-   - [ ] Aplicar `supabase/card-values.sql` en producción (valores de LEGO; pedir permiso).
+   - [x] `supabase/card-values.sql` con los valores de LEGO **aplicado** en producción el 08-12-2026 (con OK).
    - [ ] Del diseño falta: revelado propio de bolsas (rasgar cada bolsa y que caigan las piezas), inventario de
      bolsas, minifiguras y «Compartir en el muro». Más sets: descargar la biblioteca de piezas de LDraw (pedir permiso).
    - [ ] Hacer públicos (quitar `adminOnly`) LEGO, vinilos, videojuegos y CS2 si van a salir el jueves.
