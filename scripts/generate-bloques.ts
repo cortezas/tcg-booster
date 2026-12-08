@@ -28,10 +28,44 @@ interface SetDef {
 
 /** Una expansión por tema grande (Star Wars, Ciudad, Espacio…), cada una con su sobre. */
 const EXPANSIONS = [
-  { id: 'star-wars', name: 'Star Wars', releaseDate: '2026-12-08' },
-  { id: 'ciudad', name: 'Ciudad', releaseDate: '2026-12-08' },
-  { id: 'espacio', name: 'Espacio clásico', releaseDate: '2026-12-08' },
+  // Colores de la placa de tacos de la portada del sobre: base y dos de acento.
+  { id: 'star-wars', name: 'Star Wars', releaseDate: '2026-12-08', plate: '#23262f', accents: ['#f2c14e', '#d9dde6'] },
+  { id: 'ciudad', name: 'Ciudad', releaseDate: '2026-12-08', plate: '#c8312b', accents: ['#f2c14e', '#f4f1ea'] },
+  { id: 'espacio', name: 'Espacio clásico', releaseDate: '2026-12-08', plate: '#2457b5', accents: ['#9aa3b5', '#f2c14e'] },
 ];
+
+/**
+ * Portada del sobre de una expansión: una placa vista desde arriba, toda de tacos, del color del tema y con una
+ * banda diagonal de tacos de acento (diseño propio; sin logos ni personajes).
+ */
+function coverSvg(exp: (typeof EXPANSIONS)[number]): string {
+  const step = 70;
+  const studs: string[] = [];
+  for (let row = 0; row < 13; row++) {
+    for (let col = 0; col < 9; col++) {
+      const cx = 35 + col * step;
+      const cy = 35 + row * step;
+      const d = row - col; // diagonal
+      const fill = d === 3 || d === 4 ? exp.accents[0] : (row * 7 + col * 3) % 11 === 0 ? exp.accents[1] : '';
+      studs.push(
+        `<g${fill ? ` fill="${fill}"` : ''}><circle cx="${cx + 3}" cy="${cy + 5}" r="24" fill="#000" opacity="0.35"/>` +
+          `<circle cx="${cx}" cy="${cy}" r="24"${fill ? '' : ' fill="url(#stud)"'}/>` +
+          `<circle cx="${cx}" cy="${cy}" r="24" fill="url(#shine)"/></g>`,
+      );
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880" width="630" height="880">
+<defs>
+<radialGradient id="stud" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity="0.18"/><stop offset="1" stop-color="#000" stop-opacity="0.12"/></radialGradient>
+<radialGradient id="shine" cx="35%" cy="30%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></linearGradient>
+</defs>
+<rect width="630" height="880" fill="${exp.plate}"/>
+<g fill="${exp.plate}">${studs.join('')}</g>
+<rect width="630" height="880" fill="url(#fade)"/>
+</svg>
+`;
+}
 
 /** Modelos de LDraw.org (CC BY 2.0) empaquetados en los ejemplos de three.js r171. */
 const SETS: SetDef[] = [
@@ -117,8 +151,8 @@ function bagSvg(set: SetDef, n: number, bags: number, rarity: string, closed = f
   const closedLabel = `<rect x="150" y="210" width="330" height="170" rx="18" fill="#ece8e1"/>
 <circle cx="230" cy="295" r="56" fill="#0a0c12"/>
 <text x="230" y="318" text-anchor="middle" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#ece8e1">?</text>
-<text x="306" y="286" font-family="system-ui, sans-serif" font-size="30" font-weight="800" fill="#0a0c12">LEGO</text>
-<text x="306" y="324" font-family="ui-monospace, monospace" font-size="19" font-weight="700" fill="#3a3f4b">BOLSA CERRADA</text>`;
+<text x="306" y="286" font-family="system-ui, sans-serif" font-size="28" font-weight="800" fill="#0a0c12">Sorpresa</text>
+<text x="306" y="324" font-family="ui-monospace, monospace" font-size="19" font-weight="700" fill="#3a3f4b">¿Qué set será?</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880" width="630" height="880">
 <defs>
 <radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${glow}" stop-opacity="0.35"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
@@ -147,6 +181,9 @@ function main(): void {
   mkdirSync(join(dataDir, 'cards'), { recursive: true });
   mkdirSync(bagDir, { recursive: true });
   writeFileSync(join(bagDir, 'bolsa.svg'), bagSvg(SETS[0], 0, 0, '', true));
+  const coverDir = join(root, 'public/bloques/sobres');
+  mkdirSync(coverDir, { recursive: true });
+  for (const exp of EXPANSIONS) writeFileSync(join(coverDir, `${exp.id}.svg`), coverSvg(exp));
 
   const sets = [];
   let total = 0;
@@ -194,7 +231,7 @@ function main(): void {
       releaseDate: exp.releaseDate,
       logoUrl: '',
       symbolUrl: '',
-      coverUrl: 'bloques/bolsas/bolsa.svg',
+      coverUrl: `bloques/sobres/${exp.id}.svg`,
       totalCards: cards.length,
     });
   }

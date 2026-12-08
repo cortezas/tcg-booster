@@ -1,7 +1,7 @@
 import { Card } from '../models';
-import { coverCard, LEGO_CLOSED_BAG } from '../pack/pack-art';
+import { coverCard, legoCover } from '../pack/pack-art';
 import { shelfState } from '../../features/vitrina/vitrina.page';
-import { bagProgress, legoBagIds, legoSets } from './lego';
+import { bagProgress, legoBagIds, legoSetStatus, legoSets, setsCompletedBy } from './lego';
 import starWars from '../../../assets/data/lego/cards/star-wars.json';
 import ciudad from '../../../assets/data/lego/cards/ciudad.json';
 import espacio from '../../../assets/data/lego/cards/espacio.json';
@@ -48,10 +48,24 @@ describe('LEGO', () => {
     for (const s of legoSets(cards)) expect(new Set(cards.filter((c) => c.bloques?.set === s.id).map((c) => c.expansionId)).size).toBe(1);
   });
 
-  it('el sobre de LEGO lleva la bolsa cerrada genérica de portada', () => {
+  it('el sobre de LEGO lleva de portada la placa de su tema', () => {
     const cover = coverCard([bag('faro', 1, 2, 'Rara')], () => 'rare', 'serie-1');
-    expect(cover?.imageSmall).toBe(LEGO_CLOSED_BAG);
-    expect(cover?.imageLarge).toBe(LEGO_CLOSED_BAG);
+    expect(cover?.imageSmall).toBe(legoCover('serie-1'));
+    expect(cover?.imageLarge).toBe('bloques/sobres/serie-1.svg');
+  });
+
+  it('setsCompletedBy: solo los sets que el sobre completa (alguna bolsa nueva y ya están todas)', () => {
+    const sets = legoSets([bag('faro', 1, 2), bag('faro', 2, 2), bag('radar', 1, 2), bag('radar', 2, 2), bag('coche', 1, 2), bag('coche', 2, 2)]);
+    const have = new Set(['bq-faro-1', 'bq-faro-2', 'bq-radar-1', 'bq-radar-2', 'bq-coche-1']);
+    const count = (id: string) => (have.has(id) ? 1 : 0);
+    // faro: completo con una bolsa nueva; radar: completo pero ya lo estaba; coche: le falta una.
+    expect(setsCompletedBy(sets, new Set(['bq-faro-2', 'bq-coche-1']), count)).toEqual(['faro']);
+  });
+
+  it('legoSetStatus: bolsas que tienes y estado', () => {
+    const [faro] = legoSets([bag('faro', 1, 2), bag('faro', 2, 2)]);
+    expect(legoSetStatus(faro, (id) => (id === 'bq-faro-1' ? 1 : 0), null, 0)).toEqual({ state: 'falta', bagsOwned: 1, missing: 1, best: null, placed: 0 });
+    expect(legoSetStatus(faro, () => 1, null, 3).state).toBe('medias');
   });
 
   it('shelfState: montado > falta > a medias > lista', () => {

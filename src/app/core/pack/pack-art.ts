@@ -10,6 +10,11 @@ import { PulledCard } from './pack-opener';
 /** Bolsa de LEGO cerrada, sin número (la genera `scripts/generate-bloques.ts`). */
 export const LEGO_CLOSED_BAG = 'bloques/bolsas/bolsa.svg';
 
+/** Portada del sobre de una expansión de LEGO: placa de tacos del color del tema (`scripts/generate-bloques.ts`). */
+export function legoCover(expansionId: string): string {
+  return `bloques/sobres/${expansionId}.svg`;
+}
+
 const COVER_PREFERENCE: readonly RarityTier[] = ['special', 'illustration', 'ultra', 'hyper', 'holo', 'rare'];
 
 export function coverCard(
@@ -17,9 +22,9 @@ export function coverCard(
   tierOf: (rarity: string) => RarityTier,
   expansionId: string,
 ): Card | null {
-  // LEGO: el sobre lleva una bolsa cerrada genérica (una bolsa concreta, recortada, se veía a medias).
+  // LEGO: el sobre lleva la placa de tacos del color de su tema (una bolsa concreta, recortada, se veía a medias).
   const bag = cards.find((c) => c.bloques);
-  if (bag) return { ...bag, imageSmall: LEGO_CLOSED_BAG, imageLarge: LEGO_CLOSED_BAG };
+  if (bag) return { ...bag, imageSmall: legoCover(bag.expansionId), imageLarge: legoCover(bag.expansionId) };
   // Como los sobres reales: un Pokémon (o personaje), no un entrenador ni una energía.
   // (Ojo: la ingesta de TCGdex marca también entrenadores como "Pokémon"; los nombres con
   // posesivo — "Gladion's Final Battle" — son casi siempre entrenadores.)

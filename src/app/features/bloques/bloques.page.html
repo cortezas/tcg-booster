@@ -8,19 +8,14 @@
       <h1 class="hd__name">{{ current()?.name ?? 'LEGO' }}</h1>
       <span class="hd__sub">
         @if (unlocked()) {
-          <span class="only-m">{{ mode() === 'montar' ? 'Montarlo yo' : 'Ver montaje' }} · <span class="num">Paso {{ step() + 1 }} de {{ steps() }}</span></span>
+          <span class="only-m">Montarlo yo · <span class="num">Paso {{ step() + 1 }} de {{ steps() }}</span></span>
         } @else {
           <span class="only-m">LEGO · {{ current()?.theme }}</span>
         }
         <span class="only-d">LEGO · {{ current()?.theme }} · <span class="num">{{ current()?.pieces }}</span> piezas</span>
       </span>
     </div>
-    @if (unlocked()) {
-    <div class="seg only-d" role="group" aria-label="Modo">
-      <button type="button" [attr.aria-pressed]="mode() === 'montar'" (click)="setMode('montar')">Montarlo yo</button>
-      <button type="button" [attr.aria-pressed]="mode() === 'ver'" (click)="setMode('ver')">Ver montaje</button>
-    </div>
-    }
+    <!-- Solo «Montarlo yo»: el montaje automático («Ver montaje») se quitó a petición del usuario (08-12-2026). -->
     @if (unlocked() && mode() === 'montar') {
       <span class="pill only-d">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1 0 8z M9.5 13.5l2 2 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -48,7 +43,6 @@
           }
           @if (!unlocked()) {
           } @else if (mode() === 'montar') {
-            <button type="button" role="menuitem" class="menu__i" (click)="setMode('ver')">Ver montaje</button>
             <button type="button" role="menuitem" class="menu__i" [disabled]="loading()" (click)="startBuild(true)">Empezar de cero</button>
           } @else {
             <button type="button" role="menuitem" class="menu__i" (click)="setMode('montar')">Montarlo yo</button>
@@ -77,7 +71,8 @@
       }
       <!-- Escenario 3D: nada tapa el centro; los controles van en las esquinas o abajo -->
       <div class="stage" role="img" [attr.aria-label]="'Modelo 3D de ' + (current()?.name ?? 'LEGO') + (unlocked() && mode() === 'montar' && !done() ? ' con las siluetas del paso ' + (step() + 1) : '')">
-        <canvas #cv class="stage__cv"></canvas>
+        <!-- Sin todas las bolsas, el set se ve en silueta (no se destripa cómo es hasta montarlo). -->
+        <canvas #cv class="stage__cv" [class.is-silhouette]="!unlocked()"></canvas>
 
         @if (loading()) {
           <div class="stage__msg" role="status">
@@ -245,10 +240,6 @@
               <h2 class="card__t"><span class="only-m">Piezas del paso {{ step() + 1 }}</span><span class="only-d">Piezas de este paso</span></h2>
               <span class="dim small"><b class="num">{{ stepPlaced() }}</b> de <span class="num">{{ stepTotal() }}</span> puestas</span>
             </div>
-            <button type="button" class="bs only-m" (click)="setMode('ver')">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
-              Ver montaje
-            </button>
           </div>
           <ul class="tray__list">
             @for (t of tray(); track t.kind) {
@@ -323,7 +314,6 @@
           </div>
           <div class="win__acts">
             <button type="button" class="bp" (click)="startBuild(true)">Montarlo otra vez</button>
-            <button type="button" class="bs" (click)="setMode('ver')">Ver montaje</button>
             <button type="button" class="link" (click)="menu.set(true)">Montar otro set</button>
           </div>
         </section>

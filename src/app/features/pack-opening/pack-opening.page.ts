@@ -1,3 +1,4 @@
+import { LegoSetsComponent } from '../../shared/components/lego-sets/lego-sets.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, resource, signal, untracked, DestroyRef } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
@@ -46,7 +47,7 @@ type Stage = 'loading' | 'sealed' | 'revealing' | 'summary' | 'error';
 
 @Component({
   selector: 'app-pack-opening-page',
-  imports: [VinylComponent, IsVinylPipe, RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, CajaRuletaComponent, CajaResumenComponent, FitPackDirective, SeriesLabelPipe, RarityLabelPipe],
+  imports: [LegoSetsComponent, VinylComponent, IsVinylPipe, RouterLink, BoosterBoxComponent, BoosterPackComponent, RevealStackComponent, FanRevealComponent, DuelRevealComponent, PackSummaryComponent, CajaRuletaComponent, CajaResumenComponent, FitPackDirective, SeriesLabelPipe, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pack-opening.page.html',
   styleUrl: './pack-opening.page.scss',
@@ -143,6 +144,8 @@ export class PackOpeningPage {
   protected readonly batchIndex = signal(0);
   /** Cartas de todos los sobres de la tanda (para el resumen conjunto). */
   protected readonly batchItems = signal<RevealItem[]>([]);
+  /** Bolsas de LEGO nuevas de este sobre (para avisar de los sets que completa). */
+  protected readonly newBagIds = computed(() => this.batchItems().filter((i) => i.isNew).map((i) => i.pulled.card.id));
   protected readonly batchGods = signal(0);
 
   constructor() {

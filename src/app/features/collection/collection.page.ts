@@ -1,3 +1,4 @@
+import { LegoSetsComponent } from '../../shared/components/lego-sets/lego-sets.component';
 import { GameCardComponent } from '../../shared/components/game-card/game-card.component';
 import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
 import { setWweViewAsUser, wweViewAsUser } from '../../core/data/adapters/wwe/wwe.adapter';
@@ -58,7 +59,7 @@ interface CardView {
 
 @Component({
   selector: 'app-collection-page',
-  imports: [GameCardComponent, RouterLink, CardDetailComponent, RarityLabelPipe, SeriesLabelPipe, PackThumbComponent, ArmaTileComponent, CajaArtComponent, InspeccionComponent, VinylComponent],
+  imports: [LegoSetsComponent, GameCardComponent, RouterLink, CardDetailComponent, RarityLabelPipe, SeriesLabelPipe, PackThumbComponent, ArmaTileComponent, CajaArtComponent, InspeccionComponent, VinylComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection.page.html',
   styleUrl: './collection.page.scss',

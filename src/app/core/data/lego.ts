@@ -54,6 +54,35 @@ export function bagProgress(bagIds: readonly string[], count: (id: string) => nu
   return { have, owned, missing: bagIds.length - owned };
 }
 
+/** Estado de un set: `montado` (lo has terminado alguna vez), `medias`, `lista` (todas las bolsas) o `falta`. */
+export type LegoSetState = 'montado' | 'medias' | 'lista' | 'falta';
+
+/** Estado de un set (puro, para los tests). */
+export function shelfState(best: number | null, placed: number, missingBags: number): LegoSetState {
+  if (best) return 'montado';
+  if (missingBags > 0) return 'falta';
+  return placed > 0 ? 'medias' : 'lista';
+}
+
+export interface LegoSetStatus {
+  state: LegoSetState;
+  bagsOwned: number;
+  missing: number;
+  best: number | null;
+  placed: number;
+}
+
+/** Bolsas y estado de un set con tu colección, tu récord y lo que llevas montado. */
+export function legoSetStatus(set: LegoSet, count: (id: string) => number, best: number | null, placed: number): LegoSetStatus {
+  const bags = bagProgress(set.bagIds, count);
+  return { state: shelfState(best, placed, bags.missing), bagsOwned: bags.owned, missing: bags.missing, best, placed };
+}
+
+/** Sets que este sobre ha completado: todas sus bolsas en la colección y alguna era nueva en el sobre. */
+export function setsCompletedBy(sets: readonly LegoSet[], newIds: ReadonlySet<string>, count: (id: string) => number): string[] {
+  return sets.filter((s) => s.bagIds.some((id) => newIds.has(id)) && bagProgress(s.bagIds, count).missing === 0).map((s) => s.id);
+}
+
 /** Sets de la colección LEGO (todas sus expansiones). */
 export async function loadLegoSets(catalog: CatalogService): Promise<{ sets: LegoSet[]; expansionId: string }> {
   const exps = await catalog.expansions('lego');

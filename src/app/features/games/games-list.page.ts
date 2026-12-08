@@ -1,3 +1,5 @@
+import { LegoSetsComponent } from '../../shared/components/lego-sets/lego-sets.component';
+import { legoCover } from '../../core/pack/pack-art';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, resource, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -53,7 +55,7 @@ interface GameTile {
  */
 @Component({
   selector: 'app-games-list-page',
-  imports: [RouterLink, CardFanComponent, NgTemplateOutlet, PackThumbComponent],
+  imports: [LegoSetsComponent, RouterLink, CardFanComponent, NgTemplateOutlet, PackThumbComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './games-list.page.html',
   styleUrl: './games-list.page.scss',
@@ -195,6 +197,9 @@ export class GamesListPage {
     loader: () => this.collection.recentOpenings(40),
   });
 
+  /** LEGO visible (hoy solo para admin): la tira de sets listos para montar. */
+  protected readonly legoOn = computed(() => !isHiddenGame('lego', this.auth.isAdmin()));
+
   protected readonly recent = computed((): RecentExpansion[] => {
     const seen = new Set<string>();
     const out: RecentExpansion[] = [];
@@ -237,6 +242,8 @@ export class GamesListPage {
         out.push(r);
       }
     }
+    // LEGO: la placa de tacos de su tema (una bolsa recortada quedaba fea).
+    for (const r of out) if (r.gameId === 'lego') r.art = legoCover(r.expansionId);
     return out;
   });
 

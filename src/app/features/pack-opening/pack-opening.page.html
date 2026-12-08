@@ -257,6 +257,10 @@
             (again)="again()"
           />
         } @else {
+        @if (gameId() === 'lego') {
+          <!-- LEGO: si el sobre ha completado algún set, acceso directo para montarlo. -->
+          <app-lego-sets class="lego-done" [newBags]="newBagIds()" title="¡Ya puedes montarlo!" />
+        }
         <app-pack-summary
           [items]="batchItems()"
           [gameId]="gameId()"

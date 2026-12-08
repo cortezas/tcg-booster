@@ -2,14 +2,14 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, e
 import { RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
-import { LegoSet, bagProgress, loadLegoSets } from '../../core/data/lego';
+import { LegoSet, LegoSetState, bagProgress, loadLegoSets, shelfState } from '../../core/data/lego';
 import { LEGO_RARITY_TIERS } from '../../core/data/adapters/lego/lego-rarities';
 import { CollectionService } from '../../core/collection/collection.service';
 import { RarityTier } from '../../core/models';
 import { clock, readBest, readSave } from '../bloques/bloques-save';
 import type { BloquesViewer } from '../bloques/bloques-viewer';
 
-type ItemState = 'montado' | 'medias' | 'lista' | 'falta';
+type ItemState = LegoSetState;
 
 interface ShelfItem {
   set: LegoSet;
@@ -26,12 +26,7 @@ interface Shelf {
   built: number;
 }
 
-/** Estado de un set en la vitrina (puro, para los tests). */
-export function shelfState(best: number | null, placed: number, missingBags: number): ItemState {
-  if (best) return 'montado';
-  if (missingBags > 0) return 'falta';
-  return placed > 0 ? 'medias' : 'lista';
-}
+export { shelfState };
 
 /**
  * Vitrina (08-12-2026, en el menú lateral; en pruebas solo el admin): el sitio para ver lo que has «construido».

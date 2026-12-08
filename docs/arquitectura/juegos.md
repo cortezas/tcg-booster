@@ -491,6 +491,14 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 - **Vitrina** (`/vitrina`, menú lateral, de momento solo admin): baldas por tema a todo el ancho con lo montado (foto
   3D, abre un visor), a medias, listo para montar y en silueta lo que falta (`shelfState`). Pensada para que entren
   más cosas además de LEGO. La foto de cada set sale de `renderSetThumb` (caché en `localStorage`).
+- Portada del sobre y de cada expansión: una placa de tacos del color del tema (`public/bloques/sobres/<exp>.svg`,
+  `legoCover`); también en «Seguir» de Juegos. Al rasgar asoman bolsas «Sorpresa» (`bolsa.svg`).
+- Sin spoilers ni montaje automático (08-12-2026, a petición del usuario): solo «Montarlo yo» (se quitó «Ver
+  montaje»); un set sin todas sus bolsas se ve en silueta en `/montar/<set>`, y en la Vitrina todo lo no montado sale
+  en silueta (la foto de verdad, al montarlo).
+- **Sets listos para montar** (`shared/components/lego-sets`, `legoSetStatus`, `setsCompletedBy`): tira con foto,
+  bolsas y acceso directo en la colección de cada expansión (todos sus sets, primero los listos), en Juegos («Listos
+  para montar», solo si hay alguno) y al terminar un sobre («¡Ya puedes montarlo!» con los sets que ese sobre completa).
 - `/bloques` redirige a `/vitrina`.
 
 #### Montaje en 3D (prueba técnica del 08-12-2026)

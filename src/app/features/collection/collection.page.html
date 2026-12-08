@@ -236,6 +236,10 @@
       <!-- Cartas -->
       <section class="cards" aria-label="Cartas">
         <div class="cards__bar">
+          @if (gameId() === 'lego') {
+            <!-- LEGO: qué sets de esta expansión puedes montar ya (y cuánto te falta del resto). -->
+            <app-lego-sets [expansionId]="expansionId()" />
+          }
           <div class="tabs" role="tablist" aria-label="Cartas de la expansión">
             <button type="button" role="tab" [attr.aria-selected]="ownership() === 'all'" [class.active]="ownership() === 'all'" (click)="ownership.set('all')">
               <span>Todas</span><span class="num tabs__n">{{ total() }}</span>

@@ -125,6 +125,11 @@
     }
   </div>
 
+  @if (legoOn()) {
+    <!-- LEGO: los sets que ya puedes montar, con acceso directo (no sale nada si no hay ninguno). -->
+    <app-lego-sets onlyReady />
+  }
+
   <!-- Mis juegos: los que tienen cartas tuyas. -->
   @if (mine().length) {
     <section class="mine" aria-labelledby="mine-title">

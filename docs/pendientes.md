@@ -89,6 +89,12 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
    - [x] 16 sets en 3 expansiones (Star Wars, Ciudad, Espacio clásico), AT-ST UCS de 1.065 piezas, rareza «Mítica» y
      placa de LEGO en Juegos (08-12-2026).
    - [x] `card-values.sql` con las 3 expansiones de LEGO **aplicado** en producción el 08-12-2026 (con OK).
+   - [x] Sobres con placa de tacos por tema, sets listos para montar (expansión, Juegos y al acabar un sobre), sin «Ver
+     montaje» y con siluetas hasta montarlo (08-12-2026).
+   - [ ] Más sets: el repositorio oficial de LDraw (OMR, library.ldraw.org/omr) tiene 1.494 modelos: Town 260, Technic
+     184, Creator 148, Space 128, Star Wars 81, City 71, Train 68, Architecture 48, Castle 27, Harry Potter 7, Pirates
+     7, El Hobbit y El Señor de los Anillos 5… No hay Piratas del Caribe ni One Piece. Hace falta bajar la biblioteca de
+     piezas (complete.zip) y los modelos y empaquetarlos (pedir permiso para la descarga).
    - [ ] Del diseño falta: revelado propio de bolsas (rasgar cada bolsa y que caigan las piezas), inventario de
      bolsas, minifiguras y «Compartir en el muro». Más sets: descargar la biblioteca de piezas de LDraw (pedir permiso).
    - [ ] Hacer públicos (quitar `adminOnly`) LEGO, vinilos, videojuegos y CS2 si van a salir el jueves.

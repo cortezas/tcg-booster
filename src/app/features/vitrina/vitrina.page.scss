@@ -175,12 +175,13 @@
     outline-offset: 4px;
     border-radius: 12px;
   }
-  // Lo que te falta: el modelo como silueta en tinta.
+  // Lo que aún no has montado (te falten bolsas, esté a medias o listo): el modelo como silueta en tinta; la foto de
+  // verdad solo sale cuando lo montas.
+  &.is-sil .sl__img img {
+    filter: brightness(0) invert(0.09) drop-shadow(0 0 1px #2e323c);
+    opacity: 0.9;
+  }
   &.is-miss {
-    .sl__img img {
-      filter: brightness(0) invert(0.09) drop-shadow(0 0 1px #2e323c);
-      opacity: 0.9;
-    }
     .sl__n {
       color: var(--text-dim);
     }

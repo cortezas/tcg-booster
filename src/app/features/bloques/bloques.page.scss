@@ -1135,3 +1135,9 @@
   color: var(--text-dim);
   cursor: not-allowed;
 }
+
+// Set bloqueado: el modelo en silueta, como en la Vitrina.
+.stage__cv.is-silhouette {
+  filter: brightness(0) invert(0.13);
+  opacity: 0.9;
+}
