@@ -20,9 +20,9 @@
     </label>
   </header>
 
-  @if (event; as ev) {
+  @if (event(); as ev) {
     <p class="event" role="status"><strong>{{ ev.title }}</strong> · {{ ev.text }}</p>
-  } @else if (hitsSoon; as text) {
+  } @else if (hitsSoon(); as text) {
     <p class="event event--soon" role="status">{{ text }}</p>
   }
 

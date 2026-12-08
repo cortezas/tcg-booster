@@ -129,7 +129,10 @@ export class PackOpeningPage {
   protected readonly boxOpened = signal(false);
   /** Este sobre trae hit seguro (pity o caja). */
   protected readonly forcedHit = signal(false);
-  protected readonly event = activeEvent();
+  /** Evento activo (se mira al pintar: las horas x2 del admin pueden empezar con la pantalla abierta). */
+  protected get event() {
+    return activeEvent();
+  }
   /** Doble de hits en este sobre por el evento de hoy. */
   protected readonly boosted = signal(false);
   /** Esta es la expansión del día con doble de hits. */
@@ -193,10 +196,12 @@ export class PackOpeningPage {
           this.pity.set(n);
         }
       }
-      const flashback = this.event?.id === 'flashback' ? flashbackExpansionId(gameId, await this.catalog.expansions(gameId)) : null;
+      // El evento se mira al abrir (las horas x2 del admin pueden empezar con la pantalla abierta).
+      const event = activeEvent();
+      const flashback = event?.id === 'flashback' ? flashbackExpansionId(gameId, await this.catalog.expansions(gameId)) : null;
       const boostOfDay = gameId === boostGame(this.catalog.games) && expansionId === boostExpansion(await this.catalog.expansions(gameId))?.id;
       this.boostOfDay.set(boostOfDay);
-      const boost = eventBoosts(this.event, expansionId, flashback) || boostOfDay;
+      const boost = eventBoosts(event, expansionId, flashback) || boostOfDay;
       const remaining = this.batchSize() - this.batchIndex();
       const hitChance = await this.packs.hitChance(gameId, expansionId).catch(() => 1);
       this.pityOn.set(pityApplies(hitChance));

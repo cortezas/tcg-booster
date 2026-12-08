@@ -26,6 +26,7 @@ import { SeasonService } from './core/economy/season.service';
 import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
 import { GradingService } from './core/grading/grading.service';
+import { HitBoostsService } from './core/economy/hit-boosts.service';
 import { GradingRevealComponent } from './features/grading/grading-reveal.component';
 
 type NavGroupId = 'play' | 'community' | 'progress' | 'more';
@@ -945,6 +946,7 @@ export class App {
   protected readonly online = signal(this.doc.defaultView?.navigator.onLine ?? true);
   protected readonly season = inject(SeasonService);
   protected readonly grading = inject(GradingService);
+  private readonly hitBoosts = inject(HitBoostsService);
 
   /** «Ver mis tasaciones» desde el revelado global: inventario → Tasadas. */
   protected gradingList(): void {
@@ -1105,6 +1107,7 @@ export class App {
         void this.season.load();
         // Tasaciones: para avisar de las que quedan listas estés donde estés.
         if (this.grading.available()) this.grading.ensureLoaded();
+        this.hitBoosts.start();
         // Contador de cambios por responder (pestaña Social y "Cambios" del menú).
         if (this.socialEnabled) void this.trades.load().catch(() => undefined);
       })

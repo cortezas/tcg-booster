@@ -39,7 +39,48 @@ export function hitsHoursOf(date: Date): { from: number; to: number; holiday?: s
 
 const hourText = (h: number) => (h >= 24 ? 'medianoche' : `las ${h}:00`);
 
+/** Ventana de horas x2 que activa el admin (tabla `hit_boosts`), en ms. */
+export interface BoostWindow {
+  from: number;
+  to: number;
+}
+
+/**
+ * Horas x2 del admin que ya se han leído del servidor (`HitBoostsService`). Se guardan aquí para que `activeEvent` siga
+ * siendo síncrono: todo lo que ya entendía la «Hora de hits» (portada, apertura, probabilidades) vale para ellas.
+ */
+let boostWindows: readonly BoostWindow[] = [];
+
+export function setBoostWindows(list: readonly BoostWindow[]): void {
+  boostWindows = [...list].sort((a, b) => a.from - b.from);
+}
+
+/** Hora del día «HH:MM» (o «medianoche»). */
+function clockText(ms: number): string {
+  const d = new Date(ms);
+  if (d.getHours() === 0 && d.getMinutes() === 0) return 'medianoche';
+  return `las ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Ventana del admin activa en ese momento (si hay varias seguidas, hasta el final de la última que encadena). */
+export function activeBoostWindow(date = new Date(), list: readonly BoostWindow[] = boostWindows): BoostWindow | null {
+  const t = date.getTime();
+  const cur = list.find((w) => w.from <= t && t < w.to);
+  if (!cur) return null;
+  let to = cur.to;
+  for (const w of list) if (w.from <= to && w.to > to) to = w.to;
+  return { from: cur.from, to };
+}
+
 export function activeEvent(date = new Date()): PackEvent | null {
+  const boost = activeBoostWindow(date);
+  if (boost) {
+    return {
+      id: 'hits',
+      title: '¡Horas x2 de hits!',
+      text: `Hasta ${clockText(boost.to)}, doble de probabilidad de sacar ultra o mejor en todos los sobres.`,
+    };
+  }
   const day = date.getDay();
   const hours = hitsHoursOf(date);
   if (hours && date.getHours() >= hours.from && date.getHours() < hours.to) {
@@ -57,6 +98,12 @@ export function activeEvent(date = new Date()): PackEvent | null {
 
 /** Aviso de la hora de hits de hoy que aún no ha empezado (para la portada), o null. */
 export function upcomingHitsHour(date = new Date()): string | null {
+  const t = date.getTime();
+  const next = boostWindows.find((w) => w.from > t && new Date(w.from).toDateString() === date.toDateString());
+  if (next) {
+    const hm = (ms: number) => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    return `Hoy de ${hm(next.from)} a ${hm(next.to)}: horas x2 de hits, doble de probabilidad de ultra o mejor.`;
+  }
   const hours = hitsHoursOf(date);
   if (!hours || date.getHours() >= hours.from) return null;
   const what = hours.holiday ? `hora de hits de ${hours.holiday}` : 'hora de hits';

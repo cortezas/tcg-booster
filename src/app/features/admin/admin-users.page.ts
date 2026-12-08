@@ -1,10 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AdminUser, AdminUsersService } from '../../core/auth/admin-users.service';
 import { DAILY_PACK_LIMIT } from '../../core/economy/limits';
 import { AuthService } from '../../core/auth/auth.service';
+import { HitBoost, HitBoostsService } from '../../core/economy/hit-boosts.service';
+import { activeBoostWindow } from '../../core/economy/events';
 
 /** Credenciales recién creadas/cambiadas, para pasárselas al colega. */
 interface Handoff {
@@ -24,6 +26,87 @@ interface Handoff {
 export class AdminUsersPage {
   private readonly api = inject(AdminUsersService);
   protected readonly auth = inject(AuthService);
+
+  // ── Horas x2 de hits ──
+  protected readonly boosts = inject(HitBoostsService);
+  protected readonly boostDurations = [1, 2, 3, 4, 6, 12];
+  protected readonly boostHours = signal(1);
+  protected readonly boostLater = signal(false);
+  /** Inicio programado (input datetime-local, hora local). */
+  protected readonly boostAt = signal('');
+  protected readonly boostBusy = signal(false);
+  protected readonly boostError = signal<string | null>(null);
+  protected readonly boostDone = signal<string | null>(null);
+  /** Ventana activa ahora (encadenada) y las que quedan (activas o programadas). */
+  protected readonly boostActive = computed(() => (this.boosts.tick(), activeBoostWindow()));
+  protected readonly boostList = computed(() => {
+    this.boosts.tick();
+    const now = Date.now();
+    return this.boosts.list().filter((w) => w.to > now);
+  });
+
+  constructor() {
+    void this.boosts.refresh();
+  }
+
+  protected boostTime(ms: number): string {
+    const d = new Date(ms);
+    const today = d.toDateString() === new Date().toDateString();
+    const hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return today ? hm : `${d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })} ${hm}`;
+  }
+
+  protected isLive(w: HitBoost): boolean {
+    const now = Date.now();
+    return w.from <= now && now < w.to;
+  }
+
+  /** Activa horas x2 de hits para todos: ahora o a la hora elegida. */
+  protected async activateBoost(): Promise<void> {
+    if (this.boostBusy()) return;
+    this.boostError.set(null);
+    this.boostDone.set(null);
+    let from = Date.now();
+    if (this.boostLater()) {
+      const t = Date.parse(this.boostAt());
+      if (!this.boostAt() || Number.isNaN(t)) {
+        this.boostError.set('Elige el día y la hora de inicio.');
+        return;
+      }
+      if (t < Date.now() - 60_000) {
+        this.boostError.set('Esa hora ya ha pasado.');
+        return;
+      }
+      from = t;
+    }
+    this.boostBusy.set(true);
+    try {
+      const h = this.boostHours();
+      await this.boosts.create(from, h);
+      this.boostDone.set(
+        this.boostLater() ? `Programadas ${h} h de x2 desde ${this.boostTime(from)}.` : `¡x2 activo! Hasta las ${this.boostTime(from + h * 3_600_000)}.`,
+      );
+    } catch (err) {
+      this.boostError.set(err instanceof Error ? err.message : 'No se ha podido activar.');
+    } finally {
+      this.boostBusy.set(false);
+    }
+  }
+
+  protected async endBoost(w: HitBoost): Promise<void> {
+    if (this.boostBusy()) return;
+    this.boostBusy.set(true);
+    this.boostError.set(null);
+    this.boostDone.set(null);
+    try {
+      await this.boosts.endNow(w.id);
+      this.boostDone.set(this.isLive(w) ? 'x2 terminado.' : 'Horas x2 quitadas.');
+    } catch (err) {
+      this.boostError.set(err instanceof Error ? err.message : 'No se ha podido terminar.');
+    } finally {
+      this.boostBusy.set(false);
+    }
+  }
 
   protected readonly users = resource({ loader: () => this.api.list() });
   /** Sobres de hoy de cada uno (gastados y extra). null = el servidor aún no tiene sobres extra. */
