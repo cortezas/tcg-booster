@@ -34,6 +34,26 @@ export const CRAFT_COST: Record<RarityTier, number> = {
   hyper: 100000,
 };
 
+/**
+ * Premio por completar una expansión (08-12-2026): sus cartas se compran a mitad de precio (copias de más para fundir
+ * o para las misiones x2/x4). OJO: duplicado en SQL (`public.craft_card`, *_complete_discount.sql), que comprueba en
+ * `expansion_sizes` que de verdad la tienes completa.
+ */
+export const COMPLETE_DISCOUNT = 0.5;
+export function completeCost(cost: number): number {
+  return Math.ceil(cost * COMPLETE_DISCOUNT);
+}
+
+/** ¿Tienes todas las cartas de la expansión? (`ids`: las cartas del catálogo; `owned`: copias de cada una). */
+export function isExpansionComplete(ids: Iterable<string>, owned: (id: string) => number): boolean {
+  let n = 0;
+  for (const id of new Set(ids)) {
+    if (owned(id) <= 0) return false;
+    n++;
+  }
+  return n > 0;
+}
+
 export interface Wallet {
   dust: number;
   /** Cartas compradas con polvo. */

@@ -142,6 +142,9 @@
           {{ songOn() ? 'Parar' : 'Escuchar' }} «{{ card().vinyl?.track }}»
         </button>
       }
+      @if (card().vinyl) {
+        <app-music-links class="music" [card]="card()" />
+      }
 
       <!-- Acciones rápidas (ordenador; en el móvil van en la barra de abajo) -->
       <div class="quick">
@@ -266,6 +269,19 @@
               </div>
             }
           </div>
+
+          <!-- Premio por completar la expansión -->
+          @if (expComplete()) {
+            <div class="tile complete-perk">
+              <span class="eyebrow">Expansión completada</span>
+              <span class="dim small">Premio: sus cartas te cuestan la mitad. Compra copias para fundirlas o para las misiones.</span>
+              <button type="button" class="btn btn--ghost" [disabled]="buyingCopy() || dust() < copyCost()" (click)="buyCopy()">
+                {{ buyingCopy() ? 'Comprando…' : 'Comprar otra copia por ' + num(copyCost()) }}
+                <s class="faint">{{ num(cost()) }}</s>
+              </button>
+              @if (dust() < copyCost()) { <span class="faint small">Te faltan <b class="num">{{ num(copyCost() - dust()) }}</b> de polvo.</span> }
+            </div>
+          }
 
           <!-- Fundición -->
           @if (canForge()) {

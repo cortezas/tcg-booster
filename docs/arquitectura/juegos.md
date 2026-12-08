@@ -496,5 +496,12 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   de la rareza y el color del id (`vin-<álbum>-<acabado>`). Dorso `public/backs/vinilos.jpg`, salvo en la ficha: al
   girarla se ve la contraportada de la funda (`<app-vinyl [back]>`: artista, disco, canción estrella, año, canciones,
   sello, género y código de barras; 07-12-2026).
+- **08-12-2026**: 7 géneros nuevos AL FINAL de `GENRES` (La Movida y pop-rock español, Flamenco y rumba, Urbano
+  español, K-pop —acepta EP: `eps`—, Disco y funk, Country y folk, Punk y pop punk). Añadir artistas a un género que
+  ya existe reordena su fama y cambia qué disco tiene cada acabado (los vinilos que tenga alguien se quedarían sin
+  ficha): para crecer, géneros nuevos al final. Canción: si iTunes no encuentra la canción estrella por «artista
+  canción», se busca por «artista disco» y se coge esa u otra del disco (antes 34 discos se quedaban sin canción).
+  Ficha e Inspeccionar llevan «Escúchalo en» Spotify, YouTube y Apple Music (`musicLinks` en `core/data/vinyl.ts`,
+  `<app-music-links>`): búsquedas, sin API ni claves; en el móvil abren la app.
 - Otras fuentes vistas: iTunes (portadas y fragmentos de 30 s estables, CORS abierto), MusicBrainz + Cover Art Archive
   (ediciones reales, 1 petición/s), Discogs (colores reales de cada edición, pide cuenta y clave).

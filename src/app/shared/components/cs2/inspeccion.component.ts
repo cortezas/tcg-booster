@@ -16,6 +16,7 @@ import { Card } from '../../../core/models';
 import { floatText, wearOf } from '../../../core/pack/cs2-wear';
 import { cs2Img } from './cs2-img';
 import { VinylComponent } from '../vinyl/vinyl.component';
+import { MusicLinksComponent } from '../music-links/music-links.component';
 import { GameCardComponent } from '../game-card/game-card.component';
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -30,7 +31,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 @Component({
   selector: 'app-inspeccion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [VinylComponent, GameCardComponent],
+  imports: [VinylComponent, GameCardComponent, MusicLinksComponent],
   host: {
     '[attr.data-cs]': 'carta() ? null : key()',
     '[attr.data-tier]': 'carta() ? tier() : null',
@@ -165,6 +166,9 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
                 </div>
               }
             </dl>
+          }
+          @if (card().vinyl) {
+            <app-music-links class="music" [card]="card()" />
           }
         } @else {
         <dl class="facts">

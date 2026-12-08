@@ -29,8 +29,9 @@ import { CardLanguageService } from '../../../core/data/card-language';
 import { CatalogService } from '../../../core/data/catalog.service';
 import { gameAbbr } from '../../../core/data/game-meta';
 import { reverseName } from '../../../core/data/reverse-name';
-import { dustFor, dustPlan } from '../../../core/economy/dust';
+import { completeCost, dustFor, dustPlan, isExpansionComplete } from '../../../core/economy/dust';
 import { CardValuesService } from '../../../core/economy/card-values.service';
+import { MusicLinksComponent } from '../../../shared/components/music-links/music-links.component';
 import { InspeccionComponent } from '../../../shared/components/cs2/inspeccion.component';
 import { GradingService, GradingTarget } from '../../../core/grading/grading.service';
 import { GradingRevealComponent } from '../../grading/grading-reveal.component';
@@ -122,7 +123,7 @@ const STAR_TEXT = ['', '★', '★★', '★★★'];
  */
 @Component({
   selector: 'app-card-detail',
-  imports: [HoloCardComponent, CardBackComponent, DatePipe, RarityLabelPipe, RouterLink, StageTiltDirective, InspeccionComponent, GradingSheetComponent, GradingRevealComponent],
+  imports: [MusicLinksComponent, HoloCardComponent, CardBackComponent, DatePipe, RarityLabelPipe, RouterLink, StageTiltDirective, InspeccionComponent, GradingSheetComponent, GradingRevealComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card-detail.component.html',
   styleUrl: './card-detail.component.scss',
@@ -542,6 +543,40 @@ export class CardDetailComponent {
   protected readonly cost = computed(() => this.values.craft(this.valueRef()));
   protected readonly dust = computed(() => this.collection.wallet().dust);
   protected readonly enoughDust = computed(() => this.dust() >= this.cost());
+
+  // ── Premio por completar la expansión: copias a mitad de precio ──
+  private readonly expCards = resource({
+    params: () => (this.owned() && this.gid() !== 'cs2' && !this.card().exclusive ? { g: this.gid() as GameId, e: this.card().expansionId } : undefined),
+    loader: ({ params }) => this.catalog.cards(params.g, params.e),
+  });
+  protected readonly expComplete = computed(() => {
+    if (!this.expCards.hasValue()) return false;
+    const entries = this.collection.entries();
+    return isExpansionComplete(
+      this.expCards.value().map((c) => c.id),
+      (id) => entries.get(id)?.count ?? 0,
+    );
+  });
+  protected readonly copyCost = computed(() => completeCost(this.cost()));
+  protected readonly buyingCopy = signal(false);
+
+  protected async buyCopy(): Promise<void> {
+    if (this.buyingCopy() || this.dust() < this.copyCost()) return;
+    this.buyingCopy.set(true);
+    this.error.set('');
+    try {
+      const c = this.card();
+      await this.collection.craft({ cardId: c.id, gameId: this.gid(), expansionId: c.expansionId }, this.tier(), {
+        rarity: c.rarity,
+        cost: this.copyCost(),
+      });
+      this.toast.show(`Una copia más de ${c.name}`, 'check');
+    } catch (err) {
+      this.error.set(err instanceof InsufficientDustError ? err.message : this.offline() ? 'Sin conexión. Inténtalo al volver a tener red.' : 'No se pudo comprar. Inténtalo otra vez.');
+    } finally {
+      this.buyingCopy.set(false);
+    }
+  }
   protected readonly wildcard = computed(() => wildcardFor(this.tier(), this.season.items()));
   protected wildName(w: keyof typeof WILDCARD_NAME): string {
     return WILDCARD_NAME[w].replace('Comodín', 'comodín');

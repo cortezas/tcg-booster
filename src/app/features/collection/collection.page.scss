@@ -290,6 +290,10 @@ a:focus-visible {
     .of {
       color: var(--text-faint);
     }
+    .perk {
+      color: var(--complete);
+      font-weight: 600;
+    }
   }
 }
 .ring {

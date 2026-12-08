@@ -1411,6 +1411,25 @@ label.btn:focus-within {
   }
 }
 
+.complete-perk {
+  margin-top: 10px;
+  border-color: color-mix(in srgb, var(--complete) 45%, transparent);
+  .eyebrow {
+    color: var(--complete);
+  }
+  .btn {
+    align-self: flex-start;
+    gap: 8px;
+  }
+  s {
+    font-size: 0.8em;
+  }
+}
+
+.music {
+  margin-block: 0 10px;
+}
+
 // Entrada a «Mis tasaciones» (debajo de las repetidas).
 .grading-link {
   display: inline-flex;

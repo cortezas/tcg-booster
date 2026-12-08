@@ -82,6 +82,16 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   blanca; Dragon Ball FW `SR Alternate Art` → blanca; juegos automáticos en `auto/auto-tier-overrides.ts` (Union Arena,
   Vanguard, Hololive, Grand Archive…). Expansiones con colores amontonados o sin blanca/dorada: de 147 a 43.
 
+### Premio por completar una expansión (08-12-2026)
+
+- Con todas las cartas de una expansión, sus cartas se fabrican a **mitad de precio** (`COMPLETE_DISCOUNT`,
+  `completeCost`, `isExpansionComplete` en `dust.ts`). En la ficha de una carta que tienes sale «Expansión completada ·
+  Comprar otra copia por N» (copias para fundir o para las misiones x2/x4); en la colección, «Premio: sus cartas, a
+  mitad de precio» o «Complétala y sus cartas te costarán la mitad».
+- Servidor: `20261216000000_complete_discount.sql` crea `expansion_sizes` (cartas de cada expansión; la rellena
+  `supabase/card-values.sql`, que se aplica DESPUÉS) y `craft_card` cobra la mitad si `expansion_complete()` (cartas
+  con `count > 0` ≥ tamaño). Sin fila no hay descuento. Las misiones de completar ya daban polvo y un sobre con hit.
+
 ### Cajas de CS2: polvo por grupo, límite propio, comprar y vender (06-12-2026)
 
 - **Polvo de los ★ por grupo**: `PackConfig.groupDust` (en `cs2.pack-configs.json`: `["Excepcional"]`) hace que

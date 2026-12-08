@@ -28,3 +28,25 @@ export function vinylOf(c: { rarity?: string; id?: string | number; cardId?: str
   const album = Number(/^vin-(\d+)-/.exec(String(c.cardId ?? c.id ?? ''))?.[1] ?? 0);
   return finish === 'color' ? { finish, color: vinylColor(album) } : { finish };
 }
+
+export interface MusicLink {
+  id: 'spotify' | 'youtube' | 'apple';
+  label: string;
+  url: string;
+}
+
+/**
+ * Accesos al disco en Spotify, YouTube y Apple Music (08-12-2026). Son búsquedas («artista disco»), sin API ni
+ * claves; en el móvil abren la app si está instalada. YouTube busca la canción estrella si la hay.
+ */
+export function musicLinks(c: { name: string; typeLine?: string; vinyl?: VinylInfo }): MusicLink[] {
+  const artist = c.typeLine ?? '';
+  const album = `${artist} ${c.name}`.trim();
+  const q = encodeURIComponent(album);
+  const yt = encodeURIComponent(c.vinyl?.track ? `${artist} ${c.vinyl.track}` : album);
+  return [
+    { id: 'spotify', label: 'Spotify', url: `https://open.spotify.com/search/${q}` },
+    { id: 'youtube', label: 'YouTube', url: `https://www.youtube.com/results?search_query=${yt}` },
+    { id: 'apple', label: 'Apple Music', url: `https://music.apple.com/es/search?term=${q}` },
+  ];
+}

@@ -151,29 +151,49 @@ const itunesCache = join(root, 'scripts/.cache/itunes');
  * Fragmento de 30 s de una canción en la búsqueda de iTunes (sin clave; sus enlaces no caducan, los de Deezer sí).
  * Unas 20 búsquedas por minuto: se espera entre una y otra y se guarda la respuesta.
  */
-async function itunesPreview(artist: string, track: string): Promise<string | undefined> {
-  const term = `${artist} ${track}`;
+type ItunesSong = { artistName: string; trackName: string; collectionName?: string; previewUrl?: string };
+
+async function itunesSearch(term: string): Promise<{ results: ItunesSong[] }> {
   const file = join(itunesCache, createHash('sha1').update(term).digest('hex') + '.json');
-  let json: { results: { artistName: string; trackName: string; previewUrl?: string }[] };
-  if (existsSync(file)) json = JSON.parse(readFileSync(file, 'utf8'));
-  else {
-    for (let attempt = 0; ; attempt++) {
-      await sleep(3200);
-      const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=10`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (res.ok) {
-        json = (await res.json()) as typeof json;
-        break;
-      }
-      if (attempt >= 4) return undefined;
-      await sleep(30000); // 403/429: demasiadas búsquedas.
+  if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
+  let json: { results: ItunesSong[] } | undefined;
+  for (let attempt = 0; ; attempt++) {
+    await sleep(3200);
+    const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=25`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (res.ok) {
+      json = (await res.json()) as { results: ItunesSong[] };
+      break;
     }
-    mkdirSync(itunesCache, { recursive: true });
-    writeFileSync(file, JSON.stringify(json));
+    if (attempt >= 4) return { results: [] };
+    await sleep(30000); // 403/429: demasiadas búsquedas.
   }
-  const norm = (t: string) => baseTitle(t).replace(/\s+/g, '');
+  mkdirSync(itunesCache, { recursive: true });
+  writeFileSync(file, JSON.stringify(json));
+  return json;
+}
+
+/**
+ * Fragmento de la canción estrella. Si iTunes no la encuentra por «artista canción», se busca por «artista disco» y se
+ * coge esa canción del disco o, si no está, otra del disco (08-12-2026: 34 discos se quedaban sin canción).
+ */
+async function itunesPreview(artist: string, track: string, album?: string): Promise<{ track: string; preview: string } | undefined> {
+  // Sin tildes ni diéresis: en iTunes JAY-Z sale como «JAŸ-Z».
+  const norm = (t: string) => baseTitle(t.normalize('NFD').replace(/[̀-ͯ]/g, '')).replace(/\s+/g, '');
+  // Mismo criterio que antes del 08-12 para no cambiar las canciones que ya estaban bien.
   const a = norm(artist).slice(0, 6);
-  const ok = json.results.filter((r) => r.previewUrl && norm(r.artistName).includes(a));
-  return (ok.find((r) => norm(r.trackName) === norm(track)) ?? ok.find((r) => norm(r.trackName).startsWith(norm(track))) ?? ok[0])?.previewUrl;
+  const byArtist = (r: ItunesSong) => !!r.previewUrl && norm(r.artistName).includes(a);
+  const pick = (list: ItunesSong[]) => list.find((r) => norm(r.trackName) === norm(track)) ?? list.find((r) => norm(r.trackName).startsWith(norm(track)));
+  const out = (r: ItunesSong | undefined, name = track) => (r?.previewUrl ? { track: name, preview: r.previewUrl } : undefined);
+  const first = (await itunesSearch(`${artist} ${track}`)).results.filter(byArtist);
+  if (first.length || !album) return out(pick(first) ?? first[0]);
+  const fromAlbum = (await itunesSearch(`${artist} ${album}`)).results.filter(byArtist);
+  const sameAlbum = fromAlbum.filter((r) => r.collectionName && norm(r.collectionName).startsWith(norm(album).slice(0, 8)));
+  const hit = pick(sameAlbum) ?? pick(fromAlbum);
+  if (hit) return out(hit);
+  // Otra canción del mismo disco: se enseña su nombre (no la que dijo Deezer).
+  const other = sameAlbum[0];
+  if (other) return out(other, other.trackName.replace(/\s*[([].*$/, '').replace(/\s+-\s+.*$/, ''));
+  return out(first[0]);
 }
 
 /** Título base para quitar repetidos ("Thriller 25 (Deluxe)" → "thriller"). */
@@ -242,7 +262,7 @@ const byFame = (a: Chosen, b: Chosen) => Number(b.iconic) - Number(a.iconic) || 
  * de ARTISTS usan su lista con el año original; el resto, sus álbumes de estudio (sin directos ni recopilatorios) y el
  * año más antiguo entre las versiones del disco (Deezer suele dar el de la reedición).
  */
-const GENRES: { slug: string; name: string; artists: string[] }[] = [
+const GENRES: { slug: string; name: string; artists: string[]; eps?: boolean }[] = [
   {
     slug: 'pop',
     name: 'Pop',
@@ -292,6 +312,43 @@ const GENRES: { slug: string; name: string; artists: string[] }[] = [
     slug: 'jazz-blues-reggae',
     name: 'Jazz, blues y reggae',
     artists: ['Miles Davis', 'John Coltrane', 'Frank Sinatra', 'Nina Simone', 'Ella Fitzgerald', 'Louis Armstrong', 'B.B. King', 'Bob Marley & The Wailers', 'Ray Charles', 'Billie Holiday', 'Norah Jones', 'Chet Baker', 'Etta James', 'Dave Brubeck', 'Peter Tosh'],
+  },
+  // 08-12-2026: géneros nuevos (al final, para no mover las rarezas de los que ya había).
+  {
+    slug: 'movida',
+    name: 'La Movida y pop-rock español',
+    artists: ['Hombres G', 'Radio Futura', 'Nacha Pop', 'Los Secretos', 'Loquillo', 'Siniestro Total', 'Gabinete Caligari', 'Duncan Dhu', 'Alaska y Dinarama', 'El Último de la Fila', 'Los Rodríguez', 'Celtas Cortos', 'Barricada', 'Rosendo', 'Los Suaves', 'Platero y Tú', 'Ilegales', 'La Unión'],
+  },
+  {
+    slug: 'flamenco-rumba',
+    name: 'Flamenco y rumba',
+    artists: ['Camarón de la Isla', 'Paco de Lucía', 'Lola Flores', 'Rocío Jurado', 'Isabel Pantoja', 'Niña Pastori', 'Ketama', 'Los Chichos', 'Las Grecas', 'Diego El Cigala', 'Estrella Morente', 'Enrique Morente', 'Kiko Veneno', 'Rosario', 'Los Delinqüentes', 'Pata Negra', 'Remedios Amaya', 'Tomatito'],
+  },
+  {
+    slug: 'urbano-espanol',
+    name: 'Urbano español',
+    artists: ['Rels B', 'Bad Gyal', 'Lola Indigo', 'Saiko', 'Morad', 'Recycled J', 'Natos y Waor', 'Kidd Keo', 'Yung Beef', 'Dellafuente', 'Cruz Cafuné', 'Delaossa', 'Mora', 'Hens', 'Ana Mena', 'Mala Rodríguez', 'Bejo', 'SFDK'],
+  },
+  {
+    slug: 'kpop',
+    name: 'K-pop',
+    eps: true,
+    artists: ['BTS', 'BLACKPINK', 'TWICE', 'Stray Kids', 'SEVENTEEN', 'EXO', 'BIGBANG', 'NewJeans', 'aespa', 'IVE', 'LE SSERAFIM', 'ATEEZ', 'ENHYPEN', 'TOMORROW X TOGETHER', 'Red Velvet', 'ITZY', 'NCT 127', 'Jung Kook'],
+  },
+  {
+    slug: 'disco-funk',
+    name: 'Disco y funk',
+    artists: ['Bee Gees', 'Donna Summer', 'CHIC', 'Kool & The Gang', 'Gloria Gaynor', 'Boney M.', 'Village People', 'Diana Ross', 'Barry White', 'Parliament', 'Sly & The Family Stone', 'Chaka Khan', 'Jamiroquai', 'The Jackson 5', 'Commodores', 'Rick James', 'Kylie Minogue', 'Earth, Wind & Fire'],
+  },
+  {
+    slug: 'country-folk',
+    name: 'Country y folk',
+    artists: ['Johnny Cash', 'Dolly Parton', 'Willie Nelson', 'Bob Dylan', 'Simon & Garfunkel', 'Neil Young', 'Joni Mitchell', 'Shania Twain', 'Garth Brooks', 'Luke Combs', 'Morgan Wallen', 'Chris Stapleton', 'Zach Bryan', 'Kacey Musgraves', 'Leonard Cohen', 'Cat Stevens', 'Creedence Clearwater Revival', 'Mumford & Sons'],
+  },
+  {
+    slug: 'punk',
+    name: 'Punk y pop punk',
+    artists: ['Ramones', 'Sex Pistols', 'The Clash', 'blink-182', 'The Offspring', 'Sum 41', 'My Chemical Romance', 'Paramore', 'Fall Out Boy', 'Bad Religion', 'Rancid', 'NOFX', 'Simple Plan', 'Avril Lavigne', 'Misfits', 'Dead Kennedys', 'Social Distortion', 'Good Charlotte'],
   },
 ];
 
@@ -386,13 +443,13 @@ async function allAlbums(artistId: number): Promise<DzAlbumLite[]> {
 async function star(artistSlug: string, artistName: string, title: string, full: DzAlbum): Promise<{ track?: string; preview?: string }> {
   const top = [...(full.tracks?.data ?? [])].sort((x, y) => y.rank - x.rank)[0];
   const track = HIT[`${artistSlug}/${title}`] ?? (top ? (top.title_short || top.title).replace(/\s*[([].*$/, '').replace(/\s+-\s+.*$/, '') : undefined);
-  const preview = track ? await itunesPreview(artistName, track) : undefined;
-  if (track && !preview) console.warn(`  ${artistName}: sin fragmento de «${track}»`);
-  return { track, preview };
+  const found = track ? await itunesPreview(artistName, track, title) : undefined;
+  if (track && !found) console.warn(`  ${artistName}: sin fragmento de «${track}» (${title})`);
+  return found ?? { track };
 }
 
 /** Los discos de un artista para su género. */
-async function artistAlbums(name: string, usedIds: Set<number>, usedCovers: Set<string>): Promise<Chosen[]> {
+async function artistAlbums(name: string, usedIds: Set<number>, usedCovers: Set<string>, eps = false): Promise<Chosen[]> {
   const artist = await findArtist(name);
   if (!artist) {
     console.warn(`  no encuentro a ${name}`);
@@ -401,7 +458,7 @@ async function artistAlbums(name: string, usedIds: Set<number>, usedCovers: Set<
   const known = ARTISTS.find((a) => a.name.toLowerCase() === name.toLowerCase());
   const artistSlug = known?.slug ?? slugOf(name);
   const own = (await allAlbums(artist.id)).filter((a) => !usedIds.has(a.id));
-  const studio = own.filter((a) => a.record_type === 'album' && !NOT_STUDIO.test(a.title));
+  const studio = own.filter((a) => (a.record_type === 'album' || (eps && a.record_type === 'ep')) && !NOT_STUDIO.test(a.title));
   const firstYear = (lite: DzAlbumLite) => {
     const want = baseTitle(lite.title);
     const years = own.filter((a) => baseTitle(a.title) === want && coverKey(a) === coverKey(lite)).map((a) => Number(a.release_date?.slice(0, 4))).filter((y) => y > 1900);
@@ -455,7 +512,7 @@ async function main(): Promise<void> {
   for (const genre of GENRES) {
     const chosen: Chosen[] = [];
     for (const name of genre.artists) {
-      const albums = await artistAlbums(name, usedIds, usedCovers);
+      const albums = await artistAlbums(name, usedIds, usedCovers, genre.eps);
       if (!albums.length) console.warn(`  ${genre.name}: ${name} sin discos`);
       chosen.push(...albums);
     }
