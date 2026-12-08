@@ -50,7 +50,7 @@ también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio 
 - **Eventos** por fecha (iguales para todos, sin servidor): "Hora de hits" el sábado de 20 a 21 y el domingo de 13 a 14
   (`HITS_HOURS`, doble de probabilidad en todo; la portada avisa antes); miércoles "Miércoles flashback" (una expansión antigua por juego con doble de hits,
   `flashbackExpansionId`, marcada en la lista). Aviso en la portada y en el sobre.
-- **Horas x2 de hits del admin** (08-12-2026; migración `20261212000000_hit_boosts.sql`, tabla `hit_boosts`): en Admin →
+- **Horas x2 de hits del admin** (08-12-2026; migración `20261212000000_hit_boosts.sql`, aplicada en producción, tabla `hit_boosts`): en Admin →
   «Horas x2 de hits», activar ya o programar 1-12 h (también «Terminar ya» / «Quitar»). Todos leen las ventanas con
   `HitBoostsService` (al iniciar sesión, cada minuto con la app visible y al volver a ella) y se las pasa a `events.ts`
   (`setBoostWindows`): `activeEvent` devuelve la misma «Hora de hits» (título «¡Horas x2 de hits!», hasta la hora de fin),
