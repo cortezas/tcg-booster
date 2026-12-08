@@ -504,17 +504,23 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   ellas se ve el modelo entero girando, las bolsas que faltan y «Abrir sobres de LEGO». La ficha de cada bolsa enlaza
   al montaje («Tus bolsas x/y»), sin mercado y con el crédito de LDraw. Misión «Junta las bolsas de <set>» por set
   (`lego:<juego>:<set>`), con atajo «Montar <set>» al completarla.
-- **Vitrina** (`/vitrina`, menú lateral, de momento solo admin): baldas por tema a todo el ancho con lo montado (foto
-  3D, abre un visor), a medias, listo para montar y en silueta lo que falta (`shelfState`). Pensada para que entren
-  más cosas además de LEGO. Fotos estáticas (ver «Fotos»).
+- **Vitrina** (`/vitrina`, menú lateral, de momento solo admin; rediseñada el 08-12-2026): cabecera con montados,
+  piezas colocadas y en marcha; **Montados** en vitrinas iluminadas (foto real, pedestal del color de la rareza,
+  récord; abre el visor 3D); **En marcha** (listos en amarillo `--fit`, a medias en azul `--accent-2`, en silueta) y
+  **Por conseguir** en cuadrícula de siluetas con chips por tema, lo más cerca de completar primero (`shelfState`).
+  Pensada para que entren más cosas además de LEGO. Fotos estáticas (ver «Fotos»).
 - Portada del sobre y de cada expansión: una placa de tacos del color del tema (`public/bloques/sobres/<exp>.svg`,
   `legoCover`); también en «Seguir» de Juegos. Al rasgar asoman bolsas «Sorpresa» (`bolsa.svg`).
 - Sin spoilers ni montaje automático (08-12-2026, a petición del usuario): solo «Montarlo yo» (se quitó «Ver
   montaje»); un set sin todas sus bolsas se ve en silueta en `/montar/<set>`, y en la Vitrina todo lo no montado sale
   en silueta (la foto de verdad, al montarlo).
 - **Sets listos para montar** (`shared/components/lego-sets`, `legoSetStatus`, `setsCompletedBy`): tira con foto,
-  bolsas y acceso directo en la colección de cada expansión (todos sus sets, primero los listos), en Juegos («Listos
-  para montar», solo si hay alguno) y al terminar un sobre («¡Ya puedes montarlo!» con los sets que ese sobre completa).
+  bolsas y acceso directo en la colección de cada expansión (todos sus sets, primero los listos) y al terminar un
+  sobre («¡Ya puedes montarlo!» con los sets que ese sobre completa). Ya no sale en Juegos (en el móvil tapaba los
+  juegos). Listos en amarillo, a medias en azul con las piezas colocadas («Seguir · 20/61»). En el ordenador, flechas
+  para desplazarla (`:host { min-width: 0 }`: si no, la fila crece con la rejilla y no hay nada que desplazar).
+- El botón de volver de `/montar/<set>` vuelve a la página de la que vienes (`Location.back()` si hay historial en la
+  app); por enlace directo, a la colección de su expansión.
 - `/bloques` redirige a `/vitrina`.
 
 #### Montaje en 3D (prueba técnica del 08-12-2026)

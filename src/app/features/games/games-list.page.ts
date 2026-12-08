@@ -1,4 +1,3 @@
-import { LegoSetsComponent } from '../../shared/components/lego-sets/lego-sets.component';
 import { legoCover } from '../../core/pack/pack-art';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, resource, signal, viewChild } from '@angular/core';
@@ -55,7 +54,7 @@ interface GameTile {
  */
 @Component({
   selector: 'app-games-list-page',
-  imports: [LegoSetsComponent, RouterLink, CardFanComponent, NgTemplateOutlet, PackThumbComponent],
+  imports: [RouterLink, CardFanComponent, NgTemplateOutlet, PackThumbComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './games-list.page.html',
   styleUrl: './games-list.page.scss',
@@ -196,9 +195,6 @@ export class GamesListPage {
     // 40 y no 120: usa las cartas (foto de cada expansión) y era de lo más pesado; si faltan, se completa con la colección.
     loader: () => this.collection.recentOpenings(40),
   });
-
-  /** LEGO visible (hoy solo para admin): la tira de sets listos para montar. */
-  protected readonly legoOn = computed(() => !isHiddenGame('lego', this.auth.isAdmin()));
 
   protected readonly recent = computed((): RecentExpansion[] => {
     const seen = new Set<string>();

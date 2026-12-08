@@ -1,56 +1,125 @@
-// Vitrina (diseño de Claude Design: baldas por tema, listón con sombra, siluetas de lo que falta).
+// Vitrina (rediseño 08-12-2026): cifras arriba, montados en vitrinas iluminadas con pedestal del color de su rareza,
+// «En marcha» con el color de su estado (amarillo listo, azul a medias) y «Por conseguir» en siluetas por tema.
 .vt {
-  // A todo el ancho (no el tope de 1200 px de `.page`): las baldas aprovechan la pantalla.
+  // A todo el ancho (no el tope de 1200 px de `.page`).
   max-width: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 22px;
 
   &__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 22px;
+    background:
+      radial-gradient(ellipse 60% 120% at 0% 0%, rgb(255 216 74 / 0.07), transparent 60%),
+      var(--bg-elev);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  &__ttl {
+    display: grid;
+    gap: 2px;
+    // En el móvil el título ya está en la barra de arriba.
+    @media (max-width: 639px) {
+      display: none;
+    }
   }
   &__t {
-    margin: 0 0 4px;
+    margin: 0;
     font-family: var(--font-display);
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 800;
     letter-spacing: -0.01em;
   }
-  &__group {
-    margin: 8px 0 0;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.16em;
-    color: var(--text-faint);
-    font-weight: 700;
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+
+    .st {
+      display: grid;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-elev-2);
+    }
+    dt {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    dd {
+      margin: 0;
+      font-size: 20px;
+      b {
+        font-weight: 700;
+      }
+      span {
+        font-size: 13px;
+      }
+    }
   }
-  &__shelf {
-    margin-top: 6px;
-    position: relative;
+  &__bar {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--bg-elev-3);
+    overflow: hidden;
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--complete), var(--fit));
+    }
   }
-  &__st {
-    margin: 0 0 8px;
+
+  &__sec {
+    display: grid;
+    gap: 12px;
+  }
+  &__h {
+    margin: 0;
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 700;
     .num {
-      margin-left: 6px;
-      font-size: 12px;
+      margin-left: 4px;
+      font-size: 13px;
       font-weight: 500;
     }
   }
-  &__empty {
-    display: grid;
-    justify-items: center;
-    gap: 8px;
-    padding: 28px 16px;
-    text-align: center;
+  &__chips {
+    margin: 0;
+  }
+  &__none {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px dashed var(--border);
+    > div {
+      display: grid;
+      gap: 2px;
+      flex: 1 1 220px;
+    }
+  }
+  &__none-ic {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 12px;
+    // Un ladrillo de 2×2 visto desde arriba.
+    background:
+      radial-gradient(circle at 30% 30%, var(--bg-elev-3) 7px, transparent 8px),
+      radial-gradient(circle at 70% 30%, var(--bg-elev-3) 7px, transparent 8px),
+      radial-gradient(circle at 30% 70%, var(--bg-elev-3) 7px, transparent 8px),
+      radial-gradient(circle at 70% 70%, var(--bg-elev-3) 7px, transparent 8px),
+      var(--bg-elev-2);
   }
   &__credit {
-    margin-top: 24px;
+    margin-top: 4px;
     a {
       color: inherit;
     }
@@ -67,124 +136,247 @@
   font-size: 12px;
 }
 
-// Balda: los sets se apoyan en el listón; en el móvil se desliza en horizontal.
-.row {
-  display: flex;
+// Montados: vitrina con foco de luz desde arriba y pedestal del color de la rareza.
+.cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 12px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin-right: calc(-1 * var(--page-pad, 16px));
-  padding-right: var(--page-pad, 16px);
-  touch-action: pan-x pan-y;
-  padding-bottom: 6px;
-  // El listón de la balda: va debajo de los modelos y se alarga con la fila al deslizar.
-  background:
-    linear-gradient(180deg, rgb(0 0 0 / 0.45), transparent) 0 138px / 100% 14px no-repeat local,
-    linear-gradient(180deg, #30343f, #1c1f27) 0 124px / 100% 14px no-repeat local;
-  &::-webkit-scrollbar {
-    display: none;
-  }
 }
-.sl {
-  flex: none;
-  width: 148px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0;
+.case {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px 10px 12px;
   border: 0;
-  background: none;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgb(255 255 255 / 0.1), transparent 70%),
+    linear-gradient(180deg, var(--bg-elev-2), var(--bg-elev));
+  box-shadow: inset 0 0 0 1px var(--border);
   color: var(--text);
   font: inherit;
-  text-align: left;
-  text-decoration: none;
+  text-align: center;
   cursor: pointer;
-  position: relative;
-  z-index: 1;
+  overflow: hidden;
+  transition: transform var(--dur-2) var(--ease-out);
 
   &__img {
     position: relative;
-    height: 130px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 6px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
     img {
-      width: 140px;
-      height: 140px;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
-      margin-bottom: -18px;
-      filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.55));
+      filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.5));
       transition: transform var(--dur-2) var(--ease-out);
     }
   }
-  &__sk {
-    width: 110px;
-    height: 90px;
-    border-radius: 14px;
-  }
-  &__b {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    font-size: 12px;
+  &__plinth {
+    width: 76%;
+    height: 14px;
+    margin-top: -16px;
+    border-radius: 50%;
+    // Del color de la rareza (no `--tier-fill`: en las altas es un degradado y no vale dentro de otro).
+    --glow: color-mix(in srgb, var(--tier, #fff) 38%, transparent);
+    background: radial-gradient(ellipse at 50% 50%, var(--glow), transparent 70%);
+    box-shadow: 0 0 24px var(--glow);
   }
   &__n {
-    margin-top: 22px;
+    margin-top: 6px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
+    line-height: 1.25;
   }
   &__r {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12px;
+    gap: 5px;
+    font-size: 11px;
     color: var(--text-dim);
-    &--go {
-      color: var(--text);
-      font-weight: 600;
-    }
+  }
+  &__t {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgb(10 12 18 / 0.7);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  &__sk {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 14px;
   }
   .dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--tier);
   }
-  .bar {
-    width: 40px;
+  &:hover {
+    transform: translateY(-2px);
+    img {
+      transform: scale(1.04);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 3px;
+  }
+}
+
+// En marcha: fila con silueta, barra y estado; amarillo si está listo, azul si va a medias.
+.acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.act {
+  --st: var(--fit);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 16px;
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1.5px var(--st);
+  color: var(--text);
+  text-decoration: none;
+
+  &.is-half {
+    --st: var(--accent-2);
+  }
+  &__img {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    background: var(--bg-elev-2);
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      // Aún sin montar: silueta (la foto de verdad sale al montarlo).
+      filter: brightness(0) invert(0.32);
+    }
+  }
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+  }
+  &__n {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &__bar {
     height: 4px;
-    border-radius: 2px;
-    background: var(--border);
+    border-radius: 99px;
+    background: var(--bg-elev-3);
     overflow: hidden;
     span {
       display: block;
       height: 100%;
-      background: var(--text);
+      border-radius: inherit;
+      background: var(--st);
     }
   }
-  &:hover img {
-    transform: translateY(-4px);
+  &__s {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--st);
+  }
+  &__go {
+    font-size: 24px;
+    color: var(--st);
+  }
+  &:hover {
+    background: var(--bg-elev-2);
   }
   &:focus-visible {
     outline: 2px solid var(--text);
-    outline-offset: 4px;
-    border-radius: 12px;
+    outline-offset: 2px;
   }
-  // Lo que aún no has montado (te falten bolsas, esté a medias o listo): el modelo como silueta en tinta; la foto de
-  // verdad solo sale cuando lo montas.
-  &.is-sil .sl__img img {
-    filter: brightness(0) invert(0.09) drop-shadow(0 0 1px #2e323c);
-    opacity: 0.9;
-  }
-  &.is-miss {
-    .sl__n {
-      color: var(--text-dim);
+}
+
+// Por conseguir: cuadrícula compacta de siluetas (3 por fila en el móvil).
+.todo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.td {
+  display: grid;
+  gap: 5px;
+  height: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+  color: var(--text);
+  text-decoration: none;
+
+  &__img {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    img {
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
+      filter: brightness(0) invert(0.24);
     }
+  }
+  &__n {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  &__bar {
+    align-self: end;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--bg-elev-3);
+    overflow: hidden;
+    span {
+      display: block;
+      height: 100%;
+      background: var(--text-dim);
+    }
+  }
+  &__s {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  &:hover {
+    background: var(--bg-elev-2);
+    .td__img img {
+      filter: brightness(0) invert(0.36);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 2px;
   }
 }
 
@@ -279,16 +471,28 @@
   }
 }
 
-@media (min-width: 1024px) {
-  .row {
-    flex-wrap: wrap;
-    overflow: visible;
-    margin-right: 0;
-    padding-right: 0;
-    gap: 20px 24px;
+@media (min-width: 640px) {
+  .todo {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   }
-  .sl {
-    width: 170px;
+  .vt__head {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 28px;
+  }
+  .vt__stats {
+    justify-self: end;
+    width: min(100%, 480px);
+  }
+  .vt__bar {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cases {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 16px;
   }
   // En el ordenador, un diálogo centrado (sin transform: ver CLAUDE.md, trampas).
   .sheet {

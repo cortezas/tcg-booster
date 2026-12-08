@@ -1,5 +1,7 @@
 :host {
   display: block;
+  // Dentro de una rejilla o flex: que no crezca con la fila (si no, no hay nada que desplazar).
+  min-width: 0;
 }
 
 .ls {
@@ -18,7 +20,51 @@
     font-weight: 700;
   }
 
-  // Fila que se desliza en horizontal (en el móvil) y se reparte en el ordenador.
+  &__wrap {
+    position: relative;
+    min-width: 0;
+  }
+  // Flechas para desplazar la fila con el ratón (en el móvil se desliza con el dedo y no salen).
+  &__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-top: -22px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--bg-elev-2);
+    box-shadow:
+      inset 0 0 0 1px var(--line, #262b3b),
+      0 4px 14px rgb(0 0 0 / 0.5);
+    color: var(--text);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--bg-elev-3, var(--bg-elev-2));
+      color: var(--accent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+    &--l {
+      left: -8px;
+    }
+    &--r {
+      right: -8px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      display: grid;
+    }
+  }
+
+  // Fila que se desliza en horizontal.
   &__row {
     display: flex;
     gap: 10px;
@@ -55,6 +101,10 @@
       box-shadow:
         inset 0 0 0 1.5px var(--fit),
         0 0 18px var(--fit-fill);
+    }
+    // A medias: borde azul (el de foco), sin halo; la barra cuenta las piezas que llevas.
+    &.is-half {
+      box-shadow: inset 0 0 0 1.5px var(--accent-2);
     }
   }
 
@@ -104,6 +154,9 @@
   &__it.is-ready &__bar span {
     background: var(--fit);
   }
+  &__it.is-half &__bar span {
+    background: var(--accent-2);
+  }
 
   &__s {
     font-family: var(--font-mono);
@@ -112,6 +165,10 @@
 
     &--go {
       color: var(--fit);
+      font-weight: 700;
+    }
+    &--half {
+      color: var(--accent-2);
       font-weight: 700;
     }
   }

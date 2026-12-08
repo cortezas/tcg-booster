@@ -9,28 +9,21 @@ import { RarityTier } from '../../core/models';
 import { clock, readBest, readSave } from '../bloques/bloques-save';
 import type { BloquesViewer } from '../bloques/bloques-viewer';
 
-type ItemState = LegoSetState;
-
 interface ShelfItem {
   set: LegoSet;
-  state: ItemState;
+  state: LegoSetState;
   tier: RarityTier;
   best: number | null;
   placed: number;
   bagsOwned: number;
 }
 
-interface Shelf {
-  title: string;
-  items: ShelfItem[];
-  built: number;
-}
-
 export { shelfState };
 
 /**
  * Vitrina (08-12-2026, en el menú lateral; en pruebas solo el admin): el sitio para ver lo que has «construido».
- * Hoy, los sets de LEGO por tema (montados, a medias, listos y los que te faltan); pensada para que entren más cosas.
+ * Hoy, los sets de LEGO: tus cifras, los montados (foto de verdad en su pedestal), los que tienes en marcha y los que
+ * te faltan (en silueta, filtrados por tema). Pensada para que entren más cosas.
  */
 @Component({
   selector: 'app-vitrina-page',
@@ -46,19 +39,18 @@ export class VitrinaPage {
   protected readonly clock = clock;
 
   protected readonly sets = signal<LegoSet[]>([]);
-  protected readonly expansionId = signal('');
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
   protected readonly selected = signal<ShelfItem | null>(null);
 
-  protected readonly shelves = computed((): Shelf[] => {
+  /** Todos los sets con su estado. */
+  private readonly items = computed((): ShelfItem[] => {
     const entries = this.collection.entries();
-    const by = new Map<string, ShelfItem[]>();
-    for (const set of this.sets()) {
+    return this.sets().map((set) => {
       const bags = bagProgress(set.bagIds, (id) => entries.get(id)?.count ?? 0);
       const best = readBest(set.id);
       const placed = readSave(set.id)?.placed.length ?? 0;
-      const item: ShelfItem = {
+      return {
         set,
         state: shelfState(best, placed, bags.missing),
         tier: LEGO_RARITY_TIERS[set.rarity] ?? 'common',
@@ -66,18 +58,39 @@ export class VitrinaPage {
         placed,
         bagsOwned: bags.owned,
       };
-      by.set(set.theme, [...(by.get(set.theme) ?? []), item]);
-    }
-    const order: Record<ItemState, number> = { montado: 0, medias: 1, lista: 2, falta: 3 };
-    return [...by.entries()].map(([title, items]) => ({
-      title,
-      items: items.sort((a, b) => order[a.state] - order[b.state]),
-      built: items.filter((i) => i.state === 'montado').length,
-    }));
+    });
   });
-  protected readonly built = computed(() => this.shelves().reduce((n, s) => n + s.built, 0));
-  /** Sin ninguna bolsa: vitrina vacía. */
-  protected readonly empty = computed(() => this.shelves().every((s) => s.items.every((i) => i.state === 'falta' && !i.bagsOwned)));
+  protected readonly total = computed(() => this.items().length);
+  /** Montados: los más grandes primero. */
+  protected readonly built = computed(() =>
+    this.items()
+      .filter((i) => i.state === 'montado')
+      .sort((a, b) => b.set.pieces - a.set.pieces),
+  );
+  protected readonly piecesBuilt = computed(() => this.built().reduce((n, i) => n + i.set.pieces, 0));
+  /** En marcha: a medias primero (lo más avanzado antes) y luego los listos para montar. */
+  protected readonly active = computed(() =>
+    this.items()
+      .filter((i) => i.state === 'medias' || i.state === 'lista')
+      .sort((a, b) => (a.state === b.state ? b.placed / b.set.pieces - a.placed / a.set.pieces : a.state === 'medias' ? -1 : 1)),
+  );
+  /** Por conseguir: lo más cerca de completar primero. */
+  protected readonly pendingAll = computed(() =>
+    this.items()
+      .filter((i) => i.state === 'falta')
+      .sort((a, b) => b.bagsOwned / b.set.bagIds.length - a.bagsOwned / a.set.bagIds.length || a.set.bagIds.length - b.set.bagIds.length),
+  );
+  /** Filtro por tema de «Por conseguir» ('' = todos). */
+  protected readonly theme = signal('');
+  protected readonly themes = computed(() => {
+    const by = new Map<string, number>();
+    for (const i of this.pendingAll()) by.set(i.set.theme, (by.get(i.set.theme) ?? 0) + 1);
+    return [...by.entries()].map(([name, count]) => ({ name, count }));
+  });
+  protected readonly pending = computed(() => {
+    const t = this.theme();
+    return t ? this.pendingAll().filter((i) => i.set.theme === t) : this.pendingAll();
+  });
 
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('cv');
   protected viewer: BloquesViewer | null = null;
@@ -85,10 +98,7 @@ export class VitrinaPage {
 
   constructor() {
     loadLegoSets(this.catalog)
-      .then(({ sets, expansionId }) => {
-        this.sets.set(sets);
-        this.expansionId.set(expansionId);
-      })
+      .then(({ sets }) => this.sets.set(sets))
       .catch(() => this.error.set(true))
       .finally(() => this.loading.set(false));
 

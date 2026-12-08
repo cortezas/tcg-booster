@@ -1,18 +1,34 @@
 <section class="page vt">
+  <!-- Cabecera: tus cifras de un vistazo. -->
   <header class="vt__head">
-    <div>
+    <div class="vt__ttl">
+      <span class="eyebrow">LEGO</span>
       <h1 class="vt__t">Vitrina</h1>
-      <span class="dim small"><b class="num">{{ built() }}</b> {{ built() === 1 ? 'set montado' : 'sets montados' }}</span>
     </div>
+    @if (!loading() && !error()) {
+      <dl class="vt__stats">
+        <div class="st">
+          <dt>Montados</dt>
+          <dd><b class="num">{{ built().length }}</b><span class="num dim">/{{ total() }}</span></dd>
+        </div>
+        <div class="st">
+          <dt>Piezas colocadas</dt>
+          <dd><b class="num">{{ piecesBuilt().toLocaleString('es-ES') }}</b></dd>
+        </div>
+        <div class="st">
+          <dt>En marcha</dt>
+          <dd><b class="num">{{ active().length }}</b></dd>
+        </div>
+      </dl>
+      <div class="vt__bar" aria-hidden="true"><span [style.width.%]="total() ? (built().length / total()) * 100 : 0"></span></div>
+    }
   </header>
 
   @if (loading()) {
-    <div class="vt__shelf" role="status" aria-label="Cargando la vitrina">
-      <div class="row">
-        @for (i of [1, 2, 3]; track i) {
-          <div class="sl"><span class="skeleton sl__sk"></span></div>
-        }
-      </div>
+    <div class="cases" role="status" aria-label="Cargando la vitrina">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="case"><span class="skeleton case__sk"></span></div>
+      }
     </div>
   } @else if (error()) {
     <div class="empty-state" role="alert">
@@ -20,65 +36,101 @@
       <span class="dim">Tus sets y tu progreso siguen guardados.</span>
     </div>
   } @else {
-    @if (empty()) {
-      <div class="empty-state vt__empty">
-        <b>Tu vitrina está vacía.</b>
-        <span class="dim">Junta todas las bolsas de un set de LEGO, móntalo y aparecerá aquí.</span>
-        <a class="btn btn--primary" [routerLink]="['/lego']">Abrir sobres de LEGO</a>
-      </div>
-    }
-
-    <h2 class="vt__group">LEGO</h2>
-    @for (sh of shelves(); track sh.title) {
-      <section class="vt__shelf" [attr.aria-labelledby]="'sh-' + sh.title">
-        <h3 class="vt__st" [id]="'sh-' + sh.title">
-          {{ sh.title }} <span class="num dim">{{ sh.built }}/{{ sh.items.length }} montados</span>
-        </h3>
-        <div class="row">
-          @for (it of sh.items; track it.set.id) {
-            @if (it.state === 'montado') {
-              <button type="button" class="sl" [attr.data-tier]="it.tier" [attr.aria-label]="it.set.name + ', montado. Verlo en grande'" (click)="open(it)">
-                <span class="sl__img">
-                  <img [src]="it.set.photo" alt="" loading="lazy" decoding="async" />
-                </span>
-                <span class="sl__n">{{ it.set.name }}</span>
-                <span class="sl__r"><i class="dot"></i>{{ it.set.rarity }} · <span class="num">{{ clock(it.best ?? 0) }}</span></span>
-              </button>
-            } @else {
-              <a
-                class="sl is-sil"
-                [class.is-miss]="it.state === 'falta'"
-                [routerLink]="['/montar', it.set.id]"
-                [attr.aria-label]="
-                  it.set.name +
-                  (it.state === 'falta'
-                    ? ': te falta, tienes ' + it.bagsOwned + ' de ' + it.set.bagIds.length + ' bolsas'
-                    : it.state === 'medias'
-                      ? ': a medias, ' + it.placed + ' de ' + it.set.pieces + ' piezas. Seguir montando'
-                      : ': tienes todas las bolsas. Montarlo')
-                "
-              >
-                <span class="sl__img">
-                  <img [src]="it.set.photo" alt="" loading="lazy" decoding="async" />
-                  @if (it.state === 'falta') { <span class="sl__b num">{{ it.bagsOwned }}/{{ it.set.bagIds.length }}</span> }
-                </span>
-                <span class="sl__n">{{ it.set.name }}</span>
-                @if (it.state === 'medias') {
-                  <span class="sl__r">
-                    <span class="bar" aria-hidden="true"><span [style.width.%]="(it.placed / it.set.pieces) * 100"></span></span>
-                    <span class="num">{{ it.placed }}/{{ it.set.pieces }}</span> · Seguir
-                  </span>
-                } @else if (it.state === 'lista') {
-                  <span class="sl__r sl__r--go">Lista para montar</span>
-                } @else {
-                  <span class="sl__r num">{{ it.bagsOwned }}/{{ it.set.bagIds.length }} bolsas</span>
-                }
-              </a>
-            }
+    <!-- Montados: la foto de verdad, iluminada, sobre un pedestal del color de su rareza. -->
+    <section class="vt__sec" aria-labelledby="vt-built">
+      <h2 class="vt__h" id="vt-built">Montados</h2>
+      @if (built().length) {
+        <div class="cases">
+          @for (it of built(); track it.set.id) {
+            <button type="button" class="case" [attr.data-tier]="it.tier" [attr.aria-label]="it.set.name + ', montado. Verlo en grande'" (click)="open(it)">
+              <span class="case__img"><img [src]="it.set.photo" alt="" loading="lazy" decoding="async" /></span>
+              <span class="case__plinth" aria-hidden="true"></span>
+              <span class="case__n">{{ it.set.name }}</span>
+              <span class="case__r"><i class="dot"></i>{{ it.set.rarity }} · <span class="num">{{ it.set.pieces }}</span> piezas</span>
+              <span class="case__t num">{{ clock(it.best ?? 0) }}</span>
+            </button>
           }
         </div>
-        </section>
+      } @else {
+        <div class="vt__none">
+          <span class="vt__none-ic" aria-hidden="true"></span>
+          <div>
+            <b>Aún no has montado ningún set.</b>
+            <span class="dim small">Junta todas las bolsas de un set, móntalo pieza a pieza y lucirá aquí.</span>
+          </div>
+          @if (!active().length) {
+            <a class="btn btn--primary" [routerLink]="['/lego']">Abrir sobres de LEGO</a>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- En marcha: listos para montar (amarillo) y a medias (azul). -->
+    @if (active().length) {
+      <section class="vt__sec" aria-labelledby="vt-active">
+        <h2 class="vt__h" id="vt-active">En marcha <span class="num dim">{{ active().length }}</span></h2>
+        <div class="acts">
+          @for (it of active(); track it.set.id) {
+            <a
+              class="act"
+              [class.is-half]="it.state === 'medias'"
+              [routerLink]="['/montar', it.set.id]"
+              [attr.aria-label]="it.set.name + (it.state === 'medias' ? ': a medias, ' + it.placed + ' de ' + it.set.pieces + ' piezas. Seguir montando' : ': tienes todas las bolsas. Montarlo')"
+            >
+              <span class="act__img"><img [src]="it.set.photo" alt="" loading="lazy" decoding="async" /></span>
+              <span class="act__body">
+                <span class="act__n">{{ it.set.name }}</span>
+                <span class="act__bar" aria-hidden="true"><span [style.width.%]="it.state === 'medias' ? (it.placed / it.set.pieces) * 100 : 100"></span></span>
+                <span class="act__s">
+                  @if (it.state === 'medias') {
+                    Seguir montando · <span class="num">{{ it.placed }}/{{ it.set.pieces }}</span>
+                  } @else {
+                    ¡Móntalo! · <span class="num">{{ it.set.pieces }}</span> piezas
+                  }
+                </span>
+              </span>
+              <span class="act__go" aria-hidden="true">›</span>
+            </a>
+          }
+        </div>
+      </section>
     }
+
+    <!-- Por conseguir: siluetas, filtradas por tema y con lo más cerca de completar primero. -->
+    <section class="vt__sec" aria-labelledby="vt-todo">
+      <h2 class="vt__h" id="vt-todo">Por conseguir <span class="num dim">{{ pendingAll().length }}</span></h2>
+      <div class="chip-row vt__chips" role="group" aria-label="Filtrar por tema">
+        <button type="button" class="chip" [class.active]="theme() === ''" [attr.aria-pressed]="theme() === ''" (click)="theme.set('')">
+          Todos <span class="num">{{ pendingAll().length }}</span>
+        </button>
+        @for (t of themes(); track t.name) {
+          <button type="button" class="chip" [class.active]="theme() === t.name" [attr.aria-pressed]="theme() === t.name" (click)="theme.set(t.name)">
+            {{ t.name }} <span class="num">{{ t.count }}</span>
+          </button>
+        }
+      </div>
+      @if (pending().length) {
+        <ul class="todo" role="list">
+          @for (it of pending(); track it.set.id) {
+            <li>
+              <a
+                class="td"
+                [routerLink]="['/montar', it.set.id]"
+                [attr.aria-label]="it.set.name + ': tienes ' + it.bagsOwned + ' de ' + it.set.bagIds.length + ' bolsas'"
+              >
+                <span class="td__img"><img [src]="it.set.photo" alt="" loading="lazy" decoding="async" /></span>
+                <span class="td__n">{{ it.set.name }}</span>
+                <span class="td__bar" aria-hidden="true"><span [style.width.%]="(it.bagsOwned / it.set.bagIds.length) * 100"></span></span>
+                <span class="td__s num">{{ it.bagsOwned }}/{{ it.set.bagIds.length }} bolsas</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="dim small">Nada pendiente en este tema. ¡Lo tienes todo!</p>
+      }
+    </section>
+
     <p class="faint small vt__credit">
       Modelos de <a href="https://www.ldraw.org" target="_blank" rel="noopener noreferrer">LDraw.org</a> (CC BY 2.0). LEGO® es una marca de LEGO Group,
       que no patrocina ni respalda esta app.

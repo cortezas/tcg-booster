@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 
 import { CatalogService } from '../../core/data/catalog.service';
@@ -59,9 +59,21 @@ export class BloquesPage {
   private readonly catalog = inject(CatalogService);
   protected readonly collection = inject(CollectionService);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   protected readonly sets = signal<LegoSet[]>([]);
   /** Expansión del set (para «Abrir sobres de LEGO»); la primera si aún no ha cargado. */
   protected readonly expansionId = computed(() => this.current()?.expansionId ?? '');
+  /** Sin historial dentro de la app (enlace directo): la colección de su expansión. */
+  protected readonly backLink = computed(() => (this.expansionId() ? ['/lego', this.expansionId()] : ['/vitrina']));
+
+  /** Volver: a la página de la que vienes (colección, Vitrina, sobre…), no siempre a la Vitrina. */
+  protected goBack(ev: Event): void {
+    const nav = (history.state as { navigationId?: number } | null)?.navigationId ?? 1;
+    if (nav > 1) {
+      ev.preventDefault();
+      this.location.back();
+    }
+  }
   protected readonly current = computed((): LegoSet | null => this.sets().find((s) => s.id === this.set()) ?? this.sets()[0] ?? null);
   /** Bolsas que tienes del set: sin todas, «Montarlo yo» y «Ver montaje» están bloqueados. */
   protected readonly bags = computed(() => {
