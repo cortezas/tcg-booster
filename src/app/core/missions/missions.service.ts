@@ -258,13 +258,26 @@ export class MissionsService {
     }
     if (knownMissing('mission_claims')) return;
     const db = await this.supabase.client();
-    const { data, error } = await db.from('mission_claims').select('mission_id, title, reward, claimed_at');
-    if (error) {
-      if (isMissingObject(error)) markMissing('mission_claims');
-      return;
+    // PostgREST da como mucho 1000 filas: hay quien ya pasa de 1000 misiones, así que se pagina
+    // (si no, las reclamadas a partir de la 1000 volvían a salir como «por reclamar» al recargar).
+    type Row = { mission_id: string; title: string; reward: number; claimed_at: string };
+    const data: Row[] = [];
+    const PAGE = 1000;
+    for (let from = 0; ; from += PAGE) {
+      const { data: rows, error } = await db
+        .from('mission_claims')
+        .select('mission_id, title, reward, claimed_at')
+        .order('mission_id')
+        .range(from, from + PAGE - 1);
+      if (error) {
+        if (isMissingObject(error)) markMissing('mission_claims');
+        return;
+      }
+      data.push(...((rows as Row[]) ?? []));
+      if (!rows || rows.length < PAGE) break;
     }
     this.claimList.set(
-      (data as { mission_id: string; title: string; reward: number; claimed_at: string }[]).map((r) => ({
+      data.map((r) => ({
         id: r.mission_id,
         title: r.title,
         reward: r.reward,

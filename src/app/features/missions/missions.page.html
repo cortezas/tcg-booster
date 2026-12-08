@@ -15,6 +15,9 @@
     <div class="st"><small>En curso</small><b class="num">{{ missions.loaded() ? enCurso().length : '–' }}</b></div>
     <div class="st st--r"><small>Por reclamar</small><b class="num">{{ missions.claimableCount() }}</b></div>
     <div class="st"><small>Completadas</small><b class="num">{{ totalCompleted() }}</b></div>
+    <div class="st" title="Incluye los peldaños que se desbloquean al completar el anterior">
+      <small>Total</small><b class="num">{{ missions.loaded() ? totalAll() : '–' }}</b>
+    </div>
   </div>
 
   <a class="trofeos" routerLink="/perfil" aria-label="Trofeos de misiones: ver todos en el perfil">

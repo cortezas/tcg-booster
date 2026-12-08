@@ -168,6 +168,15 @@ describe('misiones', () => {
     expect(ms.some((m) => m.id.startsWith('ps:'))).toBeFalse();
   });
 
+  it('cada escalera dice cuántos peldaños quedan detrás (para el total)', () => {
+    const entries = own('a-1', 'a-7', 'a-11', 'a-13', 'b-1');
+    const ms = generateMissions({ ...base, games: [catalog()], entries, crafted: 3 });
+    const cr = ms.find((m) => m.id === 'cr:1')!;
+    expect(cr.later).toBeGreaterThan(0);
+    const after = generateMissions({ ...base, games: [catalog()], entries, crafted: 3, claimed: new Set(['cr:1']) });
+    const next = after.find((m) => m.id.startsWith('cr:'))!;
+    expect(next.later).toBe(cr.later! - 1 || undefined);
+  });
   it('trofeos de misiones', () => {
     const t = missionAchievements({ count: 12, dust: 9000, best: 3000 });
     expect(t.map((a) => a.id)).toEqual(['missions', 'mission-dust', 'mission-max']);

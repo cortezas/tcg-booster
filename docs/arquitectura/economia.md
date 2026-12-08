@@ -321,7 +321,10 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   cartas de la misión con las flechas. «Reclamar todas» (pestaña Para reclamar) reclama de la de más polvo a la de
   menos y refresca la cartera una vez al final. Sin tope diario desde `20261214000000_missions_no_daily_cap.sql`
   (aplicada en producción el 08-12-2026; el usuario: «si están hechas, pues ya está»). `MissionLimitError` queda por si
-  algún día vuelve un tope.
+  algún día vuelve un tope. Va por tandas de 25 y sigue con los peldaños que se desbloquean hasta que no queda ninguna.
+  El resumen enseña también el **Total**: hechas + las de la lista + los peldaños que vienen detrás en cada escalera
+  (`Mission.later`), para que no parezca que «salen más» al completar. Las reclamadas se leen paginadas (hay cuentas
+  con más de 1000; sin paginar, las de después de la 1000 volvían a salir como «por reclamar» al recargar).
 - **Premios que no son polvo** (08-12-2026): las misiones gordas dan además sobres (`missionBonus`: completar una
   expansión o todos sus hits → sobre con hit; x4, era entera → dorado; % del juego, expansiones completas, dieces…).
   `mission_claim(p_id, p_title, p_reward, p_pack, p_pack_n)` (migración `20261215000000_mission_rewards.sql`, aplicada

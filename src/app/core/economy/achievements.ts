@@ -209,8 +209,8 @@ const TRACKS: readonly Track[] = [
   { id: 'duels', title: 'Duelista', description: 'Gana {n} duelos de sobres', levels: DUEL_LEVELS, value: (s) => s.duelWins },
   { id: 'missions', title: 'Misionero', description: 'Misiones completadas: {n}', levels: MISSION_LEVELS, value: (s) => s.missions },
   { id: 'graded', title: 'Tasador', description: 'Tasa {n} cartas', levels: GRADED_LEVELS, value: (s) => s.graded },
-  { id: 'graded-9', title: 'Ojo clínico', description: 'Consigue {n} notas de 9 o más', levels: [1, 5, 15, 40, 100, 250, 500, 1000], value: (s) => s.gradedNines },
-  { id: 'graded-10', title: 'Gema', description: 'Consigue {n} notas de 10', levels: [1, 3, 10, 25, 50, 100, 250, 500], value: (s) => s.gradedTens },
+  { id: 'graded-9', title: 'Ojo clínico', description: 'Notas de 9 o más: {n}', levels: [1, 5, 15, 40, 100, 250, 500, 1000], value: (s) => s.gradedNines },
+  { id: 'graded-10', title: 'Gema', description: 'Notas de 10: {n}', levels: [1, 3, 10, 25, 50, 100, 250, 500], value: (s) => s.gradedTens },
   { id: 'mission-dust', title: 'Cazarrecompensas', description: 'Polvo ganado con misiones: {n}', levels: MISSION_DUST_LEVELS, value: (s) => s.missionDust },
 ];
 

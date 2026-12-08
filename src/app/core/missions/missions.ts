@@ -76,6 +76,8 @@ export interface Mission {
   shortcut?: { label: string; sub?: string; route: string[]; query?: Record<string, string> };
   /** Plazo («Quedan 3 días») en las temporales. */
   deadline?: string;
+  /** Peldaños de la escalera que vienen después de este (aún no se enseñan, pero cuentan en el total). */
+  later?: number;
   /** Se reclama en otra pantalla (retos semanales → pase). */
   claimElsewhere?: { label: string; route: string[] };
   /** Premio extra además del polvo: sobres que se guardan con los del pase (`missionBonus`). */
@@ -377,7 +379,10 @@ export function generateMissions(input: MissionInput): Mission[] {
     const n = nextStep(steps, max, (k) => claimed.has(`${prefix}:${k}`));
     if (n === null) return;
     const m = make(n, `${prefix}:${n}`);
-    if (m) out.push(m);
+    if (!m) return;
+    const later = steps.filter((k) => k > n && k <= max && !claimed.has(`${prefix}:${k}`)).length;
+    if (later > 0) m.later = later;
+    out.push(m);
   };
 
   const crossPools = new Map<string, Map<GameId, MissionCard[]>>();

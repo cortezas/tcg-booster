@@ -109,6 +109,12 @@ export class MissionsPage {
   });
 
   protected readonly totalCompleted = computed(() => this.missions.claims().length);
+  /** Todas las misiones que hay ahora mismo: hechas + las de la lista + los peldaños que vienen detrás. */
+  protected readonly totalAll = computed(() => {
+    let n = this.totalCompleted();
+    for (const m of this.all()) if (m.state !== 'hecha') n += 1 + (m.later ?? 0);
+    return n;
+  });
   /** Trofeos de misiones (los mismos del perfil). */
   protected readonly trophies = computed(() =>
     missionAchievements(this.missions.stats()).map((a) => ({

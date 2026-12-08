@@ -54,8 +54,13 @@
 
 .resumen {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+@media (min-width: 560px) {
+  .resumen {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .st {
   display: flex;
@@ -911,7 +916,7 @@
     font-size: 2rem;
   }
   .resumen {
-    grid-template-columns: repeat(3, 200px);
+    grid-template-columns: repeat(4, 200px);
   }
   .filtros {
     flex-direction: row;
