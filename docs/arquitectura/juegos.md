@@ -456,6 +456,11 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   `perspective`): con dos, la caja se aplanaba y de espaldas se veía la portada en espejo. Igual en Inspeccionar.
 - En la ficha la caja no lleva el brillo de carta (`.stage__glare`). Se probó abrir los videojuegos directamente en
   Inspeccionar y se quitó (el usuario, 08-12: con el 3D arreglado la ficha ya se ve bien).
+- Caja con la forma de su foto (08-12): si la carátula es la caja real (`boxArt`), `app-game-card` mide la imagen y pone
+  `--w`/`--h` en el host (cabe en 88×104 cqw; caché `RATIOS` por URL). Las de SNES y N64 eran apaisadas y en la caja
+  vertical de la consola se recortaban («UPER IO KART»). Apaisadas (`.is-wide`, y N64): trasera con 2 líneas de texto.
+- Inspeccionar gira las cajas entera (`ryMax` infinito, pivote en el centro, sin desplazar la sombra); las cartas siguen
+  con ±70°.
 - Inspeccionar en gris si no la tienes (`count` 0, cualquier juego): el filtro va en `.scene`, que es plana.
 - Caja 3D (`boxed`, en `app-holo-card` con `highRes` —revelado, ficha— y en Inspeccionar con `still`): la carátula como
   un juego físico, un cubo CSS (`preserve-3d`) con portada (banda de la edición + funda de plástico), lomo con el título,

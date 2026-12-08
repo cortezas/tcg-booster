@@ -272,6 +272,8 @@ export class InspeccionComponent {
 
   // ── Estado del visor ──
   protected readonly ry = signal(0);
+  /** Giro máximo a los lados: las cajas de videojuego son un objeto 3D de verdad y se giran entera (lomo, trasera…). */
+  private readonly ryMax = computed(() => (this.card().videogame ? Infinity : 70));
   protected readonly rx = signal(0);
   protected readonly zoom = signal(1);
   protected readonly px = signal(0);
@@ -302,7 +304,8 @@ export class InspeccionComponent {
   private readonly panelH = signal(330);
   protected readonly sceneTop = computed(() => Math.round(this.stageH() * (this.desk ? 0.42 : 0.46) - this.objH() / 2));
   protected readonly floorTop = computed(() => this.sceneTop() + Math.round(this.objH() * (0.5 + this.fill() / 2) + (this.carta() ? 22 : 0)));
-  private readonly R = computed(() => Math.round(this.objW() * 0.35));
+  // Pivote detrás del objeto (armas y cartas); la caja de videojuego gira sobre sí misma (da la vuelta entera).
+  private readonly R = computed(() => Math.round(this.objW() * (this.card().videogame ? 0 : 0.35)));
   protected readonly transform = computed(
     () =>
       `translate(${Math.round(this.px())}px, ${Math.round(this.py())}px) scale(${this.zoom().toFixed(3)}) ` +
@@ -318,7 +321,7 @@ export class InspeccionComponent {
     return Math.round((this.objW() * 0.78 * Math.abs(cosY) + this.objW() * 0.18) * this.zoom());
   });
   protected readonly shH = computed(() => Math.round((this.desk ? 34 : 22) * (1 + Math.abs(this.rx()) / 40)));
-  protected readonly shX = computed(() => Math.round(this.ry() * 1.3 + this.px() * 0.6));
+  protected readonly shX = computed(() => Math.round((this.card().videogame ? 0 : this.ry() * 1.3) + this.px() * 0.6));
   protected readonly shOp = computed(() => (0.75 - Math.abs(this.rx()) / 120).toFixed(2));
   protected readonly zoomLabel = computed(() => this.zoom().toFixed(1).replace('.', ','));
 
@@ -410,7 +413,7 @@ export class InspeccionComponent {
     const dy = e.clientY - g.y0;
     if (g.mode === 'pan') this.panTo(g.px0 + dx, g.py0 + dy);
     else {
-      this.ry.set(clamp(g.ry0 + dx * 0.4, -70, 70));
+      this.ry.set(clamp(g.ry0 + dx * 0.4, -this.ryMax(), this.ryMax()));
       this.rx.set(clamp(g.rx0 - dy * 0.3, -28, 28));
     }
   }
@@ -432,10 +435,10 @@ export class InspeccionComponent {
     let used = true;
     switch (e.key) {
       case 'ArrowLeft':
-        this.ry.set(clamp(this.ry() - 8, -70, 70));
+        this.ry.set(clamp(this.ry() - 8, -this.ryMax(), this.ryMax()));
         break;
       case 'ArrowRight':
-        this.ry.set(clamp(this.ry() + 8, -70, 70));
+        this.ry.set(clamp(this.ry() + 8, -this.ryMax(), this.ryMax()));
         break;
       case 'ArrowUp':
         this.rx.set(clamp(this.rx() + 5, -28, 28));

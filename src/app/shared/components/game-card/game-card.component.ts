@@ -1,11 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 
 import { Card } from '../../../core/models';
 import { CardBackComponent } from '../card-back/card-back.component';
 import { boxPlatform, isBoxPlatform, PLATFORMS } from '../../../core/data/platforms';
 
 export { boxPlatform } from '../../../core/data/platforms';
+
+/** Proporciones ya medidas (la misma carátula sale en la rejilla, la ficha, Inspeccionar…). */
+const RATIOS = new Map<string, number>();
 
 /**
  * Carta de videojuego (juego «Videojuegos»): arte oficial de Steam con un acabado por edición (la rareza).
@@ -27,7 +30,7 @@ export { boxPlatform } from '../../../core/data/platforms';
   selector: 'app-game-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, CardBackComponent],
-  host: { '[attr.data-finish]': 'finish()', '[attr.data-platform]': 'boxed() ? platform() : null', '[class.boxed]': 'boxed()', '[class.sealed]': 'sealed()', role: 'img', '[attr.aria-label]': 'label()' },
+  host: { '[attr.data-finish]': 'finish()', '[attr.data-platform]': 'boxed() ? platform() : null', '[class.boxed]': 'boxed()', '[class.sealed]': 'sealed()', '[style.--w]': 'realW()', '[style.--h]': 'realH()', '[class.is-wide]': 'wide()', role: 'img', '[attr.aria-label]': 'label()' },
   template: `
     @if (boxed()) {
       <div class="box">
@@ -605,6 +608,15 @@ export { boxPlatform } from '../../../core/data/platforms';
     :host([data-platform='3ds']) .back__body p {
       -webkit-line-clamp: 4;
     }
+    /* Cajas apaisadas (N64, y las SNES/N64 con foto de la caja real): menos texto detrás y la imagen más baja. */
+    :host([data-platform='n64']) .back__body p,
+    :host(.is-wide) .back__body p {
+      -webkit-line-clamp: 2;
+    }
+    :host([data-platform='n64']) .back__art,
+    :host(.is-wide) .back__art {
+      height: 36%;
+    }
     .back__foot {
       flex-shrink: 0;
       margin-top: auto;
@@ -975,5 +987,37 @@ export class GameCardComponent {
     const t = this.card().facts?.find((f) => f.label === 'De qué va')?.value ?? '';
     return t.length > 230 ? t.slice(0, 227).trimEnd() + '…' : t;
   });
+  /** Proporción (ancho/alto) de la carátula cuando es la caja de verdad (`boxArt`): las de SNES y N64 eran apaisadas. */
+  private readonly ratio = signal<number | null>(null);
+  /** Con `boxArt`, la caja toma la forma de su foto (cabe en 88×104 cqw) y no recorta la portada; si no, la de la consola. */
+  protected readonly realW = computed(() => this.realSize()?.[0] ?? null);
+  protected readonly realH = computed(() => this.realSize()?.[1] ?? null);
+  protected readonly wide = computed(() => !!this.realSize() && (this.ratio() ?? 0) > 1.1);
+  private readonly realSize = computed(() => {
+    const r = this.ratio();
+    if (!r || !this.boxed() || this.sealed() || !this.g().boxArt) return null;
+    const h = Math.min(104, 88 / r);
+    return [`${(h * r).toFixed(2)}cqw`, `${h.toFixed(2)}cqw`] as const;
+  });
+
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.boxed() || this.sealed() || !this.g().boxArt) return;
+      const url = (this.large() && this.card().imageLarge) || this.card().imageSmall;
+      const known = RATIOS.get(url);
+      if (known) return this.ratio.set(known);
+      this.ratio.set(null);
+      const img = new Image();
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        const r = img.naturalWidth / img.naturalHeight;
+        RATIOS.set(url, r);
+        this.ratio.set(r);
+      };
+      img.src = url;
+      onCleanup(() => (img.onload = null));
+    });
+  }
+
   protected readonly label = computed(() => this.sealed() ? 'Caja precintada' : [this.card().name, this.card().typeLine, this.card().subtypes?.[0]].filter(Boolean).join(', '));
 }
