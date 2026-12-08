@@ -1034,3 +1034,20 @@
   background: conic-gradient(from 200deg, #ff8a8a, #ffd86b, #8affc1, #8ad8ff, #c38aff, #ff8a8a);
   color: #120a1e;
 }
+
+// Trofeos de misiones: enlace a Misiones.
+.ach__link {
+  align-self: flex-start;
+  padding: 6px 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}

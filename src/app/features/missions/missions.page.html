@@ -17,6 +17,15 @@
     <div class="st"><small>Completadas</small><b class="num">{{ totalCompleted() }}</b></div>
   </div>
 
+  <a class="trofeos" routerLink="/perfil" aria-label="Trofeos de misiones: ver todos en el perfil">
+    @for (t of trophies(); track t.id) {
+      <span class="trofeo" [class.trofeo--on]="t.got" [attr.data-tier]="t.tier">
+        <b>{{ t.title }}</b>
+        <small>{{ t.medal }}@if (t.next) { · <span class="num">{{ t.next }}</span> }</small>
+      </span>
+    }
+  </a>
+
   <div class="filtros">
     <app-dropdown class="filtros__juego" label="Juego" [options]="gameOptions()" [value]="game()" (changed)="game.set($event)" />
     <div class="chip-row tipos" role="group" aria-label="Tipo de misión">
@@ -131,6 +140,21 @@
               <h2>Premios esperándote</h2>
               <span><span class="num">{{ porReclamar().length }}</span> por reclamar</span>
             </div>
+            @if (porReclamar().length > 1 && missions.canClaim()) {
+              <div class="todas">
+                <button type="button" class="btn btn--primary" [disabled]="claimingAll() !== null" (click)="claimAll()">
+                  @if (claimingAll() !== null) {
+                    Reclamando… <span class="num">{{ claimingAll() }}</span>
+                  } @else {
+                    Reclamar todas
+                  }
+                </button>
+                <small>Empieza por las de más polvo. Máximo 30.000 de polvo al día.</small>
+              </div>
+            }
+            @if (claimAllMsg(); as msg) {
+              <p class="todas__msg" role="status">{{ msg }}</p>
+            }
           }
         }
         @case ('hechas') {

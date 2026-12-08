@@ -111,6 +111,14 @@ export interface AchievementInput {
   challenges?: number;
   /** Duelos ganados. */
   duelWins?: number;
+  /** Misiones reclamadas: cuántas, polvo ganado y el mayor premio. */
+  missions?: MissionStats;
+}
+
+export interface MissionStats {
+  count: number;
+  dust: number;
+  best: number;
 }
 
 interface Stats {
@@ -127,6 +135,9 @@ interface Stats {
   points: number;
   challenges: number;
   duelWins: number;
+  missions: number;
+  missionDust: number;
+  missionBest: number;
 }
 
 /** Logro por niveles: bronce, plata, oro y platino. */
@@ -151,6 +162,12 @@ interface Single {
 
 const fmt = (n: number) => n.toLocaleString('es-ES');
 
+/** Niveles de los trofeos de misiones (reclamadas y polvo ganado). */
+export const MISSION_LEVELS: readonly number[] = [1, 10, 50, 150, 400, 1000, 2500, 5000];
+export const MISSION_DUST_LEVELS: readonly number[] = [1000, 10000, 50000, 150000, 400000, 1000000, 2500000, 5000000];
+/** Ids de los trofeos de misiones (la pantalla de Misiones los enseña y el perfil enlaza a ella). */
+export const MISSION_TROPHIES: readonly string[] = ['missions', 'mission-dust', 'mission-max'];
+
 /** Niveles de la medalla Duelista (victorias). */
 export const DUEL_LEVELS: readonly number[] = [1, 5, 20, 50, 100, 250, 500, 1000];
 
@@ -166,6 +183,8 @@ const TRACKS: readonly Track[] = [
   { id: 'points', title: 'Puntuación', description: 'Llega a {n} puntos', levels: [1000, 5000, 20000, 100000, 250000, 500000, 1000000, 2500000], value: (s) => s.points },
   { id: 'challenges', title: 'Retador', description: 'Completa {n} retos semanales', levels: [1, 6, 20, 50, 100, 150, 200, 300], value: (s) => s.challenges },
   { id: 'duels', title: 'Duelista', description: 'Gana {n} duelos de sobres', levels: DUEL_LEVELS, value: (s) => s.duelWins },
+  { id: 'missions', title: 'Misionero', description: 'Misiones completadas: {n}', levels: MISSION_LEVELS, value: (s) => s.missions },
+  { id: 'mission-dust', title: 'Cazarrecompensas', description: 'Polvo ganado con misiones: {n}', levels: MISSION_DUST_LEVELS, value: (s) => s.missionDust },
 ];
 
 const firstOf = (tier: RarityTier, title: string, description: string): Single => ({
@@ -184,6 +203,7 @@ const SINGLES: readonly Single[] = [
   firstOf('special', 'Especial', 'Saca una especial o secreta'),
   firstOf('hyper', 'Oro', 'Saca una carta del máximo nivel'),
   { id: 'god-1', title: 'Sobre dios', description: 'Abre un sobre dios', tier: 'hyper', target: 1, value: (s) => s.gods },
+  { id: 'mission-max', title: 'Gran premio', description: 'Reclama una misión de 3.000 de polvo', tier: 'special', target: 1, value: (s) => (s.missionBest >= 3000 ? 1 : 0) },
 ];
 
 export function computeAchievements(input: AchievementInput): Achievement[] {
@@ -226,27 +246,12 @@ export function computeAchievements(input: AchievementInput): Achievement[] {
     points: input.points ?? 0,
     challenges: input.challenges ?? 0,
     duelWins: input.duelWins ?? 0,
+    missions: input.missions?.count ?? 0,
+    missionDust: input.missions?.dust ?? 0,
+    missionBest: input.missions?.best ?? 0,
   };
 
-  const tracks = TRACKS.map((t): Achievement => {
-    const value = t.value(stats);
-    const medals = t.levels.filter((l) => value >= l).length;
-    const last = t.levels.length - 1;
-    const next = t.levels[Math.min(medals, last)];
-    const medal = medals ? MEDALS[medals - 1] : null;
-    return {
-      id: t.id,
-      title: t.title,
-      description: t.description.replace('{n}', fmt(next)),
-      tier: medal ? MEDAL_TIER[medal] : 'common',
-      progress: Math.min(value, next),
-      target: next,
-      done: medals === t.levels.length,
-      medal,
-      medals,
-      levels: t.levels.length,
-    };
-  });
+  const tracks = TRACKS.map((t) => trackAchievement(t, t.value(stats)));
 
   // Maestro de cada juego: completa una expansión suya (medalla de oro).
   const masters = (input.games ?? []).map((g): Achievement => {
@@ -265,13 +270,43 @@ export function computeAchievements(input: AchievementInput): Achievement[] {
     };
   });
 
-  const singles = SINGLES.map((d): Achievement => {
-    const progress = Math.min(d.target, d.value(stats));
-    const done = progress >= d.target;
-    return { id: d.id, title: d.title, description: d.description, tier: d.tier, progress, target: d.target, done, medal: null, medals: 0, levels: 1 };
-  });
+  const singles = SINGLES.map((d) => singleAchievement(d, d.value(stats)));
 
   return [...tracks, ...masters, ...singles];
+}
+
+function trackAchievement(t: Track, value: number): Achievement {
+  const medals = t.levels.filter((l) => value >= l).length;
+  const last = t.levels.length - 1;
+  const next = t.levels[Math.min(medals, last)];
+  const medal = medals ? MEDALS[medals - 1] : null;
+  return {
+    id: t.id,
+    title: t.title,
+    description: t.description.replace('{n}', fmt(next)),
+    tier: medal ? MEDAL_TIER[medal] : 'common',
+    progress: Math.min(value, next),
+    target: next,
+    done: medals === t.levels.length,
+    medal,
+    medals,
+    levels: t.levels.length,
+  };
+}
+
+function singleAchievement(d: Single, value: number): Achievement {
+  const progress = Math.min(d.target, value);
+  const done = progress >= d.target;
+  return { id: d.id, title: d.title, description: d.description, tier: d.tier, progress, target: d.target, done, medal: null, medals: 0, levels: 1 };
+}
+
+/** Solo los trofeos de misiones (para la pantalla de Misiones, sin cargar sobres ni expansiones). */
+export function missionAchievements(m: MissionStats): Achievement[] {
+  const s = { missions: m.count, missionDust: m.dust, missionBest: m.best } as Stats;
+  return [
+    ...TRACKS.filter((t) => MISSION_TROPHIES.includes(t.id)).map((t) => trackAchievement(t, t.value(s))),
+    ...SINGLES.filter((d) => MISSION_TROPHIES.includes(d.id)).map((d) => singleAchievement(d, d.value(s))),
+  ];
 }
 
 /** Medallas conseguidas en total (cada nivel cuenta una). */

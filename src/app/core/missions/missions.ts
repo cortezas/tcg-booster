@@ -96,6 +96,8 @@ export interface MissionInput {
   golden: ReadonlyMap<string, number>;
   gradings: readonly Grading[];
   claimed: ReadonlySet<string>;
+  /** Cartas compradas con polvo (misiones de «A medida»). */
+  crafted?: number;
 }
 
 // ───────────── Premios ─────────────
@@ -277,22 +279,28 @@ export const CHARACTERS: Partial<Record<GameId, readonly string[]>> = {
 /** Personajes que cruzan juegos («Goku en dos juegos»). */
 export const CROSS_CHARACTERS: readonly string[] = ['Goku', 'Vegeta', 'Luffy', 'Zoro', 'Pikachu', 'Spider-Man', 'Batman', 'Jinx', 'Ahri', 'Yasuo', 'Lux', 'Mickey', 'Stitch', 'Darth Vader', 'Agumon', 'Naruto', 'Gundam'];
 
-const CHAR_STEPS = [3, 5, 10, 20, 40, 80];
-const TIER_STEPS = [3, 5, 10, 25, 50, 100, 250, 500];
-const UNIQUE_STEPS = [50, 100, 250, 500, 1000, 2500, 5000, 10000];
-const EXP_DONE_STEPS = [1, 3, 5, 10, 25, 50];
-const REVERSE_STEPS = [10, 25, 50, 100, 250, 500, 1000];
+const CHAR_STEPS = [3, 5, 10, 20, 40, 80, 150, 300];
+const TIER_STEPS = [3, 5, 10, 25, 50, 100, 250, 500, 1000, 2500];
+const UNIQUE_STEPS = [50, 100, 250, 500, 1000, 1500, 2500, 4000, 6000, 8000, 10000, 15000, 20000, 30000];
+const EXP_DONE_STEPS = [1, 3, 5, 10, 15, 25, 40, 60, 100];
+const REVERSE_STEPS = [10, 25, 50, 100, 250, 500, 1000, 1500, 2500, 5000];
 const GOLD_STEPS = [1, 3, 5, 10, 25, 50, 100];
 const GRADED_STEPS = [1, 3, 5, 10, 25, 50];
 const TEN_STEPS = [1, 3, 5, 10];
-const ARTIST_STEPS = [5, 10, 20, 40];
-const HIT_STEPS = [5, 10, 25, 50, 100, 250, 500, 1000];
-const EXP_START_STEPS = [3, 5, 10, 20, 40, 80, 150];
-const GAME_GOLD_STEPS = [1, 3, 10, 25];
-const COPIES_STEPS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
-const ALL_UNIQUE_STEPS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
-const DUPES_STEPS = [10, 25, 50, 100, 250, 500, 1000];
-const GAMES_STEPS = [2, 3, 5, 8, 12, 16];
+const ARTIST_STEPS = [5, 10, 20, 40, 80, 150];
+const HIT_STEPS = [5, 10, 25, 50, 100, 250, 500, 1000, 2000, 4000];
+const EXP_START_STEPS = [3, 5, 10, 20, 40, 80, 150, 250];
+const GAME_GOLD_STEPS = [1, 3, 10, 25, 50];
+const COPIES_STEPS = [100, 250, 500, 1000, 2500, 5000, 10000, 15000, 20000, 30000, 40000, 50000, 75000, 100000, 150000, 250000];
+const ALL_UNIQUE_STEPS = [100, 250, 500, 1000, 2500, 4000, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 35000, 50000];
+const DUPES_STEPS = [10, 25, 50, 100, 250, 500, 1000, 1500, 2500, 4000, 6000];
+const DUPES10_STEPS = [5, 25, 100, 250, 500, 1000, 2000, 3000];
+const MAX_COPIES_STEPS = [10, 25, 50, 100, 150, 200, 300, 500];
+const HIT_COPIES_STEPS = [2, 3, 5, 10, 25];
+const CRAFT_STEPS = [1, 5, 10, 25, 50, 100, 250, 500];
+const GAME_PCT_STEPS = [5, 10, 25, 50, 75, 90, 100];
+const ALL_HITS_STEPS = [10, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+const GAMES_STEPS = [2, 3, 5, 8, 12, 16, 20, 25];
 /** Personajes sacados solos de los nombres de las cartas, por juego. */
 const AUTO_CHARS = 60;
 /** Rarezas con misión «todas las X de la expansión». */
@@ -375,6 +383,51 @@ export function generateMissions(input: MissionInput): Mission[] {
             entries,
           ),
         );
+      }
+      // Una de cada rareza de la expansión.
+      const tiersHere = [...new Set(pool.map((c) => c.tier))].sort((a, b) => tierScore(a) - tierScore(b));
+      if (tiersHere.length >= 3) {
+        const got = tiersHere.filter((t) => pool.some((c) => c.tier === t && owns(c.cardId)));
+        out.push({
+          id: `rb:${g.gameId}:${expId}`,
+          games: [g.gameId],
+          type: 'rareza',
+          title: `Arcoíris de ${exp.name}`,
+          desc: `Una carta de cada rareza de la expansión (${tiersHere.length} rarezas).`,
+          have: got.length,
+          total: tiersHere.length,
+          reward: rewardForTiers(tiersHere),
+          missing: tiersHere
+            .filter((t) => !got.includes(t))
+            .map((t) => {
+              const cheapest = pool.filter((c) => c.tier === t).sort((a, b) => a.number.localeCompare(b.number, 'es', { numeric: true }))[0];
+              return { ...cardStep(cheapest), key: `rb-${t}`, info: `Cualquier ${TIER_LABELS[t].toLowerCase()} · por ejemplo, esta` };
+            }),
+          owned: tiersHere.map((t) => pool.find((c) => c.tier === t && owns(c.cardId))).filter((c): c is MissionCard => !!c),
+        });
+      }
+      // Juego completo x4: para quien ya la tiene casi entera (los que abren mucho tienen 5+ copias de muchas).
+      if (have * 4 >= pool.length * 3) {
+        const four = pool.filter((c) => (entries.get(c.cardId)?.count ?? 0) >= 4);
+        out.push({
+          id: `ps:${g.gameId}:${expId}`,
+          games: [g.gameId],
+          type: 'juego',
+          title: `${exp.name} x4`,
+          desc: `4 copias de cada una de las ${pool.length} cartas de la expansión.`,
+          have: four.length,
+          total: pool.length,
+          reward: missionReward(rewardForTiers(pool.map((c) => c.tier)) * 1.5),
+          missing:
+            four.length >= pool.length
+              ? []
+              : pool
+                  .filter((c) => (entries.get(c.cardId)?.count ?? 0) < 4)
+                  .map((c) => ({ ...cardStep(c), info: `Tienes ${entries.get(c.cardId)?.count ?? 0} de 4` }))
+                  .sort(byCost),
+          owned: four,
+          shortcut: four.length >= pool.length ? undefined : { label: `Abrir ${exp.name}`, route: ['/', g.gameId, expId] },
+        });
       }
       if (have * 4 >= pool.length || pool.length < 40) {
         out.push(
@@ -621,6 +674,70 @@ export function generateMissions(input: MissionInput): Mission[] {
       );
     }
 
+    // ── Porcentaje del juego entero (con el total de cartas de todas sus expansiones) ──
+    const gameTotal = g.expansions.reduce((s, e) => s + (e.totalCards || 0), 0);
+    let gameHave = 0;
+    for (const e of entries.values()) if (e.gameId === g.gameId && e.count > 0) gameHave++;
+    if (gameTotal >= 100) {
+      ladder(`pg:${g.gameId}`, GAME_PCT_STEPS, 100, (pct, id) => {
+        const n = Math.ceil((gameTotal * pct) / 100);
+        return {
+          id,
+          games: [g.gameId],
+          type: 'juego',
+          title: pct === 100 ? `Todo ${g.gameName}` : `El ${pct} % de ${g.gameName}`,
+          desc: `${n.toLocaleString('es-ES')} de las ${gameTotal.toLocaleString('es-ES')} cartas de ${g.gameName}.`,
+          have: Math.min(n, gameHave),
+          total: n,
+          reward: missionReward(n * 1.5),
+          missing: [],
+          owned: [],
+          shortcut: { label: `Abrir sobres de ${g.gameName}`, route: ['/', g.gameId] },
+        };
+      });
+    }
+
+    // ── Eras: la mitad y entera ──
+    const eraKey = (e: Expansion) => e.era || e.series;
+    const eraTotals = new Map<string, { total: number; ids: Set<string>; last: Expansion }>();
+    for (const e of g.expansions) {
+      const k = eraKey(e);
+      if (!k || !e.totalCards) continue;
+      const x = eraTotals.get(k) ?? { total: 0, ids: new Set<string>(), last: e };
+      x.total += e.totalCards;
+      x.ids.add(e.id);
+      if ((e.releaseDate ?? '') > (x.last.releaseDate ?? '')) x.last = e;
+      eraTotals.set(k, x);
+    }
+    if (eraTotals.size >= 2) {
+      const haveByExp = new Map<string, number>();
+      for (const e of entries.values()) if (e.gameId === g.gameId && e.count > 0) haveByExp.set(e.expansionId, (haveByExp.get(e.expansionId) ?? 0) + 1);
+      for (const [era, x] of eraTotals) {
+        if (x.ids.size < 2 || x.total < 60) continue;
+        let h = 0;
+        for (const id of x.ids) h += haveByExp.get(id) ?? 0;
+        if (h === 0) continue;
+        const label = seriesLabel(era) || era;
+        for (const [key, frac, word] of [['eh', 0.5, 'La mitad de la era'], ['ef', 1, 'Toda la era']] as const) {
+          if (key === 'ef' && h * 2 < x.total) continue;
+          const n = Math.ceil(x.total * frac);
+          out.push({
+            id: `${key}:${g.gameId}:${norm(era)}`,
+            games: [g.gameId],
+            type: 'cruzada',
+            title: `${word} ${label}`,
+            desc: `${n.toLocaleString('es-ES')} de las ${x.total.toLocaleString('es-ES')} cartas de las ${x.ids.size} expansiones de ${label} (${g.gameName}).`,
+            have: Math.min(n, h),
+            total: n,
+            reward: missionReward(n * (frac === 1 ? 4 : 2)),
+            missing: [],
+            owned: [],
+            shortcut: { label: `Ir a ${x.last.name}`, route: ['/', g.gameId, x.last.id] },
+          });
+        }
+      }
+    }
+
     // ── Una de cada era / una de cada año ──
     const eraOf = (e: Expansion) => e.era || e.series;
     const eras = new Map<string, Expansion[]>();
@@ -730,6 +847,43 @@ export function generateMissions(input: MissionInput): Mission[] {
   counter('gu', ALL_UNIQUE_STEPS, distinct, (n) => `${n} cartas distintas en total`, 'Cartas diferentes de todos los juegos juntos.', 2);
   counter('cp', COPIES_STEPS, copies, (n) => `${n} cartas en la colección`, 'Contando todas las copias, de todos los juegos.', 0.6);
   counter('rep', DUPES_STEPS, dupes, (n) => `${n} cartas con 5 copias o más`, 'Cartas de las que tengas al menos 5 copias: perfectas para fundir doradas.', 15);
+  let dupes10 = 0;
+  let maxCopies = 0;
+  for (const e of entries.values()) {
+    if (e.count >= 10) dupes10++;
+    maxCopies = Math.max(maxCopies, e.count);
+  }
+  counter('r10', DUPES10_STEPS, dupes10, (n) => `${n} cartas con 10 copias o más`, 'Cartas de las que tengas al menos 10 copias.', 25, 'rareza');
+  counter('mc', MAX_COPIES_STEPS, maxCopies, (n) => `${n} copias de una misma carta`, `Tu carta más repetida tiene ${maxCopies.toLocaleString('es-ES')} copias.`, 12, 'rareza');
+  // Hits en total y copias de un mismo hit (con el catálogo cargado).
+  const hitIds = new Set<string>();
+  let hitCopies = 0;
+  for (const g of input.games)
+    for (const cards of g.cards.values())
+      for (const c of cards)
+        if (tierScore(g.tierOf(c)) >= tierScore('ultra')) {
+          const n = entries.get(c.id)?.count ?? 0;
+          if (n > 0) hitIds.add(c.id);
+          hitCopies = Math.max(hitCopies, n);
+        }
+  if (hitIds.size > 0) {
+    counter('gh', ALL_HITS_STEPS, hitIds.size, (n) => `${n} hits en total`, 'Cartas distintas ultra raras o mejores, de todos los juegos juntos.', 8, 'rareza');
+    counter('hc', HIT_COPIES_STEPS, hitCopies, (n) => `${n} copias de un mismo hit`, 'Repite una ultra rara (o mejor) hasta tener esas copias.', 300, 'rareza');
+  }
+  const crafted = input.crafted ?? 0;
+  ladder('cr', CRAFT_STEPS, Number.MAX_SAFE_INTEGER, (n, id) => ({
+    id,
+    games: ['*'],
+    type: 'juego',
+    title: n === 1 ? 'Compra tu primera carta con polvo' : `Compra ${n} cartas con polvo`,
+    desc: `Desde la ficha de una carta que te falte. Llevas ${crafted.toLocaleString('es-ES')}.`,
+    have: Math.min(n, crafted),
+    total: n,
+    reward: missionReward(n * 40),
+    missing: [],
+    owned: [],
+    shortcut: { label: 'Ir a la colección', route: ['/inventario'] },
+  }));
   if (played.size > 0) {
     ladder('gj', GAMES_STEPS, playable, (n, id) => ({
       id,

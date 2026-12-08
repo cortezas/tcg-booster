@@ -8,7 +8,8 @@ import { CardLanguageService } from '../../core/data/card-language';
 import { CatalogService } from '../../core/data/catalog.service';
 import { gameAbbr } from '../../core/data/game-meta';
 import { GAMES } from '../../core/data/games';
-import { Achievement, computeAchievements, computeStreak, Medal, MEDAL_LABEL, medalCount } from '../../core/economy/achievements';
+import { Achievement, computeAchievements, computeStreak, Medal, MEDAL_LABEL, MISSION_TROPHIES, medalCount } from '../../core/economy/achievements';
+import { MissionsService } from '../../core/missions/missions.service';
 import { Challenge, CHALLENGE_POINTS, weekKey, weekStart, weeklyChallenges } from '../../core/economy/challenges';
 import { computePoints, countsFromEntries, tierCardsFromOpenings, totalsOf } from '../../core/economy/points';
 import { MAX_LEVEL, XP } from '../../core/economy/season';
@@ -58,6 +59,9 @@ const ACH_ICONS: Record<string, string> = {
   challenges: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2',
   duels: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 6.5L18 3h3v3l-3.5 8.5',
   first: 'M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 6 3-6',
+  missions: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  'mission-dust': 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM4 21h16',
+  'mission-max': 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z',
   'first-hyper': CROWN,
   'first-special': STAR,
   'god-1': 'M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
@@ -84,6 +88,7 @@ export class StatsPage {
   protected readonly grading = inject(GradingService);
   private readonly social = inject(SocialService);
   protected readonly season = inject(SeasonService);
+  private readonly missions = inject(MissionsService);
   protected readonly pushError = signal<string | null>(null);
   protected readonly MAX_LEVEL = MAX_LEVEL;
   protected readonly XP = XP;
@@ -96,6 +101,7 @@ export class StatsPage {
     void this.extras.loadClaims().catch(() => undefined);
     void this.extras.loadBinder().catch(() => undefined);
     if (this.grading.available()) this.grading.ensureLoaded();
+    void this.missions.ensureClaims();
   }
 
   // ── Ficha de jugador ──
@@ -272,6 +278,7 @@ export class StatsPage {
           games: GAMES.filter((g) => g.enabled && !g.adminOnly && !g.auto),
           challenges: this.extras.claims().size,
           duelWins: this.duelWins.value() ?? 0,
+          missions: this.missions.stats(),
         })
       : [],
   );
@@ -293,6 +300,11 @@ export class StatsPage {
   protected achIcon(a: Achievement): string {
     const id = a.id.startsWith('master-') ? 'master' : a.id;
     return ACH_ICONS[id] ?? ACH_ICONS['first'];
+  }
+
+  /** Los trofeos de misiones llevan a Misiones. */
+  protected isMissionTrophy(a: Achievement): boolean {
+    return MISSION_TROPHIES.includes(a.id);
   }
 
   protected medalOf(a: Achievement): Medal | 'done' | 'locked' {

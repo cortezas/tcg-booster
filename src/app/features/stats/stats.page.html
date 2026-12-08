@@ -249,6 +249,9 @@
                     <span class="ach__medal">{{ medalLabel[a.medal] }}{{ a.medals > 1 && !a.id.startsWith('master') ? ' · ' + a.medals + '/' + a.levels : '' }}</span>
                   }
                   <span class="ach__desc">{{ a.description }}</span>
+                  @if (isMissionTrophy(a)) {
+                    <a class="ach__link" routerLink="/misiones">Ir a Misiones</a>
+                  }
                   @if (!a.done && a.target > 1) {
                     <span class="ach__bar" role="progressbar" [attr.aria-valuenow]="a.progress" aria-valuemin="0" [attr.aria-valuemax]="a.target" [attr.aria-label]="a.title">
                       <span [style.width.%]="(a.progress / a.target) * 100"></span>

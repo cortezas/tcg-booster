@@ -1016,3 +1016,68 @@
 #mis-lista {
   scroll-margin-top: calc(16px + var(--safe-top, env(safe-area-inset-top)));
 }
+
+// «Reclamar todas»
+.todas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+
+  .btn {
+    min-height: 44px;
+  }
+  small {
+    font-size: 0.8125rem;
+    color: var(--text-dim);
+  }
+}
+.todas__msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--mission, var(--complete)) 14%, var(--bg-elev));
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+// Trofeos de misiones (enlazan al perfil).
+.trofeos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  color: inherit;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 14px;
+  }
+}
+.trofeo {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+
+  b {
+    font-size: 0.8125rem;
+  }
+  small {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+  &--on {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier) 55%, transparent);
+
+    small {
+      color: var(--tier);
+    }
+  }
+}

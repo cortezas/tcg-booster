@@ -7,6 +7,7 @@ import { CatalogService } from '../../core/data/catalog.service';
 import { gameAbbr } from '../../core/data/game-meta';
 import { MISSION_TYPE_LABELS, MissionCard, MissionStep, MissionType, byCloseness } from '../../core/missions/missions';
 import { CardDetailComponent, cardNavOf, stepIn } from '../collection/components/card-detail.component';
+import { MEDAL_LABEL, missionAchievements } from '../../core/economy/achievements';
 import { MissionClaim, MissionView, MissionsService } from '../../core/missions/missions.service';
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 
@@ -108,6 +109,17 @@ export class MissionsPage {
   });
 
   protected readonly totalCompleted = computed(() => this.missions.claims().length);
+  /** Trofeos de misiones (los mismos del perfil). */
+  protected readonly trophies = computed(() =>
+    missionAchievements(this.missions.stats()).map((a) => ({
+      id: a.id,
+      title: a.title,
+      tier: a.tier,
+      got: a.done || a.medals > 0,
+      medal: a.medal ? MEDAL_LABEL[a.medal] : a.done ? 'Conseguido' : 'Sin conseguir',
+      next: a.done ? '' : a.levels > 1 ? `${a.progress.toLocaleString('es-ES')}/${a.target.toLocaleString('es-ES')}` : a.description,
+    })),
+  );
   protected readonly loadingView = computed(() => !this.missions.loaded() && (this.missions.loading() || !this.missions.error()));
 
   // ── Detalle ──
@@ -280,6 +292,27 @@ export class MissionsPage {
     void this.router.navigate(route, query ? { queryParams: query } : undefined);
   }
 
+  protected readonly claimingAll = signal<number | null>(null);
+  protected readonly claimAllMsg = signal<string | null>(null);
+
+  protected async claimAll(): Promise<void> {
+    if (this.claimingAll() !== null || this.claiming()) return;
+    this.claimingAll.set(0);
+    this.claimAllMsg.set(null);
+    this.claimError.set(null);
+    try {
+      const r = await this.missions.claimAll((n) => this.claimingAll.set(n));
+      const done = r.n === 1 ? 'Has reclamado 1 misión' : `Has reclamado ${r.n.toLocaleString('es-ES')} misiones`;
+      const msg = `${done}: +${r.dust.toLocaleString('es-ES')} de polvo.` + (r.limited ? ' Has llegado al máximo de premios de hoy; mañana puedes seguir.' : '');
+      this.claimAllMsg.set(r.n === 0 && r.limited ? 'Has llegado al máximo de premios de misiones de hoy; mañana puedes seguir.' : msg);
+      this.live.set(this.claimAllMsg()!);
+    } catch (e) {
+      this.claimAllMsg.set(e instanceof Error ? e.message : 'No se ha podido reclamar');
+    } finally {
+      this.claimingAll.set(null);
+    }
+  }
+
   protected async claim(m: MissionView): Promise<void> {
     if (this.claiming()) return;
     this.claiming.set(true);
@@ -322,15 +355,15 @@ export class MissionsPage {
 
 /** ¿El id de la misión lleva un juego? (`gold:3`, `g8:1`… no). */
 function hasGame(id: string): boolean {
-  return !/^(gold|g8|g10|w|cx|gu|cp|rep|gj):/.test(id);
+  return !/^(gold|g8|g10|w|cx|gu|cp|rep|gj|r10|mc|gh|hc|cr):/.test(id);
 }
 
 /** Tipo de una misión reclamada, por su prefijo. */
 function claimType(id: string): MissionType {
   const p = id.split(':')[0];
-  if (p === 'era' || p === 'yr' || p === 'gj') return 'cruzada';
+  if (p === 'era' || p === 'yr' || p === 'gj' || p === 'eh' || p === 'ef') return 'cruzada';
   if (p === 'ch' || p === 'cx' || p === 'ar' || p === 'ac') return 'personaje';
-  if (p === 'gt' || p === 'rv' || p === 'gold' || p === 'g8' || p === 'g10' || p === 'gb' || p === 'gg' || p === 'hits') return 'rareza';
+  if (p === 'gt' || p === 'rv' || p === 'gold' || p === 'g8' || p === 'g10' || p === 'gb' || p === 'gg' || p === 'hits' || p === 'rb' || p === 'r10' || p === 'mc' || p === 'gh' || p === 'hc') return 'rareza';
   if (p === 'w') return 'temporal';
   return 'juego';
 }

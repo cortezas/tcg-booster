@@ -52,10 +52,8 @@
     <div class="chip-row filters__chips">
       <button type="button" class="chip" [class.active]="fMissing()" [attr.aria-pressed]="fMissing()" (click)="setParam('faltan', fMissing() ? null : '1')"><span class="lg">Solo las que me faltan</span><span class="sm">Me faltan</span></button>
       <button type="button" class="chip" [class.active]="fReverse()" [attr.aria-pressed]="fReverse()" (click)="setParam('inverso', fReverse() ? null : '1')">Holo inverso</button>
-      @if (hasGraded() || fGraded()) {
-        <button type="button" class="chip" [class.active]="fGraded() === '1'" [attr.aria-pressed]="fGraded() === '1'" (click)="setParam('tasadas', fGraded() === '1' ? null : '1')">Solo tasadas</button>
-        <button type="button" class="chip" [class.active]="fGraded() === '9'" [attr.aria-pressed]="fGraded() === '9'" (click)="setParam('tasadas', fGraded() === '9' ? null : '9')">Nota 9 o más</button>
-      }
+      <button type="button" class="chip" [class.active]="fGraded() === '1'" [attr.aria-pressed]="fGraded() === '1'" (click)="setParam('tasadas', fGraded() === '1' ? null : '1')">Solo tasadas</button>
+      <button type="button" class="chip" [class.active]="fGraded() === '9'" [attr.aria-pressed]="fGraded() === '9'" (click)="setParam('tasadas', fGraded() === '9' ? null : '9')">Nota 9 o más</button>
     </div>
     <app-dropdown class="filters__sort" label="Ordenar por" [options]="sorts" [value]="fSort()" (changed)="setParam('orden', $event === 'recent' ? null : $event)" />
   </div>

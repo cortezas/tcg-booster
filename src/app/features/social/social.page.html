@@ -78,9 +78,7 @@
             <button type="button" [class.active]="feedFilter() === 'all'" [attr.aria-pressed]="feedFilter() === 'all'" (click)="feedFilter.set('all')">Todo</button>
             <button type="button" [class.active]="feedFilter() === 'pull'" [attr.aria-pressed]="feedFilter() === 'pull'" (click)="feedFilter.set('pull')">Tiradas</button>
             <button type="button" [class.active]="feedFilter() === 'golden'" [attr.aria-pressed]="feedFilter() === 'golden'" (click)="feedFilter.set('golden')">Fundidas</button>
-            @if (graded.hasValue() && graded.value().length) {
-              <button type="button" [class.active]="feedFilter() === 'graded'" [attr.aria-pressed]="feedFilter() === 'graded'" (click)="feedFilter.set('graded')">Tasadas</button>
-            }
+            <button type="button" [class.active]="feedFilter() === 'graded'" [attr.aria-pressed]="feedFilter() === 'graded'" (click)="feedFilter.set('graded')">Tasadas</button>
           </div>
           @if (feedMsg(); as m) { <p class="msg msg--error" role="alert">{{ m }}</p> }
           @if (duelMsg(); as m) { <p class="msg msg--error" role="alert">{{ m }}</p> }

@@ -261,7 +261,7 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   perla 5-8, calma 1-4; respeta `prefers-reduced-motion`). En la ficha: botón «Tasar una copia» junto a
   Vender/Convertir y enlace «Mis tasaciones» debajo. Cambios sobre el diseño: los mensajes del revelado no dicen
   que sale en el muro (llega en la fase 3) y sin «Compartir en el muro» ni «Ver en mi vitrina» todavía.
-- Fase 3 (hecha, 07-12-2026; migración `20261211000000_grading_social.sql`, **sin aplicar**):
+- Fase 3 (hecha, 07-12-2026; migración `20261211000000_grading_social.sql`, aplicada en producción):
   - Inventario: pestaña «Tasadas» (`features/grading/graded-grid`; `?ver=tasadas`): resumen (tasadas, gemas, nota media),
     juego, orden por nota/recientes/valor; al tocar una funda se abre el revelado en modo resultado. En el móvil, con
     tres pestañas, bajan a su propia fila.
@@ -269,7 +269,7 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
     a igualdad, valor). Las de otros se leen con `graded_showcase(usuario)` (solo reveladas y no en venta).
   - Mercadillo: «Vender en el mercadillo» en la ficha de la funda (precio sugerido × multiplicador de la nota),
     `list_graded`; `buy_listing`/`cancel_listing` mueven la funda (`graded_cards.listing_id`, `market_listings.graded_id`).
-    En el anuncio, chip «GEMA 10»; filtros «Solo tasadas» y «Nota 9 o más» (`?tasadas=1|9`). Los cambios entre amigos
+    En el anuncio, chip «GEMA 10»; filtros «Solo tasadas» y «Nota 9 o más» (`?tasadas=1|9`; siempre visibles, también sin fundas, y lo mismo el filtro «Tasadas» del muro). Los cambios entre amigos
     no llevan fundas.
   - Muro: publicación automática de los 9 y 10 (`graded_feed()`, de todos, como las fundidas), filtro «Tasadas» y
     «Ver funda». Sin reacciones (van por sobre abierto).
@@ -292,7 +292,12 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   todos los hits de una expansión (`hits`), hits del juego (`gb`, 5→1.000), expansiones empezadas (`es`), doradas por
   juego (`gg`), personajes automáticos sacados de los nombres (`ac`, `baseName` quita paréntesis y «ex/V/VMAX…»; hasta
   60 por juego, ≥ 4 cartas y que tengas alguna) y escaleras de toda la colección: cartas distintas (`gu`), copias
-  (`cp`), cartas con 5+ copias (`rep`) y juegos con cartas (`gj`). Las escaleras enseñan solo el siguiente peldaño sin reclamar. Solo salen misiones que se pueden completar con
+  (`cp`), cartas con 5+ copias (`rep`) y juegos con cartas (`gj`). Segunda tanda (08-12, tras mirar de forma agregada
+  las colecciones reales: mediana de 3.800 cartas distintas, 18.500 copias, 12 juegos, 38 expansiones y 886 cartas con
+  5+ copias): techos de todas las escaleras mucho más altos, arcoíris de cada expansión (`rb`, una de cada rareza),
+  expansión x4 (`ps`, cuando ya tienes 3/4), % del juego entero (`pg`, con `totalCards`), mitad y entera de cada era
+  (`eh`/`ef`), cartas con 10+ copias (`r10`), copias de una misma carta (`mc`), hits en total (`gh`), copias de un mismo
+  hit (`hc`) y cartas compradas con polvo (`cr`). Las escaleras enseñan solo el siguiente peldaño sin reclamar. Solo salen misiones que se pueden completar con
   lo cargado. Premio = polvo según la rareza de lo que pide (`MISSION_WEIGHT`, mín. 100, máx. 3.000).
 - **Retos semanales del pase** salen como misiones «Temporal» (con plazo); se recogen en el pase, no aquí.
 - **Servicio** (`missions.service.ts`): carga el catálogo de lo empezado (6 expansiones a la vez, caché del service
@@ -305,7 +310,11 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
 - **Pantalla**: resumen, juego (`<app-dropdown>`), chips de tipo, pestañas En curso / Para reclamar / Completadas,
   «Las 3 más cerca» y lista con paginador (8 por página en el móvil, 24 en el ordenador; Completadas de 20 en 20).
   «Ver» en una carta que falta (o tocar una que tienes) abre su ficha encima, sin salir de Misiones, y se pasa por las
-  cartas de la misión con las flechas. En el ordenador ocupa todo el ancho (lista en columnas de ≥300 px). Detalle (pantalla completa en el móvil, panel de 560 px en el ordenador) con
+  cartas de la misión con las flechas. «Reclamar todas» (pestaña Para reclamar) reclama de la de más polvo a la de
+  menos hasta el tope diario (30.000) y refresca la cartera una vez al final.
+- **Trofeos** (`achievements.ts`): «Misionero» (misiones reclamadas, 1→5.000), «Cazarrecompensas» (polvo ganado con
+  misiones, 1.000→5.000.000) y «Gran premio» (reclamar una de 3.000). Salen en los logros del perfil con enlace a
+  Misiones, y en Misiones hay una fila con los tres que lleva al perfil (`missionAchievements`). En el ordenador ocupa todo el ancho (lista en columnas de ≥300 px). Detalle (pantalla completa en el móvil, panel de 560 px en el ordenador) con
   «Me faltan» (de la más barata a la más cara, coste de fabricar y «Ver» → `/<juego>/<exp>?carta=<id>`, que abre su
   ficha) y «Tengo». Pantalla de premio con sello y `aria-live`.
 

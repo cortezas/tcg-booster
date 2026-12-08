@@ -1,4 +1,5 @@
 import { Card, CollectionEntry, Expansion, RarityTier } from '../models';
+import { missionAchievements } from '../economy/achievements';
 import { GameCatalog, baseName, generateMissions, missionReward, missionState, nextStep, byCloseness, MISSION_MAX_REWARD } from './missions';
 
 const TIERS: Record<string, RarityTier> = { C: 'common', U: 'uncommon', R: 'rare', H: 'holo', X: 'ultra' };
@@ -151,5 +152,27 @@ describe('misiones', () => {
     expect(ids.some((id) => id.startsWith('ac:pokemon:pikachu'))).toBeFalse();
     const gj = ms.find((m) => m.id === 'gj:2')!;
     expect(gj.have).toBe(1);
+  });
+  it('arcoíris, x4, % del juego, copias y compras con polvo', () => {
+    const entries = own('a-1', 'a-7', 'a-11', 'a-13', 'b-1');
+    entries.set('b-1', { ...entries.get('b-1')!, count: 12 });
+    const ms = generateMissions({ ...base, games: [catalog()], entries, crafted: 3 });
+    const rb = ms.find((m) => m.id === 'rb:pokemon:a')!;
+    // a tiene común, poco común, rara y holo: tienes común (a-1), poco común (a-7), rara (a-11) y holo (a-13).
+    expect(rb.total).toBe(4);
+    expect(rb.have).toBe(4);
+    expect(ms.find((m) => m.id === 'mc:10')!.have).toBe(10);
+    expect(ms.find((m) => m.id === 'r10:5')!.have).toBe(1);
+    expect(ms.find((m) => m.id === 'cr:1')!.have).toBe(1);
+    // x4 solo cuando tienes ya 3/4 de la expansión.
+    expect(ms.some((m) => m.id.startsWith('ps:'))).toBeFalse();
+  });
+
+  it('trofeos de misiones', () => {
+    const t = missionAchievements({ count: 12, dust: 9000, best: 3000 });
+    expect(t.map((a) => a.id)).toEqual(['missions', 'mission-dust', 'mission-max']);
+    expect(t[0].medals).toBe(2);
+    expect(t[1].medals).toBe(1);
+    expect(t[2].done).toBeTrue();
   });
 });

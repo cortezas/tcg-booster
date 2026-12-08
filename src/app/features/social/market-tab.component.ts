@@ -175,7 +175,6 @@ export class MarketTabComponent {
   protected readonly fReverse = computed(() => this.qp().get('inverso') === '1');
   /** Fundas tasadas: '1' = solo tasadas, '9' = nota 9 o más. */
   protected readonly fGraded = computed(() => this.qp().get('tasadas') ?? '');
-  protected readonly hasGraded = computed(() => this.rows().some((r) => r.v.grade));
   protected readonly fSort = computed(() => (SORTS.some((s) => s.value === this.qp().get('orden')) ? (this.qp().get('orden') as Sort) : 'recent'));
   protected readonly q = linkedSignal(() => this.qp().get('q') ?? '');
   protected readonly sorts = SORTS;

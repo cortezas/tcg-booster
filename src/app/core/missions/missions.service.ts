@@ -61,6 +61,16 @@ export class MissionsService {
   private claimsLoaded = false;
   readonly claimed = computed(() => new Set(this.claimList().map((c) => c.id)));
   readonly claims = computed(() => [...this.claimList()].sort((a, b) => b.at - a.at));
+  /** Para los trofeos: misiones reclamadas, polvo ganado y el mayor premio. */
+  readonly stats = computed(() => {
+    let dust = 0;
+    let best = 0;
+    for (const c of this.claimList()) {
+      dust += c.reward;
+      best = Math.max(best, c.reward);
+    }
+    return { count: this.claimList().length, dust, best };
+  });
 
   /** Sobres de esta semana (retos semanales como misiones temporales). */
   private readonly weekOpenings = signal<readonly PackOpening[]>([]);
@@ -73,6 +83,7 @@ export class MissionsService {
       golden: this.collection.golden(),
       gradings: this.grading.list(),
       claimed,
+      crafted: this.collection.wallet().crafted,
     });
     const weekly = this.weekly();
     return [...generated, ...weekly].map((m) => ({ ...m, state: missionState(m, claimed) }));
@@ -222,6 +233,11 @@ export class MissionsService {
     return !this.remote || !knownMissing('mission_claims');
   }
 
+  /** Solo lo reclamado (el perfil lo usa para los trofeos sin cargar el catálogo). */
+  ensureClaims(): Promise<void> {
+    return this.loadClaims().catch(() => undefined);
+  }
+
   private async loadClaims(): Promise<void> {
     if (this.claimsLoaded) return;
     if (!this.remote) {
@@ -247,8 +263,40 @@ export class MissionsService {
     this.claimsLoaded = true;
   }
 
+  /**
+   * Reclama todas las completadas, de la de más polvo a la de menos, hasta el tope diario del servidor.
+   * `onStep` recibe cuántas lleva (para el texto del botón).
+   */
+  async claimAll(onStep?: (n: number) => void): Promise<{ n: number; dust: number; limited: boolean }> {
+    const list = this.claimable()
+      .filter((m) => !m.claimElsewhere)
+      .sort((a, b) => b.reward - a.reward);
+    let n = 0;
+    let dust = 0;
+    let limited = false;
+    try {
+      for (const m of list) {
+        try {
+          await this.claim(m, false);
+        } catch (e) {
+          if (e instanceof MissionLimitError) {
+            limited = true;
+            break;
+          }
+          throw e;
+        }
+        n++;
+        dust += m.reward;
+        onStep?.(n);
+      }
+    } finally {
+      if (this.remote && n > 0) await this.collection.refresh();
+    }
+    return { n, dust, limited };
+  }
+
   /** Reclama el premio de una misión completada. */
-  async claim(m: Mission): Promise<void> {
+  async claim(m: Mission, refresh = true): Promise<void> {
     if (m.claimElsewhere) throw new Error('Este premio se recoge en el pase');
     if (m.have < m.total) throw new Error('Aún no está completa');
     if (this.claimed().has(m.id)) return;
@@ -260,9 +308,10 @@ export class MissionsService {
           markMissing('mission_claims');
           throw new Error('Los premios de misiones aún no están disponibles');
         }
+        if (error.hint === 'daily') throw new MissionLimitError(error.message);
         if (error.hint !== 'already') throw new Error(error.message || 'No se ha podido reclamar');
       }
-      await this.collection.refresh();
+      if (refresh) await this.collection.refresh();
     } else {
       await this.collection.addDust(m.reward);
     }
@@ -295,6 +344,9 @@ export class MissionsService {
     this.notice.set({ id: fresh[0].id, title: fresh[0].title, count, reward: fresh.reduce((s, m) => s + m.reward, cur?.reward ?? 0) });
   }
 }
+
+/** El servidor no deja reclamar más polvo de misiones hoy. */
+export class MissionLimitError extends Error {}
 
 function shortName(name: string): string {
   return name.replace(/ (TCG|Card Game|Trading Card Game)$/i, '').replace(/^Magic: The Gathering$/, 'Magic');
