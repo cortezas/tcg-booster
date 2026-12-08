@@ -72,7 +72,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
           [style.transform]="'translateX(' + shX() + 'px)'"
           [style.transition]="trans()"
         ></span>
-        <div class="scene" [style.top.px]="sceneTop()" [style.width.px]="objW()" [style.height.px]="objH()" [style.margin-left.px]="-objW() / 2">
+        <div class="scene" [class.is-missing]="count() <= 0" [style.top.px]="sceneTop()" [style.width.px]="objW()" [style.height.px]="objH()" [style.margin-left.px]="-objW() / 2">
           <div class="pivot" [style.transform]="transform()" [style.transition]="trans()">
             <div class="sway" [class.on]="!touched()">
               <div class="entry" [class.kd-a]="entry() > 0 && entry() % 2 === 1" [class.kd-b]="entry() > 0 && entry() % 2 === 0">

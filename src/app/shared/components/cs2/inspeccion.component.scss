@@ -75,6 +75,11 @@
   perspective: 1100px;
   pointer-events: none;
 }
+// Sin conseguir (0 copias): en gris, como en la rejilla y la ficha. El filtro va en la escena, que es plana (la que
+// pone la perspectiva): en un elemento preserve-3d aplanaría el objeto.
+.scene.is-missing {
+  filter: grayscale(1) brightness(0.6);
+}
 .pivot,
 .sway,
 .entry {

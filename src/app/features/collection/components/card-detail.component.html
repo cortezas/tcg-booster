@@ -35,7 +35,7 @@
 
     <div class="stage__persp">
       <div class="stage__tilt" appStageTilt [appStageTiltOff]="fusing() || flipped() || spun()">
-        <div #flipEl class="flip" [class.is-flipped]="flipped()" [class.is-solid]="!!shownCard().videogame" (pointerdown)="onSpinDown($event)" (pointermove)="onSpinMove($event)" (pointerup)="onSpinUp($event)" (pointercancel)="onSpinUp($event)">
+        <div #flipEl class="flip" [class.is-flipped]="flipped()" [class.is-solid]="!!shownCard().videogame" (click)="onStageClick()" (pointerdown)="onSpinDown($event)" (pointermove)="onSpinMove($event)" (pointerup)="onSpinUp($event)" (pointercancel)="onSpinUp($event)">
           <div class="face face--front">
             <app-holo-card
               [card]="shownCard()"

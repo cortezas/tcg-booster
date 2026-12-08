@@ -1501,6 +1501,11 @@ label.btn:focus-within {
 // Videojuego: una sola caja 3D de verdad (cubo CSS). Al girar la ficha se ven su lomo, cantos y trasera de verdad;
 // la cara de atrás sobra. Toda la cadena hasta la caja va en `preserve-3d` (si no, la caja se aplanaba como una lámina).
 .flip.is-solid {
+  cursor: zoom-in;
+  // Sin el brillo de carta (un rectángulo de carta encima de la caja).
+  .stage__glare {
+    display: none;
+  }
   // Sin perspectivas anidadas (la de la carta y la de la caja): con ellas la caja se aplanaba. Basta la del escenario.
   --box-persp: none;
   app-holo-card {

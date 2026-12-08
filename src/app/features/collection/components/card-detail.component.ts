@@ -196,6 +196,12 @@ export class CardDetailComponent {
     effect(() => {
       this.card();
       untracked(() => this.resetSpin()); // paint() lee flipped(): sin esto, cada giro volvería a la cara
+      // Videojuegos: la ficha se abre directamente en Inspeccionar (la caja en 3D de verdad). Solo la primera carta:
+      // al pasar a la anterior/siguiente desde la ficha no se vuelve a abrir sola.
+      if (!this.autoInspected) {
+        this.autoInspected = true;
+        if (untracked(() => this.shownCard()).videogame) this.inspecting.set(true);
+      }
       // La hoja se ajusta a lo que tiene esta carta (y otra vez cuando llegan precio y ficha).
       for (const ms of [0, 300, 1200]) setTimeout(() => this.fitSheet(), ms);
       this.reverseView.set(null);
@@ -753,8 +759,16 @@ export class CardDetailComponent {
     this.paint(true);
   }
 
+  /** Ya se abrió sola la inspección (videojuegos, al abrir la ficha). */
+  private autoInspected = false;
+
+  /** Videojuego: tocar la caja abre Inspeccionar (ahí se gira en 3D de verdad; aquí no se arrastra). */
+  protected onStageClick(): void {
+    if (this.shownCard().videogame) this.inspecting.set(true);
+  }
+
   protected onSpinDown(e: PointerEvent): void {
-    if (this.fusing() || e.button > 0) return;
+    if (this.fusing() || e.button > 0 || this.shownCard().videogame) return;
     e.stopPropagation(); // sobre la carta se gira; deslizar para cambiar de carta, fuera de ella
     void this.tiltService.enable();
     this.stopSpin();
