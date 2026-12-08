@@ -305,13 +305,15 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   Aviso flotante verde «¡Misión completada!» (solo cuando algo pasa de en curso a completa con todo ya cargado; no
   sale en `/misiones`). Avisos de la shell por color: nivel = polvo, tasada = perla, misión = verde (`data-kind`).
 - **Reclamar**: con cuenta, `mission_claim(p_id, p_title, p_reward)` (migración `20261213000000_missions.sql`, aplicada en producción el 08-12-2026: tabla
-  `mission_claims`, una vez por misión, ≤ 3.000 por misión y ≤ 30.000 al día; mismo límite conocido que el pase: el
+  `mission_claims`, una vez por misión, ≤ 3.000 por misión (el tope de 30.000 al día se quita con la migración del 14); mismo límite conocido que el pase: el
   progreso lo calcula el cliente). Sin cuenta, localStorage `tb-missions` (`tb-missions-demo` en demo).
 - **Pantalla**: resumen, juego (`<app-dropdown>`), chips de tipo, pestañas En curso / Para reclamar / Completadas,
   «Las 3 más cerca» y lista con paginador (8 por página en el móvil, 24 en el ordenador; Completadas de 20 en 20).
   «Ver» en una carta que falta (o tocar una que tienes) abre su ficha encima, sin salir de Misiones, y se pasa por las
   cartas de la misión con las flechas. «Reclamar todas» (pestaña Para reclamar) reclama de la de más polvo a la de
-  menos hasta el tope diario (30.000) y refresca la cartera una vez al final.
+  menos y refresca la cartera una vez al final. Sin tope diario desde `20261214000000_missions_no_daily_cap.sql`
+  (**pendiente de aplicar**; el usuario lo quiere: «si están hechas, pues ya está»). Hasta aplicarla, el servidor corta
+  en 30.000 al día y el cliente avisa (`MissionLimitError`).
 - **Trofeos** (`achievements.ts`): «Misionero» (misiones reclamadas, 1→5.000), «Cazarrecompensas» (polvo ganado con
   misiones, 1.000→5.000.000) y «Gran premio» (reclamar una de 3.000). Salen en los logros del perfil con enlace a
   Misiones, y en Misiones hay una fila con los tres que lleva al perfil (`missionAchievements`). En el ordenador ocupa todo el ancho (lista en columnas de ≥300 px). Detalle (pantalla completa en el móvil, panel de 560 px en el ordenador) con
