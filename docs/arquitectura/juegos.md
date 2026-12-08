@@ -488,6 +488,14 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   90/180/270° y si el 95 % cae sobre otro vértice, ese giro también vale.
 - Set a medias: `localStorage` `tb-bloques-<set>` ({placed: índices, ms}) al colocar cada pieza y al salir; «Seguir
   montando» lo restaura (`restore`). Récord por set en `tb-bloques-best-<set>`.
+- Diseño de Claude Design aplicado (08-12-2026, `docs/rediseno/bloques-handoff.md`): pantalla a todo el alto
+  (cabecera con cronómetro, barra de pasos, escenario, bandeja fija; en el ordenador, lateral con paso, bandeja y
+  atajos). Siluetas con contorno discontinuo perla y, la de la pieza en la mano, en `--fit`. Bandeja con nombre en
+  español (`bloques-labels.ts`: «Placa 2×4 · azul» desde la cabecera de cada pieza del `.mpd` y el LDConfig) y estados
+  normal / en la mano / puesta. Panel de giro con rueda (`wheelTicks`: marca cada 15° = 16 px, la del sentido bueno
+  en amarillo con su franja de ±14°; `input range` para teclado). «¿Dónde va?» (H) con «Aquí va» que sigue a la
+  silueta (`spot`), avisos «¡Encaja! +1» y «Ahí no va», sello «Montado» y récord nuevo/anterior. Ver montaje con
+  velocidad, cámara que gira sola y «En este paso».
 - Para más sets: LDraw OMR (modelos oficiales) empaquetados con `packLDrawModel` de three.js; listas de piezas e
   imágenes en Rebrickable (pide clave). Prompt de diseño: `docs/rediseno/prompts-claude-design-bloques.md`.
 

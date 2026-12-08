@@ -12,6 +12,8 @@
  */
 import type * as THREE from 'three';
 
+import { colorEs, colorFor, partLabel } from './bloques-labels';
+
 export interface BloquesPart {
   obj: THREE.Object3D;
   step: number;
@@ -30,8 +32,19 @@ export interface BloquesPart {
 /** Piezas que tocan en el paso (agrupadas por tipo) con su miniatura. */
 export interface TrayItem {
   kind: string;
+  /** Las que quedan por poner en el paso (0: «puesta»). */
   left: number;
+  /** Cuántas hay de este tipo en el paso. */
+  total: number;
   thumb: string;
+  /** «Placa», «Ladrillo»… */
+  name: string;
+  /** «2×4» (o el tipo si no tiene medida). */
+  size: string;
+  /** «azul», «gris oscuro». */
+  color: string;
+  /** Para lectores de pantalla: «Placa 2×4 azul». */
+  label: string;
 }
 
 export interface BloquesViewer {
@@ -44,7 +57,7 @@ export interface BloquesViewer {
   /** Sale del modo montarlo tú y enseña el set entero. */
   stopBuild(): void;
   /** Paso actual del montaje y piezas colocadas. */
-  buildState(): { step: number; placed: number; done: boolean };
+  buildState(): { step: number; placed: number; done: boolean; stepPlaced: number; stepTotal: number };
   tray(): TrayItem[];
   /** Coge una pieza de la bandeja: aparece en 3D, girada, y sigue al dedo (`moveHand`). */
   grab(kind: string): void;
@@ -52,6 +65,12 @@ export interface BloquesViewer {
   moveHand(clientX: number, clientY: number): boolean;
   /** La suelta: encaja, se queda encima de su hueco para girarla (`orient`) o vuelve a la bandeja. */
   release(clientX: number, clientY: number): 'placed' | 'orient' | 'miss';
+  /** Giro de la pieza en la mano respecto a su sentido bueno más cercano (−180..180; null sin pieza). */
+  handOffset(): number | null;
+  /** Dónde está en pantalla (px, relativo al lienzo) el hueco libre de ese tipo (o el primero del paso). */
+  spot(kind: string | null): { x: number; y: number } | null;
+  /** Piezas de un paso (Ver montaje: «En este paso»). */
+  stepItems(step: number): TrayItem[];
   /** Gira la pieza en la mano; true si con eso ha encajado. */
   rotateHand(deg: number): boolean;
   /** Devuelve la pieza en la mano a la bandeja. */
@@ -159,24 +178,55 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
   const idx = new Map(uniq.map((s, i) => [s, i]));
   const drop = size.y * 0.6 + 40;
 
-  const ghostMat = new T.MeshBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.22, depthWrite: false });
-  const ghostHot = new T.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.55, depthWrite: false });
+  // Siluetas (diseño «Bloques»): perla tenue; las del tipo que llevas en la mano, en amarillo (--fit).
+  // Relleno tenue + contorno discontinuo (perla al 62 % / amarillo), como en el diseño.
+  const ghostMat = new T.MeshBasicMaterial({ color: 0xece8e1, transparent: true, opacity: 0.07, depthWrite: false });
+  const ghostHot = new T.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.3, depthWrite: false });
+  const lineMat = new T.LineDashedMaterial({ color: 0xece8e1, transparent: true, opacity: 0.62, dashSize: 3, gapSize: 2.5, depthTest: false });
+  const lineHot = new T.LineDashedMaterial({ color: 0xffd84a, transparent: true, opacity: 1, dashSize: 3, gapSize: 2, depthTest: false });
+  // Descripción de cada pieza (cabecera «0 Plate  2 x  4» tras «0 FILE parts/3022.dat»): el loader no la guarda.
+  const descs = new Map<string, string>();
+  try {
+    const txt = await (await fetch(url)).text();
+    const re = /^0 FILE (?:parts\/)?(?:s\/)?([^\r\n]+)\r?\n0 ([^\r\n]+)/gm;
+    for (let m = re.exec(txt); m; m = re.exec(txt)) descs.set(m[1].trim().toLowerCase(), m[2].trim());
+  } catch {
+    /* sin nombres: «Pieza» */
+  }
+  const info = new Map<string, { name: string; size: string; color: string; label: string }>();
   const kindOf = (g: THREE.Object3D) => {
-    let mat = '';
+    let mat: THREE.Material | null = null;
     g.traverse((c) => {
       const m = (c as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
-      if (!mat && (c as THREE.Mesh).isMesh && m) mat = Array.isArray(m) ? m[0].uuid : m.uuid;
+      if (!mat && (c as THREE.Mesh).isMesh && m) mat = Array.isArray(m) ? m[0] : m;
     });
-    return `${g.userData['fileName'] ?? ''}|${mat}`;
+    const file = String(g.userData['fileName'] ?? '');
+    const kind = `${file}|${(mat as THREE.Material | null)?.uuid ?? ''}`;
+    if (!info.has(kind)) {
+      const base = file.split('/').pop()!.toLowerCase();
+      const l = partLabel(descs.get(base) ?? '');
+      const color = colorEs((mat as THREE.Material | null)?.name || '');
+      info.set(kind, { name: l.name, size: l.size || l.name, color, label: `${l.name}${l.size ? ' ' + l.size : ''} ${colorFor(l.name, color)}`.trim() });
+    }
+    return kind;
   };
   const parts: BloquesPart[] = groups.map((obj, i) => {
     const home = obj.position.clone();
     const world = obj.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, drop, 0));
     const from = obj.parent ? obj.parent.worldToLocal(world) : world;
     const ghost = obj.clone(true);
+    const meshes: THREE.Mesh[] = [];
     ghost.traverse((c) => {
-      if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).material = ghostMat;
+      if ((c as THREE.Mesh).isMesh) meshes.push(c as THREE.Mesh);
     });
+    for (const m of meshes) {
+      m.material = ghostMat;
+      const edges = new T.LineSegments(new T.EdgesGeometry(m.geometry, 35), lineMat);
+      edges.computeLineDistances();
+      edges.userData['ghostLine'] = true;
+      edges.renderOrder = 3;
+      m.add(edges);
+    }
     ghost.visible = false;
     ghost.renderOrder = 2;
     obj.parent?.add(ghost);
@@ -266,6 +316,10 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
         return t < 1;
       });
     }
+    if (flash.size) {
+      for (const [p, until] of flash) if (until <= now) flash.delete(p);
+      paintGhosts();
+    }
     controls.update();
     renderer.render(scene, camera);
   };
@@ -280,14 +334,18 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
   const placed = new Set<BloquesPart>();
   let hot: string | null = null;
   const pendingNow = () => parts.filter((p) => p.step === bStep && !placed.has(p));
+  /** Pieza recién puesta: su contorno amarillo un instante. */
+  const flash = new Map<BloquesPart, number>();
   const paintGhosts = () => {
     for (const p of parts) {
-      const show = building && p.step === bStep && !placed.has(p);
+      const flashing = (flash.get(p) ?? 0) > performance.now();
+      const show = flashing || (building && p.step === bStep && !placed.has(p));
       p.ghost.visible = show;
       if (!show) continue;
-      const mat = hot === p.kind ? ghostHot : ghostMat;
+      const on = flashing || hot === p.kind;
       p.ghost.traverse((c) => {
-        if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).material = mat;
+        if (c.userData['ghostLine']) (c as THREE.LineSegments).material = on ? lineHot : lineMat;
+        else if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).material = on ? ghostHot : ghostMat;
       });
     }
   };
@@ -305,6 +363,7 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
       falling.push({ part: { ...p, from: p.obj.position.clone() }, t0: performance.now() });
     } else fall(p);
     hot = null;
+    if (fromHand) flash.set(p, performance.now() + 650);
     advanceIfDone();
   };
   // ── Pieza en la mano ──
@@ -374,6 +433,18 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
     return { best, near: !!best && bestD <= radius };
   };
 
+  const itemsOf = (list: BloquesPart[]): TrayItem[] => {
+    const byKind = new Map<string, BloquesPart[]>();
+    for (const p of list) byKind.set(p.kind, [...(byKind.get(p.kind) ?? []), p]);
+    return [...byKind.entries()].map(([kind, ps]) => ({
+      kind,
+      left: ps.filter((p) => !placed.has(p)).length,
+      total: ps.length,
+      thumb: thumbOf(ps[0]),
+      ...info.get(kind)!,
+    }));
+  };
+
   const toScreen = (v: THREE.Vector3) => {
     const rect = canvas.getBoundingClientRect();
     const ndc = v.clone().project(camera);
@@ -418,11 +489,31 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
       }
       shown = steps - 1;
     },
-    buildState: () => ({ step: bStep, placed: placed.size, done: placed.size === parts.length }),
-    tray() {
-      const byKind = new Map<string, BloquesPart[]>();
-      for (const p of pendingNow()) byKind.set(p.kind, [...(byKind.get(p.kind) ?? []), p]);
-      return [...byKind.entries()].map(([kind, list]) => ({ kind, left: list.length, thumb: thumbOf(list[0]) }));
+    buildState: () => {
+      const inStep = parts.filter((p) => p.step === bStep);
+      return {
+        step: bStep,
+        placed: placed.size,
+        done: placed.size === parts.length,
+        stepPlaced: inStep.filter((p) => placed.has(p)).length,
+        stepTotal: inStep.length,
+      };
+    },
+    tray: () => itemsOf(parts.filter((p) => p.step === bStep)),
+    stepItems: (step) => itemsOf(parts.filter((p) => p.step === step)),
+    handOffset() {
+      if (!hand) return null;
+      const h = hand;
+      // Diferencia con signo al giro bueno más cercano.
+      const signed = (a: number) => ((((a % 360) + 540) % 360) - 180);
+      return h.allowed.map((s) => signed(h.yaw - s)).reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a));
+    },
+    spot(kind) {
+      const list = pendingNow();
+      const p = (kind && hand?.parked?.kind === kind ? hand.parked : null) ?? list.find((q) => !kind || q.kind === kind) ?? null;
+      if (!p) return null;
+      const s = toScreen(p.center);
+      return { x: s.x - s.rect.left, y: s.y - s.rect.top };
     },
     grab(kind) {
       removeHand();
@@ -525,6 +616,8 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
       renderer.dispose();
       ghostMat.dispose();
       ghostHot.dispose();
+      lineMat.dispose();
+      lineHot.dispose();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();

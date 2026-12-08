@@ -30,6 +30,10 @@
   --price: #6fd6a3; // precios en € y subidas (rediseño v2)
   --danger-text: #ff9c9c; // texto rojo sobre fondo oscuro: bajadas y avisos
   --silver: #c9cedb; // 2.º puesto del podio
+  // Bloques (traspaso de Claude Design, 08-12-2026): la única excepción funcional al color fuera de las rarezas.
+  --fit: #ffd84a; // silueta donde va la pieza en la mano y marca del sentido bueno al girarla
+  --fit-fill: rgb(255 216 74 / 0.16);
+  --line-dash: #4a505d; // huecos y «te falta» (borde discontinuo)
 
   // Rarezas (color + forma del sello + intensidad del brillo)
   --tier-common: #9aa3b5;

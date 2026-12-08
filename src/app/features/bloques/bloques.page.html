@@ -1,159 +1,363 @@
-<section class="page bl">
-  <header class="bl__head">
-    <span class="eyebrow">Prueba · Bloques</span>
-    <h1 class="display">Monta el set</h1>
-    <p class="dim">
-      @if (mode() === 'montar') {
-        Coge una pieza de abajo, llévala a su silueta y gírala hasta que encaje. Arrastra el set para verlo por todos lados.
-      } @else {
-        Paso a paso, como el manual. Arrastra para girarlo y pellizca o usa la rueda para acercarte.
+<section class="bl" [attr.data-mode]="mode()" [class.is-done]="done()">
+  <!-- Cabecera: salir · set y paso · cronómetro · más opciones -->
+  <header class="hd">
+    <a class="ib" routerLink="/" aria-label="Salir del montaje">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </a>
+    <div class="hd__t">
+      <h1 class="hd__name">{{ current().name }}</h1>
+      <span class="hd__sub">
+        <span class="only-m">{{ mode() === 'montar' ? 'Montarlo yo' : 'Ver montaje' }} · <span class="num">Paso {{ step() + 1 }} de {{ steps() }}</span></span>
+        <span class="only-d">Bloques · <span class="num">{{ pieces() }}</span> piezas</span>
+      </span>
+    </div>
+    <div class="seg only-d" role="group" aria-label="Modo">
+      <button type="button" [attr.aria-pressed]="mode() === 'montar'" (click)="setMode('montar')">Montarlo yo</button>
+      <button type="button" [attr.aria-pressed]="mode() === 'ver'" (click)="setMode('ver')">Ver montaje</button>
+    </div>
+    @if (mode() === 'montar') {
+      <span class="pill only-d">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1 0 8z M9.5 13.5l2 2 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        Se guarda solo
+      </span>
+      <div class="timer num" role="timer" [attr.aria-label]="'Tiempo: ' + clockLong(elapsed())">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        {{ clock(elapsed()) }}
+      </div>
+    }
+    <div class="menu-wrap">
+      <button type="button" class="ib menu-btn" aria-label="Más opciones" [attr.aria-expanded]="menu()" (click)="menu.set(!menu())">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>
+      </button>
+      @if (menu()) {
+        <div class="menu" role="menu" aria-label="Más opciones">
+          <span class="menu__h">Set</span>
+          @for (s of sets; track s.id) {
+            <button type="button" role="menuitemradio" class="menu__i" [attr.aria-checked]="s.id === current().id" (click)="pick(s)">
+              {{ s.name }} <span class="num">{{ s.number }}</span>
+            </button>
+          }
+          <span class="menu__sep"></span>
+          @if (mode() === 'montar') {
+            <button type="button" role="menuitem" class="menu__i" (click)="setMode('ver')">Ver montaje</button>
+            <button type="button" role="menuitem" class="menu__i" [disabled]="loading()" (click)="startBuild(true)">Empezar de cero</button>
+          } @else {
+            <button type="button" role="menuitem" class="menu__i" (click)="setMode('montar')">Montarlo yo</button>
+          }
+        </div>
       }
-    </p>
+    </div>
   </header>
 
-  <div class="chip-row" role="radiogroup" aria-label="Set">
-    @for (s of sets; track s.id) {
-      <button type="button" class="chip" role="radio" [class.active]="s.id === current().id" [attr.aria-checked]="s.id === current().id" (click)="pick(s)">
-        {{ s.name }} <span class="num dim">{{ s.number }}</span>
-      </button>
-    }
-  </div>
-
-  <div class="segment modes" role="radiogroup" aria-label="Modo">
-    <button type="button" role="radio" class="segment__b" [class.on]="mode() === 'ver'" [attr.aria-checked]="mode() === 'ver'" (click)="setMode('ver')">Ver montaje</button>
-    <button type="button" role="radio" class="segment__b" [class.on]="mode() === 'montar'" [attr.aria-checked]="mode() === 'montar'" (click)="setMode('montar')">Montarlo yo</button>
-  </div>
-
-  @if (mode() === 'ver' && saved(); as sv) {
-    <button type="button" class="resume" (click)="resume()">
-      <span><b>Tienes este set a medias</b> <span class="dim">· {{ sv.placed.length }} de {{ pieces() }} piezas · {{ clock(sv.ms) }}</span></span>
-      <span class="resume__go">Seguir montando</span>
-    </button>
-  }
-
-  <div class="stage">
-    <canvas #cv class="stage__cv" aria-label="Set en 3D: arrastra para girarlo"></canvas>
-    @if (loading()) {
-      <div class="stage__msg"><span class="skeleton stage__sk"></span>{{ status() || 'Cargando…' }}</div>
-    }
-    @if (error()) {
-      <div class="stage__msg">{{ error() }}</div>
-    }
-    <span class="stage__badge num" aria-live="polite">Paso {{ step() + 1 }} / {{ steps() }}</span>
-    @if (mode() === 'montar' && !loading()) {
-      <span class="stage__clock num" aria-label="Tiempo">{{ clock(elapsed()) }}</span>
-    }
-    @if (mode() === 'montar' && orienting()) {
-      <div class="orient" role="group" aria-label="Girar la pieza">
-        <span class="orient__t">Gírala hasta que encaje</span>
-        <div class="orient__row">
-          <button type="button" class="btn btn--ghost orient__b" aria-label="Girar a la izquierda (Q)" (click)="spin(-15)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </button>
-          <span
-            class="orient__pad"
-            role="slider"
-            tabindex="0"
-            aria-label="Arrastra a los lados para girar la pieza"
-            aria-valuetext="Girando"
-            (pointerdown)="onSpinDown($event)"
-            (pointermove)="onSpinMove($event)"
-            (pointerup)="onSpinUp()"
-            (pointercancel)="onSpinUp()"
-            (keydown.arrowleft)="spin(-15)"
-            (keydown.arrowright)="spin(15)"
-          >
-            ‹ arrastra para girar ›
-          </span>
-          <button type="button" class="btn btn--ghost orient__b" aria-label="Girar a la derecha (E)" (click)="spin(15)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-          </button>
+  <div class="body">
+    <div class="main">
+      <!-- Pasos y piezas (móvil; en el ordenador va en el lateral) -->
+      <div class="prog only-m">
+        <ng-container *ngTemplateOutlet="stepBar" />
+        <div class="prog__row">
+          <span><b class="num">{{ placed() }}</b> de <span class="num">{{ pieces() }}</span> piezas</span>
+          @if (mode() === 'ver') {
+            <span>Se monta solo</span>
+          } @else if (best(); as b) {
+            <span>Récord <b class="num">{{ clock(b) }}</b></span>
+          }
         </div>
-        <button type="button" class="orient__x" (click)="cancelOrient()">Devolverla a la bandeja</button>
       </div>
-    }
-    @if (mode() === 'montar' && done()) {
-      <div class="win" role="status">
-        <span class="eyebrow">{{ newBest() ? '¡Nuevo récord!' : '¡Montado!' }}</span>
-        <b class="display">{{ current().name }}</b>
-        <span class="dim">{{ pieces() }} piezas en <b class="num">{{ clock(finalTime() ?? 0) }}</b></span>
-        @if (best(); as b) { <span class="faint small">Tu récord: <b class="num">{{ clock(b) }}</b></span> }
-        <button type="button" class="btn btn--primary" (click)="startBuild(true)">Volver a montar</button>
+
+      <!-- Escenario 3D: nada tapa el centro; los controles van en las esquinas o abajo -->
+      <div class="stage" role="img" [attr.aria-label]="'Modelo 3D de ' + current().name + (mode() === 'montar' && !done() ? ' con las siluetas del paso ' + (step() + 1) : '')">
+        <canvas #cv class="stage__cv"></canvas>
+
+        @if (loading()) {
+          <div class="stage__msg" role="status">
+            <span class="skeleton stage__sk"></span>
+            <b>{{ status() || 'Cargando piezas 3D…' }}</b>
+            <span class="dim">Tu progreso ya está a salvo</span>
+          </div>
+        }
+        @if (error()) {
+          <div class="stage__msg" role="alert">
+            <b>{{ error() }}</b>
+            <span class="dim">Lo que llevas montado sigue guardado.</span>
+            <button type="button" class="bs" (click)="retry()">Reintentar</button>
+          </div>
+        }
+
+        @if (!loading() && !error()) {
+          <div class="stage__top">
+            <button type="button" class="ib" aria-label="Recolocar la cámara" (click)="viewer?.resetView()">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </button>
+            @if (mode() === 'montar' && !done()) {
+              <button type="button" class="bs" [class.on]="help()" [attr.aria-pressed]="help()" (click)="toggleHelp()">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                ¿Dónde va?<span class="kc only-d">H</span>
+              </button>
+            }
+          </div>
+        }
+
+        @if (help() && spotAt(); as p) {
+          <div class="spot" aria-hidden="true" [style.left.px]="p.x" [style.top.px]="p.y">
+            <span class="spot__l">Aquí va</span>
+            <svg width="16" height="18" viewBox="0 0 16 18"><path d="M8 1v13M3 10l5 5 5-5" fill="none" stroke="var(--fit)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </div>
+        }
+
+        @if (toast() === 'fit') {
+          <div class="toast toast--fit" role="status">
+            <span class="toast__i" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            <b>¡Encaja!</b><span class="num">+1</span>
+          </div>
+        } @else if (toast() === 'miss') {
+          <div class="toast toast--miss" role="status">Ahí no va · vuelve a la bandeja</div>
+        }
+
+        @if (mode() === 'montar' && placed() > 0 && !orienting() && !done() && !loading()) {
+          <span class="saved-chip only-m">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1 0 8z M9.5 13.5l2 2 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            Se guarda solo con cada pieza
+          </span>
+        }
+
+        <!-- Panel de giro: la pieza flota sobre su hueco hasta que la giras a su sentido (±14°) -->
+        @if (mode() === 'montar' && orienting(); as o) {
+          <div class="orient" role="group" aria-label="Girar la pieza">
+            <button type="button" class="ib orient__b" aria-label="Girar 15 grados a la izquierda (tecla Q)" (click)="spin(-15)">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <span class="kc only-d">Q</span>
+            </button>
+            <div class="wheel" (pointerdown)="onSpinDown($event)" (pointermove)="onSpinMove($event)" (pointerup)="onSpinUp()" (pointercancel)="onSpinUp()">
+              <div class="wheel__read" aria-hidden="true">
+                <svg width="30" height="22" viewBox="0 0 30 22">
+                  <rect x="5" y="7" width="20" height="8" rx="1.5" fill="none" stroke="var(--fit)" stroke-width="1.5" stroke-dasharray="3 2" />
+                  <rect x="5" y="7" width="20" height="8" rx="1.5" fill="var(--text)" [attr.transform]="'rotate(' + offset() + ' 15 11)'" />
+                </svg>
+                <span class="num">{{ offsetText() }}</span>
+              </div>
+              <svg class="wheel__sv" width="230" height="40" viewBox="0 0 230 40" aria-hidden="true">
+                <rect [attr.x]="band().x" y="4" [attr.width]="band().w" height="32" rx="5" fill="var(--fit-fill)" />
+                @for (t of ticks(); track t.x) {
+                  <rect [attr.x]="t.x - 1" [attr.y]="t.y" width="2" [attr.height]="t.h" rx="1" [class]="'tk tk--' + t.kind" />
+                }
+                <path d="M109 0h12l-6 7z" fill="var(--text)" />
+                <rect x="114" y="6" width="2" height="30" rx="1" fill="var(--text)" />
+              </svg>
+              <input
+                class="wheel__in"
+                type="range"
+                min="-180"
+                max="180"
+                step="15"
+                [value]="offset()"
+                [attr.aria-valuetext]="offsetText()"
+                [attr.aria-label]="o.label + ': giro en grados; su sentido es la marca amarilla, en 0'"
+                (input)="onWheelInput($event)"
+              />
+            </div>
+            <button type="button" class="ib orient__b" aria-label="Girar 15 grados a la derecha (tecla E)" (click)="spin(15)">
+              <span class="kc only-d">E</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+          </div>
+        }
+
+        @if (mode() === 'montar' && done()) {
+          <div class="stamp" aria-hidden="true">
+            <svg width="118" height="118" viewBox="0 0 118 118" fill="none">
+              <defs><path id="stampRing" d="M59 59m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0" /></defs>
+              <circle cx="59" cy="59" r="56" fill="var(--bg)" stroke="var(--text)" stroke-width="2.5" />
+              <circle cx="59" cy="59" r="33" stroke="var(--text)" stroke-width="1.5" />
+              <text font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" letter-spacing="2" fill="var(--text)">
+                <textPath href="#stampRing">MONTADO · {{ current().name.toUpperCase() }} ·</textPath>
+              </text>
+              <path d="M46 54l9 9 18-18" stroke="var(--text)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="59" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="var(--text)">{{ clock(finalTime() ?? 0) }}</text>
+            </svg>
+          </div>
+        }
       </div>
-    }
+    </div>
+
+    <aside class="side" [attr.aria-label]="mode() === 'montar' ? 'Paso y piezas' : 'Controles del montaje'">
+      <!-- Paso (ordenador) -->
+      @if (mode() === 'montar') {
+      <section class="card only-d">
+        <div class="card__h">
+          <h2 class="card__t">Paso <span class="num">{{ step() + 1 }}</span> de <span class="num">{{ steps() }}</span></h2>
+          @if (best(); as b) { <span class="dim small">Récord <b class="num">{{ clock(b) }}</b></span> }
+        </div>
+        <ng-container *ngTemplateOutlet="stepBar" />
+        <span class="dim small">
+          <b class="num">{{ placed() }}</b> de <span class="num">{{ pieces() }}</span> piezas
+          @if (!done()) { · al completar el paso, pasas solo al siguiente }
+        </span>
+      </section>
+      }
+
+      @if (mode() === 'montar' && !done()) {
+        <!-- Bandeja de piezas del paso -->
+        <section class="tray" [attr.aria-label]="'Bandeja de piezas del paso ' + (step() + 1)">
+          <span class="tray__grip only-m" aria-hidden="true"></span>
+          <div class="tray__h">
+            <div>
+              <h2 class="card__t"><span class="only-m">Piezas del paso {{ step() + 1 }}</span><span class="only-d">Piezas de este paso</span></h2>
+              <span class="dim small"><b class="num">{{ stepPlaced() }}</b> de <span class="num">{{ stepTotal() }}</span> puestas</span>
+            </div>
+            <button type="button" class="bs only-m" (click)="setMode('ver')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+              Ver montaje
+            </button>
+          </div>
+          <ul class="tray__list">
+            @for (t of tray(); track t.kind) {
+              <li>
+                <button
+                  type="button"
+                  class="pc"
+                  [class.is-hand]="hand() === t.kind"
+                  [class.is-done]="!t.left"
+                  [class.is-miss]="miss() === t.kind"
+                  [disabled]="!t.left"
+                  [attr.aria-label]="
+                    !t.left
+                      ? t.label + ', ya puesta'
+                      : t.label + (t.left > 1 ? ', quedan ' + t.left : ', queda 1') + '. Arrástrala al modelo o pulsa Intro para colocarla'
+                  "
+                  (pointerdown)="onTrayDown($event, t)"
+                  (pointermove)="onTrayMove($event)"
+                  (pointerup)="onTrayUp($event)"
+                  (pointercancel)="onTrayCancel()"
+                  (keydown)="onTrayKey($event, t)"
+                >
+                  @if (!t.left) {
+                    <span class="bx bx--ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                  } @else if (t.total > 1) {
+                    <span class="bx num" aria-hidden="true">×{{ hand() === t.kind ? t.left - 1 : t.left }}</span>
+                  }
+                  <img class="pc__img" [src]="t.thumb" alt="" draggable="false" />
+                  <span class="pc__s num">{{ t.size }}</span>
+                  <span class="pc__c">{{ !t.left ? 'puesta' : hand() === t.kind ? 'en la mano' : t.color }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="tray__hint" aria-live="polite">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5V4.5a1.5 1.5 0 0 1 3 0V12m0-6a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.8-2.4L3.6 16a1.6 1.6 0 0 1 2.5-2L8 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            {{ hint() }}
+          </p>
+        </section>
+
+        <section class="card card--line only-d" aria-labelledby="atajos">
+          <h2 id="atajos" class="card__t card__t--s">Atajos</h2>
+          <div class="kr"><span>Girar la pieza 15°</span><span><span class="kc">Q</span> <span class="kc">E</span></span></div>
+          <div class="kr"><span>¿Dónde va?</span><span class="kc">H</span></div>
+          <div class="kr"><span>Devolver la pieza a la bandeja</span><span class="kc">Esc</span></div>
+          <div class="kr"><span>Colocar la pieza enfocada</span><span class="kc">Intro</span></div>
+          <div class="kr"><span>Girar la cámara</span><span class="dim small">arrastra el fondo</span></div>
+        </section>
+      } @else if (mode() === 'montar' && done()) {
+        <!-- Celebración -->
+        <section class="win" aria-labelledby="win-t">
+          <div class="win__top">
+            <h2 id="win-t" class="win__t">¡Montado!</h2>
+            <span class="win__s num">{{ pieces() }} piezas en {{ clock(finalTime() ?? 0) }}</span>
+          </div>
+          <div class="win__cards">
+            <div class="rec" [class.rec--new]="newBest()">
+              <span class="rec__l">
+                @if (newBest()) {
+                  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="currentColor" /></svg>
+                  Récord nuevo
+                } @else {
+                  Tu récord
+                }
+              </span>
+              <span class="rec__v num">{{ clock(best() ?? finalTime() ?? 0) }}</span>
+            </div>
+            <div class="rec rec--old">
+              <span class="rec__l">Récord anterior</span>
+              <span class="rec__v num">{{ prevBest() ? clock(prevBest()!) : '—' }}</span>
+            </div>
+          </div>
+          <div class="win__acts">
+            <button type="button" class="bp" (click)="startBuild(true)">Montarlo otra vez</button>
+            <button type="button" class="bs" (click)="setMode('ver')">Ver montaje</button>
+            <button type="button" class="link" (click)="menu.set(true)">Montar otro set</button>
+          </div>
+        </section>
+      } @else {
+        <!-- Ver montaje -->
+        <section class="tray watch" aria-label="Controles del montaje">
+          <span class="tray__grip only-m" aria-hidden="true"></span>
+          <div class="tray__h">
+            <div>
+              <h2 class="card__t">Paso <span class="num">{{ step() + 1 }}</span> de <span class="num">{{ steps() }}</span></h2>
+              <span class="dim small"><span class="num">{{ placed() }}</span> piezas puestas</span>
+            </div>
+            <button type="button" class="bs" (click)="setMode('montar')">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5V4.5a1.5 1.5 0 0 1 3 0V12m0-6a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.8-2.4L3.6 16a1.6 1.6 0 0 1 2.5-2L8 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              Montarlo yo
+            </button>
+          </div>
+          <div class="scrub">
+            <ng-container *ngTemplateOutlet="stepBar" />
+            <span class="scrub__k" aria-hidden="true" [style.left]="'calc(' + ((step() + 0.5) / steps()) * 100 + '% - 12px)'"></span>
+            <input type="range" min="1" [max]="steps()" step="1" [value]="step() + 1" [disabled]="loading()" aria-label="Paso del montaje" (input)="onRange($event)" />
+          </div>
+          <div class="watch__row">
+            <button type="button" class="ib num watch__sp" [attr.aria-label]="'Velocidad: ' + (speed() === 1 ? 'normal' : speed() === 2 ? 'doble' : 'mitad')" (click)="cycleSpeed()">
+              {{ speed() === 0.5 ? '½' : speed() }}×
+            </button>
+            <div class="watch__mid">
+              <button type="button" class="ib watch__nav" aria-label="Paso anterior" [disabled]="loading() || step() === 0" (click)="prev()">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+              <button type="button" class="watch__play" [attr.aria-label]="playing() ? 'Pausar' : 'Reproducir'" [disabled]="loading()" (click)="togglePlay()">
+                @if (playing()) {
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+                } @else {
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+                }
+              </button>
+              <button type="button" class="ib watch__nav" aria-label="Paso siguiente" [disabled]="loading() || step() >= steps() - 1" (click)="next()">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+            </div>
+            <button type="button" class="ib" [class.on]="spinning()" aria-label="Girar la cámara sola" [attr.aria-pressed]="spinning()" (click)="toggleSpin()">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+          </div>
+          @if (stepItems().length) {
+            <div class="watch__in">
+              <span class="dim small">En este paso</span>
+              <ul>
+                @for (t of stepItems(); track t.kind) {
+                  <li [attr.aria-label]="t.label + ' ×' + t.total"><img [src]="t.thumb" alt="" /><span class="num">×{{ t.total }}</span></li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+      }
+
+      <p class="credit">
+        Modelos y piezas de <a href="https://www.ldraw.org" target="_blank" rel="noopener noreferrer">LDraw.org</a> (CC BY 2.0).
+      </p>
+    </aside>
   </div>
 
-  @if (mode() === 'montar') {
-    <div class="build">
-      <div class="build__top">
-        <span class="dim"><b class="num">{{ placed() }}</b> de <b class="num">{{ pieces() }}</b> piezas</span>
-        <span class="faint small" aria-live="polite">{{ hint() }}</span>
-        @if (placed() > 0 && !done()) { <span class="faint small saved">Se guarda solo: puedes dejarlo a medias.</span> }
-      </div>
-      <ul class="tray" aria-label="Piezas de este paso">
-        @for (t of tray(); track t.kind) {
-          <li>
-            <button
-              type="button"
-              class="tray__b"
-              [class.is-drag]="drag()?.item?.kind === t.kind"
-              [class.is-miss]="miss() === t.kind"
-              [attr.aria-label]="'Pieza, quedan ' + t.left + '. Arrástrala a su sitio o pulsa Intro para colocarla.'"
-              (pointerdown)="onTrayDown($event, t)"
-              (pointermove)="onTrayMove($event)"
-              (pointerup)="onTrayUp($event)"
-              (pointercancel)="drag.set(null)"
-              (keydown)="onTrayKey($event, t)"
-            >
-              <img [src]="t.thumb" alt="" draggable="false" />
-              @if (t.left > 1) { <span class="tray__n num">×{{ t.left }}</span> }
-            </button>
-          </li>
-        }
-      </ul>
-      <div class="ctrl__info">
-        <button type="button" class="btn btn--ghost btn--s" [disabled]="loading()" (click)="viewer?.resetView()">Centrar</button>
-        <button type="button" class="btn btn--ghost btn--s" [disabled]="loading()" (click)="startBuild(true)">Empezar de nuevo</button>
-      </div>
-    </div>
-    @if (drag(); as d) {
-      @if (!d.over) {
-        <img class="floating" [src]="d.item.thumb" alt="" [style.left.px]="d.x" [style.top.px]="d.y" />
-      }
+  @if (drag(); as d) {
+    @if (!d.over) {
+      <img class="floating" [src]="d.item.thumb" alt="" [style.left.px]="d.x" [style.top.px]="d.y" />
     }
-  } @else {
-    <div class="ctrl">
-      <div class="ctrl__row">
-        <button type="button" class="btn btn--ghost" aria-label="Paso anterior" [disabled]="loading() || step() === 0" (click)="prev()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-        <button type="button" class="btn btn--primary ctrl__play" [disabled]="loading()" (click)="togglePlay()">
-          {{ playing() ? 'Pausa' : step() >= steps() - 1 ? 'Volver a montar' : 'Montar' }}
-        </button>
-        <button type="button" class="btn btn--ghost" aria-label="Paso siguiente" [disabled]="loading() || step() >= steps() - 1" (click)="next()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-      </div>
-      <input
-        class="ctrl__range"
-        type="range"
-        min="0"
-        [max]="steps() - 1"
-        [value]="step()"
-        [disabled]="loading()"
-        aria-label="Paso del montaje"
-        (input)="onRange($event)"
-      />
-      <div class="ctrl__info">
-        <span class="dim"><b class="num">{{ placed() }}</b> de <b class="num">{{ pieces() }}</b> piezas</span>
-        <button type="button" class="btn btn--ghost btn--s" [attr.aria-pressed]="spinning()" (click)="toggleSpin()">{{ spinning() ? 'Parar giro' : 'Girar solo' }}</button>
-        <button type="button" class="btn btn--ghost btn--s" [disabled]="loading()" (click)="viewer?.resetView()">Centrar</button>
-      </div>
-    </div>
   }
-
-  <p class="faint small credit">
-    Modelos y piezas de <a href="https://www.ldraw.org" target="_blank" rel="noopener noreferrer">LDraw.org</a> (CC BY 2.0). Prueba sin
-    enlace en el menú. <a routerLink="/">Volver</a>
-  </p>
 </section>
+
+<ng-template #stepBar>
+  <div class="bar" aria-hidden="true" [style.grid-template-columns]="'repeat(' + steps() + ', minmax(0, 1fr))'">
+    @for (b of bar(); track $index) {
+      <span [class.bar--done]="b === 100" [class.bar--todo]="b < 0" [style.--p]="(b > 0 && b < 100 ? b : 0) + '%'"></span>
+    }
+  </div>
+</ng-template>
