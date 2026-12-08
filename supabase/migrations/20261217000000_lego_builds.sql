@@ -1,6 +1,6 @@
 -- Montajes de LEGO en la cuenta (08-12-2026): hasta ahora solo en el dispositivo (localStorage), así que se perdían al
 -- cambiar de móvil o borrar datos. Una fila por set: lo que llevas a medias, tu mejor tiempo y cuántas veces lo has
--- montado. Lo usan la Vitrina, los logros y las misiones de montaje (`features/bloques/builds.service.ts`).
+-- montado. Lo usan la Vitrina, los logros y las misiones de montaje (`core/data/lego-builds.service.ts`).
 -- Mismo límite conocido que las misiones: el progreso lo escribe el cliente; se acota con los checks de abajo.
 
 create table if not exists public.lego_builds (
