@@ -31,6 +31,8 @@ export const GAMES: readonly Game[] = [
   { id: 'videojuegos', name: 'Videojuegos', enabled: true, adminOnly: true, accentColor: '#7c5cff', emoji: '🎮' },
   // LEGO: sets en 3D que se montan al juntar sus bolsas (08-12-2026), solo el admin. Modelos de LDraw.org.
   { id: 'lego', name: 'LEGO', enabled: true, adminOnly: true, accentColor: '#e8c15a', emoji: '🧱' },
+  // Cine: películas en caja de Blu-ray 3D (09-12-2026), solo el admin. Datos de Wikidata y pósters de Wikipedia.
+  { id: 'cine', name: 'Cine', enabled: true, adminOnly: true, accentColor: '#3d8bff', emoji: '🎬' },
   // Juegos de la ingesta automática (scripts/ingest-auto.ts): van en "Más juegos".
   ...AUTO_GAMES.map((g): Game => ({ id: g.id, name: g.name, enabled: true, auto: true, accentColor: g.accent, emoji: '' })),
 ];

@@ -28,7 +28,7 @@ const H = { headers: { 'User-Agent': 'card-ingest/1.0 (personal non-commercial c
 const TARGET = GAMES_PER_EXPANSION;
 
 /** Consolas: id de Wikidata y año de su primer lanzamiento (Japón incluido). */
-const CONSOLES: Record<Exclude<BoxPlatform, 'pc'>, [qid: string, launch: number]> = {
+const CONSOLES: Record<Exclude<BoxPlatform, 'pc' | 'bluray' | 'uhd'>, [qid: string, launch: number]> = {
   nes: ['Q172742', 1983],
   snes: ['Q183259', 1990],
   n64: ['Q184839', 1996],
@@ -59,7 +59,7 @@ const CONSOLES: Record<Exclude<BoxPlatform, 'pc'>, [qid: string, launch: number]
 };
 
 /** En este orden se reparten los juegos multiplataforma (el primero que lo pide se lo queda). */
-const EXPANSIONS: { id: string; name: string; date: string; platforms: Exclude<BoxPlatform, 'pc'>[] }[] = [
+const EXPANSIONS: { id: string; name: string; date: string; platforms: Exclude<BoxPlatform, 'pc' | 'bluray' | 'uhd'>[] }[] = [
   { id: 'nintendo-clasica', name: 'Nintendo Classics', date: '2026-12-07', platforms: ['nes', 'snes'] },
   { id: 'n64-gamecube', name: 'N64 & GameCube', date: '2026-12-07', platforms: ['n64', 'gamecube'] },
   { id: 'game-boy', name: 'Game Boy', date: '2026-12-07', platforms: ['gb', 'gbc', 'gba'] },
@@ -281,7 +281,7 @@ async function main(): Promise<void> {
 
   for (const exp of EXPANSIONS) {
     // Candidatos de todas sus consolas: cada juego en la primera consola de la lista que lo tenga en su vida.
-    const pool = new Map<string, Candidate & { platform: Exclude<BoxPlatform, 'pc'>; score: number }>();
+    const pool = new Map<string, Candidate & { platform: Exclude<BoxPlatform, 'pc' | 'bluray' | 'uhd'>; score: number }>();
     for (const p of exp.platforms) {
       const [qid, launch] = CONSOLES[p];
       for (const c of await candidates(qid)) {

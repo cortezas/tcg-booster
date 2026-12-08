@@ -67,7 +67,12 @@ export interface BloquesInfo {
 
 /** Acabado del vinilo (la rareza) y color del disco en los de color. */
 export interface VideoGameInfo {
+  /** Película (juego «Cine»): caja de Blu-ray / 4K en vez de la de una consola. Sin él, videojuego. */
+  kind?: 'movie';
   finish: 'standard' | 'preorder' | 'deluxe' | 'fullart' | 'steelbook' | 'collector';
+  /** Películas: nº de Óscar y duración en minutos (trasera de la caja). */
+  oscars?: number;
+  minutes?: number;
   /** Logo del juego en PNG transparente. */
   logo?: string;
   /** Captura del juego (Arte completo). */

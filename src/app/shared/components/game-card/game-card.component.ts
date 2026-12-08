@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 
-import { Card } from '../../../core/models';
+import { Card, VideoGameInfo } from '../../../core/models';
 import { CardBackComponent } from '../card-back/card-back.component';
 import { boxPlatform, isBoxPlatform, PLATFORMS } from '../../../core/data/platforms';
 
@@ -36,21 +36,27 @@ const RATIOS = new Map<string, number>();
       <div class="box">
         <div class="case" [class.still]="still()" [class.is-back]="back()">
           <div class="side side--front">
-            @if (sealed() || !g().boxArt) {
+            @if (movie()) {
+              <div class="band band--movie"><i class="bd-disc" aria-hidden="true"></i><b class="bd-mark">{{ uhd() ? '4K' : 'Blu-ray' }}</b><span class="bd-sub">{{ uhd() ? 'Ultra HD' : 'Disc' }}</span></div>
+            } @else if (sealed() || !g().boxArt) {
               <div class="band">@if (logoOk()) { <img class="band__logo" [src]="logoSrc()" [alt]="platformName()" draggable="false" (error)="noLogo.set(platform())" /> }<span>{{ band() }}</span></div>
             }
             <div class="sleeve">
               @if (sealed()) {
                 <!-- Precintada (boca abajo en el revelado): el dorso del juego de carátula, sin pistas de la edición. -->
-                <app-card-back class="sealed__art" gameId="videojuegos" />
+                <app-card-back class="sealed__art" [gameId]="movie() ? 'cine' : 'videojuegos'" />
               } @else {
                 <ng-container [ngTemplateOutlet]="front" />
               }
             </div>
           </div>
           <div class="side side--spine">
-            <div class="band band--spine">@if (logoOk()) { <img class="band__logo" [src]="logoSrc()" alt="" draggable="false" (error)="noLogo.set(platform())" /> }</div>
-            <b class="spine__title">{{ sealed() ? 'Videojuegos' : card().name }}</b>
+            @if (movie()) {
+              <div class="band band--spine band--movie"><b class="bd-mark">{{ uhd() ? '4K' : 'BD' }}</b></div>
+            } @else {
+              <div class="band band--spine">@if (logoOk()) { <img class="band__logo" [src]="logoSrc()" alt="" draggable="false" (error)="noLogo.set(platform())" /> }</div>
+            }
+            <b class="spine__title">{{ sealed() ? (movie() ? 'Cine' : 'Videojuegos') : card().name }}</b>
             @if (!sealed()) { <span class="spine__studio">{{ card().typeLine }}</span> }
           </div>
           <div class="side side--edge"></div>
@@ -61,9 +67,18 @@ const RATIOS = new Map<string, number>();
             <div class="back__body">
               <b>{{ sealed() ? 'Precintado' : card().name }}</b>
               <p>{{ sealed() ? '' : blurb() }}</p>
+              @if (movie() && !sealed()) {
+                <div class="bd-specs">
+                  <span>{{ uhd() ? '2160p' : '1080p' }}</span><span>{{ uhd() ? 'HDR10+' : 'Full HD' }}</span><span>Dolby Atmos</span>
+                  @if (g().minutes; as m) { <span>{{ m }} min</span> }
+                </div>
+              }
               <div class="back__foot">
-                @if (!sealed() && g().score; as s) { <i class="mc" [attr.data-mc]="mcBand()">{{ s }}</i> }
-                @if (logoOk()) { <span class="back__logo"><img [src]="logoSrc()" [alt]="platformName()" draggable="false" (error)="noLogo.set(platform())" /></span> }
+                @if (!sealed() && g().score; as s) { <i class="mc" [attr.data-mc]="mcBand()">{{ s }}{{ movie() ? '%' : '' }}</i> }
+                @if (movie() && !sealed() && g().oscars; as o) { <span class="oscar"><b>{{ o }}</b> Óscar</span> }
+                @if (movie()) {
+                  <span class="back__logo back__logo--movie"><b class="bd-mark">{{ uhd() ? '4K' : 'Blu-ray' }}</b></span>
+                } @else if (logoOk()) { <span class="back__logo"><img [src]="logoSrc()" [alt]="platformName()" draggable="false" (error)="noLogo.set(platform())" /></span> }
                 <span class="barcode" aria-hidden="true"></span>
               </div>
             </div>
@@ -83,7 +98,7 @@ const RATIOS = new Map<string, number>();
         </div>
         <div class="foot foot--clear">
           <span>{{ meta() }}</span>
-          @if (g().score; as s) { <i class="mc" [attr.data-mc]="mcBand()">{{ s }}</i> }
+          @if (g().score; as s) { <i class="mc" [attr.data-mc]="mcBand()">{{ s }}{{ movie() ? '%' : '' }}</i> }
         </div>
       }
       @case ('steelbook') {
@@ -98,15 +113,16 @@ const RATIOS = new Map<string, number>();
       @default {
         <div class="frame">
           <div class="cover" [style.background-image]="coverUrl()">
-            @if (g().score; as s) { <i class="mc mc--corner" [attr.data-mc]="mcBand()">{{ s }}</i> }
-            @if (finish() === 'preorder') { <span class="ribbon">Reserva</span> }
+            @if (!movie() && g().score; as s) { <i class="mc mc--corner" [attr.data-mc]="mcBand()">{{ s }}</i> }
+            @if (finish() === 'preorder') { <span class="ribbon">{{ movie() ? 'Especial' : 'Reserva' }}</span> }
+            @if (movie() && g().oscars; as o) { <span class="laurel"><b>{{ o }}</b>Óscar</span> }
           </div>
           @if (finish() === 'deluxe' || finish() === 'collector') {
             <div class="plate">
               @if (g().logo) { <img class="logo" [src]="g().logo" alt="" draggable="false" /> } @else { <b class="title">{{ card().name }}</b> }
-              <span class="plate__ed">{{ finish() === 'collector' ? 'Edición coleccionista' : 'Edición Deluxe' }}</span>
+              <span class="plate__ed">{{ finish() === 'collector' ? 'Edición coleccionista' : movie() ? '4K Ultra HD' : 'Edición Deluxe' }}</span>
             </div>
-          } @else if (!g().boxArt) {
+          } @else if (!g().boxArt && !movie()) {
             <div class="foot"><span>{{ meta() }}</span></div>
           }
         </div>
@@ -943,6 +959,198 @@ const RATIOS = new Map<string, number>();
     :host(.boxed[data-finish='collector']) .spine__title {
       color: #f3d27a;
     }
+
+    /* ================= Cine: cajas de Blu-ray y 4K ================= */
+    /* Blu-ray: estuche azul translúcido, más bajo que un DVD, con la franja de arriba y el disco. */
+    :host([data-platform='bluray']),
+    :host([data-platform='uhd']) {
+      --w: 78cqw;
+      --h: 100cqw;
+      --depth: 8cqw;
+      --band-ink: #fff;
+      --ink-soft: rgb(255 255 255 / 0.74);
+    }
+    :host([data-platform='bluray']) {
+      --case: linear-gradient(160deg, rgb(52 128 240 / 0.92), rgb(16 76 190 / 0.9) 45%, rgb(30 104 226 / 0.92));
+      --case-edge: rgb(150 200 255 / 0.65);
+      --band: linear-gradient(180deg, #4b95ff, #1462de 55%, #0b4dbd);
+    }
+    /* 4K Ultra HD: estuche negro con la franja negra y letras plateadas. */
+    :host([data-platform='uhd']) {
+      --case: linear-gradient(160deg, #18191d, #060607 50%, #121316);
+      --case-edge: #3a3c43;
+      --band: linear-gradient(180deg, #2a2b30, #050506 70%);
+    }
+    :host([data-platform='bluray']) .side,
+    :host([data-platform='uhd']) .side {
+      background: var(--case);
+    }
+    /* Plástico: brillo de arriba abajo, canto biselado y el relieve del logo de la caja. */
+    :host([data-platform='bluray']) .side--front::after,
+    :host([data-platform='uhd']) .side--front::after,
+    :host([data-platform='bluray']) .side--back::after,
+    :host([data-platform='uhd']) .side--back::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        linear-gradient(105deg, rgb(255 255 255 / 0.2), transparent 22% 60%, rgb(255 255 255 / 0.1) 72%, transparent 82%),
+        linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 8%);
+      box-shadow: inset 0 0 0 0.35cqw rgb(255 255 255 / 0.28), inset 0 0.6cqw 0.6cqw rgb(255 255 255 / 0.12);
+    }
+    :host([data-platform='bluray']) .side--spine {
+      background:
+        linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent 25% 75%, rgb(0 0 0 / 0.3)),
+        linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 30%),
+        #1a5fd0;
+    }
+    :host([data-platform='uhd']) .side--spine {
+      background: linear-gradient(90deg, rgb(255 255 255 / 0.06), transparent 25% 75%, rgb(255 255 255 / 0.06)), #0a0a0c;
+    }
+    /* Canto de apertura: las pestañas del estuche. */
+    :host([data-platform='bluray']) .side--edge {
+      background: repeating-linear-gradient(180deg, #1c63d6 0 6cqw, #0f4bb0 6cqw 6.6cqw);
+    }
+    :host([data-platform='uhd']) .side--edge {
+      background: repeating-linear-gradient(180deg, #0d0d10 0 6cqw, #26272c 6cqw 6.6cqw);
+    }
+    /* Coleccionista y Steelbook mandan sobre el azul/negro del estuche también en el lomo y el canto. */
+    :host(.boxed[data-finish='collector'][data-platform]) .side--spine {
+      background: linear-gradient(90deg, rgb(0 0 0 / 0.4), transparent 25% 75%, rgb(0 0 0 / 0.4)), #15120a;
+      box-shadow: inset 0.5cqw 0 0 #e8c877, inset -0.5cqw 0 0 #e8c877;
+    }
+    :host(.boxed[data-finish='collector'][data-platform]) .side--edge {
+      background: repeating-linear-gradient(180deg, #15120a 0 6cqw, #b8862a 6cqw 6.6cqw);
+    }
+    :host(.boxed[data-finish='steelbook'][data-platform]) .side--edge {
+      background: linear-gradient(160deg, #6b717a, #2b2f35 40%, #8d949e 60%, #3a3f46);
+    }
+    .band--movie {
+      justify-content: center;
+      gap: 1.4cqw;
+      height: 8cqw;
+      text-transform: none;
+      letter-spacing: 0;
+      box-shadow: inset 0 -0.4cqw 0 rgb(0 0 0 / 0.25), inset 0 0.4cqw 0 rgb(255 255 255 / 0.25);
+    }
+    .bd-disc {
+      flex: none;
+      width: 5cqw;
+      height: 5cqw;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #0d0e13 0 0.8cqw, transparent 0.9cqw),
+        radial-gradient(circle, transparent 0 1.6cqw, rgb(255 255 255 / 0.5) 1.7cqw 1.9cqw, transparent 2cqw),
+        conic-gradient(from 30deg, #f4f7ff, #a9c8ff, #ffd6f5, #c6fff0, #f4f7ff, #9fc0ff, #f4f7ff);
+      box-shadow: 0 0 1.2cqw rgb(255 255 255 / 0.55);
+    }
+    .bd-mark {
+      font: italic 800 max(8px, 4.2cqw) / 1 var(--font-display, inherit);
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-shadow: 0 0.3cqw 0.6cqw rgb(0 0 0 / 0.35);
+    }
+    .bd-sub {
+      margin-left: 0 !important;
+      font: 700 max(6px, 2.5cqw) / 1 var(--font-body, inherit);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgb(255 255 255 / 0.85);
+    }
+    :host([data-platform='uhd']) .bd-mark {
+      font-size: max(9px, 5cqw);
+      font-style: normal;
+      background: linear-gradient(180deg, #ffffff, #c8ccd4 45%, #7d828c 55%, #eef0f4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+    }
+    :host([data-platform='uhd']) .bd-disc {
+      background:
+        radial-gradient(circle, #0d0e13 0 0.8cqw, transparent 0.9cqw),
+        conic-gradient(from 30deg, #ffffff, #8d939e, #ffffff, #b9bec7, #ffffff);
+    }
+    .band--spine.band--movie {
+      height: 10cqw;
+      padding: 0;
+    }
+    .band--spine .bd-mark {
+      font-size: max(7px, 3.4cqw);
+    }
+    .bd-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1cqw;
+    }
+    .bd-specs span {
+      padding: 0.7cqw 1.2cqw;
+      border-radius: 0.6cqw;
+      border: 0.3cqw solid rgb(255 255 255 / 0.4);
+      font: 700 max(6px, 2.4cqw) / 1 var(--font-mono, monospace);
+      color: var(--band-ink);
+      background: rgb(0 0 0 / 0.18);
+    }
+    :host([data-platform='bluray']) .back__body p,
+    :host([data-platform='uhd']) .back__body p {
+      -webkit-line-clamp: 5;
+    }
+    .back__logo--movie {
+      padding: 1.2cqw 1.8cqw;
+    }
+    .back__logo--movie .bd-mark {
+      font-size: max(7px, 3cqw);
+      white-space: nowrap;
+    }
+    :host([data-platform='bluray']) .back__foot,
+    :host([data-platform='uhd']) .back__foot {
+      gap: 1.2cqw;
+      align-items: center;
+    }
+    :host([data-platform='bluray']) .back__foot .mc,
+    :host([data-platform='uhd']) .back__foot .mc {
+      min-width: 8cqw;
+      height: 7.5cqw;
+      font-size: max(7px, 3.6cqw);
+    }
+    :host([data-platform='bluray']) .back__foot .barcode,
+    :host([data-platform='uhd']) .back__foot .barcode {
+      width: 16cqw;
+      height: 7.5cqw;
+      margin-left: auto;
+    }
+    .oscar,
+    .laurel {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.8cqw;
+      font: 800 max(7px, 3cqw) / 1 var(--font-display, inherit);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #2a1c02;
+      background: linear-gradient(135deg, #fff1bf, #e2b552 45%, #a8761f 70%, #f3d27a);
+      border-radius: 1cqw;
+      box-shadow: 0 0.8cqw 2cqw rgb(0 0 0 / 0.45), inset 0 0 0 0.3cqw rgb(255 255 255 / 0.35);
+    }
+    .oscar {
+      padding: 1.2cqw 1.6cqw;
+      font-size: max(6px, 2.5cqw);
+      white-space: nowrap;
+    }
+    .oscar b,
+    .laurel b {
+      font-size: 1.35em;
+    }
+    /* Óscar en la portada: medalla dorada arriba a la derecha. */
+    .laurel {
+      position: absolute;
+      top: 3.5cqw;
+      right: 3.5cqw;
+      padding: 1.2cqw 1.8cqw;
+      font-size: max(6px, 2.6cqw);
+    }
   `,
 })
 export class GameCardComponent {
@@ -958,13 +1166,17 @@ export class GameCardComponent {
   /** Caja precintada (boca abajo en el revelado): misma consola, pero sin carátula, título ni edición. */
   readonly sealed = input(false);
 
-  protected readonly g = computed(() => this.card().videogame ?? { finish: 'standard' as const });
+  protected readonly g = computed((): VideoGameInfo => this.card().videogame ?? { finish: 'standard' as const });
+  /** Película (juego «Cine»): caja de Blu-ray (o 4K) en vez de la de una consola. */
+  protected readonly movie = computed(() => this.g().kind === 'movie');
+  protected readonly uhd = computed(() => this.platform() === 'uhd');
   protected readonly finish = computed(() => (this.sealed() ? 'standard' : this.g().finish));
   protected readonly coverUrl = computed(() => `url("${(this.large() && this.card().imageLarge) || this.card().imageSmall}")`);
   protected readonly artUrl = computed(() => `url("${this.g().art ?? (this.card().imageLarge || this.card().imageSmall)}")`);
   protected readonly meta = computed(() => [this.card().subtypes?.[0], this.card().typeLine].filter(Boolean).join(' · '));
   protected readonly mcBand = computed(() => {
     const s = this.g().score ?? 0;
+    if (this.movie()) return s >= 75 ? 'high' : s >= 60 ? 'mid' : 'low';
     return s >= 75 ? 'high' : s >= 50 ? 'mid' : 'low';
   });
   protected readonly platform = computed(() => {

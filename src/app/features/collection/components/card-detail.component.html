@@ -198,7 +198,7 @@
           @if (noMarket()) {
             <!-- Cómics y anime: sin mercado; la fecha de portada (o, en personajes, sus apariciones) en su lugar. -->
             @if (card().subtypes?.[0]; as date) {
-              <span>{{ gid() === 'anime' ? 'Estreno' : gid() === 'lego' ? 'Tema' : (gid() === 'vinilos' || gid() === 'videojuegos') ? 'Año' : 'Portada' }}</span><b>{{ date }}</b>
+              <span>{{ gid() === 'anime' ? 'Estreno' : gid() === 'lego' ? 'Tema' : (gid() === 'vinilos' || gid() === 'videojuegos' || gid() === 'cine') ? 'Año' : 'Portada' }}</span><b>{{ date }}</b>
             } @else if (card().facts?.at(-1); as f) {
               <span>{{ f.label }}</span><b>{{ f.value }}</b>
             } @else {
@@ -482,9 +482,9 @@
               <dl class="kv">
                 <dt>Número</dt><dd class="num">{{ card().number }}</dd>
                 @if (card().typeLine) {
-                  <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : gid() === 'comics' ? 'En este número' : gid() === 'anime' ? (card().supertype === 'Personaje' ? 'Aparece en' : 'Estudio') : gid() === 'vinilos' ? 'Artista' : gid() === 'videojuegos' ? 'Estudio' : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
+                  <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : gid() === 'comics' ? 'En este número' : gid() === 'anime' ? (card().supertype === 'Personaje' ? 'Aparece en' : 'Estudio') : gid() === 'vinilos' ? 'Artista' : gid() === 'videojuegos' ? 'Estudio' : gid() === 'cine' ? 'Director' : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
                 }
-                @if (noMarket() && gid() !== 'vinilos' && gid() !== 'videojuegos' && gid() !== 'lego' && card().subtypes?.[0]; as date) { <dt>{{ gid() === 'anime' ? 'Estreno' : 'Fecha de portada' }}</dt><dd class="num">{{ date }}</dd> }
+                @if (noMarket() && gid() !== 'vinilos' && gid() !== 'videojuegos' && gid() !== 'lego' && gid() !== 'cine' && card().subtypes?.[0]; as date) { <dt>{{ gid() === 'anime' ? 'Estreno' : 'Fecha de portada' }}</dt><dd class="num">{{ date }}</dd> }
                 @for (f of card().facts ?? []; track f.label) { <dt>{{ f.label }}</dt><dd>{{ f.value }}</dd> }
                 @if (card().artist && gid() !== 'football' && gid() !== 'nba') { <dt>Ilustración</dt><dd>{{ card().artist }}</dd> }
               </dl>

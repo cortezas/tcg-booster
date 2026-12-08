@@ -30,7 +30,10 @@ export type BoxPlatform =
   | 'megadrive'
   | 'saturn'
   | 'dreamcast'
-  | 'pc';
+  | 'pc'
+  /** Películas (juego «Cine»): caja de Blu-ray azul y la negra de 4K. */
+  | 'bluray'
+  | 'uhd';
 
 /** Nombre y soporte (lo que dice la franja de la caja de la edición estándar). */
 export const PLATFORMS: Record<BoxPlatform, { name: string; format: string }> = {
@@ -62,6 +65,8 @@ export const PLATFORMS: Record<BoxPlatform, { name: string; format: string }> = 
   saturn: { name: 'Sega Saturn', format: 'CD-ROM' },
   dreamcast: { name: 'Dreamcast', format: 'GD-ROM' },
   pc: { name: 'PC', format: 'PC · DVD' },
+  bluray: { name: 'Blu-ray', format: 'Blu-ray Disc' },
+  uhd: { name: '4K Ultra HD', format: '4K Ultra HD' },
 };
 
 /** Consolas de cada época (año del juego < límite), para los juegos de Steam (que no traen consola). */

@@ -260,11 +260,24 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       steam('vg-367520-deluxe', 'Hollow Knight', 'Edición Deluxe', 367520),
     ],
   ],
+  // Cine (prototipo): pósters de Wikipedia.
+  cine: [
+    [
+      poster('cine-q47703-deluxe', 'El padrino', '4K Ultra HD', '1/1c/Godfather_ver1.jpg'),
+      poster('cine-q163872-collector', 'El caballero oscuro', 'Edición coleccionista', '1/1c/The_Dark_Knight_%282008_film%29.jpg'),
+      poster('cine-q17738-deluxe', 'Star Wars: Episodio IV - Una nueva esperanza', '4K Ultra HD', '8/87/StarWarsMoviePoster1977.jpg'),
+    ],
+  ],
   // LEGO: cajas de los sets con el modelo montado (`scripts/generate-lego-showcase.py`); las bolsas sueltas quedaban feas.
   lego: [[setBox('s10176', 'Castillo del rey', 'Ultra rara'), setBox('s10179', 'Halcón Milenario', 'Mítica'), setBox('s6285', 'Barracuda de los Mares Negros', 'Ultra rara')]],
   // Juegos automáticos: sus mejores cartas (generado).
   ...Object.fromEntries(AUTO_GAMES.filter((g) => g.showcase.length).map((g) => [g.id, g.showcase])),
 };
+
+function poster(id: string, name: string, rarity: string, path: string): ShowcaseCard {
+  const url = `https://upload.wikimedia.org/wikipedia/en/${path}`;
+  return { id, name, rarity, imageSmall: url, imageLarge: url };
+}
 
 function setBox(id: string, name: string, rarity: string): ShowcaseCard {
   const url = `bloques/escaparate/${id}.webp`;

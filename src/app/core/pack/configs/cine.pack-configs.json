@@ -1,0 +1,24 @@
+{
+  "gameId": "cine",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": { "Arte completo": 60, "Steelbook": 30, "Edición coleccionista": 10 },
+    "fallback": ["4K Ultra HD", "Edición especial"]
+  },
+  "default": {
+    "id": "cine-sobre",
+    "name": "Sobre de cine (5)",
+    "slots": [
+      { "label": "Películas", "count": 3, "weights": { "Blu-ray": 3, "Edición especial": 1 }, "fallback": ["Blu-ray"] },
+      { "label": "Edición especial", "count": 1, "weights": { "Edición especial": 3, "4K Ultra HD": 1 }, "fallback": ["Edición especial", "Blu-ray"] },
+      {
+        "label": "Joya",
+        "count": 1,
+        "weights": { "4K Ultra HD": 62, "Arte completo": 30, "Steelbook": 6.5, "Edición coleccionista": 1.5 },
+        "fallback": ["4K Ultra HD", "Edición especial", "Blu-ray"]
+      }
+    ]
+  },
+  "eras": {},
+  "expansions": {}
+}

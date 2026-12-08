@@ -485,6 +485,32 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   3D se aplana dentro de `holo__face` y la cara de atrás de la ficha es otro elemento (07-12-2026). La contraportada
   lleva el logo de la consola en una placa con el color de la franja (las carátulas de Wikipedia no tienen franja).
 
+### Cine (prototipo, solo admin, 09-12-2026)
+
+- `npx tsx scripts/ingest-cine.ts` (caché `scripts/.cache/wiki`): Wikidata (SPARQL, sin clave) y Wikipedia, como las
+  consolas de Videojuegos. 8 expansiones de hasta 60 películas, en este orden de reparto (cada película en la primera
+  que la pide): **Ganadoras del Óscar** (mejor película), **Animación** (P31 película animada / animada por ordenador /
+  anime), **Ciencia ficción** (Matrix va aquí aunque Wikidata la llame de superhéroes), **Superhéroes**, **Noches de
+  terror**, **Acción y aventura**, **Cine español** (de España, en español o catalán y sin inglés) y **Clásicos de
+  Hollywood** (nominadas a mejor película antes de 1975; con el filtro por año y país la consulta caía por tiempo).
+  Fama = nº de Wikipedias (+5 % por Óscar, máx. +50 %); máx. 3 por saga; fuera la animación en las que no son de
+  animación (se colaba por género). `SKIP` (título de la Wikipedia inglesa sin el paréntesis): recopilatorios,
+  secuelas directas a vídeo y las que Wikidata mete en un género que no es el suyo.
+- Póster: imagen de la ficha inglesa (`pageimages`, vertical 1,2–1,75; no fotogramas ni logos). Nombre: el de España
+  si la primera frase de la ficha española lo dice («titulada X en España», `spainTitle`), si no el título de la ficha
+  española (algunas se quedan en inglés: así las titula esa Wikipedia). Director (`typeLine`), reparto (los 3 actores
+  con más Wikipedias), géneros, duración, Rotten Tomatoes (o Metacritic), nº de Óscar y «De qué va».
+- Ediciones según la fama en la expansión (`cineEditions`): puestos 1-8 Blu-ray + 4K Ultra HD (1-5 también Arte
+  completo; 1-2 Steelbook; 1 coleccionista), 9-25 Edición especial, 26-60 Blu-ray. 60 películas → 76 cartas.
+  Número `NN-B/E/K/A/S/C` (orden por año, como una estantería). Sobre «Sobre de cine (5)» (`cine.pack-configs.json`).
+- Se dibuja con `<app-game-card>` (`videogame.kind = 'movie'`, `platform` `bluray` o `uhd`): misma caja 3D que los
+  videojuegos (ficha, revelado precintado, Inspeccionar, efectos de rareza) pero con estuche de Blu-ray azul
+  translúcido o negro de 4K: franja con el disco y «Blu-ray Disc» / «4K Ultra HD» plateado, lomo con «BD»/«4K», canto
+  con pestañas, brillo de plástico, medalla dorada de Óscar en la portada y en la trasera especificaciones (1080p /
+  2160p, HDR, Dolby Atmos, minutos), nota en % y Óscar. Sin franja de consola ni logos de marcas.
+- Dorso `public/backs/cine.jpg` (`python scripts/cine-back.py <raíz del repo>`, PIL). Fuera de tasación (`grading-config`)
+  y sin mercado en la ficha. Categoría «Cine» en Juegos.
+
 ### LEGO (colección, solo admin, 08-12-2026; montaje en `features/bloques`, ruta `/montar/:set`)
 
 - Colección como cualquier otra: juego `lego` (categoría «Juguetes», `adminOnly`, placa roja propia en la tarjeta de
