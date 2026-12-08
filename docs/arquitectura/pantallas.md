@@ -130,7 +130,10 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
 - Casillas y desplegables con estilo propio GLOBAL (`styles.scss`: `input[type='checkbox']` oscura con borde y, marcada,
   azul de foco con el visto; `select option` en oscuro). Los `fieldset` con texto largo llevan `min-width: 0`.
 - **Modo selección**: solo repetidas y nunca fundidas (las demás salen atenuadas). "Todas las repetidas" coge las de
-  lo filtrado SIN ultra o mejor (las buenas se marcan a mano). "Convertir en polvo" (dos toques) deja siempre 1 copia
+  lo filtrado SIN ultra o mejor (las buenas se marcan a mano; el botón lo dice: «(sin hits)»). La barra de abajo enseña
+  el desglose por rareza de lo elegido (`dustSelection().byTier`, de la mejor a la peor: cartas y copias) con una × para
+  quitar una rareza entera, y un aviso rojo si entra algún hit (08-12-2026, quejas de miedo a vender las buenas).
+  "Convertir en polvo" (dos toques) deja siempre 1 copia
   (`dustPlan`, misma regla que el SQL). "Ofrecer en un cambio" (solo con cuenta): guarda lo elegido del juego con más
   cartas en `TradeDraftService` y va a Social → Amigos (`?tab=amigos`); al abrir el perfil del amigo sale ya marcado en
   "Le puedes dar".

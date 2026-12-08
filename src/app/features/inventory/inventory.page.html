@@ -97,7 +97,7 @@
           <div class="selbar" role="toolbar" aria-label="Selección">
             <button type="button" class="btn btn--ghost" (click)="cancelSelecting()">Cancelar</button>
             <strong class="selbar__count" aria-live="polite"><span class="num">{{ selected().size }}</span> seleccionadas</strong>
-            <button type="button" class="link" (click)="selectDuplicates()">Todas las repetidas</button>
+            <button type="button" class="link" title="Sin ultra raras ni mejores: esas se eligen a mano" (click)="selectDuplicates()">Todas las repetidas <small class="selbar__hint">(sin hits)</small></button>
           </div>
         } @else {
           <div class="tools">
@@ -203,6 +203,25 @@
     @if (selecting()) {
       <div class="actionbar" role="region" aria-label="Acciones con lo seleccionado">
         <span class="actionbar__note">Siempre se queda 1 copia de cada carta y las fundidas no se tocan.</span>
+        @if (selection().byTier.length) {
+          <ul class="tparts" aria-label="Lo que vas a convertir, por rareza">
+            @for (p of selection().byTier; track p.tier) {
+              <li class="tpart" [attr.data-tier]="p.tier">
+                <span class="tpart__dot" aria-hidden="true"></span>
+                <span class="tpart__t">{{ tierName(p.tier) }}</span>
+                <span class="num tpart__n">{{ p.cards }} · {{ p.copies }} {{ p.copies === 1 ? 'copia' : 'copias' }}</span>
+                <button type="button" class="tpart__x" [attr.aria-label]="'Quitar de la selección: ' + tierName(p.tier)" (click)="dropTier(p.tier)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        @if (selection().hits > 0) {
+          <p class="actionbar__warn" role="status">
+            Ojo: incluye {{ selection().hits }} {{ selection().hits === 1 ? 'hit' : 'hits' }} (ultra rara o mejor).
+          </p>
+        }
         @if (socialEnabled) {
           <button type="button" class="btn btn--ghost" [disabled]="!selection().items.length" (click)="offer()">
             Ofrecer en un cambio
