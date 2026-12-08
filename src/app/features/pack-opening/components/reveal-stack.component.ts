@@ -17,6 +17,7 @@ import { RarityFxComponent } from './rarity-fx.component';
 import { FX_CHARGE_ANIM, FX_ENTRY, FX_REVEAL_MS, FX_TRAIL_MS, FxPhase, omenHint } from './rarity-fx';
 import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
 import { RarityTier } from '../../../core/models';
+import { LEGO_CLOSED_BAG } from '../../../core/pack/pack-art';
 import { CHARGE_MS, isBigHit, JACKPOT_FX, RevealItem, startsFaceDown } from './reveal-item';
 import { RarityLabelPipe } from '../../../shared/pipes/rarity-label.pipe';
 import { FeedbackService } from '../../../shared/services/feedback.service';
@@ -48,6 +49,8 @@ export class RevealStackComponent {
   readonly items = input.required<RevealItem[]>();
   /** Juego del sobre: elige el dorso de las cartas boca abajo. */
   readonly gameId = input<string>();
+  /** Bolsa de LEGO boca abajo: la genérica («Sorpresa»), para no destripar qué set es. */
+  protected readonly closedBag = LEGO_CLOSED_BAG;
   readonly finished = output<void>();
   /** Carta por la que va y si ya está boca arriba (la usa la apertura de escritorio: anterior, ficha y tira). */
   readonly position = output<{ index: number; faceUp: boolean }>();

@@ -46,8 +46,8 @@
         }
         <div class="flipper" [class.is-face-up]="isFaceUp(i)">
           @if (item.pulled.card.bloques) {
-            <!-- Bolsa de LEGO: por detrás se ve la misma bolsa (plástico translúcido, del revés), no un dorso de carta. -->
-            <img class="face face--back bag-back" [src]="item.pulled.card.imageSmall" alt="" draggable="false" />
+            <!-- Bolsa de LEGO boca abajo: la bolsa cerrada genérica (sin número ni set), no un dorso de carta. -->
+            <img class="face face--back bag-back" [src]="closedBag" alt="" draggable="false" />
           } @else {
             <app-card-back class="face face--back" [gameId]="gameId()" [variant]="backVariant(item.pulled.card)" />
           }

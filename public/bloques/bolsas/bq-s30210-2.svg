@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880" width="630" height="880">
+<defs>
+<radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#4cc38a" stop-opacity="0.35"/><stop offset="1" stop-color="#4cc38a" stop-opacity="0"/></radialGradient>
+<filter id="bl"><feGaussianBlur stdDeviation="7"/></filter>
+<linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<ellipse cx="315" cy="455" rx="300" ry="420" fill="url(#gl)"/>
+<g transform="translate(315 455) scale(1.2) translate(-315 -455)">
+<path d="M96 120 L534 120 L534 790 L96 790 Z" fill="#11141b"/>
+<path d="M96 120 L534 120 L534 790 L96 790 Z" fill="#ece8e1" fill-opacity="0.09" stroke="#ece8e1" stroke-opacity="0.38" stroke-width="3"/>
+<path d="M96 120 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9" fill="none" stroke="#ece8e1" stroke-opacity="0.45" stroke-width="3"/>
+<path d="M96 790 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9" fill="none" stroke="#ece8e1" stroke-opacity="0.45" stroke-width="3"/>
+<line x1="96" y1="168" x2="534" y2="168" stroke="#ece8e1" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="10 8"/>
+<g filter="url(#bl)"><g transform="rotate(-17.6 250 533)"><rect x="218" y="512" width="64" height="43" rx="5" fill="#c33b32" opacity="0.55"/><circle cx="237" cy="507" r="8" fill="#c33b32" opacity="0.5"/><circle cx="263" cy="507" r="8" fill="#c33b32" opacity="0.5"/></g><g transform="rotate(16.6 353 600)"><rect x="312" y="586" width="83" height="28" rx="5" fill="#e8e4dc" opacity="0.55"/><circle cx="337" cy="581" r="8" fill="#e8e4dc" opacity="0.5"/><circle cx="370" cy="581" r="8" fill="#e8e4dc" opacity="0.5"/></g><g transform="rotate(10.6 201 566)"><rect x="174" y="551" width="56" height="30" rx="5" fill="#3d6fd1" opacity="0.55"/><circle cx="190" cy="546" r="8" fill="#3d6fd1" opacity="0.5"/><circle cx="212" cy="546" r="8" fill="#3d6fd1" opacity="0.5"/></g><g transform="rotate(-16.6 367 617)"><rect x="309" y="601" width="115" height="33" rx="5" fill="#f2c14e" opacity="0.55"/><circle cx="344" cy="596" r="8" fill="#f2c14e" opacity="0.5"/><circle cx="390" cy="596" r="8" fill="#f2c14e" opacity="0.5"/></g><g transform="rotate(-20.5 168 511)"><rect x="143" y="494" width="50" height="34" rx="5" fill="#2f3440" opacity="0.55"/><circle cx="158" cy="489" r="8" fill="#2f3440" opacity="0.5"/><circle cx="178" cy="489" r="8" fill="#2f3440" opacity="0.5"/></g><g transform="rotate(-22.0 293 625)"><rect x="237" y="611" width="113" height="30" rx="5" fill="#f2c14e" opacity="0.55"/><circle cx="271" cy="606" r="8" fill="#f2c14e" opacity="0.5"/><circle cx="316" cy="606" r="8" fill="#f2c14e" opacity="0.5"/></g><g transform="rotate(8.7 262 638)"><rect x="215" y="623" width="93" height="30" rx="5" fill="#6b7280" opacity="0.55"/><circle cx="243" cy="618" r="8" fill="#6b7280" opacity="0.5"/><circle cx="280" cy="618" r="8" fill="#6b7280" opacity="0.5"/></g><g transform="rotate(7.7 416 554)"><rect x="360" y="534" width="112" height="41" rx="5" fill="#e8e4dc" opacity="0.55"/><circle cx="394" cy="529" r="8" fill="#e8e4dc" opacity="0.5"/><circle cx="438" cy="529" r="8" fill="#e8e4dc" opacity="0.5"/></g><g transform="rotate(-5.2 311 643)"><rect x="273" y="625" width="75" height="35" rx="5" fill="#c33b32" opacity="0.55"/><circle cx="296" cy="620" r="8" fill="#c33b32" opacity="0.5"/><circle cx="326" cy="620" r="8" fill="#c33b32" opacity="0.5"/></g></g>
+<path d="M96 120 L534 120 L534 790 L96 790 Z" fill="url(#sh)"/>
+<rect x="150" y="210" width="330" height="170" rx="18" fill="#ece8e1"/>
+<circle cx="230" cy="295" r="56" fill="#0a0c12"/>
+<text x="230" y="318" text-anchor="middle" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#ece8e1">2</text>
+<text x="306" y="268" font-family="system-ui, sans-serif" font-size="26" font-weight="800" fill="#0a0c12">Frodo cocina…</text>
+<text x="306" y="304" font-family="ui-monospace, monospace" font-size="21" font-weight="700" fill="#3a3f4b">Bolsa 2 de 3</text>
+<text x="306" y="340" font-family="ui-monospace, monospace" font-size="17" fill="#3a3f4b">TIERRA MEDIA</text>
+<rect x="196" y="722" width="238" height="36" rx="18" fill="#0a0c12" stroke="#4cc38a" stroke-width="2"/>
+<circle cx="222" cy="740" r="6" fill="#4cc38a"/>
+<text x="326" y="747" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#ece8e1">Poco común · 39 piezas</text>
+</g>
+</svg>

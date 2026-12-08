@@ -758,10 +758,9 @@
   }
 }
 
-// Bolsa de LEGO boca abajo: la misma bolsa vista por detrás, más apagada.
+// Bolsa de LEGO boca abajo: la bolsa cerrada genérica, opaca (si no, se transparenta la de debajo).
 .bag-back {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  opacity: 0.75;
 }

@@ -40,7 +40,7 @@ interface Item extends LegoSetStatus {
                 [attr.aria-label]="it.set.name + ': ' + label(it)"
               >
                 <span class="ls__img" [class.is-sil]="it.state === 'falta'">
-                  @if (photos()[it.set.id]; as p) { <img [src]="p" alt="" /> } @else { <span class="skeleton ls__sk"></span> }
+                  <img [src]="it.set.photo" alt="" loading="lazy" decoding="async" />
                 </span>
                 <span class="ls__n">{{ it.set.name }}</span>
                 <span class="ls__bar" aria-hidden="true"><span [style.width.%]="(it.bagsOwned / it.set.bagIds.length) * 100"></span></span>
@@ -67,8 +67,6 @@ export class LegoSetsComponent {
   readonly title = input('');
 
   private readonly sets = signal<LegoSet[]>([]);
-  protected readonly photos = signal<Record<string, string>>({});
-  private readonly asked = new Set<string>();
 
   protected readonly items = computed((): Item[] => {
     const entries = this.collection.entries();
@@ -82,7 +80,6 @@ export class LegoSetsComponent {
       .filter((it) => !this.onlyReady() || it.state === 'lista' || it.state === 'medias')
       // Primero lo que puedes montar ya; luego lo que te falta (lo más cerca de completar antes).
       .sort((a, b) => order[a.state] - order[b.state] || a.missing - b.missing);
-    queueMicrotask(() => this.loadPhotos(out));
     return out;
   });
   protected readonly ready = computed(() => this.items().filter((i) => i.state === 'lista' || i.state === 'medias').length);
@@ -99,21 +96,5 @@ export class LegoSetsComponent {
     if (it.state === 'medias') return 'Seguir montando';
     if (it.state === 'lista') return '¡Móntalo!';
     return it.missing === 1 ? 'Te falta 1 bolsa' : `Te faltan ${it.missing} bolsas`;
-  }
-
-  /** Fotos (caché en localStorage tras la primera vez), una a una. */
-  private async loadPhotos(items: Item[]): Promise<void> {
-    const todo = items.filter((i) => !this.asked.has(i.set.id));
-    if (!todo.length) return;
-    for (const i of todo) this.asked.add(i.set.id);
-    const { renderSetThumb } = await import('../../../features/bloques/bloques-viewer');
-    for (const i of todo) {
-      try {
-        const png = await renderSetThumb(i.set.file);
-        this.photos.update((p) => ({ ...p, [i.set.id]: png }));
-      } catch {
-        /* sin foto: se queda el hueco */
-      }
-    }
   }
 }

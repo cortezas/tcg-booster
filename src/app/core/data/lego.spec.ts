@@ -15,7 +15,7 @@ function bag(set: string, n: number, bags: number, rarity = 'Común'): Card {
     rarity,
     imageSmall: `bloques/bolsas/bq-${set}-${n}.svg`,
     supertype: 'Bolsa',
-    bloques: { set, setName: set, number: '1', bag: n, bags, pieces: 30, theme: 'Ciudad', file: `bloques/${set}.mpd` },
+    bloques: { set, setName: set, number: '1', bag: n, bags, pieces: 30, theme: 'Ciudad', file: `bloques/${set}.mpd.gz`, photo: `bloques/fotos/${set}.webp` },
   } as Card;
 }
 

@@ -10,6 +10,8 @@ export interface LegoSet {
   name: string;
   number: string;
   file: string;
+  /** Foto del set montado (estática, generada con los datos). */
+  photo: string;
   pieces: number;
   theme: string;
   rarity: string;
@@ -36,6 +38,7 @@ export function legoSets(cards: readonly Card[]): LegoSet[] {
       name: b.setName,
       number: b.number,
       file: b.file,
+      photo: b.photo,
       pieces: b.pieces,
       theme: b.theme,
       rarity: c.rarity,

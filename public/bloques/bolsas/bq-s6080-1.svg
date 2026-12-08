@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880" width="630" height="880">
+<defs>
+<radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f06fc8" stop-opacity="0.35"/><stop offset="1" stop-color="#f06fc8" stop-opacity="0"/></radialGradient>
+<filter id="bl"><feGaussianBlur stdDeviation="7"/></filter>
+<linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<ellipse cx="315" cy="455" rx="300" ry="420" fill="url(#gl)"/>
+<g transform="translate(315 455) scale(1.2) translate(-315 -455)">
+<path d="M96 120 L534 120 L534 790 L96 790 Z" fill="#11141b"/>
+<path d="M96 120 L534 120 L534 790 L96 790 Z" fill="#ece8e1" fill-opacity="0.09" stroke="#ece8e1" stroke-opacity="0.38" stroke-width="3"/>
+<path d="M96 120 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9" fill="none" stroke="#ece8e1" stroke-opacity="0.45" stroke-width="3"/>
+<path d="M96 790 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9 l9 9 l9 -9" fill="none" stroke="#ece8e1" stroke-opacity="0.45" stroke-width="3"/>
+<line x1="96" y1="168" x2="534" y2="168" stroke="#ece8e1" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="10 8"/>
+<g filter="url(#bl)"><g transform="rotate(8.7 262 638)"><rect x="215" y="623" width="93" height="30" rx="5" fill="#6b7280" opacity="0.55"/><circle cx="243" cy="618" r="8" fill="#6b7280" opacity="0.5"/><circle cx="280" cy="618" r="8" fill="#6b7280" opacity="0.5"/></g><g transform="rotate(7.7 416 554)"><rect x="360" y="534" width="112" height="41" rx="5" fill="#e8e4dc" opacity="0.55"/><circle cx="394" cy="529" r="8" fill="#e8e4dc" opacity="0.5"/><circle cx="438" cy="529" r="8" fill="#e8e4dc" opacity="0.5"/></g><g transform="rotate(-5.2 311 643)"><rect x="273" y="625" width="75" height="35" rx="5" fill="#c33b32" opacity="0.55"/><circle cx="296" cy="620" r="8" fill="#c33b32" opacity="0.5"/><circle cx="326" cy="620" r="8" fill="#c33b32" opacity="0.5"/></g><g transform="rotate(-22.5 232 583)"><rect x="189" y="566" width="87" height="35" rx="5" fill="#e8e4dc" opacity="0.55"/><circle cx="215" cy="561" r="8" fill="#e8e4dc" opacity="0.5"/><circle cx="250" cy="561" r="8" fill="#e8e4dc" opacity="0.5"/></g><g transform="rotate(2.2 342 562)"><rect x="287" y="544" width="110" height="37" rx="5" fill="#e8e4dc" opacity="0.55"/><circle cx="320" cy="539" r="8" fill="#e8e4dc" opacity="0.5"/><circle cx="364" cy="539" r="8" fill="#e8e4dc" opacity="0.5"/></g><g transform="rotate(24.0 379 520)"><rect x="320" y="504" width="118" height="31" rx="5" fill="#2f3440" opacity="0.55"/><circle cx="355" cy="499" r="8" fill="#2f3440" opacity="0.5"/><circle cx="402" cy="499" r="8" fill="#2f3440" opacity="0.5"/></g><g transform="rotate(7.2 367 512)"><rect x="324" y="489" width="86" height="46" rx="5" fill="#3d6fd1" opacity="0.55"/><circle cx="350" cy="484" r="8" fill="#3d6fd1" opacity="0.5"/><circle cx="384" cy="484" r="8" fill="#3d6fd1" opacity="0.5"/></g><g transform="rotate(-11.6 394 567)"><rect x="348" y="546" width="92" height="41" rx="5" fill="#2f3440" opacity="0.55"/><circle cx="375" cy="541" r="8" fill="#2f3440" opacity="0.5"/><circle cx="412" cy="541" r="8" fill="#2f3440" opacity="0.5"/></g><g transform="rotate(-6.2 196 559)"><rect x="149" y="536" width="94" height="45" rx="5" fill="#2f3440" opacity="0.55"/><circle cx="177" cy="531" r="8" fill="#2f3440" opacity="0.5"/><circle cx="215" cy="531" r="8" fill="#2f3440" opacity="0.5"/></g></g>
+<path d="M96 120 L534 120 L534 790 L96 790 Z" fill="url(#sh)"/>
+<rect x="150" y="210" width="330" height="170" rx="18" fill="#ece8e1"/>
+<circle cx="230" cy="295" r="56" fill="#0a0c12"/>
+<text x="230" y="318" text-anchor="middle" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#ece8e1">1</text>
+<text x="306" y="268" font-family="system-ui, sans-serif" font-size="26" font-weight="800" fill="#0a0c12">Castillo del…</text>
+<text x="306" y="304" font-family="ui-monospace, monospace" font-size="21" font-weight="700" fill="#3a3f4b">Bolsa 1 de 12</text>
+<text x="306" y="340" font-family="ui-monospace, monospace" font-size="17" fill="#3a3f4b">LEGO · CASTILLO</text>
+<rect x="196" y="722" width="238" height="36" rx="18" fill="#0a0c12" stroke="#f06fc8" stroke-width="2"/>
+<circle cx="222" cy="740" r="6" fill="#f06fc8"/>
+<text x="326" y="747" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#ece8e1">Ultra rara · 750 piezas</text>
+</g>
+</svg>

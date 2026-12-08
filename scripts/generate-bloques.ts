@@ -6,10 +6,12 @@
  * en el «Sobre de LEGO». Con todas las bolsas de un set se desbloquea «Montarlo yo» (`/montar/<set>`).
  * La rareza va por tamaño del set (más piezas, más rara). Los modelos son de LDraw.org (CC BY 2.0).
  *
- * Uso: `npx tsx scripts/generate-bloques.ts`. Para añadir un set: su `.mpd` empaquetado en `public/bloques/` y una
- * línea en `SETS` (piezas: las que cuenta el visor en `/montar/<set>`).
+ * Uso: `npx tsx scripts/generate-bloques.ts`. Para añadir un set: su `.mpd` empaquetado (con LDConfig y todas las piezas
+ * dentro) y comprimido con gzip en `public/bloques/`, su foto en `public/bloques/fotos/<id>.webp` y una línea en
+ * `scripts/data/lego-omr.json` (piezas: las que cuenta el visor en `/montar/<set>`). Cómo se bajaron, empaquetaron y
+ * fotografiaron los del OMR: `docs/arquitectura/juegos.md` → LEGO.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 interface SetDef {
@@ -17,7 +19,10 @@ interface SetDef {
   name: string;
   /** Número del set original (referencia, en pequeño; vacío si el modelo no es un set oficial). */
   number: string;
+  /** Modelo empaquetado y comprimido con gzip (`.mpd.gz`). */
   file: string;
+  /** Foto del set montado (`public/bloques/fotos/<id>.webp`). */
+  photo: string;
   /** Piezas: las que cuenta el visor en `/montar/<set>`. */
   pieces: number;
   theme: string;
@@ -29,9 +34,17 @@ interface SetDef {
 /** Una expansión por tema grande (Star Wars, Ciudad, Espacio…), cada una con su sobre. */
 const EXPANSIONS = [
   // Colores de la placa de tacos de la portada del sobre: base y dos de acento.
-  { id: 'star-wars', name: 'Star Wars', releaseDate: '2026-12-08', plate: '#23262f', accents: ['#f2c14e', '#d9dde6'] },
+  { id: 'star-wars', name: 'Star Wars clásico', releaseDate: '2026-12-08', plate: '#23262f', accents: ['#f2c14e', '#d9dde6'] },
+  { id: 'star-wars-2', name: 'Star Wars · Nuevas eras', releaseDate: '2026-12-08', plate: '#38294d', accents: ['#e2483d', '#d9dde6'] },
+  { id: 'star-wars-ucs', name: 'Star Wars · Coleccionista', releaseDate: '2026-12-08', plate: '#121419', accents: ['#c9a227', '#8a8f99'] },
   { id: 'ciudad', name: 'Ciudad', releaseDate: '2026-12-08', plate: '#c8312b', accents: ['#f2c14e', '#f4f1ea'] },
   { id: 'espacio', name: 'Espacio clásico', releaseDate: '2026-12-08', plate: '#2457b5', accents: ['#9aa3b5', '#f2c14e'] },
+  { id: 'arquitectura', name: 'Arquitectura', releaseDate: '2026-12-08', plate: '#8c8577', accents: ['#2b2f3a', '#efe9dc'] },
+  { id: 'skylines', name: 'Skylines', releaseDate: '2026-12-08', plate: '#1d3b5c', accents: ['#f2c14e', '#e8eef6'] },
+  { id: 'castillo', name: 'Castillo', releaseDate: '2026-12-08', plate: '#5f636c', accents: ['#d33b2c', '#f2c14e'] },
+  { id: 'piratas', name: 'Piratas', releaseDate: '2026-12-08', plate: '#5a3a22', accents: ['#f4f1ea', '#c8312b'] },
+  { id: 'harry-potter', name: 'Harry Potter', releaseDate: '2026-12-08', plate: '#5b1a20', accents: ['#d8a93b', '#1a1a1a'] },
+  { id: 'tierra-media', name: 'El Señor de los Anillos', releaseDate: '2026-12-08', plate: '#2f4a2a', accents: ['#c9a227', '#8b6a3e'] },
 ];
 
 /**
@@ -67,27 +80,34 @@ function coverSvg(exp: (typeof EXPANSIONS)[number]): string {
 `;
 }
 
-/** Modelos de LDraw.org (CC BY 2.0) empaquetados en los ejemplos de three.js r171. */
-const SETS: SetDef[] = [
+/**
+ * Modelos de LDraw.org (CC BY 2.0): los primeros, de los ejemplos de three.js r171; el resto, del Official Model
+ * Repository (OMR) en `scripts/data/lego-omr.json` (nombre, expansión y piezas que cuenta el visor).
+ */
+const FIRST_SETS: Omit<SetDef, 'photo'>[] = [
   // Star Wars
-  { id: 'at-st-ucs', name: 'AT-ST UCS', number: '10174', file: 'bloques/10174-at-st-ucs.mpd', pieces: 1065, theme: 'Star Wars', expansion: 'star-wars', year: 2006 },
-  { id: 'x-wing', name: 'X-wing', number: '7140', file: 'bloques/7140-x-wing.mpd', pieces: 290, theme: 'Star Wars', expansion: 'star-wars', year: 1999 },
-  { id: 'lanzadera', name: 'Lanzadera imperial mini', number: '4494', file: 'bloques/4494-lanzadera-mini.mpd', pieces: 84, theme: 'Star Wars', expansion: 'star-wars', year: 2003 },
-  { id: 'at-at-mini', name: 'AT-AT mini', number: '4489', file: 'bloques/4489-at-at-mini.mpd', pieces: 82, theme: 'Star Wars', expansion: 'star-wars', year: 2003 },
-  { id: 'xwing', name: 'X-wing mini', number: '30051', file: 'bloques/30051-xwing-mini.mpd', pieces: 61, theme: 'Star Wars', expansion: 'star-wars', year: 2010 },
-  { id: 'at-st-mini', name: 'AT-ST mini', number: '30054', file: 'bloques/30054-at-st-mini.mpd', pieces: 47, theme: 'Star Wars', expansion: 'star-wars', year: 2011 },
-  { id: 'caza-jedi', name: 'Caza Jedi mini', number: '6966', file: 'bloques/6966-caza-jedi-mini.mpd', pieces: 39, theme: 'Star Wars', expansion: 'star-wars', year: 2005 },
-  { id: 'tie-interceptor', name: 'TIE Interceptor mini', number: '6965', file: 'bloques/6965-tie-interceptor-mini.mpd', pieces: 32, theme: 'Star Wars', expansion: 'star-wars', year: 2004 },
+  { id: 'at-st-ucs', name: 'AT-ST UCS', number: '10174', file: 'bloques/10174-at-st-ucs.mpd.gz', pieces: 1065, theme: 'Star Wars', expansion: 'star-wars', year: 2006 },
+  { id: 'x-wing', name: 'X-wing', number: '7140', file: 'bloques/7140-x-wing.mpd.gz', pieces: 290, theme: 'Star Wars', expansion: 'star-wars', year: 1999 },
+  { id: 'lanzadera', name: 'Lanzadera imperial mini', number: '4494', file: 'bloques/4494-lanzadera-mini.mpd.gz', pieces: 84, theme: 'Star Wars', expansion: 'star-wars', year: 2003 },
+  { id: 'at-at-mini', name: 'AT-AT mini', number: '4489', file: 'bloques/4489-at-at-mini.mpd.gz', pieces: 82, theme: 'Star Wars', expansion: 'star-wars', year: 2003 },
+  { id: 'xwing', name: 'X-wing mini', number: '30051', file: 'bloques/30051-xwing-mini.mpd.gz', pieces: 61, theme: 'Star Wars', expansion: 'star-wars', year: 2010 },
+  { id: 'at-st-mini', name: 'AT-ST mini', number: '30054', file: 'bloques/30054-at-st-mini.mpd.gz', pieces: 47, theme: 'Star Wars', expansion: 'star-wars', year: 2011 },
+  { id: 'caza-jedi', name: 'Caza Jedi mini', number: '6966', file: 'bloques/6966-caza-jedi-mini.mpd.gz', pieces: 39, theme: 'Star Wars', expansion: 'star-wars', year: 2005 },
+  { id: 'tie-interceptor', name: 'TIE Interceptor mini', number: '6965', file: 'bloques/6965-tie-interceptor-mini.mpd.gz', pieces: 32, theme: 'Star Wars', expansion: 'star-wars', year: 2004 },
   // Ciudad
-  { id: 'hidroavion', name: 'Hidroavión', number: '5935', file: 'bloques/5935-hidroavion.mpd', pieces: 207, theme: 'Ciudad', expansion: 'ciudad', year: 2000 },
-  { id: 'minivehiculos', name: 'Minivehículos', number: '4838', file: 'bloques/4838-minivehiculos.mpd', pieces: 79, theme: 'Ciudad', expansion: 'ciudad', year: 2003 },
-  { id: 'mini-voladores', name: 'Mini voladores', number: '4918', file: 'bloques/4918-mini-voladores.mpd', pieces: 76, theme: 'Ciudad', expansion: 'ciudad', year: 2006 },
-  { id: 'mini-construccion', name: 'Mini construcción', number: '4915', file: 'bloques/4915-mini-construccion.mpd', pieces: 68, theme: 'Ciudad', expansion: 'ciudad', year: 2006 },
-  { id: 'coche', name: 'Coche', number: '', file: 'bloques/coche.mpd', pieces: 62, theme: 'Ciudad', expansion: 'ciudad' },
-  { id: 'faro', name: 'Faro', number: '30023', file: 'bloques/30023-faro.mpd', pieces: 25, theme: 'Ciudad', expansion: 'ciudad', year: 2007 },
+  { id: 'hidroavion', name: 'Hidroavión', number: '5935', file: 'bloques/5935-hidroavion.mpd.gz', pieces: 207, theme: 'Ciudad', expansion: 'ciudad', year: 2000 },
+  { id: 'minivehiculos', name: 'Minivehículos', number: '4838', file: 'bloques/4838-minivehiculos.mpd.gz', pieces: 79, theme: 'Ciudad', expansion: 'ciudad', year: 2003 },
+  { id: 'mini-voladores', name: 'Mini voladores', number: '4918', file: 'bloques/4918-mini-voladores.mpd.gz', pieces: 76, theme: 'Ciudad', expansion: 'ciudad', year: 2006 },
+  { id: 'mini-construccion', name: 'Mini construcción', number: '4915', file: 'bloques/4915-mini-construccion.mpd.gz', pieces: 68, theme: 'Ciudad', expansion: 'ciudad', year: 2006 },
+  { id: 'coche', name: 'Coche', number: '', file: 'bloques/coche.mpd.gz', pieces: 62, theme: 'Ciudad', expansion: 'ciudad' },
+  { id: 'faro', name: 'Faro', number: '30023', file: 'bloques/30023-faro.mpd.gz', pieces: 25, theme: 'Ciudad', expansion: 'ciudad', year: 2007 },
   // Espacio clásico
-  { id: 'vehiculo-lunar', name: 'Vehículo lunar', number: '1621', file: 'bloques/1621-vehiculo-lunar.mpd', pieces: 104, theme: 'Espacio', expansion: 'espacio' },
-  { id: 'radar', name: 'Camión radar', number: '889', file: 'bloques/889-camion-radar.mpd', pieces: 42, theme: 'Espacio', expansion: 'espacio', year: 1979 },
+  { id: 'vehiculo-lunar', name: 'Vehículo lunar', number: '1621', file: 'bloques/1621-vehiculo-lunar.mpd.gz', pieces: 104, theme: 'Espacio', expansion: 'espacio' },
+  { id: 'radar', name: 'Camión radar', number: '889', file: 'bloques/889-camion-radar.mpd.gz', pieces: 42, theme: 'Espacio', expansion: 'espacio', year: 1979 },
+];
+const SETS: SetDef[] = [
+  ...FIRST_SETS.map((s) => ({ ...s, photo: `bloques/fotos/${s.id}.webp` })),
+  ...(JSON.parse(readFileSync(join(process.cwd(), 'scripts/data/lego-omr.json'), 'utf8')) as SetDef[]),
 ];
 
 /** Rareza por tamaño (las mismas palabras que en el resto de colecciones; «Mítica» para los de más de 1.000). */
@@ -138,12 +158,13 @@ function bagSvg(set: SetDef, n: number, bags: number, rarity: string, closed = f
     const c = ['#e8e4dc', '#c33b32', '#3d6fd1', '#6b7280', '#f2c14e', '#2f3440'][Math.floor(rnd() * 6)];
     return `<g transform="rotate(${r.toFixed(1)} ${(x + w / 2).toFixed(0)} ${(y + h / 2).toFixed(0)})"><rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="5" fill="${c}" opacity="0.55"/><circle cx="${(x + w * 0.3).toFixed(0)}" cy="${(y - 5).toFixed(0)}" r="8" fill="${c}" opacity="0.5"/><circle cx="${(x + w * 0.7).toFixed(0)}" cy="${(y - 5).toFixed(0)}" r="8" fill="${c}" opacity="0.5"/></g>`;
   }).join('');
+  const themeLine = set.theme.length > 9 ? set.theme.toUpperCase() : `LEGO · ${set.theme.toUpperCase()}`;
   const label = `<rect x="150" y="210" width="330" height="170" rx="18" fill="#ece8e1"/>
 <circle cx="230" cy="295" r="56" fill="#0a0c12"/>
 <text x="230" y="318" text-anchor="middle" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#ece8e1">${n}</text>
 <text x="306" y="268" font-family="system-ui, sans-serif" font-size="26" font-weight="800" fill="#0a0c12">${esc(set.name.length > 13 ? set.name.slice(0, 12) + '…' : set.name)}</text>
 <text x="306" y="304" font-family="ui-monospace, monospace" font-size="21" font-weight="700" fill="#3a3f4b">Bolsa ${n} de ${bags}</text>
-<text x="306" y="340" font-family="ui-monospace, monospace" font-size="17" fill="#3a3f4b">LEGO · ${esc(set.theme.toUpperCase())}</text>
+<text x="306" y="340" font-family="ui-monospace, monospace" font-size="${themeLine.length > 16 ? Math.max(11, Math.floor(17 * 16 / themeLine.length)) : 17}" fill="#3a3f4b">${esc(themeLine)}</text>
 <rect x="196" y="722" width="238" height="36" rx="18" fill="#0a0c12" stroke="${glow}" stroke-width="2"/>
 <circle cx="222" cy="740" r="6" fill="${glow}"/>
 <text x="326" y="747" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#ece8e1">${esc(rarity)} · ${set.pieces} piezas</text>`;
@@ -216,7 +237,7 @@ function main(): void {
             ...(set.year ? [{ label: 'Año', value: String(set.year) }] : []),
           ],
           artist: 'Modelo de LDraw.org (CC BY 2.0)',
-          bloques: { set: set.id, setName: set.name, number: set.number, bag: n, bags, pieces: set.pieces, theme: set.theme, file: set.file },
+          bloques: { set: set.id, setName: set.name, number: set.number, bag: n, bags, pieces: set.pieces, theme: set.theme, file: set.file, photo: set.photo },
         };
       });
     });

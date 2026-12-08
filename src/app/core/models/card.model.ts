@@ -59,8 +59,10 @@ export interface BloquesInfo {
   bags: number;
   pieces: number;
   theme: string;
-  /** Modelo LDraw empaquetado (`public/bloques/*.mpd`). */
+  /** Modelo LDraw empaquetado y comprimido con gzip (`.mpd.gz` en `public/bloques/`). */
   file: string;
+  /** Foto del set montado (`public/bloques/fotos/<set>.webp`, generada con el modelo). */
+  photo: string;
 }
 
 /** Acabado del vinilo (la rareza) y color del disco en los de color. */

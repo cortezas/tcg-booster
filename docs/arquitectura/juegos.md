@@ -472,25 +472,41 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 
 - Colección como cualquier otra: juego `lego` (categoría «Juguetes», `adminOnly`, placa roja propia en la tarjeta de
   Juegos), `LegoAdapter` (TCGCSV). `npx tsx scripts/generate-bloques.ts` genera `src/assets/data/lego/` (una expansión
-  por tema grande: **Star Wars** 8 sets, **Ciudad** 6, **Espacio clásico** 2), el SVG de cada bolsa en
+  por tema grande, 11 en total y 182 sets / 1.401 bolsas: **Star Wars clásico** 34, **Star Wars · Nuevas eras** 31,
+  **Star Wars · Coleccionista** (UCS) 16, **Arquitectura** 37, **Skylines** 11, **Castillo** 26, **Piratas** 7,
+  **Harry Potter** 7, **El Señor de los Anillos** 5, **Ciudad** 6, **Espacio clásico** 2), el SVG de cada bolsa en
   `public/bloques/bolsas/` y la bolsa cerrada genérica `bolsa.svg`. Cada set se reparte en bolsas = «cartas»
   (`Card.bloques`: set, bolsa n de m, piezas, tema, archivo `.mpd`): `bagCount` ~15 piezas por bolsa hasta 6 y los
   grandes una más cada ~120 piezas (máx. 12); la rareza va por tamaño (`bagRarity`: ≥1000 Mítica, ≥200 Ultra rara,
   ≥100 Holo, ≥55 Rara, ≥35 Poco común). Sobre `lego-sobre` de 3 bolsas (`lego.pack-configs.json`). Valores de polvo y
   tienda en `scripts/economy-games.ts` → `card-values.sql`.
-- Modelos: los 16 empaquetados de los ejemplos de three.js r171 (LDraw.org, CC BY 2.0; bajados con OK el 08-12-2026).
-  El más grande, el AT-ST UCS 10174 (1.065 piezas, 12 bolsas). Las piezas de `SETS` son las que cuenta el visor
-  (`viewer.pieces`). Más sets: LDraw OMR + biblioteca de piezas y `packLDrawModel` (pedir permiso para bajarlos).
+- Modelos: los 16 primeros, de los ejemplos de three.js r171 (`FIRST_SETS` en el generador); los otros 166, del
+  **LDraw OMR** (library.ldraw.org/omr, bajados con OK el 08-12-2026; lista en `scripts/data/lego-omr.json`, autores en
+  `public/bloques/omr/CREDITOS.txt`). Todos CC BY 2.0. El más grande, el Halcón Milenario UCS 10179 (5.228 piezas;
+  tarda ~30 s en cargar en el visor). Las piezas son las que cuenta el visor (`viewer.pieces`). El AT-ST UCS sigue en
+  Star Wars clásico (las entradas de colección guardan la expansión). Nombres en español; los repetidos llevan el año.
+- **Ficheros**: cada modelo va empaquetado (LDConfig + modelo + todas sus piezas, referenciadas como `parts/x.dat` /
+  `p/x.dat`) y comprimido con gzip (`*.mpd.gz`, 28 MB los 182 frente a 163 MB sin comprimir). `bloques-viewer.ts`
+  (`modelText`) los descomprime con `DecompressionStream` (si el servidor ya lo entrega descomprimido, lo lee tal
+  cual) y `LDrawLoader.parse` (r171: `parse(text, onLoad, onError)`; los tipos piden un `path` que no existe).
+  **Trampa**: las piezas incrustadas con el nombre suelto (`0 FILE 3001.dat`, como vienen del OMR) hacen que el
+  loader reutilice el mismo objeto y las repetidas desaparezcan; hay que sacarlas de la biblioteca con su ruta.
+- **Fotos**: `public/bloques/fotos/<set>.webp` (320 px, 2 MB todas), hechas al generar los datos con Chrome sin
+  interfaz (mismo encuadre que el visor) y servidas como imagen (`BloquesInfo.photo`, `loading="lazy"`); ya no se
+  renderizan en el dispositivo (con 182 sets no cabían en `localStorage`). Proceso para añadir más: bajar el modelo
+  del OMR (`/webgl/omr/<modelId>` devuelve el `.mpd` en base64), empaquetarlo con la biblioteca completa de piezas
+  (complete.zip), comprimirlo, fotografiarlo y añadir su línea a `lego-omr.json`.
 - Las bolsas se pintan como bolsas, no como cartas: `<app-holo-card>` con `is-bag` (sin marco, brillo ni reflejo), la
   rejilla de la colección con `.cell.bag`, el sobre con la bolsa cerrada de portada (`coverCard` → `LEGO_CLOSED_BAG`)
-  y asomando al rasgar (`peekImage` de `<app-booster-pack>`), y en el revelado la cara de atrás es la misma bolsa.
+  y asomando al rasgar (`peekImage` de `<app-booster-pack>`), y en el revelado las bolsas boca abajo son la cerrada genérica «Sorpresa» (opaca: antes era la misma bolsa al 75 % y
+  se transparentaba y destripaba la siguiente).
 - Con todas las bolsas de un set (`core/data/lego.ts`: `legoSets`, `bagProgress`) se desbloquea `/montar/<set>`; sin
   ellas se ve el modelo entero girando, las bolsas que faltan y «Abrir sobres de LEGO». La ficha de cada bolsa enlaza
   al montaje («Tus bolsas x/y»), sin mercado y con el crédito de LDraw. Misión «Junta las bolsas de <set>» por set
   (`lego:<juego>:<set>`), con atajo «Montar <set>» al completarla.
 - **Vitrina** (`/vitrina`, menú lateral, de momento solo admin): baldas por tema a todo el ancho con lo montado (foto
   3D, abre un visor), a medias, listo para montar y en silueta lo que falta (`shelfState`). Pensada para que entren
-  más cosas además de LEGO. La foto de cada set sale de `renderSetThumb` (caché en `localStorage`).
+  más cosas además de LEGO. Fotos estáticas (ver «Fotos»).
 - Portada del sobre y de cada expansión: una placa de tacos del color del tema (`public/bloques/sobres/<exp>.svg`,
   `legoCover`); también en «Seguir» de Juegos. Al rasgar asoman bolsas «Sorpresa» (`bolsa.svg`).
 - Sin spoilers ni montaje automático (08-12-2026, a petición del usuario): solo «Montarlo yo» (se quitó «Ver
@@ -504,7 +520,7 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 #### Montaje en 3D (prueba técnica del 08-12-2026)
 
 - three.js (`three` 0.171, solo con `import()` dinámico en `bloques-viewer.ts`) + `LDrawLoader`: modelos LDraw
-  empaquetados (`public/bloques/*.mpd`, con las piezas y los colores dentro; de los ejemplos de three.js r171, LDraw.org
+  empaquetados (`public/bloques/*.mpd.gz` y `omr/*.mpd.gz`, con las piezas y los colores dentro; de los ejemplos de three.js r171, LDraw.org
   CC BY 2.0, licencia en `public/bloques/LICENCIA-LDraw-CC-BY.txt`). Sets: caza estelar mini 30051 (28 pasos), camión
   radar 889 y faro 30023.
 - Pasos: los `0 STEP` del modelo (`userData.buildingStep` de cada pieza); si no trae, `syntheticSteps` los inventa por
@@ -529,8 +545,7 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   en amarillo con su franja de ±14°; `input range` para teclado). «¿Dónde va?» (H) con «Aquí va» que sigue a la
   silueta (`spot`), avisos «¡Encaja! +1» y «Ahí no va», sello «Montado» y récord nuevo/anterior. Ver montaje con
   velocidad, cámara que gira sola y «En este paso».
-- Para más sets: LDraw OMR (modelos oficiales) empaquetados con `packLDrawModel` de three.js; listas de piezas e
-  imágenes en Rebrickable (pide clave). Prompt de diseño: `docs/rediseno/prompts-claude-design-bloques.md`.
+- Más sets: ver «Ficheros» y «Fotos» arriba; listas de piezas e imágenes en Rebrickable (pide clave). Prompt de diseño: `docs/rediseno/prompts-claude-design-bloques.md`.
 
 ### Vinilos (prototipo, solo admin, 06-12-2026)
 

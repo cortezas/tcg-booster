@@ -49,7 +49,6 @@ export class VitrinaPage {
   protected readonly expansionId = signal('');
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
-  protected readonly photos = signal<Record<string, string>>({});
   protected readonly selected = signal<ShelfItem | null>(null);
 
   protected readonly shelves = computed((): Shelf[] => {
@@ -89,7 +88,6 @@ export class VitrinaPage {
       .then(({ sets, expansionId }) => {
         this.sets.set(sets);
         this.expansionId.set(expansionId);
-        void this.loadPhotos(sets);
       })
       .catch(() => this.error.set(true))
       .finally(() => this.loading.set(false));
@@ -101,19 +99,6 @@ export class VitrinaPage {
       untracked(() => void this.show(it, cv));
     });
     inject(DestroyRef).onDestroy(() => this.viewer?.dispose());
-  }
-
-  /** Fotos de los sets, una a una (cada una abre y cierra su WebGL). */
-  private async loadPhotos(sets: LegoSet[]): Promise<void> {
-    const { renderSetThumb } = await import('../bloques/bloques-viewer');
-    for (const s of sets) {
-      try {
-        const png = await renderSetThumb(s.file);
-        this.photos.update((p) => ({ ...p, [s.id]: png }));
-      } catch {
-        /* sin foto: se queda la bolsa */
-      }
-    }
   }
 
   private async show(it: ShelfItem | null, cv: HTMLCanvasElement | undefined): Promise<void> {
