@@ -30,6 +30,57 @@
     </div>
   }
 
+  <section class="panel boost" aria-labelledby="boost-title">
+    <div class="boost__head">
+      <h2 id="boost-title" class="panel__title">Horas x2 de hits</h2>
+      @if (boostActive(); as a) {
+        <span class="badge badge--active">Activo hasta las {{ boostTime(a.to) }}</span>
+      }
+    </div>
+    <p class="muted small">Doble de probabilidad de ultra o mejor en todos los sobres, para todo el mundo. Sale el aviso en la portada.</p>
+
+    @if (boosts.available() === false) {
+      <p class="error" role="alert">El servidor aún no tiene las horas x2 (falta aplicar la migración).</p>
+    } @else {
+      <div class="chip-row" role="group" aria-label="Cuándo empieza">
+        <button type="button" class="chip" [class.active]="!boostLater()" [attr.aria-pressed]="!boostLater()" (click)="boostLater.set(false)">Ahora</button>
+        <button type="button" class="chip" [class.active]="boostLater()" [attr.aria-pressed]="boostLater()" (click)="boostLater.set(true)">Programar</button>
+      </div>
+      @if (boostLater()) {
+        <label class="field">
+          <span class="field__label">Empieza</span>
+          <input type="datetime-local" [value]="boostAt()" (input)="boostAt.set(value($event)); boostError.set(null)" />
+        </label>
+      }
+      <div class="chip-row" role="group" aria-label="Duración">
+        @for (h of boostDurations; track h) {
+          <button type="button" class="chip" [class.active]="boostHours() === h" [attr.aria-pressed]="boostHours() === h" (click)="boostHours.set(h)">{{ h }} h</button>
+        }
+      </div>
+      <p class="error" role="alert">{{ boostError() }}</p>
+      @if (boostDone(); as ok) {
+        <p class="boost__ok" role="status">{{ ok }}</p>
+      }
+      <button type="button" class="btn btn--primary" [disabled]="boostBusy()" (click)="activateBoost()">
+        {{ boostBusy() ? 'Guardando…' : boostLater() ? 'Programar x2 · ' + boostHours() + ' h' : 'Activar x2 ya · ' + boostHours() + ' h' }}
+      </button>
+
+      @if (boostList().length > 0) {
+        <ul class="boost__list">
+          @for (w of boostList(); track w.id) {
+            <li class="boost__it" [class.boost__it--live]="isLive(w)">
+              <span>
+                <b>{{ isLive(w) ? 'Ahora' : 'Programado' }}</b>
+                <small class="num">{{ boostTime(w.from) }} – {{ boostTime(w.to) }}</small>
+              </span>
+              <button type="button" class="btn btn--ghost" [disabled]="boostBusy()" (click)="endBoost(w)">{{ isLive(w) ? 'Terminar ya' : 'Quitar' }}</button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
   <form class="panel" (submit)="create($event)" novalidate>
     <h2 class="panel__title">Nuevo usuario</h2>
     <label class="field">

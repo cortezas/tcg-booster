@@ -315,3 +315,59 @@
   height: 14px;
   max-width: 160px;
 }
+
+// Horas x2 de hits
+.boost {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dust) 35%, var(--border-soft));
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    min-height: 44px;
+  }
+  &__ok {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--dust);
+  }
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  &__it {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 10px 10px 14px;
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--border-soft);
+
+    span {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    small {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+    .btn {
+      min-height: 44px;
+    }
+  }
+  &__it--live {
+    box-shadow: inset 0 0 0 1.5px var(--dust);
+  }
+}

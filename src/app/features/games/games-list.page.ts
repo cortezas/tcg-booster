@@ -14,6 +14,7 @@ import { Game, GameId } from '../../core/models';
 import { activeEvent, upcomingHitsHour } from '../../core/economy/events';
 import { boostExpansion, boostGame, dailyExpansion, dailyGame, todayKey } from '../../core/economy/daily';
 import { SeasonService } from '../../core/economy/season.service';
+import { HitBoostsService } from '../../core/economy/hit-boosts.service';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
 import { showcaseFan } from './showcase';
 import { pullScore } from '../../core/pack/pack-opener';
@@ -70,8 +71,10 @@ export class GamesListPage {
   protected readonly season = inject(SeasonService);
 
   /** Evento de hoy (hora de hits, miércoles flashback). */
-  protected readonly event = activeEvent();
-  protected readonly hitsSoon = upcomingHitsHour();
+  private readonly boosts = inject(HitBoostsService);
+  /** Se recalculan cada minuto (`tick`): las horas x2 del admin pueden empezar con la portada abierta. */
+  protected readonly event = computed(() => (this.boosts.tick(), activeEvent()));
+  protected readonly hitsSoon = computed(() => (this.boosts.tick(), upcomingHitsHour()));
   protected readonly socialEnabled = inject(SupabaseClientProvider).enabled;
   private readonly allCategories = ['Todos', ...GAME_CATEGORIES] as const;
   /** Solo las categorías con algún juego visible (sin Fútbol ni NBA, «Deportes» se quedaría vacía). */

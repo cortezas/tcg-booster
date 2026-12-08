@@ -24,6 +24,7 @@ import { AuthService } from './core/auth/auth.service';
 import { SeasonService } from './core/economy/season.service';
 import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
+import { HitBoostsService } from './core/economy/hit-boosts.service';
 
 type NavGroupId = 'play' | 'community' | 'progress' | 'more';
 type NavAction = 'logout' | 'exit-demo';
@@ -897,6 +898,7 @@ export class App {
 
   protected readonly online = signal(this.doc.defaultView?.navigator.onLine ?? true);
   protected readonly season = inject(SeasonService);
+  private readonly hitBoosts = inject(HitBoostsService);
   private readonly auth = inject(AuthService);
 
   private readonly collection = inject(CollectionService);
@@ -1048,6 +1050,7 @@ export class App {
       .then(() => {
         if (this.auth.enabled && !this.auth.user()) return;
         void this.season.load();
+        this.hitBoosts.start();
         // Contador de cambios por responder (pestaña Social y "Cambios" del menú).
         if (this.socialEnabled) void this.trades.load().catch(() => undefined);
       })

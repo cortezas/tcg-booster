@@ -50,6 +50,12 @@ también las URL antiguas de optcgapi guardadas en la BD. Si cambias de dominio 
 - **Eventos** por fecha (iguales para todos, sin servidor): "Hora de hits" el sábado de 20 a 21 y el domingo de 13 a 14
   (`HITS_HOURS`, doble de probabilidad en todo; la portada avisa antes); miércoles "Miércoles flashback" (una expansión antigua por juego con doble de hits,
   `flashbackExpansionId`, marcada en la lista). Aviso en la portada y en el sobre.
+- **Horas x2 de hits del admin** (08-12-2026; migración `20261212000000_hit_boosts.sql`, tabla `hit_boosts`): en Admin →
+  «Horas x2 de hits», activar ya o programar 1-12 h (también «Terminar ya» / «Quitar»). Todos leen las ventanas con
+  `HitBoostsService` (al iniciar sesión, cada minuto con la app visible y al volver a ella) y se las pasa a `events.ts`
+  (`setBoostWindows`): `activeEvent` devuelve la misma «Hora de hits» (título «¡Horas x2 de hits!», hasta la hora de fin),
+  así portada, apertura, probabilidades y «×2» de la expansión van solas. La apertura mira el evento al abrir cada sobre
+  (antes, al entrar en la pantalla). Lectura para todos con sesión; escribir solo `is_admin()`. Sin cuenta (demo) no hay.
 - Cómo: `PackService.open(..., { forceHit, boost })` → `boostedPack` prueba semillas derivadas (`<seed>~n`) y guarda la
   usada: el sobre sigue siendo reproducible. `boost` = segunda oportunidad si el primero no trae hit (≈ ×2).
 - **Numeradas /10**: cada carta ultra o mejor tiene 1/40 de salir numerada (antes 1/25) (`serialsFor`, determinista por semilla);
