@@ -468,6 +468,17 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   3D se aplana dentro de `holo__face` y la cara de atrás de la ficha es otro elemento (07-12-2026). La contraportada
   lleva el logo de la consola en una placa con el color de la franja (las carátulas de Wikipedia no tienen franja).
 
+### Bloques (prueba técnica, 08-12-2026; `features/bloques`, ruta `/bloques` sin enlace)
+
+- three.js (`three` 0.171, solo con `import()` dinámico en `bloques-viewer.ts`) + `LDrawLoader`: modelos LDraw
+  empaquetados (`public/bloques/*.mpd`, con las piezas y los colores dentro; de los ejemplos de three.js r171, LDraw.org
+  CC BY 2.0, licencia en `public/bloques/LICENCIA-LDraw-CC-BY.txt`). Sets: caza estelar mini 30051 (28 pasos), camión
+  radar 889 y faro 30023.
+- Pasos: los `0 STEP` del modelo (`userData.buildingStep` de cada pieza); si no trae, `syntheticSteps` los inventa por
+  altura (de abajo arriba, ~1 cada 6 piezas). Las piezas del paso nuevo caen desde arriba. Sin aristas negras.
+- Para más sets: LDraw OMR (modelos oficiales) empaquetados con `packLDrawModel` de three.js; listas de piezas e
+  imágenes en Rebrickable (pide clave). Prompt de diseño: `docs/rediseno/prompts-claude-design-bloques.md`.
+
 ### Vinilos (prototipo, solo admin, 06-12-2026)
 
 - `npx tsx scripts/ingest-vinyl.ts`: API pública de Deezer (sin clave; caché en `scripts/.cache/deezer`). Cada **género**

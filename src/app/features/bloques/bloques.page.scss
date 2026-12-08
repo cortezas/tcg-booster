@@ -1,0 +1,103 @@
+.bl {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 980px;
+  margin-inline: auto;
+  padding: 16px;
+}
+.bl__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  h1 {
+    margin: 0;
+  }
+  p {
+    margin: 0;
+  }
+}
+
+.stage {
+  position: relative;
+  height: min(62vh, 560px);
+  min-height: 320px;
+  border-radius: var(--radius-lg, 18px);
+  background: radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--bg-elev) 80%, #2a3150) 0%, var(--bg) 75%);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  overflow: hidden;
+  touch-action: none;
+
+  &__cv {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    &:active {
+      cursor: grabbing;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: -2px;
+    }
+  }
+  &__msg {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    color: var(--text-dim);
+  }
+  &__sk {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+  }
+  &__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    font-size: 0.8rem;
+  }
+}
+
+.ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  &__play {
+    min-width: 160px;
+  }
+  &__range {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  &__info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    span {
+      margin-right: auto;
+    }
+  }
+}
+
+.credit a {
+  color: inherit;
+}

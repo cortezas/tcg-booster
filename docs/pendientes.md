@@ -77,9 +77,10 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
      cobra el precio entero.
    - [x] Vinilos (08-12-2026): 7 géneros nuevos (1.435 discos, 1.843 vinilos), 27 canciones recuperadas (quedan 45
      discos sin canción en iTunes) y «Escúchalo en» Spotify/YouTube/Apple Music. Sus valores van en el mismo
-     `card-values.sql`.
-   - [ ] Lego («Bloques»): prueba técnica con LDraw + three.js (montaje 3D paso a paso); falta permiso para instalar
-     `three`. Después, prompt para Claude Design.
+     `card-values.sql`. **Aplicados** en producción la migración y `card-values.sql` el 08-12-2026 (con OK).
+   - [x] Lego («Bloques»): prueba técnica en `/bloques` (sin enlace): three.js + LDraw, 3 sets que se montan paso a
+     paso (08-12-2026). Prompt para Claude Design en `docs/rediseno/prompts-claude-design-bloques.md`. Siguiente:
+     colección de verdad (bolsas en los sobres, minifiguras, estantería) cuando llegue el diseño.
 5. [ ] Tocadiscos y estantería (pinchar tus vinilos, cajas de videojuegos en una estantería 3D).
 
 ## Prioridades (el usuario, 03-12-2026) — por este orden

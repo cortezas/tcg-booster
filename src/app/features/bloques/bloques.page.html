@@ -1,0 +1,60 @@
+<section class="page bl">
+  <header class="bl__head">
+    <span class="eyebrow">Prueba · Bloques</span>
+    <h1 class="display">Monta el set</h1>
+    <p class="dim">Paso a paso, como el manual. Arrastra para girarlo y pellizca o usa la rueda para acercarte.</p>
+  </header>
+
+  <div class="chip-row" role="radiogroup" aria-label="Set">
+    @for (s of sets; track s.id) {
+      <button type="button" class="chip" role="radio" [class.active]="s.id === current().id" [attr.aria-checked]="s.id === current().id" (click)="pick(s)">
+        {{ s.name }} <span class="num dim">{{ s.number }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="stage">
+    <canvas #cv class="stage__cv" aria-label="Set en 3D: arrastra para girarlo"></canvas>
+    @if (loading()) {
+      <div class="stage__msg"><span class="skeleton stage__sk"></span>{{ status() || 'Cargando…' }}</div>
+    }
+    @if (error()) {
+      <div class="stage__msg">{{ error() }}</div>
+    }
+    <span class="stage__badge num" aria-live="polite">Paso {{ step() + 1 }} / {{ steps() }}</span>
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl__row">
+      <button type="button" class="btn btn--ghost" aria-label="Paso anterior" [disabled]="loading() || step() === 0" (click)="prev()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <button type="button" class="btn btn--primary ctrl__play" [disabled]="loading()" (click)="togglePlay()">
+        {{ playing() ? 'Pausa' : step() >= steps() - 1 ? 'Volver a montar' : 'Montar' }}
+      </button>
+      <button type="button" class="btn btn--ghost" aria-label="Paso siguiente" [disabled]="loading() || step() >= steps() - 1" (click)="next()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+    <input
+      class="ctrl__range"
+      type="range"
+      min="0"
+      [max]="steps() - 1"
+      [value]="step()"
+      [disabled]="loading()"
+      aria-label="Paso del montaje"
+      (input)="onRange($event)"
+    />
+    <div class="ctrl__info">
+      <span class="dim"><b class="num">{{ placed() }}</b> de <b class="num">{{ pieces() }}</b> piezas</span>
+      <button type="button" class="btn btn--ghost btn--s" [attr.aria-pressed]="spinning()" (click)="toggleSpin()">{{ spinning() ? 'Parar giro' : 'Girar solo' }}</button>
+      <button type="button" class="btn btn--ghost btn--s" [disabled]="loading()" (click)="viewer?.resetView()">Centrar</button>
+    </div>
+  </div>
+
+  <p class="faint small credit">
+    Modelos y piezas de <a href="https://www.ldraw.org" target="_blank" rel="noopener noreferrer">LDraw.org</a> (CC BY 2.0). Prueba sin
+    enlace en el menú. <a routerLink="/">Volver</a>
+  </p>
+</section>
