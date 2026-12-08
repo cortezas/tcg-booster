@@ -275,42 +275,60 @@ export class MissionsService {
   }
 
   /**
-   * Reclama todas las completadas, de la de más polvo a la de menos, hasta el tope diario del servidor.
+   * Reclama todas las completadas (y los peldaños que se van desbloqueando), de la de más polvo a la de menos.
    * `onStep` recibe cuántas lleva (para el texto del botón).
    */
   async claimAll(onStep?: (n: number) => void): Promise<{ n: number; dust: number; limited: boolean }> {
-    const list = this.claimable()
-      .filter((m) => !m.claimElsewhere)
-      .sort((a, b) => b.reward - a.reward);
+    const next = () =>
+      this.claimable()
+        .filter((m) => !m.claimElsewhere && !this.claimed().has(m.id))
+        .sort((a, b) => b.reward - a.reward);
     let n = 0;
     let dust = 0;
     let limited = false;
+    // Lo reclamado se apunta de 25 en 25: cada apunte recalcula todas las misiones (con cientos, la página se atascaba).
+    const pending: MissionClaim[] = [];
+    const flush = () => {
+      if (!pending.length) return;
+      const add = pending.splice(0);
+      this.claimList.update((l) => [...l, ...add]);
+      if (!this.remote) writeLocal(this.claimList());
+    };
     try {
-      for (const m of list) {
-        try {
-          await this.claim(m, false);
-        } catch (e) {
-          if (e instanceof MissionLimitError) {
-            limited = true;
-            break;
+      // Al reclamar un peldaño sale el siguiente de la escalera, que puede estar ya hecho: se sigue con esos (máx. 20 vueltas).
+      for (let round = 0; round < 20 && !limited; round++) {
+        flush();
+        const list = next();
+        if (!list.length) break;
+        for (const m of list) {
+          try {
+            pending.push(await this.claim(m, false, true));
+            if (pending.length >= 25) flush();
+          } catch (e) {
+            if (e instanceof MissionLimitError) {
+              limited = true;
+              break;
+            }
+            throw e;
           }
-          throw e;
+          n++;
+          dust += m.reward;
+          onStep?.(n);
         }
-        n++;
-        dust += m.reward;
-        onStep?.(n);
       }
     } finally {
+      flush();
       if (this.remote && n > 0) await this.collection.refresh();
     }
     return { n, dust, limited };
   }
 
   /** Reclama el premio de una misión completada. */
-  async claim(m: Mission, refresh = true): Promise<void> {
+  async claim(m: Mission, refresh = true, deferList = false): Promise<MissionClaim> {
     if (m.claimElsewhere) throw new Error('Este premio se recoge en el pase');
     if (m.have < m.total) throw new Error('Aún no está completa');
-    if (this.claimed().has(m.id)) return;
+    const done: MissionClaim = { id: m.id, title: m.title, reward: m.reward, at: Date.now() };
+    if (this.claimed().has(m.id)) return done;
     if (this.remote) {
       const db = await this.supabase.client();
       const params: Record<string, unknown> = { p_id: m.id, p_title: m.title, p_reward: m.reward };
@@ -329,10 +347,12 @@ export class MissionsService {
       await this.collection.addDust(m.reward);
     }
     if (m.bonus) this.season().addMissionItem(m.id, m.bonus.kind, m.bonus.amount);
-    this.claimList.update((list) => [...list, { id: m.id, title: m.title, reward: m.reward, at: Date.now() }]);
-    if (!this.remote) writeLocal(this.claimList());
     const n = this.notice();
     if (n?.id === m.id) this.notice.set(null);
+    if (deferList) return done;
+    this.claimList.update((list) => [...list, done]);
+    if (!this.remote) writeLocal(this.claimList());
+    return done;
   }
 
   dismissNotice(): void {
