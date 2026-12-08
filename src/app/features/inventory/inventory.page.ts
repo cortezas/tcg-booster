@@ -52,6 +52,8 @@ interface ExpansionData {
 }
 
 const PAGE = 60;
+/** Juegos que no salen en el inventario: las bolsas de LEGO se montan, no se cambian ni se venden. */
+const NOT_IN_INVENTORY: ReadonlySet<GameId> = new Set<GameId>(['lego']);
 
 /**
  * Inventario (rediseño v2): todas tus cartas de todos los juegos sin entrar en cada expansión, con resumen, filtros,
@@ -118,9 +120,11 @@ export class InventoryPage {
   private readonly expansionKeys = computed(() => {
     const keys = new Set<string>();
     const admin = this.auth.isAdmin();
-    for (const e of this.collection.entries().values()) if (!isHiddenGame(e.gameId, admin)) keys.add(`${e.gameId}/${e.expansionId}`);
+    for (const e of this.collection.entries().values()) if (!isHiddenGame(e.gameId, admin) && !NOT_IN_INVENTORY.has(e.gameId)) keys.add(`${e.gameId}/${e.expansionId}`);
     return [...keys];
   });
+  /** Lo que cuenta en el inventario: sin las bolsas de LEGO (se montan, no se cambian ni se venden). */
+  private readonly invEntries = computed(() => [...this.collection.entries().values()].filter((e) => !NOT_IN_INVENTORY.has(e.gameId)));
 
   constructor() {
     void this.collection.load();
@@ -234,11 +238,11 @@ export class InventoryPage {
 
   // ── Resumen ──
   protected readonly Math = Math;
-  protected readonly totalCards = this.collection.totalCards;
+  protected readonly totalCards = computed(() => this.invEntries().reduce((n, e) => n + e.count, 0));
   /** Cartas distintas que existen en TODO el juego (todas las expansiones de los juegos activos): "2.000 de 210.000". */
   protected readonly catalogTotal = resource({
     loader: async () => {
-      const games = this.catalog.games.filter((g) => g.enabled && !g.adminOnly);
+      const games = this.catalog.games.filter((g) => g.enabled && !g.adminOnly && !NOT_IN_INVENTORY.has(g.id));
       const lists = await Promise.all(games.map((g) => this.catalog.expansions(g.id).catch(() => [] as Expansion[])));
       return lists.flat().reduce((n, e) => n + (e.totalCards ?? 0), 0);
     },
@@ -252,16 +256,16 @@ export class InventoryPage {
     const p = this.catalogPct();
     return p > 0 && p < 0.1 ? '<0,1' : p.toLocaleString('es-ES', { maximumFractionDigits: p < 10 ? 1 : 0 });
   });
-  protected readonly uniqueCards = this.collection.uniqueCards;
+  protected readonly uniqueCards = computed(() => this.invEntries().length);
   /** Cartas distintas de los juegos que cuentan en "Todo el juego" (sin los de pruebas, como `catalogTotal`). */
   protected readonly catalogOwned = computed(() => {
     let n = 0;
-    for (const e of this.collection.entries().values()) if (!isHiddenGame(e.gameId, false)) n++;
+    for (const e of this.invEntries()) if (!isHiddenGame(e.gameId, false)) n++;
     return n;
   });
   protected readonly dupes = computed(() => {
     let n = 0;
-    for (const e of this.collection.entries().values()) n += Math.max(0, e.count - 1);
+    for (const e of this.invEntries()) n += Math.max(0, e.count - 1);
     return n;
   });
   /** Lo que valen en polvo todas tus armas (no tienen precio en euros). */

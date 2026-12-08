@@ -260,14 +260,14 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       steam('vg-367520-deluxe', 'Hollow Knight', 'Edición Deluxe', 367520),
     ],
   ],
-  // LEGO: bolsas de los sets (`scripts/generate-bloques.ts`).
-  lego: [[bolsa('bq-x-wing-1', 'X-wing · Bolsa 1', 'Ultra rara'), bolsa('bq-at-st-ucs-1', 'AT-ST UCS · Bolsa 1', 'Mítica'), bolsa('bq-hidroavion-1', 'Hidroavión · Bolsa 1', 'Ultra rara')]],
+  // LEGO: cajas de los sets con el modelo montado (`scripts/generate-lego-showcase.py`); las bolsas sueltas quedaban feas.
+  lego: [[setBox('s10176', 'Castillo del rey', 'Ultra rara'), setBox('s10179', 'Halcón Milenario', 'Mítica'), setBox('s6285', 'Barracuda de los Mares Negros', 'Ultra rara')]],
   // Juegos automáticos: sus mejores cartas (generado).
   ...Object.fromEntries(AUTO_GAMES.filter((g) => g.showcase.length).map((g) => [g.id, g.showcase])),
 };
 
-function bolsa(id: string, name: string, rarity: string): ShowcaseCard {
-  const url = `bloques/bolsas/${id}.svg`;
+function setBox(id: string, name: string, rarity: string): ShowcaseCard {
+  const url = `bloques/escaparate/${id}.webp`;
   return { id, name, rarity, imageSmall: url, imageLarge: url };
 }
 

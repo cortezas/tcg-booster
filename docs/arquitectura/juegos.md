@@ -513,6 +513,11 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   renderizan en el dispositivo (con 182 sets no cabían en `localStorage`). Proceso para añadir más: bajar el modelo
   del OMR (`/webgl/omr/<modelId>` devuelve el `.mpd` en base64), empaquetarlo con la biblioteca completa de piezas
   (complete.zip), comprimirlo, fotografiarlo y añadir su línea a `lego-omr.json`.
+- **Portada** (09-12-2026): el abanico de «Mis juegos» y el icono del juego usan cajas de set hechas con la foto del
+  modelo montado (`public/bloques/escaparate/*.webp`, 420×588; `python scripts/generate-lego-showcase.py`, Pillow y
+  las fuentes de `@fontsource`): Castillo del rey, Halcón Milenario UCS y Barracuda. Las bolsas sueltas quedaban feas.
+- **Inventario**: las bolsas no salen (ni en los contadores ni en «Todo el juego»; `NOT_IN_INVENTORY` en
+  `inventory.page.ts`): se montan, no se cambian ni se venden. Siguen en la colección de cada expansión.
 - Las bolsas se pintan como bolsas, no como cartas: `<app-holo-card>` con `is-bag` (sin marco, brillo ni reflejo), la
   rejilla de la colección con `.cell.bag`, el sobre con la bolsa cerrada de portada (`coverCard` → `LEGO_CLOSED_BAG`)
   y asomando al rasgar (`peekImage` de `<app-booster-pack>`), y en el revelado las bolsas boca abajo son la cerrada genérica «Sorpresa» (opaca: antes era la misma bolsa al 75 % y
