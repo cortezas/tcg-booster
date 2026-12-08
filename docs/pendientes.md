@@ -61,8 +61,8 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
    producción el 07-12-2026. Fase 3 hecha y en producción (migración `20261211000000_grading_social.sql` aplicada y
    `notify` desplegada el 07-12). Falta: medallas de tasación.
 3. [~] **Misiones** (fase 4, 08-12-2026, en `admin`): pantalla `/misiones` con cientos de misiones generadas del
-   catálogo; detalle en `docs/arquitectura/economia.md`. Falta: aplicar `20261213000000_missions.sql` (sin ella, con
-   cuenta no se puede reclamar), probar con una cuenta real, y más plantillas que piden datos nuevos (151 primeros con
+   catálogo; detalle en `docs/arquitectura/economia.md`. Migración `20261213000000_missions.sql` aplicada en producción
+   el 08-12-2026. Falta: probar con una cuenta real, y más plantillas que piden datos nuevos (151 primeros con
    nº de Pokédex, discografías, equipos/bandas, tipo/color, evento de Navidad, sociales) y premios de sobre/título/dorso.
    - [x] Horas x2 de hits del admin (08-12-2026, en producción: `main` y migración `hit_boosts` aplicada).
 4. [ ] «Tu año en TCG Booster» (resumen estilo Wrapped), si da tiempo.

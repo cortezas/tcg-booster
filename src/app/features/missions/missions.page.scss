@@ -892,6 +892,11 @@
 
 // ───────────── Ordenador ─────────────
 @media (min-width: 1024px) {
+  // Todo el ancho (sin el máximo de 1.200 px de `.page`), como la portada y el inventario.
+  .mis {
+    max-width: none;
+    gap: 18px;
+  }
   .cab {
     position: static;
     width: auto;
@@ -931,6 +936,7 @@
   .sk-dest {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
     overflow: visible;
     margin: 0;
     padding: 0;
@@ -941,7 +947,7 @@
   }
   .lista {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 14px;
   }
   .det {

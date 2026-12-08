@@ -295,11 +295,11 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   worker), y la shell lo pide 8 s después de entrar (contador del menú y aviso). Al abrir un sobre añade esa expansión.
   Aviso flotante verde «¡Misión completada!» (solo cuando algo pasa de en curso a completa con todo ya cargado; no
   sale en `/misiones`). Avisos de la shell por color: nivel = polvo, tasada = perla, misión = verde (`data-kind`).
-- **Reclamar**: con cuenta, `mission_claim(p_id, p_title, p_reward)` (migración `20261213000000_missions.sql`: tabla
+- **Reclamar**: con cuenta, `mission_claim(p_id, p_title, p_reward)` (migración `20261213000000_missions.sql`, aplicada en producción el 08-12-2026: tabla
   `mission_claims`, una vez por misión, ≤ 3.000 por misión y ≤ 30.000 al día; mismo límite conocido que el pase: el
   progreso lo calcula el cliente). Sin cuenta, localStorage `tb-missions` (`tb-missions-demo` en demo).
 - **Pantalla**: resumen, juego (`<app-dropdown>`), chips de tipo, pestañas En curso / Para reclamar / Completadas,
-  «Las 3 más cerca» y lista de 24 en 24. Detalle (pantalla completa en el móvil, panel de 560 px en el ordenador) con
+  «Las 3 más cerca» y lista de 24 en 24. En el ordenador ocupa todo el ancho (lista en columnas de ≥300 px). Detalle (pantalla completa en el móvil, panel de 560 px en el ordenador) con
   «Me faltan» (de la más barata a la más cara, coste de fabricar y «Ver» → `/<juego>/<exp>?carta=<id>`, que abre su
   ficha) y «Tengo». Pantalla de premio con sello y `aria-live`.
 
