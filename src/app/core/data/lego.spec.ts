@@ -2,7 +2,9 @@ import { Card } from '../models';
 import { coverCard, LEGO_CLOSED_BAG } from '../pack/pack-art';
 import { shelfState } from '../../features/vitrina/vitrina.page';
 import { bagProgress, legoBagIds, legoSets } from './lego';
-import legoCards from '../../../assets/data/lego/cards/serie-1.json';
+import starWars from '../../../assets/data/lego/cards/star-wars.json';
+import ciudad from '../../../assets/data/lego/cards/ciudad.json';
+import espacio from '../../../assets/data/lego/cards/espacio.json';
 
 function bag(set: string, n: number, bags: number, rarity = 'Común'): Card {
   return {
@@ -28,6 +30,7 @@ describe('LEGO', () => {
     expect(sets[0].bagIds).toEqual(['bq-faro-1', 'bq-faro-2']);
     expect(sets[1].rarity).toBe('Poco común');
     expect(sets[1].bagIds.length).toBe(3);
+    expect(sets[0].expansionId).toBe('serie-1');
   });
 
   it('bagProgress: cuáles tienes y cuántas faltan', () => {
@@ -37,10 +40,12 @@ describe('LEGO', () => {
   });
 
   it('el catálogo generado: cada set tiene todas sus bolsas', () => {
-    const cards = legoCards as unknown as Card[];
+    const cards = [...starWars, ...ciudad, ...espacio] as unknown as Card[];
     const ids = new Set(cards.map((c) => c.id));
     for (const s of legoSets(cards)) for (const id of s.bagIds) expect(ids.has(id)).withContext(id).toBeTrue();
     expect(cards.every((c) => !!c.bloques)).toBeTrue();
+    // Cada set entero en una sola expansión (si no, no se podría juntar desde un mismo sobre).
+    for (const s of legoSets(cards)) expect(new Set(cards.filter((c) => c.bloques?.set === s.id).map((c) => c.expansionId)).size).toBe(1);
   });
 
   it('el sobre de LEGO lleva la bolsa cerrada genérica de portada', () => {

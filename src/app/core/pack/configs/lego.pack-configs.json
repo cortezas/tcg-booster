@@ -4,12 +4,35 @@
     "id": "lego-sobre",
     "name": "Sobre de LEGO (3 bolsas)",
     "slots": [
-      { "label": "Bolsas", "count": 2, "weights": { "Común": 5, "Poco común": 3, "Rara": 1 }, "fallback": ["Común"] },
+      {
+        "label": "Bolsas",
+        "count": 2,
+        "weights": {
+          "Común": 5,
+          "Poco común": 3,
+          "Rara": 1
+        },
+        "fallback": [
+          "Común"
+        ]
+      },
       {
         "label": "Bolsa especial",
         "count": 1,
-        "weights": { "Poco común": 5, "Rara": 4, "Holo": 2, "Ultra rara": 1 },
-        "fallback": ["Rara", "Poco común", "Común"]
+        "weights": {
+          "Poco común": 5,
+          "Rara": 4,
+          "Holo": 2,
+          "Ultra rara": 1,
+          "Mítica": 1
+        },
+        "fallback": [
+          "Ultra rara",
+          "Holo",
+          "Rara",
+          "Poco común",
+          "Común"
+        ]
       }
     ]
   },

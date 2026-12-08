@@ -14,6 +14,8 @@ export interface LegoSet {
   theme: string;
   rarity: string;
   bagIds: string[];
+  /** Expansión (tema grande) donde salen sus bolsas: el enlace «Abrir sobres». */
+  expansionId: string;
   /** Una bolsa cualquiera (para la imagen). */
   cover: string;
 }
@@ -38,6 +40,7 @@ export function legoSets(cards: readonly Card[]): LegoSet[] {
       theme: b.theme,
       rarity: c.rarity,
       bagIds: legoBagIds(b),
+      expansionId: c.expansionId,
       cover: c.imageSmall,
     });
   }

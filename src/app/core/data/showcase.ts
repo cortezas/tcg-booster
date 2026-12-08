@@ -261,7 +261,7 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
     ],
   ],
   // LEGO: bolsas de los sets (`scripts/generate-bloques.ts`).
-  lego: [[bolsa('bq-radar-2', 'Camión radar · Bolsa 2', 'Poco común'), bolsa('bq-xwing-1', 'Caza estelar · Bolsa 1', 'Rara'), bolsa('bq-faro-1', 'Faro · Bolsa 1', 'Común')]],
+  lego: [[bolsa('bq-x-wing-1', 'X-wing · Bolsa 1', 'Ultra rara'), bolsa('bq-at-st-ucs-1', 'AT-ST UCS · Bolsa 1', 'Mítica'), bolsa('bq-hidroavion-1', 'Hidroavión · Bolsa 1', 'Ultra rara')]],
   // Juegos automáticos: sus mejores cartas (generado).
   ...Object.fromEntries(AUTO_GAMES.filter((g) => g.showcase.length).map((g) => [g.id, g.showcase])),
 };

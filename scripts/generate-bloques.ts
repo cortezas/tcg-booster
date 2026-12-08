@@ -2,7 +2,7 @@
  * Colección «LEGO» (08-12-2026, id `lego`): genera los datos (`src/assets/data/lego/`) y el dibujo de cada bolsa
  * (`public/bloques/bolsas/*.svg`) a partir de la lista de sets de abajo.
  *
- * Cada set se reparte en bolsas (1 bolsa ≈ 15 piezas, de 2 a 6): las bolsas son las «cartas» de la colección y salen
+ * Cada set se reparte en bolsas (1 bolsa ≈ 15 piezas, de 2 a 6; los grandes hasta 12): las bolsas son las «cartas» de la colección y salen
  * en el «Sobre de LEGO». Con todas las bolsas de un set se desbloquea «Montarlo yo» (`/montar/<set>`).
  * La rareza va por tamaño del set (más piezas, más rara). Los modelos son de LDraw.org (CC BY 2.0).
  *
@@ -15,24 +15,50 @@ import { join } from 'node:path';
 interface SetDef {
   id: string;
   name: string;
-  /** Número del set original (referencia, en pequeño). */
+  /** Número del set original (referencia, en pequeño; vacío si el modelo no es un set oficial). */
   number: string;
   file: string;
+  /** Piezas: las que cuenta el visor en `/montar/<set>`. */
   pieces: number;
   theme: string;
-  year: number;
+  /** Expansión (tema grande) en la que salen sus bolsas. */
+  expansion: string;
+  year?: number;
 }
 
-const EXPANSION = { id: 'serie-1', name: 'Serie 1', releaseDate: '2026-12-08' };
-
-const SETS: SetDef[] = [
-  { id: 'faro', name: 'Faro', number: '30023', file: 'bloques/30023-faro.mpd', pieces: 25, theme: 'Ciudad', year: 2007 },
-  { id: 'radar', name: 'Camión radar', number: '889', file: 'bloques/889-camion-radar.mpd', pieces: 42, theme: 'Espacio', year: 1979 },
-  { id: 'xwing', name: 'Caza estelar', number: '30051', file: 'bloques/30051-xwing-mini.mpd', pieces: 61, theme: 'Espacio', year: 2010 },
+/** Una expansión por tema grande (Star Wars, Ciudad, Espacio…), cada una con su sobre. */
+const EXPANSIONS = [
+  { id: 'star-wars', name: 'Star Wars', releaseDate: '2026-12-08' },
+  { id: 'ciudad', name: 'Ciudad', releaseDate: '2026-12-08' },
+  { id: 'espacio', name: 'Espacio clásico', releaseDate: '2026-12-08' },
 ];
 
-/** Rareza por tamaño (las mismas palabras que en el resto de colecciones). */
+/** Modelos de LDraw.org (CC BY 2.0) empaquetados en los ejemplos de three.js r171. */
+const SETS: SetDef[] = [
+  // Star Wars
+  { id: 'at-st-ucs', name: 'AT-ST UCS', number: '10174', file: 'bloques/10174-at-st-ucs.mpd', pieces: 1065, theme: 'Star Wars', expansion: 'star-wars', year: 2006 },
+  { id: 'x-wing', name: 'X-wing', number: '7140', file: 'bloques/7140-x-wing.mpd', pieces: 290, theme: 'Star Wars', expansion: 'star-wars', year: 1999 },
+  { id: 'lanzadera', name: 'Lanzadera imperial mini', number: '4494', file: 'bloques/4494-lanzadera-mini.mpd', pieces: 84, theme: 'Star Wars', expansion: 'star-wars', year: 2003 },
+  { id: 'at-at-mini', name: 'AT-AT mini', number: '4489', file: 'bloques/4489-at-at-mini.mpd', pieces: 82, theme: 'Star Wars', expansion: 'star-wars', year: 2003 },
+  { id: 'xwing', name: 'X-wing mini', number: '30051', file: 'bloques/30051-xwing-mini.mpd', pieces: 61, theme: 'Star Wars', expansion: 'star-wars', year: 2010 },
+  { id: 'at-st-mini', name: 'AT-ST mini', number: '30054', file: 'bloques/30054-at-st-mini.mpd', pieces: 47, theme: 'Star Wars', expansion: 'star-wars', year: 2011 },
+  { id: 'caza-jedi', name: 'Caza Jedi mini', number: '6966', file: 'bloques/6966-caza-jedi-mini.mpd', pieces: 39, theme: 'Star Wars', expansion: 'star-wars', year: 2005 },
+  { id: 'tie-interceptor', name: 'TIE Interceptor mini', number: '6965', file: 'bloques/6965-tie-interceptor-mini.mpd', pieces: 32, theme: 'Star Wars', expansion: 'star-wars', year: 2004 },
+  // Ciudad
+  { id: 'hidroavion', name: 'Hidroavión', number: '5935', file: 'bloques/5935-hidroavion.mpd', pieces: 207, theme: 'Ciudad', expansion: 'ciudad', year: 2000 },
+  { id: 'minivehiculos', name: 'Minivehículos', number: '4838', file: 'bloques/4838-minivehiculos.mpd', pieces: 79, theme: 'Ciudad', expansion: 'ciudad', year: 2003 },
+  { id: 'mini-voladores', name: 'Mini voladores', number: '4918', file: 'bloques/4918-mini-voladores.mpd', pieces: 76, theme: 'Ciudad', expansion: 'ciudad', year: 2006 },
+  { id: 'mini-construccion', name: 'Mini construcción', number: '4915', file: 'bloques/4915-mini-construccion.mpd', pieces: 68, theme: 'Ciudad', expansion: 'ciudad', year: 2006 },
+  { id: 'coche', name: 'Coche', number: '', file: 'bloques/coche.mpd', pieces: 62, theme: 'Ciudad', expansion: 'ciudad' },
+  { id: 'faro', name: 'Faro', number: '30023', file: 'bloques/30023-faro.mpd', pieces: 25, theme: 'Ciudad', expansion: 'ciudad', year: 2007 },
+  // Espacio clásico
+  { id: 'vehiculo-lunar', name: 'Vehículo lunar', number: '1621', file: 'bloques/1621-vehiculo-lunar.mpd', pieces: 104, theme: 'Espacio', expansion: 'espacio' },
+  { id: 'radar', name: 'Camión radar', number: '889', file: 'bloques/889-camion-radar.mpd', pieces: 42, theme: 'Espacio', expansion: 'espacio', year: 1979 },
+];
+
+/** Rareza por tamaño (las mismas palabras que en el resto de colecciones; «Mítica» para los de más de 1.000). */
 export function bagRarity(pieces: number): string {
+  if (pieces >= 1000) return 'Mítica';
   if (pieces >= 200) return 'Ultra rara';
   if (pieces >= 100) return 'Holo';
   if (pieces >= 55) return 'Rara';
@@ -40,9 +66,10 @@ export function bagRarity(pieces: number): string {
   return 'Común';
 }
 
-/** Bolsas de un set: ~15 piezas por bolsa, de 2 a 6. */
+/** Bolsas de un set: ~15 piezas por bolsa hasta 6; los grandes, una más cada ~120 piezas (máx. 12). */
 export function bagCount(pieces: number): number {
-  return Math.max(2, Math.min(6, Math.round(pieces / 15)));
+  if (pieces <= 90) return Math.max(2, Math.round(pieces / 15));
+  return Math.min(12, 6 + Math.round((pieces - 90) / 120));
 }
 
 const GLOW: Record<string, string> = {
@@ -51,6 +78,7 @@ const GLOW: Record<string, string> = {
   Rara: '#5b9bff',
   Holo: '#a77bff',
   'Ultra rara': '#f06fc8',
+  Mítica: '#ffb547',
 };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -90,7 +118,7 @@ function bagSvg(set: SetDef, n: number, bags: number, rarity: string, closed = f
 <circle cx="230" cy="295" r="56" fill="#0a0c12"/>
 <text x="230" y="318" text-anchor="middle" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#ece8e1">?</text>
 <text x="306" y="286" font-family="system-ui, sans-serif" font-size="30" font-weight="800" fill="#0a0c12">LEGO</text>
-<text x="306" y="324" font-family="ui-monospace, monospace" font-size="19" font-weight="700" fill="#3a3f4b">${esc(EXPANSION.name.toUpperCase())}</text>`;
+<text x="306" y="324" font-family="ui-monospace, monospace" font-size="19" font-weight="700" fill="#3a3f4b">BOLSA CERRADA</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880" width="630" height="880">
 <defs>
 <radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${glow}" stop-opacity="0.35"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
@@ -120,55 +148,58 @@ function main(): void {
   mkdirSync(bagDir, { recursive: true });
   writeFileSync(join(bagDir, 'bolsa.svg'), bagSvg(SETS[0], 0, 0, '', true));
 
-  const cards = SETS.flatMap((set, si) => {
-    const bags = bagCount(set.pieces);
-    const rarity = bagRarity(set.pieces);
-    return Array.from({ length: bags }, (_, i) => {
-      const n = i + 1;
-      const id = `bq-${set.id}-${n}`;
-      writeFileSync(join(bagDir, `${id}.svg`), bagSvg(set, n, bags, rarity));
-      const img = `bloques/bolsas/${id}.svg`;
-      return {
-        id,
-        expansionId: EXPANSION.id,
-        number: `${String(si + 1).padStart(2, '0')}-${n}`,
-        name: `${set.name} · Bolsa ${n}`,
-        rarity,
-        imageSmall: img,
-        imageLarge: img,
-        supertype: 'Bolsa',
-        subtypes: [set.theme],
-        typeLine: `Bolsa ${n} de ${bags}`,
-        facts: [
-          { label: 'Set', value: `${set.name} (${set.number})` },
-          { label: 'Bolsa', value: `${n} de ${bags}` },
-          { label: 'Piezas del set', value: String(set.pieces) },
-          { label: 'Tema', value: set.theme },
-          { label: 'Año', value: String(set.year) },
-        ],
-        artist: 'Modelo de LDraw.org (CC BY 2.0)',
-        bloques: { set: set.id, setName: set.name, number: set.number, bag: n, bags, pieces: set.pieces, theme: set.theme, file: set.file },
-      };
+  const sets = [];
+  let total = 0;
+  for (const exp of EXPANSIONS) {
+    const mine = SETS.filter((s) => s.expansion === exp.id);
+    const cards = mine.flatMap((set, si) => {
+      const bags = bagCount(set.pieces);
+      const rarity = bagRarity(set.pieces);
+      return Array.from({ length: bags }, (_, i) => {
+        const n = i + 1;
+        const id = `bq-${set.id}-${n}`;
+        writeFileSync(join(bagDir, `${id}.svg`), bagSvg(set, n, bags, rarity));
+        const img = `bloques/bolsas/${id}.svg`;
+        return {
+          id,
+          expansionId: exp.id,
+          number: `${String(si + 1).padStart(2, '0')}-${n}`,
+          name: `${set.name} · Bolsa ${n}`,
+          rarity,
+          imageSmall: img,
+          imageLarge: img,
+          supertype: 'Bolsa',
+          subtypes: [set.theme],
+          typeLine: `Bolsa ${n} de ${bags}`,
+          facts: [
+            { label: 'Set', value: set.number ? `${set.name} (${set.number})` : set.name },
+            { label: 'Bolsa', value: `${n} de ${bags}` },
+            { label: 'Piezas del set', value: String(set.pieces) },
+            { label: 'Tema', value: set.theme },
+            ...(set.year ? [{ label: 'Año', value: String(set.year) }] : []),
+          ],
+          artist: 'Modelo de LDraw.org (CC BY 2.0)',
+          bloques: { set: set.id, setName: set.name, number: set.number, bag: n, bags, pieces: set.pieces, theme: set.theme, file: set.file },
+        };
+      });
     });
-  });
-
-  writeFileSync(join(dataDir, 'cards', `${EXPANSION.id}.json`), JSON.stringify(cards));
-  const sets = [
-    {
-      id: EXPANSION.id,
+    writeFileSync(join(dataDir, 'cards', `${exp.id}.json`), JSON.stringify(cards));
+    total += cards.length;
+    sets.push({
+      id: exp.id,
       gameId: 'lego',
-      name: EXPANSION.name,
+      name: exp.name,
       series: 'LEGO',
       era: 'MAIN',
-      releaseDate: EXPANSION.releaseDate,
+      releaseDate: exp.releaseDate,
       logoUrl: '',
       symbolUrl: '',
       coverUrl: 'bloques/bolsas/bolsa.svg',
       totalCards: cards.length,
-    },
-  ];
+    });
+  }
   writeFileSync(join(dataDir, 'sets.json'), JSON.stringify(sets));
-  console.log(`LEGO: ${SETS.length} sets, ${cards.length} bolsas.`);
+  console.log(`LEGO: ${EXPANSIONS.length} expansiones, ${SETS.length} sets, ${total} bolsas.`);
 }
 
 main();

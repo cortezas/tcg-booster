@@ -7,4 +7,6 @@ export const LEGO_RARITY_TIERS: Record<string, RarityTier> = {
   Rara: 'rare',
   Holo: 'holo',
   'Ultra rara': 'ultra',
+  /** Sets de más de 1.000 piezas. */
+  Mítica: 'hyper',
 };

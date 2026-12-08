@@ -181,10 +181,15 @@
               </span>
             } @else {
               <a class="tile" [routerLink]="['/', t.game.id]" [style.--game]="t.game.accentColor">
+                @if (t.game.id === 'lego') {
+                  <!-- LEGO: su nombre en una placa roja con tacos, en vez de una bolsa recortada. -->
+                  <span class="tile__abbr tile__abbr--lego" aria-hidden="true"><span>LEGO</span></span>
+                } @else {
                 <span class="tile__abbr" [class.has-art]="t.art" aria-hidden="true">
                   @if (t.art) { <img [src]="t.art" alt="" loading="lazy" decoding="async" /> }
                   <span>{{ t.abbr }}</span>
                 </span>
+                }
                 <span class="tile__name">{{ t.game.name }}</span>
                 <span class="tile__meta num">
                   @if (t.expansions !== null) { {{ t.expansions }} exp. } @else { &nbsp; }

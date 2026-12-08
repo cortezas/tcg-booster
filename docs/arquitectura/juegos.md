@@ -470,12 +470,17 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 
 ### LEGO (colección, solo admin, 08-12-2026; montaje en `features/bloques`, ruta `/montar/:set`)
 
-- Colección como cualquier otra: juego `lego` (categoría «Juguetes», `adminOnly`), `LegoAdapter` (TCGCSV), expansión
-  «Serie 1» generada por `npx tsx scripts/generate-bloques.ts` (`src/assets/data/lego/`, SVG de cada bolsa en
-  `public/bloques/bolsas/` y la bolsa cerrada genérica `bolsa.svg`). Cada set se reparte en bolsas = «cartas»
-  (`Card.bloques`: set, bolsa n de m, piezas, tema, archivo `.mpd`): `bagCount` = piezas/15 (2–6) y la rareza va por
-  tamaño (`bagRarity`: ≥200 Ultra rara, ≥100 Holo, ≥55 Rara, ≥35 Poco común). Sobre `lego-sobre` de 3 bolsas
-  (`lego.pack-configs.json`). Valores de polvo y tienda en `scripts/economy-games.ts` → `card-values.sql`.
+- Colección como cualquier otra: juego `lego` (categoría «Juguetes», `adminOnly`, placa roja propia en la tarjeta de
+  Juegos), `LegoAdapter` (TCGCSV). `npx tsx scripts/generate-bloques.ts` genera `src/assets/data/lego/` (una expansión
+  por tema grande: **Star Wars** 8 sets, **Ciudad** 6, **Espacio clásico** 2), el SVG de cada bolsa en
+  `public/bloques/bolsas/` y la bolsa cerrada genérica `bolsa.svg`. Cada set se reparte en bolsas = «cartas»
+  (`Card.bloques`: set, bolsa n de m, piezas, tema, archivo `.mpd`): `bagCount` ~15 piezas por bolsa hasta 6 y los
+  grandes una más cada ~120 piezas (máx. 12); la rareza va por tamaño (`bagRarity`: ≥1000 Mítica, ≥200 Ultra rara,
+  ≥100 Holo, ≥55 Rara, ≥35 Poco común). Sobre `lego-sobre` de 3 bolsas (`lego.pack-configs.json`). Valores de polvo y
+  tienda en `scripts/economy-games.ts` → `card-values.sql`.
+- Modelos: los 16 empaquetados de los ejemplos de three.js r171 (LDraw.org, CC BY 2.0; bajados con OK el 08-12-2026).
+  El más grande, el AT-ST UCS 10174 (1.065 piezas, 12 bolsas). Las piezas de `SETS` son las que cuenta el visor
+  (`viewer.pieces`). Más sets: LDraw OMR + biblioteca de piezas y `packLDrawModel` (pedir permiso para bajarlos).
 - Las bolsas se pintan como bolsas, no como cartas: `<app-holo-card>` con `is-bag` (sin marco, brillo ni reflejo), la
   rejilla de la colección con `.cell.bag`, el sobre con la bolsa cerrada de portada (`coverCard` → `LEGO_CLOSED_BAG`)
   y asomando al rasgar (`peekImage` de `<app-booster-pack>`), y en el revelado la cara de atrás es la misma bolsa.

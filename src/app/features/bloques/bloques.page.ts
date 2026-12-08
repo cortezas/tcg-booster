@@ -60,7 +60,8 @@ export class BloquesPage {
   protected readonly collection = inject(CollectionService);
   private readonly router = inject(Router);
   protected readonly sets = signal<LegoSet[]>([]);
-  protected readonly expansionId = signal('');
+  /** Expansión del set (para «Abrir sobres de LEGO»); la primera si aún no ha cargado. */
+  protected readonly expansionId = computed(() => this.current()?.expansionId ?? '');
   protected readonly current = computed((): LegoSet | null => this.sets().find((s) => s.id === this.set()) ?? this.sets()[0] ?? null);
   /** Bolsas que tienes del set: sin todas, «Montarlo yo» y «Ver montaje» están bloqueados. */
   protected readonly bags = computed(() => {
@@ -142,10 +143,7 @@ export class BloquesPage {
 
   constructor() {
     loadLegoSets(this.catalog)
-      .then(({ sets, expansionId }) => {
-        this.sets.set(sets);
-        this.expansionId.set(expansionId);
-      })
+      .then(({ sets }) => this.sets.set(sets))
       .catch(() => this.error.set('No se pudo cargar la colección.'));
     effect(() => {
       const set = this.current();
