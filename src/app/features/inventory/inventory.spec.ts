@@ -60,6 +60,16 @@ describe('inventario', () => {
     expect(sel.dust).toBe(14);
   });
 
+  it('desglose por rareza (de la mejor a la peor) y aviso de hits', () => {
+    const sel = dustSelection([item('a', 'common', 3), item('b', 'common', 2), item('c', 'ultra', 3)]);
+    expect(sel.byTier.map((p) => [p.tier, p.cards, p.copies])).toEqual([
+      ['ultra', 1, 2],
+      ['common', 2, 3],
+    ]);
+    expect(sel.hits).toBe(1);
+    expect(sel.byTier.reduce((n, p) => n + p.dust, 0)).toBe(sel.dust);
+  });
+
   it('"Todas las repetidas" no coge ultra o mejor', () => {
     const ids = bulkDuplicates([item('a', 'common', 3), item('b', 'ultra', 2), item('c', 'holo', 2)]).map((i) => i.card.id);
     expect(ids).toEqual(['a', 'c']);

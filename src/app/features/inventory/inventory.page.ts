@@ -439,6 +439,17 @@ export class InventoryPage {
     this.confirmDust.set(false);
   }
 
+  /** Quita de la selección todas las cartas de una rareza. */
+  protected dropTier(t: RarityTier): void {
+    const drop = new Set(this.selectedItems().filter((i) => i.tier === t).map((i) => i.entry.cardId));
+    this.selected.update((s) => new Set([...s].filter((id) => !drop.has(id))));
+    this.confirmDust.set(false);
+  }
+
+  protected tierName(t: RarityTier): string {
+    return TIER_LABELS[t];
+  }
+
   protected async dust(): Promise<void> {
     if (!this.confirmDust()) {
       this.confirmDust.set(true);

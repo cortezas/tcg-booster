@@ -978,3 +978,71 @@ app-game-icon.abbr {
   align-items: center;
   text-decoration: none;
 }
+
+// Desglose por rareza de lo que se va a convertir (para no vender las buenas sin querer).
+.tparts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 96px;
+  overflow-y: auto;
+}
+.tpart {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px 0 10px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier) 45%, transparent);
+  font-size: 0.75rem;
+}
+.tpart__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tier-fill, var(--tier));
+}
+.tpart__t {
+  font-weight: 600;
+}
+.tpart__n {
+  color: var(--text-dim);
+}
+.tpart__x {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+.actionbar__warn {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger, #e5484d) 16%, transparent);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+.selbar__hint {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-dim);
+}

@@ -128,9 +128,10 @@ export function selectable(item: InvItem): boolean {
 export function dustSelection(
   items: readonly InvItem[],
   valueOf: (i: InvItem) => number = () => NaN,
-): { items: DustItem[]; dust: number; copies: number } {
+): { items: DustItem[]; dust: number; copies: number; byTier: TierPart[]; hits: number } {
   const out: DustItem[] = [];
   let dust = 0;
+  const parts = new Map<RarityTier, TierPart>();
   for (const i of items) {
     if (!selectable(i)) continue;
     const plan = dustPlan(i.entry.count, i.entry.reverseCount ?? 0, i.entry.count - 1);
@@ -139,9 +140,26 @@ export function dustSelection(
     const v = valueOf(i);
     const value = Number.isFinite(v) ? v : undefined;
     out.push({ cardId: i.entry.cardId, qty, tier: i.tier, rarity: i.card.rarity, value });
-    dust += dustFor(i.tier, plan, value);
+    const d = dustFor(i.tier, plan, value);
+    dust += d;
+    const p = parts.get(i.tier) ?? { tier: i.tier, cards: 0, copies: 0, dust: 0 };
+    p.cards++;
+    p.copies += qty;
+    p.dust += d;
+    parts.set(i.tier, p);
   }
-  return { items: out, dust, copies: out.reduce((n, i) => n + i.qty, 0) };
+  // De la mejor rareza a la peor: lo que más duele perder, lo primero.
+  const byTier = [...parts.values()].sort((a, b) => tierScore(b.tier) - tierScore(a.tier));
+  const hits = byTier.filter((p) => tierScore(p.tier) >= tierScore('ultra')).reduce((n, p) => n + p.cards, 0);
+  return { items: out, dust, copies: out.reduce((n, i) => n + i.qty, 0), byTier, hits };
+}
+
+/** Lo que se va a convertir de una rareza (para que se vea qué se vende antes de confirmar). */
+export interface TierPart {
+  tier: RarityTier;
+  cards: number;
+  copies: number;
+  dust: number;
 }
 
 /** "Todas las repetidas" del modo selección: sin fundidas y sin ultra o mejor (las buenas se eligen a mano). */
