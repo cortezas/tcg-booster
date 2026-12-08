@@ -95,7 +95,11 @@ export class MissionsService {
     return [...generated, ...weekly].map((m) => ({ ...m, state: missionState(m, claimed) }));
   });
 
-  readonly claimable = computed(() => this.missions().filter((m) => m.state === 'reclamar'));
+  /**
+   * Por reclamar: solo con todo cargado. A medio cargar (lo reclamado o parte del catálogo aún sin leer) salían
+   * misiones como completas que no lo eran o ya estaban cobradas («9 por canjear» y al momento 0).
+   */
+  readonly claimable = computed(() => (this.loaded() ? this.missions().filter((m) => m.state === 'reclamar') : []));
   readonly claimableCount = computed(() => this.claimable().length);
 
   readonly notice = signal<MissionNotice | null>(null);
@@ -262,6 +266,10 @@ export class MissionsService {
       return;
     }
     if (knownMissing('mission_claims')) return;
+    // Con la sesión ya restaurada: antes de eso la consulta iba sin usuario, volvía vacía y se daba por buena
+    // (todo lo reclamado volvía a salir «por reclamar»).
+    await this.auth.whenReady();
+    if (!this.auth.user()) throw new Error('Sin sesión');
     const db = await this.supabase.client();
     // PostgREST da como mucho 1000 filas: hay quien ya pasa de 1000 misiones, así que se pagina
     // (si no, las reclamadas a partir de la 1000 volvían a salir como «por reclamar» al recargar).
@@ -275,8 +283,9 @@ export class MissionsService {
         .order('mission_id')
         .range(from, from + PAGE - 1);
       if (error) {
-        if (isMissingObject(error)) markMissing('mission_claims');
-        return;
+        if (isMissingObject(error)) return markMissing('mission_claims');
+        // Sin lo reclamado no se puede saber qué falta por cobrar: mejor fallar (se reintenta) que darlo por vacío.
+        throw error;
       }
       data.push(...((rows as Row[]) ?? []));
       if (!rows || rows.length < PAGE) break;

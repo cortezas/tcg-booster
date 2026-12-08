@@ -157,6 +157,11 @@ Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. 
 
 ### Pase de temporada (`core/economy/season.ts`, `season.service.ts`, `features/season`, migración `*_season_pass.sql`)
 
+- Carga (08-12-2026): una sola carga compartida (`load()`), tras la sesión; los sobres de la temporada se piden con
+  dos reintentos y, si fallan, el nivel es provisional y se vuelve a pedir más tarde (antes un fallo dejaba la XP sin
+  los sobres: «nivel 8»). El aviso «¡Has subido al nivel N!» espera a toda la XP (`xpReady`: sobres y duelos) y el
+  nivel visto (`tb-season-seen-*`) solo sube.
+
 - **Carta exclusiva en el inventario** (08-12-2026): la carta del nivel 100 recogida (JAWS en la T2,
   `Season.card`/`cardImage`/`cardNumber`) sale en el inventario como carta de Magic con la rareza propia
   «Exclusiva» (`Card.exclusive` → `data-excl` en `<app-holo-card>` y `data-tier="exclusive"`; marco, foil y halo en rojo,
@@ -300,6 +305,10 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
     «Gema» (dieces), con enlace a tus tasadas desde los logros del perfil (`gradingStats`).
 
 ### Misiones (08-12-2026, fase 4 de «Bóveda · Tasación»; `core/missions`, `features/missions`, ruta `/misiones`)
+
+- Carga (08-12-2026): lo reclamado se lee con la sesión ya restaurada y un error ya no se da por «nada reclamado» (se
+  reintenta); «Por reclamar» (`claimable`) vale 0 hasta tenerlo todo cargado. Antes salían «9 por canjear» al entrar
+  y al momento 0.
 
 - **Motor puro** (`missions.ts`, con tests): `generateMissions` recibe el catálogo cargado (solo juegos y expansiones
   que ya tienes empezados), la colección, las doradas, las tasaciones y lo reclamado. Ids estables

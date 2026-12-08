@@ -400,7 +400,9 @@ export { boxPlatform } from '../../../core/data/platforms';
       inset: 0;
       display: grid;
       place-items: center;
-      perspective: 260cqw;
+      /* Dentro de un escenario 3D que ya pone perspectiva (ficha): \`--box-persp: none\` (dos perspectivas anidadas
+         aplanaban la caja: se veía la portada en espejo al girarla). */
+      perspective: var(--box-persp, 260cqw);
       transform-style: preserve-3d;
     }
     .case {

@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { AuthService } from '../auth/auth.service';
 import { SupabaseClientProvider } from '../auth/supabase-client';
 import { CollectionRepository } from '../collection/collection.repository';
 import { CollectionService } from '../collection/collection.service';
@@ -75,6 +76,7 @@ export interface LevelNotice {
 @Injectable({ providedIn: 'root' })
 export class SeasonService {
   private readonly supabase = inject(SupabaseClientProvider);
+  private readonly auth = inject(AuthService);
   private readonly collection = inject(CollectionService);
   private readonly extras = inject(SocialExtrasService);
   private readonly repo = inject(CollectionRepository);
@@ -225,10 +227,12 @@ export class SeasonService {
       if (!o || !this.loaded()) return;
       untracked(() => this.addOpening(digestOf(o)));
     });
-    // Aviso al subir de nivel (se recuerda el último nivel visto en este dispositivo).
+    // Aviso al subir de nivel (se recuerda el último nivel visto en este dispositivo). Solo con toda la XP cargada
+    // (sobres y duelos): con media carga salía «¡Has subido al nivel 8!» con un nivel que no era el tuyo. El nivel
+    // visto solo sube: una carga incompleta ya no lo baja (si lo bajaba, al cargar bien avisaba de una subida falsa).
     effect(() => {
       const level = this.info().level;
-      if (!this.loaded()) return;
+      if (!this.xpReady()) return;
       untracked(() => {
         const seen = readLocal<number>(SEEN_KEY, 0);
         if (seen && level > seen) {
@@ -239,29 +243,83 @@ export class SeasonService {
             if (this.notice()?.key === key) this.notice.set(null);
           }, 9000);
         }
-        if (level !== seen) writeLocal(SEEN_KEY, level);
+        if (level > seen) writeLocal(SEEN_KEY, level);
       });
     });
   }
 
-  /** Carga la temporada (una vez). */
-  async load(): Promise<void> {
+  /** Toda la XP cargada (sobres y duelos): hasta entonces no se avisa de subir de nivel. */
+  private readonly xpReady = signal(false);
+  private loading: Promise<void> | null = null;
+
+  /**
+   * Carga la temporada (una vez; las llamadas a la vez comparten la misma carga). Espera a la sesión: si se pedía antes
+   * (entrando directo en /temporada) la consulta iba sin usuario, volvía vacía y el nivel salía bajo. Si los sobres no
+   * se pueden leer, se reintenta y, mientras, el nivel es provisional (sin aviso de subida).
+   */
+  load(): Promise<void> {
+    return (this.loading ??= this.loadOnce().catch(() => {
+      this.loading = null;
+    }));
+  }
+
+  private async loadOnce(): Promise<void> {
     if (this.loaded()) return;
-    const openings = await this.collection.getOpeningDigestsSince(seasonStartMs()).catch(() => []);
-    for (const o of openings) this.addOpening(o, false);
+    await this.auth.whenReady();
+    if (this.auth.enabled && !this.auth.user()) {
+      // Sin sesión todavía: se volverá a pedir al entrar.
+      this.loading = null;
+      return;
+    }
+    const openings = await this.fetchOpenings();
+    for (const o of openings ?? []) this.addOpening(o, false);
     this.dayRaw.set(new Map(this.dayRaw()));
     this.dayStats.set(new Map(this.dayStats()));
-    this.eliteBought.set(await this.repo.getSeasonElite(SEASON.id).catch(() => false));
-    await this.extras.loadClaims().catch(() => undefined);
-    await this.loadClaims().catch(() => undefined);
+    const [elite] = await Promise.all([
+      this.repo.getSeasonElite(SEASON.id).catch(() => false),
+      this.extras.loadClaims().catch(() => undefined),
+      this.loadClaims().catch(() => undefined),
+    ]);
+    this.eliteBought.set(elite);
+    let duels: Promise<void> = Promise.resolve();
     if (this.supabase.enabled) {
-      void this.loadDuelWins();
+      duels = this.loadDuelWins();
       void this.loadTitle();
       void this.loadBack();
     } else {
       this.title.set(readLocal<string | null>(TITLE_KEY, null));
     }
     this.loaded.set(true);
+    if (openings) void duels.then(() => this.xpReady.set(true));
+    else this.retryOpenings(1);
+  }
+
+  /** Sobres de la temporada, con dos reintentos (null si no se pudieron leer). */
+  private async fetchOpenings(): Promise<OpeningDigest[] | null> {
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await this.collection.getOpeningDigestsSince(seasonStartMs());
+      } catch {
+        await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+      }
+    }
+    return null;
+  }
+
+  /** Sin sobres (fallo de red): se vuelven a pedir más tarde y se rehace la XP desde cero. */
+  private retryOpenings(n: number): void {
+    if (n > 5) return;
+    setTimeout(async () => {
+      const openings = await this.fetchOpenings();
+      if (!openings) return this.retryOpenings(n + 1);
+      this.seenIds.clear();
+      this.dayRaw.set(new Map());
+      this.dayStats.set(new Map());
+      for (const o of openings) this.addOpening(o, false);
+      this.dayRaw.set(new Map(this.dayRaw()));
+      this.dayStats.set(new Map(this.dayStats()));
+      this.xpReady.set(true);
+    }, 15_000 * n);
   }
 
   private addOpening(o: OpeningDigest, publish = true): void {

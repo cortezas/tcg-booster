@@ -591,6 +591,8 @@
 // Videojuegos: la carta dibujada (arte de Steam con su edición), con las esquinas de carta.
 .entry app-game-card {
   transform-style: preserve-3d;
+  // La perspectiva ya la pone la escena: la de la caja, anidada, la aplanaba al girarla.
+  --box-persp: none;
 }
 
 // Vinilos: accesos a Spotify, YouTube y Apple Music.

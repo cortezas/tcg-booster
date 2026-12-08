@@ -452,7 +452,8 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   de carta (filo, contorno, barridos recortados), que dejaban un rectángulo de carta detrás.
 - Ficha (08-12-2026): la caja es un cubo 3D de verdad al girarla (`.flip.is-solid`: una sola caja, sin cara de atrás;
   `preserve-3d` en toda la cadena y sin `filter`/`isolation` en `.holo__face`, que la aplanaban). El gris de «Te falta»
-  lo pinta cada cara de la caja (`--case-filter`).
+  lo pinta cada cara de la caja (`--case-filter`). Sin perspectivas anidadas (`--box-persp: none` y la carta sin
+  `perspective`): con dos, la caja se aplanaba y de espaldas se veía la portada en espejo. Igual en Inspeccionar.
 - Caja 3D (`boxed`, en `app-holo-card` con `highRes` —revelado, ficha— y en Inspeccionar con `still`): la carátula como
   un juego físico, un cubo CSS (`preserve-3d`) con portada (banda de la edición + funda de plástico), lomo con el título,
   canto, tapas y contraportada (captura, sinopsis, nota y código de barras). Se balancea sola (`case-sway`) salvo en
