@@ -88,7 +88,7 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
    - [x] `supabase/card-values.sql` con los valores de LEGO **aplicado** en producción el 08-12-2026 (con OK).
    - [x] 16 sets en 3 expansiones (Star Wars, Ciudad, Espacio clásico), AT-ST UCS de 1.065 piezas, rareza «Mítica» y
      placa de LEGO en Juegos (08-12-2026).
-   - [ ] Aplicar de nuevo `supabase/card-values.sql` (expansiones nuevas de LEGO; pedir permiso).
+   - [x] `card-values.sql` con las 3 expansiones de LEGO **aplicado** en producción el 08-12-2026 (con OK).
    - [ ] Del diseño falta: revelado propio de bolsas (rasgar cada bolsa y que caigan las piezas), inventario de
      bolsas, minifiguras y «Compartir en el muro». Más sets: descargar la biblioteca de piezas de LDraw (pedir permiso).
    - [ ] Hacer públicos (quitar `adminOnly`) LEGO, vinilos, videojuegos y CS2 si van a salir el jueves.
