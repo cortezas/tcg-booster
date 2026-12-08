@@ -58,11 +58,14 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
    - [ ] Ambiente: nieve en la portada, aviso del evento.
 2. [ ] **Tasar cartas** (estilo PSA, diseño propio): fases 1 (funda 3D) y 2 (tasar, Mis tasaciones, revelado) hechas;
    detalle en `docs/arquitectura/economia.md`. Migración `20261210000000_grading.sql` aplicada en
-   producción el 07-12-2026. Fase 3 hecha y en producción (migración `20261211000000_grading_social.sql` aplicada y
-   `notify` desplegada el 07-12). Falta: medallas de tasación.
+   producción el 07-12-2026. Fase 3 hecha (migración `20261211000000_grading_social.sql` aplicada y `notify`
+   desplegada el 07-12). La base está lista, pero **la app de la tasación solo está en `admin`** (falta subirla a
+   `main` con OK). Filtros «Tasadas» del muro y del mercadillo siempre visibles (08-12). Falta: medallas de tasación.
 3. [~] **Misiones** (fase 4, 08-12-2026, en `admin`): pantalla `/misiones` con cientos de misiones generadas del
    catálogo; detalle en `docs/arquitectura/economia.md`. Migración `20261213000000_missions.sql` aplicada en producción
-   el 08-12-2026. Falta: probar con una cuenta real, y más plantillas que piden datos nuevos (151 primeros con
+   el 08-12-2026. Ampliadas el 08-12 (paginador, ficha sin salir, techos altos según las colecciones reales, arcoíris,
+   x4, eras, copias…), «Reclamar todas», trofeos Misionero/Cazarrecompensas/Gran premio y sin tope diario
+   (`20261214000000_missions_no_daily_cap.sql`, aplicada). Solo en `admin`. Falta: subir a `main` (con OK), probar con una cuenta real, y más plantillas que piden datos nuevos (151 primeros con
    nº de Pokédex, discografías, equipos/bandas, tipo/color, evento de Navidad, sociales) y premios de sobre/título/dorso.
    - [x] Horas x2 de hits del admin (08-12-2026, en producción: `main` y migración `hit_boosts` aplicada).
 4. [ ] «Tu año en TCG Booster» (resumen estilo Wrapped), si da tiempo.
@@ -96,6 +99,9 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
 (el límite está en 3.000 al día).
 
 ## Peticiones de la gente (30-11-2026)
+
+- [x] **Inventario: miedo a convertir las buenas en polvo** (08-12-2026, en `main` = `0767db3`): desglose por rareza
+  de lo seleccionado con × por rareza, aviso de hits y «Todas las repetidas (sin hits)».
 
 - [x] **Sobres extra desde Admin** (06-12-2026, aplicado y subido ese día: `main` = `73114d0`): +500 / +1.000 sobres
   de hoy a quien quieras. Ver `docs/arquitectura/economia.md`.
