@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CatalogService } from '../../core/data/catalog.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { GameId } from '../../core/models';
-import { coverCard, dominantColor, PackHint, packHint } from '../../core/pack/pack-art';
+import { coverCard, dominantColor, PackHint, packHint, LEGO_CLOSED_BAG } from '../../core/pack/pack-art';
 import { revealOrder } from '../../core/pack/pack-opener';
 import { OpenedPack, PackService } from '../../core/pack/pack.service';
 import { AuthService } from '../../core/auth/auth.service';
@@ -266,6 +266,8 @@ export class PackOpeningPage {
   }
 
   // ── Aspecto del envoltorio ──
+  /** LEGO: lo que asoma al rasgar el sobre (bolsas cerradas, no dorsos). */
+  protected readonly closedBag = LEGO_CLOSED_BAG;
   protected readonly coverArt = signal<string | null>(null);
   protected readonly packColor = signal<string | null>(null);
   protected readonly hint = signal<PackHint>('none');

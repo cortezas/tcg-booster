@@ -625,3 +625,60 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
     },
   };
 }
+
+/** Fotos de los sets montados (vitrina): se renderizan una vez y se guardan en el dispositivo. */
+const thumbMem = new Map<string, Promise<string>>();
+export function renderSetThumb(url: string, size = 480): Promise<string> {
+  const key = `tb-lego-foto-v1-${url}`;
+  const hit = thumbMem.get(key);
+  if (hit) return hit;
+  const job = (async () => {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved) return saved;
+    } catch {
+      /* sin localStorage */
+    }
+    const T = await import('three');
+    const { LDrawLoader } = await import('three/examples/jsm/loaders/LDrawLoader.js');
+    const { LDrawConditionalLineMaterial } = await import('three/examples/jsm/materials/LDrawConditionalLineMaterial.js');
+    const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(size, size, false);
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    const scene = new T.Scene();
+    const pmrem = new T.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.add(new T.DirectionalLight(0xffffff, 1.6).translateX(1).translateY(2).translateZ(1.5), new T.HemisphereLight(0xdfe6ff, 0x1a1a22, 0.6));
+    const loader = new LDrawLoader();
+    loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
+    const model = await loader.loadAsync(url);
+    model.rotation.x = Math.PI;
+    model.traverse((c) => {
+      if ((c as THREE.LineSegments).isLineSegments) c.visible = false;
+    });
+    scene.add(model);
+    model.updateMatrixWorld(true);
+    const box = new T.Box3().setFromObject(model);
+    const c = box.getCenter(new T.Vector3());
+    const r = box.getSize(new T.Vector3()).length() / 2;
+    const cam = new T.PerspectiveCamera(32, 1, r / 50, r * 20);
+    const d = r / Math.sin(T.MathUtils.degToRad(16)) * 0.92;
+    cam.position.set(c.x + d * 0.62, c.y + d * 0.36, c.z + d * 0.7);
+    cam.lookAt(c);
+    renderer.render(scene, cam);
+    const png = renderer.domElement.toDataURL('image/png');
+    pmrem.dispose();
+    renderer.dispose();
+    scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    try {
+      localStorage.setItem(key, png);
+    } catch {
+      /* lleno: se vuelve a renderizar la próxima vez */
+    }
+    return png;
+  })();
+  thumbMem.set(key, job);
+  job.catch(() => thumbMem.delete(key));
+  return job;
+}

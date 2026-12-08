@@ -26,6 +26,7 @@ import { DragonBallFwAdapter } from './adapters/dragon-ball-fw/dragon-ball-fw.ad
 import { AnimeAdapter } from './adapters/anime/anime.adapter';
 import { VinilosAdapter } from './adapters/vinilos/vinilos.adapter';
 import { VideojuegosAdapter } from './adapters/videojuegos/videojuegos.adapter';
+import { LegoAdapter } from './adapters/lego/lego.adapter';
 import { ComicsAdapter } from './adapters/comics/comics.adapter';
 
 /**
@@ -36,7 +37,7 @@ import { ComicsAdapter } from './adapters/comics/comics.adapter';
 export class CatalogService {
   private readonly http = inject(HttpClient);
   private readonly adapters = new Map<GameId, GameDataAdapter>(
-    [inject(PokemonAdapter), inject(OnePieceAdapter), inject(MagicAdapter), inject(YugiohAdapter), inject(RiftboundAdapter), inject(StarWarsUnlimitedAdapter), inject(LorcanaAdapter), inject(GundamAdapter), inject(FootballAdapter), inject(NbaAdapter), inject(LolAdapter), inject(ToppsNbaAdapter), inject(DigimonAdapter), inject(WweAdapter), inject(DragonBallFwAdapter), inject(ComicsAdapter), inject(AnimeAdapter), inject(Cs2Adapter), inject(VinilosAdapter), inject(VideojuegosAdapter)].map(
+    [inject(PokemonAdapter), inject(OnePieceAdapter), inject(MagicAdapter), inject(YugiohAdapter), inject(RiftboundAdapter), inject(StarWarsUnlimitedAdapter), inject(LorcanaAdapter), inject(GundamAdapter), inject(FootballAdapter), inject(NbaAdapter), inject(LolAdapter), inject(ToppsNbaAdapter), inject(DigimonAdapter), inject(WweAdapter), inject(DragonBallFwAdapter), inject(ComicsAdapter), inject(AnimeAdapter), inject(Cs2Adapter), inject(VinilosAdapter), inject(VideojuegosAdapter), inject(LegoAdapter)].map(
       (a) => [a.gameId, a] as const,
     ),
   );

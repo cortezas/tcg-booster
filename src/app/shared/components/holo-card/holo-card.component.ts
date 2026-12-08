@@ -37,6 +37,8 @@ export interface HoloCardData {
   vinyl?: VinylInfo;
   /** Videojuego: se dibuja con `<app-game-card>` (arte de Steam con su edición). */
   videogame?: VideoGameInfo;
+  /** Bolsa de LEGO: se pinta como bolsa (sin marco ni brillo de carta). */
+  bloques?: unknown;
   typeLine?: string;
   subtypes?: string[];
   /** Ficha técnica: la contraportada del vinilo y la trasera de la caja sacan de aquí sus datos. */
@@ -91,6 +93,7 @@ function offscreenObserver(): IntersectionObserver | null {
     '[attr.data-stars]': 'golden() || null',
     '[class.is-foil]': 'hasFoil()',
     '[class.is-vinyl]': '!!vinylCard()',
+    '[class.is-bag]': '!!card().bloques',
     '[class.is-boxed]': '!!card().videogame && highRes()',
     '[class.is-interactive]': 'interactive()',
     '[class.is-landscape]': 'isLandscape()',

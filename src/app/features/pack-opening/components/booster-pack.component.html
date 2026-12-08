@@ -39,7 +39,14 @@
       <div class="pack__cards" aria-hidden="true">
         <!-- Dorsos reales del juego (o el propio si no hay imagen), no siluetas. -->
         @for (k of [0, 1, 2]; track k) {
-          <span><app-card-back [gameId]="gameId()" /></span>
+          <span>
+            @if (peekImage(); as peek) {
+              <!-- LEGO: asoman bolsas cerradas (sin número), no dorsos de carta. -->
+              <img class="pack__peek" [src]="peek" alt="" draggable="false" />
+            } @else {
+              <app-card-back [gameId]="gameId()" />
+            }
+          </span>
         }
       </div>
 

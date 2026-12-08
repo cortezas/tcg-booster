@@ -1452,3 +1452,48 @@ label.btn:focus-within {
     outline-offset: 2px;
   }
 }
+
+// LEGO: el set de la bolsa y el acceso a montarlo.
+.lego-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block: 0 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text);
+  text-decoration: none;
+  &__t {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    .num {
+      font-family: var(--font-mono);
+    }
+  }
+  &__cta {
+    flex: none;
+    min-height: 40px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    border: 1px dashed var(--line-dash);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    &.on {
+      border: 0;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+}

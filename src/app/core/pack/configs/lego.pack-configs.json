@@ -1,0 +1,18 @@
+{
+  "gameId": "lego",
+  "default": {
+    "id": "lego-sobre",
+    "name": "Sobre de LEGO (3 bolsas)",
+    "slots": [
+      { "label": "Bolsas", "count": 2, "weights": { "Común": 5, "Poco común": 3, "Rara": 1 }, "fallback": ["Común"] },
+      {
+        "label": "Bolsa especial",
+        "count": 1,
+        "weights": { "Poco común": 5, "Rara": 4, "Holo": 2, "Ultra rara": 1 },
+        "fallback": ["Rara", "Poco común", "Común"]
+      }
+    ]
+  },
+  "eras": {},
+  "expansions": {}
+}

@@ -468,7 +468,27 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   3D se aplana dentro de `holo__face` y la cara de atrás de la ficha es otro elemento (07-12-2026). La contraportada
   lleva el logo de la consola en una placa con el color de la franja (las carátulas de Wikipedia no tienen franja).
 
-### Bloques (prueba técnica, 08-12-2026; `features/bloques`, ruta `/bloques` sin enlace)
+### LEGO (colección, solo admin, 08-12-2026; montaje en `features/bloques`, ruta `/montar/:set`)
+
+- Colección como cualquier otra: juego `lego` (categoría «Juguetes», `adminOnly`), `LegoAdapter` (TCGCSV), expansión
+  «Serie 1» generada por `npx tsx scripts/generate-bloques.ts` (`src/assets/data/lego/`, SVG de cada bolsa en
+  `public/bloques/bolsas/` y la bolsa cerrada genérica `bolsa.svg`). Cada set se reparte en bolsas = «cartas»
+  (`Card.bloques`: set, bolsa n de m, piezas, tema, archivo `.mpd`): `bagCount` = piezas/15 (2–6) y la rareza va por
+  tamaño (`bagRarity`: ≥200 Ultra rara, ≥100 Holo, ≥55 Rara, ≥35 Poco común). Sobre `lego-sobre` de 3 bolsas
+  (`lego.pack-configs.json`). Valores de polvo y tienda en `scripts/economy-games.ts` → `card-values.sql`.
+- Las bolsas se pintan como bolsas, no como cartas: `<app-holo-card>` con `is-bag` (sin marco, brillo ni reflejo), la
+  rejilla de la colección con `.cell.bag`, el sobre con la bolsa cerrada de portada (`coverCard` → `LEGO_CLOSED_BAG`)
+  y asomando al rasgar (`peekImage` de `<app-booster-pack>`), y en el revelado la cara de atrás es la misma bolsa.
+- Con todas las bolsas de un set (`core/data/lego.ts`: `legoSets`, `bagProgress`) se desbloquea `/montar/<set>`; sin
+  ellas se ve el modelo entero girando, las bolsas que faltan y «Abrir sobres de LEGO». La ficha de cada bolsa enlaza
+  al montaje («Tus bolsas x/y»), sin mercado y con el crédito de LDraw. Misión «Junta las bolsas de <set>» por set
+  (`lego:<juego>:<set>`), con atajo «Montar <set>» al completarla.
+- **Vitrina** (`/vitrina`, menú lateral, de momento solo admin): baldas por tema a todo el ancho con lo montado (foto
+  3D, abre un visor), a medias, listo para montar y en silueta lo que falta (`shelfState`). Pensada para que entren
+  más cosas además de LEGO. La foto de cada set sale de `renderSetThumb` (caché en `localStorage`).
+- `/bloques` redirige a `/vitrina`.
+
+#### Montaje en 3D (prueba técnica del 08-12-2026)
 
 - three.js (`three` 0.171, solo con `import()` dinámico en `bloques-viewer.ts`) + `LDrawLoader`: modelos LDraw
   empaquetados (`public/bloques/*.mpd`, con las piezas y los colores dentro; de los ejemplos de three.js r171, LDraw.org

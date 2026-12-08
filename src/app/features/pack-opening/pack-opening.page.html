@@ -150,6 +150,7 @@
               [cardCount]="p.cards.length"
               [color]="packColor() ?? accent()"
               [artUrl]="coverArt()"
+              [peekImage]="gameId() === 'lego' ? closedBag : null"
               [hint]="hint()"
               [hintTier]="bestTier()"
               [fanTiers]="sealedPack() ? [] : fanTiers()"

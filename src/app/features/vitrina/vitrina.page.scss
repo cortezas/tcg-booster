@@ -1,0 +1,312 @@
+// Vitrina (diseño de Claude Design: baldas por tema, listón con sombra, siluetas de lo que falta).
+.vt {
+  // A todo el ancho (no el tope de 1200 px de `.page`): las baldas aprovechan la pantalla.
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  &__t {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  &__group {
+    margin: 8px 0 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--text-faint);
+    font-weight: 700;
+  }
+  &__shelf {
+    margin-top: 6px;
+    position: relative;
+  }
+  &__st {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    .num {
+      margin-left: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+  }
+  &__empty {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 28px 16px;
+    text-align: center;
+  }
+  &__credit {
+    margin-top: 24px;
+    a {
+      color: inherit;
+    }
+  }
+}
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.dim {
+  color: var(--text-dim);
+}
+.small {
+  font-size: 12px;
+}
+
+// Balda: los sets se apoyan en el listón; en el móvil se desliza en horizontal.
+.row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-right: calc(-1 * var(--page-pad, 16px));
+  padding-right: var(--page-pad, 16px);
+  touch-action: pan-x pan-y;
+  padding-bottom: 6px;
+  // El listón de la balda: va debajo de los modelos y se alarga con la fila al deslizar.
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.45), transparent) 0 138px / 100% 14px no-repeat local,
+    linear-gradient(180deg, #30343f, #1c1f27) 0 124px / 100% 14px no-repeat local;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.sl {
+  flex: none;
+  width: 148px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+
+  &__img {
+    position: relative;
+    height: 130px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 6px;
+    img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      margin-bottom: -18px;
+      filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.55));
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+  }
+  &__sk {
+    width: 110px;
+    height: 90px;
+    border-radius: 14px;
+  }
+  &__b {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  &__n {
+    margin-top: 22px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  &__r {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+    &--go {
+      color: var(--text);
+      font-weight: 600;
+    }
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tier);
+  }
+  .bar {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    overflow: hidden;
+    span {
+      display: block;
+      height: 100%;
+      background: var(--text);
+    }
+  }
+  &:hover img {
+    transform: translateY(-4px);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+    border-radius: 12px;
+  }
+  // Lo que te falta: el modelo como silueta en tinta.
+  &.is-miss {
+    .sl__img img {
+      filter: brightness(0) invert(0.09) drop-shadow(0 0 1px #2e323c);
+      opacity: 0.9;
+    }
+    .sl__n {
+      color: var(--text-dim);
+    }
+  }
+}
+
+// Ver en grande.
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgb(0 0 0 / 0.6);
+}
+.sheet {
+  position: fixed;
+  z-index: 71;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px 24px 0 0;
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+
+  &__stage {
+    position: relative;
+    height: min(52dvh, 420px);
+    background: radial-gradient(ellipse 70% 55% at 50% 55%, #1a1e27 0%, var(--bg) 75%);
+    touch-action: none;
+  }
+  &__cv {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  &__x {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgb(22 25 32 / 0.9);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 3px;
+    }
+  }
+  &__hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+    pointer-events: none;
+  }
+  &__info {
+    padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  &__chip {
+    align-self: flex-start;
+  }
+  &__t {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  &__rec {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    b {
+      font-size: 20px;
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .row {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-right: 0;
+    padding-right: 0;
+    gap: 20px 24px;
+  }
+  .sl {
+    width: 170px;
+  }
+  // En el ordenador, un diálogo centrado (sin transform: ver CLAUDE.md, trampas).
+  .sheet {
+    inset: 0;
+    margin: auto;
+    width: min(880px, 92vw);
+    height: fit-content;
+    max-height: 88vh;
+    flex-direction: row;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    &__stage {
+      flex: 1;
+      height: 520px;
+    }
+    &__info {
+      width: 300px;
+      justify-content: center;
+      padding: 24px;
+    }
+  }
+}

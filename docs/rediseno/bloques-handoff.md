@@ -3,8 +3,9 @@
 > **Cómo se ha adaptado a la app (08-12-2026):** los tokens del diseño se mapean a los de «Bóveda nocturna» que ya
 > existen (`--ink-*` → `--bg*`, `--pearl*` → `--text*`/`--accent`, `--line-*` → `--border*`, rarezas → `--tier-*`);
 > solo se añaden `--fit`, `--fit-fill` y `--line-dash` en `src/styles.scss`. Fuentes autoalojadas (no Google Fonts).
-> La barra de pestañas es la de la app, no la del diseño. Hecho: **Montarlo yo** y **Ver montaje** (`/bloques`).
-> Falta: ficha, revelado, vitrina e inventario (necesitan la colección de verdad: bolsas y minifiguras).
+> La barra de pestañas es la de la app, no la del diseño. En la app se llama **LEGO**. Hecho: **Montarlo yo** y
+> **Ver montaje** (`/montar/<set>`), ficha bloqueada, la bolsa cerrada (rejilla, sobre y revelado) y la **Vitrina**
+> (`/vitrina`, página propia del menú lateral). Falta: revelado con piezas cayendo, inventario de bolsas y minifiguras.
 
 Diseño completo en Claude Design: https://claude.ai/artifact/AQvCUJnYUvgyWF2438mZyo
 (23 pantallas + 1 componente. Los archivos fuente `.dc.html` van en la carpeta `diseno/` de este paquete: valores exactos de espaciados, tamaños y textos.)

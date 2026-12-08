@@ -39,6 +39,8 @@ export interface Card {
   cs2?: Cs2Info;
   /** Vinilo (`scripts/ingest-vinyl.ts`): se dibuja como un disco con la portada (`<app-vinyl>`). */
   vinyl?: VinylInfo;
+  /** Bloques: bolsa de un set (`scripts/generate-bloques.ts`); con todas las bolsas se monta en `/montar/<set>`. */
+  bloques?: BloquesInfo;
   /** Videojuegos: edición y arte de Steam; se dibuja con `<app-game-card>`. */
   videogame?: VideoGameInfo;
   /**
@@ -46,6 +48,19 @@ export interface Card {
    * en rojo (`data-excl` en `<app-holo-card>`, estilos en `styles.scss`).
    */
   exclusive?: boolean;
+}
+
+export interface BloquesInfo {
+  set: string;
+  setName: string;
+  /** Número del set original (referencia). */
+  number: string;
+  bag: number;
+  bags: number;
+  pieces: number;
+  theme: string;
+  /** Modelo LDraw empaquetado (`public/bloques/*.mpd`). */
+  file: string;
 }
 
 /** Acabado del vinilo (la rareza) y color del disco en los de color. */

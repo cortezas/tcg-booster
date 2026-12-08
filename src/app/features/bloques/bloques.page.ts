@@ -1,46 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
+import { CatalogService } from '../../core/data/catalog.service';
+import { LegoSet, bagProgress, loadLegoSets } from '../../core/data/lego';
+import { CollectionService } from '../../core/collection/collection.service';
+import { BloquesSave, bestKey, clock, readBest, readSave, saveKey } from './bloques-save';
 import { BloquesViewer, TrayItem, YAW_TOLERANCE, createBloquesViewer } from './bloques-viewer';
 
-interface BloquesSet {
-  id: string;
-  name: string;
-  number: string;
-  file: string;
-}
+export { clock, readSave } from './bloques-save';
 
 type Mode = 'ver' | 'montar';
-
-/** Sets de la prueba (modelos de LDraw.org que trae three.js en sus ejemplos; CC BY 2.0). */
-const SETS: BloquesSet[] = [
-  { id: 'xwing', name: 'Caza estelar', number: '30051', file: 'bloques/30051-xwing-mini.mpd' },
-  { id: 'radar', name: 'Camión radar', number: '889', file: 'bloques/889-camion-radar.mpd' },
-  { id: 'faro', name: 'Faro', number: '30023', file: 'bloques/30023-faro.mpd' },
-];
-
-/** Set a medias (localStorage, por set): piezas colocadas y tiempo. */
-export interface BloquesSave {
-  placed: number[];
-  ms: number;
-}
-const saveKey = (id: string) => `tb-bloques-${id}`;
-const bestKey = (id: string) => `tb-bloques-best-${id}`;
-export function readSave(id: string): BloquesSave | null {
-  try {
-    const v = JSON.parse(localStorage.getItem(saveKey(id)) ?? 'null') as BloquesSave | null;
-    return v && Array.isArray(v.placed) && v.placed.length ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Tiempo «m:ss». */
-export function clock(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
 
 /** Tiempo para lectores de pantalla: «2 minutos 41 segundos». */
 export function clockLong(ms: number): string {
@@ -84,8 +54,21 @@ const SPEEDS = [1, 2, 0.5] as const;
   },
 })
 export class BloquesPage {
-  protected readonly sets = SETS;
-  protected readonly current = signal<BloquesSet>(SETS[0]);
+  /** Set de la URL (`/montar/<set>`). */
+  readonly set = input<string>();
+  private readonly catalog = inject(CatalogService);
+  protected readonly collection = inject(CollectionService);
+  private readonly router = inject(Router);
+  protected readonly sets = signal<LegoSet[]>([]);
+  protected readonly expansionId = signal('');
+  protected readonly current = computed((): LegoSet | null => this.sets().find((s) => s.id === this.set()) ?? this.sets()[0] ?? null);
+  /** Bolsas que tienes del set: sin todas, «Montarlo yo» y «Ver montaje» están bloqueados. */
+  protected readonly bags = computed(() => {
+    const s = this.current();
+    const entries = this.collection.entries();
+    return bagProgress(s?.bagIds ?? [], (id) => entries.get(id)?.count ?? 0);
+  });
+  protected readonly unlocked = computed(() => !!this.current() && this.bags().missing === 0);
   protected readonly mode = signal<Mode>('montar');
   protected readonly loading = signal(true);
   protected readonly status = signal('');
@@ -158,10 +141,17 @@ export class BloquesPage {
   private loadId = 0;
 
   constructor() {
+    loadLegoSets(this.catalog)
+      .then(({ sets, expansionId }) => {
+        this.sets.set(sets);
+        this.expansionId.set(expansionId);
+      })
+      .catch(() => this.error.set('No se pudo cargar la colección.'));
     effect(() => {
       const set = this.current();
+      const open = this.unlocked();
       const canvas = this.canvas().nativeElement;
-      untracked(() => void this.load(set, canvas));
+      if (set) untracked(() => void this.load(set, canvas, open));
     });
     inject(DestroyRef).onDestroy(() => {
       this.persist();
@@ -183,10 +173,10 @@ export class BloquesPage {
     this.viewer?.resize();
   }
 
-  private async load(set: BloquesSet, canvas: HTMLCanvasElement): Promise<void> {
+  private async load(set: LegoSet, canvas: HTMLCanvasElement, open = true): Promise<void> {
     const id = ++this.loadId;
     this.saved.set(readSave(set.id));
-    this.best.set(Number(localStorage.getItem(bestKey(set.id))) || null);
+    this.best.set(readBest(set.id));
     this.stop();
     this.stopClock();
     this.setHelp(false);
@@ -201,7 +191,12 @@ export class BloquesPage {
       this.steps.set(v.steps);
       this.pieces.set(v.pieces);
       this.onResize();
-      if (this.mode() === 'montar') this.startBuild();
+      if (!open) {
+        // Bloqueado: el set montado, quieto y girando despacio (como la foto de la caja).
+        v.stopBuild();
+        v.setAutoRotate(true);
+        this.step.set(v.steps - 1);
+      } else if (this.mode() === 'montar') this.startBuild();
       else this.startWatch();
     } catch {
       if (id === this.loadId) this.error.set('No se pudo cargar el modelo 3D.');
@@ -211,14 +206,15 @@ export class BloquesPage {
   }
 
   protected retry(): void {
-    this.load(this.current(), this.canvas().nativeElement);
+    const s = this.current();
+    if (s) this.load(s, this.canvas().nativeElement, this.unlocked());
   }
 
-  protected pick(s: BloquesSet): void {
+  protected pick(s: LegoSet): void {
     this.menu.set(false);
-    if (s.id === this.current().id) return;
+    if (s.id === this.current()?.id) return;
     this.persist();
-    this.current.set(s);
+    this.router.navigate(['/montar', s.id]);
   }
 
   protected setMode(m: Mode): void {
@@ -312,8 +308,8 @@ export class BloquesPage {
     this.setHelp(false);
     this.viewer.setAutoRotate(false);
     this.viewer.startBuild();
-    const save = fresh ? null : readSave(this.current().id);
-    if (fresh) localStorage.removeItem(saveKey(this.current().id));
+    const save = fresh ? null : readSave(this.current()!.id);
+    if (fresh) localStorage.removeItem(saveKey(this.current()!.id));
     this.baseMs = save?.ms ?? 0;
     this.baseMsSig.set(this.baseMs);
     if (save) this.viewer.restore(save.placed);
@@ -328,12 +324,12 @@ export class BloquesPage {
 
   /** Guarda el set a medias (se llama al colocar cada pieza y al salir). */
   protected persist(): void {
-    if (!this.viewer || this.mode() !== 'montar' || this.done()) return;
+    if (!this.viewer || !this.current() || !this.unlocked() || this.mode() !== 'montar' || this.done()) return;
     const placed = this.viewer.placedIndices();
     if (!placed.length) return;
     const ms = this.baseMs + (this.startedAt() ? Date.now() - this.startedAt()! : 0);
     const save: BloquesSave = { placed, ms };
-    localStorage.setItem(saveKey(this.current().id), JSON.stringify(save));
+    localStorage.setItem(saveKey(this.current()!.id), JSON.stringify(save));
     this.saved.set(save);
   }
 
@@ -349,12 +345,12 @@ export class BloquesPage {
       this.done.set(true);
       const total = this.baseMs + (this.startedAt() ? Date.now() - this.startedAt()! : 0);
       this.finalTime.set(total);
-      localStorage.removeItem(saveKey(this.current().id));
+      localStorage.removeItem(saveKey(this.current()!.id));
       this.saved.set(null);
       const prev = this.best();
       this.prevBest.set(prev);
       if (!prev || total < prev) {
-        localStorage.setItem(bestKey(this.current().id), String(total));
+        localStorage.setItem(bestKey(this.current()!.id), String(total));
         this.best.set(total);
         this.newBest.set(true);
       }
@@ -510,7 +506,7 @@ export class BloquesPage {
 
   // ── Teclado ──
   protected onKey(e: KeyboardEvent): void {
-    if (this.mode() !== 'montar' || this.done()) return;
+    if (!this.unlocked() || this.mode() !== 'montar' || this.done()) return;
     const t = e.target as HTMLElement | null;
     if (t?.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'range') return;
     const k = e.key.toLowerCase();

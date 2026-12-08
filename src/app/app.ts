@@ -65,6 +65,7 @@ const GROUP_LABEL: Record<NavGroupId, string> = { play: 'Jugar', community: 'Com
 const ICONS = {
   games: 'M4 3h11v15H4zM18 6.5l2 .6-3.6 12.6-7.5-2.1',
   inv: 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
+  shelf: 'M4 3h16v18H4zM4 9.5h16M4 15.5h16M8 7.5v2M12 13v2.5M15.5 19v2',
   social: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M19 8a3 3 0 0 1 0 6',
   pass: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z',
   shop: 'M6 3h12l-1 4H7zM7 7v14h10V7M9 12h6',
@@ -1008,6 +1009,8 @@ export class App {
       { label: 'Buscar cartas', icon: ICONS.search, group: 'play', path: '/buscar' },
       { label: 'Contratos', icon: ICONS.contract, group: 'play', path: '/contratos' },
     ];
+    // Vitrina (08-12-2026): sets de LEGO montados y lo que vaya entrando; en pruebas, solo el admin.
+    if (this.auth.isAdmin()) items.splice(2, 0, { label: 'Vitrina', icon: ICONS.shelf, group: 'play', path: '/vitrina' });
     if (social) {
       items.push(
         { label: 'Social', icon: ICONS.social, group: 'community', path: '/social', tab: 3, badge: pending, notTabs: ['cambios', 'duelos', 'mercadillo'] },

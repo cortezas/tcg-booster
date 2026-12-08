@@ -260,9 +260,16 @@ export const SHOWCASE: Partial<Record<GameId, readonly (readonly ShowcaseCard[])
       steam('vg-367520-deluxe', 'Hollow Knight', 'Edición Deluxe', 367520),
     ],
   ],
+  // LEGO: bolsas de los sets (`scripts/generate-bloques.ts`).
+  lego: [[bolsa('bq-radar-2', 'Camión radar · Bolsa 2', 'Poco común'), bolsa('bq-xwing-1', 'Caza estelar · Bolsa 1', 'Rara'), bolsa('bq-faro-1', 'Faro · Bolsa 1', 'Común')]],
   // Juegos automáticos: sus mejores cartas (generado).
   ...Object.fromEntries(AUTO_GAMES.filter((g) => g.showcase.length).map((g) => [g.id, g.showcase])),
 };
+
+function bolsa(id: string, name: string, rarity: string): ShowcaseCard {
+  const url = `bloques/bolsas/${id}.svg`;
+  return { id, name, rarity, imageSmall: url, imageLarge: url };
+}
 
 function wwe(id: string, name: string, rarity: string, cardsightId: string): ShowcaseCard {
   const url = cardsightBase(environment.supabase.url) + cardsightId;

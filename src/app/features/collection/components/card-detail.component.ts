@@ -38,6 +38,7 @@ import { GradingRevealComponent } from '../../grading/grading-reveal.component';
 import { GradingSheetComponent, GradingSheetMode } from '../../grading/grading-sheet.component';
 import { WILDCARD_NAME, wildcardFor } from '../../../core/economy/season';
 import { SeasonService } from '../../../core/economy/season.service';
+import { bagProgress, legoBagIds } from '../../../core/data/lego';
 import { Card, CollectionEntry, GameId, RarityTier, tierScore } from '../../../core/models';
 import { extrasErrorMessage, SocialExtrasService } from '../../../core/social/extras.service';
 import { SocialService } from '../../../core/social/social.service';
@@ -290,7 +291,7 @@ export class CardDetailComponent {
     loader: ({ params }) => this.info.prices(params.game, params.exp),
   });
   /** Juegos sin precio de mercado (cómics y anime): en su lugar, fecha o datos de la carta. */
-  protected readonly noMarket = computed(() => this.gid() === 'comics' || this.gid() === 'anime' || this.gid() === 'vinilos' || this.gid() === 'videojuegos');
+  protected readonly noMarket = computed(() => this.gid() === 'comics' || this.gid() === 'anime' || this.gid() === 'vinilos' || this.gid() === 'videojuegos' || this.gid() === 'lego');
   protected readonly marketSource = computed(() =>
     this.gid() === 'pokemon' || this.gid() === 'magic' ? 'Cardmarket' : 'Mercado · TCGplayer aprox.',
   );
@@ -543,6 +544,14 @@ export class CardDetailComponent {
   protected readonly cost = computed(() => this.values.craft(this.valueRef()));
   protected readonly dust = computed(() => this.collection.wallet().dust);
   protected readonly enoughDust = computed(() => this.dust() >= this.cost());
+
+  // ── LEGO: bolsas del set de esta bolsa (con todas, se monta) ──
+  protected readonly legoBags = computed(() => {
+    const b = this.card().bloques;
+    if (!b) return null;
+    const entries = this.collection.entries();
+    return bagProgress(legoBagIds(b), (id) => entries.get(id)?.count ?? 0);
+  });
 
   // ── Premio por completar la expansión: copias a mitad de precio ──
   private readonly expCards = resource({

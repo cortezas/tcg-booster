@@ -82,8 +82,13 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
      paso, y modo «Montarlo yo» (pieza en 3D en la mano, girarla hasta su sentido, cronómetro, récord, se guarda a
      medias) (08-12-2026). Prompt para Claude Design en `docs/rediseno/prompts-claude-design-bloques.md`.
    - [x] Diseño de Claude Design (`docs/rediseno/bloques-handoff.md`) aplicado a Montarlo yo y Ver montaje (08-12-2026).
-   - [ ] Ficha, revelado de bolsas, vitrina e inventario: necesitan la colección de verdad (bolsas en los sobres,
-     minifiguras). Decidir cómo salen las bolsas antes de montarlas. «Compartir en el muro» pendiente de diseño.
+   - [x] LEGO como colección (08-12-2026, solo admin): bolsas en el «Sobre de LEGO», ficha con «Tus bolsas x/y»,
+     `/montar/<set>` bloqueado hasta tener todas, misiones por set y **Vitrina** en el menú lateral. Las bolsas se ven
+     como bolsas (rejilla, sobre, revelado). Ver `docs/arquitectura/juegos.md` → LEGO.
+   - [ ] Aplicar `supabase/card-values.sql` en producción (valores de LEGO; pedir permiso).
+   - [ ] Del diseño falta: revelado propio de bolsas (rasgar cada bolsa y que caigan las piezas), inventario de
+     bolsas, minifiguras y «Compartir en el muro». Más sets: descargar la biblioteca de piezas de LDraw (pedir permiso).
+   - [ ] Hacer públicos (quitar `adminOnly`) LEGO, vinilos, videojuegos y CS2 si van a salir el jueves.
 5. [ ] Tocadiscos y estantería (pinchar tus vinilos, cajas de videojuegos en una estantería 3D).
 
 ## Prioridades (el usuario, 03-12-2026) — por este orden

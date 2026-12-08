@@ -20,7 +20,7 @@ export const GRADING_CONFIG = {
   /** Desde esta nota sale sola en el muro (fase 3). */
   wallFrom: 9 as Grade,
   /** Juegos que no se tasan (no son cartas). */
-  excludedGames: ['vinilos', 'videojuegos', 'cs2'] as readonly string[],
+  excludedGames: ['vinilos', 'videojuegos', 'cs2', 'lego'] as readonly string[],
   /** Hace falta al menos esta cantidad de copias: la del álbum no se toca, se tasa una repetida. */
   minCopies: 2,
 } as const;

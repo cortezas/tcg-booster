@@ -4907,6 +4907,9 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('videojuegos','playstation-4-5','Steelbook',15000,61),
 ('videojuegos','playstation-4-5','Edición coleccionista',40000,105),
 ('videojuegos','playstation-4-5','Edición reserva',1500,10),
+('lego','serie-1','Común',150,11),
+('lego','serie-1','Poco común',200,15),
+('lego','serie-1','Rara',500,37),
 ('cs2','fever-case','Excepcional',830000,1175),
 ('cs2','fever-case','Encubierto',26000,955),
 ('cs2','fever-case','Clasificado',7700,286),
@@ -5006,11 +5009,11 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('cs2','spectrum-case','Encubierto',26000,955),
 ('cs2','spectrum-case','Clasificado',7700,286),
 ('cs2','spectrum-case','Restringido',2600,96),
-('cs2','spectrum-case','Grado militar',720,27),
+('cs2','spectrum-case','Grado militar',720,27);
+insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
 ('cs2','glove-case','Excepcional',760000,1175),
 ('cs2','glove-case','Encubierto',26000,955),
-('cs2','glove-case','Clasificado',7700,286);
-insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('cs2','glove-case','Clasificado',7700,286),
 ('cs2','glove-case','Restringido',2600,96),
 ('cs2','glove-case','Grado militar',720,27),
 ('cs2','gamma-2-case','Excepcional',830000,1175),
@@ -6007,11 +6010,11 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('final-fantasy','OP2','Common',500,2),
 ('final-fantasy','OP2','Rare',1800,8),
 ('final-fantasy','OP2','Legend',420000,1879),
-('dragon-ball-masters','BT32','Common',610,2),
+('dragon-ball-masters','BT32','Common',610,2);
+insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
 ('dragon-ball-masters','BT32','Uncommon',1100,4),
 ('dragon-ball-masters','BT32','Special Leader Rare',360000,1346),
-('dragon-ball-masters','BT32','Rare',1500,5);
-insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('dragon-ball-masters','BT32','Rare',1500,5),
 ('dragon-ball-masters','BT32','Special Rare',110000,409),
 ('dragon-ball-masters','BT32','Super Rare',23000,85),
 ('dragon-ball-masters','BT32','Concept Rare',830000,2825),
@@ -7008,11 +7011,11 @@ insert into public.card_values (game_id, expansion_id, rarity, craft, dust) valu
 ('shadowverse-evolve','BP03','Ultimate',830000,4115),
 ('shadowverse-evolve','CP01','Legendary',20000,108),
 ('shadowverse-evolve','CP01','Gold',570,4),
-('shadowverse-evolve','CP01','Silver',520,3),
+('shadowverse-evolve','CP01','Silver',520,3);
+insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
 ('shadowverse-evolve','CP01','Bronze',380,2),
 ('shadowverse-evolve','CP01','Super Legendary',65000,354),
-('shadowverse-evolve','CP01','Special',570000,3000);
-insert into public.card_values (game_id, expansion_id, rarity, craft, dust) values
+('shadowverse-evolve','CP01','Special',570000,3000),
 ('shadowverse-evolve','CSD01','Legendary',1000,17),
 ('shadowverse-evolve','CSD01','Silver',230,4),
 ('shadowverse-evolve','CSD01','Bronze',210,3),
@@ -11317,6 +11320,10 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('videojuegos','playstation-4-5','mega',4000),
 ('videojuegos','playstation-4-5','gold',5000),
 ('videojuegos','playstation-4-5','legend',14000),
+('lego','serie-1','hit',1000),
+('lego','serie-1','mega',4000),
+('lego','serie-1','gold',5000),
+('lego','serie-1','legend',10000),
 ('cs2','fever-case','hit',2700),
 ('cs2','fever-case','mega',6600),
 ('cs2','fever-case','gold',12000),
@@ -11828,12 +11835,12 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('flesh-and-blood','TCC','hit',6200),
 ('flesh-and-blood','TCC','mega',12000),
 ('flesh-and-blood','TCC','gold',6200),
-('flesh-and-blood','TCC','legend',10000),
+('flesh-and-blood','TCC','legend',10000);
+insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('flesh-and-blood','DTD','hit',5200),
 ('flesh-and-blood','DTD','mega',10000),
 ('flesh-and-blood','DTD','gold',34000),
-('flesh-and-blood','DTD','legend',250000);
-insert into public.shop_values (game_id, expansion_id, kind, price) values
+('flesh-and-blood','DTD','legend',250000),
 ('flesh-and-blood','OUT','hit',5200),
 ('flesh-and-blood','OUT','mega',10000),
 ('flesh-and-blood','OUT','gold',34000),
@@ -12829,12 +12836,12 @@ insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('force-of-will','DBV','hit',1300),
 ('force-of-will','DBV','mega',4500),
 ('force-of-will','DBV','gold',5000),
-('force-of-will','DBV','legend',10000),
+('force-of-will','DBV','legend',10000);
+insert into public.shop_values (game_id, expansion_id, kind, price) values
 ('vanguard','DZ-BT17','hit',1200),
 ('vanguard','DZ-BT17','mega',4300),
 ('vanguard','DZ-BT17','gold',190000),
-('vanguard','DZ-BT17','legend',190000);
-insert into public.shop_values (game_id, expansion_id, kind, price) values
+('vanguard','DZ-BT17','legend',190000),
 ('vanguard','DZ-TB03','hit',1400),
 ('vanguard','DZ-TB03','mega',4600),
 ('vanguard','DZ-TB03','gold',35000),
@@ -13843,6 +13850,7 @@ insert into public.expansion_sizes (game_id, expansion_id, cards) values
 ('videojuegos','playstation-3',124),
 ('videojuegos','xbox-one-series',101),
 ('videojuegos','playstation-4-5',89),
+('lego','serie-1',9),
 ('cs2','fever-case',69),
 ('cs2','gallery-case',30),
 ('cs2','kilowatt-case',30),
@@ -13970,9 +13978,9 @@ insert into public.expansion_sizes (game_id, expansion_id, cards) values
 ('flesh-and-blood','MST',254),
 ('flesh-and-blood','HVY',251),
 ('flesh-and-blood','EVO',253),
-('flesh-and-blood','TCC',105),
-('flesh-and-blood','DTD',252);
+('flesh-and-blood','TCC',105);
 insert into public.expansion_sizes (game_id, expansion_id, cards) values
+('flesh-and-blood','DTD',252),
 ('flesh-and-blood','OUT',224),
 ('flesh-and-blood','DYN',264),
 ('flesh-and-blood','UPR',232),

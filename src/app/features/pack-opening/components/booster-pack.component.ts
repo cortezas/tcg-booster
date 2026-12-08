@@ -63,6 +63,8 @@ export class BoosterPackComponent {
   readonly color = input('#ff8a5b');
   /** Imagen de la carta de portada (se recorta su ventana de ilustración). */
   readonly artUrl = input<string | null>(null);
+  /** Imagen que asoma al rasgar en vez del dorso de carta (LEGO: una bolsa cerrada sin número). */
+  readonly peekImage = input<string | null>(null);
   readonly hint = input<PackHint>('none');
   /** Sobre premium (fase 8): sello de lacre que se mantiene pulsado; no se rasga. */
   readonly sealed = input(false);

@@ -1074,3 +1074,64 @@
     margin-top: auto;
   }
 }
+
+// ── Bloqueado: te faltan bolsas ──
+.pips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 10px;
+  li {
+    height: 72px;
+    border-radius: 8px;
+    border: 1.5px dashed var(--line-dash);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--text-faint);
+    font-size: 20px;
+    font-weight: 700;
+    small {
+      font-size: 11px;
+      font-weight: 500;
+    }
+    &.on {
+      border: 1px solid var(--text);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+  }
+}
+.lock__txt {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  b {
+    color: var(--text);
+  }
+}
+.lock__acts {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.lock__go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  &:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+}
+.lock__btn:disabled {
+  border-style: dashed;
+  border-color: var(--line-dash);
+  color: var(--text-dim);
+  cursor: not-allowed;
+}

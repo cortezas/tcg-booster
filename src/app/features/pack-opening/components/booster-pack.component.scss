@@ -344,6 +344,16 @@ $teeth: 8px;
     width: 100%;
     --radius-card: 6px;
   }
+
+  // Bolsa (LEGO): sin sombra de carta; la bolsa ya trae su forma.
+  span:has(.pack__peek) {
+    box-shadow: none;
+  }
+  .pack__peek {
+    display: block;
+    width: 100%;
+    aspect-ratio: 63 / 88;
+  }
 }
 
 // ───────────── Aviso de carta buena (sin decir cuál) ─────────────

@@ -55,10 +55,18 @@ export const routes: Routes = [
         title: 'Piezas de las cajas de armas · TCG Booster',
         loadComponent: () => import('./features/cs2-preview/cs2-preview.page').then((m) => m.Cs2PreviewPage),
       },
+      // LEGO: montar un set en 3D (con todas sus bolsas) y la vitrina (sets montados; luego más cosas).
+      { path: 'bloques', redirectTo: 'vitrina' },
       {
-        path: 'bloques',
-        title: 'Bloques (prueba) · TCG Booster',
+        path: 'montar/:set',
+        title: 'Montar · TCG Booster',
         loadComponent: () => import('./features/bloques/bloques.page').then((m) => m.BloquesPage),
+      },
+      {
+        path: 'vitrina',
+        title: 'Vitrina · TCG Booster',
+        data: { main: 'Vitrina' },
+        loadComponent: () => import('./features/vitrina/vitrina.page').then((m) => m.VitrinaPage),
       },
       {
         path: 'tasacion',

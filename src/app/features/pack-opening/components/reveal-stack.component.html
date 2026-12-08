@@ -45,7 +45,12 @@
           <app-rarity-fx layer="back" [tier]="item.pulled.tier" phase="omen" />
         }
         <div class="flipper" [class.is-face-up]="isFaceUp(i)">
-          <app-card-back class="face face--back" [gameId]="gameId()" [variant]="backVariant(item.pulled.card)" />
+          @if (item.pulled.card.bloques) {
+            <!-- Bolsa de LEGO: por detrás se ve la misma bolsa (plástico translúcido, del revés), no un dorso de carta. -->
+            <img class="face face--back bag-back" [src]="item.pulled.card.imageSmall" alt="" draggable="false" />
+          } @else {
+            <app-card-back class="face face--back" [gameId]="gameId()" [variant]="backVariant(item.pulled.card)" />
+          }
           <div class="face face--front">
             <div class="entry" [class.is-landscape]="!!item.pulled.card.landscape" [attr.data-entry]="entryOf(i)">
               <app-holo-card

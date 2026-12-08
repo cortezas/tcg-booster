@@ -964,14 +964,19 @@ a:focus-visible {
     }
   }
 
-  // Vinilos: sin marco de carta, solo la funda y el disco.
-  &:has(app-vinyl) {
+  // Vinilos y bolsas de LEGO: sin marco de carta, solo la funda (o la bolsa).
+  &:has(app-vinyl),
+  &.bag {
     background: none !important;
     box-shadow: none !important;
     overflow: visible;
     &::after {
       display: none;
     }
+  }
+
+  &.bag img {
+    object-fit: contain;
   }
 
   &__number {

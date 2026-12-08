@@ -401,6 +401,30 @@ export function generateMissions(input: MissionInput): Mission[] {
       for (const c of cards) all.push(cardRef(c, g, exp.name));
     }
 
+    // ── LEGO: juntar todas las bolsas de cada set (con ellas se monta en 3D) ──
+    const bySet = new Map<string, MissionCard[]>();
+    for (const m of all) {
+      const b = m.src.bloques;
+      if (b) bySet.set(b.set, [...(bySet.get(b.set) ?? []), m]);
+    }
+    for (const [setId, bags] of bySet) {
+      if (!bags.some((c) => owns(c.cardId))) continue;
+      const b = bags[0].src.bloques!;
+      const mission = cardMission(
+        {
+          id: `lego:${g.gameId}:${setId}`,
+          games: [g.gameId],
+          type: 'juego',
+          title: `Junta las bolsas de ${b.setName}`,
+          desc: `Las ${b.bags} bolsas del set (${b.pieces} piezas). Con todas, podrás montarlo en 3D.`,
+        },
+        bags,
+        entries,
+      );
+      if (mission.have >= mission.total) mission.shortcut = { label: `Montar ${b.setName}`, route: ['/montar', setId] };
+      out.push(mission);
+    }
+
     // ── Por expansión: mitad, completa y todas las de cada rareza ──
     for (const expId of started) {
       const exp = expById.get(expId);
