@@ -119,11 +119,11 @@ las pruebas con cuentas reales van bien; el móvil de verdad lo prueba el usuari
 - [ ] **Expansiones de FIFA** (estilo FUT: jugadores con medias, sobres tipo FIFA).
 - [x] **Sobres pagados con polvo** (20 cartas, probabilidades aumentadas, carta de rareza máxima asegurada): en la tienda
       (Jumbo, Potenciado, con Hit, Mega, Dorado, Leyenda). Subido.
-- [ ] **Abrir varios sobres de golpe "como en Pokémon"**: abrir 10 a la vez y solo pasar las cartas, sin rasgar sobre a sobre.
+- [x] ~~**Abrir varios sobres de golpe "como en Pokémon"**~~ (descartado por el usuario el 08-12-2026: se perdería el rasgado): abrir 10 a la vez y solo pasar las cartas, sin rasgar sobre a sobre.
 - [x] **Tienda de sobres especiales por polvo** (mega sobres, jumbo como en FIFA): pantalla nueva `/tienda`, móvil y
       ordenador. Subido.
-- [ ] **Mercadillo: filtro de favoritas/deseos** para saber si alguien ha subido una carta que te interesa.
-- [ ] **Mercadillo: buscador** por nombre de carta.
+- [x] ~~**Mercadillo: filtro de favoritas/deseos**~~ (descartado el 08-12-2026) para saber si alguien ha subido una carta que te interesa.
+- [x] ~~**Mercadillo: buscador** por nombre de carta.~~ (descartado el 08-12-2026)
 - [ ] **Sonidos de hit a elegir** (varios presets para cuando sale una buena).
 - [ ] **Álbumes y colecciones propias** en tu perfil (agrupar cartas a tu gusto).
 - [ ] **Recompensa al completar una expansión**: p. ej. 50 % de descuento al comprar con polvo cartas de esa expansión.
