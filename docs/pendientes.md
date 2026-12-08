@@ -72,9 +72,8 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
    nº de Pokédex, discografías, equipos/bandas, tipo/color, evento de Navidad, sociales).
    - [x] Horas x2 de hits del admin (08-12-2026, en producción: `main` y migración `hit_boosts` aplicada).
 4. [ ] «Tu año en TCG Booster» (resumen estilo Wrapped), si da tiempo.
-   - [x] Premio por completar una expansión (08-12-2026, en `admin`): sus cartas a mitad de precio. **Falta aplicar**
-     `20261216000000_complete_discount.sql` y después `supabase/card-values.sql` (con permiso); sin eso el servidor
-     cobra el precio entero.
+   - [x] Premio por completar una expansión (08-12-2026, en `admin`): sus cartas a mitad de precio. Aplicados en
+     producción `20261216000000_complete_discount.sql` y `supabase/card-values.sql` (comprobado el 08-12).
    - [x] Vinilos (08-12-2026): 7 géneros nuevos (1.435 discos, 1.843 vinilos), 27 canciones recuperadas (quedan 45
      discos sin canción en iTunes) y «Escúchalo en» Spotify/YouTube/Apple Music. Sus valores van en el mismo
      `card-values.sql`. **Aplicados** en producción la migración y `card-values.sql` el 08-12-2026 (con OK).
@@ -102,8 +101,8 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
      bolsas, minifiguras y «Compartir en el muro».
    - [x] Trofeos y misiones de montaje, y montajes guardados en la cuenta (08-12-2026).
    - [x] `20261217000000_lego_builds.sql` **aplicada** en producción el 08-12-2026 (con OK) con `db query --file`
-     (solo esa: las 20261210…15 siguen sin aplicar). No queda en el historial de migraciones; es idempotente, así
-     que el próximo `db push` la repite sin problema. Va en la presentación del jueves.
+     (como las 20261210…16, que también se aplicaron así y por eso `migration list` las da como pendientes aunque
+     están en producción: comprobado el 08-12). Es idempotente; un `db push` futuro la repite sin problema. Va en la presentación del jueves.
    - [ ] Hacer públicos (quitar `adminOnly`) LEGO, vinilos, videojuegos y CS2 si van a salir el jueves.
 5. [ ] Tocadiscos y estantería (pinchar tus vinilos, cajas de videojuegos en una estantería 3D).
 
