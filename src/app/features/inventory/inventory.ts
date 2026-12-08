@@ -17,6 +17,8 @@ export interface InvItem {
   favorite: boolean;
   /** Conseguida en los últimos 7 días. */
   isNew: boolean;
+  /** Carta exclusiva del pase (no está en la colección: no se convierte, ni se ofrece, ni se tasa). */
+  exclusive?: boolean;
   /** Arma de CS2: mejor float que has sacado (null = sin dato o sin desgaste), StatTrak™ y polvo por copia. */
   arma?: { float: number | null; st: boolean; dust: number };
 }
@@ -111,7 +113,13 @@ export function sortItems(items: InvItem[], sort: InvSort): InvItem[] {
   const cmp: Record<InvSort, (a: InvItem, b: InvItem) => number> = {
     // Sin precio, detrás de las que lo tienen, y entre ellas por rareza.
     value: (a, b) => (b.price ?? -1) - (a.price ?? -1) || byTier(a, b),
-    rarity: (a, b) => byTier(a, b) || (b.price ?? -1) - (a.price ?? -1),
+    // Lo más raro de verdad primero: exclusivas del pase, luego fundidas (más estrellas antes) y después por rareza.
+    rarity: (a, b) =>
+      Number(!!b.exclusive) - Number(!!a.exclusive) ||
+      Number(b.golden) - Number(a.golden) ||
+      b.stars - a.stars ||
+      byTier(a, b) ||
+      (b.price ?? -1) - (a.price ?? -1),
     recent: (a, b) => b.entry.firstObtainedAt - a.entry.firstObtainedAt,
     copies: (a, b) => b.entry.count - a.entry.count || byTier(a, b),
     name: (a, b) => a.card.name.localeCompare(b.card.name, 'es'),
@@ -121,7 +129,7 @@ export function sortItems(items: InvItem[], sort: InvSort): InvItem[] {
 
 /** ¿Se puede seleccionar para convertir u ofrecer? Hace falta una repetida y que no sea fundida. */
 export function selectable(item: InvItem): boolean {
-  return item.entry.count > 1 && !item.golden;
+  return item.entry.count > 1 && !item.golden && !item.exclusive;
 }
 
 /** Convertir en polvo lo seleccionado: todas las copias de más (siempre queda 1, una inversa si la hay). */

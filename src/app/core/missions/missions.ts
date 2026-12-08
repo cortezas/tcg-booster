@@ -78,7 +78,65 @@ export interface Mission {
   deadline?: string;
   /** Se reclama en otra pantalla (retos semanales → pase). */
   claimElsewhere?: { label: string; route: string[] };
+  /** Premio extra además del polvo: sobres que se guardan con los del pase (`missionBonus`). */
+  bonus?: MissionBonus;
 }
+
+export interface MissionBonus {
+  kind: 'hit_pack' | 'gold_pack';
+  amount: number;
+}
+
+export const BONUS_LABEL: Record<MissionBonus['kind'], [string, string]> = {
+  hit_pack: ['sobre con hit', 'sobres con hit'],
+  gold_pack: ['sobre dorado', 'sobres dorados'],
+};
+
+export function bonusText(b: MissionBonus): string {
+  return `${b.amount} ${BONUS_LABEL[b.kind][b.amount === 1 ? 0 : 1]}`;
+}
+
+/** Las misiones gordas dan además sobres (por su id; el servidor acepta 1-3 sobres por misión). */
+export function missionBonus(id: string): MissionBonus | undefined {
+  const p = id.split(':')[0];
+  const n = Number(id.split(':').pop());
+  switch (p) {
+    case 'full':
+    case 'hits':
+      return { kind: 'hit_pack', amount: 1 };
+    case 'ps':
+    case 'ef':
+      return { kind: 'gold_pack', amount: 1 };
+    case 'ed':
+      return n >= 10 ? { kind: 'gold_pack', amount: 1 } : { kind: 'hit_pack', amount: n >= 3 ? 2 : 1 };
+    case 'pg':
+      return n === 100 ? { kind: 'gold_pack', amount: 3 } : n >= 50 ? { kind: 'gold_pack', amount: 1 } : n >= 25 ? { kind: 'hit_pack', amount: 1 } : undefined;
+    case 'g10':
+      return { kind: 'hit_pack', amount: n >= 5 ? 2 : 1 };
+    case 'gold':
+      return n >= 10 ? { kind: 'gold_pack', amount: 1 } : undefined;
+    case 'gu':
+      return n >= 5000 ? { kind: 'gold_pack', amount: 1 } : undefined;
+    default:
+      return undefined;
+  }
+}
+
+/** Títulos y dorsos por misiones reclamadas (sin servidor: salen de `mission_claims`). */
+export interface MissionCosmetic {
+  at: number;
+  kind: 'title' | 'back';
+  value: string;
+  name: string;
+}
+export const MISSION_COSMETICS: readonly MissionCosmetic[] = [
+  { at: 10, kind: 'title', value: 'Aventurero', name: 'Título: Aventurero' },
+  { at: 50, kind: 'back', value: 'mision-brujula', name: 'Dorso Brújula' },
+  { at: 150, kind: 'title', value: 'Cazamisiones', name: 'Título: Cazamisiones' },
+  { at: 400, kind: 'back', value: 'mision-mapa', name: 'Dorso Mapa' },
+  { at: 1000, kind: 'title', value: 'Leyenda de las misiones', name: 'Título: Leyenda de las misiones' },
+  { at: 2500, kind: 'back', value: 'mision-trofeo', name: 'Dorso Trofeo' },
+];
 
 /** Catálogo cargado de un juego. */
 export interface GameCatalog {
@@ -404,6 +462,58 @@ export function generateMissions(input: MissionInput): Mission[] {
               return { ...cardStep(cheapest), key: `rb-${t}`, info: `Cualquier ${TIER_LABELS[t].toLowerCase()} · por ejemplo, esta` };
             }),
           owned: tiersHere.map((t) => pool.find((c) => c.tier === t && owns(c.cardId))).filter((c): c is MissionCard => !!c),
+        });
+      }
+      // Holo inverso de toda la expansión (solo si ya tienes alguna inversa de ella: así sabemos que existen).
+      const revOf = (c: MissionCard) => (entries.get(c.cardId)?.reverseCount ?? 0) > 0;
+      const revHave = pool.filter(revOf);
+      if (revHave.length > 0) {
+        out.push({
+          id: `rx:${g.gameId}:${expId}`,
+          games: [g.gameId],
+          type: 'rareza',
+          title: `${exp.name} en holo inverso`,
+          desc: `Las ${pool.length} cartas de la expansión en su versión holo inversa (o foil).`,
+          have: revHave.length,
+          total: pool.length,
+          reward: missionReward(rewardForTiers(pool.map((c) => c.tier)) * 1.2),
+          missing: revHave.length >= pool.length ? [] : pool.filter((c) => !revOf(c)).map((c) => ({ ...cardStep(c), info: 'Te falta en holo inverso' })),
+          owned: revHave,
+          shortcut: revHave.length >= pool.length ? undefined : { label: `Abrir ${exp.name}`, route: ['/', g.gameId, expId] },
+        });
+      }
+      // Del 1 al 20: las primeras cartas de la lista (para expansiones grandes).
+      if (pool.length >= 40) {
+        const first = [...pool].sort((a, b) => a.number.localeCompare(b.number, 'es', { numeric: true })).slice(0, 20);
+        out.push(
+          cardMission(
+            { ...base, type: 'cruzada', id: `n20:${g.gameId}:${expId}`, title: `Del 1 al 20 de ${exp.name}`, desc: `Las 20 primeras cartas de la expansión, por número.` },
+            first,
+            entries,
+          ),
+        );
+      }
+      // Dos de cada: a partir de la mitad de la expansión.
+      if (have * 2 >= pool.length && pool.length >= 10) {
+        const two = pool.filter((c) => (entries.get(c.cardId)?.count ?? 0) >= 2);
+        out.push({
+          id: `p2:${g.gameId}:${expId}`,
+          games: [g.gameId],
+          type: 'juego',
+          title: `${exp.name} x2`,
+          desc: `2 copias de cada una de las ${pool.length} cartas de la expansión.`,
+          have: two.length,
+          total: pool.length,
+          reward: missionReward(rewardForTiers(pool.map((c) => c.tier)) * 0.8),
+          missing:
+            two.length >= pool.length
+              ? []
+              : pool
+                  .filter((c) => (entries.get(c.cardId)?.count ?? 0) < 2)
+                  .map((c) => ({ ...cardStep(c), info: `Tienes ${entries.get(c.cardId)?.count ?? 0} de 2` }))
+                  .sort(byCost),
+          owned: two,
+          shortcut: two.length >= pool.length ? undefined : { label: `Abrir ${exp.name}`, route: ['/', g.gameId, expId] },
         });
       }
       // Juego completo x4: para quien ya la tiene casi entera (los que abren mucho tienen 5+ copias de muchas).
@@ -900,6 +1010,28 @@ export function generateMissions(input: MissionInput): Mission[] {
     }));
   }
 
+  // ── Expansiones de todos los juegos (a la mitad y completas) y juegos con 100+ cartas ──
+  const byExp = new Map<string, number>();
+  const byGame = new Map<string, number>();
+  for (const e of entries.values()) {
+    if (e.count <= 0) continue;
+    byExp.set(`${e.gameId}/${e.expansionId}`, (byExp.get(`${e.gameId}/${e.expansionId}`) ?? 0) + 1);
+    byGame.set(e.gameId, (byGame.get(e.gameId) ?? 0) + 1);
+  }
+  let halfExps = 0;
+  let fullExps = 0;
+  for (const g of input.games)
+    for (const ex of g.expansions) {
+      const n = byExp.get(`${g.gameId}/${ex.id}`) ?? 0;
+      if (!ex.totalCards || n === 0) continue;
+      if (n * 2 >= ex.totalCards) halfExps++;
+      if (n >= ex.totalCards) fullExps++;
+    }
+  const big = [...byGame.values()].filter((n) => n >= 100).length;
+  counter('hx', [1, 3, 5, 10, 25, 50, 100, 200], halfExps, (n) => `${n} ${n === '1' ? 'expansión' : 'expansiones'} a la mitad`, 'Expansiones de cualquier juego de las que tengas al menos la mitad.', 60);
+  counter('et', [1, 3, 5, 10, 25, 50, 100], fullExps, (n) => `${n} ${n === '1' ? 'expansión completa' : 'expansiones completas'}`, 'Expansiones de cualquier juego con todas sus cartas.', 300);
+  counter('g100', [1, 2, 3, 5, 8, 12, 16], big, (n) => `100 cartas en ${n} ${n === '1' ? 'juego' : 'juegos'}`, 'Juegos de los que tengas al menos 100 cartas distintas.', 150, 'cruzada');
+
   // ── Doradas ──
   const goldenN = input.golden.size;
   ladder('gold', GOLD_STEPS, Number.MAX_SAFE_INTEGER, (n, id) => {
@@ -950,6 +1082,8 @@ export function generateMissions(input: MissionInput): Mission[] {
     }));
   gradedSteps('g8', GRADED_STEPS, eight, (n) => (n === 1 ? 'Una funda con nota 8 o más' : `Tasa ${n} cartas con nota 8 o más`), 'Las notas de Bóveda · Tasación del 8 al 10.', 200);
   gradedSteps('g10', TEN_STEPS, tens, (n) => (n === 1 ? 'Tu primer 10' : `${n} fundas de 10`), 'La nota perfecta de Bóveda · Tasación.', 900);
+
+  for (const m of out) if (!m.bonus && m.reward > 0) m.bonus = missionBonus(m.id);
 
   // Sin ids repetidos (un personaje repetido en la lista, etc.).
   const seen = new Set<string>();

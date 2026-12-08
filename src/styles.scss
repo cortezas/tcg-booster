@@ -93,6 +93,8 @@
 [data-tier='illustration'] { --tier: var(--tier-illustration); }
 [data-tier='special'] { --tier: var(--tier-special); --tier-fill: var(--tier-special-fill); }
 [data-tier='hyper'] { --tier: var(--tier-hyper); --tier-fill: var(--tier-hyper-fill); }
+// Exclusiva (cartas del pase que no salen en sobres): rojo propio, por encima de la hiper.
+[data-tier='exclusive'] { --tier: #ff5a6a; --tier-fill: linear-gradient(100deg, #7a0018, #ff5a6a 35%, #ffd0d5 50%, #ff5a6a 65%, #7a0018); }
 // Armas de CS2: data-cs (ver `cs2RarityKey`) expone --cs, el color de su rareza.
 [data-cs] { --cs: var(--tier-cs-milspec); }
 [data-cs='restricted'] { --cs: var(--tier-cs-restricted); }
@@ -1235,4 +1237,22 @@ select option {
 img[src*='steamstatic.com/economy/image'],
 img[src^='/cs2-img/'] {
   object-fit: contain !important;
+}
+
+// Carta exclusiva (`Card.exclusive` → `data-excl` en <app-holo-card>): marco, foil y halo en rojo en vez de oro.
+// Va aquí (global) para no engordar la hoja de la carta; !important porque las reglas del componente pesan más.
+app-holo-card[data-excl] {
+  --glow-color: #ff5a6a !important;
+
+  .holo__frame {
+    --frame-bg: conic-gradient(from var(--holo-angle), #5c0010, #ff5a6a, #ffd0d5, #c2002f, #ff8a95, #5c0010) !important;
+  }
+  .holo__shine {
+    background-image:
+      radial-gradient(circle, rgb(255 220 225 / 0.95) 0 0.8px, transparent 1.6px),
+      repeating-linear-gradient(115deg, #6e0014 0%, #ffb3bb 6%, #d0203a 12%, #ffe1e4 18%, #6e0014 24%) !important;
+  }
+  .holo__sparkles {
+    --spark: rgb(255 205 210 / 0.95);
+  }
 }

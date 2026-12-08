@@ -60,13 +60,14 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
    detalle en `docs/arquitectura/economia.md`. Migración `20261210000000_grading.sql` aplicada en
    producción el 07-12-2026. Fase 3 hecha (migración `20261211000000_grading_social.sql` aplicada y `notify`
    desplegada el 07-12). La base está lista, pero **la app de la tasación solo está en `admin`** (falta subirla a
-   `main` con OK). Filtros «Tasadas» del muro y del mercadillo siempre visibles (08-12). Falta: medallas de tasación.
+   `main` con OK). Filtros «Tasadas» del muro y del mercadillo siempre visibles (08-12). Medallas de tasación hechas (08-12).
 3. [~] **Misiones** (fase 4, 08-12-2026, en `admin`): pantalla `/misiones` con cientos de misiones generadas del
    catálogo; detalle en `docs/arquitectura/economia.md`. Migración `20261213000000_missions.sql` aplicada en producción
    el 08-12-2026. Ampliadas el 08-12 (paginador, ficha sin salir, techos altos según las colecciones reales, arcoíris,
    x4, eras, copias…), «Reclamar todas», trofeos Misionero/Cazarrecompensas/Gran premio y sin tope diario
-   (`20261214000000_missions_no_daily_cap.sql`, aplicada). Solo en `admin`. Falta: subir a `main` (con OK), probar con una cuenta real, y más plantillas que piden datos nuevos (151 primeros con
-   nº de Pokédex, discografías, equipos/bandas, tipo/color, evento de Navidad, sociales) y premios de sobre/título/dorso.
+   (`20261214000000_missions_no_daily_cap.sql`, aplicada). Premios que no son polvo (sobres, títulos y dorsos) y más plantillas el 08-12 (`20261215000000_mission_rewards.sql`,
+   aplicada). Solo en `admin`. Falta: subir a `main` (con OK), y más plantillas que piden datos nuevos (151 primeros con
+   nº de Pokédex, discografías, equipos/bandas, tipo/color, evento de Navidad, sociales).
    - [x] Horas x2 de hits del admin (08-12-2026, en producción: `main` y migración `hit_boosts` aplicada).
 4. [ ] «Tu año en TCG Booster» (resumen estilo Wrapped), si da tiempo.
 5. [ ] Tocadiscos y estantería (pinchar tus vinilos, cajas de videojuegos en una estantería 3D).

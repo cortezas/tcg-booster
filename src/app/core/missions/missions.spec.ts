@@ -1,6 +1,6 @@
 import { Card, CollectionEntry, Expansion, RarityTier } from '../models';
-import { missionAchievements } from '../economy/achievements';
-import { GameCatalog, baseName, generateMissions, missionReward, missionState, nextStep, byCloseness, MISSION_MAX_REWARD } from './missions';
+import { gradingStats, missionAchievements } from '../economy/achievements';
+import { GameCatalog, baseName, generateMissions, missionBonus, missionReward, missionState, nextStep, byCloseness, MISSION_MAX_REWARD } from './missions';
 
 const TIERS: Record<string, RarityTier> = { C: 'common', U: 'uncommon', R: 'rare', H: 'holo', X: 'ultra' };
 
@@ -174,5 +174,19 @@ describe('misiones', () => {
     expect(t[0].medals).toBe(2);
     expect(t[1].medals).toBe(1);
     expect(t[2].done).toBeTrue();
+  });
+
+  it('sobres de premio en las misiones gordas', () => {
+    expect(missionBonus('full:pokemon:a')).toEqual({ kind: 'hit_pack', amount: 1 });
+    expect(missionBonus('pg:pokemon:100')).toEqual({ kind: 'gold_pack', amount: 3 });
+    expect(missionBonus('pg:pokemon:10')).toBeUndefined();
+    expect(missionBonus('xt:pokemon:a:common')).toBeUndefined();
+    const ms = generateMissions({ ...base, games: [catalog()], entries: own('a-1') });
+    expect(ms.find((m) => m.id === 'full:pokemon:a')!.bonus?.kind).toBe('hit_pack');
+  });
+
+  it('medallas de tasación', () => {
+    const s = gradingStats([{ revealedAt: 1, grade: 10 }, { revealedAt: 1, grade: 9 }, { revealedAt: 1, grade: 7 }, { grade: 10 }]);
+    expect(s).toEqual({ graded: 3, nines: 2, tens: 1 });
   });
 });

@@ -21,6 +21,8 @@ export interface Season {
   card: string;
   /** Foto de la carta exclusiva (en `public/`); sin ella se dibuja la carta propia de la temporada. */
   cardImage?: string;
+  /** Número real de la carta exclusiva (p. ej. «SLD 2175»), para su ficha. */
+  cardNumber?: string;
   /** Etiqueta corta (dorsos, carta): T1, T2… */
   short: string;
 }
@@ -277,7 +279,7 @@ export const SEASONS: readonly Season[] = [
   { id: 's1', name: 'Bóveda Estelar', start: '2026-11-29', end: '2026-12-04', maxLevel: 50, cost: { base: 600, step: 30 }, rewards: S1_REWARDS, card: 'Guardiana Estelar', short: 'T1' },
   // ~98.000 XP hasta el 100: con el ritmo de producción (29-11 → 03-12), los que más juegan llegan en ~9 días y la
   // mediana ronda el 80 en las 2 semanas.
-  { id: 's2', name: 'Bóveda Abisal', start: '2026-12-04', end: '2026-12-18', maxLevel: 100, cost: { base: 500, step: 10 }, rewards: S2_REWARDS, card: 'JAWS, Relentless Predator', cardImage: '/season/jaws.webp', short: 'T2' },
+  { id: 's2', name: 'Bóveda Abisal', start: '2026-12-04', end: '2026-12-18', maxLevel: 100, cost: { base: 500, step: 10 }, rewards: S2_REWARDS, card: 'JAWS, Relentless Predator', cardImage: '/season/jaws.webp', cardNumber: 'SLD 2175', short: 'T2' },
   // Premio del 100 (04-12-2026): una carta real que no sale en ningún sobre (Magic Secret Lair 2175, no ingerido).
 ];
 

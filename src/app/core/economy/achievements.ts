@@ -113,6 +113,24 @@ export interface AchievementInput {
   duelWins?: number;
   /** Misiones reclamadas: cuántas, polvo ganado y el mayor premio. */
   missions?: MissionStats;
+  /** Tasaciones reveladas: cuántas, cuántas con 9 o más y cuántos 10. */
+  grading?: GradingStats;
+}
+
+export interface GradingStats {
+  graded: number;
+  nines: number;
+  tens: number;
+}
+
+/** Resumen de las tasaciones reveladas para las medallas. */
+export function gradingStats(list: readonly { revealedAt?: number; grade?: number }[]): GradingStats {
+  const done = list.filter((g) => g.revealedAt && g.grade);
+  return {
+    graded: done.length,
+    nines: done.filter((g) => (g.grade ?? 0) >= 9).length,
+    tens: done.filter((g) => g.grade === 10).length,
+  };
 }
 
 export interface MissionStats {
@@ -138,6 +156,9 @@ interface Stats {
   missions: number;
   missionDust: number;
   missionBest: number;
+  graded: number;
+  gradedNines: number;
+  gradedTens: number;
 }
 
 /** Logro por niveles: bronce, plata, oro y platino. */
@@ -168,6 +189,9 @@ export const MISSION_DUST_LEVELS: readonly number[] = [1000, 10000, 50000, 15000
 /** Ids de los trofeos de misiones (la pantalla de Misiones los enseña y el perfil enlaza a ella). */
 export const MISSION_TROPHIES: readonly string[] = ['missions', 'mission-dust', 'mission-max'];
 
+/** Niveles de la medalla Tasador (cartas tasadas y reveladas). */
+export const GRADED_LEVELS: readonly number[] = [1, 5, 25, 100, 250, 500, 1000, 2500];
+
 /** Niveles de la medalla Duelista (victorias). */
 export const DUEL_LEVELS: readonly number[] = [1, 5, 20, 50, 100, 250, 500, 1000];
 
@@ -184,6 +208,9 @@ const TRACKS: readonly Track[] = [
   { id: 'challenges', title: 'Retador', description: 'Completa {n} retos semanales', levels: [1, 6, 20, 50, 100, 150, 200, 300], value: (s) => s.challenges },
   { id: 'duels', title: 'Duelista', description: 'Gana {n} duelos de sobres', levels: DUEL_LEVELS, value: (s) => s.duelWins },
   { id: 'missions', title: 'Misionero', description: 'Misiones completadas: {n}', levels: MISSION_LEVELS, value: (s) => s.missions },
+  { id: 'graded', title: 'Tasador', description: 'Tasa {n} cartas', levels: GRADED_LEVELS, value: (s) => s.graded },
+  { id: 'graded-9', title: 'Ojo clínico', description: 'Consigue {n} notas de 9 o más', levels: [1, 5, 15, 40, 100, 250, 500, 1000], value: (s) => s.gradedNines },
+  { id: 'graded-10', title: 'Gema', description: 'Consigue {n} notas de 10', levels: [1, 3, 10, 25, 50, 100, 250, 500], value: (s) => s.gradedTens },
   { id: 'mission-dust', title: 'Cazarrecompensas', description: 'Polvo ganado con misiones: {n}', levels: MISSION_DUST_LEVELS, value: (s) => s.missionDust },
 ];
 
@@ -249,6 +276,9 @@ export function computeAchievements(input: AchievementInput): Achievement[] {
     missions: input.missions?.count ?? 0,
     missionDust: input.missions?.dust ?? 0,
     missionBest: input.missions?.best ?? 0,
+    graded: input.grading?.graded ?? 0,
+    gradedNines: input.grading?.nines ?? 0,
+    gradedTens: input.grading?.tens ?? 0,
   };
 
   const tracks = TRACKS.map((t) => trackAchievement(t, t.value(stats)));

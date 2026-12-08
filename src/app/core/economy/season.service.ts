@@ -9,6 +9,7 @@ import { SocialExtrasService } from '../social/extras.service';
 import { weekStart } from './challenges';
 import { addDigestToDay, DailyChallenge, dailyChallengeXp, dailyChallenges, DayStats, EMPTY_DAY } from './daily-challenges';
 import { activeSeasonBack, setSeasonBack } from './season-cosmetics';
+import { MISSION_COSMETICS } from '../missions/missions';
 import { digestOf, OpeningDigest } from './opening-digest';
 import {
   ALL_REWARDS,
@@ -31,6 +32,10 @@ import {
 
 type ItemKind = 'wild_rare' | 'wild_ultra' | 'wild_special' | 'wild_star' | 'hit_pack' | 'gold_pack';
 const ITEMS: readonly ItemKind[] = ['wild_rare', 'wild_ultra', 'wild_special', 'wild_star', 'hit_pack', 'gold_pack'];
+/** «Temporada» de los sobres que dan las misiones (no caduca; se gasta después de los del pase). */
+export const MISSION_SEASON = 'misiones';
+/** Temporadas con objetos: las del pase y la de misiones. */
+const ITEM_SEASONS: readonly string[] = [...SEASONS.map((s) => s.id), MISSION_SEASON];
 
 interface Claim {
   rewardId: string;
@@ -171,15 +176,41 @@ export class SeasonService {
   });
   /** De qué temporada se gasta uno (las más antiguas primero). */
   private seasonOf(kind: ItemKind): string | null {
-    for (const s of SEASONS) if ((this.itemsBySeason().get(s.id)?.[kind] ?? 0) > 0) return s.id;
+    for (const s of ITEM_SEASONS) if ((this.itemsBySeason().get(s)?.[kind] ?? 0) > 0) return s;
     return null;
   }
 
   /** Dorsos y títulos conseguidos (de cualquier temporada), y la carta exclusiva de esta. */
   private readonly claimedAll = computed(() => new Set(this.allClaims().map((c) => `${c.season}/${c.rewardId}`)));
-  readonly ownedBacks = computed(() => ALL_REWARDS.filter((r) => r.kind === 'back' && this.claimedAll().has(`${r.season}/${r.id}`)).map((r) => r.value!));
-  readonly ownedTitles = computed(() => ALL_REWARDS.filter((r) => r.kind === 'title' && this.claimedAll().has(`${r.season}/${r.id}`)).map((r) => r.value!));
+  /** Misiones reclamadas (lo pone `MissionsService`): desbloquean títulos y dorsos de misiones. */
+  readonly missionCount = signal(0);
+  private readonly missionCosmetics = computed(() => MISSION_COSMETICS.filter((c) => this.missionCount() >= c.at));
+  readonly ownedBacks = computed(() => [
+    ...ALL_REWARDS.filter((r) => r.kind === 'back' && this.claimedAll().has(`${r.season}/${r.id}`)).map((r) => r.value!),
+    ...this.missionCosmetics().filter((c) => c.kind === 'back').map((c) => c.value),
+  ]);
+  readonly ownedTitles = computed(() => [
+    ...ALL_REWARDS.filter((r) => r.kind === 'title' && this.claimedAll().has(`${r.season}/${r.id}`)).map((r) => r.value!),
+    ...this.missionCosmetics().filter((c) => c.kind === 'title').map((c) => c.value),
+  ]);
+
+  /** Sobres que da una misión al reclamarla (el servidor ya los ha guardado; aquí solo se suman). */
+  addMissionItem(rewardId: string, kind: 'hit_pack' | 'gold_pack', amount: number): void {
+    if (this.allClaims().some((c) => c.season === MISSION_SEASON && c.rewardId === rewardId)) return;
+    this.allClaims.update((list) => [...list, { season: MISSION_SEASON, rewardId, kind, amount }]);
+    this.saveLocal();
+  }
   readonly hasSeasonCard = computed(() => this.claims().some((c) => c.kind === 'card'));
+  /** Cartas exclusivas recogidas (de todas las temporadas): salen en el inventario con la rareza «Exclusiva». */
+  readonly seasonCards = computed(() => {
+    const out: { season: string; seasonName: string; name: string; image: string; number: string }[] = [];
+    for (const c of this.allClaims()) {
+      if (c.kind !== 'card') continue;
+      const s = SEASONS.find((x) => x.id === c.season);
+      if (s?.card && !out.some((x) => x.season === s.id)) out.push({ season: s.id, seasonName: s.name, name: s.card, image: s.cardImage ?? '', number: s.cardNumber ?? '' });
+    }
+    return out;
+  });
 
   readonly activeBack = activeSeasonBack;
   readonly title = signal<string | null>(null);
@@ -269,10 +300,10 @@ export class SeasonService {
     if (!this.supabase.enabled) {
       const claims: SeasonClaim[] = [];
       const uses: SeasonUse[] = [];
-      for (const s of SEASONS) {
-        const st = readLocal<LocalState>(localKey(s.id), { claims: [], uses: [] });
-        claims.push(...st.claims.map((c) => ({ ...c, season: s.id })));
-        uses.push(...st.uses.map((kind) => ({ season: s.id, kind })));
+      for (const s of ITEM_SEASONS) {
+        const st = readLocal<LocalState>(localKey(s), { claims: [], uses: [] });
+        claims.push(...st.claims.map((c) => ({ ...c, season: s })));
+        uses.push(...st.uses.map((kind) => ({ season: s, kind })));
       }
       this.allClaims.set(claims);
       this.uses.set(uses);
@@ -414,10 +445,10 @@ export class SeasonService {
 
   private saveLocal(): void {
     if (this.supabase.enabled) return;
-    for (const s of SEASONS) {
-      const claims = this.allClaims().filter((c) => c.season === s.id).map(({ rewardId, kind, amount }) => ({ rewardId, kind, amount }));
-      const uses = this.uses().filter((u) => u.season === s.id).map((u) => u.kind);
-      if (claims.length || uses.length) writeLocal(localKey(s.id), { claims, uses } satisfies LocalState);
+    for (const s of ITEM_SEASONS) {
+      const claims = this.allClaims().filter((c) => c.season === s).map(({ rewardId, kind, amount }) => ({ rewardId, kind, amount }));
+      const uses = this.uses().filter((u) => u.season === s).map((u) => u.kind);
+      if (claims.length || uses.length) writeLocal(localKey(s), { claims, uses } satisfies LocalState);
     }
   }
 

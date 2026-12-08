@@ -6,6 +6,7 @@ import { CollectionService } from '../collection/collection.service';
 import { isDemoMode } from '../config/demo-mode';
 import { CatalogService } from '../data/catalog.service';
 import { isHiddenGame } from '../data/games';
+import { SeasonService } from '../economy/season.service';
 import { weekKey, weekStart, weeklyChallenges } from '../economy/challenges';
 import { GradingService } from '../grading/grading.service';
 import { Card, GameId, PackOpening } from '../models';
@@ -109,6 +110,11 @@ export class MissionsService {
         if (this.loaded()) void this.loadExpansions(o.gameId, [o.expansionId]);
       });
     });
+    // Títulos y dorsos de misiones: el pase los da según las misiones reclamadas.
+    effect(() => {
+      const n = this.claimList().length;
+      untracked(() => this.season().missionCount.set(n));
+    });
     // Aviso al completar una misión.
     effect(() => {
       const list = this.missions();
@@ -121,6 +127,11 @@ export class MissionsService {
 
   private catalog(): CatalogService {
     return this.injector.get(CatalogService);
+  }
+
+  /** El pase guarda los sobres de premio y da los títulos y dorsos de misiones (perezoso: el pase no depende de esto). */
+  private season(): SeasonService {
+    return this.injector.get(SeasonService);
   }
 
   private visible(gameId: string): boolean {
@@ -302,7 +313,9 @@ export class MissionsService {
     if (this.claimed().has(m.id)) return;
     if (this.remote) {
       const db = await this.supabase.client();
-      const { error } = await db.rpc('mission_claim', { p_id: m.id, p_title: m.title, p_reward: m.reward });
+      const params: Record<string, unknown> = { p_id: m.id, p_title: m.title, p_reward: m.reward };
+      if (m.bonus) Object.assign(params, { p_pack: m.bonus.kind, p_pack_n: m.bonus.amount });
+      const { error } = await db.rpc('mission_claim', params);
       if (error) {
         if (isMissingObject(error)) {
           markMissing('mission_claims');
@@ -315,6 +328,7 @@ export class MissionsService {
     } else {
       await this.collection.addDust(m.reward);
     }
+    if (m.bonus) this.season().addMissionItem(m.id, m.bonus.kind, m.bonus.amount);
     this.claimList.update((list) => [...list, { id: m.id, title: m.title, reward: m.reward, at: Date.now() }]);
     if (!this.remote) writeLocal(this.claimList());
     const n = this.notice();

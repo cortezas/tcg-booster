@@ -25,6 +25,8 @@ export interface HoloCardData {
   imageLarge?: string;
   /** Placa con nombre y subtítulo encima de la imagen (cartas hechas a partir de una foto). */
   plate?: { title: string; sub: string; color: string; color2?: string };
+  /** Carta exclusiva del pase (ver `Card.exclusive`): estilos en rojo. */
+  exclusive?: boolean;
   /** Imagen entera sobre fondo difuminado en vez de recortada. */
   fit?: 'contain';
   /** Carta apaisada (ver `Card.landscape`). */
@@ -81,6 +83,7 @@ function offscreenObserver(): IntersectionObserver | null {
   styleUrl: './holo-card.component.scss',
   host: {
     '[attr.data-tier]': 'tier()',
+    '[attr.data-excl]': "card().exclusive ? '' : null",
     '[class.is-reverse]': 'reverse()',
     '[class.is-golden]': 'golden()',
     '[class.is-missing]': 'missing()',

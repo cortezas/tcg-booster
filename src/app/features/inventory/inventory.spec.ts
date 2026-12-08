@@ -9,6 +9,7 @@ import {
   filterItems,
   mapLimit,
   matchesState,
+  selectable,
   sortItems,
   summarizeExpansions,
 } from './inventory';
@@ -122,5 +123,11 @@ describe('inventario', () => {
     ]);
     expect(f.get('ak')).toBe(0.12);
     expect(f.has('kn')).toBeFalse();
+  });
+
+  it('por rareza: exclusivas, luego fundidas y después la rareza', () => {
+    const list = [item('h', 'hyper', 1), item('f', 'special', 9, { golden: true, stars: 1 }), item('x', 'hyper', 1, { exclusive: true })];
+    expect(sortItems(list, 'rarity').map((i) => i.card.id)).toEqual(['x', 'f', 'h']);
+    expect(selectable(item('x', 'hyper', 3, { exclusive: true }))).toBeFalse();
   });
 });

@@ -41,6 +41,11 @@ export interface Card {
   vinyl?: VinylInfo;
   /** Videojuegos: edición y arte de Steam; se dibuja con `<app-game-card>`. */
   videogame?: VideoGameInfo;
+  /**
+   * Carta exclusiva (premio del pase: no sale en sobres, ni se fabrica ni se convierte). Rareza propia «Exclusiva»,
+   * en rojo (`data-excl` en `<app-holo-card>`, estilos en `styles.scss`).
+   */
+  exclusive?: boolean;
 }
 
 /** Acabado del vinilo (la rareza) y color del disco en los de color. */

@@ -1081,3 +1081,15 @@
     }
   }
 }
+
+.claim__bonus {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

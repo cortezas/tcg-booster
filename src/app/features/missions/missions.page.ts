@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CollectionService } from '../../core/collection/collection.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { gameAbbr } from '../../core/data/game-meta';
-import { MISSION_TYPE_LABELS, MissionCard, MissionStep, MissionType, byCloseness } from '../../core/missions/missions';
+import { MISSION_TYPE_LABELS, MissionCard, MissionStep, MissionType, bonusText, byCloseness } from '../../core/missions/missions';
 import { CardDetailComponent, cardNavOf, stepIn } from '../collection/components/card-detail.component';
 import { MEDAL_LABEL, missionAchievements } from '../../core/economy/achievements';
 import { MissionClaim, MissionView, MissionsService } from '../../core/missions/missions.service';
@@ -178,7 +178,7 @@ export class MissionsPage {
   // ── Premio ──
   protected readonly claiming = signal(false);
   protected readonly claimError = signal<string | null>(null);
-  protected readonly celebrated = signal<{ title: string; reward: number } | null>(null);
+  protected readonly celebrated = signal<{ title: string; reward: number; bonus: string | null } | null>(null);
   protected readonly live = signal('');
 
   constructor() {
@@ -229,7 +229,8 @@ export class MissionsPage {
   }
 
   protected rewardText(m: MissionView): string {
-    return m.reward > 0 ? `${m.reward.toLocaleString('es-ES')} polvo` : (m.rewardText ?? '');
+    const base = m.reward > 0 ? `${m.reward.toLocaleString('es-ES')} polvo` : (m.rewardText ?? '');
+    return m.bonus ? `${base} + ${bonusText(m.bonus)}` : base;
   }
 
   protected ariaOf(m: MissionView): string {
@@ -320,7 +321,7 @@ export class MissionsPage {
     try {
       await this.missions.claim(m);
       this.selectedId.set(null);
-      this.celebrated.set({ title: m.title, reward: m.reward });
+      this.celebrated.set({ title: m.title, reward: m.reward, bonus: m.bonus ? bonusText(m.bonus) : null });
       this.live.set(`Misión completada: ${m.title}. Has ganado ${m.reward.toLocaleString('es-ES')} de polvo.`);
       this.doc.body.classList.add('missions-lock');
     } catch (e) {
@@ -355,15 +356,15 @@ export class MissionsPage {
 
 /** ¿El id de la misión lleva un juego? (`gold:3`, `g8:1`… no). */
 function hasGame(id: string): boolean {
-  return !/^(gold|g8|g10|w|cx|gu|cp|rep|gj|r10|mc|gh|hc|cr):/.test(id);
+  return !/^(gold|g8|g10|w|cx|gu|cp|rep|gj|r10|mc|gh|hc|cr|hx|et|g100):/.test(id);
 }
 
 /** Tipo de una misión reclamada, por su prefijo. */
 function claimType(id: string): MissionType {
   const p = id.split(':')[0];
-  if (p === 'era' || p === 'yr' || p === 'gj' || p === 'eh' || p === 'ef') return 'cruzada';
+  if (p === 'era' || p === 'yr' || p === 'gj' || p === 'eh' || p === 'ef' || p === 'n20' || p === 'g100') return 'cruzada';
   if (p === 'ch' || p === 'cx' || p === 'ar' || p === 'ac') return 'personaje';
-  if (p === 'gt' || p === 'rv' || p === 'gold' || p === 'g8' || p === 'g10' || p === 'gb' || p === 'gg' || p === 'hits' || p === 'rb' || p === 'r10' || p === 'mc' || p === 'gh' || p === 'hc') return 'rareza';
+  if (p === 'gt' || p === 'rv' || p === 'gold' || p === 'g8' || p === 'g10' || p === 'gb' || p === 'gg' || p === 'hits' || p === 'rb' || p === 'rx' || p === 'r10' || p === 'mc' || p === 'gh' || p === 'hc') return 'rareza';
   if (p === 'w') return 'temporal';
   return 'juego';
 }

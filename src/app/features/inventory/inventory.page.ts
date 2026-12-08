@@ -20,6 +20,7 @@ import { ArmaTileComponent } from '../../shared/components/cs2/arma-tile.compone
 import { CajaArtComponent } from '../../shared/components/cs2/caja-art.component';
 import { InspeccionComponent } from '../../shared/components/cs2/inspeccion.component';
 import { GradingService } from '../../core/grading/grading.service';
+import { SeasonService } from '../../core/economy/season.service';
 import { GradedGridComponent } from '../grading/graded-grid.component';
 import {
   ARMA_STATES,
@@ -102,6 +103,7 @@ export class InventoryPage {
   /** `?ver=tasadas` (aviso push, «Ver mis tasaciones»). */
   readonly ver = input<string>();
   protected readonly grading = inject(GradingService);
+  private readonly season = inject(SeasonService);
   /** Fundas reveladas (las del mercadillo también, marcadas «En venta»). */
   protected readonly gradedList = computed(() => this.grading.revealed());
   protected readonly showGraded = computed(() => this.grading.available() && (this.gradedList().length > 0 || this.view() === 'graded'));
@@ -122,6 +124,7 @@ export class InventoryPage {
 
   constructor() {
     void this.collection.load();
+    void this.season.load();
     if (this.grading.available()) this.grading.ensureLoaded();
     effect(() => {
       if (this.ver() === 'tasadas') untracked(() => this.view.set('graded'));
@@ -207,6 +210,23 @@ export class InventoryPage {
         stars: this.collection.goldenStars(entry.cardId),
         favorite: favs.has(entry.cardId),
         isNew: isNewEntry(entry, now),
+      });
+    }
+    // Cartas exclusivas del pase (JAWS…): no están en la colección; van como Magic con la rareza «Exclusiva».
+    for (const s of this.season.seasonCards()) {
+      const id = `pase-${s.season}`;
+      out.push({
+        entry: { cardId: id, gameId: 'magic', expansionId: id, count: 1, firstObtainedAt: 0 },
+        card: { id, expansionId: id, number: s.number, name: s.name, rarity: 'Exclusiva', imageSmall: s.image, imageLarge: s.image, supertype: '', exclusive: true },
+        tier: 'hyper',
+        exclusive: true,
+        expansionName: `Pase · ${s.seasonName}`,
+        price: null,
+        value: 0,
+        golden: false,
+        stars: 0,
+        favorite: false,
+        isNew: false,
       });
     }
     return out;
@@ -544,7 +564,7 @@ export class InventoryPage {
   }
 
   protected ariaFor(i: InvItem): string {
-    const parts = [i.card.name, TIER_LABELS[i.tier], i.expansionName, `${i.entry.count} ${i.entry.count === 1 ? 'copia' : 'copias'}`];
+    const parts = [i.card.name, i.exclusive ? 'Exclusiva' : TIER_LABELS[i.tier], i.expansionName, `${i.entry.count} ${i.entry.count === 1 ? 'copia' : 'copias'}`];
     if (i.arma) {
       const f = i.arma.float;
       if (f !== null) parts.push(`float ${f.toFixed(4).replace('.', ',')}`);

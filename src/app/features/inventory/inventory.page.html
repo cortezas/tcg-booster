@@ -156,7 +156,7 @@
                 <button
                   type="button"
                   class="item"
-                  [attr.data-tier]="i.tier"
+                  [attr.data-tier]="i.exclusive ? 'exclusive' : i.tier"
                   [class.golden]="i.golden"
                   [attr.data-stars]="i.stars || null"
                   [class.is-sel]="selected().has(i.entry.cardId)"

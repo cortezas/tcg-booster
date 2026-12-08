@@ -8,7 +8,7 @@ import { CardLanguageService } from '../../core/data/card-language';
 import { CatalogService } from '../../core/data/catalog.service';
 import { gameAbbr } from '../../core/data/game-meta';
 import { GAMES } from '../../core/data/games';
-import { Achievement, computeAchievements, computeStreak, Medal, MEDAL_LABEL, MISSION_TROPHIES, medalCount } from '../../core/economy/achievements';
+import { Achievement, computeAchievements, computeStreak, gradingStats, Medal, MEDAL_LABEL, MISSION_TROPHIES, medalCount } from '../../core/economy/achievements';
 import { MissionsService } from '../../core/missions/missions.service';
 import { Challenge, CHALLENGE_POINTS, weekKey, weekStart, weeklyChallenges } from '../../core/economy/challenges';
 import { computePoints, countsFromEntries, tierCardsFromOpenings, totalsOf } from '../../core/economy/points';
@@ -60,6 +60,9 @@ const ACH_ICONS: Record<string, string> = {
   duels: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 6.5L18 3h3v3l-3.5 8.5',
   first: 'M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 6 3-6',
   missions: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  graded: 'M7 3h10v18H7zM7 7h10M10 11h4M10 15h4',
+  'graded-9': 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  'graded-10': 'M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 6 3-6',
   'mission-dust': 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM4 21h16',
   'mission-max': 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z',
   'first-hyper': CROWN,
@@ -279,6 +282,7 @@ export class StatsPage {
           challenges: this.extras.claims().size,
           duelWins: this.duelWins.value() ?? 0,
           missions: this.missions.stats(),
+          grading: gradingStats(this.grading.list()),
         })
       : [],
   );
@@ -302,9 +306,11 @@ export class StatsPage {
     return ACH_ICONS[id] ?? ACH_ICONS['first'];
   }
 
-  /** Los trofeos de misiones llevan a Misiones. */
-  protected isMissionTrophy(a: Achievement): boolean {
-    return MISSION_TROPHIES.includes(a.id);
+  /** Enlace de algunos trofeos: los de misiones llevan a Misiones y los de tasación, a tus fundas. */
+  protected trophyLink(a: Achievement): { label: string; route: string; query?: Record<string, string> } | null {
+    if (MISSION_TROPHIES.includes(a.id)) return { label: 'Ir a Misiones', route: '/misiones' };
+    if (a.id.startsWith('graded')) return { label: 'Ver mis tasadas', route: '/inventario', query: { ver: 'tasadas' } };
+    return null;
   }
 
   protected medalOf(a: Achievement): Medal | 'done' | 'locked' {

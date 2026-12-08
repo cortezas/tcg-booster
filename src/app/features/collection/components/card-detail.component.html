@@ -124,7 +124,7 @@
         </div>
         <h1 class="head__name">{{ card().name }}</h1>
         <div class="head__meta">
-          <span class="rarity-pill" [attr.data-tier]="tier()">{{ card().rarity | rarityLabel }}</span>
+          <span class="rarity-pill" [attr.data-tier]="card().exclusive ? 'exclusive' : tier()">{{ card().rarity | rarityLabel }}</span>
           <span class="num dim">{{ card().number }}</span>
           @if (isNew()) { <span class="badge badge--new">¡NUEVA!</span> }
           @if (shownStars() > 0) { <span class="badge badge--gold">{{ starText[shownStars()] }} {{ levelNames[shownStars()] }}</span> }

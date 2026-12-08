@@ -412,6 +412,9 @@
         <b class="num">+{{ c.reward.toLocaleString('es-ES') }}</b>
         <span>polvo</span>
       </div>
+      @if (c.bonus) {
+        <p class="claim__bonus">y <b>{{ c.bonus }}</b>: te sale al abrir tus próximos sobres (lo ves en el <a routerLink="/temporada" (click)="closeCelebration()">pase</a>).</p>
+      }
       <p class="claim__resto">{{ restText() }}</p>
       <div class="cl-btns">
         @if (missions.claimableCount() > 0) {

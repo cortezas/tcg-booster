@@ -146,6 +146,13 @@ Como los de CS2: metes repetidas de una rareza y te llevas una de la siguiente. 
 
 ### Pase de temporada (`core/economy/season.ts`, `season.service.ts`, `features/season`, migración `*_season_pass.sql`)
 
+- **Carta exclusiva en el inventario** (08-12-2026): la carta del nivel 100 recogida (JAWS en la T2,
+  `Season.card`/`cardImage`/`cardNumber`) sale en el inventario como carta de Magic con la rareza propia
+  «Exclusiva» (`Card.exclusive` → `data-excl` en `<app-holo-card>` y `data-tier="exclusive"`; marco, foil y halo en rojo,
+  estilos en `styles.scss`). No está en la colección: no se convierte, ni se ofrece, ni se tasa (`SeasonService.seasonCards`).
+  Al ordenar por rareza van primero las exclusivas, luego las fundidas (antes una fundida «Especial», la blanca, quedaba
+  detrás de todas las hiper) y después la rareza.
+
 - **Temporadas** (`SEASONS` en `season.ts`; `SEASON` = la última que ya ha empezado, `MAX_LEVEL`/`REWARDS` salen de
   ella). Al empezar una nueva la anterior queda cerrada (no da XP ni se recoge), pero lo conseguido sigue:
   `SeasonService` lee `season_claims`/`season_uses` de todas las temporadas; los comodines y sobres se gastan de la más
@@ -278,7 +285,8 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
     Push: `graded_to_notify()` + Edge Function `notify` (`kind: 'graded'`), llamada por pg_cron cada minuto
     (`tcg-tasadas`, creada por la migración copiando la llamada de `tcg-racha`; solo llama si hay alguna lista sin
     avisar). Las exprés no avisan.
-  - Las medallas de tasación del diseño quedan para más adelante.
+  - Medallas de tasación (08-12-2026, `achievements.ts`): «Tasador» (cartas tasadas), «Ojo clínico» (notas de 9+) y
+    «Gema» (dieces), con enlace a tus tasadas desde los logros del perfil (`gradingStats`).
 
 ### Misiones (08-12-2026, fase 4 de «Bóveda · Tasación»; `core/missions`, `features/missions`, ruta `/misiones`)
 
@@ -314,6 +322,17 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   menos y refresca la cartera una vez al final. Sin tope diario desde `20261214000000_missions_no_daily_cap.sql`
   (aplicada en producción el 08-12-2026; el usuario: «si están hechas, pues ya está»). `MissionLimitError` queda por si
   algún día vuelve un tope.
+- **Premios que no son polvo** (08-12-2026): las misiones gordas dan además sobres (`missionBonus`: completar una
+  expansión o todos sus hits → sobre con hit; x4, era entera → dorado; % del juego, expansiones completas, dieces…).
+  `mission_claim(p_id, p_title, p_reward, p_pack, p_pack_n)` (migración `20261215000000_mission_rewards.sql`, aplicada
+  el 08-12-2026) los guarda en `season_claims` con la temporada `misiones` (`MISSION_SEASON`), así salen al abrir
+  sobres como los del pase y se gastan después de ellos. Títulos y dorsos por misiones reclamadas
+  (`MISSION_COSMETICS`: 10 Aventurero, 50 dorso Brújula, 150 Cazamisiones, 400 dorso Mapa, 1.000 Leyenda de las
+  misiones, 2.500 dorso Trofeo; `public/backs/mision-*.jpg`): sin servidor, el pase los da según
+  `SeasonService.missionCount` (lo pone `MissionsService`). Más plantillas: holo inverso de una expansión (`rx`),
+  del 1 al 20 (`n20`), x2 (`p2`), expansiones a la mitad / completas de todos los juegos (`hx`/`et`) y juegos con 100+
+  cartas (`g100`). **Regla del usuario**: toda expansión o colección nueva tiene que generar misiones (el motor las
+  saca del catálogo; si trae datos propios, plantillas nuevas).
 - **Trofeos** (`achievements.ts`): «Misionero» (misiones reclamadas, 1→5.000), «Cazarrecompensas» (polvo ganado con
   misiones, 1.000→5.000.000) y «Gran premio» (reclamar una de 3.000). Salen en los logros del perfil con enlace a
   Misiones, y en Misiones hay una fila con los tres que lleva al perfil (`missionAchievements`). En el ordenador ocupa todo el ancho (lista en columnas de ≥300 px). Detalle (pantalla completa en el móvil, panel de 560 px en el ordenador) con
