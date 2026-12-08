@@ -2,7 +2,10 @@
 
 Pégalo en Claude Design. Contexto técnico ya probado en `/bloques` (08-12-2026): el set se pinta en 3D con three.js a
 partir de modelos de LDraw (piezas abiertas, CC BY 2.0) y se monta paso a paso, como su manual; las piezas de cada paso
-caen desde arriba. Funciona en el móvil.
+caen desde arriba. Y lo más importante, **«Montarlo yo»**: en cada paso salen abajo, en una bandeja, las piezas de ese
+paso (miniaturas 3D con ×N si hay varias iguales); su silueta se ve en el modelo y, al arrastrar una pieza, su silueta
+se ilumina en amarillo; si la sueltas cerca, encaja con un rebote y vibración; si no, la pieza tiembla y vuelve. Al
+completar un paso se pasa solo al siguiente. Cronómetro y «¡Montado! 61 piezas en 4:32» al final. Funciona en el móvil.
 
 ---
 
@@ -26,8 +29,10 @@ Pantallas que necesito (móvil 390 px y ordenador ≥1280 px; con estados vacío
    enseña las piezas; minifigura como carta especial.
 2. **Ficha del set**: imagen o 3D quieto, bolsas que tienes y te faltan, número de piezas, año, botón Montar (bloqueado
    con «Te faltan 2 bolsas»), y su rareza.
-3. **Visor de montaje** (el más importante): escenario 3D grande, controles de pasos cómodos con el pulgar, lista de
-   piezas del paso actual (miniaturas), celebración al completar.
+3. **Montarlo yo** (el más importante): escenario 3D con las siluetas del paso, bandeja de piezas para arrastrar con el
+   pulgar (siempre a la vista, sin tapar el modelo), pieza «en la mano» mientras arrastras, acierto y fallo, paso y
+   cronómetro, progreso de piezas, ayuda («¿dónde va?»), pausa, y la celebración al terminar (tiempo, récord, sello
+   «Montado», compartir en el muro). También el modo **Ver montaje** (se monta solo: anterior/siguiente, reproducir).
 4. **Estantería**: baldas por tema, sets montados, huecos, progreso del tema.
 5. **Inventario de bolsas y minifiguras** (rejilla, filtros por tema y rareza).
 

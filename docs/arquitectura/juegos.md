@@ -476,6 +476,11 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   radar 889 y faro 30023.
 - Pasos: los `0 STEP` del modelo (`userData.buildingStep` de cada pieza); si no trae, `syntheticSteps` los inventa por
   altura (de abajo arriba, ~1 cada 6 piezas). Las piezas del paso nuevo caen desde arriba. Sin aristas negras.
+- **Montarlo yo**: cada pieza tiene su silueta (clon con material translúcido) y su tipo (archivo + color: dos iguales
+  valen para cualquiera de sus huecos). La bandeja (`tray()`) agrupa las del paso con miniatura (renderer aparte,
+  `toDataURL`). Arrastras con pointer events desde la bandeja; `tryPlace` proyecta el centro de cada hueco libre de ese
+  tipo a la pantalla y encaja si está a menos de `snapRadius` (10 % del lado corto, mín. 48 px). Intro coloca la pieza
+  sola (teclado). Cronómetro desde la primera pieza y «¡Montado!» al final.
 - Para más sets: LDraw OMR (modelos oficiales) empaquetados con `packLDrawModel` de three.js; listas de piezas e
   imágenes en Rebrickable (pide clave). Prompt de diseño: `docs/rediseno/prompts-claude-design-bloques.md`.
 

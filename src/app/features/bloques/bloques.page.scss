@@ -101,3 +101,149 @@
 .credit a {
   color: inherit;
 }
+
+.modes {
+  align-self: flex-start;
+}
+
+.stage__clock {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.8rem;
+}
+
+// Celebración al terminar.
+.win {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 22px;
+  border-radius: var(--radius-lg, 18px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--complete) 50%, transparent);
+  text-align: center;
+  animation: win-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  .eyebrow {
+    color: var(--complete);
+  }
+}
+@keyframes win-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+}
+
+// Montarlo yo: bandeja de piezas.
+.build {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+}
+.tray {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 2px 8px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  &__b {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    padding: 4px;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+    border-radius: 14px;
+    background: var(--bg-elev);
+    cursor: grab;
+    touch-action: none;
+    transition: transform var(--dur-fast, 0.15s), border-color var(--dur-fast, 0.15s);
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+    }
+    &:hover {
+      border-color: var(--text-dim);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+    &.is-drag {
+      opacity: 0.45;
+      border-color: #ffe27a;
+    }
+    &.is-miss {
+      animation: miss 0.4s;
+      border-color: var(--tier-ultra, #ff8a3d);
+    }
+  }
+  &__n {
+    position: absolute;
+    right: 4px;
+    bottom: 3px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+}
+@keyframes miss {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+.floating {
+  position: fixed;
+  z-index: 200;
+  width: 84px;
+  height: 84px;
+  translate: -50% -60%;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
+}
+
+// Montando: escenario más bajo para que la bandeja quede a la vista sin hacer scroll (móvil).
+.bl:has(.build) .stage {
+  height: min(48vh, 560px);
+}
+@media (max-width: 600px) {
+  .bl:has(.build) {
+    .bl__head p,
+    .credit {
+      display: none;
+    }
+    .stage {
+      height: 42vh;
+      min-height: 280px;
+    }
+  }
+}

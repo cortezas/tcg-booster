@@ -1,20 +1,37 @@
 /**
  * Visor 3D de sets de bloques (prototipo, 08-12-2026): carga un modelo LDraw empaquetado (`public/bloques/*.mpd`,
- * piezas de LDraw.org, CC BY 2.0) con el LDrawLoader de three.js y lo monta paso a paso.
+ * piezas de LDraw.org, CC BY 2.0) con el LDrawLoader de three.js.
  *
- * - Pasos: los del propio modelo (`0 STEP`, como el manual); si no trae, se inventan de abajo arriba por altura.
- * - Al avanzar, las piezas del paso nuevo caen desde arriba; al retroceder, desaparecen.
- * - three.js solo se carga aquí, con `import()` dinámico (no pesa en el resto de la app).
+ * Dos modos:
+ * - **Ver montaje** (`showStep`): el set se monta solo paso a paso; las piezas del paso nuevo caen desde arriba.
+ * - **Montarlo tú** (`startBuild`, `tryPlace`): en cada paso salen las piezas que tocan (`tray`) y su silueta en el
+ *   modelo; arrastras una pieza y, si la sueltas cerca de su sitio, encaja.
+ *
+ * Pasos: los del propio modelo (`0 STEP`, como el manual); si no trae, se inventan de abajo arriba por altura.
+ * three.js solo se carga aquí, con `import()` dinámico (no pesa en el resto de la app).
  */
 import type * as THREE from 'three';
 
 export interface BloquesPart {
   obj: THREE.Object3D;
   step: number;
+  /** Tipo de pieza: archivo + color (dos piezas iguales del mismo color valen para cualquiera de sus huecos). */
+  kind: string;
   /** Posición final (local a su padre). */
   home: THREE.Vector3;
   /** Desde dónde cae (local a su padre). */
   from: THREE.Vector3;
+  /** Centro en el mundo con la pieza en su sitio (para saber si la sueltas cerca). */
+  center: THREE.Vector3;
+  /** Silueta en el modelo (modo montarlo tú). */
+  ghost: THREE.Object3D;
+}
+
+/** Piezas que tocan en el paso (agrupadas por tipo) con su miniatura. */
+export interface TrayItem {
+  kind: string;
+  left: number;
+  thumb: string;
 }
 
 export interface BloquesViewer {
@@ -22,6 +39,19 @@ export interface BloquesViewer {
   readonly pieces: number;
   showStep(step: number, animate?: boolean): void;
   piecesUpTo(step: number): number;
+  /** Modo montarlo tú: todo vacío y paso 0. */
+  startBuild(): void;
+  /** Sale del modo montarlo tú y enseña el set entero. */
+  stopBuild(): void;
+  /** Paso actual del montaje y piezas colocadas. */
+  buildState(): { step: number; placed: number; done: boolean };
+  tray(): TrayItem[];
+  /** Suelta una pieza en (x, y) de la pantalla: ¿ha encajado? */
+  tryPlace(kind: string, clientX: number, clientY: number): boolean;
+  /** La coloca sola (teclado / ayuda). */
+  placeOne(kind: string): boolean;
+  /** Resalta dónde va un tipo de pieza (null: todas las del paso, suave). */
+  highlight(kind: string | null): void;
   setAutoRotate(on: boolean): void;
   resize(): void;
   resetView(): void;
@@ -37,6 +67,11 @@ export function syntheticSteps(heights: number[]): number[] {
   const out = new Array<number>(n);
   order.forEach(([, i], k) => (out[i] = Math.min(steps - 1, Math.floor((k / n) * steps))));
   return out;
+}
+
+/** Distancia máxima (px) para que una pieza encaje: generosa en pantallas pequeñas. */
+export function snapRadius(width: number, height: number): number {
+  return Math.max(48, Math.min(width, height) * 0.1);
 }
 
 export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string, onProgress?: (msg: string) => void): Promise<BloquesViewer> {
@@ -75,32 +110,46 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
   model.updateMatrixWorld(true);
 
   // Piezas (grupos de tipo Part sin otra pieza por encima) y su paso.
+  const isPart = (o: THREE.Object3D) => /part/i.test(String(o.userData['type'] ?? ''));
   const groups: THREE.Object3D[] = [];
   model.traverse((c) => {
-    if (!(c as THREE.Group).isGroup || !/part/i.test(String(c.userData['type'] ?? ''))) return;
-    let p = c.parent;
-    while (p && p !== model) {
-      if (/part/i.test(String(p.userData['type'] ?? ''))) return;
-      p = p.parent;
-    }
+    if (!(c as THREE.Group).isGroup || !isPart(c)) return;
+    for (let p = c.parent; p && p !== model; p = p.parent) if (isPart(p)) return;
     groups.push(c);
   });
   const box = new T.Box3().setFromObject(model);
   const size = box.getSize(new T.Vector3());
   const center = box.getCenter(new T.Vector3());
   const official = (model.userData['numBuildingSteps'] ?? 1) > 1;
-  const heights = groups.map((g) => new T.Box3().setFromObject(g).getCenter(new T.Vector3()).y);
-  const synth = official ? [] : syntheticSteps(heights);
+  const centers = groups.map((g) => new T.Box3().setFromObject(g).getCenter(new T.Vector3()));
+  const synth = official ? [] : syntheticSteps(centers.map((c) => c.y));
   const raw = groups.map((g, i) => (official ? (g.userData['buildingStep'] as number) : synth[i]));
-  // Pasos sin huecos (0..n-1).
   const uniq = [...new Set(raw)].sort((a, b) => a - b);
   const idx = new Map(uniq.map((s, i) => [s, i]));
   const drop = size.y * 0.6 + 40;
+
+  const ghostMat = new T.MeshBasicMaterial({ color: 0x8fd3ff, transparent: true, opacity: 0.22, depthWrite: false });
+  const ghostHot = new T.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.55, depthWrite: false });
+  const kindOf = (g: THREE.Object3D) => {
+    let mat = '';
+    g.traverse((c) => {
+      const m = (c as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      if (!mat && (c as THREE.Mesh).isMesh && m) mat = Array.isArray(m) ? m[0].uuid : m.uuid;
+    });
+    return `${g.userData['fileName'] ?? ''}|${mat}`;
+  };
   const parts: BloquesPart[] = groups.map((obj, i) => {
     const home = obj.position.clone();
     const world = obj.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, drop, 0));
     const from = obj.parent ? obj.parent.worldToLocal(world) : world;
-    return { obj, step: idx.get(raw[i])!, home, from };
+    const ghost = obj.clone(true);
+    ghost.traverse((c) => {
+      if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).material = ghostMat;
+    });
+    ghost.visible = false;
+    ghost.renderOrder = 2;
+    obj.parent?.add(ghost);
+    return { obj, step: idx.get(raw[i])!, kind: kindOf(obj), home, from, center: centers[i], ghost };
   });
 
   // Suelo con sombra suave.
@@ -135,10 +184,47 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
   resize();
   fit();
 
+  // Miniaturas de las piezas (otro renderer pequeño; se guardan por tipo).
+  const thumbs = new Map<string, string>();
+  let thumbR: THREE.WebGLRenderer | null = null;
+  const thumbOf = (p: BloquesPart): string => {
+    const hit = thumbs.get(p.kind);
+    if (hit) return hit;
+    thumbR ??= new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    thumbR.setSize(128, 128, false);
+    thumbR.toneMapping = T.ACESFilmicToneMapping;
+    const s = new T.Scene();
+    s.environment = scene.environment;
+    s.add(new T.DirectionalLight(0xffffff, 1.6).translateX(1).translateY(2).translateZ(1.5), new T.HemisphereLight(0xdfe6ff, 0x1a1a22, 0.7));
+    const holder = new T.Group();
+    holder.rotation.x = Math.PI;
+    const piece = p.obj.clone(true);
+    piece.position.set(0, 0, 0);
+    piece.visible = true;
+    holder.add(piece);
+    s.add(holder);
+    holder.updateMatrixWorld(true);
+    const b = new T.Box3().setFromObject(holder);
+    const c = b.getCenter(new T.Vector3());
+    const r = Math.max(b.getSize(new T.Vector3()).length() / 2, 1);
+    const cam = new T.PerspectiveCamera(35, 1, r / 50, r * 20);
+    const d = r / Math.sin(T.MathUtils.degToRad(17.5));
+    cam.position.set(c.x + d * 0.55, c.y + d * 0.5, c.z + d * 0.67);
+    cam.lookAt(c);
+    thumbR.render(s, cam);
+    const url = thumbR.domElement.toDataURL('image/png');
+    thumbs.set(p.kind, url);
+    return url;
+  };
+
   // Animación de caída.
   let falling: { part: BloquesPart; t0: number }[] = [];
   const DUR = 420;
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  const fall = (p: BloquesPart, delay = 0) => {
+    p.obj.position.copy(p.from);
+    falling.push({ part: p, t0: performance.now() + delay });
+  };
   let raf = 0;
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
@@ -156,24 +242,108 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
 
   const steps = uniq.length;
   let shown = steps - 1;
+
+  // ── Montarlo tú ──
+  let building = false;
+  let bStep = 0;
+  const placed = new Set<BloquesPart>();
+  let hot: string | null = null;
+  const pendingNow = () => parts.filter((p) => p.step === bStep && !placed.has(p));
+  const paintGhosts = () => {
+    for (const p of parts) {
+      const show = building && p.step === bStep && !placed.has(p);
+      p.ghost.visible = show;
+      if (!show) continue;
+      const mat = hot === p.kind ? ghostHot : ghostMat;
+      p.ghost.traverse((c) => {
+        if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).material = mat;
+      });
+    }
+  };
+  const advanceIfDone = () => {
+    while (building && bStep < steps - 1 && pendingNow().length === 0) bStep++;
+    paintGhosts();
+  };
+  const place = (p: BloquesPart) => {
+    placed.add(p);
+    p.obj.visible = true;
+    fall(p);
+    hot = null;
+    advanceIfDone();
+  };
+  const toScreen = (v: THREE.Vector3) => {
+    const rect = canvas.getBoundingClientRect();
+    const ndc = v.clone().project(camera);
+    return { x: rect.left + ((ndc.x + 1) / 2) * rect.width, y: rect.top + ((1 - ndc.y) / 2) * rect.height, rect };
+  };
+
   return {
     steps,
     pieces: parts.length,
     piecesUpTo: (s) => parts.filter((p) => p.step <= s).length,
     showStep(step, animate = true) {
-      const now = performance.now();
       falling = [];
       for (const p of parts) {
         const vis = p.step <= step;
-        const isNew = animate && vis && p.step > shown;
         p.obj.visible = vis;
-        if (isNew) {
-          // Escalonadas dentro del paso para que no caigan todas a la vez.
-          p.obj.position.copy(p.from);
-          falling.push({ part: p, t0: now + Math.random() * 180 });
-        } else p.obj.position.copy(p.home);
+        if (animate && vis && p.step > shown) fall(p, Math.random() * 180);
+        else p.obj.position.copy(p.home);
       }
       shown = step;
+    },
+    startBuild() {
+      building = true;
+      bStep = 0;
+      placed.clear();
+      falling = [];
+      hot = null;
+      for (const p of parts) {
+        p.obj.visible = false;
+        p.obj.position.copy(p.home);
+      }
+      paintGhosts();
+    },
+    stopBuild() {
+      building = false;
+      hot = null;
+      paintGhosts();
+      for (const p of parts) {
+        p.obj.visible = true;
+        p.obj.position.copy(p.home);
+      }
+      shown = steps - 1;
+    },
+    buildState: () => ({ step: bStep, placed: placed.size, done: placed.size === parts.length }),
+    tray() {
+      const byKind = new Map<string, BloquesPart[]>();
+      for (const p of pendingNow()) byKind.set(p.kind, [...(byKind.get(p.kind) ?? []), p]);
+      return [...byKind.entries()].map(([kind, list]) => ({ kind, left: list.length, thumb: thumbOf(list[0]) }));
+    },
+    tryPlace(kind, x, y) {
+      const cands = pendingNow().filter((p) => p.kind === kind);
+      if (!cands.length) return false;
+      let best: BloquesPart | null = null;
+      let bestD = Infinity;
+      let radius = 0;
+      for (const p of cands) {
+        const s = toScreen(p.center);
+        radius = snapRadius(s.rect.width, s.rect.height);
+        const d = Math.hypot(s.x - x, s.y - y);
+        if (d < bestD) (bestD = d), (best = p);
+      }
+      if (!best || bestD > radius) return false;
+      place(best);
+      return true;
+    },
+    placeOne(kind) {
+      const p = pendingNow().find((q) => q.kind === kind);
+      if (!p) return false;
+      place(p);
+      return true;
+    },
+    highlight(kind) {
+      hot = kind;
+      paintGhosts();
     },
     setAutoRotate(on) {
       controls.autoRotate = on;
@@ -184,7 +354,10 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
       cancelAnimationFrame(raf);
       controls.dispose();
       pmrem.dispose();
+      thumbR?.dispose();
       renderer.dispose();
+      ghostMat.dispose();
+      ghostHot.dispose();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
