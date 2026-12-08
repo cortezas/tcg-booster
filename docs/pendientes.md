@@ -43,7 +43,9 @@ Lista de lo que ha pedido la gente (y el usuario) con su estado. Actualizar al t
 
 ## Lo siguiente (el usuario, 07-12-2026)
 
-1. [ ] **Evento de Navidad** (decidido el 07-12): temporada 3 navideña + calendario de adviento. Fases:
+Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usuario, 08-12); no va a `main` antes.
+
+1. [ ] **Evento de Navidad** (decidido el 07-12; **aparcado por el usuario el 08-12**: «ya vamos tarde»; las horas de hits navideñas ya están hechas). Fases:
    - [x] Horas de hits navideñas (`HOLIDAY_HITS` en `core/economy/events.ts`, mandan sobre las del fin de semana):
          Nochebuena 20-24, Navidad 12-14, Nochevieja 22-24, Año Nuevo 0-2, Reyes 10-13. Solo cliente.
    - [ ] Temporada 3 invernal desde el 18-12 (la 2 acaba el 17-12): dorsos, títulos y carta del nivel 100 navideños,
