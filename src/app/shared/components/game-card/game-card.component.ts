@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 import { Card } from '../../../core/models';
+import { CardBackComponent } from '../card-back/card-back.component';
 import { boxPlatform, isBoxPlatform, PLATFORMS } from '../../../core/data/platforms';
 
 export { boxPlatform } from '../../../core/data/platforms';
@@ -25,33 +26,40 @@ export { boxPlatform } from '../../../core/data/platforms';
 @Component({
   selector: 'app-game-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet],
-  host: { '[attr.data-finish]': 'finish()', '[attr.data-platform]': 'boxed() ? platform() : null', '[class.boxed]': 'boxed()', role: 'img', '[attr.aria-label]': 'label()' },
+  imports: [NgTemplateOutlet, CardBackComponent],
+  host: { '[attr.data-finish]': 'finish()', '[attr.data-platform]': 'boxed() ? platform() : null', '[class.boxed]': 'boxed()', '[class.sealed]': 'sealed()', role: 'img', '[attr.aria-label]': 'label()' },
   template: `
     @if (boxed()) {
       <div class="box">
         <div class="case" [class.still]="still()" [class.is-back]="back()">
           <div class="side side--front">
-            @if (!g().boxArt) {
+            @if (sealed() || !g().boxArt) {
               <div class="band">@if (logoOk()) { <img class="band__logo" [src]="logoSrc()" [alt]="platformName()" draggable="false" (error)="noLogo.set(platform())" /> }<span>{{ band() }}</span></div>
             }
-            <div class="sleeve"><ng-container [ngTemplateOutlet]="front" /></div>
+            <div class="sleeve">
+              @if (sealed()) {
+                <!-- Precintada (boca abajo en el revelado): el dorso del juego de carátula, sin pistas de la edición. -->
+                <app-card-back class="sealed__art" gameId="videojuegos" />
+              } @else {
+                <ng-container [ngTemplateOutlet]="front" />
+              }
+            </div>
           </div>
           <div class="side side--spine">
             <div class="band band--spine">@if (logoOk()) { <img class="band__logo" [src]="logoSrc()" alt="" draggable="false" (error)="noLogo.set(platform())" /> }</div>
-            <b class="spine__title">{{ card().name }}</b>
-            <span class="spine__studio">{{ card().typeLine }}</span>
+            <b class="spine__title">{{ sealed() ? 'Videojuegos' : card().name }}</b>
+            @if (!sealed()) { <span class="spine__studio">{{ card().typeLine }}</span> }
           </div>
           <div class="side side--edge"></div>
           <div class="side side--top"></div>
           <div class="side side--bottom"></div>
           <div class="side side--back">
-            <div class="back__art" [style.background-image]="artUrl()"></div>
+            <div class="back__art" [style.background-image]="sealed() ? null : artUrl()"></div>
             <div class="back__body">
-              <b>{{ card().name }}</b>
-              <p>{{ blurb() }}</p>
+              <b>{{ sealed() ? 'Precintado' : card().name }}</b>
+              <p>{{ sealed() ? '' : blurb() }}</p>
               <div class="back__foot">
-                @if (g().score; as s) { <i class="mc" [attr.data-mc]="mcBand()">{{ s }}</i> }
+                @if (!sealed() && g().score; as s) { <i class="mc" [attr.data-mc]="mcBand()">{{ s }}</i> }
                 @if (logoOk()) { <span class="back__logo"><img [src]="logoSrc()" [alt]="platformName()" draggable="false" (error)="noLogo.set(platform())" /></span> }
                 <span class="barcode" aria-hidden="true"></span>
               </div>
@@ -903,6 +911,19 @@ export { boxPlatform } from '../../../core/data/platforms';
       --ink-soft: rgb(255 255 255 / 0.72);
       --depth: 18cqw;
     }
+    /* Precintada: el dorso del juego ocupa la carátula y un film de plástico con brillo por encima. */
+    .sealed__art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    :host(.sealed) .sleeve::after {
+      background:
+        linear-gradient(115deg, rgb(255 255 255 / 0.28), transparent 26% 58%, rgb(255 255 255 / 0.14) 70%, transparent 80%),
+        repeating-linear-gradient(35deg, transparent 0 9cqw, rgb(255 255 255 / 0.05) 9cqw 9.6cqw);
+    }
     :host(.boxed[data-finish='collector']) .back__body b,
     :host(.boxed[data-finish='collector']) .spine__title {
       color: #f3d27a;
@@ -919,9 +940,11 @@ export class GameCardComponent {
   readonly still = input(false);
   /** La caja vista por detrás (cara de atrás de la ficha al girarla). */
   readonly back = input(false);
+  /** Caja precintada (boca abajo en el revelado): misma consola, pero sin carátula, título ni edición. */
+  readonly sealed = input(false);
 
   protected readonly g = computed(() => this.card().videogame ?? { finish: 'standard' as const });
-  protected readonly finish = computed(() => this.g().finish);
+  protected readonly finish = computed(() => (this.sealed() ? 'standard' : this.g().finish));
   protected readonly coverUrl = computed(() => `url("${(this.large() && this.card().imageLarge) || this.card().imageSmall}")`);
   protected readonly artUrl = computed(() => `url("${this.g().art ?? (this.card().imageLarge || this.card().imageSmall)}")`);
   protected readonly meta = computed(() => [this.card().subtypes?.[0], this.card().typeLine].filter(Boolean).join(' · '));
@@ -949,5 +972,5 @@ export class GameCardComponent {
     const t = this.card().facts?.find((f) => f.label === 'De qué va')?.value ?? '';
     return t.length > 230 ? t.slice(0, 227).trimEnd() + '…' : t;
   });
-  protected readonly label = computed(() => [this.card().name, this.card().typeLine, this.card().subtypes?.[0]].filter(Boolean).join(', '));
+  protected readonly label = computed(() => this.sealed() ? 'Caja precintada' : [this.card().name, this.card().typeLine, this.card().subtypes?.[0]].filter(Boolean).join(', '));
 }

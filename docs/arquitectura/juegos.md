@@ -445,6 +445,10 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   y placa con el logo; arte completo = la captura a toda la carta con el logo grande; Steelbook = metal cepillado, arte
   grabado y logo en relieve; coleccionista = marco de oro, sello y Nº. Se usa dentro de `app-holo-card` (que pone el
   brillo de la rareza encima), en la rejilla de Colección y en Inspeccionar; las miniaturas usan la carátula.
+- Revelado (08-12-2026): las que salen boca abajo son su caja **precintada** (`sealed`: misma consola, con el dorso del
+  juego de carátula, film de plástico, «Videojuegos» en el lomo y sin título, nota ni edición: `finish` pasa a
+  `standard`), no un dorso de carta. Con una caja delante, las de debajo no se ven (`.stack.has-box`; asomaban por los
+  lados) y el aviso de rareza va sin el filo con forma de carta (`app-rarity-fx [noRim]`).
 - Caja 3D (`boxed`, en `app-holo-card` con `highRes` —revelado, ficha— y en Inspeccionar con `still`): la carátula como
   un juego físico, un cubo CSS (`preserve-3d`) con portada (banda de la edición + funda de plástico), lomo con el título,
   canto, tapas y contraportada (captura, sinopsis, nota y código de barras). Se balancea sola (`case-sway`) salvo en

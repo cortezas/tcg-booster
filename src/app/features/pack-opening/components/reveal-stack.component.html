@@ -6,7 +6,7 @@
   <button type="button" class="skip" (click)="skip()">{{ skipLabel() }}</button>
 </div>
 
-<div class="stack" role="list" [class.is-shaking]="shake()" [class.has-wide]="wideUp()">
+<div class="stack" role="list" [class.is-shaking]="shake()" [class.has-wide]="wideUp()" [class.has-box]="boxUp()">
   <!-- Estela de la carta que se va (líneas del color de su rareza; chispas desde holo; monedas en hiper). -->
   @if (trailFx(); as tr) {
     @for (k of [tr.key]; track k) {
@@ -39,15 +39,18 @@
         <!-- Firma de la rareza: capas detrás de la carta (preaviso de la de debajo, o la fase de la actual). -->
         @if (fxPhase(i); as ph) {
           @for (k of [fxKey(i)]; track k) {
-            <app-rarity-fx layer="back" [tier]="item.pulled.tier" [phase]="ph" />
+            <app-rarity-fx layer="back" [noRim]="!!item.pulled.card.videogame" [tier]="item.pulled.tier" [phase]="ph" />
           }
         } @else if (isNextHit(i)) {
-          <app-rarity-fx layer="back" [tier]="item.pulled.tier" phase="omen" />
+          <app-rarity-fx layer="back" [noRim]="!!item.pulled.card.videogame" [tier]="item.pulled.tier" phase="omen" />
         }
         <div class="flipper" [class.is-face-up]="isFaceUp(i)">
           @if (item.pulled.card.bloques) {
             <!-- Bolsa de LEGO boca abajo: la bolsa cerrada genérica (sin número ni set), no un dorso de carta. -->
             <img class="face face--back bag-back" [src]="closedBag" alt="" draggable="false" />
+          } @else if (item.pulled.card.videogame) {
+            <!-- Videojuego boca abajo: su caja precintada (misma consola, sin carátula ni edición), no un dorso de carta. -->
+            <div class="face face--back box-back"><app-game-card [card]="item.pulled.card" [boxed]="true" [sealed]="true" /></div>
           } @else {
             <app-card-back class="face face--back" [gameId]="gameId()" [variant]="backVariant(item.pulled.card)" />
           }
@@ -70,7 +73,7 @@
         </div>
         @if (fxPhase(i); as ph) {
           @for (k of [fxKey(i)]; track k) {
-            <app-rarity-fx layer="front" [tier]="item.pulled.tier" [phase]="ph" />
+            <app-rarity-fx layer="front" [noRim]="!!item.pulled.card.videogame" [tier]="item.pulled.tier" [phase]="ph" />
           }
         }
       </div>

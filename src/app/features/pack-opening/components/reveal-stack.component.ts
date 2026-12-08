@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 
 import { HoloCardComponent } from '../../../shared/components/holo-card/holo-card.component';
+import { GameCardComponent } from '../../../shared/components/game-card/game-card.component';
 import { RarityFxComponent } from './rarity-fx.component';
 import { FX_CHARGE_ANIM, FX_ENTRY, FX_REVEAL_MS, FX_TRAIL_MS, FxPhase, omenHint } from './rarity-fx';
 import { backVariant, CardBackComponent } from '../../../shared/components/card-back/card-back.component';
@@ -32,7 +33,7 @@ type Phase = 'idle' | 'charging' | 'burst';
  */
 @Component({
   selector: 'app-reveal-stack',
-  imports: [RarityFxComponent, HoloCardComponent, CardBackComponent, RarityLabelPipe],
+  imports: [RarityFxComponent, HoloCardComponent, GameCardComponent, CardBackComponent, RarityLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reveal-stack.component.html',
   styleUrl: './reveal-stack.component.scss',
@@ -146,6 +147,8 @@ export class RevealStackComponent {
     untracked(() => (up && item ? this.feedback.song(item.pulled.card.vinyl?.preview) : this.feedback.stopSong()));
   });
   /** La carta de arriba es apaisada y ya está boca arriba: se apartan las de debajo (asomaban por arriba y abajo). */
+  /** Videojuego delante: la caja no tapa todo el hueco y asomaban las de debajo; se ocultan hasta que les toca. */
+  protected readonly boxUp = computed(() => !!this.current()?.pulled.card.videogame);
   protected readonly wideUp = computed(() => !!this.current()?.pulled.card.landscape && this.currentFaceUp());
 
   /** ¿La carta de debajo es buena y aún está boca abajo? Su borde asoma brillando (anticipación). */

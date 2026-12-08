@@ -659,3 +659,8 @@
     opacity: var(--o, 0.5);
   }
 }
+
+// Cajas de videojuego: sin el filo con forma de carta alrededor.
+:host(.no-rim) .rim {
+  display: none;
+}

@@ -764,3 +764,16 @@
   height: 100%;
   object-fit: contain;
 }
+
+// Videojuego boca abajo: su caja precintada en 3D (opaca, sin carátula ni edición).
+.box-back {
+  > app-game-card {
+    position: absolute;
+    inset: 0;
+  }
+}
+// Con una caja delante, las de debajo no se ven (asomaban por los lados de la caja). Solo la caja: el aviso de rareza
+// («Algo brilla debajo…») va en la ranura y se sigue viendo.
+.stack.has-box .slot:not(.is-current):not([data-leaving]) .flipper {
+  opacity: 0;
+}
