@@ -100,6 +100,9 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
      (mismo proceso; ver `docs/arquitectura/juegos.md` → LEGO).
    - [ ] Del diseño falta: revelado propio de bolsas (rasgar cada bolsa y que caigan las piezas), inventario de
      bolsas, minifiguras y «Compartir en el muro».
+   - [x] Trofeos y misiones de montaje, y montajes guardados en la cuenta (08-12-2026).
+   - [ ] Aplicar en producción `20261217000000_lego_builds.sql` (pedir OK); sin ella los montajes se quedan en el
+     dispositivo.
    - [ ] Hacer públicos (quitar `adminOnly`) LEGO, vinilos, videojuegos y CS2 si van a salir el jueves.
 5. [ ] Tocadiscos y estantería (pinchar tus vinilos, cajas de videojuegos en una estantería 3D).
 

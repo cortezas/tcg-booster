@@ -6,7 +6,8 @@ import { LegoSet, LegoSetState, bagProgress, loadLegoSets, shelfState } from '..
 import { LEGO_RARITY_TIERS } from '../../core/data/adapters/lego/lego-rarities';
 import { CollectionService } from '../../core/collection/collection.service';
 import { RarityTier } from '../../core/models';
-import { clock, readBest, readSave } from '../bloques/bloques-save';
+import { clock } from '../bloques/bloques-save';
+import { LegoBuildsService } from '../../core/data/lego-builds.service';
 import type { BloquesViewer } from '../bloques/bloques-viewer';
 
 interface ShelfItem {
@@ -36,6 +37,7 @@ export { shelfState };
 export class VitrinaPage {
   private readonly catalog = inject(CatalogService);
   private readonly collection = inject(CollectionService);
+  private readonly builds = inject(LegoBuildsService);
   protected readonly clock = clock;
 
   protected readonly sets = signal<LegoSet[]>([]);
@@ -46,10 +48,11 @@ export class VitrinaPage {
   /** Todos los sets con su estado. */
   private readonly items = computed((): ShelfItem[] => {
     const entries = this.collection.entries();
+    this.builds.builds();
     return this.sets().map((set) => {
       const bags = bagProgress(set.bagIds, (id) => entries.get(id)?.count ?? 0);
-      const best = readBest(set.id);
-      const placed = readSave(set.id)?.placed.length ?? 0;
+      const best = this.builds.best(set.id);
+      const placed = this.builds.placed(set.id);
       return {
         set,
         state: shelfState(best, placed, bags.missing),

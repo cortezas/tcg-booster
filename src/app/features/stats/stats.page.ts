@@ -7,7 +7,10 @@ import { CardInfoService, euros } from '../../core/data/card-info.service';
 import { CardLanguageService } from '../../core/data/card-language';
 import { CatalogService } from '../../core/data/catalog.service';
 import { gameAbbr } from '../../core/data/game-meta';
-import { GAMES } from '../../core/data/games';
+import { GAMES, isHiddenGame } from '../../core/data/games';
+import { LegoSet, loadLegoSets } from '../../core/data/lego';
+import { buildStats } from '../../core/data/lego-builds';
+import { LegoBuildsService } from '../../core/data/lego-builds.service';
 import { Achievement, computeAchievements, computeStreak, gradingStats, Medal, MEDAL_LABEL, MISSION_TROPHIES, medalCount } from '../../core/economy/achievements';
 import { MissionsService } from '../../core/missions/missions.service';
 import { Challenge, CHALLENGE_POINTS, weekKey, weekStart, weeklyChallenges } from '../../core/economy/challenges';
@@ -92,6 +95,13 @@ export class StatsPage {
   private readonly social = inject(SocialService);
   protected readonly season = inject(SeasonService);
   private readonly missions = inject(MissionsService);
+  private readonly legoBuilds = inject(LegoBuildsService);
+  /** Sets de LEGO (para los logros de montaje), solo si LEGO está a la vista. */
+  private readonly legoSets = signal<readonly LegoSet[] | null>(null);
+  private readonly legoStats = computed(() => {
+    const sets = this.legoSets();
+    return sets ? buildStats(this.legoBuilds.builds(), sets) : undefined;
+  });
   protected readonly pushError = signal<string | null>(null);
   protected readonly MAX_LEVEL = MAX_LEVEL;
   protected readonly XP = XP;
@@ -105,6 +115,12 @@ export class StatsPage {
     void this.extras.loadBinder().catch(() => undefined);
     if (this.grading.available()) this.grading.ensureLoaded();
     void this.missions.ensureClaims();
+    // Logros de montaje: necesitan las piezas de cada set (solo con LEGO a la vista).
+    void this.auth
+      .whenReady()
+      .then(() => (isHiddenGame('lego', this.auth.isAdmin()) ? null : loadLegoSets(this.catalog)))
+      .then((r) => r && this.legoSets.set(r.sets))
+      .catch(() => undefined);
   }
 
   // ── Ficha de jugador ──
@@ -283,6 +299,7 @@ export class StatsPage {
           duelWins: this.duelWins.value() ?? 0,
           missions: this.missions.stats(),
           grading: gradingStats(this.grading.list()),
+          lego: this.legoStats(),
         })
       : [],
   );

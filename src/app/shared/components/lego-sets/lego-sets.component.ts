@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { CatalogService } from '../../../core/data/catalog.service';
 import { LegoSet, LegoSetStatus, legoSetStatus, loadLegoSets, setsCompletedBy } from '../../../core/data/lego';
 import { CollectionService } from '../../../core/collection/collection.service';
-import { readBest, readSave } from '../../../features/bloques/bloques-save';
+import { LegoBuildsService } from '../../../core/data/lego-builds.service';
 
 interface Item extends LegoSetStatus {
   set: LegoSet;
@@ -67,6 +67,7 @@ interface Item extends LegoSetStatus {
 export class LegoSetsComponent {
   private readonly catalog = inject(CatalogService);
   private readonly collection = inject(CollectionService);
+  private readonly builds = inject(LegoBuildsService);
 
   /** Solo los sets de esta expansión (null: todas). */
   readonly expansionId = input<string | null>(null);
@@ -78,13 +79,14 @@ export class LegoSetsComponent {
 
   protected readonly items = computed((): Item[] => {
     const entries = this.collection.entries();
+    this.builds.builds();
     const exp = this.expansionId();
     const fresh = this.newBags();
     const only = fresh ? setsCompletedBy(this.sets(), new Set(fresh), (id) => entries.get(id)?.count ?? 0) : null;
     const order = { lista: 0, medias: 1, falta: 2, montado: 3 } as const;
     const out = this.sets()
       .filter((s) => (!exp || s.expansionId === exp) && (!only || only.includes(s.id)))
-      .map((set) => ({ set, ...legoSetStatus(set, (id) => entries.get(id)?.count ?? 0, readBest(set.id), readSave(set.id)?.placed.length ?? 0) }))
+      .map((set) => ({ set, ...legoSetStatus(set, (id) => entries.get(id)?.count ?? 0, this.builds.best(set.id), this.builds.placed(set.id)) }))
       // Primero lo que puedes montar ya; luego lo que te falta (lo más cerca de completar antes).
       .sort((a, b) => order[a.state] - order[b.state] || a.missing - b.missing);
     return out;

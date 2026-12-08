@@ -1,5 +1,6 @@
 import { CollectionEntry, Expansion, PackOpening, RarityTier, tierScore } from '../models';
 import { Wallet } from './dust';
+import type { LegoBuildStats } from '../data/lego-builds';
 
 // ───────────── Rachas ─────────────
 
@@ -115,6 +116,8 @@ export interface AchievementInput {
   missions?: MissionStats;
   /** Tasaciones reveladas: cuántas, cuántas con 9 o más y cuántos 10. */
   grading?: GradingStats;
+  /** Montajes de LEGO (sin esto, sus logros no salen: LEGO oculto). */
+  lego?: LegoBuildStats;
 }
 
 export interface GradingStats {
@@ -159,6 +162,11 @@ interface Stats {
   graded: number;
   gradedNines: number;
   gradedTens: number;
+  legoBuilt: number;
+  legoPieces: number;
+  legoTotal: number;
+  legoBig: number;
+  legoFast: number;
 }
 
 /** Logro por niveles: bronce, plata, oro y platino. */
@@ -212,7 +220,13 @@ const TRACKS: readonly Track[] = [
   { id: 'graded-9', title: 'Ojo clínico', description: 'Notas de 9 o más: {n}', levels: [1, 5, 15, 40, 100, 250, 500, 1000], value: (s) => s.gradedNines },
   { id: 'graded-10', title: 'Gema', description: 'Notas de 10: {n}', levels: [1, 3, 10, 25, 50, 100, 250, 500], value: (s) => s.gradedTens },
   { id: 'mission-dust', title: 'Cazarrecompensas', description: 'Polvo ganado con misiones: {n}', levels: MISSION_DUST_LEVELS, value: (s) => s.missionDust },
+  // LEGO (08-12-2026): sets distintos montados, sus piezas y montajes en total (repetir cuenta).
+  { id: 'lego-built', title: 'Constructor', description: 'Monta {n} sets de LEGO distintos', levels: [1, 3, 5, 10, 25, 50, 100, 180], value: (s) => s.legoBuilt },
+  { id: 'lego-pieces', title: 'Manitas', description: 'Monta sets que sumen {n} piezas', levels: [100, 500, 1000, 2500, 5000, 10000, 25000, 50000], value: (s) => s.legoPieces },
+  { id: 'lego-total', title: 'Maestro de obras', description: 'Termina {n} montajes (repetir cuenta)', levels: [1, 5, 10, 25, 50, 100, 250, 500], value: (s) => s.legoTotal },
 ];
+/** Ids de los logros de LEGO (solo salen si LEGO está a la vista). */
+export const LEGO_TROPHIES: readonly string[] = ['lego-built', 'lego-pieces', 'lego-total', 'lego-big', 'lego-fast'];
 
 const firstOf = (tier: RarityTier, title: string, description: string): Single => ({
   id: `first-${tier}`,
@@ -230,6 +244,8 @@ const SINGLES: readonly Single[] = [
   firstOf('special', 'Especial', 'Saca una especial o secreta'),
   firstOf('hyper', 'Oro', 'Saca una carta del máximo nivel'),
   { id: 'god-1', title: 'Sobre dios', description: 'Abre un sobre dios', tier: 'hyper', target: 1, value: (s) => s.gods },
+  { id: 'lego-big', title: 'Obra maestra', description: 'Monta un set de LEGO de 1.000 piezas o más', tier: 'hyper', target: 1, value: (s) => Math.min(1, s.legoBig) },
+  { id: 'lego-fast', title: 'Manos rápidas', description: 'Monta un set de 200 piezas o más en menos de 10 minutos', tier: 'special', target: 1, value: (s) => Math.min(1, s.legoFast) },
   { id: 'mission-max', title: 'Gran premio', description: 'Reclama una misión de 3.000 de polvo', tier: 'special', target: 1, value: (s) => (s.missionBest >= 3000 ? 1 : 0) },
 ];
 
@@ -279,9 +295,16 @@ export function computeAchievements(input: AchievementInput): Achievement[] {
     graded: input.grading?.graded ?? 0,
     gradedNines: input.grading?.nines ?? 0,
     gradedTens: input.grading?.tens ?? 0,
+    legoBuilt: input.lego?.built ?? 0,
+    legoPieces: input.lego?.pieces ?? 0,
+    legoTotal: input.lego?.total ?? 0,
+    legoBig: input.lego?.big ?? 0,
+    legoFast: input.lego?.fast ?? 0,
   };
+  // Sin LEGO a la vista, sus logros no salen.
+  const shown = (id: string) => !!input.lego || !LEGO_TROPHIES.includes(id);
 
-  const tracks = TRACKS.map((t) => trackAchievement(t, t.value(stats)));
+  const tracks = TRACKS.filter((t) => shown(t.id)).map((t) => trackAchievement(t, t.value(stats)));
 
   // Maestro de cada juego: completa una expansión suya (medalla de oro).
   const masters = (input.games ?? []).map((g): Achievement => {
@@ -300,7 +323,7 @@ export function computeAchievements(input: AchievementInput): Achievement[] {
     };
   });
 
-  const singles = SINGLES.map((d) => singleAchievement(d, d.value(stats)));
+  const singles = SINGLES.filter((d) => shown(d.id)).map((d) => singleAchievement(d, d.value(stats)));
 
   return [...tracks, ...masters, ...singles];
 }

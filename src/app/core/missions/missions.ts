@@ -158,6 +158,8 @@ export interface MissionInput {
   claimed: ReadonlySet<string>;
   /** Cartas compradas con polvo (misiones de «A medida»). */
   crafted?: number;
+  /** Sets de LEGO que has montado alguna vez (misiones de montaje). */
+  legoBuilt?: ReadonlySet<string>;
 }
 
 // ───────────── Premios ─────────────
@@ -370,6 +372,14 @@ const ARTIST_GAMES = new Set<string>(['magic', 'pokemon', 'lorcana', 'star-wars-
 
 // ───────────── Generación ─────────────
 
+/** Escalera de sets montados. */
+export const LEGO_BUILT_STEPS: readonly number[] = [1, 3, 5, 10, 25, 50, 100, 180];
+
+/** Premio de montar un set: ~1,5 de polvo por pieza (mín. 100, máx. 3.000, de 50 en 50). */
+export function legoBuildReward(pieces: number): number {
+  return Math.min(MISSION_MAX_REWARD, Math.max(MISSION_MIN_REWARD, Math.round((pieces * 1.5) / 50) * 50));
+}
+
 export function generateMissions(input: MissionInput): Mission[] {
   const out: Mission[] = [];
   const { entries, claimed } = input;
@@ -423,6 +433,42 @@ export function generateMissions(input: MissionInput): Mission[] {
       );
       if (mission.have >= mission.total) mission.shortcut = { label: `Montar ${b.setName}`, route: ['/montar', setId] };
       out.push(mission);
+
+      // Con todas las bolsas: montarlo (premio según piezas).
+      if (mission.have >= mission.total) {
+        const built = input.legoBuilt?.has(setId) ?? false;
+        out.push({
+          id: `lego-build:${g.gameId}:${setId}`,
+          games: [g.gameId],
+          type: 'juego',
+          title: `Monta ${b.setName}`,
+          desc: `Coloca las ${b.pieces} piezas del set, una a una, hasta terminarlo.`,
+          have: built ? 1 : 0,
+          total: 1,
+          reward: legoBuildReward(b.pieces),
+          missing: built ? [] : [{ key: setId, name: b.setName, info: `${b.pieces} piezas`, go: { label: 'Montar', route: ['/montar', setId] } }],
+          owned: [],
+          shortcut: built ? undefined : { label: `Montar ${b.setName}`, route: ['/montar', setId] },
+        });
+      }
+    }
+
+    // Sets montados de este juego (escalera).
+    if (bySet.size) {
+      const builtHere = [...bySet.keys()].filter((id) => input.legoBuilt?.has(id));
+      ladder(`lego-built:${g.gameId}`, LEGO_BUILT_STEPS, bySet.size, (n, id) => ({
+        id,
+        games: [g.gameId],
+        type: 'juego',
+        title: n === 1 ? 'Monta tu primer set' : `Monta ${n} sets distintos`,
+        desc: `Termina ${n === 1 ? 'un set' : `${n} sets distintos`} de ${g.gameName} (los que quieras).`,
+        have: Math.min(n, builtHere.length),
+        total: n,
+        reward: missionReward(n * 150),
+        missing: [],
+        owned: [],
+        shortcut: builtHere.length >= n ? undefined : { label: 'Ver la Vitrina', route: ['/vitrina'] },
+      }));
     }
 
     // ── Por expansión: mitad, completa y todas las de cada rareza ──

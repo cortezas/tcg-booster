@@ -33,6 +33,7 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 - **Rachas y logros**: se calculan del histórico (`achievements.ts`), no se guardan. Rachas por día local.
   Logros por niveles con 8 medallas (bronce, plata, oro, platino, diamante, maestro, leyenda, mítica: `TRACKS`; escalan hasta 500.000 sobres), "Maestro de <juego>" (oro al completar una
   expansión de ese juego) y logros sueltos (primera holo…, sobre dios). `medalCount()` = medallas totales.
+  Trofeos de montaje de LEGO (`LEGO_TROPHIES`): ver `juegos.md` → LEGO.
 - **Puntos** (`points.ts`, en Estadísticas y ranking de Social por defecto): 1 por carta distinta + extra por rareza
   sacada de sobres (rara 2 … hiper 50) + 250 por expansión completa + 25 por expansión a ≥50 % + 50 por juego.
   Mismo cálculo para todos: amigos con `social_expansion_counts` + `social_tier_counts` (SQL, desde

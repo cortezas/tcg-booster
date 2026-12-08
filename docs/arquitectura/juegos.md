@@ -541,8 +541,19 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   sueltas cerca pero mal girada (`release` → `orient`), se queda encima del hueco; `rotateHand` (botones ±15°, rueda,
   Q/E) la encaja al entrar en ±14° (`YAW_TOLERANCE`). Simetrías de cada tipo (`symmetriesOf`): se giran sus vértices
   90/180/270° y si el 95 % cae sobre otro vértice, ese giro también vale.
-- Set a medias: `localStorage` `tb-bloques-<set>` ({placed: índices, ms}) al colocar cada pieza y al salir; «Seguir
-  montando» lo restaura (`restore`). Récord por set en `tb-bloques-best-<set>`.
+- Montajes en la cuenta (08-12-2026, `core/data/lego-builds.ts` + `lego-builds.service.ts`, tabla `lego_builds`,
+  migración `20261217000000_lego_builds.sql`): por set, mejor tiempo, veces terminado y el «a medias»
+  ({placed: índices, ms}). Se guarda en `localStorage` `tb-lego-builds-v1` (demo: `tb-demo-lego-builds-v1`) y, con
+  cuenta, se sube con un upsert cada 2,5 s (al terminar, al momento; y al ocultar la pestaña). Al entrar se junta con
+  la cuenta (`mergeBuild`: tiempo más bajo, más montajes, el «a medias» del cambio más reciente). Las claves viejas
+  `tb-bloques-<set>` / `tb-bloques-best-<set>` se pasan solas la primera vez. Sin la tabla (`knownMissing`) se queda
+  solo en el dispositivo. «Seguir montando» restaura el «a medias» (`restore`).
+- Trofeos de montaje (`achievements.ts`, solo si LEGO está a la vista): «Constructor» (sets distintos, 1→180),
+  «Manitas» (piezas de sets terminados, 100→50.000), «Maestro de obras» (montajes contando repes, 1→500), «Obra
+  maestra» (un set de 1.000+ piezas) y «Manos rápidas» (200+ piezas en menos de 10 min). `buildStats()`.
+- Misiones de montaje (`missions.ts`): con todas las bolsas de un set, «Monta <set>» (`lego-build:<juego>:<set>`,
+  premio ~1,5 de polvo por pieza, 100–3.000) y la escalera «Monta tu primer set / N sets distintos»
+  (`lego-built:<juego>:<n>`, 1→180, `missionReward(n·150)`).
 - Diseño de Claude Design aplicado (08-12-2026, `docs/rediseno/bloques-handoff.md`): pantalla a todo el alto
   (cabecera con cronómetro, barra de pasos, escenario, bandeja fija; en el ordenador, lateral con paso, bandeja y
   atajos). Siluetas con contorno discontinuo perla y, la de la pieza en la mano, en `--fit`. Bandeja con nombre en

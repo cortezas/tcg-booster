@@ -1,3 +1,4 @@
+import { LegoBuildsService } from '../data/lego-builds.service';
 import { Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 
 import { AuthService } from '../auth/auth.service';
@@ -48,6 +49,9 @@ export class MissionsService {
   private readonly grading = inject(GradingService);
   private readonly supabase = inject(SupabaseClientProvider);
   private readonly auth = inject(AuthService);
+  private readonly legoBuilds = inject(LegoBuildsService);
+  /** Sets de LEGO montados alguna vez (misiones de montaje). */
+  private readonly legoBuilt = computed(() => new Set([...this.legoBuilds.builds()].filter(([, b]) => !!b.best).map(([id]) => id)));
   /** El catálogo necesita HttpClient: se pide al usarlo (los tests de la shell no lo tienen). */
   private readonly injector = inject(Injector);
 
@@ -85,6 +89,7 @@ export class MissionsService {
       gradings: this.grading.list(),
       claimed,
       crafted: this.collection.wallet().crafted,
+      legoBuilt: this.legoBuilt(),
     });
     const weekly = this.weekly();
     return [...generated, ...weekly].map((m) => ({ ...m, state: missionState(m, claimed) }));

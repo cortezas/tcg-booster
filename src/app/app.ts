@@ -26,6 +26,7 @@ import { SeasonService } from './core/economy/season.service';
 import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
 import { GradingService } from './core/grading/grading.service';
+import { LegoBuildsService } from './core/data/lego-builds.service';
 import { HitBoostsService } from './core/economy/hit-boosts.service';
 import { MissionsService } from './core/missions/missions.service';
 import { GradingRevealComponent } from './features/grading/grading-reveal.component';
@@ -982,6 +983,7 @@ export class App {
   protected readonly season = inject(SeasonService);
   protected readonly grading = inject(GradingService);
   private readonly hitBoosts = inject(HitBoostsService);
+  private readonly legoBuilds = inject(LegoBuildsService);
   protected readonly missions = inject(MissionsService);
 
   /** «Ver mis tasaciones» desde el revelado global: inventario → Tasadas. */
@@ -1156,6 +1158,8 @@ export class App {
         // Tasaciones: para avisar de las que quedan listas estés donde estés.
         if (this.grading.available()) this.grading.ensureLoaded();
         this.hitBoosts.start();
+        // Montajes de LEGO: junta lo del dispositivo con la cuenta.
+        this.legoBuilds.start();
         // Misiones: el catálogo de lo empezado se carga sin prisa (está en caché del service worker), para el contador
         // del menú y el aviso de «¡Misión completada!» al abrir sobres.
         setTimeout(() => void this.missions.ensureLoaded(), 8000);

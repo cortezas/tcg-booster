@@ -5,10 +5,11 @@ import { Router, RouterLink } from '@angular/router';
 import { CatalogService } from '../../core/data/catalog.service';
 import { LegoSet, bagProgress, loadLegoSets } from '../../core/data/lego';
 import { CollectionService } from '../../core/collection/collection.service';
-import { BloquesSave, bestKey, clock, readBest, readSave, saveKey } from './bloques-save';
+import { BloquesSave, clock } from './bloques-save';
+import { LegoBuildsService } from '../../core/data/lego-builds.service';
 import { BloquesViewer, TrayItem, YAW_TOLERANCE, createBloquesViewer } from './bloques-viewer';
 
-export { clock, readSave } from './bloques-save';
+export { clock } from './bloques-save';
 
 type Mode = 'ver' | 'montar';
 
@@ -60,6 +61,7 @@ export class BloquesPage {
   protected readonly collection = inject(CollectionService);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+  private readonly buildsSvc = inject(LegoBuildsService);
   protected readonly sets = signal<LegoSet[]>([]);
   /** Expansión del set (para «Abrir sobres de LEGO»); la primera si aún no ha cargado. */
   protected readonly expansionId = computed(() => this.current()?.expansionId ?? '');
@@ -185,8 +187,8 @@ export class BloquesPage {
 
   private async load(set: LegoSet, canvas: HTMLCanvasElement, open = true): Promise<void> {
     const id = ++this.loadId;
-    this.saved.set(readSave(set.id));
-    this.best.set(readBest(set.id));
+    this.saved.set(this.buildsSvc.save(set.id));
+    this.best.set(this.buildsSvc.best(set.id));
     this.stop();
     this.stopClock();
     this.setHelp(false);
@@ -318,8 +320,8 @@ export class BloquesPage {
     this.setHelp(false);
     this.viewer.setAutoRotate(false);
     this.viewer.startBuild();
-    const save = fresh ? null : readSave(this.current()!.id);
-    if (fresh) localStorage.removeItem(saveKey(this.current()!.id));
+    const save = fresh ? null : this.buildsSvc.save(this.current()!.id);
+    if (fresh) this.buildsSvc.setSave(this.current()!.id, null);
     this.baseMs = save?.ms ?? 0;
     this.baseMsSig.set(this.baseMs);
     if (save) this.viewer.restore(save.placed);
@@ -339,7 +341,7 @@ export class BloquesPage {
     if (!placed.length) return;
     const ms = this.baseMs + (this.startedAt() ? Date.now() - this.startedAt()! : 0);
     const save: BloquesSave = { placed, ms };
-    localStorage.setItem(saveKey(this.current()!.id), JSON.stringify(save));
+    this.buildsSvc.setSave(this.current()!.id, save);
     this.saved.set(save);
   }
 
@@ -355,12 +357,11 @@ export class BloquesPage {
       this.done.set(true);
       const total = this.baseMs + (this.startedAt() ? Date.now() - this.startedAt()! : 0);
       this.finalTime.set(total);
-      localStorage.removeItem(saveKey(this.current()!.id));
       this.saved.set(null);
       const prev = this.best();
       this.prevBest.set(prev);
-      if (!prev || total < prev) {
-        localStorage.setItem(bestKey(this.current()!.id), String(total));
+      // Suma el montaje (logros y misiones) y guarda el tiempo si es récord; también en la cuenta.
+      if (this.buildsSvc.finish(this.current()!.id, total)) {
         this.best.set(total);
         this.newBest.set(true);
       }
