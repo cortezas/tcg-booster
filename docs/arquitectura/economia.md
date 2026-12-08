@@ -288,7 +288,11 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   las <rareza>»), rareza en un juego (escalera 3→500), cartas distintas del juego, expansiones completas, holo inverso,
   personajes (`CHARACTERS`, lista por juego; se buscan por nombre con límites de palabra), personaje en varios juegos
   (`CROSS_CHARACTERS`), ilustradores (juegos con `artist` real), una de cada era y de cada año, doradas, notas ≥ 8 y
-  dieces. Las escaleras enseñan solo el siguiente peldaño sin reclamar. Solo salen misiones que se pueden completar con
+  dieces. Ampliado el 08-12 para quien ha jugado mucho: un cuarto y tres cuartos de cada expansión grande (`q1`/`q3`),
+  todos los hits de una expansión (`hits`), hits del juego (`gb`, 5→1.000), expansiones empezadas (`es`), doradas por
+  juego (`gg`), personajes automáticos sacados de los nombres (`ac`, `baseName` quita paréntesis y «ex/V/VMAX…»; hasta
+  60 por juego, ≥ 4 cartas y que tengas alguna) y escaleras de toda la colección: cartas distintas (`gu`), copias
+  (`cp`), cartas con 5+ copias (`rep`) y juegos con cartas (`gj`). Las escaleras enseñan solo el siguiente peldaño sin reclamar. Solo salen misiones que se pueden completar con
   lo cargado. Premio = polvo según la rareza de lo que pide (`MISSION_WEIGHT`, mín. 100, máx. 3.000).
 - **Retos semanales del pase** salen como misiones «Temporal» (con plazo); se recogen en el pase, no aquí.
 - **Servicio** (`missions.service.ts`): carga el catálogo de lo empezado (6 expansiones a la vez, caché del service
@@ -299,7 +303,9 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   `mission_claims`, una vez por misión, ≤ 3.000 por misión y ≤ 30.000 al día; mismo límite conocido que el pase: el
   progreso lo calcula el cliente). Sin cuenta, localStorage `tb-missions` (`tb-missions-demo` en demo).
 - **Pantalla**: resumen, juego (`<app-dropdown>`), chips de tipo, pestañas En curso / Para reclamar / Completadas,
-  «Las 3 más cerca» y lista de 24 en 24. En el ordenador ocupa todo el ancho (lista en columnas de ≥300 px). Detalle (pantalla completa en el móvil, panel de 560 px en el ordenador) con
+  «Las 3 más cerca» y lista con paginador (8 por página en el móvil, 24 en el ordenador; Completadas de 20 en 20).
+  «Ver» en una carta que falta (o tocar una que tienes) abre su ficha encima, sin salir de Misiones, y se pasa por las
+  cartas de la misión con las flechas. En el ordenador ocupa todo el ancho (lista en columnas de ≥300 px). Detalle (pantalla completa en el móvil, panel de 560 px en el ordenador) con
   «Me faltan» (de la más barata a la más cara, coste de fabricar y «Ver» → `/<juego>/<exp>?carta=<id>`, que abre su
   ficha) y «Tengo». Pantalla de premio con sello y `aria-live`.
 

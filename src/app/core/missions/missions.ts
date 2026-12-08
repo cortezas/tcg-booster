@@ -3,6 +3,7 @@ import { CRAFT_COST } from '../economy/dust';
 import { GOLDEN_COPIES } from '../collection/collection.repository';
 import type { Grading } from '../grading/grading';
 import { seriesLabel } from '../../shared/pipes/series-label.pipe';
+import { GAMES } from '../data/games';
 
 /**
  * Misiones (fase 4 de «Bóveda · Tasación», diseño de Claude Design): retos largos que salen del catálogo.
@@ -38,6 +39,8 @@ export interface MissionCard {
   number: string;
   tier: RarityTier;
   image: string;
+  /** La carta del catálogo (para abrir su ficha). */
+  src: Card;
 }
 
 /** Algo que falta: una carta concreta o un paso (una era, un año, un juego, una funda…). */
@@ -163,6 +166,7 @@ function cardRef(c: Card, g: GameCatalog, expName: string): MissionCard {
     number: c.number,
     tier: g.tierOf(c),
     image: c.imageSmall,
+    src: c,
   };
 }
 
@@ -227,6 +231,14 @@ function cardMission(
   };
 }
 
+/** Nombre base de una carta para agrupar personajes: sin paréntesis ni coletillas («ex», «VMAX», «GX»…). */
+export function baseName(name: string): string {
+  let s = name.replace(/\s*[([].*?[)\]]/g, '').trim();
+  const tail = /\s+(ex|EX|GX|V|VMAX|VSTAR|V-UNION|BREAK|LV\.?\s?X|Prime|LEGEND|δ|☆|◇|★|Star|TAG TEAM)$/;
+  for (let i = 0; i < 3 && tail.test(s); i++) s = s.replace(tail, '').trim();
+  return s;
+}
+
 // ───────────── Personajes ─────────────
 
 /** Personajes por juego («<nombre> en N cartas»). Solo salen si hay bastantes cartas y ya tienes alguna. */
@@ -274,6 +286,15 @@ const GOLD_STEPS = [1, 3, 5, 10, 25, 50, 100];
 const GRADED_STEPS = [1, 3, 5, 10, 25, 50];
 const TEN_STEPS = [1, 3, 5, 10];
 const ARTIST_STEPS = [5, 10, 20, 40];
+const HIT_STEPS = [5, 10, 25, 50, 100, 250, 500, 1000];
+const EXP_START_STEPS = [3, 5, 10, 20, 40, 80, 150];
+const GAME_GOLD_STEPS = [1, 3, 10, 25];
+const COPIES_STEPS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000];
+const ALL_UNIQUE_STEPS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000];
+const DUPES_STEPS = [10, 25, 50, 100, 250, 500, 1000];
+const GAMES_STEPS = [2, 3, 5, 8, 12, 16];
+/** Personajes sacados solos de los nombres de las cartas, por juego. */
+const AUTO_CHARS = 60;
 /** Rarezas con misión «todas las X de la expansión». */
 const EXP_TIERS: readonly RarityTier[] = ['common', 'uncommon', 'rare', 'holo', 'ultra', 'illustration', 'special', 'hyper'];
 /** Juegos con ilustrador en los datos (en fútbol/NBA/WWE el «artista» es el autor de la foto). */
@@ -326,6 +347,32 @@ export function generateMissions(input: MissionInput): Mission[] {
             entries,
             half,
             missionReward(half * 6),
+          ),
+        );
+      }
+      if (pool.length >= 40) {
+        // Un cuarto y tres cuartos: peldaños intermedios para las expansiones grandes.
+        for (const [key, frac, word] of [['q1', 0.25, 'Un cuarto'], ['q3', 0.75, 'Tres cuartos']] as const) {
+          if (key === 'q3' && have * 2 < pool.length * 0.4) continue;
+          const n = Math.ceil(pool.length * frac);
+          out.push(
+            cardMission(
+              { ...base, id: `${key}:${g.gameId}:${expId}`, title: `${word} de ${exp.name}`, desc: `Consigue ${n} de las ${pool.length} cartas de la expansión.` },
+              pool,
+              entries,
+              n,
+              missionReward(n * 6),
+            ),
+          );
+        }
+      }
+      const hits = pool.filter((c) => tierScore(c.tier) >= tierScore('ultra'));
+      if (hits.length >= 3 && hits.length < pool.length && hits.some((c) => owns(c.cardId))) {
+        out.push(
+          cardMission(
+            { ...base, type: 'rareza', id: `hits:${g.gameId}:${expId}`, title: `Todos los hits de ${exp.name}`, desc: `Las ${hits.length} cartas ultra raras o mejores de la expansión.` },
+            hits,
+            entries,
           ),
         );
       }
@@ -493,6 +540,87 @@ export function generateMissions(input: MissionInput): Mission[] {
       }
     }
 
+    // ── Hits del juego: ultra rara o mejor ──
+    const gameHits = all.filter((c) => tierScore(c.tier) >= tierScore('ultra'));
+    if (gameHits.length >= 5) {
+      ladder(`gb:${g.gameId}`, HIT_STEPS, gameHits.length, (n, id) => {
+        const m = cardMission(
+          { id, games: [g.gameId], type: 'rareza', title: `${n} hits de ${g.gameName}`, desc: `${n} cartas distintas ultra raras o mejores de ${g.gameName}.` },
+          gameHits,
+          entries,
+          n,
+        );
+        return { ...m, missing: m.missing.slice(0, 60) };
+      });
+    }
+
+    // ── Expansiones empezadas ──
+    ladder(`es:${g.gameId}`, EXP_START_STEPS, g.expansions.length, (n, id) => {
+      const next = g.expansions
+        .filter((e) => !started.has(e.id))
+        .sort((a, b) => (b.releaseDate ?? '').localeCompare(a.releaseDate ?? ''))
+        .slice(0, 8);
+      return {
+        id,
+        games: [g.gameId],
+        type: 'juego',
+        title: `Cartas de ${n} expansiones de ${g.gameName}`,
+        desc: `Ten al menos una carta en ${n} expansiones distintas de ${g.gameName}. Llevas ${started.size}.`,
+        have: Math.min(n, started.size),
+        total: n,
+        reward: missionReward(n * 40),
+        missing: started.size >= n ? [] : next.map((e) => ({ key: e.id, name: e.name, info: 'Aún no tienes ninguna', go: { label: 'Ir a la expansión', route: ['/', g.gameId, e.id] } })),
+        owned: [],
+        shortcut: next[0] ? { label: `Probar ${next[0].name}`, route: ['/', g.gameId, next[0].id] } : undefined,
+      };
+    });
+
+    // ── Doradas del juego ──
+    let gameGold = 0;
+    for (const id of input.golden.keys()) if (entries.get(id)?.gameId === g.gameId) gameGold++;
+    if (gameGold > 0) {
+      ladder(`gg:${g.gameId}`, GAME_GOLD_STEPS, Number.MAX_SAFE_INTEGER, (n, id) => ({
+        id,
+        games: [g.gameId],
+        type: 'rareza',
+        title: n === 1 ? `Una dorada de ${g.gameName}` : `${n} doradas de ${g.gameName}`,
+        desc: `Funde ${GOLDEN_COPIES} copias de cartas de ${g.gameName}. Llevas ${gameGold}.`,
+        have: Math.min(n, gameGold),
+        total: n,
+        reward: missionReward(n * 300),
+        missing: gameGold >= n ? [] : [{ key: 'gg', name: `${n - gameGold} doradas más`, info: `De cartas de ${g.gameName}`, go: { label: 'Ir a Doradas', route: ['/doradas'] } }],
+        owned: [],
+        shortcut: { label: 'Ver qué puedo fundir', route: ['/doradas'] },
+      }));
+    }
+
+    // ── Personajes sacados de los nombres (además de la lista a mano) ──
+    const curated = new Set((CHARACTERS[g.gameId] ?? []).map(norm));
+    const groups = new Map<string, { name: string; list: MissionCard[]; mine: number }>();
+    for (const c of all) {
+      const name = baseName(c.name);
+      const key = norm(name);
+      if (key.length < 3 || curated.has(key)) continue;
+      const grp = groups.get(key) ?? { name, list: [], mine: 0 };
+      grp.list.push(c);
+      if (owns(c.cardId)) grp.mine++;
+      groups.set(key, grp);
+    }
+    const autos = [...groups]
+      .filter(([, x]) => x.list.length >= 4 && x.mine > 0)
+      .sort(([, a], [, b]) => b.mine - a.mine || b.list.length - a.list.length)
+      .slice(0, AUTO_CHARS);
+    for (const [key, { name, list }] of autos) {
+      ladder(`ac:${g.gameId}:${key}`, CHAR_STEPS, list.length, (n, id) =>
+        cardMission(
+          { id, games: [g.gameId], type: 'personaje', title: `${name} en ${n} cartas distintas`, desc: `${n} cartas diferentes de ${name}, de cualquier expansión de ${g.gameName}.` },
+          list,
+          entries,
+          n,
+        ),
+      );
+    }
+
     // ── Una de cada era / una de cada año ──
     const eraOf = (e: Expansion) => e.era || e.series;
     const eras = new Map<string, Expansion[]>();
@@ -570,6 +698,52 @@ export function generateMissions(input: MissionInput): Mission[] {
         }),
       owned: games.flatMap((gid) => byGame.get(gid)!.filter((c) => owns(c.cardId)).slice(0, 4)),
     });
+  }
+
+  // ── Toda la colección ──
+  const played = new Set<string>();
+  for (const e of entries.values()) if (e.count > 0) played.add(e.gameId);
+  const playable = GAMES.filter((g) => g.enabled).length;
+  let copies = 0;
+  let distinct = 0;
+  let dupes = 0;
+  for (const e of entries.values()) {
+    if (e.count <= 0) continue;
+    copies += e.count;
+    distinct++;
+    if (e.count >= 5) dupes++;
+  }
+  const counter = (prefix: string, steps: readonly number[], have: number, title: (n: string) => string, desc: string, per: number, type: MissionType = 'juego') =>
+    ladder(prefix, steps, Number.MAX_SAFE_INTEGER, (n, id) => ({
+      id,
+      games: ['*'],
+      type,
+      title: title(n.toLocaleString('es-ES')),
+      desc,
+      have: Math.min(n, have),
+      total: n,
+      reward: missionReward(n * per),
+      missing: [],
+      owned: [],
+      shortcut: { label: 'Abrir sobres', route: ['/'] },
+    }));
+  counter('gu', ALL_UNIQUE_STEPS, distinct, (n) => `${n} cartas distintas en total`, 'Cartas diferentes de todos los juegos juntos.', 2);
+  counter('cp', COPIES_STEPS, copies, (n) => `${n} cartas en la colección`, 'Contando todas las copias, de todos los juegos.', 0.6);
+  counter('rep', DUPES_STEPS, dupes, (n) => `${n} cartas con 5 copias o más`, 'Cartas de las que tengas al menos 5 copias: perfectas para fundir doradas.', 15);
+  if (played.size > 0) {
+    ladder('gj', GAMES_STEPS, playable, (n, id) => ({
+      id,
+      games: ['*'],
+      type: 'cruzada',
+      title: `Cartas de ${n} juegos`,
+      desc: `Ten al menos una carta en ${n} juegos distintos. Llevas ${played.size}.`,
+      have: Math.min(n, played.size),
+      total: n,
+      reward: missionReward(n * 150),
+      missing: [],
+      owned: [],
+      shortcut: { label: 'Ver los juegos', route: ['/'] },
+    }));
   }
 
   // ── Doradas ──

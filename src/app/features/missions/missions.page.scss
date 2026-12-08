@@ -185,6 +185,8 @@
   margin: 0 calc(-1 * var(--page-pad));
   padding: 2px var(--page-pad) 6px;
   scroll-snap-type: x mandatory;
+  // Sin esto el imán pega la tarjeta al borde de la pantalla.
+  scroll-padding-inline: var(--page-pad);
   scrollbar-width: none;
 
   .mc {
@@ -969,4 +971,48 @@
   .tgrid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+}
+
+// Ficha de carta abierta desde una misión: encima del detalle (que va en z-index 101).
+.mis-card {
+  z-index: 115 !important;
+}
+.tgrid__b {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+// Paginador (en el móvil, páginas cortas en vez de un scroll infinito).
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 0 8px;
+}
+.pager__b {
+  min-height: 44px;
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+.pager__n {
+  min-width: 64px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+#mis-lista {
+  scroll-margin-top: calc(16px + var(--safe-top, env(safe-area-inset-top)));
 }

@@ -147,36 +147,43 @@
               <h2>Completadas</h2>
               <span><span class="num">{{ hechas().n }}</span> en total</span>
             </div>
-            <ul class="hechas">
-              @for (m of hechas().weekly; track m.id) {
+            <ul class="hechas" id="mis-lista">
+              @for (h of hechasVisible(); track h.id) {
                 <li class="hecha">
                   <span class="hecha__ic" aria-hidden="true">✓</span>
-                  <span class="hecha__t"><b>{{ m.title }}</b><small>Reto semanal · se recoge en el pase</small></span>
-                  <a class="btn btn--ghost hecha__go" routerLink="/temporada">Ir al pase</a>
-                </li>
-              }
-              @for (c of hechas().claimed; track c.id) {
-                <li class="hecha">
-                  <span class="hecha__ic" aria-hidden="true">✓</span>
-                  <span class="hecha__t"><b>{{ c.title }}</b><small>{{ dateOf(c) }}</small></span>
-                  <span class="hecha__r num">+{{ c.reward.toLocaleString('es-ES') }}</span>
+                  @if (h.claim; as c) {
+                    <span class="hecha__t"><b>{{ c.title }}</b><small>{{ dateOf(c) }}</small></span>
+                    <span class="hecha__r num">+{{ c.reward.toLocaleString('es-ES') }}</span>
+                  } @else {
+                    <span class="hecha__t"><b>{{ h.title }}</b><small>Reto semanal · se recoge en el pase</small></span>
+                    <a class="btn btn--ghost hecha__go" routerLink="/temporada">Ir al pase</a>
+                  }
                 </li>
               }
             </ul>
+        @if (pages() > 1) {
+          <nav class="pager" aria-label="Páginas">
+            <button type="button" class="btn btn--ghost pager__b" [disabled]="pageNow() === 0" aria-label="Página anterior" (click)="goPage(pageNow() - 1)">‹ Anterior</button>
+            <span class="pager__n" aria-live="polite"><span class="num">{{ pageNow() + 1 }}</span> de <span class="num">{{ pages() }}</span></span>
+            <button type="button" class="btn btn--ghost pager__b" [disabled]="pageNow() >= pages() - 1" aria-label="Página siguiente" (click)="goPage(pageNow() + 1)">Siguiente ›</button>
+          </nav>
+        }
           }
         }
       }
 
       @if (visible().length > 0) {
-        <div class="lista">
+        <div class="lista" id="mis-lista">
           @for (m of visible(); track m.id) {
             <ng-container *ngTemplateOutlet="card; context: { $implicit: m, dest: false }" />
           }
         </div>
-        @if (list().length > visible().length) {
-          <button type="button" class="btn btn--ghost mas" (click)="more()">
-            Ver más · quedan <span class="num">{{ list().length - visible().length }}</span>
-          </button>
+        @if (pages() > 1) {
+          <nav class="pager" aria-label="Páginas">
+            <button type="button" class="btn btn--ghost pager__b" [disabled]="pageNow() === 0" aria-label="Página anterior" (click)="goPage(pageNow() - 1)">‹ Anterior</button>
+            <span class="pager__n" aria-live="polite"><span class="num">{{ pageNow() + 1 }}</span> de <span class="num">{{ pages() }}</span></span>
+            <button type="button" class="btn btn--ghost pager__b" [disabled]="pageNow() >= pages() - 1" aria-label="Página siguiente" (click)="goPage(pageNow() + 1)">Siguiente ›</button>
+          </nav>
         }
       }
     }
@@ -303,7 +310,7 @@
                     }
                   </span>
                   @if (f.go) {
-                    <button type="button" class="btn btn--ghost frow__go" [attr.aria-label]="f.go.label + ': ' + f.name" (click)="go(f.go.route, f.go.query)">{{ f.card ? 'Ver' : f.go.label }}</button>
+                    <button type="button" class="btn btn--ghost frow__go" [attr.aria-label]="(f.card ? 'Ver la carta' : f.go.label) + ': ' + f.name" (click)="openMissing(f, d)">{{ f.card ? 'Ver' : f.go.label }}</button>
                   }
                 </li>
               }
@@ -317,7 +324,11 @@
         } @else {
           <ul class="tgrid" aria-label="Cartas que ya tienes">
             @for (c of d.owned.slice(0, 48); track c.cardId) {
-              <li><img [src]="c.image" [alt]="c.name" loading="lazy" decoding="async" /></li>
+              <li>
+                <button type="button" class="tgrid__b" [attr.aria-label]="'Ver ' + c.name" (click)="openCard(c, d.owned, true)">
+                  <img [src]="c.image" alt="" loading="lazy" decoding="async" />
+                </button>
+              </li>
             }
           </ul>
           @if (d.owned.length > 48) {
@@ -347,6 +358,21 @@
       }
     </div>
   </div>
+}
+
+@if (viewCard(); as vc) {
+  <app-card-detail
+    class="mis-card"
+    [card]="vc.src"
+    [tier]="vc.tier"
+    [entry]="entryOf(vc.cardId)"
+    [gameId]="vc.gameId"
+    [expansionName]="vc.expansionName"
+    [missing]="!entryOf(vc.cardId)?.count"
+    [nav]="viewNav()"
+    (step)="viewStep($event)"
+    (closed)="closeCard()"
+  />
 }
 
 @if (celebrated(); as c) {

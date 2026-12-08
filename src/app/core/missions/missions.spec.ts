@@ -1,5 +1,5 @@
 import { Card, CollectionEntry, Expansion, RarityTier } from '../models';
-import { GameCatalog, generateMissions, missionReward, missionState, nextStep, byCloseness, MISSION_MAX_REWARD } from './missions';
+import { GameCatalog, baseName, generateMissions, missionReward, missionState, nextStep, byCloseness, MISSION_MAX_REWARD } from './missions';
 
 const TIERS: Record<string, RarityTier> = { C: 'common', U: 'uncommon', R: 'rare', H: 'holo', X: 'ultra' };
 
@@ -127,5 +127,29 @@ describe('misiones', () => {
   it('orden por cercanía', () => {
     const list = [{ have: 1, total: 10 }, { have: 9, total: 10 }, { have: 4, total: 5 }].sort(byCloseness);
     expect(list[0].have).toBe(9);
+  });
+  it('baseName quita paréntesis y coletillas', () => {
+    expect(baseName('Pikachu ex')).toBe('Pikachu');
+    expect(baseName('Charizard VMAX')).toBe('Charizard');
+    expect(baseName('Mewtwo (Full Art)')).toBe('Mewtwo');
+    expect(baseName('Lightning Bolt')).toBe('Lightning Bolt');
+  });
+
+  it('jugadores con mucho jugado: escaleras globales, hits y personajes automáticos', () => {
+    const g = catalog();
+    // Expansión con varios hits y un personaje que no está en la lista a mano (Pichu, en 4 cartas).
+    (g.cards as Map<string, Card[]>).set('b', cards('b', 'CCCCUXXXX', { 0: 'Pikachu', 1: 'Pichu', 2: 'Pichu ex', 5: 'Pichu V', 6: 'Pichu (Promo)' }));
+    const ms = generateMissions({ ...base, games: [g], entries: own('a-1', 'a-2', 'b-2', 'b-9') });
+    const ids = ms.map((m) => m.id);
+    expect(ids).toContain('gu:100');
+    expect(ids).toContain('cp:100');
+    expect(ids).toContain('gj:2');
+    expect(ids).toContain('es:pokemon:3');
+    expect(ids).toContain('hits:pokemon:b');
+    expect(ids).toContain('ac:pokemon:pichu:3');
+    // Lo que ya está en la lista a mano no se repite como automático.
+    expect(ids.some((id) => id.startsWith('ac:pokemon:pikachu'))).toBeFalse();
+    const gj = ms.find((m) => m.id === 'gj:2')!;
+    expect(gj.have).toBe(1);
   });
 });

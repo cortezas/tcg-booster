@@ -5,20 +5,24 @@ import { Router, RouterLink } from '@angular/router';
 import { CollectionService } from '../../core/collection/collection.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { gameAbbr } from '../../core/data/game-meta';
-import { MISSION_TYPE_LABELS, MissionType, byCloseness } from '../../core/missions/missions';
+import { MISSION_TYPE_LABELS, MissionCard, MissionStep, MissionType, byCloseness } from '../../core/missions/missions';
+import { CardDetailComponent, cardNavOf, stepIn } from '../collection/components/card-detail.component';
 import { MissionClaim, MissionView, MissionsService } from '../../core/missions/missions.service';
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 
 type Tab = 'curso' | 'reclamar' | 'hechas';
 type TypeFilter = 'todas' | MissionType;
 
-const PAGE = 24;
+/** Misiones por página: pocas en el móvil (el scroll largo cansa), más en el ordenador. */
+const PAGE_MOBILE = 8;
+const PAGE_DESKTOP = 24;
+const HECHAS_PAGE = 20;
 
 /** Misiones (fase 4 de «Bóveda · Tasación»): lista con filtros, detalle y pantalla del premio. */
 @Component({
   selector: 'app-missions-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, NgTemplateOutlet, DropdownComponent],
+  imports: [RouterLink, NgTemplateOutlet, DropdownComponent, CardDetailComponent],
   templateUrl: './missions.page.html',
   styleUrl: './missions.page.scss',
 })
@@ -43,7 +47,9 @@ export class MissionsPage {
   protected readonly tab = signal<Tab>('curso');
   protected readonly game = signal<string>('todos');
   protected readonly type = signal<TypeFilter>('todas');
-  protected readonly shown = signal(PAGE);
+  protected readonly page = signal(0);
+  private readonly wide = signal(typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches);
+  private readonly perPage = computed(() => (this.tab() === 'hechas' ? HECHAS_PAGE : this.wide() ? PAGE_DESKTOP : PAGE_MOBILE));
 
   protected readonly dust = computed(() => this.collection.wallet().dust);
 
@@ -80,7 +86,26 @@ export class MissionsPage {
     if (this.tab() === 'reclamar') return this.porReclamar();
     return [];
   });
-  protected readonly visible = computed(() => this.list().slice(0, this.shown()));
+  /** Total de elementos paginados en la pestaña actual. */
+  private readonly pagedCount = computed(() => (this.tab() === 'hechas' ? this.hechasItems().length : this.list().length));
+  protected readonly pages = computed(() => Math.max(1, Math.ceil(this.pagedCount() / this.perPage())));
+  protected readonly pageNow = computed(() => Math.min(this.page(), this.pages() - 1));
+  protected readonly visible = computed(() => {
+    const per = this.perPage();
+    return this.list().slice(this.pageNow() * per, (this.pageNow() + 1) * per);
+  });
+  /** Completadas en una sola lista (retos semanales primero) para paginarlas. */
+  private readonly hechasItems = computed(() => {
+    const h = this.hechas();
+    return [
+      ...h.weekly.map((m) => ({ kind: 'w' as const, id: m.id, title: m.title, claim: null })),
+      ...h.claimed.map((c) => ({ kind: 'c' as const, id: c.id, title: c.title, claim: c })),
+    ];
+  });
+  protected readonly hechasVisible = computed(() => {
+    const per = this.perPage();
+    return this.hechasItems().slice(this.pageNow() * per, (this.pageNow() + 1) * per);
+  });
 
   protected readonly totalCompleted = computed(() => this.missions.claims().length);
   protected readonly loadingView = computed(() => !this.missions.loaded() && (this.missions.loading() || !this.missions.error()));
@@ -95,6 +120,48 @@ export class MissionsPage {
   protected readonly missingShown = signal(30);
   private readonly detail = viewChild<ElementRef<HTMLElement>>('detail');
   private lastFocus: HTMLElement | null = null;
+
+  // ── Ficha de una carta (encima del detalle: «Ver» no te saca de Misiones) ──
+  protected readonly viewing = signal<{ list: readonly MissionCard[]; i: number; owned: boolean } | null>(null);
+  protected readonly viewCard = computed(() => {
+    const v = this.viewing();
+    return v ? (v.list[v.i] ?? null) : null;
+  });
+  protected readonly viewNav = computed(() => {
+    const v = this.viewing();
+    return v ? cardNavOf(v.list, v.i, (c) => c.src, 'Misiones') : null;
+  });
+  private cardClosedAt = 0;
+
+  protected openCard(card: MissionCard, list: readonly MissionCard[], owned: boolean): void {
+    const i = list.findIndex((c) => c.cardId === card.cardId);
+    this.viewing.set({ list, i: Math.max(0, i), owned });
+  }
+
+  protected openMissing(f: MissionStep, d: MissionView): void {
+    if (!f.card) {
+      if (f.go) this.go(f.go.route, f.go.query);
+      return;
+    }
+    const list = d.missing.filter((x) => x.card).map((x) => x.card!);
+    this.openCard(f.card, list, false);
+  }
+
+  protected viewStep(dir: -1 | 1): void {
+    const v = this.viewing();
+    if (!v) return;
+    const next = stepIn(v.list, v.i, dir);
+    if (next) this.viewing.set({ ...v, i: v.list.indexOf(next) });
+  }
+
+  protected closeCard(): void {
+    this.viewing.set(null);
+    this.cardClosedAt = Date.now();
+  }
+
+  protected entryOf(id: string) {
+    return this.collection.entries().get(id);
+  }
 
   // ── Premio ──
   protected readonly claiming = signal(false);
@@ -111,13 +178,19 @@ export class MissionsPage {
       this.tab();
       this.game();
       this.type();
-      this.shown.set(PAGE);
+      this.page.set(0);
     });
     effect(() => {
       const el = this.detail()?.nativeElement;
       if (el) queueMicrotask(() => el.querySelector<HTMLElement>('.det__close')?.focus());
     });
-    inject(DestroyRef).onDestroy(() => this.doc.body.classList.remove('missions-lock'));
+    const mq = typeof matchMedia === 'function' ? matchMedia('(min-width: 1024px)') : null;
+    const onMq = (e: MediaQueryListEvent) => this.wide.set(e.matches);
+    mq?.addEventListener('change', onMq);
+    inject(DestroyRef).onDestroy(() => {
+      this.doc.body.classList.remove('missions-lock');
+      mq?.removeEventListener('change', onMq);
+    });
   }
 
   protected gameName(id: string): string {
@@ -166,8 +239,12 @@ export class MissionsPage {
     queueMicrotask(() => this.doc.getElementById(`mtab-${next}`)?.focus());
   }
 
-  protected more(): void {
-    this.shown.update((n) => n + PAGE);
+  protected goPage(p: number): void {
+    const next = Math.max(0, Math.min(this.pages() - 1, p));
+    if (next === this.pageNow()) return;
+    this.page.set(next);
+    // Vuelve al principio de la lista (no al principio de la página entera).
+    queueMicrotask(() => this.doc.getElementById('mis-lista')?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
   }
 
   protected resetFilters(): void {
@@ -192,6 +269,8 @@ export class MissionsPage {
 
   @HostListener('document:keydown.escape')
   protected onEscape(): void {
+    // La ficha de la carta se cierra sola con Escape: no cerrar también la misión.
+    if (this.viewing() || Date.now() - this.cardClosedAt < 300) return;
     if (this.celebrated()) this.closeCelebration();
     else if (this.selectedId()) this.close();
   }
@@ -243,15 +322,15 @@ export class MissionsPage {
 
 /** ¿El id de la misión lleva un juego? (`gold:3`, `g8:1`… no). */
 function hasGame(id: string): boolean {
-  return !/^(gold|g8|g10|w|cx):/.test(id);
+  return !/^(gold|g8|g10|w|cx|gu|cp|rep|gj):/.test(id);
 }
 
 /** Tipo de una misión reclamada, por su prefijo. */
 function claimType(id: string): MissionType {
   const p = id.split(':')[0];
-  if (p === 'era' || p === 'yr') return 'cruzada';
-  if (p === 'ch' || p === 'cx' || p === 'ar') return 'personaje';
-  if (p === 'gt' || p === 'rv' || p === 'gold' || p === 'g8' || p === 'g10') return 'rareza';
+  if (p === 'era' || p === 'yr' || p === 'gj') return 'cruzada';
+  if (p === 'ch' || p === 'cx' || p === 'ar' || p === 'ac') return 'personaje';
+  if (p === 'gt' || p === 'rv' || p === 'gold' || p === 'g8' || p === 'g10' || p === 'gb' || p === 'gg' || p === 'hits') return 'rareza';
   if (p === 'w') return 'temporal';
   return 'juego';
 }
