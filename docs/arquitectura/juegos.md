@@ -481,6 +481,13 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   `toDataURL`). Arrastras con pointer events desde la bandeja; `tryPlace` proyecta el centro de cada hueco libre de ese
   tipo a la pantalla y encaja si está a menos de `snapRadius` (10 % del lado corto, mín. 48 px). Intro coloca la pieza
   sola (teclado). Cronómetro desde la primera pieza y «¡Montado!» al final.
+- Pieza en la mano (08-12-2026): `grab` clona la pieza con su orientación final en un pivote que sigue al dedo
+  (`moveHand`: rayo contra el plano horizontal de su hueco) y sale girada (`startYaw`, ≥40° de un giro bueno). Si la
+  sueltas cerca pero mal girada (`release` → `orient`), se queda encima del hueco; `rotateHand` (botones ±15°, rueda,
+  Q/E) la encaja al entrar en ±14° (`YAW_TOLERANCE`). Simetrías de cada tipo (`symmetriesOf`): se giran sus vértices
+  90/180/270° y si el 95 % cae sobre otro vértice, ese giro también vale.
+- Set a medias: `localStorage` `tb-bloques-<set>` ({placed: índices, ms}) al colocar cada pieza y al salir; «Seguir
+  montando» lo restaura (`restore`). Récord por set en `tb-bloques-best-<set>`.
 - Para más sets: LDraw OMR (modelos oficiales) empaquetados con `packLDrawModel` de three.js; listas de piezas e
   imágenes en Rebrickable (pide clave). Prompt de diseño: `docs/rediseno/prompts-claude-design-bloques.md`.
 

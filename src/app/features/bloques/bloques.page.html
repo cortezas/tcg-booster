@@ -4,7 +4,7 @@
     <h1 class="display">Monta el set</h1>
     <p class="dim">
       @if (mode() === 'montar') {
-        Coge las piezas de abajo y suéltalas en su silueta. Arrastra el set para girarlo.
+        Coge una pieza de abajo, llévala a su silueta y gírala hasta que encaje. Arrastra el set para verlo por todos lados.
       } @else {
         Paso a paso, como el manual. Arrastra para girarlo y pellizca o usa la rueda para acercarte.
       }
@@ -24,6 +24,13 @@
     <button type="button" role="radio" class="segment__b" [class.on]="mode() === 'montar'" [attr.aria-checked]="mode() === 'montar'" (click)="setMode('montar')">Montarlo yo</button>
   </div>
 
+  @if (mode() === 'ver' && saved(); as sv) {
+    <button type="button" class="resume" (click)="resume()">
+      <span><b>Tienes este set a medias</b> <span class="dim">· {{ sv.placed.length }} de {{ pieces() }} piezas · {{ clock(sv.ms) }}</span></span>
+      <span class="resume__go">Seguir montando</span>
+    </button>
+  }
+
   <div class="stage">
     <canvas #cv class="stage__cv" aria-label="Set en 3D: arrastra para girarlo"></canvas>
     @if (loading()) {
@@ -36,12 +43,42 @@
     @if (mode() === 'montar' && !loading()) {
       <span class="stage__clock num" aria-label="Tiempo">{{ clock(elapsed()) }}</span>
     }
+    @if (mode() === 'montar' && orienting()) {
+      <div class="orient" role="group" aria-label="Girar la pieza">
+        <span class="orient__t">Gírala hasta que encaje</span>
+        <div class="orient__row">
+          <button type="button" class="btn btn--ghost orient__b" aria-label="Girar a la izquierda (Q)" (click)="spin(-15)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <span
+            class="orient__pad"
+            role="slider"
+            tabindex="0"
+            aria-label="Arrastra a los lados para girar la pieza"
+            aria-valuetext="Girando"
+            (pointerdown)="onSpinDown($event)"
+            (pointermove)="onSpinMove($event)"
+            (pointerup)="onSpinUp()"
+            (pointercancel)="onSpinUp()"
+            (keydown.arrowleft)="spin(-15)"
+            (keydown.arrowright)="spin(15)"
+          >
+            ‹ arrastra para girar ›
+          </span>
+          <button type="button" class="btn btn--ghost orient__b" aria-label="Girar a la derecha (E)" (click)="spin(15)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <button type="button" class="orient__x" (click)="cancelOrient()">Devolverla a la bandeja</button>
+      </div>
+    }
     @if (mode() === 'montar' && done()) {
       <div class="win" role="status">
-        <span class="eyebrow">¡Montado!</span>
+        <span class="eyebrow">{{ newBest() ? '¡Nuevo récord!' : '¡Montado!' }}</span>
         <b class="display">{{ current().name }}</b>
         <span class="dim">{{ pieces() }} piezas en <b class="num">{{ clock(finalTime() ?? 0) }}</b></span>
-        <button type="button" class="btn btn--primary" (click)="startBuild()">Volver a montar</button>
+        @if (best(); as b) { <span class="faint small">Tu récord: <b class="num">{{ clock(b) }}</b></span> }
+        <button type="button" class="btn btn--primary" (click)="startBuild(true)">Volver a montar</button>
       </div>
     }
   </div>
@@ -51,6 +88,7 @@
       <div class="build__top">
         <span class="dim"><b class="num">{{ placed() }}</b> de <b class="num">{{ pieces() }}</b> piezas</span>
         <span class="faint small" aria-live="polite">{{ hint() }}</span>
+        @if (placed() > 0 && !done()) { <span class="faint small saved">Se guarda solo: puedes dejarlo a medias.</span> }
       </div>
       <ul class="tray" aria-label="Piezas de este paso">
         @for (t of tray(); track t.kind) {
@@ -75,11 +113,13 @@
       </ul>
       <div class="ctrl__info">
         <button type="button" class="btn btn--ghost btn--s" [disabled]="loading()" (click)="viewer?.resetView()">Centrar</button>
-        <button type="button" class="btn btn--ghost btn--s" [disabled]="loading()" (click)="startBuild()">Empezar de nuevo</button>
+        <button type="button" class="btn btn--ghost btn--s" [disabled]="loading()" (click)="startBuild(true)">Empezar de nuevo</button>
       </div>
     </div>
     @if (drag(); as d) {
-      <img class="floating" [src]="d.item.thumb" alt="" [style.left.px]="d.x" [style.top.px]="d.y" />
+      @if (!d.over) {
+        <img class="floating" [src]="d.item.thumb" alt="" [style.left.px]="d.x" [style.top.px]="d.y" />
+      }
     }
   } @else {
     <div class="ctrl">

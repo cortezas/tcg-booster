@@ -247,3 +247,93 @@
     }
   }
 }
+
+// Set a medias (en «Ver montaje»).
+.resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 14px;
+  background: var(--bg-elev);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  &__go {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 2px;
+  }
+}
+
+// Girar la pieza encima de su hueco.
+.orient {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  border: 1px solid #ffe27a66;
+  animation: win-in 0.3s both;
+  &__t {
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  &__b {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+  &__pad {
+    display: grid;
+    place-items: center;
+    min-width: 150px;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 12px;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 12px), var(--bg-elev);
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+    &:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+  }
+  &__x {
+    border: 0;
+    background: none;
+    color: var(--text-faint);
+    font-size: 0.78rem;
+    text-decoration: underline;
+    cursor: pointer;
+    min-height: 32px;
+  }
+}
+.saved {
+  flex-basis: 100%;
+}

@@ -46,8 +46,19 @@ export interface BloquesViewer {
   /** Paso actual del montaje y piezas colocadas. */
   buildState(): { step: number; placed: number; done: boolean };
   tray(): TrayItem[];
-  /** Suelta una pieza en (x, y) de la pantalla: ¿ha encajado? */
-  tryPlace(kind: string, clientX: number, clientY: number): boolean;
+  /** Coge una pieza de la bandeja: aparece en 3D, girada, y sigue al dedo (`moveHand`). */
+  grab(kind: string): void;
+  /** Mueve la pieza en la mano a (x, y) de la pantalla; false si está fuera del escenario. */
+  moveHand(clientX: number, clientY: number): boolean;
+  /** La suelta: encaja, se queda encima de su hueco para girarla (`orient`) o vuelve a la bandeja. */
+  release(clientX: number, clientY: number): 'placed' | 'orient' | 'miss';
+  /** Gira la pieza en la mano; true si con eso ha encajado. */
+  rotateHand(deg: number): boolean;
+  /** Devuelve la pieza en la mano a la bandeja. */
+  dropHand(): void;
+  /** Índices de las piezas colocadas (para guardar el set a medias) y restaurarlas. */
+  placedIndices(): number[];
+  restore(indices: readonly number[]): void;
   /** La coloca sola (teclado / ayuda). */
   placeOne(kind: string): boolean;
   /** Resalta dónde va un tipo de pieza (null: todas las del paso, suave). */
@@ -67,6 +78,26 @@ export function syntheticSteps(heights: number[]): number[] {
   const out = new Array<number>(n);
   order.forEach(([, i], k) => (out[i] = Math.min(steps - 1, Math.floor((k / n) * steps))));
   return out;
+}
+
+/** Margen de error al girar una pieza (grados). */
+export const YAW_TOLERANCE = 14;
+
+/** Distancia entre dos ángulos en grados (0..180). */
+export function angDist(a: number, b: number): number {
+  return Math.abs((((a - b) % 360) + 540) % 360 - 180);
+}
+
+/** ¿Está bien girada? `allowed`: giros que dejan la pieza igual (simetrías, siempre con el 0). */
+export function yawOk(yaw: number, allowed: readonly number[], tol = YAW_TOLERANCE): boolean {
+  return allowed.some((s) => angDist(yaw, s) <= tol);
+}
+
+/** Giro con el que sale la pieza de la bandeja: de 15 en 15 y lejos (≥40°) de cualquier giro bueno. */
+export function startYaw(allowed: readonly number[], rnd = Math.random): number {
+  const options: number[] = [];
+  for (let a = 15; a < 360; a += 15) if (allowed.every((s) => angDist(a, s) >= 40)) options.push(a);
+  return options.length ? options[Math.floor(rnd() * options.length)] : 0;
 }
 
 /** Distancia máxima (px) para que una pieza encaje: generosa en pantallas pequeñas. */
@@ -264,13 +295,85 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
     while (building && bStep < steps - 1 && pendingNow().length === 0) bStep++;
     paintGhosts();
   };
-  const place = (p: BloquesPart) => {
+  const place = (p: BloquesPart, fromHand = false) => {
     placed.add(p);
     p.obj.visible = true;
-    fall(p);
+    if (fromHand && p.obj.parent) {
+      // Encaja desde donde la tenías (un poco por encima), no desde lo alto.
+      const above = p.obj.parent.localToWorld(p.home.clone()).add(new T.Vector3(0, LIFT, 0));
+      p.obj.position.copy(p.obj.parent.worldToLocal(above));
+      falling.push({ part: { ...p, from: p.obj.position.clone() }, t0: performance.now() });
+    } else fall(p);
     hot = null;
     advanceIfDone();
   };
+  // ── Pieza en la mano ──
+  const UP = new T.Vector3(0, 1, 0);
+  const raycaster = new T.Raycaster();
+  const plane = new T.Plane();
+  const hit = new T.Vector3();
+  const LIFT = 10;
+  let hand: { kind: string; pivot: THREE.Group; yaw: number; allowed: number[]; parked: BloquesPart | null } | null = null;
+
+  /** Giros (0/90/180/270) que dejan la pieza igual: se comprueba girando sus vértices alrededor de su centro. */
+  const symCache = new Map<string, number[]>();
+  const symmetriesOf = (p: BloquesPart): number[] => {
+    const cached = symCache.get(p.kind);
+    if (cached) return cached;
+    p.obj.updateWorldMatrix(true, true);
+    const verts: THREE.Vector3[] = [];
+    p.obj.traverse((c) => {
+      const m = c as THREE.Mesh;
+      if (!m.isMesh) return;
+      const pos = m.geometry.getAttribute('position');
+      const stride = Math.max(1, Math.floor(pos.count / 300));
+      for (let i = 0; i < pos.count; i += stride) verts.push(new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld));
+    });
+    const cell = (v: THREE.Vector3) => [Math.round(v.x / 2), Math.round(v.y / 2), Math.round(v.z / 2)];
+    const grid = new Map<string, THREE.Vector3[]>();
+    for (const v of verts) {
+      const k = cell(v).join(',');
+      grid.set(k, [...(grid.get(k) ?? []), v]);
+    }
+    const near = (v: THREE.Vector3) => {
+      const [x, y, z] = cell(v);
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dz = -1; dz <= 1; dz++) for (const w of grid.get(`${x + dx},${y + dy},${z + dz}`) ?? []) if (w.distanceTo(v) < 1.5) return true;
+      return false;
+    };
+    const c = p.center;
+    const out = [0];
+    for (const a of [90, 180, 270]) {
+      const q = new T.Quaternion().setFromAxisAngle(UP, T.MathUtils.degToRad(a));
+      let ok = 0;
+      for (const v of verts) if (near(v.clone().sub(c).applyQuaternion(q).add(c))) ok++;
+      if (verts.length && ok / verts.length >= 0.95) out.push(a);
+    }
+    symCache.set(p.kind, out);
+    return out;
+  };
+
+  const removeHand = () => {
+    if (hand) scene.remove(hand.pivot);
+    hand = null;
+    hot = null;
+    paintGhosts();
+  };
+  const nearestFree = (kind: string, x: number, y: number) => {
+    let best: BloquesPart | null = null;
+    let bestD = Infinity;
+    let radius = 48;
+    for (const p of pendingNow()) {
+      if (p.kind !== kind) continue;
+      const s = toScreen(p.center);
+      radius = snapRadius(s.rect.width, s.rect.height);
+      const d = Math.hypot(s.x - x, s.y - y);
+      if (d < bestD) (bestD = d), (best = p);
+    }
+    return { best, near: !!best && bestD <= radius };
+  };
+
   const toScreen = (v: THREE.Vector3) => {
     const rect = canvas.getBoundingClientRect();
     const ndc = v.clone().project(camera);
@@ -292,6 +395,7 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
       shown = step;
     },
     startBuild() {
+      removeHand();
       building = true;
       bStep = 0;
       placed.clear();
@@ -304,6 +408,7 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
       paintGhosts();
     },
     stopBuild() {
+      removeHand();
       building = false;
       hot = null;
       paintGhosts();
@@ -319,21 +424,83 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
       for (const p of pendingNow()) byKind.set(p.kind, [...(byKind.get(p.kind) ?? []), p]);
       return [...byKind.entries()].map(([kind, list]) => ({ kind, left: list.length, thumb: thumbOf(list[0]) }));
     },
-    tryPlace(kind, x, y) {
-      const cands = pendingNow().filter((p) => p.kind === kind);
-      if (!cands.length) return false;
-      let best: BloquesPart | null = null;
-      let bestD = Infinity;
-      let radius = 0;
-      for (const p of cands) {
-        const s = toScreen(p.center);
-        radius = snapRadius(s.rect.width, s.rect.height);
-        const d = Math.hypot(s.x - x, s.y - y);
-        if (d < bestD) (bestD = d), (best = p);
-      }
-      if (!best || bestD > radius) return false;
-      place(best);
+    grab(kind) {
+      removeHand();
+      const p = pendingNow().find((q) => q.kind === kind);
+      if (!p) return;
+      const allowed = symmetriesOf(p);
+      // Copia de la pieza con su orientación final, centrada en un pivote que se mueve y gira.
+      const m = new T.Matrix4().compose(p.home, p.obj.quaternion, p.obj.scale);
+      if (p.obj.parent) m.premultiply(p.obj.parent.matrixWorld);
+      const inner = p.obj.clone(true);
+      inner.visible = true;
+      inner.matrixAutoUpdate = false;
+      inner.matrix.copy(new T.Matrix4().makeTranslation(-p.center.x, -p.center.y, -p.center.z).multiply(m));
+      const pivot = new T.Group();
+      pivot.add(inner);
+      pivot.visible = false;
+      const yaw = startYaw(allowed);
+      pivot.rotation.y = T.MathUtils.degToRad(yaw);
+      scene.add(pivot);
+      hand = { kind, pivot, yaw, allowed, parked: null };
+      hot = kind;
+      paintGhosts();
+    },
+    moveHand(x, y) {
+      if (!hand) return false;
+      const rect = canvas.getBoundingClientRect();
+      const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+      const { best } = nearestFree(hand.kind, x, y);
+      if (!inside || !best) return (hand.pivot.visible = false);
+      raycaster.setFromCamera(new T.Vector2(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1), camera);
+      plane.set(UP, -(best.center.y + LIFT));
+      if (!raycaster.ray.intersectPlane(plane, hit)) return (hand.pivot.visible = false);
+      hand.pivot.position.copy(hit);
+      hand.pivot.visible = true;
       return true;
+    },
+    release(x, y) {
+      if (!hand) return 'miss';
+      const { best, near } = nearestFree(hand.kind, x, y);
+      if (!best || !near) {
+        removeHand();
+        return 'miss';
+      }
+      if (yawOk(hand.yaw, hand.allowed)) {
+        removeHand();
+        place(best, true);
+        return 'placed';
+      }
+      // Bien puesta pero mal girada: se queda encima de su hueco hasta que la gires.
+      hand.parked = best;
+      hand.pivot.position.copy(best.center).add(new T.Vector3(0, LIFT, 0));
+      hand.pivot.visible = true;
+      return 'orient';
+    },
+    rotateHand(deg) {
+      if (!hand) return false;
+      hand.yaw = (((hand.yaw + deg) % 360) + 360) % 360;
+      hand.pivot.rotation.y = T.MathUtils.degToRad(hand.yaw);
+      if (hand.parked && yawOk(hand.yaw, hand.allowed)) {
+        const p = hand.parked;
+        removeHand();
+        place(p, true);
+        return true;
+      }
+      return false;
+    },
+    dropHand: removeHand,
+    placedIndices: () => parts.flatMap((p, i) => (placed.has(p) ? [i] : [])),
+    restore(indices) {
+      for (const i of indices) {
+        const p = parts[i];
+        if (!p) continue;
+        placed.add(p);
+        p.obj.visible = true;
+        p.obj.position.copy(p.home);
+      }
+      bStep = 0;
+      advanceIfDone();
     },
     placeOne(kind) {
       const p = pendingNow().find((q) => q.kind === kind);

@@ -79,7 +79,8 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
      discos sin canción en iTunes) y «Escúchalo en» Spotify/YouTube/Apple Music. Sus valores van en el mismo
      `card-values.sql`. **Aplicados** en producción la migración y `card-values.sql` el 08-12-2026 (con OK).
    - [x] Lego («Bloques»): prueba técnica en `/bloques` (sin enlace): three.js + LDraw, 3 sets que se montan paso a
-     paso, y modo «Montarlo yo» (arrastrar cada pieza a su silueta, cronómetro) (08-12-2026). Prompt para Claude Design en `docs/rediseno/prompts-claude-design-bloques.md`. Siguiente:
+     paso, y modo «Montarlo yo» (pieza en 3D en la mano, girarla hasta su sentido, cronómetro, récord, se guarda a
+     medias) (08-12-2026). Prompt para Claude Design en `docs/rediseno/prompts-claude-design-bloques.md`. Siguiente:
      colección de verdad (bolsas en los sobres, minifiguras, estantería) cuando llegue el diseño.
 5. [ ] Tocadiscos y estantería (pinchar tus vinilos, cajas de videojuegos en una estantería 3D).
 
