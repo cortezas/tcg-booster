@@ -117,8 +117,10 @@ Preparada el 09-12-2026 por la noche:
 - Presentación: https://claude.ai/artifact/UNTgmSdFCwAp44pWEP9Q8D (33 diapositivas, cerrada).
 
 Pasos el jueves (con el OK del usuario):
-1. [ ] Si se quiere bloquear la app hasta la presentación: `LAUNCH_FROM`/`LAUNCH_AT` en
-   `shared/components/launch-gate/launch-gate.component.ts` (como en la v2), commit en `admin`.
+1. [ ] Bloqueo corto (~1 h): el usuario dirá por la tarde la hora de la presentación (p. ej. «empieza a las 8» →
+   bloquear desde las 7). `LAUNCH_FROM` = ahora, `LAUNCH_AT` = hora de la presentación, en
+   `shared/components/launch-gate/launch-gate.component.ts` (como en la v2), commit en `admin`. Nada sube a `main`
+   antes de eso.
 2. [ ] `git fetch && git merge-base --is-ancestor origin/main origin/admin && git push origin origin/admin:main`.
 3. [ ] Esperar el despliegue de Vercel y probar en producción: portada con los 5 juegos, Gambling (tirada gratis),
    Vitrina, un sobre de cine en una cuenta de pruebas.
