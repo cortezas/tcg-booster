@@ -206,7 +206,7 @@
               @if (isClaimed(c)) {
                 <span class="ch__prize ch__prize--ok">Hecho</span>
               } @else if (c.done) {
-                <button type="button" class="ch__claim" (click)="claim(c)">Reclamar</button>
+                <button type="button" class="ch__claim" [disabled]="claiming() === c.id" [attr.aria-busy]="claiming() === c.id" (click)="claim(c)">{{ claiming() === c.id ? 'Reclamando…' : 'Reclamar' }}</button>
               } @else {
                 <span class="ch__prize num">+{{ XP.challenge }} XP</span>
               }

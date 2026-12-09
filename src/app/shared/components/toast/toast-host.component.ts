@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { ToastService } from '../../services/toast.service';
 
 /** Pinta el aviso de `ToastService` (abajo en el móvil, sobre las pestañas; abajo en el centro en el ordenador). */
 @Component({
   selector: 'app-toast-host',
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="live" role="status" aria-live="polite">
@@ -23,7 +25,10 @@ import { ToastService } from '../../services/toast.service';
                 @default { <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> }
               }
             </span>
-            <span>{{ t.text }}</span>
+            <span class="toast__text">{{ t.text }}</span>
+            @if (t.action; as a) {
+              <a class="toast__go" [routerLink]="a.route" [queryParams]="a.queryParams ?? null" (click)="$event.stopPropagation(); toasts.dismiss()">{{ a.label }}</a>
+            }
           </div>
         }
       }
@@ -65,6 +70,24 @@ import { ToastService } from '../../services/toast.service';
       font-weight: 500;
       animation: toast-in var(--dur-3) var(--ease-out);
       cursor: default;
+    }
+    .toast__text {
+      min-width: 0;
+    }
+    .toast__go {
+      flex: none;
+      margin-left: 4px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .toast__go:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
     }
     .toast__ic {
       width: 28px;

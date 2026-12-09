@@ -192,3 +192,13 @@ guardar un sobre, normalmente 7 ms, hasta 4,6 s. Causas y arreglo:
   `CollectionService.allOpenings()` una vez por sesión. Pendiente: pasar logros/cartas por rareza al servidor
   (`pulled_cards` ya tiene las cartas por rareza) para no bajarlo nunca.
 - Tiempo real: ver arriba (10 s / 20 s y solo lo que cambia).
+
+### Avisos de Social estés donde estés (09-12-2026)
+
+`core/social/social-alerts.service.ts` (arranca en `app.ts` con sesión): un canal de tiempo real con solo tus filas
+(`trades` INSERT `to_user=yo` y UPDATE `from_user=yo`, `duels` INSERT `opponent=yo` y UPDATE `challenger=yo`,
+`market_listings` UPDATE `seller=yo`) → aviso con botón («Ver»/«Jugar» → la pestaña de Social que toca): te proponen
+un cambio, lo aceptan/rechazan, te retan, termina tu duelo (ganas/pierdes/empate) o te compran algo. `ToastService`
+admite `action` (botón) y dura 6 s si lo lleva (2,2 s si no); uno nuevo sustituye al anterior. Los avisos grandes de
+`app.ts` (nivel, tasación lista, colección subida: 7 s; misión completada: 5 s) también se van solos, y solo cuentan
+mientras se ven (en un sobre se esconden). Barra fina arriba (`.nav-progress`) si cambiar de pantalla tarda >150 ms.

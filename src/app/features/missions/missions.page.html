@@ -11,12 +11,13 @@
     </span>
   </header>
 
-  <div class="resumen">
-    <div class="st"><small>En curso</small><b class="num">{{ missions.loaded() ? enCurso().length : '–' }}</b></div>
-    <div class="st st--r"><small>Por reclamar</small><b class="num">{{ missions.claimableCount() }}</b></div>
-    <div class="st"><small>Completadas</small><b class="num">{{ totalCompleted() }}</b></div>
+  <!-- Hasta saber qué tienes reclamado, las cifras serían falsas (todo «por reclamar»): van en esqueleto. -->
+  <div class="resumen" [attr.aria-busy]="!missions.loaded()">
+    <div class="st"><small>En curso</small><b class="num" [class.sk-text]="!missions.loaded()">{{ missions.loaded() ? enCurso().length : '000' }}</b></div>
+    <div class="st st--r"><small>Por reclamar</small><b class="num" [class.sk-text]="!missions.loaded()">{{ missions.loaded() ? missions.claimableCount() : '00' }}</b></div>
+    <div class="st"><small>Completadas</small><b class="num" [class.sk-text]="!missions.loaded()">{{ missions.loaded() ? totalCompleted() : '00' }}</b></div>
     <div class="st" title="Incluye los peldaños que se desbloquean al completar el anterior">
-      <small>Total</small><b class="num">{{ missions.loaded() ? totalAll() : '–' }}</b>
+      <small>Total</small><b class="num" [class.sk-text]="!missions.loaded()">{{ missions.loaded() ? totalAll() : '000' }}</b>
     </div>
   </div>
 

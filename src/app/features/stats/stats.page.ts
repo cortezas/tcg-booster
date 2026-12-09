@@ -151,12 +151,18 @@ export class StatsPage {
   protected isClaimed(c: Challenge): boolean {
     return this.extras.claims().has(`${this.week}/${c.id}`);
   }
+  /** Reto que se está reclamando (el botón dice «Reclamando…» y no se puede pulsar dos veces). */
+  protected readonly claiming = signal<string | null>(null);
   protected async claim(c: Challenge): Promise<void> {
+    if (this.claiming()) return;
     this.claimError.set(null);
+    this.claiming.set(c.id);
     try {
       await this.extras.claim(this.week, c.id, CHALLENGE_POINTS);
     } catch {
       this.claimError.set('No se pudo reclamar. Inténtalo otra vez.');
+    } finally {
+      this.claiming.set(null);
     }
   }
 

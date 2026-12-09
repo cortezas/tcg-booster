@@ -1,12 +1,15 @@
 import { ToastHostComponent } from './shared/components/toast/toast-host.component';
 import { LaunchGateComponent } from './shared/components/launch-gate/launch-gate.component';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ActivatedRouteSnapshot,
   IsActiveMatchOptions,
+  NavigationCancel,
   NavigationEnd,
+  NavigationError,
+  NavigationStart,
   Router,
   RouterLink,
   RouterLinkActive,
@@ -25,6 +28,7 @@ import { AuthService } from './core/auth/auth.service';
 import { SeasonService } from './core/economy/season.service';
 import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
+import { SocialAlertsService } from './core/social/social-alerts.service';
 import { GradingService } from './core/grading/grading.service';
 import { LegoBuildsService } from './core/data/lego-builds.service';
 import { HitBoostsService } from './core/economy/hit-boosts.service';
@@ -88,6 +92,10 @@ const ICONS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.immersive]': 'immersive()', '(document:keydown.escape)': 'closeMenu()' },
   template: `
+    <!-- Cambio de pantalla en marcha (la página nueva aún se descarga): barra fina arriba para no esperar a ciegas. -->
+    @if (navigating()) {
+      <div class="nav-progress" role="progressbar" aria-label="Cargando la pantalla"><span></span></div>
+    }
     @if (!online()) {
       <div class="offline" role="status">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -320,6 +328,32 @@ const ICONS = {
     </main>
   `,
   styles: `
+    .nav-progress {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 10000;
+      overflow: hidden;
+      pointer-events: none;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .nav-progress span {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 40%;
+      background: var(--accent);
+      border-radius: 0 2px 2px 0;
+      animation: nav-progress 1.1s ease-in-out infinite;
+    }
+    @keyframes nav-progress {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(260%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nav-progress span { animation: none; width: 100%; opacity: 0.6; }
+    }
     /* Color de cada aviso: nivel = polvo, tasada = perla, misión = verde. */
     .lvl-toast {
       --toast-c: var(--dust);
@@ -1148,7 +1182,41 @@ export class App {
     this.doc.defaultView?.location.assign('/login');
   }
 
+  /** Hay un cambio de pantalla que tarda (>150 ms: descargar la página o esperar a un guard). */
+  protected readonly navigating = signal(false);
+
+  private readonly socialAlerts = inject(SocialAlertsService);
+
+  /** Los avisos grandes (nivel, tasación lista, misión, colección subida) se van solos: así no se quedan fijos ni se tapan. */
+  private autoDismiss<T>(notice: () => T | null | undefined, dismiss: () => void, ms = 7000): void {
+    effect((onCleanup) => {
+      if (!notice()) return;
+      const t = setTimeout(dismiss, ms);
+      onCleanup(() => clearTimeout(t));
+    });
+  }
+
   constructor() {
+    // Solo cuentan mientras se ven (en un sobre se esconden y salen al terminar).
+    this.autoDismiss(() => !this.immersive() && this.season.notice(), () => this.season.dismissNotice());
+    this.autoDismiss(() => !this.immersive() && !this.season.notice() && this.grading.notice(), () => this.grading.dismissNotice());
+    this.autoDismiss(
+      () => !this.immersive() && !this.season.notice() && !this.grading.notice() && !this.onMissions() && this.missions.notice(),
+      () => this.missions.dismissNotice(),
+      5000, // Las misiones saltan a menudo: este aviso dura menos.
+    );
+    this.autoDismiss(() => this.importNotice.result(), () => this.importNotice.result.set(null));
+    let navTimer: ReturnType<typeof setTimeout> | null = null;
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
+      if (e instanceof NavigationStart) {
+        if (navTimer) clearTimeout(navTimer);
+        navTimer = setTimeout(() => this.navigating.set(true), 150);
+      } else if (e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError) {
+        if (navTimer) clearTimeout(navTimer);
+        navTimer = null;
+        this.navigating.set(false);
+      }
+    });
     // El pase se carga en cuanto hay sesión (o en local): así el aviso de nivel sale estés donde estés.
     void this.auth
       .whenReady()
@@ -1165,6 +1233,8 @@ export class App {
         setTimeout(() => void this.missions.ensureLoaded(), 8000);
         // Contador de cambios por responder (pestaña Social y "Cambios" del menú).
         if (this.socialEnabled) void this.trades.load().catch(() => undefined);
+        // Avisos de Social en tiempo real (cambios, duelos, ventas del mercadillo) estés donde estés.
+        if (this.socialEnabled) void this.socialAlerts.start().catch(() => undefined);
       })
       .catch(() => undefined);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.menuOpen.set(false));
