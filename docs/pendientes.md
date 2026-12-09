@@ -111,7 +111,7 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
   en la cabecera, texto suelto de la caja de CS2 en el ordenador, guard en `/vitrina`, `/montar/:set`, `/armas`,
   `/tasacion`, `/piezas` y `/efectos` (`testGuard`: admin o demo de pruebas), montajes de LEGO que pasaban a otra
   cuenta del mismo dispositivo, aviso de contrato rechazado («Revisa la conexión» para todo) y fuga de listener en Contratos.
-- [ ] **Sin aplicar (pide OK):** `20261218000000_economy_qa.sql`. `mission_claim` decide los sobres de premio por el id
+- [x] **Aplicada** en producción el 09-12-2026 (con OK, `db query --file`): `20261218000000_economy_qa.sql`. `mission_claim` decide los sobres de premio por el id
   (`mission_bonus`, copia de `missionBonus`) en vez de fiarse del cliente (se podían pedir 3 sobres dorados por
   llamada con ids inventados) y `grade_card` rechaza LEGO y cine.
 - [ ] Sabido y aparcado: las cartas las guarda el cliente desde el principio (`add_cards`), así que `trade_up`,
