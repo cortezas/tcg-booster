@@ -485,7 +485,8 @@
                   <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : gid() === 'comics' ? 'En este número' : gid() === 'anime' ? (card().supertype === 'Personaje' ? 'Aparece en' : 'Estudio') : gid() === 'vinilos' ? 'Artista' : gid() === 'videojuegos' ? 'Estudio' : gid() === 'cine' ? 'Director' : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
                 }
                 @if (noMarket() && gid() !== 'vinilos' && gid() !== 'videojuegos' && gid() !== 'lego' && gid() !== 'cine' && card().subtypes?.[0]; as date) { <dt>{{ gid() === 'anime' ? 'Estreno' : 'Fecha de portada' }}</dt><dd class="num">{{ date }}</dd> }
-                @for (f of card().facts ?? []; track f.label) { <dt>{{ f.label }}</dt><dd>{{ f.value }}</dd> }
+                <!-- Sin repetir lo que ya sale arriba (cine: el director va en typeLine y en los datos). -->
+                @for (f of card().facts ?? []; track f.label) { @if (f.value !== card().typeLine) { <dt>{{ f.label }}</dt><dd>{{ f.value }}</dd> } }
                 @if (card().artist && gid() !== 'football' && gid() !== 'nba') { <dt>Ilustración</dt><dd>{{ card().artist }}</dd> }
               </dl>
             }
