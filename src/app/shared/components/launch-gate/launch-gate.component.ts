@@ -6,6 +6,8 @@ import { filter, map } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 
 /**
+ * Versión 3 (10-12-2026): se reutiliza para un bloqueo corto (~1 h) antes de la presentación; solo hay que cambiar
+ * `LAUNCH_FROM` (cuando empieza el bloqueo) y `LAUNCH_AT` (hora de la presentación).
  * Lanzamiento de la versión 2 (04-12-2026): desde las 10:00 (se subió a las 10:30) hasta la presentación, nadie puede
  * usar la app; sale esta pantalla con la cuenta atrás. Los admin la saltan (para probar en producción) y /login queda
  * libre para que puedan entrar. Cambia `LAUNCH_AT` si se mueve la presentación.
@@ -36,7 +38,7 @@ function previewGate(): boolean {
         <div class="gate__glow" aria-hidden="true"></div>
         <div class="gate__box">
           <img class="gate__logo" src="icons/icon-192x192.png" alt="" width="64" height="64" />
-          <p class="eyebrow gate__eyebrow">TCG Booster · versión 2</p>
+          <p class="eyebrow gate__eyebrow">TCG Booster · versión 3</p>
           <h1 id="gate-title" class="gate__title">Algo grande está a punto de abrirse</h1>
           <p class="gate__lead">
             Estamos preparando la nueva versión. Hoy a las <b class="num">{{ hour }}</b> la presentamos y abrimos las puertas.
