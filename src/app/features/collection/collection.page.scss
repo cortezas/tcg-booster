@@ -490,8 +490,13 @@ a:focus-visible {
 }
 .cards__bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+/* LEGO: la tira de sets ocupa su propia fila (en el móvil se montaba sobre las pestañas). */
+.cards__bar > app-lego-sets {
+  flex: 1 0 100%;
 }
 .tabs {
   flex: 1;

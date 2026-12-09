@@ -63,6 +63,13 @@ export class AuthService {
   async signOut(): Promise<void> {
     const db = await this.supabase.client();
     await db.auth.signOut();
+    // Montajes de LEGO guardados en el dispositivo: ya están en la cuenta; si se quedaran, la siguiente cuenta que
+    // entrara en este dispositivo se los llevaría al juntarlos.
+    try {
+      localStorage.removeItem('tb-lego-builds-v1');
+    } catch {
+      /* sin localStorage */
+    }
     this._user.set(null);
   }
 

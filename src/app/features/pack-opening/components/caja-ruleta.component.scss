@@ -23,6 +23,11 @@
 :host(.is-desk) .rl {
   min-height: 600px;
 }
+/* En pantallas anchas el texto suelto en la esquina quedaba descolgado: va centrado bajo el título. */
+:host(.is-desk) .rl-sub {
+  left: 110px;
+  text-align: center;
+}
 
 /* ── Cabecera de la fase ── */
 .rl-sub {

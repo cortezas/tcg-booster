@@ -33,16 +33,24 @@ export const adminGuard: CanActivateFn = async () => {
   return auth.isAdmin() ? true : home;
 };
 
-/** Juegos en pruebas (`adminOnly`): solo el admin entra; el resto vuelve al inicio. */
-export const gameGuard: CanActivateFn = async (route) => {
-  const game = GAMES.find((g) => g.id === route.paramMap.get('gameId'));
-  if (!game?.adminOnly || isDemoTestGames()) return true;
+/** Solo el admin (o la demo de pruebas, que ve los juegos en pruebas); el resto vuelve al inicio. */
+async function adminOrTestDemo(): Promise<true | ReturnType<Router['createUrlTree']>> {
+  if (isDemoTestGames()) return true;
   const auth = inject(AuthService);
   const home = inject(Router).createUrlTree(['/']);
   if (!auth.enabled) return home;
   await auth.whenReady().catch(() => undefined);
   return auth.isAdmin() ? true : home;
+}
+
+/** Juegos en pruebas (`adminOnly`): solo el admin entra; el resto vuelve al inicio. */
+export const gameGuard: CanActivateFn = (route) => {
+  const game = GAMES.find((g) => g.id === route.paramMap.get('gameId'));
+  return game?.adminOnly ? adminOrTestDemo() : true;
 };
+
+/** Pantallas de juegos en pruebas o de pruebas (Vitrina, montar LEGO, piezas…): como `gameGuard`. */
+export const testGuard: CanActivateFn = () => adminOrTestDemo();
 
 /** La pantalla de login no tiene sentido con sesión iniciada (o sin Supabase). */
 export const guestGuard: CanActivateFn = async () => {

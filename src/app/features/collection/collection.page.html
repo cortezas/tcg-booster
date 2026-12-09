@@ -20,7 +20,7 @@
         @if (de(); as friendName) {
           Colección de {{ friendName }}
         } @else {
-          {{ game()?.name }}@if (exp(); as e) { · {{ e.series | seriesLabel }} }
+          {{ game()?.name }}@if (exp(); as e) { @if ((e.series | seriesLabel) !== game()?.name) { · {{ e.series | seriesLabel }} } }
         }
       </span>
     </div>

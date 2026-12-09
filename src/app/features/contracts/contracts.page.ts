@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -345,7 +345,9 @@ export class ContractsPage {
   private readonly wideMq = typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)') : null;
   protected readonly wide = signal(this.wideMq?.matches ?? false);
   constructor() {
-    this.wideMq?.addEventListener('change', (e) => this.wide.set(e.matches));
+    const onWide = (e: MediaQueryListEvent) => this.wide.set(e.matches);
+    this.wideMq?.addEventListener('change', onWide);
+    inject(DestroyRef).onDestroy(() => this.wideMq?.removeEventListener('change', onWide));
     // El aviso de error es un diálogo: se lleva el foco al abrirse.
     effect(() => {
       if (this.error()) setTimeout(() => (document.querySelector('.dlg .btn') as HTMLElement | null)?.focus());
@@ -597,7 +599,7 @@ export class ContractsPage {
     this.frozen.set(null);
     this.signing.set(false);
     if (err instanceof ContractsUnavailableError) this.available.set(false);
-    else this.error.set('Revisa la conexión y vuelve a intentarlo.');
+    else this.error.set(contractError(err));
   }
   /** Cierra la firma y deja el contrato vacío para otro. */
   private closeFirma(): ContractResult | null {
@@ -622,4 +624,13 @@ export class ContractsPage {
   protected resultDust(r: ContractResult): number {
     return this.values.dust({ gameId: this.gameId()!, expansionId: r.card.expansionId, rarity: r.card.rarity, tier: r.tier }, r.st);
   }
+}
+
+/** Texto del aviso: el servidor dice por qué no (copias gastadas en otro dispositivo…); si no, la conexión. */
+function contractError(err: unknown): string {
+  const e = (err ?? {}) as { hint?: unknown; message?: unknown };
+  if (e.hint === 'contract_copies') return 'Ya no tienes esas copias libres (¿las has usado en otro dispositivo?). Recarga y vuelve a intentarlo.';
+  const msg = typeof e.message === 'string' ? e.message : '';
+  if (msg && !/fetch|network|failed|timeout/i.test(msg)) return `${msg}.`.replace(/\.\.$/, '.');
+  return 'Revisa la conexión y vuelve a intentarlo.';
 }

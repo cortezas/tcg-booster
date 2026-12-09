@@ -104,6 +104,21 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
      (como las 20261210…16, que también se aplicaron así y por eso `migration list` las da como pendientes aunque
      están en producción: comprobado el 08-12). Es idempotente; un `db push` futuro la repite sin problema. Va en la presentación del jueves.
    - [ ] Hacer públicos (quitar `adminOnly`) LEGO, vinilos, videojuegos y CS2 si van a salir el jueves.
+
+## QA del 09-12-2026 (antes del jueves)
+
+- [x] Arreglado en cliente: tira de sets de LEGO montada sobre las pestañas en el móvil, «Cine · Cine»/«LEGO · LEGO»
+  en la cabecera, texto suelto de la caja de CS2 en el ordenador, guard en `/vitrina`, `/montar/:set`, `/armas`,
+  `/tasacion`, `/piezas` y `/efectos` (`testGuard`: admin o demo de pruebas), montajes de LEGO que pasaban a otra
+  cuenta del mismo dispositivo, aviso de contrato rechazado («Revisa la conexión» para todo) y fuga de listener en Contratos.
+- [ ] **Sin aplicar (pide OK):** `20261218000000_economy_qa.sql`. `mission_claim` decide los sobres de premio por el id
+  (`mission_bonus`, copia de `missionBonus`) en vez de fiarse del cliente (se podían pedir 3 sobres dorados por
+  llamada con ids inventados) y `grade_card` rechaza LEGO y cine.
+- [ ] Sabido y aparcado: las cartas las guarda el cliente desde el principio (`add_cards`), así que `trade_up`,
+  `craft_card` y `grade_card` se fían de la rareza que manda. Cerrarlo de verdad = abrir los sobres en el servidor
+  (proyecto grande). El polvo de misiones sigue sin tope diario (decisión del 08-12); un tramposo con la consola podría
+  pedir 3000 por id inventado.
+
 5. [ ] Tocadiscos y estantería (pinchar tus vinilos, cajas de videojuegos en una estantería 3D).
 
 ## Prioridades (el usuario, 03-12-2026) — por este orden

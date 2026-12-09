@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { adminGuard, authGuard, gameGuard, guestGuard, socialGuard } from './core/auth/auth.guard';
+import { adminGuard, authGuard, gameGuard, guestGuard, socialGuard, testGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -47,11 +47,13 @@ export const routes: Routes = [
       },
       {
         path: 'piezas',
+        canActivate: [testGuard],
         title: 'Piezas del rediseño · TCG Booster',
         loadComponent: () => import('./features/pieces-preview/pieces-preview.page').then((m) => m.PiecesPreviewPage),
       },
       {
         path: 'armas',
+        canActivate: [testGuard],
         title: 'Piezas de las cajas de armas · TCG Booster',
         loadComponent: () => import('./features/cs2-preview/cs2-preview.page').then((m) => m.Cs2PreviewPage),
       },
@@ -59,22 +61,26 @@ export const routes: Routes = [
       { path: 'bloques', redirectTo: 'vitrina' },
       {
         path: 'montar/:set',
+        canActivate: [testGuard],
         title: 'Montar · TCG Booster',
         loadComponent: () => import('./features/bloques/bloques.page').then((m) => m.BloquesPage),
       },
       {
         path: 'vitrina',
+        canActivate: [testGuard],
         title: 'Vitrina · TCG Booster',
         data: { main: 'Vitrina' },
         loadComponent: () => import('./features/vitrina/vitrina.page').then((m) => m.VitrinaPage),
       },
       {
         path: 'tasacion',
+        canActivate: [testGuard],
         title: 'Funda tasada · TCG Booster',
         loadComponent: () => import('./features/grading-preview/grading-preview.page').then((m) => m.GradingPreviewPage),
       },
       {
         path: 'efectos',
+        canActivate: [testGuard],
         title: 'Efectos por rareza · TCG Booster',
         loadComponent: () => import('./features/pack-opening/fx-preview.page').then((m) => m.FxPreviewPage),
       },

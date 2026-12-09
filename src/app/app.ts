@@ -1036,7 +1036,7 @@ export class App {
         path: '/temporada',
         // Sin Social (demo), el pase ocupa su pestaña.
         ...(social ? {} : { tab: 3 }),
-        ...(claimable ? { tag: { text: 'Nivel', sr: `: ${claimable} premios por reclamar`, kind: 'new' as const } } : {}),
+        ...(claimable ? { tag: { text: 'Nivel', sr: `: ${claimable === 1 ? '1 premio' : claimable + ' premios'} por reclamar`, kind: 'new' as const } } : {}),
       },
       {
         label: 'Misiones',
