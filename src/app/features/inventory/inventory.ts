@@ -26,7 +26,7 @@ export interface InvItem {
 export type InvSort = 'value' | 'rarity' | 'recent' | 'copies' | 'name';
 export const SORT_LABELS: Record<InvSort, string> = {
   value: 'Más valiosas',
-  rarity: 'Rareza',
+  rarity: 'Más raras',
   recent: 'Más recientes',
   copies: 'Más copias',
   name: 'Nombre',

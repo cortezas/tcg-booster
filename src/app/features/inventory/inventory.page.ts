@@ -274,7 +274,7 @@ export class InventoryPage {
 
   // ── Filtros y orden ──
   protected readonly filter = signal<InvFilter>(EMPTY_FILTER);
-  protected readonly sort = signal<InvSort>('value');
+  protected readonly sort = signal<InvSort>('rarity');
   protected readonly showFilters = signal(false);
 
   protected readonly gameOptions = computed(() => {

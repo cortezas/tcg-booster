@@ -139,7 +139,7 @@ prototipos y su CSS, `fase-0-mapa.md` con lo que existe y los datos que faltan).
   expansión con 6 a la vez (`mapLimit`), pintando según llegan (barra "Cargando tus cartas… N/M"). Los ítems se
   recalculan de `CollectionService.entries()` (polvo, favoritas y fundidas se ven al momento).
 - Filtros (`inventory.ts`, puro y con tests): juego, rareza, estado (Repetidas, Fundidas, Nuevas = 7 días, Favoritas),
-  texto (carta o expansión) y precio por carta. Ordenar: más valiosas (sin precio al final), rareza, recientes, copias,
+  texto (carta o expansión) y precio por carta. Ordenar: más raras (por defecto desde el 09-12-2026), más valiosas (sin precio al final), recientes, copias,
   nombre. Ordenador: panel lateral fijo de 268 px + chips de filtros activos. Móvil: chips rápidos (juego y estados) y
   "Filtros" abre una hoja desde abajo (Esc o tocar fuera la cierra; "Ver N cartas"). Rejilla de 60 en 60 ("Ver más").
 - Tocar una carta abre `card-detail` (la ficha de la colección). Imágenes que no cargan: carta de reserva
