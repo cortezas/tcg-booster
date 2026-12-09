@@ -107,6 +107,8 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
 
 ## QA del 09-12-2026 (antes del jueves)
 
+- [ ] **Sin aplicar (pide OK):** `20261219000000_lego_no_trade.sql` (LEGO fuera de cambios y mercadillo en el servidor; en la app ya está).
+
 - [x] Arreglado en cliente: tira de sets de LEGO montada sobre las pestañas en el móvil, «Cine · Cine»/«LEGO · LEGO»
   en la cabecera, texto suelto de la caja de CS2 en el ordenador, guard en `/vitrina`, `/montar/:set`, `/armas`,
   `/tasacion`, `/piezas` y `/efectos` (`testGuard`: admin o demo de pruebas), montajes de LEGO que pasaban a otra

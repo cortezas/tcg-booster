@@ -50,7 +50,7 @@ import {
   StoredMesa,
   writeMesa,
 } from './friend-trade';
-import { POINT_GAMES, SOCIAL_GAMES, storeSocialGame, storedSocialGame } from './social-game';
+import { POINT_GAMES, TRADE_GAMES, storeSocialGame, storedSocialGame } from './social-game';
 
 type Tab = 'cambiar' | 'coleccion';
 /** Ancho mínimo de carta en la rejilla del ordenador (igual que `.pgrid` en el SCSS) y su hueco. */
@@ -213,7 +213,8 @@ export class FriendPage {
   private readonly perGame = computed(() => {
     const m = new Map<string, number>();
     const cmp = this.allCmp();
-    for (const e of [...(cmp?.theyCanGive ?? []), ...(cmp?.youCanGive ?? [])]) m.set(e.gameId, (m.get(e.gameId) ?? 0) + 1);
+    const tradeable = new Set<string>(TRADE_GAMES.map((g) => g.id));
+    for (const e of [...(cmp?.theyCanGive ?? []), ...(cmp?.youCanGive ?? [])]) if (tradeable.has(e.gameId)) m.set(e.gameId, (m.get(e.gameId) ?? 0) + 1);
     return m;
   });
   private readonly draft = inject(TradeDraftService).take();
@@ -221,8 +222,8 @@ export class FriendPage {
     source: () => this.allCmp(),
     computation: (cmp, prev) => {
       if (prev && prev.source) return prev.value;
-      if (this.draft && SOCIAL_GAMES.some((g) => g.id === this.draft!.gameId)) return this.draft.gameId;
-      const stored = storedSocialGame();
+      if (this.draft && TRADE_GAMES.some((g) => g.id === this.draft!.gameId)) return this.draft.gameId;
+      const stored = TRADE_GAMES.some((g) => g.id === storedSocialGame()) ? storedSocialGame() : 'pokemon';
       if (!cmp || (this.perGame().get(stored) ?? 0) > 0) return stored;
       // Si en tu juego de siempre no hay nada que cambiar, el que más tenga.
       const best = [...this.perGame()].sort((a, b) => b[1] - a[1])[0];
@@ -230,7 +231,7 @@ export class FriendPage {
     },
   });
   protected readonly gameOpts = computed<DropdownOption[]>(() =>
-    SOCIAL_GAMES.map((g) => {
+    TRADE_GAMES.map((g) => {
       const n = this.perGame().get(g.id) ?? 0;
       return { value: g.id, label: n ? `${g.name} · ${n}` : g.name };
     }),
@@ -550,7 +551,7 @@ export class FriendPage {
     return name.slice(0, 1).toUpperCase();
   }
   protected gameName(): string {
-    return SOCIAL_GAMES.find((g) => g.id === this.game())?.name ?? '';
+    return TRADE_GAMES.find((g) => g.id === this.game())?.name ?? '';
   }
   protected errorText(): string {
     if (typeof navigator !== 'undefined' && !navigator.onLine) return 'Sin conexión. Si tenías cartas en la mesa, siguen guardadas.';

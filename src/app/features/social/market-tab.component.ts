@@ -433,7 +433,8 @@ export class MarketTabComponent {
     loader: async ({ params: entries }): Promise<Dupe[]> => {
       const byExp = new Map<string, CollectionEntry[]>();
       for (const e of entries.values()) {
-        if (e.count < 2) continue;
+        // LEGO no se vende: las bolsas son para montar tus sets.
+        if (e.count < 2 || e.gameId === 'lego') continue;
         const k = `${e.gameId}|${e.expansionId}`;
         byExp.set(k, [...(byExp.get(k) ?? []), e]);
       }

@@ -39,6 +39,9 @@ repetidas suyas y tuyas → "Proponer cambio"; en Social → Cambios (`/social?t
 cancelan. Solo repetidas (quien da conserva ≥1 copia). `propose_trade`, `respond_trade`, `cancel_trade` son
 security definer y atómicas; al aceptar se revalida todo con bloqueo de filas y `game_id`/`expansion_id` se copian
 de la fila del que da (los datos de carta del JSON son solo para mostrar). La tabla `trades` no admite escrituras.
+LEGO no se cambia ni se vende (09-12-2026): fuera de `TRADE_GAMES` (`social-game.ts`), sin «Vender» en la ficha
+ni en «Vender una repetida», y en el servidor triggers `trades_no_lego` / `market_no_lego` (migración
+`20261219000000_lego_no_trade.sql`; bolsas = ids `bq-…`).
 Cambio justo (`core/social/trade-balance.ts`, solo en el cliente): lo que pides no puede valer más del doble de lo
 que das (valor = `CRAFT_COST` por nivel); regalar sí se puede. La barra de proponer avisa y desactiva el botón.
 
