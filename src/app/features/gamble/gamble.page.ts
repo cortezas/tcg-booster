@@ -97,6 +97,8 @@ export class GamblePage {
   protected readonly jpCount = signal(0);
   protected readonly histOpen = signal(typeof matchMedia !== 'undefined' && matchMedia('(min-width: 1024px)').matches);
   private rot = 0;
+  /** Enseña lo que queda de la tirada en curso (si sales a mitad, al salir). */
+  private settle: (() => void) | null = null;
   /** Tiradas que aún no han terminado de girar: fuera del historial para no destripar el premio. */
   private readonly hidden = signal<ReadonlySet<string>>(new Set());
 
@@ -112,6 +114,7 @@ export class GamblePage {
     window.addEventListener('online', on);
     window.addEventListener('offline', on);
     inject(DestroyRef).onDestroy(() => {
+      this.settle?.();
       clearInterval(tick);
       window.removeEventListener('online', on);
       window.removeEventListener('offline', on);
@@ -289,8 +292,12 @@ export class GamblePage {
     this.spins.set([]);
     this.announce.set(qty === 5 ? 'Girando 5 veces…' : 'Girando…');
     let result: GambleSpin[];
+    let show: (sp: GambleSpin) => void;
     try {
-      result = await this.g.spin(mode, qty);
+      const res = await this.g.spin(mode, qty);
+      result = res.spins;
+      show = res.reveal;
+      this.settle = res.settle;
     } catch (err) {
       this.spinning.set(false);
       if (err instanceof InsufficientDustError) this.toast.show('No tienes polvo suficiente.', 'dust');
@@ -311,12 +318,16 @@ export class GamblePage {
       else if (multi) await this.animate(target, 3, 2400, wheel);
       else await this.animate(target, 6, 6600, wheel);
       this.spins.update((list) => [...list, sp]);
+      // El polvo de esta tirada sube ahora, con la rueda ya parada.
+      show(sp);
       if (multi) {
         const sg = segmentOf(sp);
         this.fx.wheelWin(sg.tier, false, !!sg.reward.dust && !sg.jackpot);
       }
       if (multi && i < result.length - 1) await new Promise((r) => setTimeout(r, 380));
     }
+    this.settle?.();
+    this.settle = null;
     this.spinning.set(false);
     this.spinWheel.set(null);
     this.hidden.set(new Set());

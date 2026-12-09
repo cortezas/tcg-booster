@@ -83,24 +83,37 @@ export class GambleService {
     }
   }
 
-  /** Tira. Devuelve las tiradas (el premio ya está entregado). */
-  async spin(mode: GambleMode, qty: 1 | 5): Promise<GambleSpin[]> {
+  /**
+   * Tira. El premio ya está entregado en el servidor, pero en pantalla solo se cobra: lo ganado (polvo, historial,
+   * racha, sobres) se enseña al llamar a `reveal(sp)` (cuando la rueda para en esa tirada) o `settle()` (al acabar o
+   * si sales de la pantalla a mitad). Así el polvo no sube antes de que pare la rueda.
+   */
+  async spin(mode: GambleMode, qty: 1 | 5): Promise<{ spins: GambleSpin[]; reveal: (sp: GambleSpin) => void; settle: () => void }> {
     const { spins, dust } = await this.repo.gambleSpin(mode, qty);
-    this.collection.setWallet({ ...this.collection.wallet(), dust });
     if (mode === 'gratis') this.freeUsed.set(true);
-    const day = spins[0]?.day ?? madridDay();
-    this.days.update((d) => new Set([...d, day]));
-    this.recent.update((r) => [...[...spins].reverse(), ...r].slice(0, 20));
-    let packs = false;
-    let bonus = false;
-    for (const sp of spins) {
+    const won = spins.reduce((n, sp) => n + (segmentOf(sp).reward.dust ?? 0), 0);
+    // Saldo tras pagar, sin los premios todavía.
+    this.collection.setWallet({ ...this.collection.wallet(), dust: dust - won });
+    const pending = new Set(spins);
+    const reveal = (sp: GambleSpin) => {
+      if (!pending.delete(sp)) return;
       const r = segmentOf(sp).reward;
-      packs ||= !!r.pack;
-      bonus ||= !!r.bonus;
+      if (r.dust) this.collection.setWallet({ ...this.collection.wallet(), dust: this.collection.wallet().dust + r.dust });
       if (r.wild) this.season.addGambleItem(`spin:${sp.id}`, r.wild);
-    }
-    if (packs) void this.shop.reload().catch(() => undefined);
-    if (bonus) this.collection.refreshPackLimit();
-    return spins;
+    };
+    let settled = false;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      for (const sp of [...pending]) reveal(sp);
+      // Al final, el saldo exacto del servidor.
+      this.collection.setWallet({ ...this.collection.wallet(), dust });
+      const day = spins[0]?.day ?? madridDay();
+      this.days.update((d) => new Set([...d, day]));
+      this.recent.update((r) => [...[...spins].reverse(), ...r].slice(0, 20));
+      if (spins.some((sp) => segmentOf(sp).reward.pack)) void this.shop.reload().catch(() => undefined);
+      if (spins.some((sp) => segmentOf(sp).reward.bonus)) this.collection.refreshPackLimit();
+    };
+    return { spins, reveal, settle };
   }
 }

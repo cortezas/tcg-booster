@@ -385,7 +385,9 @@ la gratis del día está lista (también en la pestaña Juegos del móvil).
   desenfoque si va rápida, «tic» del puntero y vibración al pasar casillas despacio. Casi-premio: las vecinas del
   jackpot se paran pegadas a él. Revelado según rareza: flojo (tarjeta abajo), bueno (la casilla vuela y sale la
   tarjeta grande) o jackpot (rayos, confeti, contador). Reducir movimiento: 1 vuelta en 450 ms y fundidos.
-- El historial no enseña la tirada hasta que la rueda para (no destripa el premio).
+- Nada destripa el premio antes de que pare la rueda (09-12, el usuario: «cutrada»): `GambleService.spin` solo
+  descuenta el precio y devuelve `reveal(sp)` (polvo de esa tirada, al pararse) y `settle()` (saldo exacto del
+  servidor, historial, racha, sobres; también al salir de la pantalla a mitad).
 - **Sonido** (09-12): `FeedbackService.wheelStart/wheelTick/nearMiss/wheelWin` (Web Audio sintetizado, como los sobres;
   respeta el interruptor de sonido y hay botón de silencio en la propia ruleta). El arranque suena dentro del toque,
   antes del `await` del servidor: si no, el navegador no deja crear el audio.
