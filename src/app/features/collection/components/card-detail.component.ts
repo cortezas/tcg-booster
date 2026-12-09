@@ -155,7 +155,9 @@ export class CardDetailComponent {
   /** Juego de la carta: elige el dorso al darle la vuelta, los precios y la ficha técnica. */
   readonly gameId = input<string>();
   /** Te falta (tu colección): variante para conseguirla. En la colección de un amigo no se pasa. */
-  readonly missing = input(false, { transform: booleanAttribute });
+  readonly missingIn = input(false, { alias: 'missing', transform: booleanAttribute });
+  /** Te falta ahora mismo: al comprarla o canjear el comodín pasa a tuya sin cerrar la ficha (antes seguía en gris). */
+  protected readonly missing = computed(() => this.missingIn() && !this.owned());
   /** Te acaba de salir por primera vez (resumen del sobre). */
   readonly isNew = input(false, { transform: booleanAttribute });
   readonly nav = input<CardNav | null>(null);
