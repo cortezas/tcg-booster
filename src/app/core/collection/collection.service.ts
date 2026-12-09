@@ -11,6 +11,7 @@ import { CardMark, MarkKind } from './tcg-db';
 
 const markKey = (cardId: string, kind: MarkKind) => `${kind}:${cardId}`;
 import type { LocalImportResult } from './local-import';
+import { expansionsOf } from './shared-cards';
 
 /**
  * Aviso "hemos pasado tu colección a tu cuenta" (primer login). Separado de
@@ -109,7 +110,7 @@ export class CollectionService {
   readonly uniqueByExpansion = computed(() => {
     const map = new Map<string, number>();
     for (const e of this._entries().values()) {
-      map.set(e.expansionId, (map.get(e.expansionId) ?? 0) + 1);
+      for (const x of expansionsOf(e)) map.set(x, (map.get(x) ?? 0) + 1);
     }
     return map;
   });

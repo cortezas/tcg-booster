@@ -60,6 +60,7 @@ import { IsVinylPipe } from '../../shared/pipes/is-vinyl.pipe';
 import { GRADE_WORDS, clampGrade, formatCert } from '../../core/grading/grading';
 import { GradingService } from '../../core/grading/grading.service';
 import { GradedSlabThumbComponent } from '../../shared/components/graded-slab/graded-slab-thumb.component';
+import { uniqueTotal } from '../../core/collection/shared-cards';
 
 type Tab = 'muro' | 'ranking' | 'cambios' | 'duelos' | 'mercadillo';
 type Period = 'week' | 'season' | 'all' | 'today';
@@ -546,7 +547,7 @@ export class SocialPage {
     const game = this.game();
     const expansions = this.expansions.value() ?? [];
     const totals = new Map(expansions.map((e) => [e.id, e.totalCards]));
-    const gameTotal = expansions.reduce((n, e) => n + e.totalCards, 0);
+    const gameTotal = uniqueTotal(game, expansions);
     const metric = this.metric();
     return rows
       .map((r) => {

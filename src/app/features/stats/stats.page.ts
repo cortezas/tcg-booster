@@ -27,6 +27,7 @@ import { GameIconComponent } from '../../shared/components/game-icon/game-icon.c
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
 import { FeedbackService } from '../../shared/services/feedback.service';
 import { OpeningPrefsService } from '../../shared/services/opening-prefs.service';
+import { uniqueTotal } from '../../core/collection/shared-cards';
 
 /** Juego con tu progreso (cartas distintas / total de sus expansiones). */
 interface GameProgress {
@@ -267,7 +268,9 @@ export class StatsPage {
     const owned = new Map<GameId, number>();
     for (const e of this.collection.entries().values()) owned.set(e.gameId, (owned.get(e.gameId) ?? 0) + 1);
     const totals = new Map<GameId, number>();
-    for (const x of this.expansions.value() ?? []) totals.set(x.gameId, (totals.get(x.gameId) ?? 0) + x.totalCards);
+    const byGameExps = new Map<GameId, { id: string; totalCards: number }[]>();
+    for (const x of this.expansions.value() ?? []) byGameExps.set(x.gameId, [...(byGameExps.get(x.gameId) ?? []), { id: x.id, totalCards: x.totalCards }]);
+    for (const [g, list] of byGameExps) totals.set(g, uniqueTotal(g, list));
     return this.games
       .filter((g) => (owned.get(g.id) ?? 0) > 0)
       .map((game) => {

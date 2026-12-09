@@ -19,6 +19,7 @@ import { HitBoostsService } from '../../core/economy/hit-boosts.service';
 import { CardFanComponent, FanCard } from '../../shared/components/card-fan/card-fan.component';
 import { showcaseFan } from './showcase';
 import { pullScore } from '../../core/pack/pack-opener';
+import { uniqueTotal } from '../../core/collection/shared-cards';
 
 /** Expansión de "Seguir": las últimas que abriste. */
 interface RecentExpansion {
@@ -135,7 +136,7 @@ export class GamesListPage {
           .filter((g) => g.enabled)
           .map(async (g) => {
             const list = await this.catalog.expansions(g.id).catch(() => []);
-            out.set(g.id, { count: list.length, total: list.reduce((n, e) => n + e.totalCards, 0) });
+            out.set(g.id, { count: list.length, total: uniqueTotal(g.id, list) });
           }),
       );
       return out;

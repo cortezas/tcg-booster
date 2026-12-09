@@ -649,3 +649,13 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   `<app-music-links>`): búsquedas, sin API ni claves; en el móvil abren la app.
 - Otras fuentes vistas: iTunes (portadas y fragmentos de 30 s estables, CORS abierto), MusicBrainz + Cover Art Archive
   (ediciones reales, 1 petición/s), Discogs (colores reales de cada edición, pide cuenta y clave).
+
+### Cartas en varias expansiones (09-12-2026)
+
+Hay cartas con el mismo id en dos expansiones (19 reimpresiones de One Piece, 565 jugadores de fútbol en dos ligas). La
+colección guarda cada carta una vez, con una sola expansión: dentro de la expansión cuenta en las dos (se busca por id),
+pero el % de fuera contaba solo en una (un usuario con EB-01 al 100 % veía 98 % en la lista). `npm run data:shared`
+genera `core/collection/shared-card-ids.json`; `expansionsOf()` la usa en `uniqueByExpansion` y en las misiones, y
+`uniqueTotal()` quita las repetidas del total de cada juego (portada, perfil, ranking). **Lánzalo tras cada ingesta.**
+El ranking por expansión de Social viene del servidor (`expansion_id` guardado) y sigue contando cada una en una sola.
+

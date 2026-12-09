@@ -15,7 +15,8 @@
     "prices:pokemon": "tsx scripts/fetch-prices.ts",
     "i18n:pokemon": "tsx scripts/fetch-es.ts",
     "economy:values": "tsx scripts/card-values.ts",
-    "economy:audit": "tsx scripts/audit-economy.ts"
+    "economy:audit": "tsx scripts/audit-economy.ts",
+    "data:shared": "tsx scripts/shared-card-ids.ts"
   },
   "prettier": {
     "printWidth": 100,

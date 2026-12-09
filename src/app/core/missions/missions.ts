@@ -4,6 +4,7 @@ import { GOLDEN_COPIES } from '../collection/collection.repository';
 import type { Grading } from '../grading/grading';
 import { seriesLabel } from '../../shared/pipes/series-label.pipe';
 import { GAMES } from '../data/games';
+import { expansionsOf } from '../collection/shared-cards';
 
 /**
  * Misiones (fase 4 de «Bóveda · Tasación», diseño de Claude Design): retos largos que salen del catálogo.
@@ -896,7 +897,7 @@ export function generateMissions(input: MissionInput): Mission[] {
     }
     if (eraTotals.size >= 2) {
       const haveByExp = new Map<string, number>();
-      for (const e of entries.values()) if (e.gameId === g.gameId && e.count > 0) haveByExp.set(e.expansionId, (haveByExp.get(e.expansionId) ?? 0) + 1);
+      for (const e of entries.values()) if (e.gameId === g.gameId && e.count > 0) for (const x of expansionsOf(e)) haveByExp.set(x, (haveByExp.get(x) ?? 0) + 1);
       for (const [era, x] of eraTotals) {
         if (x.ids.size < 2 || x.total < 60) continue;
         let h = 0;
@@ -1090,7 +1091,7 @@ export function generateMissions(input: MissionInput): Mission[] {
   const byGame = new Map<string, number>();
   for (const e of entries.values()) {
     if (e.count <= 0) continue;
-    byExp.set(`${e.gameId}/${e.expansionId}`, (byExp.get(`${e.gameId}/${e.expansionId}`) ?? 0) + 1);
+    for (const x of expansionsOf(e)) byExp.set(`${e.gameId}/${x}`, (byExp.get(`${e.gameId}/${x}`) ?? 0) + 1);
     byGame.set(e.gameId, (byGame.get(e.gameId) ?? 0) + 1);
   }
   let halfExps = 0;
