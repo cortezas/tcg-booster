@@ -13,7 +13,7 @@ export interface PackEvent {
   text: string;
 }
 
-/** Hora de hits por día de la semana (0 = domingo): [hora de inicio, hora de fin). */
+/** Hora de hits por día de la semana (0 = domingo): [hora de inicio, hora de fin). Copiada en `supabase/functions/notify` (avisos push): cambiar las dos. */
 export const HITS_HOURS: Partial<Record<number, [number, number]>> = { 6: [20, 21], 0: [13, 14] };
 
 /**

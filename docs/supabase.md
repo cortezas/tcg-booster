@@ -151,3 +151,20 @@ iPhone, solo con la app añadida a la pantalla de inicio. Al activarlos llega un
 ## Pendiente
 
 - Ver las colecciones de los amigos (fase social).
+
+### Avisos de eventos (09-12-2026)
+
+`notify` con `{ kind: 'events' }` (secreto `CRON_SECRET`) avisa a todos los que tienen avisos cuando empieza la hora de
+hits (fin de semana y fiestas, copia de `HITS_HOURS`/`HOLIDAY_HITS` de `core/economy/events.ts`), el Miércoles
+flashback (10:00 hora de España) o una hora x2 del admin (`hit_boosts`, al llegar su `starts_at`). Mira la hora de
+España, así que no hay que tocar nada con el cambio de horario. Se programa cada 5 minutos:
+
+```sql
+select cron.schedule('tcg-eventos', '*/5 * * * *', $$
+  select net.http_post(
+    url := 'https://xxxpsyadtaanalfksosb.supabase.co/functions/v1/notify',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', '<CRON_SECRET>'),
+    body := '{"kind":"events"}'::jsonb
+  );
+$$);
+```
