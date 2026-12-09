@@ -1071,8 +1071,8 @@ export class App {
       { label: 'Contratos', icon: ICONS.contract, group: 'play', path: '/contratos' },
       { label: 'Gambling', icon: ICONS.wheel, group: 'play', path: '/gambling', ...(spinReady ? { dot: ': tirada gratis lista' } : {}) },
     ];
-    // Vitrina (08-12-2026): sets de LEGO montados y lo que vaya entrando; en pruebas, solo el admin.
-    if (this.auth.isAdmin()) items.splice(2, 0, { label: 'Vitrina', icon: ICONS.shelf, group: 'play', path: '/vitrina' });
+    // Vitrina (08-12-2026): sets de LEGO montados y lo que vaya entrando; para todos desde la v3 (10-12-2026).
+    items.splice(2, 0, { label: 'Vitrina', icon: ICONS.shelf, group: 'play', path: '/vitrina' });
     if (social) {
       items.push(
         { label: 'Social', icon: ICONS.social, group: 'community', path: '/social', tab: 3, badge: pending, notTabs: ['cambios', 'duelos', 'mercadillo'] },

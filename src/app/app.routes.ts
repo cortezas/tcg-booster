@@ -61,13 +61,11 @@ export const routes: Routes = [
       { path: 'bloques', redirectTo: 'vitrina' },
       {
         path: 'montar/:set',
-        canActivate: [testGuard],
         title: 'Montar · TCG Booster',
         loadComponent: () => import('./features/bloques/bloques.page').then((m) => m.BloquesPage),
       },
       {
         path: 'vitrina',
-        canActivate: [testGuard],
         title: 'Vitrina · TCG Booster',
         data: { main: 'Vitrina' },
         loadComponent: () => import('./features/vitrina/vitrina.page').then((m) => m.VitrinaPage),

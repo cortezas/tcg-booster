@@ -105,6 +105,24 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
      están en producción: comprobado el 08-12). Es idempotente; un `db push` futuro la repite sin problema. Va en la presentación del jueves.
    - [ ] Hacer públicos (quitar `adminOnly`) LEGO, vinilos, videojuegos y CS2 si van a salir el jueves.
 
+## Subida de la versión 3 a `main` (jueves 10-12-2026)
+
+Preparada el 09-12-2026 por la noche:
+- `main` ya está fusionada en `admin` (los 3 hotfix de `main` ya estaban; sin cambios), así que la subida es un
+  avance directo, sin conflictos: comprobar con `git merge-base --is-ancestor origin/main origin/admin` (sale 0).
+- Abierto a todos en `admin`: CS2, Vinilos, Videojuegos, LEGO y Cine (`adminOnly` quitado en `games.ts`), la Vitrina
+  (menú y ruta) y `/montar/:set`. Siguen solo para el admin: Fútbol, NBA, NBA Topps y los prototipos `/piezas`,
+  `/armas`, `/efectos` y `/tasacion` (vista previa de la funda; la tasación de verdad ya era para todos).
+- Migraciones: todas aplicadas en producción (comprobado el 09-12: tablas y funciones hasta `gamble_cheaper`).
+- Presentación: https://claude.ai/artifact/UNTgmSdFCwAp44pWEP9Q8D (33 diapositivas, cerrada).
+
+Pasos el jueves (con el OK del usuario):
+1. [ ] Si se quiere bloquear la app hasta la presentación: `LAUNCH_FROM`/`LAUNCH_AT` en
+   `shared/components/launch-gate/launch-gate.component.ts` (como en la v2), commit en `admin`.
+2. [ ] `git fetch && git merge-base --is-ancestor origin/main origin/admin && git push origin origin/admin:main`.
+3. [ ] Esperar el despliegue de Vercel y probar en producción: portada con los 5 juegos, Gambling (tirada gratis),
+   Vitrina, un sobre de cine en una cuenta de pruebas.
+
 ## QA del 09-12-2026 (antes del jueves)
 
 - [x] **Aplicada** en producción el 09-12-2026 (con OK, `db query --file`): `20261220000000_gamble.sql` (ruleta
