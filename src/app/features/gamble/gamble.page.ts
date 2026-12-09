@@ -35,6 +35,7 @@ import {
   WHEELS,
 } from '../../core/economy/gamble';
 import { ToastService } from '../../shared/services/toast.service';
+import { FeedbackService } from '../../shared/services/feedback.service';
 import { drawWheel, TIER_HEX } from './gamble-wheel';
 
 type Reveal = 'low' | 'good' | 'jackpot' | 'sum';
@@ -69,6 +70,7 @@ export class GamblePage {
   private readonly router = inject(Router);
   private readonly zone = inject(NgZone);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly fx = inject(FeedbackService);
 
   private readonly wheelEl = viewChild<ElementRef<HTMLElement>>('wheel');
   private readonly wboxEl = viewChild<ElementRef<HTMLElement>>('wbox');
@@ -182,14 +184,12 @@ export class GamblePage {
     const best = this.last();
     let dust = 0;
     let packs = 0;
-    let levels = 0;
     for (const sp of list) {
       const r = segmentOf(sp).reward;
       dust += r.dust ?? 0;
       packs += (r.pack ? 1 : 0) + (r.bonus ?? 0);
-      levels += r.levels ?? 0;
     }
-    const chips = [dust ? `✦ ${thousands(dust)}` : '', packs ? `${packs} ${packs === 1 ? 'sobre' : 'sobres'}` : '', levels ? `+${levels} ${levels === 1 ? 'nivel' : 'niveles'}` : ''].filter(Boolean);
+    const chips = [dust ? `✦ ${thousands(dust)}` : '', packs ? `${packs} ${packs === 1 ? 'sobre' : 'sobres'}` : ''].filter(Boolean);
     return {
       cost: thousands(SPIN_COST[list[0].wheel === 'premium' ? 'premium' : 'polvo'] * list.length),
       rows: list.map((sp, i) => ({ n: i + 1, ...this.prize(sp), best: best?.id === sp.id })),
@@ -210,7 +210,7 @@ export class GamblePage {
     const r = s.reward;
     const table = probTable(WHEELS[sp.wheel]);
     const one = table.find((x) => x.name === s.name)?.one ?? Math.round(100 / s.prob);
-    const kind: 'dust' | 'pack' | 'packs' | 'xp' | 'card' = r.wild ? 'card' : r.pack ? 'pack' : r.bonus ? 'packs' : r.levels ? 'xp' : 'dust';
+    const kind: 'dust' | 'pack' | 'packs' | 'card' = r.wild ? 'card' : r.pack ? 'pack' : r.bonus ? 'packs' : 'dust';
     const packName = r.pack === 'legend' ? 'LEYENDA' : r.pack === 'gold' ? 'DORADO' : r.pack === 'mega' ? 'MEGA' : 'HIT';
     const sub = s.jackpot
       ? r.wild
@@ -222,11 +222,9 @@ export class GamblePage {
           ? 'Lo tienes en «Tus sobres»: ábrelo en la expansión que quieras.'
           : kind === 'packs'
             ? `Hoy puedes abrir ${r.bonus} sobres más del límite.`
-            : kind === 'xp'
-              ? 'Ya los tienes en el pase de temporada.'
-              : 'Elige la carta que te falte en el pase de temporada.';
-    const cta = kind === 'card' ? 'Elegir carta' : kind === 'pack' ? 'Abrir sobre' : kind === 'packs' ? 'Abrir sobres' : kind === 'xp' ? 'Al pase' : '';
-    const route = kind === 'card' || kind === 'xp' ? '/temporada' : kind === 'pack' ? '/tienda' : '/';
+            : 'Elige la carta que te falte en el pase de temporada.';
+    const cta = kind === 'card' ? 'Elegir carta' : kind === 'pack' ? 'Abrir sobre' : kind === 'packs' ? 'Abrir sobres' : '';
+    const route = kind === 'card' ? '/temporada' : kind === 'pack' ? '/tienda' : '/';
     return {
       id: sp.id,
       seg: s,
@@ -236,7 +234,6 @@ export class GamblePage {
       one,
       kind,
       dust: r.dust ?? 0,
-      levels: r.levels ?? 0,
       bonus: r.bonus ?? 0,
       pack: r.pack ?? null,
       packName,
@@ -246,6 +243,14 @@ export class GamblePage {
       wheel: sp.wheel,
     };
   }
+
+  /** Chispas que flotan en la bóveda. */
+  protected readonly motes = Array.from({ length: 16 }, () => ({
+    l: (Math.random() * 96 + 2).toFixed(1) + '%',
+    d: (7 + Math.random() * 7).toFixed(1) + 's',
+    dl: (-Math.random() * 12).toFixed(1) + 's',
+    s: [9, 11, 13, 16][Math.floor(Math.random() * 4)] + 'px',
+  }));
 
   /** Confeti del jackpot (fijo por sesión). */
   protected readonly confetti = Array.from({ length: 38 }, () => ({
@@ -275,7 +280,9 @@ export class GamblePage {
   protected async spin(): Promise<void> {
     if (this.hubDisabled() || this.spinning()) return;
     this.closeOverlays();
-    navigator.vibrate?.(12);
+    // El sonido arranca dentro del toque (antes del await): si no, el navegador no deja crear el audio.
+    this.fx.wheelStart(this.prem());
+    this.fx.buzz(12);
     const mode = this.mode();
     const qty = this.qty();
     this.spinning.set(true);
@@ -304,6 +311,10 @@ export class GamblePage {
       else if (multi) await this.animate(target, 3, 2400, wheel);
       else await this.animate(target, 6, 6600, wheel);
       this.spins.update((list) => [...list, sp]);
+      if (multi) {
+        const sg = segmentOf(sp);
+        this.fx.wheelWin(sg.tier, false, !!sg.reward.dust && !sg.jackpot);
+      }
       if (multi && i < result.length - 1) await new Promise((r) => setTimeout(r, 380));
     }
     this.spinning.set(false);
@@ -318,17 +329,19 @@ export class GamblePage {
       return;
     }
     const kind = revealKind(p.seg);
+    const jp = WHEELS[p.wheel].findIndex((x) => x.jackpot);
+    const n = WHEELS[p.wheel].length;
+    const seg = result[0].seg;
+    if (kind !== 'jackpot' && (seg === (jp + 1) % n || seg === (jp - 1 + n) % n)) this.fx.nearMiss();
+    this.fx.wheelWin(p.tier, kind === 'jackpot', p.dust > 0);
     if (kind === 'jackpot') {
-      navigator.vibrate?.([40, 60, 40, 60, 160]);
       this.reveal.set('jackpot');
       this.countUp(p.dust);
       this.focusSoon(this.rm ? 250 : 1800);
     } else if (kind === 'good') {
-      navigator.vibrate?.([30, 40, 30]);
       this.reveal.set('good');
       this.focusSoon(this.rm ? 250 : 1050);
     } else {
-      navigator.vibrate?.(20);
       this.reveal.set('low');
       this.focusSoon(this.rm ? 250 : 600);
     }
@@ -402,9 +415,10 @@ export class GamblePage {
           const seg = segmentAt(wheel, a);
           if (seg !== lastSeg) {
             lastSeg = seg;
+            this.fx.wheelTick(v / 22);
             if (!this.rm && v < 9 && ptr) {
               ptr.animate([{ transform: 'rotate(-16deg)' }, { transform: 'rotate(0deg)' }], { duration: 120, easing: 'ease-out' });
-              navigator.vibrate?.(6);
+              this.fx.buzz(6);
             }
           }
           if (t < 1) requestAnimationFrame(frame);

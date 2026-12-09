@@ -12,7 +12,7 @@ import { addDays, freeIsPremium, GambleFeedItem, GambleMode, GambleSpin, segment
 /**
  * Ruleta «Gambling» (09-12-2026): lo tuyo (gratis de hoy, racha, historial) y la tirada. Con cuenta, el resultado y los
  * premios los decide y entrega el servidor (`gamble_spin`); aquí se refrescan monedero, sobres, límite diario,
- * comodines y niveles del pase.
+ * comodines de carta.
  */
 @Injectable({ providedIn: 'root' })
 export class GambleService {
@@ -74,7 +74,6 @@ export class GambleService {
       this.freeUsed.set(s.freeUsed);
       this.days.set(new Set(s.days));
       this.recent.set(s.recent);
-      this.season.gambleLevels.set(s.levels);
       this.loaded.set(true);
       void this.repo.gambleFeed().then((f) => this.feed.set(f), () => undefined);
     } catch (err) {
@@ -92,17 +91,14 @@ export class GambleService {
     const day = spins[0]?.day ?? madridDay();
     this.days.update((d) => new Set([...d, day]));
     this.recent.update((r) => [...[...spins].reverse(), ...r].slice(0, 20));
-    let levels = 0;
     let packs = false;
     let bonus = false;
     for (const sp of spins) {
       const r = segmentOf(sp).reward;
-      levels += r.levels ?? 0;
       packs ||= !!r.pack;
       bonus ||= !!r.bonus;
       if (r.wild) this.season.addGambleItem(`spin:${sp.id}`, r.wild);
     }
-    if (levels) this.season.gambleLevels.update((n) => n + levels);
     if (packs) void this.shop.reload().catch(() => undefined);
     if (bonus) this.collection.refreshPackLimit();
     return spins;

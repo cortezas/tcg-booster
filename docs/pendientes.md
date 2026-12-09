@@ -110,6 +110,8 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
 - [x] **Aplicada** en producción el 09-12-2026 (con OK, `db query --file`): `20261220000000_gamble.sql` (ruleta
   «Gambling»: tabla `gamble_spins`, `gamble_spin`, `gamble_summary`, `gamble_feed`). La ruleta está en `admin`;
   a `main` cuando lo diga el usuario. Probabilidades pendientes de que el usuario las confirme.
+- [ ] **Sin aplicar** (pedir permiso): `20261221000000_gamble_cheaper.sql` (ruleta más barata, 1.500/6.000, y sin
+  niveles del pase: pasan a +50/+200 sobres de hoy). Hasta aplicarla, el servidor cobra y da los premios de antes.
 
 - [x] **Aplicada** en producción el 09-12-2026 (con OK): `20261219000000_lego_no_trade.sql` (LEGO fuera de cambios y mercadillo en el servidor; en la app ya está).
 

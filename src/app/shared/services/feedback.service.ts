@@ -29,6 +29,9 @@ const ARPEGGIO: Record<RarityTier, number[]> = {
 
 const STORAGE_KEY = 'tb-feedback';
 
+const TIER_ORDER: RarityTier[] = ['common', 'uncommon', 'rare', 'holo', 'ultra', 'illustration', 'special', 'hyper'];
+const tierRankOf = (t: RarityTier) => TIER_ORDER.indexOf(t);
+
 interface Prefs {
   sound: boolean;
   vibration: boolean;
@@ -378,6 +381,134 @@ export class FeedbackService {
       o.start(ts);
       o.stop(ts + 0.16);
     }
+  }
+
+  // ── Ruleta (09-12-2026) ──
+
+  /** Vibración suelta (respeta el interruptor de vibración). */
+  buzz(pattern: number | number[]): void {
+    this.vibrate(pattern);
+  }
+
+  private lastClackAt = 0;
+  /**
+   * Clac de la lengüeta al pasar una casilla. `speed` (0..1): rápido = más agudo y flojo; despacio = más grave y
+   * marcado, como una ruleta de feria de verdad.
+   */
+  wheelTick(speed: number): void {
+    const now = performance.now();
+    if (now - this.lastClackAt < 28) return;
+    this.lastClackAt = now;
+    const ctx = this.audio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const v = Math.max(0, Math.min(1, speed));
+    // Golpe de madera: ruido muy corto filtrado + un «tock» tonal.
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise(ctx, 0.03);
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 2600 + v * 1800;
+    band.Q.value = 4;
+    src.connect(band).connect(this.envelope(ctx, t, 0.22 - v * 0.1, 0.001, 0.025)).connect(ctx.destination);
+    src.start(t);
+    src.stop(t + 0.04);
+    const o = ctx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(1300 + v * 700, t);
+    o.frequency.exponentialRampToValueAtTime(700 + v * 300, t + 0.04);
+    o.connect(this.envelope(ctx, t, 0.12 - v * 0.06, 0.001, 0.05)).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.07);
+  }
+
+  /** Arranque del giro: golpe y soplido que se aleja. `premium` = con brillo dorado. */
+  wheelStart(premium: boolean): void {
+    const ctx = this.audio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    this.thump(ctx, t, 0.3);
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise(ctx, 1.3);
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 1.2;
+    band.frequency.setValueAtTime(600, t);
+    band.frequency.exponentialRampToValueAtTime(3200, t + 0.25);
+    band.frequency.exponentialRampToValueAtTime(500, t + 1.2);
+    src.connect(band).connect(this.envelope(ctx, t, 0.16, 0.08, 1.1)).connect(ctx.destination);
+    src.start(t);
+    src.stop(t + 1.3);
+    if (!premium) return;
+    [1568, 2093, 2637].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f;
+      const at = t + 0.05 + i * 0.06;
+      o.connect(this.envelope(ctx, at, 0.05, 0.004, 0.5)).connect(ctx.destination);
+      o.start(at);
+      o.stop(at + 0.6);
+    });
+  }
+
+  /** Casi-premio: dos notas que bajan («ooh»). */
+  nearMiss(): void {
+    const ctx = this.audio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    [[392, 0], [311, 0.16]].forEach(([f, d]) => {
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, t + d);
+      o.frequency.exponentialRampToValueAtTime(f * 0.94, t + d + 0.3);
+      o.connect(this.envelope(ctx, t + d, 0.1, 0.01, 0.32)).connect(ctx.destination);
+      o.start(t + d);
+      o.stop(t + d + 0.4);
+    });
+  }
+
+  /** Premio de la ruleta: monedas que caen (polvo) y el arpegio de su rareza; el jackpot, la fanfarria. */
+  wheelWin(tier: RarityTier, jackpot: boolean, dust: boolean): void {
+    const ctx = this.audio();
+    if (ctx && dust) {
+      const t = ctx.currentTime;
+      const n = jackpot ? 22 : tier === 'common' ? 4 : 8;
+      for (let i = 0; i < n; i++) {
+        const at = t + 0.05 + i * (jackpot ? 0.09 : 0.06) + Math.random() * 0.02;
+        for (const [ratio, vol] of [
+          [1, 0.07],
+          [2.7, 0.03],
+        ] as const) {
+          const o = ctx.createOscillator();
+          o.type = 'sine';
+          o.frequency.value = (2200 + Math.random() * 900) * ratio;
+          o.connect(this.envelope(ctx, at, vol, 0.001, 0.12)).connect(ctx.destination);
+          o.start(at);
+          o.stop(at + 0.15);
+        }
+      }
+    }
+    if (jackpot) {
+      this.vibrate(VIBRATION.hyper);
+      if (ctx) this.jackpot(ctx, ctx.currentTime, 'hyper');
+      return;
+    }
+    // Hasta las flojas suenan a algo (un «ding»); de rara para arriba, la firma de su rareza.
+    if (tierRankOf(tier) <= 1) {
+      this.vibrate(20);
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      [880, 1318.5].forEach((f, i) => {
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.value = f;
+        o.connect(this.envelope(ctx, t + i * 0.08, 0.12, 0.004, 0.45)).connect(ctx.destination);
+        o.start(t + i * 0.08);
+        o.stop(t + i * 0.08 + 0.5);
+      });
+      return;
+    }
+    this.reveal(tier);
   }
 
   /** Golpe grave corto (latido). */

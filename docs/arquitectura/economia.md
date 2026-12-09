@@ -367,25 +367,30 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
 Diseño de Claude Design (lienzo «Gambling»). Entrada en el menú (Jugar, debajo de Contratos) con punto dorado cuando
 la gratis del día está lista (también en la pestaña Juegos del móvil).
 
-- **Tiradas**: 1 gratis al día (día de Madrid), normal ✦ 2.500 y premium ✦ 10.000; ×5 solo con polvo. El domingo la
+- **Tiradas**: 1 gratis al día (día de Madrid), normal ✦ 1.500 y premium ✦ 6.000 (bajadas el 09-12 desde 2.500/10.000, migración `*_gamble_cheaper.sql`;
+  el polvo esperado sigue por debajo del precio: ≈ 1.470 y ≈ 5.300); ×5 solo con polvo. El domingo la
   gratis es premium si has tirado de lunes a sábado (`freeIsPremium`).
 - **Ruedas** (`WHEELS`, 12 casillas cada una, ancho = probabilidad). Normal: jackpot «Sobre Leyenda + ✦ 50.000» (1 %).
   Premium: jackpot «Comodín estelar + ✦ 50.000» (2 %), sin premios flojos. **La tabla está duplicada en
   `gamble_spin` (SQL)**: si cambias una, cambia la otra (mismo orden de casillas).
 - **Premios**, con sistemas que ya existían: polvo → `wallets`; sobres → `shop_packs` sin expansión (se abren donde
   quieras desde «Tus sobres» de la tienda; `shop_use` y `ShopService.use` gastan primero el de la expansión y luego
-  el genérico); «+N sobres para hoy» → `pack_daily_bonus`; niveles del pase → XP extra (`SeasonService.gambleLevels`,
-  suma `levelCost` de los niveles siguientes); comodines de carta → `season_claims` con `season = 'ruleta'`
+  el genérico); «+N sobres para hoy» → `pack_daily_bonus`; comodines de carta → `season_claims` con `season = 'ruleta'`
   (se canjean en el pase como los demás).
 - **Servidor decide**: `gamble_spin(p_mode, p_qty)` cobra, elige con `random()`, da el premio y guarda la tirada;
   el cliente solo anima la rueda hasta esa casilla. En demo (`IndexedDbCollectionRepository`) se tira en local.
-  `gamble_summary` (racha, gratis usada, niveles de la temporada, últimas 20) y `gamble_feed` (premios gordos de los
+  `gamble_summary` (racha, gratis usada, últimas 20; el campo `levels` ya no se usa: el usuario quitó los niveles del pase de la ruleta el 09-12) y `gamble_feed` (premios gordos de los
   demás, 14 días).
 - **Animación**: `requestAnimationFrame` fuera de Angular; 6 vueltas en 6,6 s (×5: 3 vueltas en 2,4 s cada una),
   desenfoque si va rápida, «tic» del puntero y vibración al pasar casillas despacio. Casi-premio: las vecinas del
   jackpot se paran pegadas a él. Revelado según rareza: flojo (tarjeta abajo), bueno (la casilla vuela y sale la
   tarjeta grande) o jackpot (rayos, confeti, contador). Reducir movimiento: 1 vuelta en 450 ms y fundidos.
 - El historial no enseña la tirada hasta que la rueda para (no destripa el premio).
+- **Sonido** (09-12): `FeedbackService.wheelStart/wheelTick/nearMiss/wheelWin` (Web Audio sintetizado, como los sobres;
+  respeta el interruptor de sonido y hay botón de silencio en la propia ruleta). El arranque suena dentro del toque,
+  antes del `await` del servidor: si no, el navegador no deja crear el audio.
+- **A todo el ancho** (09-12): la rueda crece con la pantalla (`clamp(400px, min(44vw, 100dvh - 400px), 700px)`) y
+  el texto del botón central va en `cqw`. Cartel «BOTE», hilo dorado que da vueltas al borde, chispas flotando.
 
 ### Auditoría de trampas (05-12-2026)
 

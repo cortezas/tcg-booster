@@ -17,8 +17,6 @@ export interface GambleReward {
   pack?: GamblePack;
   /** Sobres extra para hoy (por encima del límite diario). */
   bonus?: number;
-  /** Niveles del pase. */
-  levels?: number;
   /** Comodín: una carta que te falte de esa rareza (se canjea en el pase). */
   wild?: GambleWild;
 }
@@ -35,7 +33,7 @@ export interface Segment {
   jackpot?: boolean;
 }
 
-export const SPIN_COST: Record<Exclude<GambleMode, 'gratis'>, number> = { polvo: 2500, premium: 10_000 };
+export const SPIN_COST: Record<Exclude<GambleMode, 'gratis'>, number> = { polvo: 1500, premium: 6000 };
 
 const s = (name: string, short: string, tier: RarityTier, prob: number, reward: GambleReward, jackpot = false): Segment => ({
   name,
@@ -52,12 +50,12 @@ export const WHEELS: Record<WheelId, readonly Segment[]> = {
     s('Sobre Leyenda + ✦ 50.000', '', 'hyper', 1, { pack: 'legend', dust: 50_000 }, true),
     s('✦ 1.000', '✦ 1.000', 'common', 22, { dust: 1000 }),
     s('Sobre Mega', 'Mega', 'holo', 5, { pack: 'mega' }),
-    s('+1 nivel del pase', '+1 nivel', 'uncommon', 12, { levels: 1 }),
+    s('+50 sobres para hoy', '+50 sobres', 'uncommon', 12, { bonus: 50 }),
     s('Sobre Dorado', 'Dorado', 'illustration', 3, { pack: 'gold' }),
     s('+25 sobres para hoy', '+25 sobres', 'common', 14, { bonus: 25 }),
     s('Carta ultra o mejor que te falte', '', 'special', 2, { wild: 'wild_ultra' }),
     s('✦ 2.500', '✦ 2.500', 'uncommon', 14, { dust: 2500 }),
-    s('+3 niveles del pase', '+3 niveles', 'ultra', 4, { levels: 3 }),
+    s('+200 sobres para hoy', '+200 sobres', 'ultra', 4, { bonus: 200 }),
     s('Sobre Hit', 'Hit', 'rare', 9, { pack: 'hit' }),
     s('+100 sobres para hoy', '+100 sobres', 'holo', 6, { bonus: 100 }),
     s('✦ 5.000', '✦ 5.000', 'rare', 8, { dust: 5000 }),
@@ -66,7 +64,7 @@ export const WHEELS: Record<WheelId, readonly Segment[]> = {
     s('Comodín estelar + ✦ 50.000', '', 'hyper', 2, { wild: 'wild_star', dust: 50_000 }, true),
     s('✦ 10.000', '✦ 10.000', 'rare', 14, { dust: 10_000 }),
     s('Sobre Mega', 'Mega', 'ultra', 8, { pack: 'mega' }),
-    s('+3 niveles del pase', '+3 niveles', 'holo', 12, { levels: 3 }),
+    s('+200 sobres para hoy', '+200 sobres', 'holo', 12, { bonus: 200 }),
     s('Sobre Dorado', 'Dorado', 'illustration', 6, { pack: 'gold' }),
     s('+100 sobres para hoy', '+100 sobres', 'rare', 14, { bonus: 100 }),
     s('Carta ultra o mejor que te falte', 'Carta ultra', 'ultra', 7, { wild: 'wild_ultra' }),
@@ -233,5 +231,3 @@ export interface GambleFeedItem {
 
 export const segmentOf = (sp: Pick<GambleSpin, 'wheel' | 'seg'>): Segment => WHEELS[sp.wheel][sp.seg] ?? WHEELS[sp.wheel][0];
 
-/** Niveles del pase ganados en la ruleta. */
-export const levelsWon = (spins: readonly GambleSpin[]): number => spins.reduce((n, sp) => n + (segmentOf(sp).reward.levels ?? 0), 0);

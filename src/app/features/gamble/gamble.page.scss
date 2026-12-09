@@ -6,7 +6,7 @@
   --gold-hi: #fff1c2;
 }
 .gb {
-  max-width: 1180px;
+  // A todo el ancho (09-12-2026, el usuario): la rueda crece con la pantalla.
   margin: 0 auto;
   padding: calc(14px + var(--safe-top, env(safe-area-inset-top))) var(--page-pad, 16px) 120px;
   display: flex;
@@ -284,13 +284,15 @@ summary:focus-visible {
 // Rueda
 .wbox {
   position: relative;
-  width: min(328px, 84vw);
+  width: min(360px, 86vw);
   aspect-ratio: 1;
   flex: none;
-  --hubfs: 20px;
-  --hubsub: 11.5px;
-  --hubsm: 9.5px;
-  --hubcd: 15px;
+  // El texto del botón central va en proporción a la rueda.
+  container-type: inline-size;
+  --hubfs: 6.2cqw;
+  --hubsub: 3.2cqw;
+  --hubsm: 2.7cqw;
+  --hubcd: 4.6cqw;
 }
 .wglow {
   position: absolute;
@@ -987,7 +989,7 @@ summary:focus-visible {
   }
 }
 .pvis {
-  height: 140px;
+  min-height: 176px;
   display: grid;
   place-items: center;
 }
@@ -1104,27 +1106,6 @@ summary:focus-visible {
     &:nth-child(3) {
       transform: translateX(-50%) translateY(-6px);
     }
-  }
-}
-.lvb {
-  width: 92px;
-  height: 102px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--rc) 70%, #fff), color-mix(in srgb, var(--rc) 80%, #0a0c12));
-  color: #0a0c12;
-  b {
-    font: 800 30px/1 var(--font-display);
-  }
-  span {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
   }
 }
 // Comodín: carta boca abajo con el brillo de su rareza.
@@ -1487,6 +1468,149 @@ summary:focus-visible {
   }
 }
 
+// ── Más llamativa (09-12-2026) ──
+.gold-title {
+  background: linear-gradient(100deg, #b8860b, #f2c14e 30%, #fff1c2 50%, #f2c14e 70%, #b8860b);
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: sweep 4s linear infinite;
+  filter: drop-shadow(0 4px 18px rgb(242 193 78 / 0.3));
+}
+// Borde de la bóveda: un hilo dorado que da vueltas.
+.vault::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(from var(--ang), transparent 0 62%, rgb(242 193 78 / 0.9) 75%, #fff1c2 79%, rgb(242 193 78 / 0.9) 83%, transparent 96%);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: ang 6s linear infinite;
+}
+.spinning::after {
+  animation-duration: 1.2s;
+}
+.vault--sk::after {
+  display: none;
+}
+.motes {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  i {
+    position: absolute;
+    bottom: -20px;
+    font: 700 var(--s) / 1 var(--font-body);
+    font-style: normal;
+    color: var(--gold);
+    text-shadow: 0 0 10px rgb(242 193 78 / 0.8);
+    opacity: 0;
+    animation: rise var(--d) linear var(--dl) infinite;
+  }
+}
+@keyframes rise {
+  0% {
+    transform: translateY(0) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-1000px) rotate(200deg);
+    opacity: 0;
+  }
+}
+.xrow__r {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mute {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(10 12 18 / 0.55);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text-dim);
+  cursor: pointer;
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+  &[aria-pressed='true'] {
+    color: var(--text-faint);
+  }
+  &:hover {
+    color: var(--text);
+  }
+}
+.bote {
+  margin: -8px 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(242 193 78 / 0.16), rgb(242 193 78 / 0.04));
+  box-shadow:
+    inset 0 0 0 1px rgb(242 193 78 / 0.45),
+    0 0 30px rgb(242 193 78 / 0.18);
+  font-size: 13px;
+  font-weight: 600;
+  animation: boteGlow 2.6s ease-in-out infinite;
+}
+.bote__k {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 800 11px/1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2a1c00;
+  background: linear-gradient(100deg, #b8860b, #f2c14e 35%, #fff1c2 50%, #f2c14e 65%, #b8860b);
+  background-size: 200% 100%;
+  animation: sweep 3s linear infinite;
+}
+.bote__v {
+  color: var(--gold-hi);
+}
+@keyframes boteGlow {
+  50% {
+    box-shadow:
+      inset 0 0 0 1px rgb(242 193 78 / 0.7),
+      0 0 44px rgb(242 193 78 / 0.35);
+  }
+}
+.bulb {
+  filter: drop-shadow(0 0 3px rgb(255 241 194 / 0.9));
+}
+.hub.ready {
+  animation: hubPulse 1.8s ease-in-out infinite;
+}
+@keyframes hubPulse {
+  50% {
+    box-shadow:
+      0 0 0 6px #0a0c12,
+      0 0 0 8px rgb(244 241 234 / 0.8),
+      0 12px 30px rgb(0 0 0 / 0.6),
+      0 0 70px rgb(244 241 234 / 0.45);
+  }
+}
+
 // ── Ordenador ──
 @media (min-width: 1024px) {
   .gb {
@@ -1498,7 +1622,7 @@ summary:focus-visible {
   }
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 460px);
     gap: 20px;
     align-items: start;
   }
@@ -1506,15 +1630,30 @@ summary:focus-visible {
     padding: 22px 22px 14px;
   }
   .modes {
-    width: 460px;
+    width: 520px;
     max-width: 100%;
   }
+  // En el ordenador el botón de sonido va en la esquina de la bóveda.
+  .mute {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 4;
+  }
+  .bote {
+    margin-bottom: 30px;
+  }
+  .vault {
+    min-height: calc(100dvh - 150px);
+    justify-content: center;
+  }
+  .head {
+    .gold-title {
+      font-size: 2.4rem;
+    }
+  }
   .wbox {
-    width: 436px;
-    --hubfs: 27px;
-    --hubsub: 13.5px;
-    --hubsm: 11.5px;
-    --hubcd: 20px;
+    width: clamp(400px, min(44vw, 100dvh - 400px), 700px);
   }
   .sw small {
     display: inline;
@@ -1559,6 +1698,12 @@ summary:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .sweep,
   .bulb,
+  .motes i,
+  .vault::after,
+  .bote,
+  .bote__k,
+  .gold-title,
+  .hub.ready,
   .hub.ready::after,
   .hub.gold,
   .pk i,

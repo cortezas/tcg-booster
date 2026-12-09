@@ -375,7 +375,7 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
     return readJson<number>(await this.db.meta.get(bonusKey(madridDay())), 0);
   }
 
-  async gambleSummary(sinceMs: number): Promise<GambleSummary> {
+  async gambleSummary(_sinceMs: number): Promise<GambleSummary> {
     const all = readJson<GambleSpin[]>(await this.db.meta.get(GAMBLE_KEY), []);
     const day = madridDay();
     const from = addDays(day, -13);
@@ -383,7 +383,6 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
       day,
       freeUsed: all.some((sp) => sp.mode === 'gratis' && sp.day === day),
       days: [...new Set(all.filter((sp) => sp.day >= from).map((sp) => sp.day))],
-      levels: all.filter((sp) => sp.at >= sinceMs).reduce((n, sp) => n + (WHEELS[sp.wheel][sp.seg]?.reward.levels ?? 0), 0),
       recent: [...all].sort((a, b) => b.at - a.at).slice(0, 20),
     };
   }

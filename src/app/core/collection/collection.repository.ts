@@ -178,7 +178,7 @@ export abstract class CollectionRepository {
   abstract fuseGolden(cardId: string): Promise<CollectionEntry>;
 
   // ── Ruleta (Gambling) ──
-  /** Lo tuyo: últimas 20 tiradas, días con tirada (racha), gratis de hoy gastada y niveles del pase ganados desde `sinceMs`. */
+  /** Lo tuyo: últimas 20 tiradas, días con tirada (racha), gratis de hoy gastada (`sinceMs`: inicio de la temporada). */
   abstract gambleSummary(sinceMs: number): Promise<GambleSummary>;
   /** Tira (`qty` 1 o 5). Cobra y entrega los premios. Lanza `InsufficientDustError` si no llega el polvo. */
   abstract gambleSpin(mode: GambleMode, qty: 1 | 5): Promise<{ spins: GambleSpin[]; dust: number }>;
@@ -194,7 +194,6 @@ export interface GambleSummary {
   freeUsed: boolean;
   /** Días (Madrid) con alguna tirada en las dos últimas semanas. */
   days: string[];
-  levels: number;
   recent: GambleSpin[];
 }
 

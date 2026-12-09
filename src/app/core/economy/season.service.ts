@@ -17,7 +17,6 @@ import {
   cappedDay,
   ELITE_CHALLENGES,
   ELITE_PRICE,
-  levelCost,
   levelFromXp,
   localDay,
   digestXp,
@@ -128,16 +127,10 @@ export class SeasonService {
     return dailyChallenges(day, this.dayStats().get(day) ?? EMPTY_DAY);
   });
 
-  /** Niveles del pase ganados en la ruleta esta temporada (los pone `GambleService`). */
-  readonly gambleLevels = signal(0);
-
   readonly totalXp = computed(() => {
     let xp = 0;
     for (const raw of this.dayRaw().values()) xp += cappedDay(raw);
     xp += this.dailyChallengesXp() + this.seasonChallenges() * XP.challenge + this.duelWins() * XP.duelWin;
-    // Cada nivel de la ruleta vale lo que cuesta el siguiente nivel en ese momento.
-    const lv = levelFromXp(xp).level;
-    for (let i = 0; i < this.gambleLevels(); i++) xp += levelCost(lv + i);
     return xp;
   });
   readonly info = computed(() => levelFromXp(this.totalXp()));

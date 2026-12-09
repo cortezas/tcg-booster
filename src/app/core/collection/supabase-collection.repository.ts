@@ -538,12 +538,11 @@ export class SupabaseCollectionRepository extends CollectionRepository {
   async gambleSummary(sinceMs: number): Promise<GambleSummary> {
     const { data, error } = await (await this.client()).rpc('gamble_summary', { p_since: new Date(sinceMs).toISOString() });
     if (error) throw error;
-    const d = data as { day: string; free_used: boolean; days: string[]; levels: number; recent: { id: number; day: string; mode: GambleMode; wheel: WheelId; seg: number; at: string }[] };
+    const d = data as { day: string; free_used: boolean; days: string[]; recent: { id: number; day: string; mode: GambleMode; wheel: WheelId; seg: number; at: string }[] };
     return {
       day: d.day,
       freeUsed: d.free_used,
       days: d.days ?? [],
-      levels: Number(d.levels) || 0,
       recent: (d.recent ?? []).map((r) => ({ id: String(r.id), day: r.day, mode: r.mode, wheel: r.wheel, seg: r.seg, at: Date.parse(r.at) })),
     };
   }
