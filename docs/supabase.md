@@ -157,7 +157,7 @@ iPhone, solo con la app añadida a la pantalla de inicio. Al activarlos llega un
 `notify` con `{ kind: 'events' }` (secreto `CRON_SECRET`) avisa a todos los que tienen avisos cuando empieza la hora de
 hits (fin de semana y fiestas, copia de `HITS_HOURS`/`HOLIDAY_HITS` de `core/economy/events.ts`), el Miércoles
 flashback (10:00 hora de España) o una hora x2 del admin (`hit_boosts`, al llegar su `starts_at`). Mira la hora de
-España, así que no hay que tocar nada con el cambio de horario. Se programa cada 5 minutos:
+España, así que no hay que tocar nada con el cambio de horario. Programado en producción el 09-12-2026 (tarea `tcg-eventos`, cada 5 minutos; reutiliza la cabecera de `tcg-racha`):
 
 ```sql
 select cron.schedule('tcg-eventos', '*/5 * * * *', $$
