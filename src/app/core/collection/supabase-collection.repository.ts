@@ -4,7 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { DustItem, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, PulledCardRecord, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, ContractsUnavailableError, CraftOptions, GradingInput, GradingUnavailableError, InsufficientDustError } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, ContractsUnavailableError, CraftOptions, FreeSpinUsedError, GambleSummary, GradingInput, GradingUnavailableError, InsufficientDustError } from './collection.repository';
+import type { GambleFeedItem, GambleMode, GambleSpin, WheelId } from '../economy/gamble';
 import { Grade, Grading, Subgrades } from '../grading/grading';
 import { LocalImportResult, importLocalCollection } from './local-import';
 import { CardMark, MarkKind } from './tcg-db';
@@ -532,6 +533,46 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     for (const r of data as { out_card_id: string; out_float: number }[]) out[r.out_card_id] = Math.min(out[r.out_card_id] ?? 1, r.out_float);
     return out;
   }
+
+  // ── Ruleta: el resultado lo decide el servidor (`gamble_spin`) ──
+  async gambleSummary(sinceMs: number): Promise<GambleSummary> {
+    const { data, error } = await (await this.client()).rpc('gamble_summary', { p_since: new Date(sinceMs).toISOString() });
+    if (error) throw error;
+    const d = data as { day: string; free_used: boolean; days: string[]; levels: number; recent: { id: number; day: string; mode: GambleMode; wheel: WheelId; seg: number; at: string }[] };
+    return {
+      day: d.day,
+      freeUsed: d.free_used,
+      days: d.days ?? [],
+      levels: Number(d.levels) || 0,
+      recent: (d.recent ?? []).map((r) => ({ id: String(r.id), day: r.day, mode: r.mode, wheel: r.wheel, seg: r.seg, at: Date.parse(r.at) })),
+    };
+  }
+
+  async gambleSpin(mode: GambleMode, qty: 1 | 5): Promise<{ spins: GambleSpin[]; dust: number }> {
+    const { data, error } = await (await this.client()).rpc('gamble_spin', { p_mode: mode, p_qty: qty });
+    if (error) {
+      if (error.hint === 'insufficient_dust') throw new InsufficientDustError();
+      if (error.hint === 'free_used') throw new FreeSpinUsedError();
+      throw error;
+    }
+    const d = data as { spins: { id: number; wheel: WheelId; seg: number }[]; dust: number; day: string };
+    const now = Date.now();
+    return {
+      spins: d.spins.map((sp, i) => ({ id: String(sp.id), day: d.day, mode, wheel: sp.wheel, seg: sp.seg, at: now + i })),
+      dust: d.dust,
+    };
+  }
+
+  override async gambleFeed(): Promise<GambleFeedItem[]> {
+    const { data, error } = await (await this.client()).rpc('gamble_feed');
+    if (error) return [];
+    return (data as { username: string; wheel: WheelId; seg: number; created_at: string }[]).map((r) => ({
+      username: r.username,
+      wheel: r.wheel,
+      seg: r.seg,
+      at: Date.parse(r.created_at),
+    }));
+  }
 }
 
 interface WalletRow {
@@ -622,4 +663,5 @@ async function fetchAllPages<T>(
     if (rows.length < to - from + 1) break;
   }
   return out;
+
 }

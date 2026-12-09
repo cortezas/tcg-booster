@@ -97,6 +97,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/contracts/contracts.page').then((m) => m.ContractsPage),
       },
       {
+        path: 'gambling',
+        data: { main: 'Gambling' },
+        title: 'Gambling · TCG Booster',
+        loadComponent: () => import('./features/gamble/gamble.page').then((m) => m.GamblePage),
+      },
+      {
         path: 'temporada',
         data: { main: 'Pase' },
         title: 'Pase de temporada · TCG Booster',

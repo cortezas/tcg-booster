@@ -17,6 +17,7 @@ import {
   cappedDay,
   ELITE_CHALLENGES,
   ELITE_PRICE,
+  levelCost,
   levelFromXp,
   localDay,
   digestXp,
@@ -35,8 +36,10 @@ type ItemKind = 'wild_rare' | 'wild_ultra' | 'wild_special' | 'wild_star' | 'hit
 const ITEMS: readonly ItemKind[] = ['wild_rare', 'wild_ultra', 'wild_special', 'wild_star', 'hit_pack', 'gold_pack'];
 /** «Temporada» de los sobres que dan las misiones (no caduca; se gasta después de los del pase). */
 export const MISSION_SEASON = 'misiones';
-/** Temporadas con objetos: las del pase y la de misiones. */
-const ITEM_SEASONS: readonly string[] = [...SEASONS.map((s) => s.id), MISSION_SEASON];
+/** «Temporada» de los comodines que da la ruleta (no caduca). */
+export const GAMBLE_SEASON = 'ruleta';
+/** Temporadas con objetos: las del pase, la de misiones y la de la ruleta. */
+const ITEM_SEASONS: readonly string[] = [...SEASONS.map((s) => s.id), MISSION_SEASON, GAMBLE_SEASON];
 
 interface Claim {
   rewardId: string;
@@ -125,10 +128,17 @@ export class SeasonService {
     return dailyChallenges(day, this.dayStats().get(day) ?? EMPTY_DAY);
   });
 
+  /** Niveles del pase ganados en la ruleta esta temporada (los pone `GambleService`). */
+  readonly gambleLevels = signal(0);
+
   readonly totalXp = computed(() => {
     let xp = 0;
     for (const raw of this.dayRaw().values()) xp += cappedDay(raw);
-    return xp + this.dailyChallengesXp() + this.seasonChallenges() * XP.challenge + this.duelWins() * XP.duelWin;
+    xp += this.dailyChallengesXp() + this.seasonChallenges() * XP.challenge + this.duelWins() * XP.duelWin;
+    // Cada nivel de la ruleta vale lo que cuesta el siguiente nivel en ese momento.
+    const lv = levelFromXp(xp).level;
+    for (let i = 0; i < this.gambleLevels(); i++) xp += levelCost(lv + i);
+    return xp;
   });
   readonly info = computed(() => levelFromXp(this.totalXp()));
   /** XP de sobres hoy (para enseñar el tope diario). */
@@ -195,6 +205,13 @@ export class SeasonService {
     ...ALL_REWARDS.filter((r) => r.kind === 'title' && this.claimedAll().has(`${r.season}/${r.id}`)).map((r) => r.value!),
     ...this.missionCosmetics().filter((c) => c.kind === 'title').map((c) => c.value),
   ]);
+
+  /** Comodín que da la ruleta (el servidor ya lo ha guardado; aquí solo se suma). */
+  addGambleItem(rewardId: string, kind: 'wild_ultra' | 'wild_special' | 'wild_star'): void {
+    if (this.allClaims().some((c) => c.season === GAMBLE_SEASON && c.rewardId === rewardId)) return;
+    this.allClaims.update((list) => [...list, { season: GAMBLE_SEASON, rewardId, kind, amount: 1 }]);
+    this.saveLocal();
+  }
 
   /** Sobres que da una misión al reclamarla (el servidor ya los ha guardado; aquí solo se suman). */
   addMissionItem(rewardId: string, kind: 'hit_pack' | 'gold_pack', amount: number): void {

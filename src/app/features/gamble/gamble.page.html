@@ -1,0 +1,365 @@
+<section class="gb">
+  <!-- Ordenador: título y saldo (en el móvil ya están en la barra de arriba). -->
+  <header class="head">
+    <h1 class="display">Gambling</h1>
+    <span class="dustp" aria-label="Saldo de polvo">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
+      <span class="num">{{ fmt(dust()) }}</span>
+    </span>
+  </header>
+
+  @if (!g.loaded() && !g.error()) {
+    <div class="layout" aria-busy="true" aria-label="Cargando la ruleta">
+      <div class="vault vault--sk">
+        <span class="skeleton sk-modes"></span>
+        <span class="skeleton sk-wheel"></span>
+        <span class="skeleton sk-line"></span>
+      </div>
+      <aside class="side">
+        <span class="skeleton sk-streak"></span>
+        <span class="skeleton sk-block"></span>
+      </aside>
+    </div>
+  } @else {
+    @if (!online() || g.error()) {
+      <div class="offb" role="alert">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18" /></svg>
+        <div class="offb__t">
+          <b>{{ online() ? 'No se pudo cargar la ruleta' : 'Sin conexión' }}</b>
+          <span>El resultado se decide en el servidor. {{ online() ? 'Vuelve a intentarlo.' : 'Vuelve a conectarte para girar.' }}</span>
+        </div>
+        <button type="button" class="btn btn--ghost btn-s" (click)="retry()">Reintentar</button>
+      </div>
+    }
+
+    <div class="layout">
+      <section class="vault" [class.prem]="prem()" [class.spinning]="spinning()" [class.offline]="!online()" aria-label="Ruleta">
+        <div class="sweep" aria-hidden="true"></div>
+
+        <div class="modes" role="group" aria-label="Tipo de tirada">
+          @for (m of modes(); track m.id) {
+            <button type="button" class="mode" [class.pm]="m.id === 'premium'" [attr.aria-pressed]="mode() === m.id" [disabled]="spinning()" (click)="pickMode(m.id)">
+              <b>{{ m.t }}</b>
+              <span class="num">{{ m.sub }}</span>
+              @if (m.rdy) { <i class="gdot mode__rdy" aria-hidden="true"></i><span class="visually-hidden">, lista</span> }
+            </button>
+          }
+        </div>
+
+        <div class="wbox" #wbox>
+          <div class="wglow" aria-hidden="true"></div>
+          <div class="wheel" #wheel>
+            @let w = drawing();
+            <svg viewBox="0 0 400 400" aria-hidden="true">
+              <defs>
+                <linearGradient id="gw-gold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#b8860b" /><stop offset=".45" stop-color="#f2c14e" /><stop offset=".6" stop-color="#fff1c2" /><stop offset="1" stop-color="#c9971c" />
+                </linearGradient>
+                <linearGradient id="gw-rain" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#5bc8f5" /><stop offset=".3" stop-color="#a77bff" /><stop offset=".55" stop-color="#f06fc8" /><stop offset=".8" stop-color="#f2c14e" /><stop offset="1" stop-color="#4cc38a" />
+                </linearGradient>
+                <linearGradient id="gw-rim" x1="0" y1="0" x2="0" y2="1">
+                  @if (prem()) {
+                    <stop offset="0" stop-color="#fff1c2" /><stop offset=".3" stop-color="#f2c14e" /><stop offset=".62" stop-color="#7a5806" /><stop offset="1" stop-color="#f2c14e" />
+                  } @else {
+                    <stop offset="0" stop-color="#4a5168" /><stop offset=".5" stop-color="#151925" /><stop offset="1" stop-color="#2c3245" />
+                  }
+                </linearGradient>
+                <radialGradient id="gw-vig" cx="200" cy="200" r="178" gradientUnits="userSpaceOnUse">
+                  <stop offset=".35" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".38" />
+                </radialGradient>
+                <filter id="gw-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" /></filter>
+              </defs>
+              <circle cx="200" cy="200" r="199" fill="url(#gw-rim)" />
+              <circle cx="200" cy="200" r="185" fill="#07080c" />
+              <circle cx="200" cy="200" r="178" [attr.fill]="prem() ? '#17130b' : '#151925'" />
+              @for (sl of w.slices; track $index) {
+                <path [attr.d]="sl.d" [attr.fill]="sl.fill" [attr.fill-opacity]="sl.opacity" />
+              }
+              @for (sl of w.slices; track $index) {
+                @if (sl.glow) { <path [attr.d]="sl.d" [attr.fill]="sl.fill" filter="url(#gw-glow)" opacity=".6" /> }
+              }
+              <circle cx="200" cy="200" r="178" fill="url(#gw-vig)" />
+              @for (sp of w.seps; track $index) {
+                <line [attr.x1]="sp.x1" [attr.y1]="sp.y1" [attr.x2]="sp.x2" [attr.y2]="sp.y2" stroke="#07080c" stroke-width="2.2" />
+                @if (prem()) { <line [attr.x1]="sp.x1" [attr.y1]="sp.y1" [attr.x2]="sp.x2" [attr.y2]="sp.y2" stroke="#f2c14e" stroke-opacity=".55" stroke-width=".8" /> }
+              }
+              @for (l of w.labels; track $index) {
+                <g [attr.transform]="'rotate(' + l.rot + ' 200 200)'">
+                  @if (l.icon === 'star') {
+                    <text x="200" y="36" text-anchor="middle" dominant-baseline="central" class="wl wl--ic">✦</text>
+                  } @else if (l.icon === 'card') {
+                    <rect x="195.5" y="30" width="9" height="13" rx="1.6" fill="#0a0c12" stroke="#fff" stroke-width="1.3" />
+                  } @else {
+                    <text x="200" y="80" [attr.transform]="'rotate(' + (l.flip ? 90 : -90) + ' 200 80)'" text-anchor="middle" dominant-baseline="central" class="wl" [class.wl--dark]="l.dark" [class.wl--mono]="l.mono">{{ l.text }}</text>
+                  }
+                </g>
+              }
+              <circle cx="200" cy="200" r="178" fill="none" stroke="#fff" stroke-opacity=".1" />
+              @for (st of w.studs; track $index) {
+                <circle [attr.cx]="st.cx" [attr.cy]="st.cy" r="2.4" [attr.fill]="prem() ? '#fff1c2' : '#d8d2c3'" />
+              }
+              @for (b of w.bulbs; track b.i) {
+                <circle class="bulb" [attr.cx]="b.cx" [attr.cy]="b.cy" r="3.4" [style.--i]="b.i" />
+              }
+              <circle cx="200" cy="200" r="58" fill="#0a0c12" [attr.stroke]="prem() ? '#f2c14e' : '#f4f1ea'" [attr.stroke-opacity]="prem() ? 0.6 : 0.22" stroke-width="2" />
+            </svg>
+          </div>
+          <div class="smear" aria-hidden="true"></div>
+          <div class="gloss" aria-hidden="true"></div>
+          <svg class="ptr" #ptr viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50 L7 20 A14.5 14.5 0 1 1 33 20 Z" /><circle cx="20" cy="15" r="6" fill="#0a0c12" /><circle cx="20" cy="15" r="3" fill="#f7d774" /></svg>
+          @if (reveal() === 'good' && !reduced) { <div class="fly" [style.--rc]="tierHex[last()!.tier]" aria-hidden="true"></div> }
+          @if (reveal() === 'low' && !reduced) { <div class="flashx" aria-hidden="true"></div> }
+          <button
+            type="button"
+            class="hub"
+            [class.ready]="status() === 'ready' && !spinning()"
+            [class.gold]="prem() && !hubDisabled()"
+            [class.off]="hubDisabled()"
+            [disabled]="hubDisabled()"
+            [attr.aria-label]="hubAria()"
+            aria-describedby="wstatus"
+            (click)="spin()"
+          >
+            @if (status() === 'count') {
+              <span class="hc">Siguiente tirada</span><span class="hc">gratis en</span><b class="cd num">{{ countdown() }}</b>
+            } @else {
+              <b>GIRAR</b><small class="num">{{ hubSub() }}</small>
+            }
+          </button>
+        </div>
+
+        <div class="wstatus" id="wstatus" role="status" aria-live="polite">
+          @switch (status()) {
+            @case ('ready') { <i class="gdot" aria-hidden="true"></i><span>Tu tirada gratis de hoy está lista</span> }
+            @case ('count') {
+              <span>Siguiente tirada gratis en <b class="num">{{ countdown() }}</b></span>
+              <button type="button" class="lnk" (click)="pickMode('polvo')">Girar con polvo</button>
+            }
+            @case ('polvo') { <span>Cada tirada <b class="num dustc">✦ {{ fmt(cost.polvo) }}</b> · te llega para {{ canN() }}</span> }
+            @case ('falta') {
+              <span class="danger">Te faltan <span class="num">✦ {{ fmt(falta()) }}</span></span>
+              <a class="lnk" routerLink="/inventario">Convertir repetidas</a>
+            }
+            @case ('prem') { <span class="crown" aria-hidden="true">♛</span><span>Rueda dorada: sin premios flojos</span> }
+            @case ('spin') {
+              <span>{{ announce() }}</span>
+              @if (qty() === 5 || spins().length) {
+                <span class="x5tray" aria-hidden="true">
+                  @for (c of tray(); track $index) { <i [class.on]="!!c" [style.--rc]="c"></i> }
+                </span>
+              }
+            }
+            @case ('won') { <span>{{ announce() }}</span> }
+            @case ('off') { <span>Sin conexión: la ruleta no puede girar</span> }
+          }
+        </div>
+
+        <div class="xrow">
+          <label class="sw">
+            <input type="checkbox" [checked]="x5()" [disabled]="mode() === 'gratis' || spinning()" (change)="toggleX5($any($event.target).checked)" />
+            <span>Tirar ×5</span>
+            <small class="num">{{ mode() === 'gratis' ? 'solo con polvo' : '✦ ' + fmt(price()) }}</small>
+          </label>
+          <button type="button" class="btn btn--ghost btn-s" (click)="openProbs()">Probabilidades</button>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="blk" aria-labelledby="rk-h">
+          <div class="blk__h">
+            <h2 class="eyebrow" id="rk-h">Racha · {{ g.streak() }} {{ g.streak() === 1 ? 'día' : 'días' }}</h2>
+            <span class="faint">Domingo: gratis premium</span>
+          </div>
+          <ol class="streak" aria-label="Racha de la semana">
+            @for (d of g.week(); track d.day) {
+              <li class="day" [class.done]="d.done" [class.today]="d.today" [class.prem]="d.sunday">
+                <span aria-hidden="true">{{ d.d }}</span>
+                <span class="visually-hidden">{{ d.day }}: {{ d.done ? 'has tirado' : d.future ? 'pendiente' : d.today ? 'hoy, sin tirar' : 'sin tirar' }}</span>
+                @if (d.sunday && !d.done) {
+                  <span class="crown" aria-hidden="true">♛</span>
+                } @else if (d.done) {
+                  <svg class="day__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                } @else if (d.today) {
+                  <span class="pend" aria-hidden="true"></span>
+                } @else {
+                  <span class="o" aria-hidden="true"></span>
+                }
+              </li>
+            }
+          </ol>
+        </section>
+
+        <section class="blk" aria-labelledby="bg-h">
+          <h2 class="eyebrow" id="bg-h">Últimos premios gordos de tus amigos</h2>
+          @if (friends().length) {
+            <div class="hscroll">
+              @for (f of friends(); track f.key) {
+                <article class="big" [class.gordo]="f.gordo">
+                  <div class="big__who"><span class="av" aria-hidden="true">{{ f.ini }}</span><b>{{ f.who }}</b><span class="faint">{{ f.when }}</span></div>
+                  <span class="rp" [style.--rc]="tierHex[f.tier]">{{ f.prize }}</span>
+                </article>
+              }
+            </div>
+          } @else {
+            <p class="faint empty">{{ g.local ? 'Con cuenta verás aquí lo que les toca a los demás.' : 'Nadie ha sacado nada gordo estas dos semanas. ¿Serás el primero?' }}</p>
+          }
+        </section>
+
+        <details class="blk hist" [open]="histOpen()" (toggle)="histOpen.set($any($event.target).open)">
+          <summary><span class="hist__t"><b>Tu historial</b><span class="faint">Últimas 20 tiradas</span></span><span class="chev" aria-hidden="true">⌄</span></summary>
+          @if (history().length) {
+            <div class="hlist">
+              @for (h of history(); track h.id) {
+                <div class="hrow">
+                  <span class="mtag" [class.g]="h.tagCls === 'g'" [class.f]="h.tagCls === 'f'">{{ h.tag }}</span>
+                  <span class="rp" [style.--rc]="tierHex[h.tier]">{{ h.name }}</span>
+                  <span class="faint num">{{ h.when }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="faint empty">Aún no has tirado. ¡La primera es gratis!</p>
+          }
+        </details>
+      </aside>
+    </div>
+  }
+</section>
+
+<!-- ── Premio flojo: tarjeta compacta abajo, sin oscurecer ── -->
+@if (reveal() === 'low' && last(); as p) {
+  <div class="ov ov--low">
+    <section class="pcard mini" [class.fadeonly]="reduced" [style.--rc]="tierHex[p.tier]" role="dialog" aria-labelledby="pm-t">
+      <span class="pchip" aria-hidden="true">{{ p.kind === 'dust' ? '✦' : p.kind === 'xp' ? '▲' : '▣' }}</span>
+      <div class="mini__t"><span class="rp">{{ p.raTxt }}</span><b class="tt" id="pm-t">{{ p.name }}</b></div>
+      <div class="pbtns">
+        @if (p.kind === 'dust') {
+          <button type="button" class="btn btn--primary btn-m" data-focus (click)="again()">Girar otra vez</button>
+          <button type="button" class="btn btn--ghost" (click)="closeOverlays()">Listo</button>
+        } @else {
+          <button type="button" class="btn btn--primary btn-m" data-focus (click)="go(p.route)">{{ p.cta }}</button>
+          <button type="button" class="btn btn--ghost" (click)="again()">Girar otra vez</button>
+        }
+      </div>
+    </section>
+  </div>
+}
+
+<!-- ── Premio bueno: la casilla vuela al centro y sale la tarjeta grande ── -->
+@if (reveal() === 'good' && last(); as p) {
+  <div class="ov">
+    <div class="shade" (click)="closeOverlays()"></div>
+    <section class="pcard" [class.fadeonly]="reduced" [style.--rc]="tierHex[p.tier]" role="dialog" aria-modal="true" aria-labelledby="pc-t">
+      <span class="rp">{{ p.raTxt }} · 1 de cada {{ p.one }}</span>
+      <div class="pvis">
+        @switch (p.kind) {
+          @case ('dust') { <div class="pv-dust"><span aria-hidden="true">✦</span><b class="num">{{ fmt(p.dust) }}</b></div> }
+          @case ('packs') {
+            <div class="pfan" aria-hidden="true"><div class="pk f-extra"><i></i><b>TCG</b></div><div class="pk f-extra"><i></i><b>TCG</b></div><div class="pk f-extra"><i></i><b>+{{ p.bonus }}</b></div></div>
+          }
+          @case ('pack') { <div class="pk big" [class]="'pk big f-' + p.pack" aria-hidden="true"><i></i><b>{{ p.packName }}</b></div> }
+          @case ('xp') { <div class="lvb" aria-hidden="true"><b>+{{ p.levels }}</b><span>{{ p.levels === 1 ? 'nivel' : 'niveles' }}</span></div> }
+          @case ('card') { <div class="wcard" aria-hidden="true"><i></i><b>?</b><span>{{ p.raTxt }}</span></div> }
+        }
+      </div>
+      <h2 class="tt" id="pc-t">{{ p.name }}</h2>
+      <p class="dim">{{ p.sub }}</p>
+      <div class="pbtns">
+        @if (p.kind === 'dust') {
+          <button type="button" class="btn btn--primary btn-m" data-focus (click)="again()">Girar otra vez</button>
+          <button type="button" class="btn btn--ghost" (click)="closeOverlays()">Listo</button>
+        } @else {
+          <button type="button" class="btn btn--primary btn-m" data-focus (click)="go(p.route)">{{ p.cta }}</button>
+          <button type="button" class="btn btn--ghost" (click)="again()">Girar otra vez</button>
+        }
+      </div>
+    </section>
+  </div>
+}
+
+<!-- ── Jackpot ── -->
+@if (reveal() === 'jackpot' && last(); as p) {
+  <div class="jp" role="dialog" aria-modal="true" aria-labelledby="jp-t">
+    <div class="jp-shade"></div>
+    @if (!reduced) {
+      <div class="rays" aria-hidden="true"></div>
+      <div class="confw" aria-hidden="true">
+        @for (c of confetti; track $index) {
+          <span class="conf" [style.left]="c.left" [style.--s]="c.s" [style.--c]="c.c" [style.--d]="c.d" [style.--dl]="c.dl" [style.--dx]="c.dx">✦</span>
+        }
+      </div>
+    }
+    <div class="jp-in">
+      <p class="eyebrow jp-ey">Premio gordo · 1 de cada {{ p.one }}</p>
+      <h2 class="jp-word" id="jp-t">¡JACKPOT!</h2>
+      <div class="jp-vis">
+        @if (p.pack) {
+          <div class="pk big f-legend jp-pk" aria-hidden="true"><i></i><b>LEYENDA</b></div>
+        } @else {
+          <div class="wcard wcard--star" aria-hidden="true"><i></i><b>★</b><span>Estelar</span></div>
+        }
+      </div>
+      <p class="jp-num num" aria-live="off">✦ {{ fmt(jpCount()) }}</p>
+      <p class="jp-name">{{ p.name }}</p>
+      <div class="pbtns jp-act">
+        <button type="button" class="btn btn--primary btn-gold" data-focus (click)="go(p.route)">{{ p.cta }}</button>
+        <button type="button" class="btn btn--ghost" (click)="again()">Girar otra vez</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Resumen del ×5 ── -->
+@if (reveal() === 'sum' && summary(); as s) {
+  <div class="scrim" (click)="closeOverlays()"></div>
+  <section class="sheetx" role="dialog" aria-modal="true" aria-labelledby="sm-t">
+    <button type="button" class="handle" aria-label="Cerrar" (click)="closeOverlays()"></button>
+    <div class="sx-h"><h2 class="tt" id="sm-t">Tus 5 tiradas</h2><button type="button" class="btn btn--ghost xbtn" aria-label="Cerrar" (click)="closeOverlays()">✕</button></div>
+    <p class="dim">Has gastado <b class="num dustc">✦ {{ s.cost }}</b>. Lo mejor que te ha tocado va marcado.</p>
+    <ol class="slist">
+      @for (r of s.rows; track r.id) {
+        <li class="srow" [class.best]="r.best" [style.--rc]="tierHex[r.tier]" [style.animation-delay]="r.n * 0.08 + 's'">
+          <span class="num faint">{{ r.n }}</span><span class="sic"></span>
+          <span class="srow__t"><b>{{ r.name }}</b><span class="rp">{{ r.raTxt }}</span></span>
+          @if (r.best) { <span class="badge badge--gold">Lo mejor</span> }
+        </li>
+      }
+    </ol>
+    @if (s.chips.length) {
+      <div class="stot">@for (c of s.chips; track c) { <span>{{ c }}</span> }</div>
+    }
+    <div class="pbtns">
+      @if (last(); as b) {
+        @if (b.cta) { <button type="button" class="btn btn--primary btn-m" data-focus (click)="go(b.route)">{{ b.cta }}</button> }
+        @else { <button type="button" class="btn btn--primary btn-m" data-focus (click)="closeOverlays()">Listo</button> }
+      }
+      <button type="button" class="btn btn--ghost" [disabled]="falta() > 0" (click)="again()">×5 otra vez</button>
+    </div>
+  </section>
+}
+
+<!-- ── Probabilidades ── -->
+@if (probs(); as pw) {
+  <div class="scrim" (click)="probs.set(null)"></div>
+  <section class="sheetx" role="dialog" aria-modal="true" aria-labelledby="pb-t">
+    <button type="button" class="handle" aria-label="Cerrar" (click)="probs.set(null)"></button>
+    <div class="sx-h"><h2 class="tt" id="pb-t">Probabilidades</h2><button type="button" class="btn btn--ghost xbtn" data-focus aria-label="Cerrar" (click)="probs.set(null)">✕</button></div>
+    <p class="dim">Transparencia total: cada casilla está dibujada a escala, así que su ancho en la rueda es su probabilidad.</p>
+    <div class="seg" role="group" aria-label="Rueda">
+      <button type="button" [attr.aria-pressed]="pw === 'normal'" (click)="probs.set('normal')">Rueda normal</button>
+      <button type="button" [attr.aria-pressed]="pw === 'premium'" (click)="probs.set('premium')">Rueda premium</button>
+    </div>
+    <div class="pt" role="table" aria-label="Premios y probabilidades">
+      <div role="row" class="pt__r"><span class="c h" role="columnheader">Premio</span><span class="c h n" role="columnheader">Prob.</span><span class="c h n" role="columnheader">1 de cada</span></div>
+      @for (r of probRows(); track r.name) {
+        <div role="row" class="pt__r" [class.jpr]="r.jackpot">
+          <span class="c" role="cell"><b>{{ r.name }}</b><span class="rp" [style.--rc]="tierHex[r.tier]">{{ r.jackpot ? 'Jackpot' : tierEs[r.tier] }}</span></span>
+          <span class="c n num" role="cell">{{ r.prob }} %</span>
+          <span class="c n num faint" role="cell">{{ r.one }}</span>
+        </div>
+      }
+    </div>
+    <p class="faint">{{ pw === 'premium' ? 'La premium cuesta ✦ 10.000 y no tiene premios flojos. El domingo, si has tirado de lunes a sábado, la gratis es premium.' : 'La normal cuesta ✦ 2.500 (y una al día es gratis).' }}</p>
+  </section>
+}

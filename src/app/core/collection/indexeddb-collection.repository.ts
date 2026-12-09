@@ -1,6 +1,8 @@
 import { CRAFT_COST, DustItem, dustFor, dustPlan, EMPTY_WALLET, Wallet } from '../economy/dust';
 import { CollectionEntry, GameId, PackOpening, RarityTier } from '../models';
-import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, CraftOptions, GradingInput, InsufficientDustError, nextStarCost } from './collection.repository';
+import { CardToAdd, CollectionRepository, ContractInput, ContractRarities, CraftOptions, FreeSpinUsedError, GambleSummary, GradingInput, InsufficientDustError, nextStarCost } from './collection.repository';
+import { addDays, freeIsPremium, GambleMode, GambleSpin, pickSegment, SPIN_COST, WHEELS } from '../economy/gamble';
+import { madridDay } from '../economy/limits';
 import { GRADING_CONFIG } from '../grading/grading-config';
 import { Grading, gradingBlock, rollGrade, subgradesFor } from '../grading/grading';
 import { contractFree } from '../economy/contract';
@@ -9,6 +11,8 @@ import { ShopTarget, shopKey } from '../economy/shop';
 
 const WALLET_KEY = 'wallet';
 const SHOP_KEY = 'shop';
+const GAMBLE_KEY = 'gamble-spins';
+const bonusKey = (day: string) => `pack-bonus-${day}`;
 const CONTRACT_FLOATS_KEY = 'contract-floats';
 const GOLDEN_KEY = 'golden';
 const GRADINGS_KEY = 'gradings';
@@ -364,5 +368,58 @@ export class IndexedDbCollectionRepository extends CollectionRepository {
 
   async getContractFloats(): Promise<Record<string, number>> {
     return readJson<Record<string, number>>(await this.db.meta.get(CONTRACT_FLOATS_KEY), {});
+  }
+
+  // ── Ruleta (solo en este dispositivo: modo demo / sin cuenta) ──
+  override async packBonusToday(): Promise<number> {
+    return readJson<number>(await this.db.meta.get(bonusKey(madridDay())), 0);
+  }
+
+  async gambleSummary(sinceMs: number): Promise<GambleSummary> {
+    const all = readJson<GambleSpin[]>(await this.db.meta.get(GAMBLE_KEY), []);
+    const day = madridDay();
+    const from = addDays(day, -13);
+    return {
+      day,
+      freeUsed: all.some((sp) => sp.mode === 'gratis' && sp.day === day),
+      days: [...new Set(all.filter((sp) => sp.day >= from).map((sp) => sp.day))],
+      levels: all.filter((sp) => sp.at >= sinceMs).reduce((n, sp) => n + (WHEELS[sp.wheel][sp.seg]?.reward.levels ?? 0), 0),
+      recent: [...all].sort((a, b) => b.at - a.at).slice(0, 20),
+    };
+  }
+
+  gambleSpin(mode: GambleMode, qty: 1 | 5): Promise<{ spins: GambleSpin[]; dust: number }> {
+    return this.db.transaction('rw', this.db.meta, async () => {
+      const day = madridDay();
+      const all = readJson<GambleSpin[]>(await this.db.meta.get(GAMBLE_KEY), []);
+      const wallet = readWallet(await this.db.meta.get(WALLET_KEY));
+      let wheel: 'normal' | 'premium' = mode === 'premium' ? 'premium' : 'normal';
+      if (mode === 'gratis') {
+        if (qty !== 1) throw new Error('Tirada no válida');
+        if (all.some((sp) => sp.mode === 'gratis' && sp.day === day)) throw new FreeSpinUsedError();
+        if (freeIsPremium(new Set(all.map((sp) => sp.day)), day)) wheel = 'premium';
+      } else {
+        const cost = SPIN_COST[mode] * qty;
+        if (wallet.dust < cost) throw new InsufficientDustError();
+        wallet.dust -= cost;
+      }
+      const inv = readJson<Record<string, number>>(await this.db.meta.get(SHOP_KEY), {});
+      let bonus = readJson<number>(await this.db.meta.get(bonusKey(day)), 0);
+      const spins: GambleSpin[] = [];
+      for (let i = 0; i < qty; i++) {
+        const seg = pickSegment(WHEELS[wheel], Math.random());
+        const r = WHEELS[wheel][seg].reward;
+        if (r.dust) wallet.dust += r.dust;
+        if (r.pack) inv[r.pack] = (inv[r.pack] ?? 0) + 1;
+        if (r.bonus) bonus = Math.min(100_000, bonus + r.bonus);
+        const at = Date.now() + i;
+        spins.push({ id: `l${at}-${i}`, day, mode, wheel, seg, at });
+      }
+      await this.db.meta.put({ key: WALLET_KEY, value: JSON.stringify(wallet) });
+      await this.db.meta.put({ key: SHOP_KEY, value: JSON.stringify(inv) });
+      await this.db.meta.put({ key: bonusKey(day), value: JSON.stringify(bonus) });
+      await this.db.meta.put({ key: GAMBLE_KEY, value: JSON.stringify([...all, ...spins].slice(-2000)) });
+      return { spins, dust: wallet.dust };
+    });
   }
 }

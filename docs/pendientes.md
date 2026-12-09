@@ -107,6 +107,10 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
 
 ## QA del 09-12-2026 (antes del jueves)
 
+- [ ] **Sin aplicar** (pedir permiso): `20261220000000_gamble.sql` (ruleta «Gambling»: tabla `gamble_spins`,
+  `gamble_spin`, `gamble_summary`, `gamble_feed`). Sin ella, con cuenta la ruleta sale con «No se pudo cargar»;
+  en demo funciona en local. Probabilidades pendientes de que el usuario las confirme.
+
 - [x] **Aplicada** en producción el 09-12-2026 (con OK): `20261219000000_lego_no_trade.sql` (LEGO fuera de cambios y mercadillo en el servidor; en la app ya está).
 
 - [x] Arreglado en cliente: tira de sets de LEGO montada sobre las pestañas en el móvil, «Cine · Cine»/«LEGO · LEGO»

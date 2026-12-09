@@ -29,6 +29,7 @@ import { SeasonService } from './core/economy/season.service';
 import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
 import { SocialAlertsService } from './core/social/social-alerts.service';
+import { GambleService } from './core/economy/gamble.service';
 import { GradingService } from './core/grading/grading.service';
 import { LegoBuildsService } from './core/data/lego-builds.service';
 import { HitBoostsService } from './core/economy/hit-boosts.service';
@@ -56,6 +57,8 @@ interface NavItem {
   badge?: number;
   /** Etiqueta en el menú (contador o aviso). */
   tag?: { text: string; sr: string; kind: 'alert' | 'new' };
+  /** Punto dorado (algo listo, p. ej. la tirada gratis): texto para el lector de pantalla. */
+  dot?: string;
 }
 
 interface NavGroup {
@@ -76,6 +79,7 @@ const ICONS = {
   shop: 'M6 3h12l-1 4H7zM7 7v14h10V7M9 12h6',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
   contract: 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16c1.5-1.6 2.6-1.6 3.2 0s1.6 1.4 2.8-.2',
+  wheel: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 15a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 5v6M12 15v6M4 13h6M14 13h6M10 1.5h4L12 4z',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   cog: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
   trade: 'M7 7h13l-3-3M17 17H4l3 3',
@@ -242,6 +246,7 @@ const ICONS = {
                 @if (item.tag; as t) {
                   <span class="nav-tag" [class.nav-tag--new]="t.kind === 'new'">{{ t.text }}<span class="sr-only">{{ t.sr }}</span></span>
                 }
+                @if (item.dot) { <i class="gold-dot nav-dot" aria-hidden="true"></i><span class="sr-only">{{ item.dot }}</span> }
               </a>
             }
           }
@@ -275,6 +280,7 @@ const ICONS = {
           <span class="tabbar__icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
             @if (item.badge) { <span class="tabbar__badge num">{{ item.badge }}<span class="sr-only"> pendientes</span></span> }
+            @else if (item.dot) { <i class="gold-dot tabbar__dot" aria-hidden="true"></i><span class="sr-only">{{ item.dot }}</span> }
           </span>
           <span>{{ item.label }}</span>
         </a>
@@ -735,6 +741,24 @@ const ICONS = {
       background: rgb(255 122 122 / 0.15);
       color: #ff9c9c;
     }
+    .gold-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dust);
+      box-shadow:
+        0 0 0 3px rgb(247 215 116 / 0.18),
+        0 0 10px var(--dust);
+      flex: none;
+    }
+    .nav-dot {
+      margin-left: auto;
+    }
+    .tabbar__dot {
+      position: absolute;
+      top: 2px;
+      right: 10px;
+    }
     .nav-tag--new {
       background: color-mix(in srgb, var(--dust) 15%, transparent);
       color: var(--dust);
@@ -1039,11 +1063,13 @@ export class App {
     const pending = social ? this.trades.incomingPending() : 0;
     const claimable = this.season.claimable().length;
     const missionsReady = this.missions.claimableCount();
+    const spinReady = this.gamble.freeReady();
     const items: NavItem[] = [
-      { label: 'Juegos', icon: ICONS.games, group: 'play', path: '/', exact: true, tab: 1 },
+      { label: 'Juegos', icon: ICONS.games, group: 'play', path: '/', exact: true, tab: 1, ...(spinReady ? { dot: ', tirada gratis lista' } : {}) },
       { label: 'Inventario', icon: ICONS.inv, group: 'play', path: '/inventario', tab: 2 },
       { label: 'Buscar cartas', icon: ICONS.search, group: 'play', path: '/buscar' },
       { label: 'Contratos', icon: ICONS.contract, group: 'play', path: '/contratos' },
+      { label: 'Gambling', icon: ICONS.wheel, group: 'play', path: '/gambling', ...(spinReady ? { dot: ': tirada gratis lista' } : {}) },
     ];
     // Vitrina (08-12-2026): sets de LEGO montados y lo que vaya entrando; en pruebas, solo el admin.
     if (this.auth.isAdmin()) items.splice(2, 0, { label: 'Vitrina', icon: ICONS.shelf, group: 'play', path: '/vitrina' });
@@ -1186,6 +1212,7 @@ export class App {
   protected readonly navigating = signal(false);
 
   private readonly socialAlerts = inject(SocialAlertsService);
+  private readonly gamble = inject(GambleService);
 
   /** Los avisos grandes (nivel, tasación lista, misión, colección subida) se van solos: así no se quedan fijos ni se tapan. */
   private autoDismiss<T>(notice: () => T | null | undefined, dismiss: () => void, ms = 7000): void {
@@ -1231,6 +1258,8 @@ export class App {
         // Misiones: el catálogo de lo empezado se carga sin prisa (está en caché del service worker), para el contador
         // del menú y el aviso de «¡Misión completada!» al abrir sobres.
         setTimeout(() => void this.missions.ensureLoaded(), 8000);
+        // Ruleta: para el punto dorado de la tirada gratis (menú y pestaña Juegos).
+        setTimeout(() => void this.gamble.ensureLoaded().catch(() => undefined), 3000);
         // Contador de cambios por responder (pestaña Social y "Cambios" del menú).
         if (this.socialEnabled) void this.trades.load().catch(() => undefined);
         // Avisos de Social en tiempo real (cambios, duelos, ventas del mercadillo) estés donde estés.

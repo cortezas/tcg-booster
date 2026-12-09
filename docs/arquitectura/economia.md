@@ -362,6 +362,31 @@ Diseño: https://claude.ai/artifact/5ZW3B9ugrv8dZuaA1WQsNs (páginas «Tasación
   «Me faltan» (de la más barata a la más cara, coste de fabricar y «Ver» → `/<juego>/<exp>?carta=<id>`, que abre su
   ficha) y «Tengo». Pantalla de premio con sello y `aria-live`.
 
+### Ruleta «Gambling» (09-12-2026; `core/economy/gamble.ts`, `gamble.service.ts`, `features/gamble`, ruta `/gambling`)
+
+Diseño de Claude Design (lienzo «Gambling»). Entrada en el menú (Jugar, debajo de Contratos) con punto dorado cuando
+la gratis del día está lista (también en la pestaña Juegos del móvil).
+
+- **Tiradas**: 1 gratis al día (día de Madrid), normal ✦ 2.500 y premium ✦ 10.000; ×5 solo con polvo. El domingo la
+  gratis es premium si has tirado de lunes a sábado (`freeIsPremium`).
+- **Ruedas** (`WHEELS`, 12 casillas cada una, ancho = probabilidad). Normal: jackpot «Sobre Leyenda + ✦ 50.000» (1 %).
+  Premium: jackpot «Comodín estelar + ✦ 50.000» (2 %), sin premios flojos. **La tabla está duplicada en
+  `gamble_spin` (SQL)**: si cambias una, cambia la otra (mismo orden de casillas).
+- **Premios**, con sistemas que ya existían: polvo → `wallets`; sobres → `shop_packs` sin expansión (se abren donde
+  quieras desde «Tus sobres» de la tienda; `shop_use` y `ShopService.use` gastan primero el de la expansión y luego
+  el genérico); «+N sobres para hoy» → `pack_daily_bonus`; niveles del pase → XP extra (`SeasonService.gambleLevels`,
+  suma `levelCost` de los niveles siguientes); comodines de carta → `season_claims` con `season = 'ruleta'`
+  (se canjean en el pase como los demás).
+- **Servidor decide**: `gamble_spin(p_mode, p_qty)` cobra, elige con `random()`, da el premio y guarda la tirada;
+  el cliente solo anima la rueda hasta esa casilla. En demo (`IndexedDbCollectionRepository`) se tira en local.
+  `gamble_summary` (racha, gratis usada, niveles de la temporada, últimas 20) y `gamble_feed` (premios gordos de los
+  demás, 14 días).
+- **Animación**: `requestAnimationFrame` fuera de Angular; 6 vueltas en 6,6 s (×5: 3 vueltas en 2,4 s cada una),
+  desenfoque si va rápida, «tic» del puntero y vibración al pasar casillas despacio. Casi-premio: las vecinas del
+  jackpot se paran pegadas a él. Revelado según rareza: flojo (tarjeta abajo), bueno (la casilla vuela y sale la
+  tarjeta grande) o jackpot (rayos, confeti, contador). Reducir movimiento: 1 vuelta en 450 ms y fundidos.
+- El historial no enseña la tirada hasta que la rueda para (no destripa el premio).
+
 ### Auditoría de trampas (05-12-2026)
 
 Producción revisada: las cartas de cada usuario cuadran con sus sobres (+ comprados, cambios, mercadillo), nadie ha

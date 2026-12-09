@@ -189,6 +189,12 @@ export class CollectionService {
   }
 
   // ── Tienda: el polvo baja al comprar ──
+  /** Vuelve a leer el límite de sobres de hoy (p. ej. tras ganar sobres extra en la ruleta). */
+  refreshPackLimit(): void {
+    this._packsToday.set(null);
+    void this.packsLeftToday();
+  }
+
   setWallet(wallet: Wallet): void {
     this._wallet.set(wallet);
   }

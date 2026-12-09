@@ -5,6 +5,7 @@ import { digestOf, OpeningDigest } from '../economy/opening-digest';
 import type { LocalImportResult } from './local-import';
 import type { ShopTarget } from '../economy/shop';
 import type { Grading } from '../grading/grading';
+import type { GambleFeedItem, GambleMode, GambleSpin } from '../economy/gamble';
 
 /** Fabricar con el valor de su expansión: la rareza (servidor) y el precio ya calculado (local). */
 export interface CraftOptions {
@@ -175,6 +176,33 @@ export abstract class CollectionRepository {
   abstract getGolden(): Promise<Record<string, number>>;
   /** Sube un nivel de estrellas (se gastan todas las copias que pide el nivel menos una, normales primero). */
   abstract fuseGolden(cardId: string): Promise<CollectionEntry>;
+
+  // ── Ruleta (Gambling) ──
+  /** Lo tuyo: últimas 20 tiradas, días con tirada (racha), gratis de hoy gastada y niveles del pase ganados desde `sinceMs`. */
+  abstract gambleSummary(sinceMs: number): Promise<GambleSummary>;
+  /** Tira (`qty` 1 o 5). Cobra y entrega los premios. Lanza `InsufficientDustError` si no llega el polvo. */
+  abstract gambleSpin(mode: GambleMode, qty: 1 | 5): Promise<{ spins: GambleSpin[]; dust: number }>;
+  /** Premios gordos de otros jugadores (sin cuenta, ninguno). */
+  gambleFeed(): Promise<GambleFeedItem[]> {
+    return Promise.resolve([]);
+  }
+}
+
+export interface GambleSummary {
+  /** Día de Madrid del servidor. */
+  day: string;
+  freeUsed: boolean;
+  /** Días (Madrid) con alguna tirada en las dos últimas semanas. */
+  days: string[];
+  levels: number;
+  recent: GambleSpin[];
+}
+
+/** Ya has usado la tirada gratis de hoy. */
+export class FreeSpinUsedError extends Error {
+  constructor() {
+    super('Ya has usado la tirada gratis de hoy.');
+  }
 }
 
 /** Copias que hacen falta para la dorada (se gastan todas menos una: la carta sigue en la colección). */
