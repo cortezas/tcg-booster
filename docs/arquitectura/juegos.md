@@ -529,6 +529,11 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 
 ### LEGO (colección, solo admin, 08-12-2026; montaje en `features/bloques`, ruta `/montar/:set`)
 
+- **Pasos (10-12-2026)**: ningún paso pasa de ~20 piezas. Muchos `.mpd` de OMR traen pocos `0 STEP` (TIE Interceptor:
+  647 de 694 piezas en el último de 9) o ninguno (36 de 182 modelos tenían algún paso de más de 40). Los pasos de más de
+  40 piezas se parten de abajo arriba (`splitBigSteps`) y los inventados ya no tienen tope de 30 (la Estrella de la
+  Muerte II, 3.457 piezas, iba a ~115 por paso; ahora 173 pasos). El progreso se guarda por pieza: no se pierde.
+
 - Colección como cualquier otra: juego `lego` (categoría «Juguetes», `adminOnly`, placa roja propia en la tarjeta de
   Juegos), `LegoAdapter` (TCGCSV). `npx tsx scripts/generate-bloques.ts` genera `src/assets/data/lego/` (una expansión
   por tema grande, 11 en total y 182 sets / 1.401 bolsas: **Star Wars clásico** 34, **Star Wars · Nuevas eras** 31,

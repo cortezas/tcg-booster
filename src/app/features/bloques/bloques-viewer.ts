@@ -7,7 +7,8 @@
  * - **Montarlo tú** (`startBuild`, `tryPlace`): en cada paso salen las piezas que tocan (`tray`) y su silueta en el
  *   modelo; arrastras una pieza y, si la sueltas cerca de su sitio, encaja.
  *
- * Pasos: los del propio modelo (`0 STEP`, como el manual); si no trae, se inventan de abajo arriba por altura.
+ * Pasos: los del propio modelo (`0 STEP`, como el manual; los de más de 40 piezas se parten, `splitBigSteps`); si no
+ * trae, se inventan de abajo arriba por altura.
  * three.js solo se carga aquí, con `import()` dinámico (no pesa en el resto de la app).
  */
 import type * as THREE from 'three';
@@ -88,11 +89,36 @@ export interface BloquesViewer {
   dispose(): void;
 }
 
-/** Pasos inventados cuando el modelo no trae: ~1 por cada 6 piezas, entre 6 y 30. */
+/** Máximo de piezas en un paso del modelo; si trae más, se parte por alturas en pasos de ~`SPLIT_SIZE`. */
+export const MAX_STEP_PIECES = 40;
+export const SPLIT_SIZE = 20;
+
+/**
+ * Parte los pasos del modelo demasiado grandes: algunos .mpd traen pocos `0 STEP` y el último tenía casi todo el set
+ * (TIE Interceptor: 647 de 694 piezas en el paso 9 de 9). Cada uno se divide de abajo arriba. Devuelve claves
+ * ordenables (paso × 1000 + subpaso).
+ */
+export function splitBigSteps(raw: number[], heights: number[]): number[] {
+  const byStep = new Map<number, number[]>();
+  raw.forEach((s, i) => byStep.set(s, [...(byStep.get(s) ?? []), i]));
+  const out = raw.map((s) => s * 1000);
+  for (const [s, idxs] of byStep) {
+    if (idxs.length <= MAX_STEP_PIECES) continue;
+    const sub = Math.ceil(idxs.length / SPLIT_SIZE);
+    const order = [...idxs].sort((a, b) => heights[a] - heights[b]);
+    order.forEach((i, k) => (out[i] = s * 1000 + Math.min(sub - 1, Math.floor((k / idxs.length) * sub))));
+  }
+  return out;
+}
+
+/**
+ * Pasos inventados cuando el modelo no trae: ~1 por cada 6 piezas, entre 6 y 30; en los grandes, los que hagan falta
+ * para no pasar de `SPLIT_SIZE` por paso (con 30 como máximo, el de 3.457 piezas salía a ~115 por paso).
+ */
 export function syntheticSteps(heights: number[]): number[] {
   const n = heights.length;
   if (!n) return [];
-  const steps = Math.max(6, Math.min(30, Math.round(n / 6)));
+  const steps = Math.max(6, Math.min(30, Math.round(n / 6)), Math.ceil(n / SPLIT_SIZE));
   const order = heights.map((h, i) => [h, i] as const).sort((a, b) => a[0] - b[0]);
   const out = new Array<number>(n);
   order.forEach(([, i], k) => (out[i] = Math.min(steps - 1, Math.floor((k / n) * steps))));
@@ -173,7 +199,12 @@ export async function createBloquesViewer(canvas: HTMLCanvasElement, url: string
   const official = (model.userData['numBuildingSteps'] ?? 1) > 1;
   const centers = groups.map((g) => new T.Box3().setFromObject(g).getCenter(new T.Vector3()));
   const synth = official ? [] : syntheticSteps(centers.map((c) => c.y));
-  const raw = groups.map((g, i) => (official ? (g.userData['buildingStep'] as number) : synth[i]));
+  const raw = official
+    ? splitBigSteps(
+        groups.map((g) => g.userData['buildingStep'] as number),
+        centers.map((c) => c.y),
+      )
+    : synth;
   const uniq = [...new Set(raw)].sort((a, b) => a - b);
   const idx = new Map(uniq.map((s, i) => [s, i]));
   const drop = size.y * 0.6 + 40;
