@@ -142,7 +142,7 @@ guardados en el dispositivo.
 - `app-duel-sheet` (`duel-sheet.component.*`): la hoja de retar sale de la pestaña Duelos y se reutiliza aquí con
   `fixed` (sin elegir amigo, cabecera «Retar a {nombre}»).
 
-### Polvo en los cambios (10-12-2026; rama `claude/trade-dust`, migración `20261222000000_trade_dust.sql` sin aplicar)
+### Polvo en los cambios (10-12-2026; en producción desde el 10-12-2026)
 
 Por qué: el Mercadillo casi no se usa (32 ventas en 10 días; lo que queda en venta pide de mediana 25.000) y los cambios
 sí (59 aceptados). En vez de cobrar o limitar los cambios, se puede meter polvo: «mi carta + 2.000 por la tuya».

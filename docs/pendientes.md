@@ -107,8 +107,9 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
 
 ## Polvo en los cambios (10-12-2026, rama `claude/trade-dust`, DESPUÉS de la presentación)
 
-- [ ] Aplicar `20261222000000_trade_dust.sql` en producción (pedir permiso).
-- [ ] Fusionar `claude/trade-dust` en `admin`, probar un cambio con polvo entre dos cuentas de prueba y subir.
+- [x] `20261222000000_trade_dust.sql` aplicada en producción el 10-12 a las 20:40 (con `db query -f`, como las de la v3: el historial de migraciones no las tiene apuntadas, NO usar `db push`).
+- [x] Subido a `admin` y `main` el 10-12 junto a la v3.
+- [ ] Probar un cambio con polvo de verdad entre dos cuentas.
 - Después, si se quiere: tope de precio 2× el sugerido y caducidad de 3 días en el Mercadillo, aviso de «una carta que
   te falta está a la venta» y misiones de mercadillo (ver `docs/arquitectura/social.md` → Polvo en los cambios).
 
