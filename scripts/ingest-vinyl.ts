@@ -266,94 +266,95 @@ const GENRES: { slug: string; name: string; artists: string[]; eps?: boolean }[]
   {
     slug: 'pop',
     name: 'Pop',
-    artists: ['Michael Jackson', 'Madonna', 'Taylor Swift', 'Lady Gaga', 'Rihanna', 'Beyoncé', 'Dua Lipa', 'The Weeknd', 'Billie Eilish', 'Bruno Mars', 'Adele', 'Whitney Houston', 'ABBA', 'Ed Sheeran', 'Harry Styles', 'Ariana Grande', 'Katy Perry', 'Britney Spears', 'Justin Bieber', 'Sabrina Carpenter', 'Olivia Rodrigo', 'Elton John'],
+    artists: ['Michael Jackson', 'Madonna', 'Taylor Swift', 'Lady Gaga', 'Rihanna', 'Beyoncé', 'Dua Lipa', 'The Weeknd', 'Billie Eilish', 'Bruno Mars', 'Adele', 'Whitney Houston', 'ABBA', 'Ed Sheeran', 'Harry Styles', 'Ariana Grande', 'Katy Perry', 'Britney Spears', 'Justin Bieber', 'Sabrina Carpenter', 'Olivia Rodrigo', 'Elton John', 'Lana Del Rey', 'Miley Cyrus', 'Doja Cat', 'Lorde', 'Sia', 'George Michael', 'Robbie Williams', 'Charli xcx'],
   },
   {
     slug: 'rock-clasico',
     name: 'Rock clásico',
-    artists: ['Queen', 'The Beatles', 'The Rolling Stones', 'Led Zeppelin', 'Pink Floyd', 'David Bowie', 'AC/DC', 'Fleetwood Mac', 'The Doors', 'Jimi Hendrix', 'Bruce Springsteen', 'Eagles', 'Dire Straits', 'Bon Jovi', "Guns N' Roses", 'U2', 'The Who', 'Elvis Presley', 'Prince'],
+    artists: ['Queen', 'The Beatles', 'The Rolling Stones', 'Led Zeppelin', 'Pink Floyd', 'David Bowie', 'AC/DC', 'Fleetwood Mac', 'The Doors', 'Jimi Hendrix', 'Bruce Springsteen', 'Eagles', 'Dire Straits', 'Bon Jovi', "Guns N' Roses", 'U2', 'The Who', 'Elvis Presley', 'Prince', 'The Police', 'Aerosmith', 'Deep Purple', 'Lynyrd Skynyrd', 'The Beach Boys', 'KISS', 'Santana', 'Van Halen'],
   },
   {
     slug: 'rock-alternativo',
     name: 'Rock alternativo e indie',
-    artists: ['Nirvana', 'Radiohead', 'Oasis', 'Coldplay', 'Arctic Monkeys', 'Linkin Park', 'Red Hot Chili Peppers', 'Foo Fighters', 'Pearl Jam', 'The Killers', 'Muse', 'Green Day', 'The Strokes', 'Imagine Dragons', 'Blur', 'The Cure', 'R.E.M.', 'Tame Impala'],
+    artists: ['Nirvana', 'Radiohead', 'Oasis', 'Coldplay', 'Arctic Monkeys', 'Linkin Park', 'Red Hot Chili Peppers', 'Foo Fighters', 'Pearl Jam', 'The Killers', 'Muse', 'Green Day', 'The Strokes', 'Imagine Dragons', 'Blur', 'The Cure', 'R.E.M.', 'Tame Impala', 'Kings of Leon', 'The Smiths', 'Depeche Mode', 'Pixies', 'Florence + The Machine', 'Twenty One Pilots', 'Franz Ferdinand', 'Gorillaz'],
   },
   {
     slug: 'metal',
     name: 'Metal',
-    artists: ['Metallica', 'Iron Maiden', 'Black Sabbath', 'Slipknot', 'System Of A Down', 'Megadeth', 'Judas Priest', 'Rammstein', 'Avenged Sevenfold', 'Pantera', 'Ghost', 'Gojira', 'Motörhead', 'Korn', 'Bring Me The Horizon'],
+    artists: ['Metallica', 'Iron Maiden', 'Black Sabbath', 'Slipknot', 'System Of A Down', 'Megadeth', 'Judas Priest', 'Rammstein', 'Avenged Sevenfold', 'Pantera', 'Ghost', 'Gojira', 'Motörhead', 'Korn', 'Bring Me The Horizon', 'Slayer', 'Dream Theater', 'Tool', 'Deftones', 'Lamb of God', 'Mastodon', 'Sepultura', 'Dio'],
   },
   {
     slug: 'hip-hop',
     name: 'Hip-hop y rap',
-    artists: ['Eminem', 'Kendrick Lamar', 'Drake', 'Kanye West', 'Travis Scott', 'JAY-Z', '2Pac', 'The Notorious B.I.G.', 'Nas', 'Snoop Dogg', '50 Cent', 'Dr. Dre', 'OutKast', 'J. Cole', 'Tyler, The Creator', 'Post Malone', 'Mac Miller'],
+    artists: ['Eminem', 'Kendrick Lamar', 'Drake', 'Kanye West', 'Travis Scott', 'JAY-Z', '2Pac', 'The Notorious B.I.G.', 'Nas', 'Snoop Dogg', '50 Cent', 'Dr. Dre', 'OutKast', 'J. Cole', 'Tyler, The Creator', 'Post Malone', 'Mac Miller', 'A Tribe Called Quest', 'Wu-Tang Clan', 'Lil Wayne', 'Nicki Minaj', 'Cardi B', 'Run-DMC', 'Beastie Boys', 'Missy Elliott'],
   },
   {
     slug: 'latino',
     name: 'Latino y reguetón',
-    artists: ['Bad Bunny', 'KAROL G', 'Shakira', 'J Balvin', 'Daddy Yankee', 'Rauw Alejandro', 'Ozuna', 'Feid', 'Anuel AA', 'Myke Towers', 'Peso Pluma', 'Maluma', 'Romeo Santos', 'Ricky Martin', 'Juanes', 'Marc Anthony', 'Don Omar', 'Wisin & Yandel'],
+    artists: ['Bad Bunny', 'KAROL G', 'Shakira', 'J Balvin', 'Daddy Yankee', 'Rauw Alejandro', 'Ozuna', 'Feid', 'Anuel AA', 'Myke Towers', 'Peso Pluma', 'Maluma', 'Romeo Santos', 'Ricky Martin', 'Juanes', 'Marc Anthony', 'Don Omar', 'Wisin & Yandel', 'Juan Luis Guerra', 'Carlos Vives', 'Luis Fonsi', 'Nicky Jam', 'Sech', 'Becky G', 'Camilo', 'Selena', 'Arcángel', 'De La Ghetto', 'Tito El Bambino', 'Farruko', 'Zion & Lennox', 'Plan B', 'Jhayco', 'Manuel Turizo', 'Lunay', 'Lenny Tavárez', 'Bryant Myers', 'Jowell & Randy', 'Yandel', 'Tego Calderón', 'Ivy Queen', 'Natti Natasha', 'Anitta', 'Ñengo Flow', 'Blessd', 'Ryan Castro', 'Young Miko', 'Wisin', 'Eladio Carrión', 'Jay Wheeler'],
   },
   {
     slug: 'espanola',
     name: 'Música española',
-    artists: ['ROSALÍA', 'Alejandro Sanz', 'Héroes Del Silencio', 'Mecano', 'Estopa', 'Extremoduro', 'Fito & Fitipaldis', 'La Oreja de Van Gogh', 'Melendi', 'Joaquín Sabina', 'Vetusta Morla', 'Aitana', 'C. Tangana', 'Pablo Alborán', 'Quevedo', 'El Canto del Loco', 'Amaral', 'Leiva', 'Raphael', 'Love of Lesbian'],
+    artists: ['ROSALÍA', 'Alejandro Sanz', 'Héroes Del Silencio', 'Mecano', 'Estopa', 'Extremoduro', 'Fito & Fitipaldis', 'La Oreja de Van Gogh', 'Melendi', 'Joaquín Sabina', 'Vetusta Morla', 'Aitana', 'C. Tangana', 'Pablo Alborán', 'Quevedo', 'El Canto del Loco', 'Amaral', 'Leiva', 'Raphael', 'Love of Lesbian', 'Manolo García', 'Bunbury', 'Dani Martín', 'Antonio Orozco', 'David Bisbal', 'Malú', 'Pereza', 'Izal'],
   },
   {
     slug: 'electronica',
     name: 'Electrónica',
-    artists: ['Daft Punk', 'Avicii', 'Calvin Harris', 'David Guetta', 'The Chemical Brothers', 'deadmau5', 'Skrillex', 'Swedish House Mafia', 'Martin Garrix', 'Justice', 'Disclosure', 'Kygo', 'Fred again..', 'The Prodigy', 'Moby', 'Aphex Twin', 'Massive Attack'],
+    artists: ['Daft Punk', 'Avicii', 'Calvin Harris', 'David Guetta', 'The Chemical Brothers', 'deadmau5', 'Skrillex', 'Swedish House Mafia', 'Martin Garrix', 'Justice', 'Disclosure', 'Kygo', 'Fred again..', 'The Prodigy', 'Moby', 'Aphex Twin', 'Massive Attack', 'Kraftwerk', 'Jean-Michel Jarre', 'Fatboy Slim', 'Zedd', 'Marshmello', 'Tiësto', 'Underworld', 'Röyksopp'],
   },
   {
     slug: 'rnb-soul',
     name: 'R&B y soul',
-    artists: ['Amy Winehouse', 'Stevie Wonder', 'Marvin Gaye', 'Aretha Franklin', 'Frank Ocean', 'SZA', 'Alicia Keys', 'Usher', 'Earth, Wind & Fire', 'James Brown', 'Lauryn Hill', 'Erykah Badu', 'Childish Gambino', 'Daniel Caesar', 'Mariah Carey', 'Janet Jackson'],
+    artists: ['Amy Winehouse', 'Stevie Wonder', 'Marvin Gaye', 'Aretha Franklin', 'Frank Ocean', 'SZA', 'Alicia Keys', 'Usher', 'Earth, Wind & Fire', 'James Brown', 'Lauryn Hill', 'Erykah Badu', 'Childish Gambino', 'Daniel Caesar', 'Mariah Carey', 'Janet Jackson', 'Otis Redding', 'Sade', 'Al Green', 'Bill Withers', 'H.E.R.', 'Brandy', 'TLC', "Destiny's Child"],
   },
   {
     slug: 'jazz-blues-reggae',
     name: 'Jazz, blues y reggae',
-    artists: ['Miles Davis', 'John Coltrane', 'Frank Sinatra', 'Nina Simone', 'Ella Fitzgerald', 'Louis Armstrong', 'B.B. King', 'Bob Marley & The Wailers', 'Ray Charles', 'Billie Holiday', 'Norah Jones', 'Chet Baker', 'Etta James', 'Dave Brubeck', 'Peter Tosh'],
+    artists: ['Miles Davis', 'John Coltrane', 'Frank Sinatra', 'Nina Simone', 'Ella Fitzgerald', 'Louis Armstrong', 'B.B. King', 'Bob Marley & The Wailers', 'Ray Charles', 'Billie Holiday', 'Norah Jones', 'Chet Baker', 'Etta James', 'Dave Brubeck', 'Peter Tosh', 'Duke Ellington', 'Herbie Hancock', 'Thelonious Monk', 'Muddy Waters', 'Stevie Ray Vaughan', 'Jimmy Cliff', 'Toots & The Maytals', 'Diana Krall'],
   },
   // 08-12-2026: géneros nuevos (al final, para no mover las rarezas de los que ya había).
   {
     slug: 'movida',
     name: 'La Movida y pop-rock español',
-    artists: ['Hombres G', 'Radio Futura', 'Nacha Pop', 'Los Secretos', 'Loquillo', 'Siniestro Total', 'Gabinete Caligari', 'Duncan Dhu', 'Alaska y Dinarama', 'El Último de la Fila', 'Los Rodríguez', 'Celtas Cortos', 'Barricada', 'Rosendo', 'Los Suaves', 'Platero y Tú', 'Ilegales', 'La Unión'],
+    artists: ['Hombres G', 'Radio Futura', 'Nacha Pop', 'Los Secretos', 'Loquillo', 'Siniestro Total', 'Gabinete Caligari', 'Duncan Dhu', 'Alaska y Dinarama', 'El Último de la Fila', 'Los Rodríguez', 'Celtas Cortos', 'Barricada', 'Rosendo', 'Los Suaves', 'Platero y Tú', 'Ilegales', 'La Unión', 'Burning', 'Golpes Bajos', 'Danza Invisible', 'Los Ronaldos', 'Los Planetas', 'La Guardia', 'Tequila', 'Mikel Erentxun'],
   },
   {
     slug: 'flamenco-rumba',
     name: 'Flamenco y rumba',
-    artists: ['Camarón de la Isla', 'Paco de Lucía', 'Lola Flores', 'Rocío Jurado', 'Isabel Pantoja', 'Niña Pastori', 'Ketama', 'Los Chichos', 'Las Grecas', 'Diego El Cigala', 'Estrella Morente', 'Enrique Morente', 'Kiko Veneno', 'Rosario', 'Los Delinqüentes', 'Pata Negra', 'Remedios Amaya', 'Tomatito'],
+    artists: ['Camarón de la Isla', 'Paco de Lucía', 'Lola Flores', 'Rocío Jurado', 'Isabel Pantoja', 'Niña Pastori', 'Ketama', 'Los Chichos', 'Las Grecas', 'Diego El Cigala', 'Estrella Morente', 'Enrique Morente', 'Kiko Veneno', 'Rosario', 'Los Delinqüentes', 'Pata Negra', 'Remedios Amaya', 'Tomatito', 'Peret', 'Gipsy Kings', 'El Barrio', 'Raimundo Amador', 'Vicente Amigo', 'Chambao', 'Miguel Poveda', 'Ojos de Brujo'],
   },
   {
     slug: 'urbano-espanol',
     name: 'Urbano español',
-    artists: ['Rels B', 'Bad Gyal', 'Lola Indigo', 'Saiko', 'Morad', 'Recycled J', 'Natos y Waor', 'Kidd Keo', 'Yung Beef', 'Dellafuente', 'Cruz Cafuné', 'Delaossa', 'Mora', 'Hens', 'Ana Mena', 'Mala Rodríguez', 'Bejo', 'SFDK'],
+    artists: ['Rels B', 'Bad Gyal', 'Lola Indigo', 'Saiko', 'Morad', 'Recycled J', 'Natos y Waor', 'Kidd Keo', 'Yung Beef', 'Dellafuente', 'Cruz Cafuné', 'Delaossa', 'Mora', 'Hens', 'Ana Mena', 'Mala Rodríguez', 'Bejo', 'SFDK', 'Omar Montes', 'Ayax y Prok', 'Kase.O', 'Nathy Peluso', 'Rojuu', 'Dano', 'Juancho Marqués', 'Rayden', 'Violadores del Verso', 'Nach', 'ToteKing', 'Hard GZ', 'Foyone', 'Arkano', 'Porta', 'El Chojin', 'Haze', 'Shotta', 'Sho-Hai', 'Falsalarma', 'Cecilio G', 'Al Safir', 'Beny Jr', 'Ergo Pro', 'Xhelazz', 'Lírico', 'Zatu', 'Juaninacka'],
   },
   {
     slug: 'kpop',
     name: 'K-pop',
     eps: true,
-    artists: ['BTS', 'BLACKPINK', 'TWICE', 'Stray Kids', 'SEVENTEEN', 'EXO', 'BIGBANG', 'NewJeans', 'aespa', 'IVE', 'LE SSERAFIM', 'ATEEZ', 'ENHYPEN', 'TOMORROW X TOGETHER', 'Red Velvet', 'ITZY', 'NCT 127', 'Jung Kook'],
+    artists: ['BTS', 'BLACKPINK', 'TWICE', 'Stray Kids', 'SEVENTEEN', 'EXO', 'BIGBANG', 'NewJeans', 'aespa', 'IVE', 'LE SSERAFIM', 'ATEEZ', 'ENHYPEN', 'TOMORROW X TOGETHER', 'Red Velvet', 'ITZY', 'NCT 127', 'Jung Kook', 'BABYMONSTER', '(G)I-DLE', 'MAMAMOO', 'SHINee', "Girls' Generation", 'ZEROBASEONE', 'RIIZE', 'Jimin'],
   },
   {
     slug: 'disco-funk',
     name: 'Disco y funk',
-    artists: ['Bee Gees', 'Donna Summer', 'CHIC', 'Kool & The Gang', 'Gloria Gaynor', 'Boney M.', 'Village People', 'Diana Ross', 'Barry White', 'Parliament', 'Sly & The Family Stone', 'Chaka Khan', 'Jamiroquai', 'The Jackson 5', 'Commodores', 'Rick James', 'Kylie Minogue', 'Earth, Wind & Fire'],
+    artists: ['Bee Gees', 'Donna Summer', 'CHIC', 'Kool & The Gang', 'Gloria Gaynor', 'Boney M.', 'Village People', 'Diana Ross', 'Barry White', 'Parliament', 'Sly & The Family Stone', 'Chaka Khan', 'Jamiroquai', 'The Jackson 5', 'Commodores', 'Rick James', 'Kylie Minogue', 'Earth, Wind & Fire', 'The Trammps', 'KC and The Sunshine Band', 'Sister Sledge', 'Cerrone', 'Giorgio Moroder', 'Lionel Richie', 'George Clinton', 'Zapp'],
   },
   {
     slug: 'country-folk',
     name: 'Country y folk',
-    artists: ['Johnny Cash', 'Dolly Parton', 'Willie Nelson', 'Bob Dylan', 'Simon & Garfunkel', 'Neil Young', 'Joni Mitchell', 'Shania Twain', 'Garth Brooks', 'Luke Combs', 'Morgan Wallen', 'Chris Stapleton', 'Zach Bryan', 'Kacey Musgraves', 'Leonard Cohen', 'Cat Stevens', 'Creedence Clearwater Revival', 'Mumford & Sons'],
+    artists: ['Johnny Cash', 'Dolly Parton', 'Willie Nelson', 'Bob Dylan', 'Simon & Garfunkel', 'Neil Young', 'Joni Mitchell', 'Shania Twain', 'Garth Brooks', 'Luke Combs', 'Morgan Wallen', 'Chris Stapleton', 'Zach Bryan', 'Kacey Musgraves', 'Leonard Cohen', 'Cat Stevens', 'Creedence Clearwater Revival', 'Mumford & Sons', 'Kenny Rogers', 'Tim McGraw', 'Carrie Underwood', 'Alan Jackson', 'Emmylou Harris', 'John Denver', 'Tracy Chapman', 'Bon Iver'],
   },
   {
     slug: 'punk',
     name: 'Punk y pop punk',
-    artists: ['Ramones', 'Sex Pistols', 'The Clash', 'blink-182', 'The Offspring', 'Sum 41', 'My Chemical Romance', 'Paramore', 'Fall Out Boy', 'Bad Religion', 'Rancid', 'NOFX', 'Simple Plan', 'Avril Lavigne', 'Misfits', 'Dead Kennedys', 'Social Distortion', 'Good Charlotte'],
+    artists: ['Ramones', 'Sex Pistols', 'The Clash', 'blink-182', 'The Offspring', 'Sum 41', 'My Chemical Romance', 'Paramore', 'Fall Out Boy', 'Bad Religion', 'Rancid', 'NOFX', 'Simple Plan', 'Avril Lavigne', 'Misfits', 'Dead Kennedys', 'Social Distortion', 'Good Charlotte', 'Iggy Pop', 'The Stooges', 'Buzzcocks', 'Descendents', 'Pennywise', 'Anti-Flag', 'Yellowcard', 'Jimmy Eat World'],
   },
 ];
 
 /** Discos de cada artista (sus más escuchados). */
-const ALBUMS_PER_ARTIST = 5;
+/** 10-12-2026: de 5 a 8 (y 8 artistas más por género). Lo que ya había se queda igual (ver `main`). */
+const ALBUMS_PER_ARTIST = 8;
 
 /**
  * Acabados (rarezas) de un disco según su puesto de fans en el género (0 = el que más):
@@ -390,10 +391,11 @@ const slugOf = (name: string) =>
 /** Directos, recopilatorios y demás: no son discos de estudio. */
 const NOT_STUDIO = /karaoke|\blive\b|en directo|en vivo|ao vivo|remix|instrumental|tribute|greatest hits|best of|\bhits\b|collection|essential|anthology|the very best|lo mejor|grandes [eé]xitos|unplugged|acoustic|sessions|b-sides|rarities|soundtrack|edici[oó]n especial gira|track by track|commentary|\bultimate\b/i;
 
-function vinylCards(genreSlug: string, albums: Chosen[]): Card[] {
+function vinylCards(genreSlug: string, albums: Chosen[], offset = 0): Card[] {
   const rank = new Map([...albums].sort(byFame).map((a, i) => [a.id, i]));
   const cards: Card[] = [];
-  albums.forEach((a, i) => {
+  albums.forEach((a, j) => {
+    const i = offset + j;
     const year = String(a.year);
     for (const [rarity, finish] of vinylEditions(rank.get(a.id)!, a.id)) {
       const vinyl: VinylInfo = { ...finish, ...(a.preview ? { track: a.track, preview: a.preview } : {}) };
@@ -449,7 +451,7 @@ async function star(artistSlug: string, artistName: string, title: string, full:
 }
 
 /** Los discos de un artista para su género. */
-async function artistAlbums(name: string, usedIds: Set<number>, usedCovers: Set<string>, eps = false): Promise<Chosen[]> {
+async function artistAlbums(name: string, usedIds: Set<number>, usedCovers: Set<string>, eps = false, have: Map<string, number> = new Map()): Promise<Chosen[]> {
   const artist = await findArtist(name);
   if (!artist) {
     console.warn(`  no encuentro a ${name}`);
@@ -487,7 +489,7 @@ async function artistAlbums(name: string, usedIds: Set<number>, usedCovers: Set<
   // Los imprescindibles, primero (si no, el corte de 16 candidatos podría dejarlos fuera).
   cands.sort((a, b) => Number(isIconic(name, b.title)) - Number(isIconic(name, a.title)));
   const full: (DzAlbum & { title2: string; year: number })[] = [];
-  for (const c of cands.slice(0, 16)) {
+  for (const c of cands.slice(0, 24)) {
     const f = await get<DzAlbum>(`/album/${c.lite.id}`);
     if (!c.year || usedCovers.has(coverKey(f))) continue;
     full.push({ ...f, title2: c.title, year: c.year });
@@ -495,7 +497,8 @@ async function artistAlbums(name: string, usedIds: Set<number>, usedCovers: Set<
   const iconic = (f: { title2: string }) => isIconic(artist.name, f.title2) || isIconic(name, f.title2);
   full.sort((a, b) => Number(iconic(b)) - Number(iconic(a)) || b.fans - a.fans);
   const out: Chosen[] = [];
-  for (const f of full.slice(0, ALBUMS_PER_ARTIST)) {
+  const limit = Math.max(0, ALBUMS_PER_ARTIST - (have.get(artist.name.toLowerCase()) ?? 0));
+  for (const f of full.slice(0, limit)) {
     const s = await star(artistSlug, artist.name, f.title2, f);
     out.push({ ...f, title: f.title2, year: f.year, artistName: artist.name, artistSlug, iconic: iconic(f), ...s });
     usedIds.add(f.id);
@@ -504,35 +507,55 @@ async function artistAlbums(name: string, usedIds: Set<number>, usedCovers: Set<
   return out;
 }
 
+/** Vinilos que ya hay de un género (vacío si es nuevo). */
+function existingCards(slug: string): Card[] {
+  const file = join(outDir, 'cards', `${slug}.json`);
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Card[]) : [];
+}
+const albumOfCard = (c: Card) => Number(c.id.split('-')[1]);
+
+/**
+ * ESTABLE (10-12-2026): los discos que ya hay se quedan con sus vinilos tal cual (acabados, número y género: la gente ya
+ * los tiene). Los nuevos (más discos por artista y artistas nuevos) se añaden detrás, numerados a continuación, y
+ * reparten sus propios acabados por fama entre ellos (`vinylEditions`).
+ */
 async function main(): Promise<void> {
   mkdirSync(join(outDir, 'cards'), { recursive: true });
   const expansions: Expansion[] = [];
-  const usedIds = new Set<number>();
-  const usedCovers = new Set<string>();
+  const before = new Map(GENRES.map((g) => [g.slug, existingCards(g.slug)]));
+  const usedIds = new Set<number>([...before.values()].flat().map(albumOfCard));
+  const usedCovers = new Set<string>([...before.values()].flat().map((c) => coverKey({ cover_big: c.imageSmall })));
+  const setsFile = join(outDir, 'sets.json');
+  const sets0 = new Map((existsSync(setsFile) ? (JSON.parse(readFileSync(setsFile, 'utf8')) as Expansion[]) : []).map((e) => [e.id, e]));
   for (const genre of GENRES) {
+    const old = before.get(genre.slug)!;
+    const oldAlbums = new Map<number, string>();
+    for (const c of old) oldAlbums.set(albumOfCard(c), (c.typeLine ?? '').toLowerCase());
+    const have = new Map<string, number>();
+    for (const artist of oldAlbums.values()) have.set(artist, (have.get(artist) ?? 0) + 1);
     const chosen: Chosen[] = [];
     for (const name of genre.artists) {
-      const albums = await artistAlbums(name, usedIds, usedCovers, genre.eps);
-      if (!albums.length) console.warn(`  ${genre.name}: ${name} sin discos`);
+      const albums = await artistAlbums(name, usedIds, usedCovers, genre.eps, have);
       chosen.push(...albums);
     }
     chosen.sort((a, b) => a.year - b.year || a.artistName.localeCompare(b.artistName));
-    const cards = vinylCards(genre.slug, chosen);
+    const cards = [...old, ...vinylCards(genre.slug, chosen, oldAlbums.size)];
     writeFileSync(join(outDir, 'cards', `${genre.slug}.json`), JSON.stringify(cards));
     const top = [...chosen].sort(byFame)[0];
+    const prev = sets0.get(genre.slug);
     expansions.push({
       id: genre.slug,
       gameId: 'vinilos',
       name: genre.name,
       series: 'Géneros',
       era: 'MAIN',
-      releaseDate: '2026-12-07',
+      releaseDate: prev?.releaseDate ?? '2026-12-07',
       logoUrl: '',
       symbolUrl: '',
-      coverUrl: top?.cover_xl ?? '',
+      coverUrl: prev?.coverUrl || (top?.cover_xl ?? ''),
       totalCards: cards.length,
     });
-    console.log(`${genre.name}: ${chosen.length} discos de ${new Set(chosen.map((a) => a.artistName)).size} artistas, ${cards.length} vinilos`);
+    console.log(`${genre.name}: ${oldAlbums.size} + ${chosen.length} discos (nuevos de ${new Set(chosen.map((a) => a.artistName)).size} artistas), ${cards.length} vinilos`);
   }
   // Las colecciones antiguas (una por artista) se borran.
   const keep = new Set(GENRES.map((g) => `${g.slug}.json`));

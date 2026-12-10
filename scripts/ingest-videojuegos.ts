@@ -8,7 +8,7 @@
  *   según lo recomendado que está en la expansión (`videojuegos-editions.ts`): los 12 primeros en estándar y
  *   Deluxe (y los de arriba en arte completo, Steelbook y coleccionista); el resto, una sola (reserva o estándar).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
@@ -102,7 +102,52 @@ const EXPANSIONS: { id: string; name: string; date: string; fill: { tags: string
       ['Crash Bandicoot N. Sane Trilogy', 731490],
     ],
   },
+  // 10-12-2026: más expansiones, solo con relleno de SteamSpy (las 6 de arriba quedan congeladas).
+  { id: 'estrategia', fill: { tags: ['Strategy', 'RTS', 'Grand Strategy', '4X', 'Turn-Based Strategy'], genre: 'Estrategia' }, name: 'Strategy Masters', date: '2026-12-10', games: [] },
+  { id: 'simulacion', fill: { tags: ['Simulation', 'City Builder', 'Management', 'Farming Sim', 'Base Building'], genre: 'Simuladores' }, name: 'Sim & Build', date: '2026-12-10', games: [] },
+  { id: 'accion-aventura', fill: { tags: ['Action-Adventure', 'Hack and Slash', 'Stealth', 'Third-Person Shooter', 'Adventure'] }, name: 'Action & Adventure', date: '2026-12-10', games: [] },
+  { id: 'supervivencia', fill: { tags: ['Survival', 'Crafting', 'Sandbox', 'Open World Survival Craft', 'Zombies', 'Post-apocalyptic'] }, name: 'Survival & Crafting', date: '2026-12-10', games: [] },
+  { id: 'roguelikes', fill: { tags: ['Roguelike', 'Roguelite', 'Action Roguelike', 'Deckbuilding', 'Platformer', '2D Platformer', 'Metroidvania', 'Pixel Graphics', 'Arcade', "Shoot 'Em Up"] }, name: 'Roguelikes & Platformers', date: '2026-12-10', games: [] },
+  { id: 'puzles-e-historias', fill: { tags: ['Puzzle', 'Story Rich', 'Visual Novel', 'Walking Simulator', 'Point & Click', 'Detective', 'Mystery', 'Anime'] }, name: 'Puzzles & Stories', date: '2026-12-10', games: [] },
+  { id: 'multijugador', fill: { tags: ['Massively Multiplayer', 'MOBA', 'Battle Royale', 'PvP', 'Online Co-Op', 'Co-op', 'Sci-fi', 'Space', 'Sports', 'Racing'] }, name: 'Online, Sci-Fi & Sports', date: '2026-12-10', games: [] },
 ];
+
+/** Expansiones sin lista fija (10-12-2026): solo juegos con al menos estas reseñas positivas en SteamSpy (sin esto, la
+ * mitad de cada una eran juegos que no conoce nadie). */
+const MIN_POSITIVE = 2500;
+/** Fuera del relleno: no son del tema en el que caían, contenido para adultos o juegos que no lo son. */
+const SKIP_FILL = new Set(
+  [
+    'Marvel Rivals', 'SMITE', 'World of Warships', 'Shakes and Fidget', 'Business Tour – Juego de mesa multijugador', 'Liar\'s Bar',
+    'Volcano Princess', 'Wandering Sword', '活俠傳', 'Town of Salem', '20 Minutes Till Dawn', 'Hydroneer', 'Soul Dossier',
+    'Mr.Mine', 'DYNASTY WARRIORS: ORIGINS', 'PlateUp!', 'Age of Empires II (Retired)', 'EVE Online', 'Empyrion - Galactic Survival',
+    'War Thunder', 'VRChat', 'eFootball', '鬼谷八荒 Tale of Immortal', 'Slay the Princess — The Pristine Cut', 'LoveChoice 拣爱',
+    'Emily is Away', 'VA-11 Hall-A: Cyberpunk Bartender Action', 'Love Is All Around', 'Unheard', 'The Test', 'Who\'s Your Daddy?!',
+    'Core Keeper', 'IdleOn - The Idle RPG', 'Project Wingman', 'Miscreated', 'Call to Arms', 'Arma 2: Operation Arrowhead',
+    'A Date with Death', 'Shop Titans', 'ABZU', 'Escape Simulator', 'STAR WARS: Squadrons', 'Spirit City: Lofi Sessions', '大侠立志传',
+    'GoreBox', 'Rain World', 'CRSED: Cuisine Royale', 'BONELAB', 'Darwin Project', 'Amazing Frog?', 'Shadows of Doubt',
+    'DRAGON BALL: THE BREAKERS', 'S.T.A.L.K.E.R.: Clear Sky', 'The Escapists',
+    'UNO', 'Artifact', 'Thronebreaker: The Witcher Tales', 'Marvel\'s Midnight Suns', 'Encore Classic Card Games', 'Encore Classic Casino Games',
+    'DDNet', 'I Wanna Maker', 'ALTF4', 'CONVERGENCE: A League of Legends Story', 'Clustertruck', 'Refunct', 'Gensokyo Night Festival',
+    'Senren＊Banka', 'Old School RuneScape', 'NGU IDLE', 'Melvor Idle 2: A RuneScape Adventure', 'Just Cause 2: Multiplayer Mod', 'Lost Ark',
+    'The WereCleaner', 'Baldi\'s Basics Plus', 'Geometry Arena', 'Raging Loop', '探灵笔记/拾遗记-1V5(Notes of Soul)', 'Plants vs. Zombies Garden Warfare 2: Edición Deluxe',
+    'Plants vs. Zombies La Batalla de Neighborville', 'Chivalry 2', 'Tom Clancy’s The Division 2', 'Aliens: Fireteam Elite',
+    'There Is No Game: Wrong Dimension', 'The Room 4: Old Sins', 'The Room Three', 'Impostor Factory', 'Florence', 'Myst', 'Hyperbolica',
+    'Escape the Backrooms', 'Backrooms: Escape Together', 'Draw & Guess', 'The Past Within', 'We Were Here Forever', 'We Were Here Together',
+    'Construction Simulator', 'Pro Soccer Online',
+    'Mafia II (Classic)', 'Mafia III: Edición Definitiva', 'Poppy Playtime', 'The Coffin of Andy and Leyley', 'Inside the Backrooms', 'Transistor',
+    'NEKOPARA Vol. 0', 'NEKOPARA Vol. 1', 'NEKOPARA Vol. 2', 'Kinkoi: Golden Loveriche', 'Riddle Joker', 'ATRI -My Dear Moments-', 'Pillars of Eternity',
+    'Baldur\'s Gate: Enhanced Edition', 'Mass Effect (2007)', 'Tales of Berseria', 'Pillars of Eternity II: Deadfire', 'Symphony of War: The Nephilim Saga',
+    'FINAL FANTASY IX', 'Tactical Breach Wizards', 'Everhood', 'I Love You, Colonel Sanders! A Finger Lickin’ Good Dating Simulator', 'Kidnapped Girl',
+    'My Lovely Wife', 'Xuan-Yuan Sword VII', 'The Lord of the Rings: Gollum', 'Cyber Manhunt', 'Milk outside a bag of milk outside a bag of milk',
+    'Russian Fishing 4', 'Car Mechanic Simulator 2018', 'Car Mechanic Simulator 2015', 'MudRunner', 'DJMAX RESPECT V', 'Farming Simulator 15',
+    'Flashing Lights - Police, Firefighting, Emergency Services (EMS) Simulator', 'Superflight', 'Poker Championship', 'Desire Gambling House/欲望赌馆',
+    'Hunting Simulator 2', 'Stilt Fella', 'Baby Walking Simulator', 'Réussir : Code de la Route - Nouvelle Édition (Código de Tráfico francés)',
+    'LOCKDOWN Protocol', 'Roller Riot', 'Family Mysteries 2: Echoes of Tomorrow', 'Sakura Clicker', 'Succumate', 'Yukikoi Melt', 'My Dangerous Life',
+    'からかい上手の高木さんVR 1学期', 'KinitoPET', 'Kindergarten', 'Yes, Your Grace', 'Coloring Game 3', 'Corpse Party (2021)', 'Sloppy Forgeries',
+    'Ninja Kiwi Archive', 'Date Night Bowling',
+  ].map((n) => n.toLowerCase()),
+);
 
 const FINISH_CODE: Record<VideoGameInfo['finish'], string> = { standard: 'E', preorder: 'R', deluxe: 'D', fullart: 'A', steelbook: 'S', collector: 'C' };
 export const VIDEOJUEGOS_RARITIES = ['Edición estándar', 'Edición reserva', 'Edición Deluxe', 'Arte completo', 'Steelbook', 'Edición coleccionista'] as const;
@@ -215,7 +260,31 @@ async function main(): Promise<void> {
   // Los de las listas fijas no se repiten en el relleno de otra expansión.
   const used = new Set(EXPANSIONS.flatMap((e) => e.games.map((g) => (typeof g === 'string' ? 0 : g[1]))));
   const names = new Set<string>();
+  // Las expansiones que ya existen NO se regeneran (rareza por puesto de fama: cambiaría la de cartas que alguien
+  // tiene); `--rehacer` lo fuerza. Sus juegos (y los de consolas) no se repiten en las nuevas.
+  const REHACER = process.argv.includes('--rehacer');
+  const prevSets = existsSync(join(outDir, 'sets.json')) ? (JSON.parse(readFileSync(join(outDir, 'sets.json'), 'utf8')) as Expansion[]) : [];
+  const frozen = new Set<string>();
+  for (const file of existsSync(join(outDir, 'cards')) ? readdirSync(join(outDir, 'cards')) : []) {
+    const id = file.replace(/\.json$/, '');
+    const isOwn = EXPANSIONS.some((e) => e.id === id);
+    if (isOwn && REHACER) continue;
+    for (const c of JSON.parse(readFileSync(join(outDir, 'cards', file), 'utf8')) as Card[]) {
+      names.add(baseName(c.name));
+      const m = /^vg-(\d+)-/.exec(c.id);
+      if (m) used.add(Number(m[1]));
+    }
+    if (isOwn) frozen.add(id);
+  }
   for (const exp of EXPANSIONS) {
+    if (frozen.has(exp.id)) {
+      const set = prevSets.find((e) => e.id === exp.id);
+      if (set) {
+        expansions.push(set);
+        console.log(`${exp.name}: se queda como estaba (${set.totalCards} cartas)`);
+        continue;
+      }
+    }
     const games: Game[] = [];
     for (const entry of exp.games) {
       const [label, id] = typeof entry === 'string' ? [entry, 0] : entry;
@@ -232,10 +301,13 @@ async function main(): Promise<void> {
       const list = await spy<Record<string, { appid: number; positive: number }>>(`request=tag&tag=${encodeURIComponent(tag)}`);
       for (const a of Object.values(list)) pool.set(a.appid, Math.max(pool.get(a.appid) ?? 0, a.positive));
     }
-    const candidates = [...pool].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+    const candidates = [...pool]
+      .filter(([, positive]) => exp.games.length > 0 || positive >= MIN_POSITIVE)
+      .sort((a, b) => b[1] - a[1])
+      .map(([id]) => id);
     let looked = 0;
     for (const id of candidates) {
-      if (games.length >= TARGET || looked >= 320) break;
+      if (games.length >= TARGET || looked >= 600) break;
       if (used.has(id)) continue;
       looked++;
       const info = await spy<{ tags?: Record<string, number> | [] }>(`request=appdetails&appid=${id}`);
@@ -246,6 +318,7 @@ async function main(): Promise<void> {
         g = await load(id, false);
         if (g && !byTag && !(g.app.genres ?? []).some((x) => x.description === exp.fill.genre)) g = null;
       }
+      if (g && exp.games.length === 0 && SKIP_FILL.has(cleanName(g.app.name).toLowerCase())) g = null;
       if (!g) continue;
       used.add(id);
       names.add(baseName(g.app.name));
@@ -305,8 +378,7 @@ async function main(): Promise<void> {
     console.log(`${exp.name}: ${games.length} juegos (${exp.games.length} fijos), ${cards.length} cartas · ${games.map((g) => cleanName(g.app.name)).join(' | ')}`);
   }
   // Las de consolas (`ingest-videojuegos-consolas.ts`) se quedan.
-  const prev = existsSync(join(outDir, 'sets.json')) ? (JSON.parse(readFileSync(join(outDir, 'sets.json'), 'utf8')) as Expansion[]) : [];
-  writeFileSync(join(outDir, 'sets.json'), JSON.stringify([...expansions, ...prev.filter((e) => e.series === 'Consolas')]));
+  writeFileSync(join(outDir, 'sets.json'), JSON.stringify([...expansions, ...prevSets.filter((e) => e.series === 'Consolas')]));
 }
 
 main().catch((err) => {

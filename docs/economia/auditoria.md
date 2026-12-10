@@ -1,23 +1,23 @@
 # Auditoría de rarezas y valor (economía del polvo)
 
-Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
+Generado con `npx tsx scripts/audit-economy.ts`. 1323 expansiones de 40 juegos.
 
 «Sobres por carta» = cada cuántos sobres sale **una carta concreta** de ese tier (sin eventos ni hit garantizado).
 
 | Tier | Precio antes | Rarezas | p10 | Mediana | p90 | Máx | Fabricar ahora (p10 · mediana · p90) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| common | 40 | 1229 | 4 | 8 | 32 | 119 | 350 · 700 · 2600 |
-| uncommon | 80 | 963 | 6 | 15 | 49 | 325 | 500 · 1300 · 4100 |
-| rare | 250 | 1405 | 8 | 27 | 120 | 950 | 910 · 2400 · 9900 |
-| holo | 600 | 481 | 40 | 147 | 395 | 4224 | 3700 · 14.000 · 36.000 |
-| ultra | 4000 | 1036 | 36 | 115 | 600 | 10.455 | 3400 · 9900 · 50.000 |
-| illustration | 8000 | 784 | 81 | 403 | 2000 | 32.700 | 6800 · 38.000 · 160.000 |
-| special | 60.000 | 865 | 109 | 1261 | 12.344 | 392.123 | 18.000 · 110.000 · 1.000.000 |
-| hyper | 100.000 | 586 | 280 | 914 | 38.420 | 829.587 | 40.000 · 120.000 · 2.100.000 |
+| common | 40 | 1300 | 4 | 9 | 35 | 119 | 350 · 710 · 2800 |
+| uncommon | 80 | 1037 | 6 | 15 | 49 | 325 | 500 · 1300 · 4300 |
+| rare | 250 | 1527 | 8 | 25 | 120 | 950 | 720 · 2400 · 9900 |
+| holo | 600 | 546 | 31 | 118 | 447 | 4224 | 2600 · 11.000 · 40.000 |
+| ultra | 4000 | 1153 | 30 | 105 | 600 | 10.454 | 3000 · 9200 · 51.000 |
+| illustration | 8000 | 792 | 81 | 403 | 2000 | 32.700 | 6700 · 38.000 · 160.000 |
+| special | 60.000 | 974 | 99 | 981 | 12.332 | 392.123 | 15.000 · 89.000 · 830.000 |
+| hyper | 100.000 | 700 | 364 | 1223 | 49.956 | 1.078.460 | 40.000 · 130.000 · 830.000 |
 
-## Expansiones con avisos (557 de 1203)
+## Expansiones con avisos (554 de 1323)
 
-### pokemon (97)
+### pokemon (96)
 
 - **Base Set** (`base1`): sin special/hyper
 - **Jungle** (`base2`): sin special/hyper
@@ -76,7 +76,7 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **Arceus** (`pl4`): sin special/hyper
 - **Pokémon Rumble** (`ru1`): sin special/hyper
 - **HeartGold SoulSilver** (`hgss1`): sin special/hyper
-- **HGSS Black Star Promos** (`hgssp`): sin special/hyper; no salen: Promo
+- **HGSS Black Star Promos** (`hgssp`): sin special/hyper
 - **Unleashed** (`hgss2`): sin special/hyper
 - **Undaunted** (`hgss3`): sin special/hyper
 - **Triumphant** (`hgss4`): sin special/hyper
@@ -84,7 +84,7 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **BW Black Star Promos** (`bwp`): sin special/hyper
 - **Emerging Powers** (`bw2`): sin special/hyper
 - **Dragon Vault** (`dv1`): sin special/hyper
-- **XY Black Star Promos** (`xyp`): sin special/hyper; no salen: Promo
+- **XY Black Star Promos** (`xyp`): sin special/hyper
 - **Kalos Starter Set** (`xy0`): sin special/hyper
 - **XY** (`xy1`): sin special/hyper
 - **Furious Fists** (`xy3`): Rare Secret (special) sale más que Rare Ultra (illustration)
@@ -96,28 +96,27 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **Generations** (`g1`): sin special/hyper
 - **Fates Collide** (`xy10`): Rare Secret (special) sale más que Rare Ultra (illustration)
 - **Steam Siege** (`xy11`): Rare Secret (special) sale más que Rare Ultra (illustration)
-- **SM Black Star Promos** (`smp`): sin special/hyper; no salen: Promo
+- **SM Black Star Promos** (`smp`): sin special/hyper
 - **Detective Pikachu** (`det1`): sin special/hyper
 - **Hidden Fates** (`sm115`): Rare Secret (special) sale más que Rare Ultra (illustration)
-- **Hidden Fates Shiny Vault** (`sma`): Rare Secret (special) sale más que Rare Shiny (illustration)
 - **SWSH Black Star Promos** (`swshp`): sin special/hyper
 - **Pokémon Futsal 2020** (`fut2020`): sin special/hyper
 - **Vivid Voltage** (`swsh4`): 3 rarezas en ultra
 - **Shining Fates** (`swsh4.5`): 3 rarezas en ultra
-- **Celebrations** (`cel25`): sin special/hyper; Rare Holo V (ultra) sale más que Rare Holo (holo); Rare Holo VMAX (ultra) sale más que Rare Holo (holo); Rare Ultra (illustration) sale más que Rare Holo (holo)
+- **Celebrations** (`cel25`): sin special/hyper
 - **Brilliant Stars** (`swsh9`): 3 rarezas en ultra
 - **Astral Radiance** (`swsh10`): 4 rarezas en ultra; Rare Holo VMAX (ultra) sale más que Rare Holo (holo)
 - **Pokémon GO** (`swsh10.5`): 4 rarezas en ultra; Rare Holo VMAX (ultra) sale más que Rare Holo (holo); Rare Holo VSTAR (ultra) sale más que Rare Holo (holo)
 - **Lost Origin** (`swsh11`): 4 rarezas en ultra; Rare Holo VMAX (ultra) sale más que Rare Holo (holo); Radiant Rare (ultra) sale más que Rare Holo (holo)
 - **Silver Tempest** (`swsh12`): 4 rarezas en ultra; Rare Holo VMAX (ultra) sale más que Rare Holo (holo)
 - **Crown Zenith** (`swsh12.5`): 4 rarezas en ultra; Rare Secret (special) sale más que Rare Ultra (illustration)
-- **SVP Black Star Promos** (`svp`): sin special/hyper; no salen: Promo
+- **SVP Black Star Promos** (`svp`): sin special/hyper
 - **Paldean Fates** (`sv04.5`): 3 rarezas en illustration; Special Illustration Rare (special) sale más que Shiny Rare (illustration); Hyper Rare (hyper) sale más que Shiny Rare (illustration); Hyper Rare (hyper) sale más que Shiny Ultra Rare (special)
 - **Prismatic Evolutions** (`sv08.5`): Hyper Rare (hyper) sale más que Special Illustration Rare (special)
-- **White Flare** (`sv10.5w`): Special Illustration Rare (special) sale más que Illustration Rare (illustration); Hyper Rare (hyper) sale más que Illustration Rare (illustration); Hyper Rare (hyper) sale más que Special Illustration Rare (special)
-- **Black Bolt** (`sv10.5b`): Special Illustration Rare (special) sale más que Illustration Rare (illustration); Hyper Rare (hyper) sale más que Illustration Rare (illustration); Hyper Rare (hyper) sale más que Special Illustration Rare (special)
+- **White Flare** (`sv10.5w`): Special Illustration Rare (special) sale más que Illustration Rare (illustration); Hyper Rare (hyper) sale más que Illustration Rare (illustration)
+- **Black Bolt** (`sv10.5b`): Special Illustration Rare (special) sale más que Illustration Rare (illustration); Hyper Rare (hyper) sale más que Illustration Rare (illustration)
 
-### one-piece (22)
+### one-piece (23)
 
 - **Romance Dawn** (`OP-01`): Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **Paramount War** (`OP-02`): Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
@@ -127,20 +126,21 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **Wings of the Captain** (`OP-06`): 3 rarezas en hyper; Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **500 Years in the Future** (`OP-07`): 3 rarezas en hyper; Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **Memorial Collection** (`EB-01`): Secret Rare (special) sale más que Leader Alternate Art (illustration); Secret Rare (special) sale más que Alternate Art (illustration)
-- **Two Legends** (`OP-08`): Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration); Manga Rare (hyper) sale más que Special Card (special)
+- **Two Legends** (`OP-08`): Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **Emperors in the New World** (`OP-09`): Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **Royal Blood** (`OP-10`): 3 rarezas en hyper; Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
-- **A Fist of Divine Speed** (`OP-11`): 3 rarezas en hyper; Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration); Manga Rare (hyper) sale más que Special Card (special)
+- **A Fist of Divine Speed** (`OP-11`): 3 rarezas en hyper; Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **Anime 25th Collection** (`EB-02`): 3 rarezas en hyper; Secret Rare (special) sale más que Alternate Art (illustration)
-- **Legacy of the Master** (`OP-12`): 3 rarezas en hyper; Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration); Manga Rare (hyper) sale más que Special Card (special)
+- **Legacy of the Master** (`OP-12`): 3 rarezas en hyper; Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **The Best** (`PRB-01`): Leader Alternate Art (illustration) sale más que Foil Variant (holo)
 - **Carrying On His Will** (`OP-13`): Secret Rare (special) sale más que Leader Alternate Art (illustration); Secret Rare (special) sale más que Alternate Art (illustration)
-- **The Azure Sea's Seven** (`OP14-EB04`): 3 rarezas en hyper; Secret Rare (special) sale más que Leader Alternate Art (illustration); Secret Rare (special) sale más que Alternate Art (illustration); Manga Rare (hyper) sale más que Special Card (special); Secret Alternate Art (hyper) sale más que Special Card (special)
-- **One Piece Heroines Edition** (`EB-03`): Secret Rare (special) sale más que Alternate Art (illustration); Manga Rare (hyper) sale más que Special Card (special); Secret Alternate Art (hyper) sale más que Special Card (special)
+- **The Azure Sea's Seven** (`OP14-EB04`): 3 rarezas en hyper; Secret Rare (special) sale más que Leader Alternate Art (illustration); Secret Rare (special) sale más que Alternate Art (illustration); Manga Rare (hyper) sale más que Special Card (special)
+- **One Piece Heroines Edition** (`EB-03`): Secret Rare (special) sale más que Alternate Art (illustration); Manga Rare (hyper) sale más que Special Card (special)
 - **Adventure on Kami's Island** (`OP15-EB04`): 3 rarezas en hyper; Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **The Time of Battle** (`OP-16`): Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **The World's Strongest Warriors** (`OP-17`): Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration)
 - **One Piece Heroines Edition Vol. 2** (`EB-05`): Secret Rare (special) sale más que Alternate Art (illustration); Secret Rare (special) sale más que Leader Alternate Art (illustration); Manga Rare (hyper) sale más que Special Card (special)
+- **The Dominance of God** (`OP-18`): Secret Rare (special) sale más que Alternate Art (illustration)
 
 ### magic (122)
 
@@ -284,7 +284,7 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **King's Court** (`KICO`): sin special/hyper
 - **Legendary Duelists: Season 2** (`LDS2`): sin special/hyper; Secret Rare (illustration) sale más que Ultra Rare (ultra)
 - **Maximum Gold** (`MAGO`): sin special/hyper
-- **Battles of Legend: Armageddon** (`BLAR`): Starlight Rare (hyper) sale más que Ultra Rare (ultra); Starlight Rare (hyper) sale más que Secret Rare (illustration)
+- **Battles of Legend: Armageddon** (`BLAR`): Starlight Rare (hyper) sale más que Secret Rare (illustration)
 - **Legendary Duelists: Season 1** (`LDS1`): sin special/hyper; Secret Rare (illustration) sale más que Ultra Rare (ultra)
 - **Legendary Duelists: Magical Hero** (`LED6`): sin special/hyper
 - **Legendary Duelists: Immortal Destiny** (`LED5`): sin special/hyper
@@ -323,8 +323,9 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **Spell Ruler** (`SRL`): sin special/hyper; Secret Rare (illustration) sale más que Ultra Rare (ultra)
 - **The Legend of Blue Eyes White Dragon** (`LOB`): sin special/hyper; Secret Rare (illustration) sale más que Ultra Rare (ultra)
 
-### star-wars-unlimited (9)
+### star-wars-unlimited (10)
 
+- **Icons 2027 Edition** (`IC27`): Legendary (ultra) sale más que Uncommon Hyperspace (holo)
 - **Homeworlds** (`HMW`): Legendary (ultra) sale más que Uncommon Hyperspace (holo)
 - **Ashes of the Empire** (`ASH`): Legendary (ultra) sale más que Uncommon Hyperspace (holo)
 - **A Lawless Time** (`LAW`): Legendary (ultra) sale más que Uncommon Hyperspace (holo)
@@ -334,15 +335,6 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **Twilight of the Republic** (`TWI`): Legendary (ultra) sale más que Uncommon Hyperspace (holo)
 - **Shadows of the Galaxy** (`SHD`): Legendary (ultra) sale más que Uncommon Hyperspace (holo)
 - **Spark of Rebellion** (`SOR`): Legendary (ultra) sale más que Uncommon Hyperspace (holo)
-
-### lorcana (6)
-
-- **Hyperia City** (`14`): Iconic (hyper) sale más que Enchanted (special)
-- **Attack of the Vine!** (`13`): Iconic (hyper) sale más que Enchanted (special)
-- **Wilds Unknown** (`12`): Iconic (hyper) sale más que Enchanted (special)
-- **Winterspell** (`11`): Iconic (hyper) sale más que Enchanted (special)
-- **Whispers in the Well** (`10`): Iconic (hyper) sale más que Enchanted (special)
-- **Fabled** (`9`): Iconic (hyper) sale más que Enchanted (special)
 
 ### gundam (4)
 
@@ -391,7 +383,7 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **Release Special Booster 2.5** (`BT19-20`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **Chain of Liberation** (`EX-08`): Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **Release Special Booster 2.0** (`BT18-19`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
-- **Digimon LIBERATOR** (`EX-07`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Super Rare (ultra) sale más que Common Alternate Art (holo); Rare Alternate Art (illustration) sale más que Uncommon Alternate Art (holo); Rare Alternate Art (illustration) sale más que Common Alternate Art (holo); Super Rare Alternate Art (illustration) sale más que Common Alternate Art (holo); Secret Rare (special) sale más que Uncommon Alternate Art (holo); Secret Rare (special) sale más que Common Alternate Art (holo); Secret Rare (special) sale más que Super Rare Alternate Art (illustration); Secret Rare Alternate Art (hyper) sale más que Common Alternate Art (holo)
+- **Digimon LIBERATOR** (`EX-07`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Super Rare (ultra) sale más que Common Alternate Art (holo); Rare Alternate Art (illustration) sale más que Uncommon Alternate Art (holo); Rare Alternate Art (illustration) sale más que Common Alternate Art (holo); Super Rare Alternate Art (illustration) sale más que Common Alternate Art (holo); Secret Rare (special) sale más que Uncommon Alternate Art (holo); Secret Rare (special) sale más que Common Alternate Art (holo); Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **Secret Crisis** (`BT-17`): Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **Beginning Observer** (`BT-16`): Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **Animal Colosseum** (`EX-05`): Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
@@ -405,7 +397,7 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **Digital Hazard** (`EX-02`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Secret Rare (special) sale más que Rare Alternate Art (illustration); Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **New Awakening** (`BT-08`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo)
 - **Next Adventure** (`BT-07`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
-- **Classic Collection** (`EX-01`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Super Rare (ultra) sale más que Common Alternate Art (holo); Rare Alternate Art (illustration) sale más que Common Alternate Art (holo); Super Rare Alternate Art (illustration) sale más que Common Alternate Art (holo); Secret Rare (special) sale más que Uncommon Alternate Art (holo); Secret Rare (special) sale más que Common Alternate Art (holo); Secret Rare (special) sale más que Rare Alternate Art (illustration); Secret Rare (special) sale más que Super Rare Alternate Art (illustration); Secret Rare Alternate Art (hyper) sale más que Common Alternate Art (holo)
+- **Classic Collection** (`EX-01`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Super Rare (ultra) sale más que Common Alternate Art (holo); Rare Alternate Art (illustration) sale más que Common Alternate Art (holo); Super Rare Alternate Art (illustration) sale más que Common Alternate Art (holo); Secret Rare (special) sale más que Uncommon Alternate Art (holo); Secret Rare (special) sale más que Common Alternate Art (holo); Secret Rare (special) sale más que Rare Alternate Art (illustration); Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **Double Diamond** (`BT-06`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Rare Alternate Art (illustration) sale más que Uncommon Alternate Art (holo)
 - **Battle of Omni** (`BT-05`): Secret Rare (special) sale más que Super Rare Alternate Art (illustration)
 - **Release Special Booster 1.5** (`BT01-03B`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo)
@@ -416,21 +408,17 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **Finest 2025** (`finest-2025`): sin special/hyper
 - **Chrome Sapphire 2025** (`sapphire-2025`): sin special/hyper
 
-### dragon-ball-fw (13)
+### dragon-ball-fw (9)
 
 - **Brightness of Hope** (`FB11`): SR (ultra) sale más que UC Alternate Art (holo)
 - **Cross Force** (`FB10`): SR (ultra) sale más que UC Alternate Art (holo)
 - **Dual Evolution** (`FB09`): SR (ultra) sale más que UC Alternate Art (holo)
-- **Saiyan's Pride** (`FB08`): SR (ultra) sale más que UC Alternate Art (holo); SCR Alternate Art (hyper) sale más que SR Alternate Art (special); Super Alternate Art (hyper) sale más que SR Alternate Art (special)
+- **Saiyan's Pride** (`FB08`): SR (ultra) sale más que UC Alternate Art (holo); SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
 - **Manga Booster 02** (`SB02`): SR (ultra) sale más que UC Alternate Art (holo); SCR (special) sale más que UC Alternate Art (holo); SCR (special) sale más que R Alternate Art (illustration); SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
-- **Wish For Shenron** (`FB07`): SR (ultra) sale más que UC Alternate Art (holo); SCR Alternate Art (hyper) sale más que SR Alternate Art (special); Super Alternate Art (hyper) sale más que SR Alternate Art (special)
+- **Wish For Shenron** (`FB07`): SR (ultra) sale más que UC Alternate Art (holo); SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
 - **Manga Booster 01** (`SB01`): SR (ultra) sale más que C Alternate Art (holo); SR (ultra) sale más que UC Alternate Art (holo); SCR (special) sale más que UC Alternate Art (holo); SCR (special) sale más que R Alternate Art (illustration)
 - **Rivals Clash** (`FB06`): SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
-- **New Adventure** (`FB05`): SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
-- **Ultra Limit** (`FB04`): SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
-- **Raging Roar** (`FB03`): SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
-- **Blazing Aura** (`FB02`): SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
-- **Awakened Pulse** (`FB01`): SCR (special) sale más que L Alternate Art (illustration); SCR Alternate Art (hyper) sale más que SR Alternate Art (special)
+- **Awakened Pulse** (`FB01`): SCR (special) sale más que L Alternate Art (illustration)
 
 ### comics (64)
 
@@ -499,6 +487,17 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **La muerte de la familia (2012-2013)** (`saga-muerte-familia-12`): sin special/hyper
 - **La guerra de Darkseid (2015-2016)** (`saga-guerra-darkseid`): sin special/hyper
 
+### lego (8)
+
+- **Star Wars clásico** (`star-wars`): Mítica (hyper) sale más que Ultra rara (ultra)
+- **Star Wars · Nuevas eras** (`star-wars-2`): Mítica (hyper) sale más que Ultra rara (ultra)
+- **Ciudad** (`ciudad`): sin special/hyper
+- **Espacio clásico** (`espacio`): sin special/hyper
+- **Skylines** (`skylines`): sin special/hyper
+- **Castillo** (`castillo`): sin special/hyper
+- **Harry Potter** (`harry-potter`): sin special/hyper
+- **El Señor de los Anillos** (`tierra-media`): sin special/hyper
+
 ### union-arena (3)
 
 - **GODDESS OF VICTORY: NIKKE Precious Booster** (`UP01BT`): 5 rarezas en hyper; AP* (hyper) sale más que PcR (illustration); AP* (hyper) sale más que PcC (illustration); AP* (hyper) sale más que PcSR (special); AP* (hyper) sale más que PcR* (special)
@@ -510,21 +509,19 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 - **Vending Machine cards Series 1 (Blue)** (`g24206`): sin special/hyper
 - **Vending Machine cards Series 2 (Red)** (`g24207`): sin special/hyper
 - **Vending Machine cards Series 3 (Green)** (`g24208`): sin special/hyper
-- **Shiny Treasure ex** (`SV4a`): Super Rare (ultra) sale más que Shiny Rare (holo); Double Rare (ultra) sale más que Shiny Rare (holo); Art Rare (illustration) sale más que Shiny Rare (holo); Art Rare (illustration) sale más que Double Rare (ultra); Ultra Rare (hyper) sale más que Shiny Secret Rare (special)
+- **Shiny Treasure ex** (`SV4a`): Art Rare (illustration) sale más que Double Rare (ultra); Ultra Rare (hyper) sale más que Shiny Secret Rare (special)
 
-### flesh-and-blood (14)
+### flesh-and-blood (12)
 
 - **Usurp the Shadow Throne** (`IAR`): Legendary (hyper) sale más que Fabled (special)
 - **Silver Age: Usurp the Shadow Throne** (`SAT`): sin special/hyper
 - **Silver Age Chapter 3** (`g24706`): sin special/hyper
-- **Compendium of Rathe - Antiquity Pack** (`ANQ`): Legendary (hyper) sale más que Fabled (special)
 - **Silver Age Chapter 1** (`g24524`): sin special/hyper
 - **Super Slam** (`SUP`): Majestic (illustration) sale más que Super Rare (ultra)
 - **Smash Palace** (`g24415`): sin special/hyper
 - **1st Strike** (`g23548`): sin special/hyper
 - **Round the Table: TCCxLSS** (`TCC`): sin special/hyper
 - **Classic Battles: Rhinar vs Dorinthea** (`RVD-DVR`): sin special/hyper
-- **Everfest** (`EVR`): Legendary (hyper) sale más que Fabled (special)
 - **Crucible of War** (`CRU`): Legendary (hyper) sale más que Fabled (special)
 - **Arcane Rising** (`ARC`): Majestic (illustration) sale más que Super Rare (ultra)
 - **Welcome to Rathe** (`WTR`): Majestic (illustration) sale más que Super Rare (ultra)
@@ -599,7 +596,7 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 
 - **.asphodel/paradise Draft Pack** (`PRDDP`): sin special/hyper
 - **Mordred Re: Collection, Aurelian Regent** (`AURR`): Ultra Rare (illustration) sale más que Super Rare (ultra)
-- **Radiant Origins** (`RDO`): Collector Ultra Rare (hyper) sale más que Super Rare (ultra); Collector Ultra Rare (hyper) sale más que Ultra Rare (illustration); Collector Ultra Rare (hyper) sale más que Collector Super Rare (special)
+- **Radiant Origins** (`RDO`): Collector Ultra Rare (hyper) sale más que Collector Super Rare (special)
 - **Radiant Origins: Pantheon** (`RDOPD`): sin special/hyper
 - **Silvie, Slime Sovereign Re: Collection Lite** (`SLMLTE`): sin special/hyper
 - **Tristan, Shadowdancer Re:Collection Lite** (`SHDLTE`): sin special/hyper; Ultra Rare (illustration) sale más que Super Rare (ultra)
@@ -634,7 +631,7 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1203 expansiones de 35 juegos.
 
 - **Future Card Buddyfight - Disaster Force** (`DZ-TB03`): 3 rarezas en special; RR (ultra) sale más que KR (holo)
 - **BanG Dream! Girls Band Party!** (`DZ-TBP01`): RR (ultra) sale más que GBPR (holo)
-- **The Legendary Vanguards** (`DZ-SS15`): 4 rarezas en special; 3 rarezas en hyper; LGRRR (hyper) sale más que LGTR (special); LGRR (hyper) sale más que LGTR (special); PGS (hyper) sale más que LGTR (special)
+- **The Legendary Vanguards** (`DZ-SS15`): 4 rarezas en special; 3 rarezas en hyper; LGRRR (hyper) sale más que LGTR (special); LGRR (hyper) sale más que LGTR (special)
 - **Parallactic Clash** (`DZ-BT13`): RR (ultra) sale más que ORR (holo)
 - **Lyrical Monasterio Season of Wonders** (`DZ-LBT02`): 3 rarezas en hyper
 - **Future Card Buddyfight** (`DZ-TB01`): 3 rarezas en special; RR (ultra) sale más que KR (holo)

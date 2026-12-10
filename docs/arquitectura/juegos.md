@@ -434,6 +434,12 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 
 ### Videojuegos (prototipo, solo admin, 06-12-2026)
 
+- **10-12-2026**: 7 expansiones NUEVAS solo con relleno de SteamSpy (2.289 → 2.832 cartas): Strategy Masters, Sim &
+  Build, Action & Adventure, Survival & Crafting, Roguelikes & Platformers, Puzzles & Stories y Online, Sci-Fi & Sports.
+  Las que ya existen NO se regeneran (`--rehacer` lo fuerza) y sus juegos (también los de consolas) no se repiten. En
+  las nuevas solo entran juegos con ≥2.500 reseñas positivas (`MIN_POSITIVE`; sin eso la mitad eran desconocidos) y
+  `SKIP_FILL` saca los que no son del tema, los de contenido adulto y los que no son juegos.
+
 - `npx tsx scripts/ingest-videojuegos.ts`: API pública de la tienda de Steam (`appdetails`, en español, sin clave; ~200
   peticiones/5 min; caché en `scripts/.cache/steam`). 6 expansiones temáticas de hasta 100 juegos (`GAMES_PER_EXPANSION`, 07-12-2026; antes 60; nombres en inglés): Open Worlds,
   Indie Legends, Horror Nights, Legendary Shooters, Epic RPGs, Party & Racing. 15 fijos a mano por expansión
@@ -634,6 +640,12 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
 - Más sets: ver «Ficheros» y «Fotos» arriba; listas de piezas e imágenes en Rebrickable (pide clave). Prompt de diseño: `docs/rediseno/prompts-claude-design-bloques.md`.
 
 ### Vinilos (prototipo, solo admin, 06-12-2026)
+
+- **10-12-2026, ampliación ESTABLE** (1.843 → 4.397 vinilos): `ALBUMS_PER_ARTIST = 8` y 8 artistas nuevos por género;
+  además 24 de reguetón (Latino: 192 → 336 discos) y 20 de rap español (Urbano español: 127 → 236). `ingest-vinyl.ts`
+  ya no regenera: deja las cartas que hay tal cual (la gente las tiene) y añade detrás las nuevas con sus propias
+  ediciones por fama entre ellas (`vinylEditions`), sin repetir disco ni portada. Para meter más artistas, se añaden a
+  su género y se vuelve a lanzar: solo baja lo que falta. Tras ingerir: `data:shared` y `economy:values` (+ SQL, con permiso).
 
 - `npx tsx scripts/ingest-vinyl.ts`: API pública de Deezer (sin clave; caché en `scripts/.cache/deezer`). Cada **género**
   es una expansión (07-12-2026; antes una por artista, con pocos discos y la misma portada en 4-6 acabados): 10 géneros
