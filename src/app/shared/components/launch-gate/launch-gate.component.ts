@@ -6,12 +6,16 @@ import { filter, map } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 
 /**
+ * Versión 3 (10-12-2026): se reutiliza para un bloqueo corto (~1 h) antes de la presentación; solo hay que cambiar
+ * `LAUNCH_FROM` (cuando empieza el bloqueo) y `LAUNCH_AT` (hora de la presentación).
  * Lanzamiento de la versión 2 (04-12-2026): desde las 10:00 (se subió a las 10:30) hasta la presentación, nadie puede
  * usar la app; sale esta pantalla con la cuenta atrás. Los admin la saltan (para probar en producción) y /login queda
  * libre para que puedan entrar. Cambia `LAUNCH_AT` si se mueve la presentación.
  */
-export const LAUNCH_FROM = new Date(2026, 11, 4, 10, 0, 0).getTime();
-export const LAUNCH_AT = new Date(2026, 11, 4, 22, 0, 0).getTime();
+export const LAUNCH_FROM = new Date(2026, 11, 10, 20, 30, 0).getTime();
+/** Hora de la presentación (solo para el texto). */
+export const PRESENT_AT = new Date(2026, 11, 10, 21, 0, 0).getTime();
+export const LAUNCH_AT = new Date(2026, 11, 10, 21, 30, 0).getTime();
 
 /** Vista previa en desarrollo: `?bloqueo=1` la enseña ya (se recuerda en la pestaña; `?bloqueo=0` la quita). */
 function previewGate(): boolean {
@@ -36,10 +40,11 @@ function previewGate(): boolean {
         <div class="gate__glow" aria-hidden="true"></div>
         <div class="gate__box">
           <img class="gate__logo" src="icons/icon-192x192.png" alt="" width="64" height="64" />
-          <p class="eyebrow gate__eyebrow">TCG Booster · versión 2</p>
+          <p class="eyebrow gate__eyebrow">TCG Booster · versión 3</p>
           <h1 id="gate-title" class="gate__title">Algo grande está a punto de abrirse</h1>
           <p class="gate__lead">
-            Estamos preparando la nueva versión. Hoy a las <b class="num">{{ hour }}</b> la presentamos y abrimos las puertas.
+            Estamos preparando la nueva versión. Hoy a las <b class="num">{{ presentHour }}</b> la presentamos y a las
+            <b class="num">{{ hour }}</b> abrimos las puertas.
           </p>
 
           <div class="clock" role="timer" [style.grid-template-columns]="'repeat(' + units().length + ', 1fr)'" [attr.aria-label]="'Faltan ' + left().h + ' horas y ' + left().m + ' minutos'">
@@ -52,10 +57,10 @@ function previewGate(): boolean {
           </div>
 
           <ul class="gate__teasers" aria-label="Lo que llega">
-            <li><span class="dot" data-tier="hyper"></span>Una app nueva de arriba abajo</li>
-            <li><span class="dot" data-tier="special"></span>Temporada 2 del pase: 100 niveles</li>
-            <li><span class="dot" data-tier="illustration"></span>Polvo, tienda y mercadillo renovados</li>
-            <li><span class="dot" data-tier="ultra"></span>Amigos, cambios y duelos</li>
+            <li><span class="dot" data-tier="hyper"></span>Colecciones nuevas, más allá de las cartas</li>
+            <li><span class="dot" data-tier="special"></span>Inspecciona y tasa tus mejores cartas</li>
+            <li><span class="dot" data-tier="illustration"></span>Misiones y avisos en el móvil</li>
+            <li><span class="dot" data-tier="ultra"></span>Y dos sorpresas</li>
           </ul>
 
           <p class="gate__foot muted small">Tu colección está a salvo: todo lo que tienes seguirá ahí.</p>
@@ -197,6 +202,7 @@ export class LaunchGateComponent {
   private readonly preview = previewGate();
   private readonly now = signal(Date.now());
   protected readonly hour = new Date(LAUNCH_AT).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  protected readonly presentHour = new Date(PRESENT_AT).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -211,7 +217,7 @@ export class LaunchGateComponent {
     const t = this.now();
     if (!this.preview && (t < LAUNCH_FROM || t >= LAUNCH_AT)) return false;
     if (this.url().startsWith('/login')) return false;
-    return !this.auth.isAdmin();
+    return this.preview || !this.auth.isAdmin();
   });
 
   protected readonly left = computed(() => {
