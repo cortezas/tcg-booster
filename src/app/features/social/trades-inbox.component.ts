@@ -127,6 +127,13 @@ export class TradesInboxComponent {
   protected get(t: Trade): TradeLine[] {
     return this.isIncoming(t) ? t.offer : t.request;
   }
+  /** Polvo que doy / que recibo en este cambio (desde mi punto de vista). */
+  protected giveDust(t: Trade): number {
+    return (this.isIncoming(t) ? t.requestDust : t.offerDust) ?? 0;
+  }
+  protected getDust(t: Trade): number {
+    return (this.isIncoming(t) ? t.offerDust : t.requestDust) ?? 0;
+  }
   protected other(t: Trade): Profile {
     return this.isIncoming(t) ? t.from : t.to;
   }
@@ -162,13 +169,22 @@ export class TradesInboxComponent {
   }
   /** Balance desde quien PIDE: en un cambio que te llega pide tu amigo (lo que te pide frente a lo que te da). */
   protected balance(t: Trade): { give: number; get: number; asker: string | null } {
-    return { give: linesValue(t.offer, this.unitValue), get: linesValue(t.request, this.unitValue), asker: this.isIncoming(t) ? t.from.username : null };
+    return {
+      give: linesValue(t.offer, this.unitValue) + (t.offerDust ?? 0),
+      get: linesValue(t.request, this.unitValue) + (t.requestDust ?? 0),
+      asker: this.isIncoming(t) ? t.from.username : null,
+    };
   }
   protected historyText(t: Trade): string {
-    const give = this.count(this.give(t));
-    const get = this.count(this.get(t));
-    if (t.status === 'accepted') return `diste ${this.cards(give)} y recibiste ${this.cards(get)}`;
-    return `${this.cards(give)} por ${this.cards(get)}`;
+    const give = this.withDust(this.cards(this.count(this.give(t))), this.giveDust(t));
+    const get = this.withDust(this.cards(this.count(this.get(t))), this.getDust(t));
+    if (t.status === 'accepted') return `diste ${give} y recibiste ${get}`;
+    return `${give} por ${get}`;
+  }
+  /** «2 cartas + ✦ 1.500» (o solo el polvo si no hay cartas). */
+  protected withDust(cards: string, dust: number): string {
+    if (!dust) return cards;
+    return cards.startsWith('0 ') ? `✦ ${this.num(dust)}` : `${cards} + ✦ ${this.num(dust)}`;
   }
   protected historyBadge(t: Trade): { text: string; cls: string } {
     if (t.status === 'accepted') return { text: 'Aceptado', cls: 'badge--ok' };

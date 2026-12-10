@@ -142,6 +142,21 @@ guardados en el dispositivo.
 - `app-duel-sheet` (`duel-sheet.component.*`): la hoja de retar sale de la pestaña Duelos y se reutiliza aquí con
   `fixed` (sin elegir amigo, cabecera «Retar a {nombre}»).
 
+### Polvo en los cambios (10-12-2026; rama `claude/trade-dust`, migración `20261222000000_trade_dust.sql` sin aplicar)
+
+Por qué: el Mercadillo casi no se usa (32 ventas en 10 días; lo que queda en venta pide de mediana 25.000) y los cambios
+sí (59 aceptados). En vez de cobrar o limitar los cambios, se puede meter polvo: «mi carta + 2.000 por la tuya».
+- `trades.offer_dust` / `request_dust` (0–5.000.000, solo una de las dos > 0). Siempre con al menos una carta: nada de
+  pasar polvo a pelo entre cuentas. `propose_trade(..., p_offer_dust, p_request_dust)` (la firma vieja de 3 argumentos se
+  borra; las llamadas antiguas siguen valiendo) comprueba el polvo de quien propone; `respond_trade` mueve cartas y
+  polvo en la misma transacción (`trade_move_dust`, bloquea la cartera que paga); si ya no llega, `insufficient_dust`.
+- App: `TradeService.propose(to, offer, request, {offer, request})` solo manda el polvo si hay (un cambio sin polvo
+  funciona con el servidor antiguo); `load()` detecta si existe la columna (`dustReady`) y sin ella no se ofrece.
+  `app-trade-mesa`: «+ Polvo» en Recibes (pedir) y en Das (dar), campo numérico con atajos 500–10.000 y el tope de tu
+  polvo; el polvo cuenta en el balance como una carta (mismo límite 2×). Bandeja de Cambios: fila «✦ Polvo» en cada
+  lado, totales y balance con el polvo, «1 carta + ✦ 2.500» en los que esperas y en el historial. Vista previa en
+  `/piezas` (mesa con 20.000 de polvo y dos cambios de ejemplo con polvo).
+
 ### Repaso de la fase 13 (13.4)
 
 - Teclado: todas las cartas elegibles (`app-pick-card`), anuncios, estante y cabeceras de grupo son `<button>` con

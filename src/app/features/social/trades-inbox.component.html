@@ -60,16 +60,16 @@
         </header>
 
         <div class="table__body">
-          <ng-container *ngTemplateOutlet="side; context: { lines: give(t), who: 'Tú das', ini: 'T', cls: 'side--give' }" />
+          <ng-container *ngTemplateOutlet="side; context: { lines: give(t), dust: giveDust(t), who: 'Tú das', ini: 'T', cls: 'side--give' }" />
           <div class="table__mid">
             <span class="swap swap--lg" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8" /></svg>
             </span>
-            <div class="totals num"><span>{{ num(value(give(t))) }}</span><span>{{ num(value(get(t))) }}</span></div>
+            <div class="totals num"><span>{{ num(value(give(t)) + giveDust(t)) }}</span><span>{{ num(value(get(t)) + getDust(t)) }}</span></div>
             @let b = balance(t);
             <app-trade-balance [give]="b.give" [get]="b.get" [asker]="b.asker" />
           </div>
-          <ng-container *ngTemplateOutlet="side; context: { lines: get(t), who: other(t).username + ' te da', ini: initial(other(t)), cls: 'side--get' }" />
+          <ng-container *ngTemplateOutlet="side; context: { lines: get(t), dust: getDust(t), who: other(t).username + ' te da', ini: initial(other(t)), cls: 'side--get' }" />
         </div>
 
         @if (errors()[t.id]; as err) { <p class="msg-err" role="alert">{{ err }}</p> }
@@ -95,7 +95,7 @@
         <div class="out__who">
           <span class="avatar" aria-hidden="true">{{ initial(other(t)) }}</span>
           <div class="out__t">
-            <b>Con {{ other(t).username }} · {{ cards(count(give(t))) }} por {{ cards(count(get(t))) }}</b>
+            <b>Con {{ other(t).username }} · {{ withDust(cards(count(give(t))), giveDust(t)) }} por {{ withDust(cards(count(get(t))), getDust(t)) }}</b>
             <span class="faint"><span class="pulse-dot" aria-hidden="true"></span>Esperando · {{ ago(t.createdAt) }}</span>
           </div>
         </div>
@@ -104,12 +104,14 @@
           @for (l of give(t); track l.cardId) {
             @if (l.rarity | isVinyl) { <app-vinyl mini class="mini" [attr.data-tier]="l.tier" [card]="l" /> } @else { <img class="mini" [attr.data-tier]="l.tier" [src]="l.imageSmall" [alt]="l.name" [title]="l.name" loading="lazy" /> }
           }
+          @if (giveDust(t)) { <span class="dust-pill num">✦ {{ num(giveDust(t)) }}</span> }
         </div>
         <div class="out__bal">
           @let b = balance(t);
           <app-trade-balance [give]="b.give" [get]="b.get" [asker]="b.asker" />
         </div>
         <div class="out__cards">
+          @if (getDust(t)) { <span class="dust-pill num">✦ {{ num(getDust(t)) }}</span> }
           @for (l of get(t); track l.cardId) {
             @if (l.rarity | isVinyl) { <app-vinyl mini class="mini" [attr.data-tier]="l.tier" [card]="l" /> } @else { <img class="mini" [attr.data-tier]="l.tier" [src]="l.imageSmall" [alt]="l.name" [title]="l.name" loading="lazy" /> }
           }
@@ -152,7 +154,7 @@
 </button>
 }
 
-<ng-template #side let-lines="lines" let-who="who" let-ini="ini" let-cls="cls">
+<ng-template #side let-lines="lines" let-dust="dust" let-who="who" let-ini="ini" let-cls="cls">
   <div class="side" [class]="'side ' + cls">
     <span class="eyebrow side__who"><span class="avatar avatar--xs" aria-hidden="true">{{ ini }}</span>{{ who }}</span>
     <div class="side__body">
@@ -165,7 +167,13 @@
             <span class="num dim">{{ num(cardValue(l)) }}</span>
           </li>
         } @empty {
-          <li class="faint">Nada: es un regalo</li>
+          @if (!dust) { <li class="faint">Nada: es un regalo</li> }
+        }
+        @if (dust) {
+          <li class="clist__dust">
+            <b><span class="dust-ico" aria-hidden="true">✦</span> Polvo</b>
+            <span class="num dim">{{ num(dust) }}</span>
+          </li>
         }
       </ul>
     </div>

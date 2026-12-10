@@ -222,7 +222,7 @@ import { TradeTrayComponent } from '../../shared/components/trade-pick/trade-tra
           }
         </div>
         <aside class="mesa-panel" aria-label="Tu propuesta a nora">
-          <app-trade-mesa friend="nora" [get]="mesaGet()" [give]="mesaGive()" [sent]="mesaSent()" (remove)="togglePick($event.side, $event.id)" (pick)="pickFrom($event)" (clear)="clearMesa()" (send)="mesaSent.set(true)" (cancel)="mesaSent.set(false)" />
+          <app-trade-mesa friend="nora" [get]="mesaGet()" [give]="mesaGive()" [sent]="mesaSent()" (remove)="togglePick($event.side, $event.id)" (pick)="pickFrom($event)" (clear)="clearMesa()" (send)="mesaSent.set(true)" (cancel)="mesaSent.set(false)" [dustEnabled]="true" [myDust]="20000" [giveDust]="pDust().offer" [getDust]="pDust().request" (dust)="pDust.set($event.side === 'give' ? { offer: $event.amount, request: 0 } : { offer: 0, request: $event.amount })" />
         </aside>
       </div>
       @if (mesaGet().length || mesaGive().length || mesaSent()) {
@@ -450,8 +450,8 @@ export class PiecesPreviewPage {
     const h = 3_600_000;
     return [
       { id: 1, from: iker, to: me, status: 'pending', offer: [line('special'), line('holo')], request: [line('ultra'), line('rare', 2)], createdAt: now - 2 * h, resolvedAt: null },
-      { id: 2, from: nora, to: me, status: 'pending', offer: [line('rare')], request: [line('common', 3)], createdAt: now - 26 * h, resolvedAt: null },
-      { id: 3, from: me, to: teo, status: 'pending', offer: [line('holo')], request: [line('ultra')], createdAt: now - 5 * h, resolvedAt: null },
+      { id: 2, from: nora, to: me, status: 'pending', offer: [line('rare')], request: [line('holo')], offerDust: 1500, createdAt: now - 26 * h, resolvedAt: null },
+      { id: 3, from: me, to: teo, status: 'pending', offer: [line('holo')], request: [line('ultra')], offerDust: 2500, createdAt: now - 5 * h, resolvedAt: null },
       { id: 4, from: lucia, to: me, status: 'accepted', offer: [line('illustration')], request: [line('ultra')], createdAt: now - 80 * h, resolvedAt: now - 72 * h },
       { id: 5, from: me, to: nora, status: 'rejected', offer: [line('uncommon')], request: [line('holo')], createdAt: now - 100 * h, resolvedAt: now - 96 * h },
       { id: 6, from: me, to: iker, status: 'cancelled', offer: [line('rare')], request: [line('rare')], createdAt: now - 150 * h, resolvedAt: now - 149 * h },
@@ -590,6 +590,7 @@ export class PiecesPreviewPage {
   protected readonly selGet = signal<ReadonlySet<string>>(new Set());
   protected readonly selGive = signal<ReadonlySet<string>>(new Set());
   protected readonly mesaSent = signal(false);
+  protected readonly pDust = signal({ offer: 0, request: 0 });
   private toItems(prefix: string, from: number, n: number): TradeItem[] {
     return (this.cards.value() ?? []).slice(from, from + n).map((x, i) => ({
       id: `${prefix}${x.card.id}`,

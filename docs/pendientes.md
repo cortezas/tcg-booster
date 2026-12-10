@@ -105,6 +105,13 @@ Todo lo de `admin` se acumula para **presentarlo el jueves 10-12-2026** (el usua
      están en producción: comprobado el 08-12). Es idempotente; un `db push` futuro la repite sin problema. Va en la presentación del jueves.
    - [ ] Hacer públicos (quitar `adminOnly`) LEGO, vinilos, videojuegos y CS2 si van a salir el jueves.
 
+## Polvo en los cambios (10-12-2026, rama `claude/trade-dust`, DESPUÉS de la presentación)
+
+- [ ] Aplicar `20261222000000_trade_dust.sql` en producción (pedir permiso).
+- [ ] Fusionar `claude/trade-dust` en `admin`, probar un cambio con polvo entre dos cuentas de prueba y subir.
+- Después, si se quiere: tope de precio 2× el sugerido y caducidad de 3 días en el Mercadillo, aviso de «una carta que
+  te falta está a la venta» y misiones de mercadillo (ver `docs/arquitectura/social.md` → Polvo en los cambios).
+
 ## Subida de la versión 3 a `main` (jueves 10-12-2026)
 
 Preparada el 09-12-2026 por la noche:

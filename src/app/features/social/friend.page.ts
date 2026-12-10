@@ -24,7 +24,7 @@ import { SocialExtrasService } from '../../core/social/extras.service';
 import { GradedShowcaseComponent } from '../grading/graded-showcase.component';
 import { compareCollections, SocialService } from '../../core/social/social.service';
 import { TradeDraftService } from '../../core/social/trade-draft.service';
-import { tradeErrorMessage, TradeLine, TradeService } from '../../core/social/trade.service';
+import { NO_DUST, TradeDust, tradeErrorMessage, TradeLine, TradeService } from '../../core/social/trade.service';
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
 import { GroupHeaderComponent } from '../../shared/components/trade-pick/group-header.component';
@@ -378,6 +378,15 @@ export class FriendPage {
     return t ? t.offer.map((l) => itemFromLine(l, this.lineValue)) : this.validMesa().give;
   });
   protected readonly sent = computed(() => !!this.pending().mine);
+  /** Polvo del cambio (en una sola dirección). No se guarda con la mesa: se pone al proponer. */
+  protected readonly mesaDust = linkedSignal<string, TradeDust>({ source: this.username, computation: () => NO_DUST });
+  protected readonly giveDust = computed(() => { const t = this.pending().mine; return t ? (t.offerDust ?? 0) : this.mesaDust().offer; });
+  protected readonly getDust = computed(() => { const t = this.pending().mine; return t ? (t.requestDust ?? 0) : this.mesaDust().request; });
+  protected readonly myDust = computed(() => this.collection.wallet().dust);
+  protected readonly dustEnabled = computed(() => this.tradesApi.dustReady() && !!this.auth.user());
+  protected setDust(e: { side: MesaSide; amount: number }): void {
+    this.mesaDust.set(e.side === 'give' ? { offer: e.amount, request: 0 } : { offer: 0, request: e.amount });
+  }
   protected readonly mesaCount = computed(() => this.mesaGet().length + this.mesaGive().length);
   private readonly selectedIds = computed(() => new Set([...this.validMesa().get, ...this.validMesa().give].map((i) => i.id)));
   protected isSelected(id: string): boolean {
@@ -401,6 +410,7 @@ export class FriendPage {
   }
   protected clearMesa(): void {
     this.mesa.set({ get: [], give: [] });
+    this.mesaDust.set(NO_DUST);
   }
   protected pickSide(side: MesaSide): void {
     this.side.set(side);
@@ -428,7 +438,8 @@ export class FriendPage {
     const get = this.validMesa().get;
     const give = this.validMesa().give;
     if (!d || this.busy() || !(get.length + give.length)) return;
-    if (!mesaOk(itemsValue(give), itemsValue(get))) {
+    const dust = this.mesaDust();
+    if (!mesaOk(itemsValue(give) + dust.offer, itemsValue(get) + dust.request)) {
       this.msg.set({ ok: false, text: 'Pides más del doble de lo que das: añade alguna carta o quita otra.' });
       return;
     }
@@ -445,8 +456,9 @@ export class FriendPage {
     this.busy.set(true);
     this.msg.set(null);
     try {
-      await this.tradesApi.propose(d.profile.id, give.map(line), get.map(line));
+      await this.tradesApi.propose(d.profile.id, give.map(line), get.map(line), dust);
       this.mesa.set({ get: [], give: [] });
+      this.mesaDust.set(NO_DUST);
       this.toast.show(`Propuesta enviada a ${d.profile.username}`, 'swap');
     } catch (err) {
       this.msg.set({ ok: false, text: tradeErrorMessage(err) });

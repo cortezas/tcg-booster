@@ -717,3 +717,21 @@
     transform: translate(-50%, -50%) rotate(-4deg);
   }
 }
+
+// Polvo en un cambio (10-12-2026)
+.dust-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(247 215 116 / 0.12);
+  color: var(--dust);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.clist__dust {
+  .dust-ico {
+    color: var(--dust);
+  }
+}

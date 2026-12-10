@@ -26,6 +26,18 @@ describe('intercambios', () => {
     expect(tradeErrorMessage({ message: 'Solo puedes ofrecer cartas repetidas', hint: 'not_duplicates' })).toBe(
       'Solo puedes ofrecer cartas repetidas',
     );
+    expect(tradeErrorMessage({ message: 'Polvo insuficiente', hint: 'insufficient_dust' })).toBe('No hay polvo suficiente para este cambio.');
     expect(tradeErrorMessage(new Error('boom'))).toBe('No se pudo completar. Inténtalo otra vez.');
+  });
+
+  it('lee el polvo del cambio (y 0 si el servidor aún no lo tiene)', () => {
+    const base = {
+      id: 8, from_user: 'a', to_user: 'b', status: 'pending' as const, offer: [], request: [],
+      created_at: '2026-12-10T10:00:00Z', resolved_at: null, from_profile: null, to_profile: null,
+    };
+    expect(toTrade({ ...base, offer_dust: 1500, request_dust: 0 }).offerDust).toBe(1500);
+    const old = toTrade(base);
+    expect(old.offerDust).toBe(0);
+    expect(old.requestDust).toBe(0);
   });
 });
