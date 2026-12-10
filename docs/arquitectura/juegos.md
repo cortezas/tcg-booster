@@ -386,6 +386,14 @@ del dorso.
 
 ### Anime (`adapters/anime`, 03-12-2026; público desde la v2, 04-12-2026)
 
+- **10-12-2026**: 13 expansiones NUEVAS (2.073 → 3.611 cartas): por género (Acción y shōnen, Fantasía e isekai, Romance
+  y shōjo, Comedia y vida cotidiana, Misterio y terror, Ciencia ficción, Mecha, Deportes; serie «Géneros», sin repetir
+  series de ninguna otra expansión), por estudio (MAPPA, Kyoto Animation, ufotable, Madhouse) y «Más personajes de
+  anime» (puestos 301-600). Las que ya existen NO se regeneran (la rareza va por puesto dentro de la expansión: cambiaría
+  la de cartas que alguien tiene); `--rehacer` lo fuerza. AniList deja de paginar con varios géneros en `genre_in` o con
+  `format_in` + `genre_not_in`: se pide un género por consulta y se filtra en el script. Hits: como el resto del anime
+  (1 cada 300-1.200 sobres, sin hit garantizado ni caja).
+
 - `npx tsx scripts/ingest-anime.ts`: **AniList** (API GraphQL pública, gratis para uso no comercial, sin clave; 30
   peticiones/min, se espera 2,2 s). Caché en `scripts/.cache/anilist` (ignorada por git). Solo obras no adultas.
 - 9 expansiones (2.073 cartas): Clásicos de los 70 y 80, Anime de los 90, de los 2000, 2010-2014, 2015-2019, de los
@@ -486,6 +494,14 @@ son miniaturas de 160×225 con marca y no hay rarezas ni probabilidades (solo `n
   lleva el logo de la consola en una placa con el color de la franja (las carátulas de Wikipedia no tienen franja).
 
 ### Cine (prototipo, solo admin, 09-12-2026)
+
+- **10-12-2026, ampliación ESTABLE**: de 60 a 150 películas por expansión (480 → 1.055 películas, 608 → 1.311 cartas).
+  `ingest-cine.ts` ya no regenera lo que hay: lee `cards/<exp>.json`, deja esas cartas tal cual (ediciones, número y
+  expansión: la gente ya las tiene) y añade detrás las nuevas, numeradas a continuación, con sus propias ediciones por
+  fama entre ellas (`cineEditions`). Ninguna expansión le quita películas a otra. Las nuevas necesitan un mínimo de
+  Wikipedias (`MIN_SITELINKS`); `SKIP_IN` saca por id de Wikidata las que no son del género en UNA expansión (secuelas
+  directas a vídeo, coproducciones argentinas o mexicanas en Cine español…) y `NAME_BY_QID` arregla títulos mal leídos.
+  Tras ingerir: `npm run data:shared` y `npm run economy:values` (+ aplicar `supabase/card-values.sql`, con permiso).
 
 - `npx tsx scripts/ingest-cine.ts` (caché `scripts/.cache/wiki`): Wikidata (SPARQL, sin clave) y Wikipedia, como las
   consolas de Videojuegos. 8 expansiones de hasta 60 películas, en este orden de reparto (cada película en la primera

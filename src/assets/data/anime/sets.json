@@ -97,5 +97,148 @@
   "symbolUrl": "",
   "coverUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
   "totalCards": 300
+ },
+ {
+  "id": "accion-shonen",
+  "gameId": "anime",
+  "name": "Acción y shōnen",
+  "series": "Géneros",
+  "releaseDate": "2027-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx156039-JnepQcVxXLLW.jpg",
+  "totalCards": 200
+ },
+ {
+  "id": "fantasia-isekai",
+  "gameId": "anime",
+  "name": "Fantasía e isekai",
+  "series": "Géneros",
+  "releaseDate": "2027-10-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx180367-GlRuB2lG7Kaa.jpg",
+  "totalCards": 200
+ },
+ {
+  "id": "romance-shojo",
+  "gameId": "anime",
+  "name": "Romance y shōjo",
+  "series": "Géneros",
+  "releaseDate": "2027-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx140596-wBtzi7evAMlf.jpg",
+  "totalCards": 200
+ },
+ {
+  "id": "vida-cotidiana",
+  "gameId": "anime",
+  "name": "Comedia y vida cotidiana",
+  "series": "Géneros",
+  "releaseDate": "2027-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx141774-iteNFzPq2oGw.jpg",
+  "totalCards": 200
+ },
+ {
+  "id": "misterio-terror",
+  "gameId": "anime",
+  "name": "Misterio y terror",
+  "series": "Géneros",
+  "releaseDate": "2026-12-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx111314-ui2D6cvpNumy.jpg",
+  "totalCards": 150
+ },
+ {
+  "id": "ciencia-ficcion-anime",
+  "gameId": "anime",
+  "name": "Ciencia ficción",
+  "series": "Géneros",
+  "releaseDate": "2027-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx112357-N03rYtjPxJtE.jpg",
+  "totalCards": 150
+ },
+ {
+  "id": "mecha",
+  "gameId": "anime",
+  "name": "Mecha",
+  "series": "Géneros",
+  "releaseDate": "2026-10-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16668-ShG8DE2t0ryW.png",
+  "totalCards": 120
+ },
+ {
+  "id": "deportes",
+  "gameId": "anime",
+  "name": "Anime de deportes",
+  "series": "Géneros",
+  "releaseDate": "2027-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx134732-OXKSrOhF9pCM.jpg",
+  "totalCards": 120
+ },
+ {
+  "id": "studio-mappa",
+  "gameId": "anime",
+  "name": "MAPPA",
+  "series": "Estudios",
+  "releaseDate": "2026-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
+  "totalCards": 23
+ },
+ {
+  "id": "studio-kyoani",
+  "gameId": "anime",
+  "name": "Kyoto Animation",
+  "series": "Estudios",
+  "releaseDate": "2021-07-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20954-sYRfE5jQRtSB.jpg",
+  "totalCards": 25
+ },
+ {
+  "id": "studio-ufotable",
+  "gameId": "anime",
+  "name": "ufotable",
+  "series": "Estudios",
+  "releaseDate": "2026-11-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg",
+  "totalCards": 25
+ },
+ {
+  "id": "studio-madhouse",
+  "gameId": "anime",
+  "name": "Madhouse",
+  "series": "Estudios",
+  "releaseDate": "2026-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1535-kUgkcrfOrkUM.jpg",
+  "totalCards": 25
+ },
+ {
+  "id": "personajes-2",
+  "gameId": "anime",
+  "name": "Más personajes de anime",
+  "series": "Personajes",
+  "releaseDate": "2026-01-01",
+  "logoUrl": "",
+  "symbolUrl": "",
+  "coverUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b170266-bBXPkNJnd3mg.png",
+  "totalCards": 300
  }
 ]

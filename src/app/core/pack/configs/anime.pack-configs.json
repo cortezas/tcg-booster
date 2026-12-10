@@ -503,6 +503,639 @@
           ]
         }
       ]
+    },
+    "accion-shonen": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.016,
+            "Fenómeno": 0.2,
+            "Éxito": 2,
+            "Popular": 16,
+            "Joya oculta": 0.2,
+            "Común": 81.584
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "fantasia-isekai": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.016,
+            "Fenómeno": 0.2,
+            "Éxito": 2,
+            "Popular": 16,
+            "Joya oculta": 0.16,
+            "Común": 81.624
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "romance-shojo": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.016,
+            "Fenómeno": 0.2,
+            "Éxito": 2,
+            "Popular": 16,
+            "Joya oculta": 0.12,
+            "Común": 81.664
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "vida-cotidiana": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.016,
+            "Fenómeno": 0.2,
+            "Éxito": 2,
+            "Popular": 16,
+            "Joya oculta": 0.12,
+            "Común": 81.664
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "misterio-terror": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.012,
+            "Fenómeno": 0.15,
+            "Éxito": 1.5,
+            "Popular": 12,
+            "Joya oculta": 0.16,
+            "Común": 86.178
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "ciencia-ficcion-anime": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.012,
+            "Fenómeno": 0.15,
+            "Éxito": 1.5,
+            "Popular": 12,
+            "Común": 86.338
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "mecha": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.008,
+            "Fenómeno": 0.1333,
+            "Éxito": 1.1667,
+            "Popular": 9.6,
+            "Común": 89.092
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "deportes": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.008,
+            "Fenómeno": 0.1333,
+            "Éxito": 1.1667,
+            "Popular": 9.6,
+            "Común": 89.092
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "studio-mappa": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.004,
+            "Fenómeno": 0.0167,
+            "Éxito": 0.25,
+            "Popular": 1.6,
+            "Joya oculta": 0.16,
+            "Común": 97.9693
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "studio-kyoani": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.004,
+            "Fenómeno": 0.0167,
+            "Éxito": 0.25,
+            "Popular": 2,
+            "Joya oculta": 0.12,
+            "Común": 97.6093
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "studio-ufotable": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.004,
+            "Fenómeno": 0.0167,
+            "Éxito": 0.25,
+            "Popular": 2,
+            "Joya oculta": 0.12,
+            "Común": 97.6093
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "studio-madhouse": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Común": 3,
+            "Destacado": 1
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Común": 1
+          },
+          "reverseFor": [
+            "Común",
+            "Destacado"
+          ],
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Leyenda": 0.004,
+            "Fenómeno": 0.0167,
+            "Éxito": 0.25,
+            "Popular": 2,
+            "Joya oculta": 0.12,
+            "Común": 97.6093
+          },
+          "fallback": [
+            "Común",
+            "Destacado"
+          ]
+        }
+      ]
+    },
+    "personajes-2": {
+      "id": "anime-sobre",
+      "name": "Sobre de anime (6)",
+      "slots": [
+        {
+          "label": "Normales",
+          "count": 4,
+          "weights": {
+            "Reparto": 3,
+            "Secundario": 1
+          },
+          "fallback": [
+            "Reparto",
+            "Secundario"
+          ]
+        },
+        {
+          "label": "Foil (holo inverso)",
+          "count": 1,
+          "weights": {
+            "Reparto": 1
+          },
+          "reverseFor": [
+            "Reparto",
+            "Secundario"
+          ],
+          "fallback": [
+            "Reparto",
+            "Secundario"
+          ]
+        },
+        {
+          "label": "Hit (% por sobre, calculado por scripts/ingest-anime.ts)",
+          "count": 1,
+          "weights": {
+            "Icono": 0.04,
+            "Ídolo": 0.5,
+            "Estrella": 5,
+            "Protagonista": 32,
+            "Reparto": 62.46
+          },
+          "fallback": [
+            "Reparto",
+            "Secundario"
+          ]
+        }
+      ]
     }
   }
 }

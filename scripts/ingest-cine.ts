@@ -20,7 +20,10 @@ const outDir = join(root, 'src/assets/data/cine');
 const cacheDir = join(root, 'scripts/.cache/wiki');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const H = { headers: { 'User-Agent': 'card-ingest/1.0 (personal non-commercial collection app)' } };
-const FILMS_PER_EXPANSION = 60;
+/** 10-12-2026: de 60 a 150. Las que ya había se quedan como están (ver `main`). */
+const FILMS_PER_EXPANSION = 150;
+/** Mínimo de Wikipedias para entrar (las de antes entraron con más de 20; el cine español y los clásicos tienen menos). */
+const MIN_SITELINKS: Record<string, number> = { 'cine-espanol': 13, clasicos: 18, oscar: 13, superheroes: 20 };
 /** Fuera a mano (fichas inglesas): famosas en Wikipedia pero no las que uno pondría en su estantería. */
 const SKIP = new Set([
   // Animación: recopilatorios y secuelas directas a vídeo.
@@ -36,6 +39,129 @@ const SKIP = new Set([
   // Cine español: producciones extranjeras rodadas aquí.
   "Lee Cronin's The Mummy", 'The Cold Light of Day', 'Transsiberian', 'Quarantine', "Assassin's Creed", "L'Auberge espagnole",
 ]);
+/**
+ * 10-12-2026, al ampliar a 150: fuera de UNA expansión (por id de Wikidata). Las de ciencia ficción que son de
+ * superhéroes pasan así a Superhéroes; el resto no encajan (no son del género, secuelas directas a vídeo, o en «Cine
+ * español» coproducciones de Argentina o México).
+ */
+const SKIP_IN: Record<string, Record<string, string>> = {
+  superheroes: {
+    Q44396: 'Moonwalker',
+    Q4296485: "Mr. India",
+    Q691785: "Orgazmo",
+    Q185229: "Black Lightning: Rayo Negro",
+    Q6439145: "Krrish 3",
+    Q19742713: "Zashchitniki",
+    Q21095433: "Enthiran 2",
+    Q43295469: "Igor Grom contra el Doctor Peste",
+  },
+  'accion': {
+    Q1999930: "El brazo de brillantes",
+    Q325662: "Aguirre, der Zorn Gottes",
+    Q471716: "Barry Lyndon",
+    Q458656: "Tarde de perros",
+    Q948023: "Dersu Uzala",
+    Q220780: "Toro salvaje",
+    Q658041: "Thelma & Louise",
+    Q340138: "Ace Ventura, detective de mascotas",
+    Q339876: "L.A. Confidential",
+    Q470692: "La playa",
+    Q131864: "El Grinch",
+    Q308929: "Día de entrenamiento",
+    Q270351: "American Gangster",
+    Q244931: "In Bruges",
+    Q380981: "Tropic Thunder",
+    Q329448: "Enemigos públicos",
+    Q730888: "Contagio",
+    Q2937646: "Capitán Phillips",
+    Q3521099: "El Gran Hotel Budapest",
+    Q15524911: "The Interview",
+    Q15046091: "Cenicienta",
+    Q24284363: "Cruella",
+    Q40083273: "Una película de Minecraft",
+  },
+  'animacion': {
+    Q1216146: "La princesa cisne",
+    Q817261: "El retorno de Jafar",
+    Q2089577: "Hubi, el pingüino",
+    Q817003: "Aladdín y el rey de los ladrones",
+    Q1465155: "Joseph: Rey de los sueños",
+    Q467678: "La sirenita 2: regreso al mar",
+    Q244434: "La dama y el vagabundo II: Las aventuras de Golfillo",
+    Q477365: "101 dálmatas 2",
+    Q223217: "El rey león 3: Hakuna Matata",
+    Q837847: "Mulan 2",
+    Q1847868: "Héroe de todos",
+    Q382289: "Star Wars: The Clone Wars",
+    Q217392: "Colegas en el bosque 2",
+    Q381758: "Colegas en el bosque 3",
+    Q15631322: "Aviones: equipo de rescate",
+    Q127605787: "Minions & Monsters",
+  },
+  'ciencia-ficcion': {
+    Q651923: "Young Frankenstein",
+    Q867283: "El gigante de hierro",
+    Q740528: "Wild Wild West",
+    Q156394: "¿En qué piensan las mujeres?",
+    Q464014: "Lara Croft: Tomb Raider",
+    Q834165: "Looney Tunes: De nuevo en acción",
+    Q487138: "La casa del lago",
+    Q288645: "G.I. Joe",
+    Q245172: "Prince of Persia: las arenas del tiempo",
+    Q324557: "Resident Evil: Ultratumba",
+    Q7765993: "Bob Esponja: Un héroe fuera del agua",
+    Q27957869: "Megalodón",
+    Q54021143: "Los Mitchell contra las máquinas",
+    Q107105860: "Proyecto Salvación",
+    Q267672: "Superman II",
+    Q696042: "Hulk",
+    Q217008: "Blade: Trinity",
+    Q328695: "Superman Returns",
+    Q105359456: "Ant-Man y la Avispa: Quantumanía",
+    Q105105219: "Los Cuatro Fantásticos: primeros pasos",
+  },
+  'cine-espanol': {
+    Q2116212: "Tango, no me dejes nunca",
+    Q1507424: "El coronel no tiene quien le escriba",
+    Q2418707: "Plata quemada",
+    Q1217263: "El crimen del padre Amaro",
+    Q770670: "XXY",
+    Q2413683: "Spanish Movie",
+    Q72162: "Infancia clandestina",
+    Q13229518: "Wakolda",
+    Q11159161: "Libertador",
+    Q18703186: "Messi",
+    Q18709329: "El Clan",
+    Q18674502: "El ciudadano ilustre",
+    Q21910673: "Tini: el gran cambio de Violetta",
+    Q23924670: "Neruda",
+    Q51886007: "El Ángel",
+    Q56319427: "La noche de 12 años",
+    Q60832907: "La Red Avispa",
+    Q127700776: "El jockey",
+    Q134839394: "Amarga Navidad",
+  },
+  'terror': {
+    Q832093: "Holocausto caníbal",
+    Q707880: "El secreto de los Hermanos Grimm",
+    Q839123: "The Lovely Bones",
+    Q128493: "Machete",
+    Q300552: "Srpski film",
+    Q18151446: "Toc toc",
+    Q63862159: "Mortal Kombat",
+    Q125131076: "Backrooms",
+  },
+};
+
+/** Nombre a mano por id de Wikidata (la ficha española lo da mal). */
+const NAME_BY_QID: Record<string, string> = {
+  Q271690: 'Mars Attacks!',
+  Q205575: 'Batman (1943)',
+  Q84598869: 'Superniños',
+  Q1243013: 'Viernes 13 (3.ª parte)',
+  Q43370937: 'A ciegas',
+};
+
 /** «Titanic (1997 film)» → «Titanic» (para comparar con `SKIP`). */
 const bare = (en: string) => en.replace(/\s*\([^)]*\)$/, '');
 
@@ -118,7 +244,7 @@ async function candidates(where: string, allowAnimated: boolean): Promise<Candid
     SELECT ?f ?sl ?en ?es (MIN(?date) AS ?d) (SAMPLE(?logo) AS ?lg) (SAMPLE(?ser) AS ?se) WHERE {
       VALUES ?ft { wd:Q11424 wd:Q24869 wd:Q202866 wd:Q29168811 wd:Q28968511 wd:Q20650540 }
       ?f wdt:P31 ?ft; wikibase:sitelinks ?sl.
-      FILTER(?sl > 20)
+      FILTER(?sl > 12)
       ${where}
       ${allowAnimated ? '' : 'FILTER NOT EXISTS { VALUES ?nat { wd:Q202866 wd:Q29168811 wd:Q28968511 wd:Q20650540 } ?f wdt:P31 ?nat. }'}
       ?en schema:about ?f; schema:isPartOf <https://en.wikipedia.org/>.
@@ -126,7 +252,7 @@ async function candidates(where: string, allowAnimated: boolean): Promise<Candid
       OPTIONAL { ?f wdt:P577 ?date. }
       OPTIONAL { ?f wdt:P154 ?logo. }
       OPTIONAL { ?f wdt:P179 ?ser. }
-    } GROUP BY ?f ?sl ?en ?es ORDER BY DESC(?sl) LIMIT 260`);
+    } GROUP BY ?f ?sl ?en ?es ORDER BY DESC(?sl) LIMIT 700`);
   return rows.map((r) => ({
     qid: qidOf(r['f']!.value),
     sitelinks: Number(r['sl']!.value),
@@ -321,6 +447,7 @@ const NAME_FIX: Record<string, string> = {
 
 /** Nombre de la película: el de España si la ficha lo dice; si no, el de la ficha española (o la inglesa). */
 function filmName(c: Candidate): string {
+  if (NAME_BY_QID[c.qid]) return NAME_BY_QID[c.qid];
   let name = ((c.es && spainTitles.get(c.es)) || displayName(c.es ?? c.en)).replace(/[​‎]/g, '').trim();
   name = name.replace(/^(?:y|e)\s+/i, '').replace(/[,;:]$/, '').replace(/\s{2,}/g, ' ').trim();
   name = name.replace(/^(?:nombrad|titulad|conocid)[ao]s? (?:como )?/i, '');
@@ -332,19 +459,41 @@ function filmName(c: Candidate): string {
   return name;
 }
 
+/** Cartas que ya hay de una expansión (vacío si es nueva). */
+function existingCards(expId: string): Card[] {
+  const file = join(outDir, 'cards', `${expId}.json`);
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Card[]) : [];
+}
+const qidOfCard = (c: Card) => c.id.split('-')[1].toUpperCase();
+
+/**
+ * ESTABLE (10-12-2026): las películas que ya hay se quedan con sus cartas tal cual (mismas ediciones, número y
+ * expansión: la gente ya las tiene). Las nuevas se añaden detrás, numeradas a continuación, y reparten sus propias
+ * ediciones por fama entre ellas (`cineEditions`). Ninguna expansión puede quitarle una película a otra.
+ */
 async function main(): Promise<void> {
   mkdirSync(join(outDir, 'cards'), { recursive: true });
-  const used = new Set<string>();
+  const before = new Map(EXPANSIONS.map((e) => [e.id, existingCards(e.id)]));
+  const used = new Set<string>([...before.values()].flat().map(qidOfCard));
   const sets: Expansion[] = [];
+  const setsFile = join(outDir, 'sets.json');
+  const sets0 = new Map((existsSync(setsFile) ? (JSON.parse(readFileSync(setsFile, 'utf8')) as Expansion[]) : []).map((e) => [e.id, e]));
 
   for (const exp of EXPANSIONS) {
-    const pool = (await candidates(exp.where, exp.id === 'animacion' || exp.id === 'oscar')).filter((c) => !used.has(c.qid) && c.year);
+    const old = before.get(exp.id)!;
+    const oldFilms = new Set(old.map(qidOfCard));
+    const all = await candidates(exp.where, exp.id === 'animacion' || exp.id === 'oscar');
+    const pool = all.filter((c) => !used.has(c.qid) && c.year);
     const art = await posters(pool.map((c) => c.en));
     const picked: Candidate[] = [];
+    // Máx. 3 por saga contando las que ya había en la expansión.
     const perSeries = new Map<string, number>();
+    for (const c of all) if (oldFilms.has(c.qid) && c.series) perSeries.set(c.series, (perSeries.get(c.series) ?? 0) + 1);
     for (const c of pool) {
-      if (picked.length >= FILMS_PER_EXPANSION) break;
-      if (SKIP.has(bare(c.en))) continue;
+      if (picked.length + oldFilms.size >= FILMS_PER_EXPANSION) break;
+      if (SKIP.has(bare(c.en)) || SKIP_IN[exp.id]?.[c.qid]) continue;
+      // Las nuevas, solo si son conocidas (en Superhéroes entraban rarezas de 15 Wikipedias).
+      if (c.sitelinks < (MIN_SITELINKS[exp.id] ?? 25)) continue;
       // Máx. 3 de cada saga (si no, Superhéroes serían solo Vengadores).
       if (c.series && (perSeries.get(c.series) ?? 0) >= 3) continue;
       const p = art.get(c.en);
@@ -365,8 +514,9 @@ async function main(): Promise<void> {
     const rank = new Map(byFame.map((c, i) => [c.qid, i]));
     // En la expansión, por año (como una estantería).
     const ordered = [...picked].sort((a, b) => a.year.localeCompare(b.year) || b.sitelinks - a.sitelinks);
-    const cards: Card[] = [];
-    ordered.forEach((c, i) => {
+    const cards: Card[] = [...old];
+    ordered.forEach((c, j) => {
+      const i = oldFilms.size + j;
       const d = info.get(c.qid) ?? { genres: [], cast: [], oscars: 0, bestPicture: false };
       const poster = art.get(c.en)!;
       const about = (c.es && esText.get(c.es)) || enText.get(c.en) || '';
@@ -418,13 +568,13 @@ async function main(): Promise<void> {
       name: exp.name,
       series: 'Cine',
       era: 'MAIN',
-      releaseDate: exp.date,
+      releaseDate: sets0.get(exp.id)?.releaseDate ?? exp.date,
       logoUrl: '',
       symbolUrl: '',
-      coverUrl: byFame[0] ? art.get(byFame[0].en)!.url : '',
+      coverUrl: old[0] ? sets0.get(exp.id)?.coverUrl ?? old[0].imageLarge ?? '' : byFame[0] ? art.get(byFame[0].en)!.url : '',
       totalCards: cards.length,
     });
-    console.log(`${exp.name}: ${picked.length} películas, ${cards.length} cartas · ${byFame.slice(0, 12).map((c) => filmName(c)).join(' | ')}`);
+    console.log(`${exp.name}: ${oldFilms.size} + ${picked.length} películas, ${cards.length} cartas · ${byFame.slice(0, 12).map((c) => filmName(c)).join(' | ')}`);
   }
   writeFileSync(join(outDir, 'sets.json'), JSON.stringify(sets));
 }

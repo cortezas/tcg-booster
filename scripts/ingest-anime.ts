@@ -88,6 +88,10 @@ interface SetDef {
   formats?: string[];
   studio?: number;
   characters?: boolean;
+  /** Géneros de AniList (Action, Mecha…): series de TV y películas de ese género que no estén ya en otra expansión. */
+  genres?: string[];
+  /** Personajes: a partir de este puesto de favoritos (la 2.ª tanda empieza donde acaba la 1.ª). */
+  skip?: number;
 }
 
 const SERIES = ['TV', 'TV_SHORT', 'ONA', 'OVA'];
@@ -101,6 +105,20 @@ const SETS: SetDef[] = [
   { id: 'peliculas', name: 'Películas de anime', size: 200, formats: ['MOVIE'] },
   { id: 'studio-ghibli', name: 'Studio Ghibli', size: 40, studio: 21 },
   { id: 'personajes', name: 'Personajes de anime', size: 300, characters: true },
+  // 10-12-2026: más anime. Expansiones NUEVAS (las de arriba no se tocan: la rareza va por puesto dentro de cada una).
+  { id: 'accion-shonen', name: 'Acción y shōnen', size: 200, genres: ['Action'] },
+  { id: 'fantasia-isekai', name: 'Fantasía e isekai', size: 200, genres: ['Fantasy'] },
+  { id: 'romance-shojo', name: 'Romance y shōjo', size: 200, genres: ['Romance'] },
+  { id: 'vida-cotidiana', name: 'Comedia y vida cotidiana', size: 200, genres: ['Slice of Life', 'Comedy'] },
+  { id: 'misterio-terror', name: 'Misterio y terror', size: 150, genres: ['Mystery', 'Horror', 'Psychological'] },
+  { id: 'ciencia-ficcion-anime', name: 'Ciencia ficción', size: 150, genres: ['Sci-Fi'] },
+  { id: 'mecha', name: 'Mecha', size: 120, genres: ['Mecha'] },
+  { id: 'deportes', name: 'Anime de deportes', size: 120, genres: ['Sports'] },
+  { id: 'studio-mappa', name: 'MAPPA', size: 40, studio: 569 },
+  { id: 'studio-kyoani', name: 'Kyoto Animation', size: 40, studio: 2 },
+  { id: 'studio-ufotable', name: 'ufotable', size: 40, studio: 43 },
+  { id: 'studio-madhouse', name: 'Madhouse', size: 40, studio: 11 },
+  { id: 'personajes-2', name: 'Más personajes de anime', size: 300, characters: true, skip: 300 },
 ];
 
 const GENRES_ES: Record<string, string> = {
@@ -177,6 +195,9 @@ function mediaRarity(i: number, size: number, score: number | null): string {
 const characterRarity = (i: number) =>
   i < 10 ? 'Icono' : i < 40 ? 'Ídolo' : i < 100 ? 'Estrella' : i < 180 ? 'Protagonista' : i < 260 ? 'Secundario' : 'Reparto';
 
+/** Series ya usadas (las expansiones de género no las repiten). */
+const usedMedia = new Set<number>();
+
 const COVER_ORDER = ['Leyenda', 'Icono', 'Fenómeno', 'Ídolo', 'Éxito', 'Estrella', 'Joya oculta', 'Popular', 'Protagonista', 'Destacado', 'Secundario', 'Común', 'Reparto'];
 
 async function mediaFor(set: SetDef): Promise<Media[]> {
@@ -187,6 +208,29 @@ async function mediaFor(set: SetDef): Promise<Media[]> {
       { id: set.studio },
     );
     return data.Studio.media.nodes.filter((m) => m.type === 'ANIME' && !m.isAdult && ['MOVIE', 'TV', 'ONA', 'OVA'].includes(m.format ?? '')).slice(0, set.size);
+  }
+  if (set.genres) {
+    // Un género por consulta: con varios en `genre_in` AniList deja de paginar en la 2.ª página.
+    const FORMATS = ['TV', 'TV_SHORT', 'ONA', 'OVA', 'MOVIE'];
+    const byId = new Map<number, Media>();
+    for (const genre of set.genres) {
+      let fresh = 0;
+      for (let page = 1; fresh < set.size + 20 && page <= 40; page++) {
+        const data = await gql<{ Page: { pageInfo: { hasNextPage: boolean }; media: Media[] } }>(
+          `query($page:Int,$genres:[String]){ Page(page:$page, perPage:50){
+            pageInfo{hasNextPage}
+            media(type:ANIME, isAdult:false, sort:POPULARITY_DESC, genre_in:$genres){ ${MEDIA_FIELDS} } } }`,
+          { page, genres: [genre] },
+        );
+        for (const m of data.Page.media) {
+          if (usedMedia.has(m.id) || byId.has(m.id) || !FORMATS.includes(m.format ?? '') || m.genres.some((g) => g === 'Ecchi' || g === 'Hentai')) continue;
+          byId.set(m.id, m);
+          fresh++;
+        }
+        if (!data.Page.pageInfo.hasNextPage) break;
+      }
+    }
+    return [...byId.values()].sort((a, b) => b.popularity - a.popularity);
   }
   for (let page = 1; out.length < set.size + 20; page++) {
     const data = await gql<{ Page: { pageInfo: { hasNextPage: boolean }; media: Media[] } }>(
@@ -208,7 +252,7 @@ async function mediaFor(set: SetDef): Promise<Media[]> {
 
 async function charactersFor(set: SetDef): Promise<Character[]> {
   const out: Character[] = [];
-  for (let page = 1; out.length < set.size + 30; page++) {
+  for (let page = 1; out.length < (set.skip ?? 0) + set.size + 30; page++) {
     const data = await gql<{ Page: { pageInfo: { hasNextPage: boolean }; characters: Character[] } }>(
       `query($page:Int){ Page(page:$page, perPage:50){ pageInfo{hasNextPage}
         characters(sort:FAVOURITES_DESC){ id name{full native} image{large} favourites
@@ -229,12 +273,28 @@ async function main(): Promise<void> {
   const expansions: Expansion[] = [];
   const packConfigs: Record<string, unknown> = {};
 
+  const cfgFile0 = join(root, 'src/app/core/pack/configs/anime.pack-configs.json');
+  const cfg0 = existsSync(cfgFile0) ? (JSON.parse(readFileSync(cfgFile0, 'utf8')) as { expansions?: Record<string, unknown> }) : {};
+  const sets0 = existsSync(join(outDir, 'sets.json')) ? (JSON.parse(readFileSync(join(outDir, 'sets.json'), 'utf8')) as Expansion[]) : [];
+  // ESTABLE (10-12-2026): una expansión que ya existe se queda tal cual (cartas, rarezas y sobre: la gente ya las tiene);
+  // solo se generan las nuevas. `--rehacer` las vuelve a generar todas (cambiaría rarezas de cartas que ya tiene alguien).
+  const redo = process.argv.includes('--rehacer');
   for (const set of SETS) {
+    const file = join(outDir, 'cards', `${set.id}.json`);
+    const prev = sets0.find((e) => e.id === set.id);
+    if (!redo && existsSync(file) && prev && cfg0.expansions?.[set.id]) {
+      const old = JSON.parse(readFileSync(file, 'utf8')) as Card[];
+      if (!set.studio && !set.characters) for (const c of old) usedMedia.add(Number(c.id.split('-').pop()));
+      packConfigs[set.id] = cfg0.expansions[set.id];
+      expansions.push(prev);
+      console.log(`${set.id}: se queda como estaba (${old.length} cartas)`);
+      continue;
+    }
     let cards: Card[];
     let kind: PackBase;
     let dates: string[];
     if (set.characters) {
-      const list = (await charactersFor(set)).filter((c) => hasImage(c.image.large)).slice(0, set.size);
+      const list = (await charactersFor(set)).filter((c) => hasImage(c.image.large)).slice(set.skip ?? 0, (set.skip ?? 0) + set.size);
       kind = CHARACTER_PACK;
       dates = ['2026-01-01'];
       cards = list.map((c, i) => {
@@ -257,6 +317,8 @@ async function main(): Promise<void> {
       });
     } else {
       const list = (await mediaFor(set)).filter((m) => hasImage(m.coverImage.extraLarge ?? m.coverImage.large)).slice(0, set.size);
+      // Las de género no repiten serie con ninguna otra (las de estudio sí: son su «grandes éxitos»).
+      if (!set.studio) for (const m of list) usedMedia.add(m.id);
       kind = MEDIA_PACK;
       dates = list.map((m) => (m.startDate.year ? `${m.startDate.year}-${String(m.startDate.month ?? 1).padStart(2, '0')}-01` : '')).filter(Boolean);
       cards = list.map((m, i) => {
@@ -292,7 +354,7 @@ async function main(): Promise<void> {
       id: set.id,
       gameId: 'anime',
       name: set.name,
-      series: set.characters ? 'Personajes' : set.studio ? 'Estudios' : set.formats?.includes('MOVIE') ? 'Películas' : 'Series',
+      series: set.characters ? 'Personajes' : set.studio ? 'Estudios' : set.genres ? 'Géneros' : set.formats?.includes('MOVIE') ? 'Películas' : 'Series',
       releaseDate: set.to ? `${set.to}-12-31` : (dates[dates.length - 1] ?? '2026-01-01'),
       logoUrl: '',
       symbolUrl: '',
