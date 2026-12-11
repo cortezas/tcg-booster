@@ -35,45 +35,18 @@ export class PushService {
     this.busy.set(true);
     try {
       const sub = await this.sw.requestSubscription({ serverPublicKey: this.key });
-      await this.save(sub);
+      const json = sub.toJSON();
       const db = await this.supabase.client();
+      const { error } = await db.from('push_subscriptions').upsert(
+        { endpoint: sub.endpoint, p256dh: json.keys?.['p256dh'] ?? '', auth: json.keys?.['auth'] ?? '' },
+        { onConflict: 'endpoint' },
+      );
+      if (error) throw error;
       // Aviso de prueba: confirma que todo el circuito funciona.
       void db.functions.invoke('notify', { body: { kind: 'test' } });
     } finally {
       this.busy.set(false);
     }
-  }
-
-  /**
-   * Al abrir la app con sesión: si el permiso está dado, vuelve a guardar la suscripción de este dispositivo en el
-   * servidor (y la crea si el móvil no tiene). Antes solo se guardaba al pulsar «Activar avisos»: si el móvil la
-   * renovaba (iPhone lo hace) o se activó en una versión anterior, el interruptor salía encendido pero el servidor no
-   * tenía a dónde mandar nada (11-12-2026: 5 personas guardadas).
-   */
-  async sync(): Promise<void> {
-    if (!this.available || Notification.permission !== 'granted') return;
-    try {
-      let sub = await firstValueFrom(this.sw.subscription);
-      // Suscrita con otra clave pública: no vale, se rehace.
-      if (sub && !sameKey(sub, this.key)) {
-        await sub.unsubscribe().catch(() => undefined);
-        sub = null;
-      }
-      if (!sub) sub = await this.sw.requestSubscription({ serverPublicKey: this.key });
-      await this.save(sub);
-    } catch {
-      /* sin red o el navegador no deja: la próxima vez */
-    }
-  }
-
-  private async save(sub: PushSubscription): Promise<void> {
-    const json = sub.toJSON();
-    const db = await this.supabase.client();
-    const { error } = await db.from('push_subscriptions').upsert(
-      { endpoint: sub.endpoint, p256dh: json.keys?.['p256dh'] ?? '', auth: json.keys?.['auth'] ?? '' },
-      { onConflict: 'endpoint' },
-    );
-    if (error) throw error;
   }
 
   async disable(): Promise<void> {
@@ -107,15 +80,4 @@ export class PushService {
       .then((db) => db.functions.invoke('notify', { body: { kind: 'trade', tradeId } }))
       .catch(() => undefined);
   }
-}
-
-/** ¿La suscripción se hizo con esta clave pública VAPID (base64url)? Sin dato, se da por buena. */
-export function sameKey(sub: { options?: { applicationServerKey?: ArrayBuffer | null } }, key: string): boolean {
-  const raw = sub.options?.applicationServerKey;
-  if (!raw) return true;
-  const b64 = btoa(String.fromCharCode(...new Uint8Array(raw)))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-  return b64 === key.replace(/=+$/, '');
 }
