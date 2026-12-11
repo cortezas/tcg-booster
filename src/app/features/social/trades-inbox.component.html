@@ -3,7 +3,7 @@
     Cambia tus repetidas con amigos. Quien da siempre se queda con una copia, y lo que se pide no puede valer más del
     doble de lo que se da.
     <span class="intro__limit" [class.intro__limit--full]="trades.doneToday() >= limit">
-      Cambios hoy: <b class="num">{{ trades.doneToday() }} de {{ limit }}</b>@if (trades.doneToday() >= limit) { · mañana más; mientras, el mercadillo }
+      Cambios hoy: <b class="num">{{ trades.doneToday() }} de {{ limit }}</b> · Doradas: <b class="num">{{ trades.goldenToday() }} de {{ goldenLimit }}</b>@if (trades.doneToday() >= limit) { · mañana más; mientras, el mercadillo }
     </span>
   </p>
   <button type="button" class="btn btn--primary intro__cta" (click)="propose.emit()">

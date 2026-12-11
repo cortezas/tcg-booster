@@ -24,7 +24,7 @@ import { SocialExtrasService } from '../../core/social/extras.service';
 import { GradedShowcaseComponent } from '../grading/graded-showcase.component';
 import { compareCollections, SocialService } from '../../core/social/social.service';
 import { TradeDraftService } from '../../core/social/trade-draft.service';
-import { DAILY_TRADE_LIMIT, TRADE_LIMIT_MESSAGE } from '../../core/social/trade-limit';
+import { DAILY_GOLDEN_LIMIT, DAILY_TRADE_LIMIT, GOLDEN_LIMIT_MESSAGE, GOLDEN_ONE_MESSAGE, goldenIn, TRADE_LIMIT_MESSAGE } from '../../core/social/trade-limit';
 import { NO_DUST, TradeDust, tradeErrorMessage, TradeLine, TradeService } from '../../core/social/trade.service';
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
@@ -446,6 +446,15 @@ export class FriendPage {
     }
     if (this.tradesApi.doneToday() >= DAILY_TRADE_LIMIT) {
       this.msg.set({ ok: false, text: TRADE_LIMIT_MESSAGE });
+      return;
+    }
+    const golden = goldenIn([...give, ...get]);
+    if (golden > DAILY_GOLDEN_LIMIT) {
+      this.msg.set({ ok: false, text: GOLDEN_ONE_MESSAGE });
+      return;
+    }
+    if (golden && this.tradesApi.goldenToday() + golden > DAILY_GOLDEN_LIMIT) {
+      this.msg.set({ ok: false, text: GOLDEN_LIMIT_MESSAGE });
       return;
     }
     const line = (i: FriendItem): TradeLine => ({

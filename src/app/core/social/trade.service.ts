@@ -6,7 +6,7 @@ import { CollectionService } from '../collection/collection.service';
 import { Card, RarityTier } from '../models';
 import { PushService } from './push.service';
 import { Profile } from './social.service';
-import { tradesDoneToday } from './trade-limit';
+import { goldenToday, tradesDoneToday } from './trade-limit';
 
 export type TradeStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled';
 
@@ -71,7 +71,7 @@ export function tradeErrorMessage(err: unknown): string {
   const e = err as { message?: string; hint?: string } | null;
   const text = `${e?.message ?? ''} ${e?.hint ?? ''}`;
   if (typeof navigator !== 'undefined' && !navigator.onLine) return 'Sin conexión. Inténtalo al volver a tener red.';
-  if (/daily_trade_limit|partner_trade_limit/i.test(text)) return e?.message ?? 'Límite de cambios de hoy alcanzado.';
+  if (/daily_trade_limit|partner_trade_limit|golden_trade_limit|partner_golden_limit/i.test(text)) return e?.message ?? 'Límite de cambios de hoy alcanzado.';
   if (/insufficient_dust|Polvo insuficiente/i.test(text)) return 'No hay polvo suficiente para este cambio.';
   if (/bad_dust/i.test(text)) return e?.message ?? 'Cantidad de polvo no válida.';
   if (/stale|Ya no tiene/i.test(text)) return 'Alguno de los dos ya no tiene esas repetidas. Rechaza o propón otro.';
@@ -105,6 +105,8 @@ export class TradeService {
 
   /** Cambios aceptados hoy (tope `DAILY_TRADE_LIMIT`, también en el servidor). */
   readonly doneToday = computed(() => tradesDoneToday(this._trades(), this.auth.user()?.id));
+  /** Doradas (híper) cambiadas hoy (tope `DAILY_GOLDEN_LIMIT`, también en el servidor). */
+  readonly goldenToday = computed(() => goldenToday(this._trades(), this.auth.user()?.id));
 
   /** ¿El servidor ya tiene el polvo en los cambios (migración `*_trade_dust.sql`)? Se sabe al cargar. */
   private readonly _dustReady = signal(true);
