@@ -24,6 +24,7 @@ import { SocialExtrasService } from '../../core/social/extras.service';
 import { GradedShowcaseComponent } from '../grading/graded-showcase.component';
 import { compareCollections, SocialService } from '../../core/social/social.service';
 import { TradeDraftService } from '../../core/social/trade-draft.service';
+import { DAILY_TRADE_LIMIT, TRADE_LIMIT_MESSAGE } from '../../core/social/trade-limit';
 import { NO_DUST, TradeDust, tradeErrorMessage, TradeLine, TradeService } from '../../core/social/trade.service';
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
@@ -441,6 +442,10 @@ export class FriendPage {
     const dust = this.mesaDust();
     if (!mesaOk(itemsValue(give) + dust.offer, itemsValue(get) + dust.request)) {
       this.msg.set({ ok: false, text: 'Pides más del doble de lo que das: añade alguna carta o quita otra.' });
+      return;
+    }
+    if (this.tradesApi.doneToday() >= DAILY_TRADE_LIMIT) {
+      this.msg.set({ ok: false, text: TRADE_LIMIT_MESSAGE });
       return;
     }
     const line = (i: FriendItem): TradeLine => ({

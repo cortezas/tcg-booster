@@ -2,6 +2,9 @@
   <p class="intro__t">
     Cambia tus repetidas con amigos. Quien da siempre se queda con una copia, y lo que se pide no puede valer más del
     doble de lo que se da.
+    <span class="intro__limit" [class.intro__limit--full]="trades.doneToday() >= limit">
+      Cambios hoy: <b class="num">{{ trades.doneToday() }} de {{ limit }}</b>@if (trades.doneToday() >= limit) { · mañana más; mientras, el mercadillo }
+    </span>
   </p>
   <button type="button" class="btn btn--primary intro__cta" (click)="propose.emit()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>

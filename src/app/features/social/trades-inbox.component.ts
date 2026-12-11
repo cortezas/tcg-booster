@@ -16,6 +16,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { CRAFT_COST } from '../../core/economy/dust';
 import { Profile } from '../../core/social/social.service';
+import { DAILY_TRADE_LIMIT, TRADE_LIMIT_MESSAGE } from '../../core/social/trade-limit';
 import { Trade, TradeLine, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
 import { CardSpreadComponent, SpreadCard } from '../../shared/components/card-spread/card-spread.component';
 import { TradeBalanceComponent } from '../../shared/components/trade-balance/trade-balance.component';
@@ -59,7 +60,7 @@ export function spreadOf(lines: readonly TradeLine[]): SpreadCard[] {
   styleUrl: './trades-inbox.component.scss',
 })
 export class TradesInboxComponent {
-  private readonly trades = inject(TradeService);
+  protected readonly trades = inject(TradeService);
   private readonly auth = inject(AuthService);
   private readonly collection = inject(CollectionService);
   private readonly toast = inject(ToastService);
@@ -191,8 +192,14 @@ export class TradesInboxComponent {
     return { text: t.status === 'rejected' ? 'Rechazado' : 'Cancelado', cls: '' };
   }
 
+  protected readonly limit = DAILY_TRADE_LIMIT;
+
   protected async accept(t: Trade, ev: Event): Promise<void> {
     if (this.busy() !== null) return;
+    if (!this.sample() && this.trades.doneToday() >= DAILY_TRADE_LIMIT) {
+      this.setError(t.id, TRADE_LIMIT_MESSAGE);
+      return;
+    }
     const table = (ev.target as HTMLElement).closest<HTMLElement>('.table');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.busy.set(t.id);

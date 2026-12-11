@@ -735,3 +735,13 @@
     color: var(--dust);
   }
 }
+
+.intro__limit {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.intro__limit--full {
+  color: var(--accent-2);
+}

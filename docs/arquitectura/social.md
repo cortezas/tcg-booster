@@ -45,6 +45,14 @@ ni en «Vender una repetida», y en el servidor triggers `trades_no_lego` / `mar
 Cambio justo (`core/social/trade-balance.ts`, solo en el cliente): lo que pides no puede valer más del doble de lo
 que das (valor = `CRAFT_COST` por nivel); regalar sí se puede. La barra de proponer avisa y desactiva el botón.
 
+**Límite diario de cambios** (11-12-2026, a petición del usuario: para que se use el mercadillo): como mucho
+`DAILY_TRADE_LIMIT` = 3 cambios ACEPTADOS al día por persona (día de Madrid), contando los que propone y los que acepta
+(con 7 días de datos: mediana 1-4 al día, algunos 8-12). En el servidor, trigger `trades_daily_limit` (migración
+`*_trade_daily_limit.sql`, como `trades_no_lego`): al proponer mira a quien propone (`daily_trade_limit`); al aceptar,
+a los dos (`partner_trade_limit` si es el otro), con bloqueo por usuario para que dos aceptaciones a la vez no se
+cuelen; si salta, el cambio entero se deshace y la propuesta sigue pendiente. En la app (`core/social/trade-limit.ts`,
+con tests): «Cambios hoy: x de 3» en Cambios y aviso antes de proponer o aceptar.
+
 Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/perfil` (`/stats` redirige) · `/ajustes` · `/temporada` · `/tienda` · `/inventario` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
 
 ### Social en tiempo real (`SocialService.live`)
