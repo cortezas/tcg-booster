@@ -1197,6 +1197,18 @@ a:focus-visible {
   }
 }
 
+// Carta horizontal (Líderes y Bases de Star Wars: Unlimited): la imagen se gira 90° y llena la casilla vertical
+// entera, como `.is-turned` de holo-card (sin girar salía recortada).
+.cell.turned img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * 88 / 63);
+  height: calc(100% * 63 / 88);
+  translate: -50% -50%;
+  rotate: -90deg;
+}
+
 // Dorada «Bóveda» (como la fundida de holo-card, en ligero para la rejilla): marco de oro que barre, tinte cálido,
 // 4 remaches en las esquinas y sello con las estrellas abajo. El halo crece con las estrellas.
 .cell.golden {

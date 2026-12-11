@@ -212,6 +212,12 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 
 ### Star Wars: Unlimited, Disney Lorcana y Gundam (ingesta genérica de TCGCSV)
 
+- **Líderes y Bases en horizontal (11-12-2026)**: son cartas apaisadas y se recortaban. `StarWarsUnlimitedAdapter`
+  les pone `landscape` (`swuLandscape`; comprobadas las 1.061 imágenes: 1.055 apaisadas, las 5 que TCGplayer trae en
+  vertical van en `PORTRAIT`). Como las fotos horizontales de WWE: en la ficha y al abrir sobres se ven apaisadas, con
+  el dorso horizontal `public/backs/star-wars-unlimited-h.jpg` (el oficial girado); en la rejilla de la colección la
+  imagen se gira 90° para llenar la casilla (`.cell.turned`).
+
 - `npx tsx scripts/ingest-tcgcsv.ts --game=star-wars-unlimited|lorcana|gundam|all` (`--only=SOR`). Cada juego es una
   entrada de `GAMES` en el script (categoría, expansiones, rareza canónica, limpieza del nombre, portada).
   Adaptadores: `adapters/tcgcsv-game.adapter.ts` (base común) + uno mínimo por juego; rarezas y etiquetas en
