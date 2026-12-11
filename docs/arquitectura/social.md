@@ -74,6 +74,14 @@ en el mercadillo, `duel` al retar y al terminar un duelo, `streak` diaria
 por pg_cron con cabecera `x-cron-secret`). Claves VAPID: pública en `environment.push.vapidPublicKey`, privada solo
 en secretos de Supabase. Sin clave pública el interruptor no aparece. Activación: `docs/supabase.md → Avisos push`.
 
+**Avisos que no llegaban (11-12-2026)**: la suscripción solo se guardaba al pulsar «Activar avisos»; si el móvil la
+renovaba o se activó en otra versión, el interruptor (que mira el `SwPush` del dispositivo) salía encendido y el
+servidor no la tenía (solo 5 personas guardadas). Ahora `PushService.sync()` (desde `app.ts`, 4 s tras entrar con
+sesión) la vuelve a guardar si el permiso está dado, la crea si el móvil no tiene y la rehace si se hizo con otra
+clave VAPID (`sameKey`). `notify` apunta cada envío en `push_log` (migración `*_push_log.sql`, solo service key:
+usuario, tipo de aviso, host de Apple/Google, código y error; «sin suscripción» si no hay a dónde) y manda con
+`urgency: 'high'`. Para ver qué pasa: `select * from push_log order by created_at desc`.
+
 ### Sobre del día, retos, reacciones, top 9, mercadillo y duelos (migración `*_social_plus.sql`)
 
 Rankings "Mejor carta" y "Hoy" por **valor**: `core/social/card-value.ts` (`bestByValue`, `valueKey`): primero las cartas

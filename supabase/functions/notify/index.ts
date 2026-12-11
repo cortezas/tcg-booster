@@ -114,26 +114,49 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  /** Qué aviso se está mandando (para `push_log`). */
+  let kind = '';
+
+  /** Apunta cada envío en `push_log` (migración `*_push_log.sql`); si la tabla no existe, nada. */
+  async function log(userId: string, endpoint: string, ok: boolean, status: number | null, error: string | null): Promise<void> {
+    let host = '';
+    try {
+      host = new URL(endpoint).host;
+    } catch {
+      /* sin host */
+    }
+    await admin
+      .from('push_log')
+      .insert({ user_id: userId, kind, host, status, ok, error: error?.slice(0, 300) ?? null })
+      .then(() => undefined, () => undefined);
+  }
+
   /** Envía a todos los dispositivos de un usuario; borra las suscripciones caducadas. */
   async function send(userId: string, message: string): Promise<number> {
     const { data } = await admin.from('push_subscriptions').select('endpoint, p256dh, auth').eq('user_id', userId);
     let sent = 0;
     for (const s of (data ?? []) as Sub[]) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, message, {
+        const res = await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, message, {
           TTL: 60 * 60 * 12,
+          urgency: 'high',
         });
         sent++;
+        await log(userId, s.endpoint, true, (res as { statusCode?: number })?.statusCode ?? null, null);
       } catch (err) {
-        const status = (err as { statusCode?: number }).statusCode;
+        const e = err as { statusCode?: number; body?: string; message?: string };
+        const status = e.statusCode ?? null;
+        await log(userId, s.endpoint, false, status, e.body || e.message || String(err));
         if (status === 404 || status === 410) await admin.from('push_subscriptions').delete().eq('endpoint', s.endpoint);
         else console.error('push', status, err);
       }
     }
+    if (!(data ?? []).length) await log(userId, '', false, null, 'sin suscripción');
     return sent;
   }
 
   const body = await req.json().catch(() => ({}));
+  kind = String(body.kind ?? '');
 
   // ── Eventos (pg_cron cada 5 min): avisa a todos en el arranque de cada evento ──
   if (body.kind === 'events') {
