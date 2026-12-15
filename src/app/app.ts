@@ -28,6 +28,7 @@ import { AuthService } from './core/auth/auth.service';
 import { SeasonService } from './core/economy/season.service';
 import { CollectionService } from './core/collection/collection.service';
 import { TradeService } from './core/social/trade.service';
+import { PushService } from './core/social/push.service';
 import { SocialAlertsService } from './core/social/social-alerts.service';
 import { GambleService } from './core/economy/gamble.service';
 import { GradingService } from './core/grading/grading.service';
@@ -1212,6 +1213,7 @@ export class App {
   protected readonly navigating = signal(false);
 
   private readonly socialAlerts = inject(SocialAlertsService);
+  private readonly push = inject(PushService);
   private readonly gamble = inject(GambleService);
 
   /** Los avisos grandes (nivel, tasación lista, misión, colección subida) se van solos: así no se quedan fijos ni se tapan. */
@@ -1264,6 +1266,8 @@ export class App {
         if (this.socialEnabled) void this.trades.load().catch(() => undefined);
         // Avisos de Social en tiempo real (cambios, duelos, ventas del mercadillo) estés donde estés.
         if (this.socialEnabled) void this.socialAlerts.start().catch(() => undefined);
+        // Avisos al móvil: vuelve a guardar la suscripción de este dispositivo (si el permiso está dado).
+        setTimeout(() => void this.push.sync(), 4000);
       })
       .catch(() => undefined);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.menuOpen.set(false));

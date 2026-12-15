@@ -21,7 +21,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { CatalogService } from '../../core/data/catalog.service';
 import { GAMES, isHiddenGame } from '../../core/data/games';
 import { CollectionEntry, GameId, RARITY_TIER_ORDER, RarityTier, TIER_LABELS, tierScore } from '../../core/models';
-import { MarketListing, SocialExtrasService, extrasErrorMessage } from '../../core/social/extras.service';
+import { MarketHistoryEntry, MarketListing, SocialExtrasService, extrasErrorMessage } from '../../core/social/extras.service';
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
 import { DustBoxComponent } from '../../shared/components/market/dust-box.component';
@@ -261,9 +261,9 @@ export class MarketTabComponent {
   });
 
   // ── Hojas (filtros del móvil, compra, mis anuncios, vender) ──
-  protected readonly sheet = signal<'filters' | 'buy' | 'mine' | 'sell' | null>(null);
+  protected readonly sheet = signal<'filters' | 'buy' | 'mine' | 'sell' | 'history' | null>(null);
   private opener: HTMLElement | null = null;
-  protected openSheet(s: 'filters' | 'buy' | 'mine' | 'sell'): void {
+  protected openSheet(s: 'filters' | 'buy' | 'mine' | 'sell' | 'history'): void {
     this.opener = document.activeElement as HTMLElement | null;
     this.sheet.set(s);
     setTimeout(() => this.el.nativeElement.querySelector<HTMLElement>('.msheet [autofocus], .msheet .msheet__x')?.focus());
@@ -372,6 +372,38 @@ export class MarketTabComponent {
     if (!l) return;
     this.late.set(null);
     this.setQuery(l.name);
+  }
+
+  // ── Historial (lo que he vendido y comprado) ──
+  protected readonly history = resource({
+    params: () => (this.sheet() === 'history' ? true : undefined),
+    loader: (): Promise<MarketHistoryEntry[]> => this.extras.marketHistory(),
+  });
+  protected readonly histFilters: { value: 'all' | 'sold' | 'bought'; label: string }[] = [
+    { value: 'all', label: 'Todo' },
+    { value: 'sold', label: 'Vendidas' },
+    { value: 'bought', label: 'Compradas' },
+  ];
+  protected readonly histFilter = signal<'all' | 'sold' | 'bought'>('all');
+  protected readonly histRows = computed(() => {
+    const all = this.history.hasValue() ? this.history.value() : [];
+    const f = this.histFilter();
+    return f === 'all' ? all : all.filter((h) => h.side === f);
+  });
+  protected readonly histTotals = computed(() => {
+    const t = { sold: 0, earned: 0, bought: 0, spent: 0 };
+    for (const h of this.history.hasValue() ? this.history.value() : []) {
+      if (h.side === 'sold') (t.sold++, (t.earned += h.listing.price));
+      else (t.bought++, (t.spent += h.listing.price));
+    }
+    return t;
+  });
+  protected openHistory(): void {
+    this.histFilter.set('all');
+    this.openSheet('history');
+  }
+  protected when(ms: number): string {
+    return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(ms);
   }
 
   // ── Mis anuncios ──

@@ -52,6 +52,16 @@ export interface MarketListing {
   graded: { id: string; grade: Grade; cert: string } | null;
 }
 
+/** Una compra o venta mía en el mercadillo. */
+export interface MarketHistoryEntry {
+  listing: MarketListing;
+  /** `sold`: la vendí yo; `bought`: la compré yo. */
+  side: 'sold' | 'bought';
+  /** Quien me la compró o a quien se la compré. */
+  other: string;
+  at: number;
+}
+
 /** Un 9 o un 10 revelado de alguien (muro). */
 export interface GradedPostRow {
   id: string;
@@ -375,6 +385,22 @@ export class SocialExtrasService {
     return (Array.isArray(p) ? p[0]?.username : p?.username) ?? null;
   }
 
+  /** Historial del mercadillo: lo que he vendido y comprado (lo más reciente primero, máx. 200). */
+  async marketHistory(): Promise<MarketHistoryEntry[]> {
+    const uid = await this.uid();
+    const { data, error } = await (await this.db())
+      .from('market_listings')
+      .select('*, s:profiles!market_listings_seller_fkey(username), b:profiles!market_listings_buyer_fkey(username)')
+      .eq('status', 'sold')
+      .or(`seller.eq.${uid},buyer.eq.${uid}`)
+      .order('resolved_at', { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    const rows = data as Record<string, unknown>[];
+    const real = await this.withRealCards(rows.map(toListing));
+    return rows.map((r, i) => historyEntry(r, real[i], uid));
+  }
+
   /** Mis ventas de este mes (nº y polvo cobrado). */
   async soldThisMonth(): Promise<{ count: number; dust: number }> {
     const uid = await this.uid();
@@ -554,6 +580,17 @@ function toListing(r: Record<string, unknown>): MarketListing {
         }
       : null,
   };
+}
+
+/** Fila de `market_listings` (con `s`/`b` = perfiles de vendedor y comprador) → entrada del historial. */
+export function historyEntry(r: Record<string, unknown>, listing: MarketListing, uid: string): MarketHistoryEntry {
+  const name = (k: string) => {
+    const p = r[k] as { username?: string } | { username?: string }[] | null;
+    return (Array.isArray(p) ? p[0]?.username : p?.username) ?? '?';
+  };
+  const sold = r['seller'] === uid;
+  const at = Date.parse(String(r['resolved_at'] ?? r['created_at']));
+  return { listing, side: sold ? 'sold' : 'bought', other: sold ? name('b') : name('s'), at };
 }
 
 function toShowcaseGrading(r: Record<string, unknown>): Grading {

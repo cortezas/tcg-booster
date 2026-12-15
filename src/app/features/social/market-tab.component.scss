@@ -72,9 +72,17 @@
   .btn {
     gap: 6px;
   }
+  .mhead__sell {
+    grid-column: 1 / -1;
+  }
   @media (min-width: 1024px) {
     display: flex;
   }
+}
+.hist__p {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 // ── Filtros ──
