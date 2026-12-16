@@ -12,7 +12,7 @@ import { FxPhase, fxSpec } from './rarity-fx';
 @Component({
   selector: 'app-rarity-fx',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'aria-hidden': 'true', '[attr.data-layer]': 'layer()', '[class.is-box]': 'box()' },
+  host: { 'aria-hidden': 'true', '[attr.data-layer]': 'layer()', '[class.is-box]': 'box()', '[class.is-shaped]': 'shaped()' },
   templateUrl: './rarity-fx.component.html',
   styleUrl: './rarity-fx.component.scss',
 })
@@ -20,6 +20,8 @@ export class RarityFxComponent {
   readonly tier = input.required<RarityTier>();
   /** Caja de videojuego (no es una carta): los efectos se encogen a la caja y sin las capas con forma de carta. */
   readonly box = input(false);
+  /** Carta con su propia forma (Hearthstone, `fit: 'shape'`): sin filo ni contorno rectangular. */
+  readonly shaped = input(false);
   readonly phase = input.required<FxPhase>();
   readonly layer = input<'back' | 'front'>('front');
 

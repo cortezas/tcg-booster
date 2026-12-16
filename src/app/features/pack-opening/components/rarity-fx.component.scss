@@ -670,3 +670,8 @@
 :host(.is-box) :is(.rim, .inner, .trace) {
   display: none;
 }
+
+// Carta con su propia forma (Hearthstone): el filo y el contorno dibujaban el rectángulo de una carta normal alrededor.
+:host(.is-shaped) :is(.rim, .inner, .trace) {
+  display: none;
+}

@@ -191,7 +191,8 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   «Galakrond, Arthas y eventos»; el script falla si sale alguna nueva pequeña sin grupo.
 - Rarezas: Común, Rara, Épica, Legendaria (ultra). No tiene especiales ni doradas. Sobre de 5 con una Rara o mejor.
 - La imagen no es rectangular: `fit: 'shape'` (16-12): se ve tal cual, sin fondo ni rectángulo; el halo de rareza
-  sigue el contorno (drop-shadow) y no lleva brillos encima. Dorso propio (`public/backs/hearthstone.jpg`). Aviso de Blizzard en
+  sigue el contorno (drop-shadow) y no lleva brillos encima. La imagen trae ~15 % de margen transparente: se amplía
+  (118 %) para que la carta llene el hueco. En el revelado, `app-rarity-fx [shaped]` no pinta filo ni contorno. Dorso propio (`public/backs/hearthstone.jpg`). Aviso de Blizzard en
   la ficha.
 
 ### Fortnite · Trajes (`adapters/fortnite`, 16-12-2026)

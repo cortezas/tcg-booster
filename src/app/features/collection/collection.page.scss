@@ -1208,7 +1208,16 @@ a:focus-visible {
   }
 
   img {
-    object-fit: contain;
+    position: absolute;
+  // La imagen trae margen transparente (la carta ocupa ~85 % del alto, centrada al 47 %): se amplía para que la
+  // carta llene el hueco entero.
+  inset: auto;
+  top: -5.6%;
+  left: 50%;
+  width: auto;
+  height: 118.3%;
+  translate: -50% 0;
+  object-fit: fill;
   }
 
   // Sin pisar el gris de las que faltan.
