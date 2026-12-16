@@ -1197,6 +1197,26 @@ a:focus-visible {
   }
 }
 
+// Carta con su propia forma (Hearthstone): entera, sin fondo ni filo; el halo de rareza sigue su contorno.
+.cell.shaped {
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+
+  &::after {
+    display: none;
+  }
+
+  img {
+    object-fit: contain;
+  }
+
+  // Sin pisar el gris de las que faltan.
+  &:not(.missing) img {
+    filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.5));
+  }
+}
+
 // Carta horizontal (Líderes y Bases de Star Wars: Unlimited): la imagen se gira 90° y llena la casilla vertical
 // entera, como `.is-turned` de holo-card (sin girar salía recortada).
 .cell.turned img {

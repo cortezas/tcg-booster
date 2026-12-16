@@ -27,8 +27,10 @@ export interface HoloCardData {
   plate?: { title: string; sub: string; color: string; color2?: string };
   /** Carta exclusiva del pase (ver `Card.exclusive`): estilos en rojo. */
   exclusive?: boolean;
-  /** Imagen entera sobre fondo difuminado en vez de recortada. */
-  fit?: 'contain';
+  /** Imagen entera sobre fondo difuminado en vez de recortada; 'shape': la imagen ya tiene forma de carta. */
+  fit?: 'contain' | 'shape';
+  /** Fondo de color detrás de una imagen recortada (ver `Card.bg`). */
+  bg?: [string, string];
   /** Carta apaisada (ver `Card.landscape`). */
   landscape?: boolean;
   /** Foto real subida (ver `Card.photo`). */
@@ -98,6 +100,7 @@ function offscreenObserver(): IntersectionObserver | null {
     '[class.is-interactive]': 'interactive()',
     '[class.is-landscape]': 'isLandscape()',
     '[class.is-turned]': 'turned()',
+    '[class.is-shaped]': "card().fit === 'shape' && !isLandscape() && !turned()",
     '[class.is-photo]': '!!card().photo || !!card().landscape',
     '[class.touch-tilt]': 'touchTilt()',
     '[class.is-calm]': 'calm()',
@@ -126,6 +129,11 @@ export class HoloCardComponent {
   /** Imagen entera sobre su fondo difuminado (no si se enseña apaisada: ya encaja). */
   /** Apaisada donde no se enseña en horizontal (rejillas, resumen): la foto se gira 90° y llena la carta vertical. */
   protected readonly turned = computed(() => !this.landscape() && !!this.card().landscape);
+  /** Fondo de color detrás de las imágenes recortadas (`Card.bg`). */
+  protected readonly faceBg = computed(() => {
+    const bg = this.card().bg;
+    return bg ? `radial-gradient(circle at 50% 38%, ${bg[0]}, ${bg[1]})` : null;
+  });
   protected readonly contained = computed(() => this.card().fit === 'contain' && !this.isLandscape() && !this.turned());
   /**
    * Versión fundida: nº de estrellas (0 = normal; `true` = 1). Mismo lenguaje que va a más (FundidaCard del rediseño):

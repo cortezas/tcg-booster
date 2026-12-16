@@ -1301,3 +1301,24 @@ $art-window: ellipse 50% 27% at 50% calc((var(--art-top) + var(--art-bottom)) / 
 :host(.is-boxed.is-missing) {
   --case-filter: grayscale(1) brightness(0.5);
 }
+
+// Carta con su propia forma (Hearthstone, `fit: 'shape'`): la imagen es la carta entera sobre transparente. Sin fondo,
+// sin marco rectangular ni brillos encima (serían rectángulos); el brillo de rareza sigue el contorno (drop-shadow en
+// la imagen, que no es el elemento con preserve-3d).
+:host(.is-shaped) .holo__face {
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+
+  &::after {
+    display: none;
+  }
+}
+:host(.is-shaped) .holo__img {
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgb(0 0 0 / 0.55))
+    drop-shadow(0 0 calc(var(--strength, 0) * 12px) var(--glow-color, transparent));
+}
+:host(.is-shaped) :is(.holo__shine, .holo__glare, .holo__frame, .holo__sparkles, .holo__streak) {
+  display: none;
+}

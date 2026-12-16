@@ -1,21 +1,21 @@
 # Auditoría de rarezas y valor (economía del polvo)
 
-Generado con `npx tsx scripts/audit-economy.ts`. 1330 expansiones de 40 juegos.
+Generado con `npx tsx scripts/audit-economy.ts`. 1379 expansiones de 42 juegos.
 
 «Sobres por carta» = cada cuántos sobres sale **una carta concreta** de ese tier (sin eventos ni hit garantizado).
 
 | Tier | Precio antes | Rarezas | p10 | Mediana | p90 | Máx | Fabricar ahora (p10 · mediana · p90) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| common | 40 | 1308 | 4 | 9 | 34 | 119 | 350 · 710 · 2800 |
-| uncommon | 80 | 1044 | 6 | 15 | 49 | 325 | 500 · 1300 · 4300 |
-| rare | 250 | 1537 | 8 | 26 | 120 | 950 | 720 · 2400 · 9900 |
+| common | 40 | 1360 | 4 | 9 | 34 | 120 | 350 · 730 · 2800 |
+| uncommon | 80 | 1092 | 6 | 16 | 48 | 325 | 500 · 1400 · 4300 |
+| rare | 250 | 1586 | 8 | 27 | 120 | 950 | 730 · 2500 · 9900 |
 | holo | 600 | 549 | 31 | 118 | 447 | 4224 | 2600 · 11.000 · 40.000 |
-| ultra | 4000 | 1161 | 31 | 105 | 600 | 10.454 | 3000 · 9400 · 51.000 |
+| ultra | 4000 | 1206 | 31 | 109 | 600 | 10.454 | 3100 · 9600 · 50.000 |
 | illustration | 8000 | 799 | 81 | 402 | 2000 | 32.700 | 6700 · 37.000 · 160.000 |
-| special | 60.000 | 982 | 99 | 981 | 12.309 | 392.123 | 15.000 · 87.000 · 830.000 |
-| hyper | 100.000 | 705 | 364 | 1187 | 49.945 | 1.078.460 | 40.000 · 130.000 · 830.000 |
+| special | 60.000 | 1025 | 99 | 796 | 12.231 | 392.123 | 15.000 · 80.000 · 830.000 |
+| hyper | 100.000 | 731 | 364 | 1551 | 49.945 | 1.078.460 | 40.000 · 160.000 · 830.000 |
 
-## Expansiones con avisos (556 de 1330)
+## Expansiones con avisos (604 de 1379)
 
 ### pokemon (96)
 
@@ -499,6 +499,60 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1330 expansiones de 40 juegos.
 - **Castillo** (`castillo`): sin special/hyper
 - **Harry Potter** (`harry-potter`): sin special/hyper
 - **El Señor de los Anillos** (`tierra-media`): sin special/hyper
+
+### hearthstone (38)
+
+- **El Auge del Imperio Negro** (`be`): sin special/hyper
+- **Fuga del Bastión Violeta** (`escapefrom-violet-hold`): sin special/hyper
+- **El cataclismo** (`cataclysm`): sin special/hyper
+- **Los Portales del Tiempo** (`time-travel`): sin special/hyper
+- **La Ciudad Perdida de Un'Goro** (`the-lost-city`): sin special/hyper
+- **Camino al Sueño Esmeralda** (`emerald-dream`): sin special/hyper
+- **La Gran Oscuridad** (`space`): sin special/hyper
+- **Cavernas del Tiempo** (`wonders`): sin special/hyper
+- **Peligro en el Paraíso** (`island-vacation`): sin special/hyper
+- **El Taller de Mirífico** (`whizbangs-workshop`): sin special/hyper
+- **Duelo en las Tierras Inhóspitas** (`wild-west`): sin special/hyper
+- **Los titanes** (`titans`): sin special/hyper
+- **El Festival Legendario** (`battle-of-the-bands`): sin special/hyper
+- **Marcha del Rey Exánime** (`return-of-the-lich-king`): sin special/hyper
+- **Asesinato en el Castillo de Nathria** (`revendreth`): sin special/hyper
+- **Viaje a la Ciudad Sumergida** (`the-sunken-city`): sin special/hyper
+- **Divididos en el Valle de Alterac** (`alterac-valley`): sin special/hyper
+- **Unidos en Ventormenta** (`stormwind`): sin special/hyper
+- **Forjados en los Baldíos** (`the-barrens`): sin special/hyper
+- **Locura en la Feria de la Luna Negra** (`darkmoon-faire`): sin special/hyper
+- **Academia Scholomance** (`scholomance`): sin special/hyper
+- **Cenizas de Terrallende** (`black-temple`): sin special/hyper
+- **Galakrond, Arthas y eventos** (`aventuras-y-eventos`): sin special/hyper
+- **El Descenso de los Dragones** (`dragons`): sin special/hyper
+- **Salvadores de Uldum** (`uldum`): sin special/hyper
+- **El Auge de las Sombras** (`dalaran`): sin special/hyper
+- **La Arena de Rastakhan** (`troll`): sin special/hyper
+- **El Proyecto Armagebum** (`boomsday`): sin special/hyper
+- **El Bosque Embrujado** (`gilneas`): sin special/hyper
+- **Kóbolds & Catacumbas** (`lootapalooza`): sin special/hyper
+- **Caballeros del Trono Helado** (`icecrown`): sin special/hyper
+- **Viaje a Un'Goro** (`ungoro`): sin special/hyper
+- **Mafias de Gadgetzan** (`gangs`): sin special/hyper
+- **Dioses Antiguos** (`og`): sin special/hyper
+- **El Gran Torneo** (`tgt`): sin special/hyper
+- **Goblins vs. Gnomos** (`gvg`): sin special/hyper
+- **Aventuras clásicas (Naxxramas, Roca Negra, Expedicionarios, Karazhan)** (`aventuras-clasicas`): sin special/hyper
+- **Clásico** (`expert1`): sin special/hyper
+
+### fortnite (10)
+
+- **Capítulo 7 · Temporadas 3–5 y Capítulo 8** (`c7-b`): 3 rarezas en special; 3 rarezas en hyper
+- **Capítulo 7 · Temporadas 1–2** (`c7-a`): 4 rarezas en special; 3 rarezas en hyper
+- **Capítulo 6 · Temporadas 4–6** (`c6-b`): 4 rarezas en special
+- **Capítulo 6 · Temporadas 1–3** (`c6-a`): 3 rarezas en hyper
+- **Capítulo 5** (`c5`): 4 rarezas en special
+- **Capítulo 4** (`c4`): 3 rarezas en special
+- **Capítulo 3** (`c3`): 5 rarezas en special; 3 rarezas en hyper
+- **Capítulo 2 · Temporadas 5–8** (`c2-b`): 5 rarezas en special; 3 rarezas en hyper
+- **Capítulo 2 · Temporadas 1–4** (`c2-a`): 6 rarezas en special; 3 rarezas en hyper
+- **Capítulo 1 · Temporadas 7–X** (`c1-b`): 6 rarezas en special
 
 ### union-arena (3)
 

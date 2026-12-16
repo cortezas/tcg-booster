@@ -14,6 +14,8 @@ import { VIDEOJUEGOS_RARITY_TIERS } from '../src/app/core/data/adapters/videojue
 import { CINE_RARITY_TIERS } from '../src/app/core/data/adapters/cine/cine-rarities';
 import { LEGO_RARITY_TIERS } from '../src/app/core/data/adapters/lego/lego-rarities';
 import { COMICS_RARITY_TIERS } from '../src/app/core/data/adapters/comics/comics-rarities';
+import { HEARTHSTONE_RARITY_TIERS } from '../src/app/core/data/adapters/hearthstone/hearthstone-rarities';
+import { FORTNITE_RARITY_TIERS } from '../src/app/core/data/adapters/fortnite/fortnite-rarities';
 import { LOL_RARITY_TIERS } from '../src/app/core/data/adapters/lol/lol-rarities';
 import { CS2_RARITY_TIERS } from '../src/app/core/data/adapters/cs2/cs2-rarities';
 import { LORCANA_RARITY_TIERS } from '../src/app/core/data/adapters/lorcana/lorcana-rarities';
@@ -55,6 +57,8 @@ export const GAMES: { id: string; tierOf: (r: string) => RarityTier; configs: Pa
   { id: 'lego', tierOf: fromMap(LEGO_RARITY_TIERS), configs: cfg('lego') },
   { id: 'cine', tierOf: fromMap(CINE_RARITY_TIERS), configs: cfg('cine') },
   { id: 'cs2', tierOf: fromMap(CS2_RARITY_TIERS), configs: cfg('cs2') },
+  { id: 'hearthstone', tierOf: fromMap(HEARTHSTONE_RARITY_TIERS), configs: cfg('hearthstone') },
+  { id: 'fortnite', tierOf: fromMap(FORTNITE_RARITY_TIERS), configs: cfg('fortnite') },
   ...AUTO_GAMES.map((g) => ({ id: g.id, tierOf: (r: string) => autoRarityTier(g.id, g.tiers, r), configs: g.packConfigs })),
 ];
 

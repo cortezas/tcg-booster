@@ -482,7 +482,7 @@
               <dl class="kv">
                 <dt>Número</dt><dd class="num">{{ card().number }}</dd>
                 @if (card().typeLine) {
-                  <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : gid() === 'comics' ? 'En este número' : gid() === 'anime' ? (card().supertype === 'Personaje' ? 'Aparece en' : 'Estudio') : gid() === 'vinilos' ? 'Artista' : gid() === 'videojuegos' ? 'Estudio' : gid() === 'cine' ? 'Director' : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
+                  <dt>{{ gid() === 'football' ? 'Club' : gid() === 'nba' ? 'Equipo' : gid() === 'lol' ? 'Skin' : gid() === 'fortnite' ? 'Traje' : gid() === 'comics' ? 'En este número' : gid() === 'anime' ? (card().supertype === 'Personaje' ? 'Aparece en' : 'Estudio') : gid() === 'vinilos' ? 'Artista' : gid() === 'videojuegos' ? 'Estudio' : gid() === 'cine' ? 'Director' : 'Tipo' }}</dt><dd>{{ card().typeLine }}</dd>
                 }
                 @if (noMarket() && gid() !== 'vinilos' && gid() !== 'videojuegos' && gid() !== 'lego' && gid() !== 'cine' && card().subtypes?.[0]; as date) { <dt>{{ gid() === 'anime' ? 'Estreno' : 'Fecha de portada' }}</dt><dd class="num">{{ date }}</dd> }
                 <!-- Sin repetir lo que ya sale arriba (cine: el director va en typeLine y en los datos). -->
@@ -530,6 +530,16 @@
                 Imagen: Data Dragon de Riot Games. TCG Booster no está respaldado por Riot Games y no refleja las opiniones de
                 Riot Games ni de nadie implicado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas
                 las propiedades asociadas son marcas comerciales o registradas de Riot Games, Inc.
+              }
+              @case ('hearthstone') {
+                Imagen y datos: <a href="https://hearthstonejson.com" target="_blank" rel="noopener">HearthstoneJSON</a>.
+                Hearthstone® es una marca de Blizzard Entertainment, Inc., que no patrocina ni respalda esta app. App de fans,
+                gratuita, no comercial y no oficial.
+              }
+              @case ('fortnite') {
+                Imagen y datos: <a href="https://fortnite-api.com" target="_blank" rel="noopener">Fortnite-API</a>.
+                Fortnite® es una marca de Epic Games, Inc., que no patrocina ni respalda esta app. App de fans, gratuita, no
+                comercial y no oficial.
               }
               @case ('lego') {
                 Modelos y piezas de <a href="https://www.ldraw.org" target="_blank" rel="noopener">LDraw.org</a> (CC BY 2.0).

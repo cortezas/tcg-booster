@@ -1,0 +1,578 @@
+{
+  "gameId": "fortnite",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Legendario": 50,
+      "Serie de ídolos": 20,
+      "Leyendas de videojuegos": 15,
+      "Serie Marvel": 15
+    },
+    "fallback": [
+      "Legendario",
+      "Épico"
+    ]
+  },
+  "default": {
+    "id": "fn-llama",
+    "name": "Llama de botín (6 trajes)",
+    "slots": [
+      {
+        "label": "Poco comunes y raros",
+        "count": 3,
+        "weights": {
+          "Común": 5,
+          "Poco común": 40,
+          "Raro": 55
+        },
+        "fallback": [
+          "Raro",
+          "Épico"
+        ]
+      },
+      {
+        "label": "Épicos",
+        "count": 2,
+        "weights": {
+          "Épico": 1
+        },
+        "fallback": [
+          "Raro"
+        ]
+      },
+      {
+        "label": "Hit (% por llama)",
+        "count": 1,
+        "weights": {
+          "Épico": 60,
+          "Legendario": 28,
+          "Serie de ídolos": 8,
+          "Serie Marvel": 4
+        },
+        "fallback": [
+          "Épico",
+          "Raro"
+        ]
+      }
+    ]
+  },
+  "eras": {},
+  "expansions": {
+    "c1-a": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 71.7,
+            "Legendario": 28,
+            "Serie oscura": 0.3
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c1-b": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 67.05,
+            "Legendario": 28,
+            "Serie de ídolos": 0.6,
+            "Leyendas de videojuegos": 0.3,
+            "Serie congelada": 0.9,
+            "Serie de lava": 0.6,
+            "Serie oscura": 1.2,
+            "Serie de las sombras": 0.9,
+            "Serie Marvel": 0.18,
+            "Serie DC": 0.27
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c2-a": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 61.2,
+            "Legendario": 28,
+            "Serie de ídolos": 1.5,
+            "Serie congelada": 0.9,
+            "Serie de lava": 0.6,
+            "Serie oscura": 1.5,
+            "Serie de las sombras": 1.2,
+            "Serie sorbete": 2.1,
+            "Serie Marvel": 1.85,
+            "Serie DC": 0.44,
+            "Saga Star Wars": 0.71
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c2-b": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 58.86,
+            "Legendario": 28,
+            "Serie de ídolos": 5.4,
+            "Leyendas de videojuegos": 3.3,
+            "Serie congelada": 0.9,
+            "Serie de lava": 0.9,
+            "Serie de las sombras": 0.3,
+            "Serie Marvel": 1.08,
+            "Serie DC": 1.17,
+            "Saga Star Wars": 0.09
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c3": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 59.13,
+            "Legendario": 28,
+            "Serie de ídolos": 4.8,
+            "Leyendas de videojuegos": 3.3,
+            "Serie congelada": 1.2,
+            "Serie de lava": 0.3,
+            "Serie de las sombras": 0.3,
+            "Serie Marvel": 1.89,
+            "Serie DC": 0.27,
+            "Saga Star Wars": 0.81
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c4": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 63.45,
+            "Legendario": 28,
+            "Serie de ídolos": 4.2,
+            "Leyendas de videojuegos": 2.7,
+            "Serie de lava": 0.3,
+            "Serie Marvel": 0.45,
+            "Saga Star Wars": 0.9
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c5": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 60.3,
+            "Legendario": 28,
+            "Serie de ídolos": 6.9,
+            "Leyendas de videojuegos": 1.2,
+            "Serie oscura": 0.3,
+            "Serie sorbete": 0.3,
+            "Serie Marvel": 2.53,
+            "Saga Star Wars": 0.47
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c6-a": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 89.83,
+            "Serie de ídolos": 5.4,
+            "Leyendas de videojuegos": 2.7,
+            "Serie Marvel": 0.63,
+            "Serie DC": 0.18,
+            "Saga Star Wars": 1.26
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c6-b": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 90.7,
+            "Serie de ídolos": 6.3,
+            "Leyendas de videojuegos": 1.5,
+            "Serie de lava": 0.3,
+            "Serie sorbete": 0.3,
+            "Serie Marvel": 0.36,
+            "Serie DC": 0.54
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c7-a": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 87.1,
+            "Serie de ídolos": 7.57,
+            "Leyendas de videojuegos": 3.65,
+            "Serie congelada": 0.52,
+            "Serie de lava": 0.26,
+            "Serie Marvel": 0.36,
+            "Serie DC": 0.27,
+            "Saga Star Wars": 0.27
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    },
+    "c7-b": {
+      "id": "fn-llama",
+      "name": "Llama de botín (6 trajes)",
+      "slots": [
+        {
+          "label": "Poco comunes y raros",
+          "count": 3,
+          "weights": {
+            "Común": 5,
+            "Poco común": 40,
+            "Raro": 55
+          },
+          "fallback": [
+            "Raro",
+            "Épico"
+          ]
+        },
+        {
+          "label": "Épicos",
+          "count": 2,
+          "weights": {
+            "Épico": 1
+          },
+          "fallback": [
+            "Raro"
+          ]
+        },
+        {
+          "label": "Hit (% por llama)",
+          "count": 1,
+          "weights": {
+            "Épico": 87.12,
+            "Serie de ídolos": 5.12,
+            "Leyendas de videojuegos": 5.71,
+            "Serie radiante": 1.17,
+            "Serie Marvel": 0.26,
+            "Serie DC": 0.53,
+            "Saga Star Wars": 0.09
+          },
+          "fallback": [
+            "Épico",
+            "Raro"
+          ]
+        }
+      ]
+    }
+  }
+}

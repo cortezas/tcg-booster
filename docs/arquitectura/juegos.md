@@ -181,6 +181,31 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
 - El arte de carga es más alargado que una carta: `Card.fit = 'contain'` lo enseña entero sobre la misma imagen
   difuminada (holo-card `.holo__backdrop`, celda `.cell.contain`) con `Card.plate` (nombre de la skin y línea).
 
+### Hearthstone (`adapters/hearthstone`, 16-12-2026)
+
+- `npx tsx scripts/ingest-hearthstone.ts`: una carta por carta coleccionable (~6.000) con su imagen completa en español
+  (`art.hearthstonejson.com/v1/render`, 256x la rejilla y 512x la ficha). Datos y nombres de expansión de
+  **HearthstoneJSON** (textos `GLOBAL_CARD_SET_*`). Fuera: Básico/Antiguo, Esencial (reimpresiones), el Clásico
+  duplicado (`VANILLA`) y los retratos de héroe.
+- **Sin expansiones enanas** (petición del 16-12): las de menos de 100 cartas se juntan en «Aventuras clásicas» y
+  «Galakrond, Arthas y eventos»; el script falla si sale alguna nueva pequeña sin grupo.
+- Rarezas: Común, Rara, Épica, Legendaria (ultra). No tiene especiales ni doradas. Sobre de 5 con una Rara o mejor.
+- La imagen no es rectangular: `fit: 'shape'` (16-12): se ve tal cual, sin fondo ni rectángulo; el halo de rareza
+  sigue el contorno (drop-shadow) y no lleva brillos encima. Dorso propio (`public/backs/hearthstone.jpg`). Aviso de Blizzard en
+  la ficha.
+
+### Fortnite · Trajes (`adapters/fortnite`, 16-12-2026)
+
+- `npx tsx scripts/ingest-fortnite.ts`: una carta por traje (~2.900) de **Fortnite-API.com** (en español), en 11
+  expansiones de 200–400 por capítulo y temporada. Imagen: `icon` (busto) en la rejilla y `featured` (cuerpo entero)
+  en la ficha, sobre el color de su rareza: `Card.bg` (degradado radial) en holo-card y en la rejilla.
+- Rarezas: Común/Poco común, Raro, Épico, Legendario (ultra); series Ídolos, Leyendas de videojuegos, Congelada,
+  Lava, Oscura, Sombras, Sorbete y Radiante (special); Marvel, DC y Star Wars (hyper). El Club son trajes normales.
+- Llama de 6. El script escribe `fortnite.pack-configs.json` por expansión: en el hit las series pesan por carta,
+  con tope (especiales ≤ 12 % por llama, doradas ≤ 3 % y por carta siempre por debajo de una especial). Los
+  capítulos 6 y 7 no tienen legendarios ni apenas raros (casi todo es épico).
+- Dorso propio (`public/backs/fortnite.jpg`). Aviso de Epic en la ficha.
+
 ### Juegos automáticos (`scripts/ingest-auto.ts`, sección "Más juegos")
 
 - 18 juegos de TCGCSV sin reglas a mano: Union Arena, Pokémon (Japón), Flesh and Blood, Final Fantasy, Dragon Ball

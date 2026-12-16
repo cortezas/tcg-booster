@@ -1,5 +1,5 @@
 <div class="holo__rotator">
-  <div class="holo__face">
+  <div class="holo__face" [style.background]="faceBg()">
     @if (vinylCard(); as vc) {
       <app-vinyl [card]="vc" [large]="highRes()" [spin]="highRes() && !missing() && !backSide()" [back]="backSide()" />
     } @else if (card().videogame) {

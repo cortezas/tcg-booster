@@ -34,6 +34,9 @@ export const GAMES: readonly Game[] = [
   { id: 'lego', name: 'LEGO', enabled: true, accentColor: '#e8c15a', emoji: '🧱' },
   // Cine: películas en caja de Blu-ray 3D (09-12-2026). Datos de Wikidata y pósters de Wikipedia.
   { id: 'cine', name: 'Cine', enabled: true, accentColor: '#3d8bff', emoji: '🎬' },
+  // Hearthstone y Fortnite (16-12-2026): datos abiertos de HearthstoneJSON y Fortnite-API.
+  { id: 'hearthstone', name: 'Hearthstone', enabled: true, accentColor: '#f2b33d', emoji: '🍺' },
+  { id: 'fortnite', name: 'Fortnite · Trajes', enabled: true, accentColor: '#8d5cff', emoji: '🦙' },
   // Juegos de la ingesta automática (scripts/ingest-auto.ts): van en "Más juegos".
   ...AUTO_GAMES.map((g): Game => ({ id: g.id, name: g.name, enabled: true, auto: true, accentColor: g.accent, emoji: '' })),
 ];

@@ -26,8 +26,12 @@ export interface Card {
   /**
    * 'contain': la imagen no tiene forma de carta (p. ej. el arte de carga de LoL, más alargado) y se enseña entera,
    * centrada sobre la misma imagen difuminada, en vez de recortarla.
+   * 'shape': la imagen ya es la carta entera con su propia forma y fondo transparente (Hearthstone): se ve tal cual,
+   * sin fondo ni marco rectangular; el brillo de rareza sigue su contorno.
    */
-  fit?: 'contain';
+  fit?: 'contain' | 'shape';
+  /** Fondo detrás de una imagen recortada (trajes de Fortnite): degradado radial [centro, borde] del color de su rareza. */
+  bg?: [string, string];
   /**
    * Carta apaisada (foto horizontal subida por el admin): en las rejillas va entera (`fit: 'contain'`) y la ficha la
    * enseña horizontal (`<app-holo-card landscape>`).

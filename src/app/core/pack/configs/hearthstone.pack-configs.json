@@ -1,0 +1,49 @@
+{
+  "gameId": "hearthstone",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Legendaria": 70,
+      "Épica": 30
+    },
+    "fallback": [
+      "Épica",
+      "Rara"
+    ]
+  },
+  "default": {
+    "id": "hs-sobre",
+    "name": "Sobre (5 cartas)",
+    "slots": [
+      {
+        "label": "Cartas",
+        "count": 4,
+        "weights": {
+          "Común": 72,
+          "Rara": 23,
+          "Épica": 4,
+          "Legendaria": 1
+        },
+        "fallback": [
+          "Rara",
+          "Común"
+        ]
+      },
+      {
+        "label": "Rara o mejor (% por sobre)",
+        "count": 1,
+        "weights": {
+          "Rara": 75,
+          "Épica": 20,
+          "Legendaria": 5
+        },
+        "fallback": [
+          "Rara",
+          "Común"
+        ]
+      }
+    ]
+  },
+  "eras": {},
+  "expansions": {}
+}
