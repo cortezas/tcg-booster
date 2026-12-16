@@ -16,7 +16,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { CollectionService } from '../../core/collection/collection.service';
 import { CRAFT_COST } from '../../core/economy/dust';
 import { Profile } from '../../core/social/social.service';
-import { DAILY_GOLDEN_LIMIT, DAILY_TRADE_LIMIT, GOLDEN_LIMIT_MESSAGE, goldenIn, TRADE_LIMIT_MESSAGE } from '../../core/social/trade-limit';
+import { DAILY_GOLDEN_LIMIT, DAILY_TRADE_LIMIT, GOLDEN_LIMIT_MESSAGE, goldenIn, goldenNames, TRADE_LIMIT_MESSAGE } from '../../core/social/trade-limit';
 import { Trade, TradeLine, tradeErrorMessage, TradeService } from '../../core/social/trade.service';
 import { CardSpreadComponent, SpreadCard } from '../../shared/components/card-spread/card-spread.component';
 import { TradeBalanceComponent } from '../../shared/components/trade-balance/trade-balance.component';
@@ -202,8 +202,8 @@ export class TradesInboxComponent {
       return;
     }
     const golden = goldenIn([...t.offer, ...t.request]);
-    if (!this.sample() && golden && this.trades.goldenToday() + golden > DAILY_GOLDEN_LIMIT) {
-      this.setError(t.id, GOLDEN_LIMIT_MESSAGE);
+    if (!this.sample() && golden && this.trades.goldenToday() >= DAILY_GOLDEN_LIMIT) {
+      this.setError(t.id, `${GOLDEN_LIMIT_MESSAGE} (Dorada${golden > 1 ? 's' : ''}: ${goldenNames([...t.offer, ...t.request])}.)`);
       return;
     }
     const table = (ev.target as HTMLElement).closest<HTMLElement>('.table');

@@ -1,4 +1,4 @@
-import { DAILY_GOLDEN_LIMIT, DAILY_TRADE_LIMIT, goldenIn, goldenToday, tradesDoneToday } from './trade-limit';
+import { DAILY_GOLDEN_LIMIT, DAILY_TRADE_LIMIT, goldenIn, goldenSidesOk, goldenToday, tradesDoneToday } from './trade-limit';
 
 describe('límite diario de cambios', () => {
   const me = 'yo';
@@ -40,8 +40,14 @@ describe('límite diario de cambios', () => {
       tr('accepted', '2026-12-10T20:00:00Z', [g('hyper')], []), // ayer
       tr('pending', null, [g('hyper')], []),
       tr('accepted', '2026-12-11T09:30:00Z', [g('hyper')], [], 'a', 'b'), // de otros
+      tr('accepted', '2026-12-11T09:40:00Z', [g('rare')], [g('rare')]), // sin doradas
     ];
     expect(goldenToday(trades, me, now)).toBe(1);
+    // Híper por híper es UN cambio con dorada, no dos.
+    expect(goldenToday([tr('accepted', '2026-12-11T09:00:00Z', [g('hyper')], [g('hyper')])], me, now)).toBe(1);
+    expect(goldenSidesOk([g('hyper')], [g('hyper')])).toBeTrue();
+    expect(goldenSidesOk([g('hyper'), g('hyper')], [])).toBeFalse();
+    expect(goldenSidesOk([g('rare')], [g('hyper', 2)])).toBeFalse();
     expect(DAILY_GOLDEN_LIMIT).toBe(1);
   });
 });

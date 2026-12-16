@@ -52,10 +52,11 @@ que das (valor = `CRAFT_COST` por nivel); regalar sí se puede. La barra de prop
 a los dos (`partner_trade_limit` si es el otro), con bloqueo por usuario para que dos aceptaciones a la vez no se
 cuelen; si salta, el cambio entero se deshace y la propuesta sigue pendiente. En la app (`core/social/trade-limit.ts`,
 con tests): «Cambios hoy: x de 3» en Cambios y aviso antes de proponer o aceptar.
-Además, **1 carta dorada al día** (rareza híper, la del brillo dorado; las fundidas no viajan en un cambio): como mucho
-`DAILY_GOLDEN_LIMIT` = 1 por persona en cambios aceptados, dadas o recibidas (migración `*_trade_golden_limit.sql`, el
-mismo trigger: `golden_trade_limit` / `partner_golden_limit`; cuenta el `tier` de las líneas del cambio). Un cambio con
-2+ doradas no se puede proponer. En la app: «Doradas: x de 1» y aviso antes de proponer o aceptar.
+Además, **1 cambio con carta dorada al día** (rareza híper, la del brillo dorado; las fundidas no viajan en un cambio):
+`DAILY_GOLDEN_LIMIT` = 1 cambio aceptado con alguna dorada por persona, dada o recibida, y como mucho 1 dorada por cada
+lado (híper por híper sí). Migración `*_trade_golden_limit_v2.sql` (el mismo trigger: `golden_trade_limit` /
+`partner_golden_limit`; cuenta el `tier` de las líneas). La v1 contaba cartas y bloqueaba un híper por híper sin haber
+cambiado ninguna (16-12-2026). En la app: «Cambios con dorada: x de 1» y aviso con el nombre de las doradas.
 
 Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/:gameId/:expansionId` colección · `/:gameId/:expansionId/open` abrir sobre · `/perfil` (`/stats` redirige) · `/ajustes` · `/temporada` · `/tienda` · `/inventario` · `/social` · `/social/:username` · `/admin` (solo admin) · `/login`.
 

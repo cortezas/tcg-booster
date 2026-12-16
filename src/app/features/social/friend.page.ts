@@ -24,7 +24,7 @@ import { SocialExtrasService } from '../../core/social/extras.service';
 import { GradedShowcaseComponent } from '../grading/graded-showcase.component';
 import { compareCollections, SocialService } from '../../core/social/social.service';
 import { TradeDraftService } from '../../core/social/trade-draft.service';
-import { DAILY_GOLDEN_LIMIT, DAILY_TRADE_LIMIT, GOLDEN_LIMIT_MESSAGE, GOLDEN_ONE_MESSAGE, goldenIn, TRADE_LIMIT_MESSAGE } from '../../core/social/trade-limit';
+import { DAILY_GOLDEN_LIMIT, DAILY_TRADE_LIMIT, GOLDEN_LIMIT_MESSAGE, GOLDEN_ONE_MESSAGE, goldenIn, goldenNames, goldenSidesOk, TRADE_LIMIT_MESSAGE } from '../../core/social/trade-limit';
 import { NO_DUST, TradeDust, tradeErrorMessage, TradeLine, TradeService } from '../../core/social/trade.service';
 import { DropdownComponent, DropdownOption } from '../../shared/components/dropdown/dropdown.component';
 import { HoloCardComponent } from '../../shared/components/holo-card/holo-card.component';
@@ -449,12 +449,13 @@ export class FriendPage {
       return;
     }
     const golden = goldenIn([...give, ...get]);
-    if (golden > DAILY_GOLDEN_LIMIT) {
-      this.msg.set({ ok: false, text: GOLDEN_ONE_MESSAGE });
+    const which = golden ? ` (Dorada${golden > 1 ? 's' : ''}: ${goldenNames([...give, ...get])}.)` : '';
+    if (!goldenSidesOk(give, get)) {
+      this.msg.set({ ok: false, text: GOLDEN_ONE_MESSAGE + which });
       return;
     }
-    if (golden && this.tradesApi.goldenToday() + golden > DAILY_GOLDEN_LIMIT) {
-      this.msg.set({ ok: false, text: GOLDEN_LIMIT_MESSAGE });
+    if (golden && this.tradesApi.goldenToday() >= DAILY_GOLDEN_LIMIT) {
+      this.msg.set({ ok: false, text: GOLDEN_LIMIT_MESSAGE + which });
       return;
     }
     const line = (i: FriendItem): TradeLine => ({
