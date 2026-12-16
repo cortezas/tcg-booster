@@ -244,6 +244,8 @@ Buddyfight, World of Warcraft TCG, MetaZoo y Lightseekers por `ingest-auto.ts` (
 había: `auto-games.generated.ts` igual para ellos). `minCards: 80` (sin expansiones enanas). Rarezas corregidas a mano
 (`levels`/`skip`) en Star Wars Destiny (fuera las «Fixed» de mazo), Gate Ruler (estrellas), WoW (E = ultra), MetaZoo
 (Bronze/Silver/Gold) y Lightseekers (fuera las de mazo de inicio). Dorsos generados (mismo estilo que los de Valorant).
+`requireImage`: fuera los productos con `imageCount: 0` (TCGplayer sin foto: en Rush of Ikorr era casi la mitad, en
+MetaZoo una de cada cuatro). Las 5 colecciones de videojuegos del mismo día tienen sus cartas de portada en `showcase.ts`.
 
 ### Juegos automáticos (`scripts/ingest-auto.ts`, sección "Más juegos")
 

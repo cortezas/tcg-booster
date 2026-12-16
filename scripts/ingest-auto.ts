@@ -26,6 +26,8 @@ interface AutoGame {
   skip?: RegExp;
   /** Mínimo de cartas por expansión (sin expansiones enanas; los juegos añadidos el 16-12-2026 usan 80). */
   minCards?: number;
+  /** Fuera los productos sin foto en TCGplayer (`imageCount: 0`; si no, sale la imagen rota). Juegos del 16-12-2026. */
+  requireImage?: boolean;
 }
 
 export const AUTO_GAMES: readonly AutoGame[] = [
@@ -76,18 +78,18 @@ export const AUTO_GAMES: readonly AutoGame[] = [
   { id: 'force-of-will', name: 'Force of Will', category: 17, accent: '#2b8a3e' },
   { id: 'vanguard', name: 'Cardfight!! Vanguard', category: 16, accent: '#1c7ed6' },
   // Añadidos el 16-12-2026 (sin expansiones de menos de 80 cartas).
-  { id: 'battle-spirits', name: 'Battle Spirits Saga', category: 72, accent: '#e8590c', minCards: 80 },
-  { id: 'wixoss', name: 'WIXOSS', category: 67, accent: '#e64980', minCards: 80 },
-  { id: 'elestrals', name: 'Elestrals', category: 83, accent: '#37b24d', minCards: 80 },
-  { id: 'alpha-clash', name: 'Alpha Clash', category: 78, accent: '#7048e8', minCards: 80 },
-  { id: 'rush-of-ikorr', name: 'Rush of Ikorr', category: 94, accent: '#c2255c', minCards: 80 },
-  { id: 'universus', name: 'UniVersus', category: 25, accent: '#f59f00', minCards: 80 },
-  { id: 'star-wars-destiny', name: 'Star Wars: Destiny', category: 26, accent: '#1971c2', minCards: 80, skip: /^fixed$/i, levels: { Legendary: 4 } },
-  { id: 'gate-ruler', name: 'Gate Ruler', category: 65, accent: '#0ca678', minCards: 80, levels: { '1-Star': 0, '2-Star': 1, '3-Star': 2, '4-Star': 3, 'Uber Rare': 4, 'Superior Rare': 5, 'Legend Rare': 6 } },
-  { id: 'buddyfight', name: 'Future Card Buddyfight', category: 19, accent: '#f76707', minCards: 80 },
-  { id: 'wow-tcg', name: 'World of Warcraft TCG', category: 13, accent: '#d4a017', minCards: 80, levels: { E: 4 } },
-  { id: 'metazoo', name: 'MetaZoo', category: 66, accent: '#5c940d', minCards: 80, levels: { Bronze: 0, Silver: 2, Gold: 4 } },
-  { id: 'lightseekers', name: 'Lightseekers', category: 48, accent: '#3bc9db', minCards: 80, skip: /^rarestarter$/i, levels: { RareToy: 4, Mythic: 6 } },
+  { id: 'battle-spirits', name: 'Battle Spirits Saga', category: 72, accent: '#e8590c', minCards: 80, requireImage: true },
+  { id: 'wixoss', name: 'WIXOSS', category: 67, accent: '#e64980', minCards: 80, requireImage: true },
+  { id: 'elestrals', name: 'Elestrals', category: 83, accent: '#37b24d', minCards: 80, requireImage: true },
+  { id: 'alpha-clash', name: 'Alpha Clash', category: 78, accent: '#7048e8', minCards: 80, requireImage: true },
+  { id: 'rush-of-ikorr', name: 'Rush of Ikorr', category: 94, accent: '#c2255c', minCards: 80, requireImage: true },
+  { id: 'universus', name: 'UniVersus', category: 25, accent: '#f59f00', minCards: 80, requireImage: true },
+  { id: 'star-wars-destiny', name: 'Star Wars: Destiny', category: 26, accent: '#1971c2', minCards: 80, requireImage: true, skip: /^fixed$/i, levels: { Legendary: 4 } },
+  { id: 'gate-ruler', name: 'Gate Ruler', category: 65, accent: '#0ca678', minCards: 80, requireImage: true, levels: { '1-Star': 0, '2-Star': 1, '3-Star': 2, '4-Star': 3, 'Uber Rare': 4, 'Superior Rare': 5, 'Legend Rare': 6 } },
+  { id: 'buddyfight', name: 'Future Card Buddyfight', category: 19, accent: '#f76707', minCards: 80, requireImage: true },
+  { id: 'wow-tcg', name: 'World of Warcraft TCG', category: 13, accent: '#d4a017', minCards: 80, requireImage: true, levels: { E: 4 } },
+  { id: 'metazoo', name: 'MetaZoo', category: 66, accent: '#5c940d', minCards: 80, requireImage: true, levels: { Bronze: 0, Silver: 2, Gold: 4 } },
+  { id: 'lightseekers', name: 'Lightseekers', category: 48, accent: '#3bc9db', minCards: 80, requireImage: true, skip: /^rarestarter$/i, levels: { RareToy: 4, Mythic: 6 } },
 ];
 
 const MAX_SETS = 35;
@@ -146,6 +148,7 @@ interface Group {
 interface Product {
   productId: number;
   name: string;
+  imageCount?: number;
   extendedData?: { name: string; value: string }[];
 }
 
@@ -182,6 +185,7 @@ async function ingest(game: AutoGame): Promise<GeneratedGame | null> {
       const ext = (n: string) => p.extendedData?.find((e) => e.name === n)?.value;
       const rarity = ext('Rarity')?.trim();
       if (!rarity || NOT_A_RARITY.test(rarity) || game.skip?.test(rarity) || FOIL_DUPLICATE.test(p.name)) continue;
+      if (game.requireImage && p.imageCount === 0) continue;
       cards.push({
         id: `${game.id}-${p.productId}`,
         expansionId: id,

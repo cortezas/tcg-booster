@@ -1,21 +1,21 @@
 # Auditoría de rarezas y valor (economía del polvo)
 
-Generado con `npx tsx scripts/audit-economy.ts`. 1555 expansiones de 57 juegos.
+Generado con `npx tsx scripts/audit-economy.ts`. 1549 expansiones de 57 juegos.
 
 «Sobres por carta» = cada cuántos sobres sale **una carta concreta** de ese tier (sin eventos ni hit garantizado).
 
 | Tier | Precio antes | Rarezas | p10 | Mediana | p90 | Máx | Fabricar ahora (p10 · mediana · p90) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| common | 40 | 1560 | 4 | 9 | 35 | 167 | 350 · 720 · 2800 |
-| uncommon | 80 | 1256 | 6 | 16 | 50 | 670 | 500 · 1400 · 4600 |
-| rare | 250 | 1857 | 9 | 27 | 120 | 1906 | 830 · 2500 · 9900 |
-| holo | 600 | 675 | 31 | 121 | 392 | 4224 | 2900 · 11.000 · 34.000 |
-| ultra | 4000 | 1452 | 36 | 130 | 802 | 36.000 | 3500 · 17.000 · 73.000 |
-| illustration | 8000 | 850 | 81 | 448 | 2075 | 32.700 | 6900 · 39.000 · 170.000 |
-| special | 60.000 | 1130 | 109 | 1144 | 12.342 | 392.123 | 15.000 · 100.000 · 830.000 |
+| common | 40 | 1555 | 4 | 9 | 34 | 167 | 350 · 720 · 2800 |
+| uncommon | 80 | 1250 | 6 | 16 | 49 | 670 | 500 · 1400 · 4400 |
+| rare | 250 | 1840 | 9 | 27 | 120 | 1906 | 810 · 2500 · 9900 |
+| holo | 600 | 684 | 31 | 118 | 396 | 4224 | 3000 · 11.000 · 36.000 |
+| ultra | 4000 | 1445 | 36 | 129 | 789 | 36.000 | 3500 · 17.000 · 69.000 |
+| illustration | 8000 | 841 | 81 | 436 | 2000 | 32.700 | 6800 · 39.000 · 170.000 |
+| special | 60.000 | 1136 | 109 | 1145 | 12.342 | 392.123 | 15.000 · 100.000 · 830.000 |
 | hyper | 100.000 | 758 | 364 | 1760 | 49.971 | 1.078.460 | 40.000 · 170.000 · 830.000 |
 
-## Expansiones con avisos (722 de 1555)
+## Expansiones con avisos (708 de 1549)
 
 ### pokemon (96)
 
@@ -708,22 +708,16 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1555 expansiones de 57 juegos.
 - **False Gods** (`BSS02`): sin special/hyper
 - **Dawn of History** (`BSS01`): sin special/hyper
 
-### wixoss (14)
+### wixoss (8)
 
 - **Legendary DIVA** (`WXDi-P16`): sin special/hyper
-- **Collab Booster: Nijisanji Diva** (`WXDi-CP01`): 3 rarezas en ultra; 3 rarezas en special; ??? (illustration) sale más que Re (ultra)
+- **Fesonne Diva** (`WXDi-P14`): sin special/hyper
+- **Collab Booster: Nijisanji Diva** (`WXDi-CP01`): 3 rarezas en ultra; 3 rarezas en special
 - **Reunion Diva** (`WXDi-P11`): 3 rarezas en ultra; sin special/hyper
 - **Prismatic Diva** (`WXDi-P10`): 3 rarezas en ultra
 - **Conflated Diva** (`WXDi-P09`): 3 rarezas en ultra
 - **Spread Diva** (`WXDi-P08`): 3 rarezas en ultra; sin special/hyper
 - **Welcome Back Diva -Lostorage-** (`WXDi-P07`): 3 rarezas en ultra; sin special/hyper
-- **Welcome Back Diva -selector-** (`WXDi-P06`): sin special/hyper
-- **Curiosity Diva** (`WXDi-P05`): sin special/hyper
-- **Vertex Diva** (`WXDi-P04`): sin special/hyper
-- **Standup Diva** (`WXDi-P03`): sin special/hyper
-- **Changing Diva** (`WXDi-P02`): sin special/hyper
-- **Glowing Diva** (`WXDi-P01`): sin special/hyper
-- **Interlude Diva** (`WXDi-P00`): 3 rarezas en illustration; sin special/hyper
 
 ### elestrals (12)
 
@@ -742,7 +736,7 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1555 expansiones de 57 juegos.
 
 ### alpha-clash (9)
 
-- **Nexus of Power** (`AC8`): sin special/hyper
+- **Nexus of Power** (`AC8`): 3 rarezas en illustration; sin special/hyper
 - **Ancient Alphas** (`AC7`): sin special/hyper
 - **Echoes of Eternity** (`AC06`): 3 rarezas en illustration; sin special/hyper
 - **Equilibrium** (`AC5`): 3 rarezas en illustration; sin special/hyper
@@ -756,7 +750,7 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1555 expansiones de 57 juegos.
 
 - **Shattered Chaos Act 1 Part 1** (`ROI`): sin special/hyper
 
-### universus (31)
+### universus (27)
 
 - **Fairy Tail: All Fired Up!** (`g24911`): 4 rarezas en ultra; sin special/hyper
 - **TEKKEN 8** (`TK8`): 4 rarezas en ultra
@@ -764,12 +758,12 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1555 expansiones de 57 juegos.
 - **GUILTY GEAR -STRIVE-** (`g24482`): 4 rarezas en ultra; sin special/hyper
 - **Teenage Mutant Ninja Turtles** (`TMNT`): 5 rarezas en ultra; sin special/hyper
 - **Attack on Titan: Apocalypse** (`AOT03`): 5 rarezas en ultra; sin special/hyper
-- **Critical Role: Heroes of Exandria** (`CR02`): 5 rarezas en ultra; sin special/hyper; UR (ultra) sale más que CH-ALT (holo)
+- **Critical Role: Heroes of Exandria** (`CR02`): 5 rarezas en ultra; sin special/hyper
 - **Attack On Titan: Origins of Power** (`AOT02`): 4 rarezas en ultra; sin special/hyper
 - **Attack on Titan: Battle for Humanity** (`AOT1`): 8 rarezas en ultra; sin special/hyper
-- **My Hero Academia: Girl Power** (`MHA7`): 4 rarezas en ultra; sin special/hyper; UR (ultra) sale más que CH-ALT (holo)
+- **My Hero Academia: Girl Power** (`MHA7`): 4 rarezas en ultra; sin special/hyper
 - **Challenger Series: Cowboy Bebop and Trigun Stampede** (`CBTS`): sin special/hyper; UR (ultra) sale más que CH-ALT (holo)
-- **My Hero Academia: Jet Burn** (`MHA6`): 3 rarezas en ultra; UR (ultra) sale más que CH-ALT (holo)
+- **My Hero Academia: Jet Burn** (`MHA6`): 3 rarezas en ultra
 - **My Hero Academia: Undaunted Raid** (`MHA5`): 3 rarezas en ultra
 - **My Hero Academia: League of Villains** (`MHA4`): 3 rarezas en ultra
 - **My Hero Academia: Heroes Clash** (`MHA3`): 3 rarezas en ultra
@@ -783,10 +777,6 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1555 expansiones de 57 juegos.
 - **Capcom Platinum Series** (`CPS`): sin special/hyper
 - **Warriors of the Night** (`DS02`): sin special/hyper
 - **Mega Man: Battle for Power** (`MM02`): sin special/hyper
-- **Mega Man: Rise of Masters** (`MM03`): sin special/hyper
-- **Red Horizon** (`RH01`): sin special/hyper
-- **Red Horizon: Blood Omen** (`RH03`): sin special/hyper
-- **Red Horizon: Tides of Vengeance** (`RH02`): sin special/hyper
 - **Street Fighter CCG** (`SF01`): sin special/hyper
 - **World of Indines** (`IN01`): sin special/hyper
 
@@ -802,14 +792,12 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1555 expansiones de 57 juegos.
 - **Spirit of Rebellion** (`SR`): sin special/hyper
 - **Awakenings** (`AW`): sin special/hyper
 
-### buddyfight (9)
+### buddyfight (7)
 
 - **The iDOLM@STER Cinderella Girls Theater** (`S-UB-C03`): sin special/hyper
 - **Golden Garga** (`S-CBT01`): 3 rarezas en special
 - **Violence Vanity** (`S-CBT02`): 3 rarezas en special
-- **True Awakening of Deities** (`S-BT03`): SP (special) sale más que AR (illustration)
 - **Buddy Lineage** (`S-BT01A`): 3 rarezas en special
-- **Dimension Destroyer** (`S-BT02`): SP (special) sale más que AR (illustration)
 - **Gargantua Awakened** (`S-BT01`): SP (special) sale más que AR (illustration); Secret (special) sale más que AR (illustration)
 - **Driven to Disorder** (`X-CBT`): 3 rarezas en special
 - **LVL Up! Heroes & Adventurers!** (`X-BT03A`): Secret (special) sale más que ER (illustration)
@@ -833,11 +821,9 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1555 expansiones de 57 juegos.
 - **Dark Portal** (`g1071`): sin special/hyper
 - **Heroes of Azeroth** (`g1082`): sin special/hyper
 
-### metazoo (10)
+### metazoo (8)
 
-- **Kuromi’s Cryptid Carnival** (`KCC`): sin special/hyper
 - **First Edition** (`NATFE`): sin special/hyper
-- **Hiroquest 2.0** (`H2`): sin special/hyper
 - **First Edition** (`SCE1E`): sin special/hyper
 - **First Edition** (`UFOFE`): sin special/hyper
 - **First Edition Spoiler Pack** (`UFOFE-SP`): sin special/hyper
