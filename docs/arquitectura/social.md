@@ -242,3 +242,11 @@ un cambio, lo aceptan/rechazan, te retan, termina tu duelo (ganas/pierdes/empate
 admite `action` (botón) y dura 6 s si lo lleva (2,2 s si no); uno nuevo sustituye al anterior. Los avisos grandes de
 `app.ts` (nivel, tasación lista, colección subida: 7 s; misión completada: 5 s) también se van solos, y solo cuentan
 mientras se ven (en un sobre se esconden). Barra fina arriba (`.nav-progress`) si cambiar de pantalla tarda >150 ms.
+
+### Rendimiento
+
+**16-12-2026**: otra vez lento con la CPU al límite. Migración `*_perf_card_owners_snapshot_ttl.sql`: índice
+`collections (card_id, count desc)` para «¿quién tiene esta carta?» (recorría la tabla: 150-650 ms) y `social_snapshot`
+pasa de 60 s a 5 min. Lo que más gasta de forma continua es Realtime (`pack_openings` en la publicación: ~9 s de CPU
+por minuto) y `my_opening_digests` (~2 s por arranque en cuentas con muchos sobres); si vuelve, mirar ahí o subir el
+tamaño del servidor.
