@@ -62,6 +62,12 @@ Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/
 
 ### Social en tiempo real (`SocialService.live`)
 
+**Tráfico (16-12-2026, aviso de Supabase por pasar el límite de egress del plan gratis, 5,5 GB/mes):** el muro
+(`SocialService.activity`) guarda lo descargado y al refrescar solo pide los sobres nuevos (`id >` el último); antes
+cada sobre de cualquiera hacía que cada Social abierto bajase los 120 últimos enteros (~400 KB, hasta cada 10 s). El
+perfil de un amigo recarga su colección entera como mucho cada 5 min (antes 20 s). Cualquier recarga nueva por tiempo
+real tiene que ser incremental o muy espaciada.
+
 Canal de Supabase Realtime (`postgres_changes`, respeta RLS) sobre `pack_openings`, `golden_cards`, `trades`, `duels` y
 `market_listings` (migración `*_social_realtime.sql`, publicación `supabase_realtime`). No pinta filas sueltas: recarga
 el resource que toque, como mucho una vez cada 10 s (20 s en el perfil del amigo, filtrado por `user_id`) y solo con la

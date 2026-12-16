@@ -109,7 +109,10 @@ export class FriendPage {
   protected readonly tab = signal<Tab>('cambiar');
   private readonly duelSheet = viewChild(DuelSheetComponent);
 
-  /** Tiempo real: si el amigo abre sobres mientras miras su perfil, sus cartas nuevas aparecen solas (cada 20 s como mucho: recarga su colección entera). */
+  /**
+   * Tiempo real: si el amigo abre sobres mientras miras su perfil, sus cartas nuevas aparecen solas. Cada 5 min como
+   * mucho: recarga su colección entera (miles de filas) y cada 20 s agotaba el tráfico del plan de Supabase (16-12-2026).
+   */
   private readonly _live = (() => {
     const destroy = inject(DestroyRef);
     let stop: (() => void) | null = null;
@@ -120,7 +123,7 @@ export class FriendPage {
       stop = id ? this.social.live([{ table: 'pack_openings', filter: `user_id=eq.${id}` }], () => {
             this.social.forgetCollection(id);
             this.data.reload();
-          }, 20_000) : null;
+          }, 300_000) : null;
     });
     destroy.onDestroy(() => stop?.());
   })();

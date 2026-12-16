@@ -263,15 +263,29 @@ export class SocialService {
     return rows.filter((r) => names.has(r.user_id)).map((r) => ({ id: r.user_id, username: names.get(r.user_id)!, copies: r.count }));
   }
 
-  /** Últimos sobres de todos con alguna carta buena (holo o mejor), del más reciente al más antiguo. */
+  /** Filas del muro ya descargadas (de la más nueva a la más vieja). */
+  private wall: ActivityRow[] = [];
+
+  /**
+   * Últimos sobres de todos con alguna carta buena (holo o mejor), del más reciente al más antiguo. Guarda lo descargado
+   * y al refrescar (tiempo real: cada sobre que abre alguien) solo pide los nuevos (`id` mayor que el último): antes se
+   * bajaban los 120 últimos sobres enteros (~400 KB) cada vez y agotaba el tráfico del plan de Supabase (16-12-2026).
+   */
   async activity(limit = 40): Promise<ActivityItem[]> {
-    const { data, error } = await (await this.db())
+    const last = this.wall.reduce((max, r) => Math.max(max, r.id), 0);
+    let query = (await this.db())
       .from('pack_openings')
       .select('id, game_id, expansion_id, expansion_name, opened_at, cards, profiles!pack_openings_user_id_fkey(id, username)')
       .order('opened_at', { ascending: false })
       .limit(limit * 3);
+    if (last) query = query.gt('id', last);
+    const { data, error } = await query;
     if (error) throw error;
-    return toActivity(data as unknown as ActivityRow[]).slice(0, limit);
+    const fresh = data as unknown as ActivityRow[];
+    this.wall = [...fresh, ...this.wall]
+      .sort((a, b) => Date.parse(b.opened_at) - Date.parse(a.opened_at))
+      .slice(0, limit * 3);
+    return toActivity(this.wall).slice(0, limit);
   }
 
   /**
