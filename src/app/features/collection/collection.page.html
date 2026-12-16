@@ -146,7 +146,7 @@
               @if (isCs2()) {
                 <!-- Cajas: las rarezas de CS2 (sin Grado militar, que sale casi siempre). -->
                 @for (o of pack()?.byRarity ?? []; track o.rarity) {
-                  @if (o.rarity !== 'Grado militar') {
+                  @if (o.rarity !== 'Grado militar' && o.rarity !== 'Selecta' && o.rarity !== 'Pase de batalla') {
                     <li [attr.data-tier]="o.tier">
                       <span class="odds__dot" aria-hidden="true"></span>
                       <span class="odds__label">{{ o.rarity | rarityLabel }}</span>
@@ -217,14 +217,14 @@
                 {{ qty() === BOX_SIZE ? 'Abrir una caja (36 sobres)' : qty() === 1 ? (owned() === 0 ? 'Abrir tu primer sobre' : 'Abrir sobre') : 'Abrir ' + qty() + ' sobres' }}
               }
             </a>
-            @if (isCs2() && !de()) {
+            @if (isRealCs2() && !de()) {
               <a class="btn btn--ghost open-panel__contract" routerLink="/contratos" [queryParams]="{ juego: 'cs2' }">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 13h6M10 17h4" /></svg>
                 Hacer un contrato
               </a>
             }
             <span class="open-panel__hint">
-              {{ isCs2() ? 'Las cajas son gratis: hasta 300 al día, y cuentan para el límite de hoy.' : 'Los sobres de las expansiones son gratis.' }}
+              {{ isRealCs2() ? 'Las cajas son gratis: hasta 300 al día, y cuentan para el límite de hoy.' : isCs2() ? 'Las cajas son gratis y cuentan para el límite de hoy.' : 'Los sobres de las expansiones son gratis.' }}
               @if (packsLeft.value(); as left) {
                 @if (left <= 100) { Te quedan <span class="num">{{ left }}</span> hoy. }
               }
@@ -389,7 +389,7 @@
                   </span>
                 </button>
                 <span class="slot__name" aria-hidden="true">{{ v.card.name }}</span>
-                <span class="slot__num" [attr.data-cs]="v.card.rarity === 'Excepcional' ? 'rare-special' : null" aria-hidden="true">{{ v.card.rarity | rarityLabel }}</span>
+                <span class="slot__num" [attr.data-cs]="v.card.rarity === 'Excepcional' || v.card.rarity === '★ Cuerpo a cuerpo' ? 'rare-special' : null" aria-hidden="true">{{ v.card.rarity | rarityLabel }}</span>
               </li>
             } @empty {
               <li class="empty muted">No hay objetos con este filtro.</li>
@@ -408,7 +408,7 @@
                     [class.has-reverse]="v.reverse > 0"
                     [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
                     [attr.data-stars]="v.count > 0 && !de() ? collection.golden().get(v.card.id) ?? null : null"
-                    [style.background]="v.card.bg ? 'radial-gradient(circle at 50% 38%, ' + v.card.bg[0] + ', ' + v.card.bg[1] + ')' : null" [class.contain]="v.card.fit === 'contain'" [class.shaped]="v.card.fit === 'shape'" [class.turned]="!!v.card.landscape && v.card.fit !== 'contain'" [class.bag]="!!v.card.bloques"
+                    [style.background]="v.card.bg ? 'radial-gradient(circle at 50% 38%, ' + v.card.bg[0] + ', ' + v.card.bg[1] + ')' : null" [class.contain]="v.card.fit === 'contain'" [class.shaped]="v.card.fit === 'shape'" [style.--crop-h]="v.card.crop ? v.card.crop[3] - v.card.crop[1] : null" [style.--crop-t]="v.card.crop?.[1] ?? null" [style.--crop-cx]="v.card.crop ? (v.card.crop[0] + v.card.crop[2]) / 2 : null" [class.turned]="!!v.card.landscape && v.card.fit !== 'contain'" [class.bag]="!!v.card.bloques"
                     [attr.aria-label]="v.count > 0 ? v.card.name + ', tienes ' + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', sin conseguir'"
                     [attr.aria-disabled]="v.count === 0 && !!de()"
                     (click)="open(v)"
@@ -442,7 +442,7 @@
                   [class.has-reverse]="v.reverse > 0"
                   [class.golden]="v.count > 0 && !de() && collection.golden().has(v.card.id)"
                     [attr.data-stars]="v.count > 0 && !de() ? collection.golden().get(v.card.id) ?? null : null"
-                  [style.background]="v.card.bg ? 'radial-gradient(circle at 50% 38%, ' + v.card.bg[0] + ', ' + v.card.bg[1] + ')' : null" [class.contain]="v.card.fit === 'contain'" [class.shaped]="v.card.fit === 'shape'" [class.turned]="!!v.card.landscape && v.card.fit !== 'contain'" [class.bag]="!!v.card.bloques"
+                  [style.background]="v.card.bg ? 'radial-gradient(circle at 50% 38%, ' + v.card.bg[0] + ', ' + v.card.bg[1] + ')' : null" [class.contain]="v.card.fit === 'contain'" [class.shaped]="v.card.fit === 'shape'" [style.--crop-h]="v.card.crop ? v.card.crop[3] - v.card.crop[1] : null" [style.--crop-t]="v.card.crop?.[1] ?? null" [style.--crop-cx]="v.card.crop ? (v.card.crop[0] + v.card.crop[2]) / 2 : null" [class.turned]="!!v.card.landscape && v.card.fit !== 'contain'" [class.bag]="!!v.card.bloques"
                   [attr.aria-label]="v.count > 0 ? v.card.name + ', ' + (v.card.rarity | rarityLabel) + ', ' + (de() ? 'tiene ' : 'tienes ') + v.count + (v.reverse > 0 ? ' (' + v.reverse + ' ' + revName() + ')' : '') : 'Carta ' + v.card.number + ', ' + (v.card.rarity | rarityLabel) + ', sin conseguir' + (de() ? '' : ', comprar con polvo')"
                   [attr.aria-disabled]="v.count === 0 && !!de()"
                   (click)="open(v)"

@@ -1,0 +1,59 @@
+{
+  "gameId": "runeterra",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Campeón": 70,
+      "Campeón de nivel 2": 30
+    },
+    "fallback": [
+      "Campeón",
+      "Épica"
+    ]
+  },
+  "default": {
+    "id": "lor-cofre",
+    "name": "Cofre (5 cartas)",
+    "slots": [
+      {
+        "label": "Cartas",
+        "count": 3,
+        "weights": {
+          "Común": 75,
+          "Rara": 20,
+          "Épica": 5
+        },
+        "fallback": [
+          "Rara",
+          "Común"
+        ]
+      },
+      {
+        "label": "Rara o mejor",
+        "count": 1,
+        "weights": {
+          "Rara": 75,
+          "Épica": 25
+        },
+        "fallback": [
+          "Común"
+        ]
+      },
+      {
+        "label": "Hit (% por cofre)",
+        "count": 1,
+        "weights": {
+          "Épica": 70,
+          "Campeón": 26,
+          "Campeón de nivel 2": 4
+        },
+        "fallback": [
+          "Épica",
+          "Rara"
+        ]
+      }
+    ]
+  },
+  "eras": {},
+  "expansions": {}
+}

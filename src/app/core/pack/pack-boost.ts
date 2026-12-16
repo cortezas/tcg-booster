@@ -6,11 +6,14 @@ import { createRng } from './rng';
 export const HIT_SCORE = tierScore('ultra');
 /**
  * Regla del ×2 de cada juego: se tira otra vez si no sale `minTier` o mejor (por defecto, ultra). Cajas de CS2 (un solo
- * objeto, diseño de `docs/diseno-cajas`): si sale Grado militar (rara) se tira otra vez → Restringido o mejor.
+ * objeto, diseño de `docs/diseno-cajas`): si sale Grado militar (rara) se tira otra vez → Restringido o mejor. Las de
+ * Valorant, igual: si sale Selecta o de pase (común), otra vez.
  * `exclusive`: un objeto por sobre (las rarezas se excluyen), para calcular bien las probabilidades del ×2.
  */
 export function boostRule(gameId: string): { minTier: RarityTier; exclusive: boolean } {
-  return gameId === 'cs2' ? { minTier: 'holo', exclusive: true } : { minTier: 'ultra', exclusive: false };
+  if (gameId === 'cs2') return { minTier: 'holo', exclusive: true };
+  if (gameId === 'valorant') return { minTier: 'uncommon', exclusive: true };
+  return { minTier: 'ultra', exclusive: false };
 }
 
 /** Sobres seguidos sin hit tras los que el siguiente trae uno seguro (pity). */

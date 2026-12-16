@@ -30,6 +30,8 @@ export interface Card {
    * sin fondo ni marco rectangular; el brillo de rareza sigue su contorno.
    */
   fit?: 'contain' | 'shape';
+  /** (`fit: 'shape'`) Dónde está la carta dentro de la imagen, en fracciones: [izq, arriba, der, abajo]. Sin él, el de Hearthstone. */
+  crop?: [number, number, number, number];
   /** Fondo detrás de una imagen recortada (trajes de Fortnite): degradado radial [centro, borde] del color de su rareza. */
   bg?: [string, string];
   /**

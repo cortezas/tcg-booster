@@ -1,0 +1,116 @@
+{
+  "gameId": "valorant",
+  "default": {
+    "id": "val-caja",
+    "name": "Caja de skins (1 objeto)",
+    "slots": [
+      {
+        "label": "Objeto",
+        "count": 1,
+        "weights": {
+          "Selecta": 80.265,
+          "De lujo": 15.98,
+          "Prémium": 3.2,
+          "Exclusiva": 0.5,
+          "Ultra": 0.01667,
+          "★ Cuerpo a cuerpo": 0.09
+        },
+        "fallback": [
+          "Selecta",
+          "De lujo"
+        ]
+      }
+    ]
+  },
+  "eras": {},
+  "expansions": {
+    "pistolas": {
+      "id": "val-caja",
+      "name": "Caja de skins (1 objeto)",
+      "slots": [
+        {
+          "label": "Objeto",
+          "count": 1,
+          "weights": {
+            "Selecta": 80.265,
+            "De lujo": 15.98,
+            "Prémium": 3.2,
+            "Exclusiva": 0.5,
+            "Ultra": 0.01667,
+            "★ Cuerpo a cuerpo": 0.09
+          },
+          "fallback": [
+            "Selecta",
+            "De lujo"
+          ]
+        }
+      ]
+    },
+    "fusiles": {
+      "id": "val-caja",
+      "name": "Caja de skins (1 objeto)",
+      "slots": [
+        {
+          "label": "Objeto",
+          "count": 1,
+          "weights": {
+            "Selecta": 80.1438,
+            "De lujo": 15.98,
+            "Prémium": 3.2,
+            "Exclusiva": 0.5,
+            "Ultra": 0.07937,
+            "★ Cuerpo a cuerpo": 0.25714
+          },
+          "fallback": [
+            "Selecta",
+            "De lujo"
+          ]
+        }
+      ]
+    },
+    "francotiradores-escopetas": {
+      "id": "val-caja",
+      "name": "Caja de skins (1 objeto)",
+      "slots": [
+        {
+          "label": "Objeto",
+          "count": 1,
+          "weights": {
+            "Selecta": 80.0161,
+            "De lujo": 15.98,
+            "Prémium": 3.2,
+            "Exclusiva": 0.5,
+            "Ultra": 0.08065,
+            "★ Cuerpo a cuerpo": 0.51097
+          },
+          "fallback": [
+            "Selecta",
+            "De lujo"
+          ]
+        }
+      ]
+    },
+    "subfusiles-pesadas": {
+      "id": "val-caja",
+      "name": "Caja de skins (1 objeto)",
+      "slots": [
+        {
+          "label": "Objeto",
+          "count": 1,
+          "weights": {
+            "Selecta": 80.0267,
+            "De lujo": 15.98,
+            "Prémium": 3.2,
+            "Exclusiva": 0.5,
+            "Ultra": 0.05556,
+            "★ Cuerpo a cuerpo": 0.52
+          },
+          "fallback": [
+            "Selecta",
+            "De lujo"
+          ]
+        }
+      ]
+    }
+  }
+}

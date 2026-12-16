@@ -1,3 +1,4 @@
+import { isTopCaseRarity } from '../../../core/data/adapters/cs2/cs2-rarities';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { cs2RarityKey } from '../../../core/data/adapters/cs2/cs2-rarities';
@@ -140,7 +141,7 @@ export class ArmaTileComponent {
   readonly wide = input(false);
 
   protected readonly key = computed(() => cs2RarityKey(this.card().rarity));
-  protected readonly special = computed(() => this.card().rarity === 'Excepcional');
+  protected readonly special = computed(() => isTopCaseRarity(this.card().rarity));
   protected readonly src = computed(() => cs2Img(this.card().imageSmall, 256));
   protected readonly wear = computed((): Wear | null => {
     const f = this.float();

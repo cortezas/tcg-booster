@@ -1,3 +1,4 @@
+import { isRouletteGame } from '../../core/data/adapters/cs2/cs2-rarities';
 import { LegoSetsComponent } from '../../shared/components/lego-sets/lego-sets.component';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, resource, signal, untracked, DestroyRef } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -542,7 +543,8 @@ export class PackOpeningPage {
   }
 
   // ── Cajas de armas (CS2): la ruleta hace de sobre y de revelado (`app-caja-ruleta`). ──
-  protected readonly isCs2 = computed(() => this.gameId() === 'cs2');
+  /** Se abre con la ruleta de cajas (CS2 y Valorant). */
+  protected readonly isCs2 = computed(() => isRouletteGame(this.gameId()));
   /** El sobre ya está guardado. */
   protected readonly saved = signal(false);
   /** Tras «Otra caja», la siguiente se abre sola (ya has pulsado). */
@@ -550,7 +552,7 @@ export class PackOpeningPage {
   /** Objetos de la caja, para rellenar la tira. */
   protected readonly caseCards = resource({
     params: () => (this.isCs2() ? { expansionId: this.expansionId() } : undefined),
-    loader: ({ params }) => this.catalog.cards('cs2', params.expansionId),
+    loader: ({ params }) => this.catalog.cards(this.gameId(), params.expansionId),
   });
   /** Botón para seguir en una tanda («Siguiente caja · 2 de 10», «Ver resumen»); suelta, «Otra caja». */
   protected readonly caseNext = computed(() => {

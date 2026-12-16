@@ -1,21 +1,21 @@
 # Auditoría de rarezas y valor (economía del polvo)
 
-Generado con `npx tsx scripts/audit-economy.ts`. 1379 expansiones de 42 juegos.
+Generado con `npx tsx scripts/audit-economy.ts`. 1555 expansiones de 57 juegos.
 
 «Sobres por carta» = cada cuántos sobres sale **una carta concreta** de ese tier (sin eventos ni hit garantizado).
 
 | Tier | Precio antes | Rarezas | p10 | Mediana | p90 | Máx | Fabricar ahora (p10 · mediana · p90) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| common | 40 | 1360 | 4 | 9 | 34 | 120 | 350 · 730 · 2800 |
-| uncommon | 80 | 1092 | 6 | 16 | 48 | 325 | 500 · 1400 · 4300 |
-| rare | 250 | 1586 | 8 | 27 | 120 | 950 | 730 · 2500 · 9900 |
-| holo | 600 | 549 | 31 | 118 | 447 | 4224 | 2600 · 11.000 · 40.000 |
-| ultra | 4000 | 1206 | 31 | 109 | 600 | 10.454 | 3100 · 9600 · 50.000 |
-| illustration | 8000 | 799 | 81 | 402 | 2000 | 32.700 | 6700 · 37.000 · 160.000 |
-| special | 60.000 | 1025 | 99 | 796 | 12.231 | 392.123 | 15.000 · 80.000 · 830.000 |
-| hyper | 100.000 | 731 | 364 | 1551 | 49.945 | 1.078.460 | 40.000 · 160.000 · 830.000 |
+| common | 40 | 1560 | 4 | 9 | 35 | 167 | 350 · 720 · 2800 |
+| uncommon | 80 | 1256 | 6 | 16 | 50 | 670 | 500 · 1400 · 4600 |
+| rare | 250 | 1857 | 9 | 27 | 120 | 1906 | 830 · 2500 · 9900 |
+| holo | 600 | 675 | 31 | 121 | 392 | 4224 | 2900 · 11.000 · 34.000 |
+| ultra | 4000 | 1452 | 36 | 130 | 802 | 36.000 | 3500 · 17.000 · 73.000 |
+| illustration | 8000 | 850 | 81 | 448 | 2075 | 32.700 | 6900 · 39.000 · 170.000 |
+| special | 60.000 | 1130 | 109 | 1144 | 12.342 | 392.123 | 15.000 · 100.000 · 830.000 |
+| hyper | 100.000 | 758 | 364 | 1760 | 49.971 | 1.078.460 | 40.000 · 170.000 · 830.000 |
 
-## Expansiones con avisos (604 de 1379)
+## Expansiones con avisos (722 de 1555)
 
 ### pokemon (96)
 
@@ -698,4 +698,155 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1379 expansiones de 42 juegos.
 - **Fated Clash** (`DZ-BT01`): RR (ultra) sale más que ORR (holo)
 - **Triple Drive Booster** (`D-SS12`): RR (ultra) sale más que SIR (holo)
 - **Festival Booster 2023** (`D-SS05`): sin special/hyper
+
+### battle-spirits (6)
+
+- **Generational Link** (`BSS06`): sin special/hyper
+- **Strangers in the Sky** (`BSS05`): sin special/hyper
+- **Savior of Chaos** (`BSS04`): sin special/hyper
+- **Aquatic Invaders** (`BSS03`): sin special/hyper
+- **False Gods** (`BSS02`): sin special/hyper
+- **Dawn of History** (`BSS01`): sin special/hyper
+
+### wixoss (14)
+
+- **Legendary DIVA** (`WXDi-P16`): sin special/hyper
+- **Collab Booster: Nijisanji Diva** (`WXDi-CP01`): 3 rarezas en ultra; 3 rarezas en special; ??? (illustration) sale más que Re (ultra)
+- **Reunion Diva** (`WXDi-P11`): 3 rarezas en ultra; sin special/hyper
+- **Prismatic Diva** (`WXDi-P10`): 3 rarezas en ultra
+- **Conflated Diva** (`WXDi-P09`): 3 rarezas en ultra
+- **Spread Diva** (`WXDi-P08`): 3 rarezas en ultra; sin special/hyper
+- **Welcome Back Diva -Lostorage-** (`WXDi-P07`): 3 rarezas en ultra; sin special/hyper
+- **Welcome Back Diva -selector-** (`WXDi-P06`): sin special/hyper
+- **Curiosity Diva** (`WXDi-P05`): sin special/hyper
+- **Vertex Diva** (`WXDi-P04`): sin special/hyper
+- **Standup Diva** (`WXDi-P03`): sin special/hyper
+- **Changing Diva** (`WXDi-P02`): sin special/hyper
+- **Glowing Diva** (`WXDi-P01`): sin special/hyper
+- **Interlude Diva** (`WXDi-P00`): 3 rarezas en illustration; sin special/hyper
+
+### elestrals (12)
+
+- **Shattered Stars - Alchemy** (`ALC`): sin special/hyper
+- **Divine Champions: Snowshade** (`SSHSD`): sin special/hyper
+- **Shattered Stars - Ethereal** (`g24828`): sin special/hyper
+- **Divine Champions: Sunstrike** (`SST`): sin special/hyper
+- **Divine Champions: Lifestream** (`DC02`): sin special/hyper
+- **Divine Champions: Firestorm** (`FST`): sin special/hyper
+- **Moonrise** (`MR1`): sin special/hyper
+- **Shattered Stars Chapter 2 [SS2]** (`SS2`): sin special/hyper
+- **Shattered Stars Chapter 1 [SS1]** (`SS1`): sin special/hyper
+- **Base Set [First Edition]** (`BS1`): sin special/hyper
+- **Daybreak [First Edition]** (`DB1`): sin special/hyper
+- **Frostfall [First Edition]** (`FF1`): sin special/hyper
+
+### alpha-clash (9)
+
+- **Nexus of Power** (`AC8`): sin special/hyper
+- **Ancient Alphas** (`AC7`): sin special/hyper
+- **Echoes of Eternity** (`AC06`): 3 rarezas en illustration; sin special/hyper
+- **Equilibrium** (`AC5`): 3 rarezas en illustration; sin special/hyper
+- **Genesis Returns** (`AC4`): 3 rarezas en illustration; sin special/hyper
+- **Unrivaled** (`AC3`): 3 rarezas en illustration
+- **Year of the Dragon** (`DB1`): sin special/hyper
+- **Clashgrounds** (`AC2`): 3 rarezas en illustration
+- **The Awakening** (`AC1`): 3 rarezas en illustration
+
+### rush-of-ikorr (1)
+
+- **Shattered Chaos Act 1 Part 1** (`ROI`): sin special/hyper
+
+### universus (31)
+
+- **Fairy Tail: All Fired Up!** (`g24911`): 4 rarezas en ultra; sin special/hyper
+- **TEKKEN 8** (`TK8`): 4 rarezas en ultra
+- **Reign of Kaiju** (`GDZ01`): 4 rarezas en ultra
+- **GUILTY GEAR -STRIVE-** (`g24482`): 4 rarezas en ultra; sin special/hyper
+- **Teenage Mutant Ninja Turtles** (`TMNT`): 5 rarezas en ultra; sin special/hyper
+- **Attack on Titan: Apocalypse** (`AOT03`): 5 rarezas en ultra; sin special/hyper
+- **Critical Role: Heroes of Exandria** (`CR02`): 5 rarezas en ultra; sin special/hyper; UR (ultra) sale más que CH-ALT (holo)
+- **Attack On Titan: Origins of Power** (`AOT02`): 4 rarezas en ultra; sin special/hyper
+- **Attack on Titan: Battle for Humanity** (`AOT1`): 8 rarezas en ultra; sin special/hyper
+- **My Hero Academia: Girl Power** (`MHA7`): 4 rarezas en ultra; sin special/hyper; UR (ultra) sale más que CH-ALT (holo)
+- **Challenger Series: Cowboy Bebop and Trigun Stampede** (`CBTS`): sin special/hyper; UR (ultra) sale más que CH-ALT (holo)
+- **My Hero Academia: Jet Burn** (`MHA6`): 3 rarezas en ultra; UR (ultra) sale más que CH-ALT (holo)
+- **My Hero Academia: Undaunted Raid** (`MHA5`): 3 rarezas en ultra
+- **My Hero Academia: League of Villains** (`MHA4`): 3 rarezas en ultra
+- **My Hero Academia: Heroes Clash** (`MHA3`): 3 rarezas en ultra
+- **My Hero Academia** (`MHA`): sin special/hyper
+- **SoulCalibur VI: Libra of Souls** (`SCVI2`): sin special/hyper
+- **Yu Yu Hakusho** (`YYH`): sin special/hyper
+- **SoulCalibur VI** (`SCVI`): sin special/hyper
+- **Street Fighter vs. Darkstalkers** (`SFVD`): sin special/hyper
+- **Mortal Kombat X** (`MKX`): sin special/hyper
+- **Cowboy Bebop** (`CBB`): sin special/hyper
+- **Capcom Platinum Series** (`CPS`): sin special/hyper
+- **Warriors of the Night** (`DS02`): sin special/hyper
+- **Mega Man: Battle for Power** (`MM02`): sin special/hyper
+- **Mega Man: Rise of Masters** (`MM03`): sin special/hyper
+- **Red Horizon** (`RH01`): sin special/hyper
+- **Red Horizon: Blood Omen** (`RH03`): sin special/hyper
+- **Red Horizon: Tides of Vengeance** (`RH02`): sin special/hyper
+- **Street Fighter CCG** (`SF01`): sin special/hyper
+- **World of Indines** (`IN01`): sin special/hyper
+
+### star-wars-destiny (9)
+
+- **Covert Missions** (`SWD19a`): sin special/hyper
+- **Spark of Hope** (`SPH`): sin special/hyper
+- **Convergence** (`SWDC`): sin special/hyper
+- **Across the Galaxy** (`ATG`): sin special/hyper
+- **Way of the Force** (`WOTF`): sin special/hyper
+- **Legacies** (`LEG`): sin special/hyper
+- **Empire at War** (`EaW`): sin special/hyper
+- **Spirit of Rebellion** (`SR`): sin special/hyper
+- **Awakenings** (`AW`): sin special/hyper
+
+### buddyfight (9)
+
+- **The iDOLM@STER Cinderella Girls Theater** (`S-UB-C03`): sin special/hyper
+- **Golden Garga** (`S-CBT01`): 3 rarezas en special
+- **Violence Vanity** (`S-CBT02`): 3 rarezas en special
+- **True Awakening of Deities** (`S-BT03`): SP (special) sale más que AR (illustration)
+- **Buddy Lineage** (`S-BT01A`): 3 rarezas en special
+- **Dimension Destroyer** (`S-BT02`): SP (special) sale más que AR (illustration)
+- **Gargantua Awakened** (`S-BT01`): SP (special) sale más que AR (illustration); Secret (special) sale más que AR (illustration)
+- **Driven to Disorder** (`X-CBT`): 3 rarezas en special
+- **LVL Up! Heroes & Adventurers!** (`X-BT03A`): Secret (special) sale más que ER (illustration)
+
+### wow-tcg (16)
+
+- **Throne of the Tides** (`g1100`): sin special/hyper
+- **Twilight of the Dragons** (`g1102`): sin special/hyper
+- **War of the Elements** (`g1104`): sin special/hyper
+- **Worldbreaker** (`g1105`): sin special/hyper
+- **Icecrown** (`g1084`): sin special/hyper
+- **Wrathgate** (`g1107`): sin special/hyper
+- **Scourgewar** (`g1094`): sin special/hyper
+- **Fields of Honor** (`g1079`): sin special/hyper
+- **Blood of Gladiators** (`g1066`): sin special/hyper
+- **Drums of War** (`g1076`): sin special/hyper
+- **The Hunt for Illidan** (`g1099`): sin special/hyper
+- **Servants of the Betrayer** (`g1095`): sin special/hyper
+- **March of the Legion** (`g1087`): sin special/hyper
+- **Fires of Outland** (`g1080`): sin special/hyper
+- **Dark Portal** (`g1071`): sin special/hyper
+- **Heroes of Azeroth** (`g1082`): sin special/hyper
+
+### metazoo (10)
+
+- **Kuromi’s Cryptid Carnival** (`KCC`): sin special/hyper
+- **First Edition** (`NATFE`): sin special/hyper
+- **Hiroquest 2.0** (`H2`): sin special/hyper
+- **First Edition** (`SCE1E`): sin special/hyper
+- **First Edition** (`UFOFE`): sin special/hyper
+- **First Edition Spoiler Pack** (`UFOFE-SP`): sin special/hyper
+- **First Edition** (`WILFE`): sin special/hyper
+- **Cryptid Nation: Second Edition** (`CN2E`): sin special/hyper
+- **First Edition** (`NFFE`): sin special/hyper
+- **Cryptid Nation: First Edition** (`CNFE`): sin special/hyper
+
+### lightseekers (1)
+
+- **Awakening** (`AWA`): sin special/hyper
 

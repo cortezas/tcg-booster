@@ -24,6 +24,8 @@ interface AutoGame {
   levels?: Record<string, number>;
   /** Rarezas que no van en sobres de expansión (mazos de inicio…). */
   skip?: RegExp;
+  /** Mínimo de cartas por expansión (sin expansiones enanas; los juegos añadidos el 16-12-2026 usan 80). */
+  minCards?: number;
 }
 
 export const AUTO_GAMES: readonly AutoGame[] = [
@@ -73,6 +75,19 @@ export const AUTO_GAMES: readonly AutoGame[] = [
   { id: 'sorcery', name: 'Sorcery: Contested Realm', category: 77, accent: '#a07850', levels: { Ordinary: 0, Exceptional: 1, Elite: 3, Unique: 6 } },
   { id: 'force-of-will', name: 'Force of Will', category: 17, accent: '#2b8a3e' },
   { id: 'vanguard', name: 'Cardfight!! Vanguard', category: 16, accent: '#1c7ed6' },
+  // Añadidos el 16-12-2026 (sin expansiones de menos de 80 cartas).
+  { id: 'battle-spirits', name: 'Battle Spirits Saga', category: 72, accent: '#e8590c', minCards: 80 },
+  { id: 'wixoss', name: 'WIXOSS', category: 67, accent: '#e64980', minCards: 80 },
+  { id: 'elestrals', name: 'Elestrals', category: 83, accent: '#37b24d', minCards: 80 },
+  { id: 'alpha-clash', name: 'Alpha Clash', category: 78, accent: '#7048e8', minCards: 80 },
+  { id: 'rush-of-ikorr', name: 'Rush of Ikorr', category: 94, accent: '#c2255c', minCards: 80 },
+  { id: 'universus', name: 'UniVersus', category: 25, accent: '#f59f00', minCards: 80 },
+  { id: 'star-wars-destiny', name: 'Star Wars: Destiny', category: 26, accent: '#1971c2', minCards: 80, skip: /^fixed$/i, levels: { Legendary: 4 } },
+  { id: 'gate-ruler', name: 'Gate Ruler', category: 65, accent: '#0ca678', minCards: 80, levels: { '1-Star': 0, '2-Star': 1, '3-Star': 2, '4-Star': 3, 'Uber Rare': 4, 'Superior Rare': 5, 'Legend Rare': 6 } },
+  { id: 'buddyfight', name: 'Future Card Buddyfight', category: 19, accent: '#f76707', minCards: 80 },
+  { id: 'wow-tcg', name: 'World of Warcraft TCG', category: 13, accent: '#d4a017', minCards: 80, levels: { E: 4 } },
+  { id: 'metazoo', name: 'MetaZoo', category: 66, accent: '#5c940d', minCards: 80, levels: { Bronze: 0, Silver: 2, Gold: 4 } },
+  { id: 'lightseekers', name: 'Lightseekers', category: 48, accent: '#3bc9db', minCards: 80, skip: /^rarestarter$/i, levels: { RareToy: 4, Mythic: 6 } },
 ];
 
 const MAX_SETS = 35;
@@ -178,7 +193,7 @@ async function ingest(game: AutoGame): Promise<GeneratedGame | null> {
         supertype: ext('CardType') ?? ext('Card Type') ?? 'Card',
       });
     }
-    if (cards.length < MIN_CARDS) continue;
+    if (cards.length < (game.minCards ?? MIN_CARDS)) continue;
     usedIds.add(id);
     cards.sort((a, b) => a.number.localeCompare(b.number, 'en', { numeric: true }));
     sets.push({ group: g, cards, id });

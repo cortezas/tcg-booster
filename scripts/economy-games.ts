@@ -16,6 +16,9 @@ import { LEGO_RARITY_TIERS } from '../src/app/core/data/adapters/lego/lego-rarit
 import { COMICS_RARITY_TIERS } from '../src/app/core/data/adapters/comics/comics-rarities';
 import { HEARTHSTONE_RARITY_TIERS } from '../src/app/core/data/adapters/hearthstone/hearthstone-rarities';
 import { FORTNITE_RARITY_TIERS } from '../src/app/core/data/adapters/fortnite/fortnite-rarities';
+import { VALORANT_RARITY_TIERS } from '../src/app/core/data/adapters/valorant/valorant-rarities';
+import { MARVEL_SNAP_RARITY_TIERS } from '../src/app/core/data/adapters/marvel-snap/marvel-snap-rarities';
+import { RUNETERRA_RARITY_TIERS } from '../src/app/core/data/adapters/runeterra/runeterra-rarities';
 import { LOL_RARITY_TIERS } from '../src/app/core/data/adapters/lol/lol-rarities';
 import { CS2_RARITY_TIERS } from '../src/app/core/data/adapters/cs2/cs2-rarities';
 import { LORCANA_RARITY_TIERS } from '../src/app/core/data/adapters/lorcana/lorcana-rarities';
@@ -59,6 +62,9 @@ export const GAMES: { id: string; tierOf: (r: string) => RarityTier; configs: Pa
   { id: 'cs2', tierOf: fromMap(CS2_RARITY_TIERS), configs: cfg('cs2') },
   { id: 'hearthstone', tierOf: fromMap(HEARTHSTONE_RARITY_TIERS), configs: cfg('hearthstone') },
   { id: 'fortnite', tierOf: fromMap(FORTNITE_RARITY_TIERS), configs: cfg('fortnite') },
+  { id: 'valorant', tierOf: fromMap(VALORANT_RARITY_TIERS), configs: cfg('valorant') },
+  { id: 'marvel-snap', tierOf: fromMap(MARVEL_SNAP_RARITY_TIERS), configs: cfg('marvel-snap') },
+  { id: 'runeterra', tierOf: fromMap(RUNETERRA_RARITY_TIERS), configs: cfg('runeterra') },
   ...AUTO_GAMES.map((g) => ({ id: g.id, tierOf: (r: string) => autoRarityTier(g.id, g.tiers, r), configs: g.packConfigs })),
 ];
 

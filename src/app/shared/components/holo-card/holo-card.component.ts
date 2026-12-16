@@ -31,6 +31,8 @@ export interface HoloCardData {
   fit?: 'contain' | 'shape';
   /** Fondo de color detrás de una imagen recortada (ver `Card.bg`). */
   bg?: [string, string];
+  /** Recorte de la carta dentro de la imagen (ver `Card.crop`). */
+  crop?: [number, number, number, number];
   /** Carta apaisada (ver `Card.landscape`). */
   landscape?: boolean;
   /** Foto real subida (ver `Card.photo`). */
@@ -101,6 +103,9 @@ function offscreenObserver(): IntersectionObserver | null {
     '[class.is-landscape]': 'isLandscape()',
     '[class.is-turned]': 'turned()',
     '[class.is-shaped]': "card().fit === 'shape' && !isLandscape() && !turned()",
+    '[style.--crop-h]': 'card().crop ? card().crop![3] - card().crop![1] : null',
+    '[style.--crop-t]': 'card().crop?.[1] ?? null',
+    '[style.--crop-cx]': 'card().crop ? (card().crop![0] + card().crop![2]) / 2 : null',
     '[class.is-photo]': '!!card().photo || !!card().landscape',
     '[class.touch-tilt]': 'touchTilt()',
     '[class.is-calm]': 'calm()',

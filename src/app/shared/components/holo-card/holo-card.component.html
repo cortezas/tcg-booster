@@ -5,7 +5,7 @@
     } @else if (card().videogame) {
       <app-game-card [card]="card()" [large]="highRes()" [boxed]="highRes()" [back]="backSide()" />
     } @else {
-    @if (contained() && !failed()) {
+    @if (contained() && !failed() && !card().bg) {
       <div class="holo__backdrop" [style.background-image]="'url(&quot;' + src() + '&quot;)'" aria-hidden="true"></div>
     }
     @if (!failed()) {

@@ -37,6 +37,9 @@ export const GAMES: readonly Game[] = [
   // Hearthstone y Fortnite (16-12-2026): datos abiertos de HearthstoneJSON y Fortnite-API.
   { id: 'hearthstone', name: 'Hearthstone', enabled: true, accentColor: '#f2b33d', emoji: '🍺' },
   { id: 'fortnite', name: 'Fortnite · Trajes', enabled: true, accentColor: '#8d5cff', emoji: '🦙' },
+  { id: 'valorant', name: 'Valorant · Skins', enabled: true, accentColor: '#ff4655', emoji: '🎯' },
+  { id: 'marvel-snap', name: 'Marvel Snap', enabled: true, accentColor: '#f0a830', emoji: '🦸' },
+  { id: 'runeterra', name: 'Legends of Runeterra', enabled: true, accentColor: '#c8aa6e', emoji: '🃏' },
   // Juegos de la ingesta automática (scripts/ingest-auto.ts): van en "Más juegos".
   ...AUTO_GAMES.map((g): Game => ({ id: g.id, name: g.name, enabled: true, auto: true, accentColor: g.accent, emoji: '' })),
 ];

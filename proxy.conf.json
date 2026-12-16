@@ -22,5 +22,13 @@
     "pathRewrite": {
       "^/cs2-img": "/economy/image"
     }
+  },
+  "/val-img": {
+    "target": "https://media.valorant-api.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/val-img": ""
+    }
   }
 }

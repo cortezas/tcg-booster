@@ -1,3 +1,4 @@
+import { isRouletteGame } from '../../core/data/adapters/cs2/cs2-rarities';
 import { LegoSetsComponent } from '../../shared/components/lego-sets/lego-sets.component';
 import { GameCardComponent } from '../../shared/components/game-card/game-card.component';
 import { VinylComponent } from '../../shared/components/vinyl/vinyl.component';
@@ -167,10 +168,12 @@ export class CollectionPage {
   });
 
   // ── Cajas de armas (CS2): misma página que el resto, con la caja, armas y la inspección 2.5D ──
-  protected readonly isCs2 = computed(() => this.gameId() === 'cs2');
+  /** Se abre como caja de armas (CS2 y Valorant). Contratos y desgaste, solo CS2 (`isRealCs2`). */
+  protected readonly isCs2 = computed(() => isRouletteGame(this.gameId()));
+  protected readonly isRealCs2 = computed(() => this.gameId() === 'cs2');
   /** Mejor float de cada arma que tienes (del histórico; solo en las cajas). */
   private readonly floats = resource({
-    params: () => (this.isCs2() && !this.de() ? this.collection.packsOpened() : undefined),
+    params: () => (this.isRealCs2() && !this.de() ? this.collection.packsOpened() : undefined),
     loader: async () => {
       const [openings, extra] = await Promise.all([this.collection.gameOpenings('cs2'), this.collection.getContractFloats()]);
       return bestFloats(openings, extra);
@@ -189,7 +192,7 @@ export class CollectionPage {
   protected readonly trading = signal(false);
   protected readonly walletDust = computed(() => this.collection.wallet().dust);
   private valueRef(v: CardView) {
-    return { gameId: 'cs2' as GameId, expansionId: this.expansionId(), rarity: v.card.rarity, tier: v.tier };
+    return { gameId: this.gameId() as GameId, expansionId: this.expansionId(), rarity: v.card.rarity, tier: v.tier };
   }
   /** Comprar con polvo un arma de la caja (como "Comprarla" en las cartas; mismo precio que fabricar). */
   protected buyCost(v: CardView): number {
@@ -207,7 +210,7 @@ export class CollectionPage {
     if (this.trading() || this.walletDust() < cost) return;
     this.trading.set(true);
     try {
-      await this.collection.craft({ cardId: v.card.id, gameId: 'cs2', expansionId: this.expansionId() }, v.tier, { rarity: v.card.rarity, cost });
+      await this.collection.craft({ cardId: v.card.id, gameId: this.gameId() as GameId, expansionId: this.expansionId() }, v.tier, { rarity: v.card.rarity, cost });
       this.toast.show(`¡${v.card.name} ya es tuya!`, 'check');
     } catch (err) {
       this.toast.show(err instanceof InsufficientDustError ? err.message : 'No se pudo comprar. Inténtalo otra vez.');
@@ -233,7 +236,7 @@ export class CollectionPage {
   protected readonly caseW = typeof window !== 'undefined' && window.matchMedia('(min-width: 960px)').matches ? 270 : 140;
   protected readonly caseZoom = this.caseW > 200 ? 1.45 : 1;
   protected inspectDust(v: CardView): number {
-    return this.values.dust({ gameId: 'cs2', expansionId: this.expansionId(), rarity: v.card.rarity, tier: v.tier });
+    return this.values.dust({ gameId: this.gameId() as GameId, expansionId: this.expansionId(), rarity: v.card.rarity, tier: v.tier });
   }
 
   protected readonly owned = computed(() => this.views().filter((v) => v.count > 0).length);

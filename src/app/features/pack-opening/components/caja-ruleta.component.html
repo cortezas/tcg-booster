@@ -137,7 +137,7 @@
                 <span class="mono dust">+{{ fmt(converted() ?? dustValue()) }} ✦</span>
               </button>
             }
-            <a class="rv-inv" [routerLink]="['/cs2', pack().expansion.id]">
+            <a class="rv-inv" [routerLink]="['/', pack().expansion.gameId, pack().expansion.id]">
               Ver la caja
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </a>
@@ -169,13 +169,13 @@
   @if (phase() === 'idle') {
     <div class="rl-idle">
       @if (boosted()) {
-        <span class="rl-x2"><span class="mono">×2</span> Si sale Grado militar, vuelve a tirar</span>
+        <span class="rl-x2"><span class="mono">×2</span> Si sale {{ lowName() }}, vuelve a tirar</span>
       }
       <button type="button" class="btn btn--primary rl-open" (click)="start()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5" /><path d="M3 12h18M9 8V5h6v3" /></svg>
         Abrir caja
       </button>
-      <span class="rl-odds">{{ boosted() ? 'Grado militar 63,87 % · ★ 0,47 %' : 'Grado militar 79,92 % · ★ 0,26 %' }}</span>
+      <span class="rl-odds">@if (isValorant()) { Selecta {{ boosted() ? '≈ 64' : '≈ 80' }} % · ★ Cuerpo a cuerpo, menos del {{ boosted() ? '0,47' : '0,26' }} % } @else { Grado militar {{ boosted() ? '63,87' : '79,92' }} % · ★ {{ boosted() ? '0,47' : '0,26' }} % }</span>
     </div>
   }
 </div>

@@ -15,7 +15,7 @@ import { RouterLink } from '@angular/router';
 
 import { CollectionService } from '../../../core/collection/collection.service';
 import { InspeccionComponent } from '../../../shared/components/cs2/inspeccion.component';
-import { Cs2RarityKey, cs2RarityKey } from '../../../core/data/adapters/cs2/cs2-rarities';
+import { Cs2RarityKey, caseFill, cs2RarityKey, isTopCaseRarity } from '../../../core/data/adapters/cs2/cs2-rarities';
 import { CardValuesService } from '../../../core/economy/card-values.service';
 import { Card } from '../../../core/models';
 import { floatText, wearOf } from '../../../core/pack/cs2-wear';
@@ -45,14 +45,6 @@ const T_NUDGE = 450;
 const T_LAND = 600;
 const T_PAUSE = 1200;
 const SPIN_EASE = 'cubic-bezier(.05,.75,.12,1)';
-/** Rarezas de relleno de la tira (las de la caja: 79,92 / 15,98 / 3,2 / 0,64 / 0,26 %). */
-const FILL: readonly [string, number][] = [
-  ['Excepcional', 0.26],
-  ['Encubierto', 0.64],
-  ['Clasificado', 3.2],
-  ['Restringido', 15.98],
-  ['Grado militar', 79.92],
-];
 
 /** Curva bezier invertida: progreso de la posición → progreso del tiempo (para programar los tics). */
 function bezierTimeAt(a: number, b: number, c: number, d: number): (p: number) => number {
@@ -135,17 +127,20 @@ export class CajaRuletaComponent implements OnInit {
   private readonly wasNew = signal(true);
 
   protected readonly pulled = computed(() => this.pack().cards[0]);
+  /** La rareza más baja y la más alta de la caja, para las probabilidades («Grado militar 79,92 % · ★ 0,26 %»). */
+  protected readonly isValorant = computed(() => this.pack().expansion.gameId === 'valorant');
+  protected readonly lowName = computed(() => (this.isValorant() ? 'Selecta' : 'Grado militar'));
   protected readonly win = computed(() => {
     const p = this.pulled();
     const c = p.card;
-    const special = c.rarity === 'Excepcional';
+    const special = isTopCaseRarity(c.rarity);
     const f = p.float ?? null;
     const wear = f === null ? null : wearOf(f);
     return {
       card: c,
       key: (special ? 'rare-special' : cs2RarityKey(c.rarity)) as Cs2RarityKey,
       special,
-      tierLabel: special ? '★ Objeto excepcional' : c.rarity,
+      tierLabel: special ? (c.rarity === 'Excepcional' ? '★ Objeto excepcional' : c.rarity) : c.rarity,
       weapon: c.cs2?.weapon ?? c.supertype ?? '',
       skin: c.cs2?.skin ?? c.typeLine ?? '',
       src: cs2Img(c.imageLarge || c.imageSmall, 512),
@@ -153,8 +148,8 @@ export class CajaRuletaComponent implements OnInit {
       float: f,
       floatText: f === null ? '' : floatText(f, 4),
       floatPct: f === null ? 0 : Math.round(f * 1000) / 10,
-      wear: wear?.label ?? (special ? 'De serie' : ''),
-      fx: special ? 'gold' : c.rarity === 'Encubierto' ? 'wave' : c.rarity === 'Clasificado' || c.rarity === 'Restringido' ? 'flash' : 'none',
+      wear: wear?.label ?? (special && c.rarity === 'Excepcional' ? 'De serie' : ''),
+      fx: special ? 'gold' : ['Encubierto', 'Exclusiva', 'Ultra'].includes(c.rarity) ? 'wave' : ['Clasificado', 'Restringido', 'Prémium', 'De lujo'].includes(c.rarity) ? 'flash' : 'none',
     };
   });
   protected readonly isNew = computed(() => this.wasNew());
@@ -163,7 +158,7 @@ export class CajaRuletaComponent implements OnInit {
   protected readonly ownedCount = computed(() => this.collection.entries().get(this.pulled().card.id)?.count ?? 1);
   protected readonly dustValue = computed(() => {
     const p = this.pulled();
-    return this.values.dust({ gameId: 'cs2', expansionId: p.card.expansionId, rarity: p.card.rarity, tier: p.tier }, !!p.reverse);
+    return this.values.dust({ gameId: this.pack().expansion.gameId, expansionId: p.card.expansionId, rarity: p.card.rarity, tier: p.tier }, !!p.reverse);
   });
   protected readonly running = computed(() => ['opening', 'spin', 'land', 'pause'].includes(this.phase()));
   protected readonly sub = computed(() => {
@@ -222,35 +217,38 @@ export class CajaRuletaComponent implements OnInit {
     const cards = this.cards();
     const byRarity = new Map<string, Card[]>();
     for (const c of cards) {
-      if (c.rarity === 'Excepcional') continue;
+      if (isTopCaseRarity(c.rarity)) continue;
       byRarity.set(c.rarity, [...(byRarity.get(c.rarity) ?? []), c]);
     }
     const tile = (c: Card | null): Tile =>
       c
-        ? { card: c, key: cs2RarityKey(c.rarity), src: cs2Img(c.imageSmall, 256), alt: `${c.cs2?.weapon ?? ''} | ${c.cs2?.skin ?? ''}, ${c.rarity}` }
+        ? { card: c, key: cs2RarityKey(c.rarity), src: cs2Img(c.imageSmall, 256), alt: `${c.cs2 ? `${c.cs2.weapon} | ${c.cs2.skin}` : c.name}, ${c.rarity}` }
         : { card: null, key: 'rare-special', src: '', alt: 'Objeto excepcional' };
+    const fill = caseFill(this.pack().expansion.gameId);
+    const low = fill[fill.length - 1][0];
+    const top = fill[0][0];
     const pickOf = (rarity: string): Card | null => {
-      const list = byRarity.get(rarity) ?? byRarity.get('Grado militar') ?? [];
+      const list = byRarity.get(rarity) ?? byRarity.get(low) ?? [];
       return list.length ? list[Math.floor(Math.random() * list.length)] : null;
     };
     const roll = (): string => {
       let r = Math.random() * 100;
-      for (const [rarity, p] of FILL) {
+      for (const [rarity, p] of fill) {
         if ((r -= p) < 0) return rarity;
       }
-      return 'Grado militar';
+      return low;
     };
     const win = this.pack().cards[0].card;
     const out: Tile[] = Array.from({ length: COUNT }, (_, i) => {
-      if (i === WIN) return win.rarity === 'Excepcional' ? { ...tile(null), card: win } : tile(win);
+      if (i === WIN) return isTopCaseRarity(win.rarity) ? { ...tile(null), card: win } : tile(win);
       const r = roll();
       // Sin ★ lejos del ganador (solo de «casi»).
-      return r === 'Excepcional' ? tile(pickOf('Grado militar')) : tile(pickOf(r));
+      return r === top ? tile(pickOf(low)) : tile(pickOf(r));
     });
-    if (win.rarity !== 'Excepcional' && Math.random() < 0.6) out[WIN + (Math.random() < 0.5 ? -1 : 1)] = tile(null);
+    if (!isTopCaseRarity(win.rarity) && Math.random() < 0.6) out[WIN + (Math.random() < 0.5 ? -1 : 1)] = tile(null);
     if (Math.random() < 0.5) {
       const j = WIN + (Math.random() < 0.5 ? 2 : -2);
-      if (out[j].card?.rarity === 'Grado militar') out[j] = tile(pickOf('Encubierto'));
+      if (out[j].card?.rarity === low) out[j] = tile(pickOf(fill[1][0]));
     }
     return out;
   }

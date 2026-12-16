@@ -1,3 +1,4 @@
+import { isTopCaseRarity } from '../../../core/data/adapters/cs2/cs2-rarities';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -254,7 +255,7 @@ export class InspeccionComponent {
 
   protected readonly carta = computed(() => this.kind() === 'carta');
   protected readonly key = computed(() => cs2RarityKey(this.card().rarity));
-  protected readonly special = computed(() => !this.carta() && this.card().rarity === 'Excepcional');
+  protected readonly special = computed(() => !this.carta() && isTopCaseRarity(this.card().rarity));
   protected readonly tierLabel = computed(() => cs2RarityLabel(this.card().rarity));
   protected readonly weapon = computed(() => this.card().cs2?.weapon ?? this.card().name.split(' | ')[0]);
   protected readonly skin = computed(() => this.card().cs2?.skin ?? this.card().name.split(' | ')[1] ?? '');

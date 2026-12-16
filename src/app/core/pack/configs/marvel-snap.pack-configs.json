@@ -1,0 +1,233 @@
+{
+  "gameId": "marvel-snap",
+  "godPack": {
+    "chance": 0.0005,
+    "weights": {
+      "Variante de lote": 60,
+      "Variante de foco": 30,
+      "Variante de evento": 10
+    },
+    "fallback": [
+      "Súper rara"
+    ]
+  },
+  "default": {
+    "id": "snap-cache",
+    "name": "Caché (6 cartas)",
+    "slots": [
+      {
+        "label": "Básicas",
+        "count": 3,
+        "weights": {
+          "Básica": 80,
+          "Variante rara": 20
+        },
+        "fallback": [
+          "Variante rara"
+        ]
+      },
+      {
+        "label": "Variantes",
+        "count": 2,
+        "weights": {
+          "Variante rara": 65,
+          "Súper rara": 35
+        },
+        "fallback": [
+          "Básica"
+        ]
+      },
+      {
+        "label": "Hit (% por caché)",
+        "count": 1,
+        "weights": {
+          "Súper rara": 75,
+          "Variante de lote": 18,
+          "Variante de foco": 5,
+          "Variante de evento": 2
+        },
+        "fallback": [
+          "Súper rara"
+        ]
+      }
+    ]
+  },
+  "eras": {},
+  "expansions": {
+    "serie-1-2": {
+      "id": "snap-cache",
+      "name": "Caché (6 cartas)",
+      "slots": [
+        {
+          "label": "Básicas",
+          "count": 3,
+          "weights": {
+            "Básica": 80,
+            "Variante rara": 20
+          },
+          "fallback": [
+            "Variante rara"
+          ]
+        },
+        {
+          "label": "Variantes",
+          "count": 2,
+          "weights": {
+            "Variante rara": 65,
+            "Súper rara": 35
+          },
+          "fallback": [
+            "Básica"
+          ]
+        },
+        {
+          "label": "Hit (% por caché)",
+          "count": 1,
+          "weights": {
+            "Súper rara": 71.07,
+            "Variante de pase": 6.09,
+            "Variante de lote": 18.91,
+            "Variante definitiva": 1.35,
+            "Variante de evento": 2.58
+          },
+          "fallback": [
+            "Súper rara",
+            "Variante rara"
+          ]
+        }
+      ]
+    },
+    "serie-3": {
+      "id": "snap-cache",
+      "name": "Caché (6 cartas)",
+      "slots": [
+        {
+          "label": "Básicas",
+          "count": 3,
+          "weights": {
+            "Básica": 80,
+            "Variante rara": 20
+          },
+          "fallback": [
+            "Variante rara"
+          ]
+        },
+        {
+          "label": "Variantes",
+          "count": 2,
+          "weights": {
+            "Variante rara": 65,
+            "Súper rara": 35
+          },
+          "fallback": [
+            "Básica"
+          ]
+        },
+        {
+          "label": "Hit (% por caché)",
+          "count": 1,
+          "weights": {
+            "Súper rara": 66.33,
+            "Variante de pase": 4.93,
+            "Variante de lote": 20.07,
+            "Variante de foco": 3.55,
+            "Variante definitiva": 2.12,
+            "Variante de evento": 3
+          },
+          "fallback": [
+            "Súper rara",
+            "Variante rara"
+          ]
+        }
+      ]
+    },
+    "serie-4": {
+      "id": "snap-cache",
+      "name": "Caché (6 cartas)",
+      "slots": [
+        {
+          "label": "Básicas",
+          "count": 3,
+          "weights": {
+            "Básica": 80,
+            "Variante rara": 20
+          },
+          "fallback": [
+            "Variante rara"
+          ]
+        },
+        {
+          "label": "Variantes",
+          "count": 2,
+          "weights": {
+            "Variante rara": 65,
+            "Súper rara": 35
+          },
+          "fallback": [
+            "Básica"
+          ]
+        },
+        {
+          "label": "Hit (% por caché)",
+          "count": 1,
+          "weights": {
+            "Súper rara": 83.31,
+            "Variante de pase": 1.1,
+            "Variante de lote": 9.2,
+            "Variante de foco": 5,
+            "Variante definitiva": 0.25,
+            "Variante de evento": 1.14
+          },
+          "fallback": [
+            "Súper rara",
+            "Variante rara"
+          ]
+        }
+      ]
+    },
+    "serie-5": {
+      "id": "snap-cache",
+      "name": "Caché (6 cartas)",
+      "slots": [
+        {
+          "label": "Básicas",
+          "count": 3,
+          "weights": {
+            "Básica": 80,
+            "Variante rara": 20
+          },
+          "fallback": [
+            "Variante rara"
+          ]
+        },
+        {
+          "label": "Variantes",
+          "count": 2,
+          "weights": {
+            "Variante rara": 65,
+            "Súper rara": 35
+          },
+          "fallback": [
+            "Básica"
+          ]
+        },
+        {
+          "label": "Hit (% por caché)",
+          "count": 1,
+          "weights": {
+            "Súper rara": 66.88,
+            "Variante de pase": 3.83,
+            "Variante de lote": 21.17,
+            "Variante de foco": 5.94,
+            "Variante definitiva": 0.92,
+            "Variante de evento": 1.26
+          },
+          "fallback": [
+            "Súper rara",
+            "Variante rara"
+          ]
+        }
+      ]
+    }
+  }
+}

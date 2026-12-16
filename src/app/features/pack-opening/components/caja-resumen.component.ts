@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { CollectionService } from '../../../core/collection/collection.service';
 import { InspeccionComponent } from '../../../shared/components/cs2/inspeccion.component';
-import { CS2_RARITY_ORDER, cs2RarityKey } from '../../../core/data/adapters/cs2/cs2-rarities';
+import { caseRarityOrder, cs2RarityKey, isTopCaseRarity } from '../../../core/data/adapters/cs2/cs2-rarities';
 import { CardValuesService } from '../../../core/economy/card-values.service';
 import { Card, Expansion } from '../../../core/models';
 import { floatText, wearOf } from '../../../core/pack/cs2-wear';
@@ -11,7 +11,6 @@ import { ArmaTileComponent } from '../../../shared/components/cs2/arma-tile.comp
 import { cs2Img } from '../../../shared/components/cs2/cs2-img';
 import { RevealItem } from './reveal-item';
 
-const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
 
 /**
  * Resumen tras abrir varias cajas (diseño `docs/diseno-cajas/project/ResumenDiez`): lo mejor arriba, la barra por
@@ -26,7 +25,7 @@ const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
   template: `
     <div class="rz" [style.zoom]="scale()">
       <header class="rz-head">
-        <a class="rz-close" [routerLink]="['/cs2', expansion().id]" aria-label="Cerrar el resumen">
+        <a class="rz-close" [routerLink]="['/', expansion().gameId, expansion().id]" aria-label="Cerrar el resumen">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </a>
         <div class="rz-title">
@@ -131,7 +130,7 @@ const rank = (r: string) => CS2_RARITY_ORDER.indexOf(r);
                 <span class="mono gold">+{{ fmt(converted() ?? repesDust()) }} ✦</span>
               </button>
             }
-            <a class="rz-inv" [routerLink]="['/cs2', expansion().id]">
+            <a class="rz-inv" [routerLink]="['/', expansion().gameId, expansion().id]">
               Ver la caja
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
             </a>
@@ -160,6 +159,9 @@ export class CajaResumenComponent {
   readonly items = input.required<readonly RevealItem[]>();
   readonly expansion = input.required<Expansion>();
   /** Objetos de la caja (para «Colección antes → después»). */
+  private rank(r: string): number {
+    return caseRarityOrder(this.expansion().gameId).indexOf(r);
+  }
   readonly cards = input<readonly Card[]>([]);
   readonly packs = input(10);
   readonly again = output<void>();
@@ -194,7 +196,7 @@ export class CajaResumenComponent {
 
   protected readonly list = computed(() =>
     [...this.items()]
-      .sort((a, b) => rank(a.pulled.card.rarity) - rank(b.pulled.card.rarity) || Number(b.pulled.reverse) - Number(a.pulled.reverse))
+      .sort((a, b) => this.rank(a.pulled.card.rarity) - this.rank(b.pulled.card.rarity) || Number(b.pulled.reverse) - Number(a.pulled.reverse))
       .map((it) => {
         const p = it.pulled;
         const c = p.card;
@@ -204,16 +206,16 @@ export class CajaResumenComponent {
         const skin = c.cs2?.skin ?? c.typeLine ?? '';
         return {
           card: c,
-          key: c.rarity === 'Excepcional' ? 'rare-special' : cs2RarityKey(c.rarity),
+          key: isTopCaseRarity(c.rarity) ? 'rare-special' : cs2RarityKey(c.rarity),
           weapon,
           skin,
           isNew: it.isNew,
           st: !!p.reverse,
           floatNum: f,
           wear: wear?.label ?? '',
-          dust: this.values.dust({ gameId: 'cs2', expansionId: c.expansionId, rarity: c.rarity, tier: p.tier }, !!p.reverse),
+          dust: this.values.dust({ gameId: this.expansion().gameId, expansionId: c.expansionId, rarity: c.rarity, tier: p.tier }, !!p.reverse),
           /** Lo que da al convertirla en repetida (sin el extra de StatTrak™, como el servidor). */
-          dustPlain: this.values.dust({ gameId: 'cs2', expansionId: c.expansionId, rarity: c.rarity, tier: p.tier }),
+          dustPlain: this.values.dust({ gameId: this.expansion().gameId, expansionId: c.expansionId, rarity: c.rarity, tier: p.tier }),
           tier: p.tier,
           aria: `${weapon} | ${skin}, ${c.rarity}${wear ? `, ${wear.label}` : ''}${p.reverse ? ', StatTrak' : ''}${it.isNew ? ', nuevo' : ', repetido'}`,
         };
@@ -237,9 +239,9 @@ export class CajaResumenComponent {
   });
 
   protected readonly segs = computed(() =>
-    CS2_RARITY_ORDER.map((r) => ({
+    caseRarityOrder(this.expansion().gameId).map((r) => ({
       rarity: r,
-      key: r === 'Excepcional' ? 'rare-special' : cs2RarityKey(r),
+      key: isTopCaseRarity(r) ? 'rare-special' : cs2RarityKey(r),
       n: this.list().filter((k) => k.card.rarity === r).length,
     })).filter((s) => s.n > 0),
   );
@@ -251,11 +253,11 @@ export class CajaResumenComponent {
 
   /** Skins de la caja (sin ★): cuántas tenías antes de la tirada y cuántas ahora. */
   protected readonly coll = computed(() => {
-    const skins = this.cards().filter((c) => c.rarity !== 'Excepcional');
+    const skins = this.cards().filter((c) => !isTopCaseRarity(c.rarity));
     if (!skins.length) return null;
     const entries = this.collection.entries();
     const after = skins.filter((c) => entries.has(c.id)).length;
-    const gained = new Set(this.items().filter((i) => i.isNew && i.pulled.card.rarity !== 'Excepcional').map((i) => i.pulled.card.id)).size;
+    const gained = new Set(this.items().filter((i) => i.isNew && !isTopCaseRarity(i.pulled.card.rarity)).map((i) => i.pulled.card.id)).size;
     return { before: Math.max(0, after - gained), after, total: skins.length };
   });
 
@@ -278,7 +280,7 @@ export class CajaResumenComponent {
           qty: 1,
           tier: k.tier,
           rarity: k.card.rarity,
-          value: this.values.dust({ gameId: 'cs2', expansionId: k.card.expansionId, rarity: k.card.rarity, tier: k.tier }),
+          value: this.values.dust({ gameId: this.expansion().gameId, expansionId: k.card.expansionId, rarity: k.card.rarity, tier: k.tier }),
         });
     }
     this.converting.set(true);

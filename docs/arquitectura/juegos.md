@@ -207,6 +207,44 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   capítulos 6 y 7 no tienen legendarios ni apenas raros (casi todo es épico).
 - Dorso propio (`public/backs/fortnite.jpg`). Aviso de Epic en la ficha.
 
+### Valorant · Skins (cajas como CS2)
+
+- `npx tsx scripts/ingest-valorant.ts`: Valorant-API (es-ES). 4 cajas por tipo de arma (pistolas, fusiles,
+  francotiradores y escopetas, subfusiles y ametralladoras; 250–481 skins). Sin las de serie (Standard/Random). Nombre
+  de skin en inglés; `typeLine` = solo la skin (la ruleta enseña «Arma | Skin»).
+- Ediciones → tier: Selecta/Pase común, De lujo poco común, Prémium rara, Exclusiva ultra, Ultra especial y las armas
+  **cuerpo a cuerpo = «★ Cuerpo a cuerpo»** (hiper, como los cuchillos de CS2), repartidas por turnos entre las 4 cajas.
+- Se abre como CS2 (`ROULETTE_GAMES` en `cs2-rarities.ts`: ruleta, rejilla de armas, resumen, inspección; contratos,
+  desgaste y StatTrak solo CS2; sin el límite de 300 cajas, que el servidor solo aplica a `cs2`). Caja de 1 objeto con
+  las probabilidades de CS2 por rareza, pero cada rareza alta sale como mucho el 60 % por skin que la de debajo
+  (pesos por expansión en `valorant.pack-configs.json`). ×2: si sale Selecta, otra vez. Imágenes por `/val-img/`
+  (proxy de `vercel.json`/`proxy.conf.json`: sin CORS, y la inspección usa `mask-image`).
+
+### Marvel Snap
+
+- `npx tsx scripts/ingest-marvel-snap.ts`: Marvel Snap Zone (inglés). 580 personajes + 4.457 variantes de arte en 4
+  expansiones por serie (Series 1 y 2 · Colección, Serie 3, Serie 4, Serie 5 y novedades; 599–1.699).
+- Rarezas: Básica, Variante rara, Súper rara, de pase y de lote (ultra), de foco y definitiva (especial), de evento
+  (hiper). Caché de 6 cartas; en el hit, pesos por carta con tope (ultra ≤ 25 %, especiales ≤ 8 %, doradas ≤ 3 %).
+- `fit: 'shape'` + **`Card.crop`** (dónde está la carta dentro de la imagen, que trae margen transparente): el CSS
+  amplía con `--crop-h/--crop-t/--crop-cx`. Sin `crop`, el de Hearthstone. Ojo: la imagen necesita `max-width: none`
+  (la regla global `img { max-width: 100% }` la aplastaba).
+
+### Legends of Runeterra
+
+- `npx tsx scripts/ingest-runeterra.ts`: Data Dragon de Riot (`dd.b.pvp.net`, es_es). 7 expansiones (las pequeñas
+  juntas: Caminantes de mundos + La saga de los Oscuros; Navori + Cazadora + Viaje + Senderos oníricos; 133–341).
+- Común, Rara, Épica, Campeón (ultra) y **Campeón de nivel 2** (especial: la carta del campeón subido de nivel).
+  Cofre de 5. `fit: 'shape'` con `crop`.
+
+### TCG añadidos el 16-12-2026 («Más juegos»)
+
+Battle Spirits Saga, WIXOSS, Elestrals, Alpha Clash, Rush of Ikorr, UniVersus, Star Wars: Destiny, Gate Ruler,
+Buddyfight, World of Warcraft TCG, MetaZoo y Lightseekers por `ingest-auto.ts` (`--only=…`, sin tocar los juegos que ya
+había: `auto-games.generated.ts` igual para ellos). `minCards: 80` (sin expansiones enanas). Rarezas corregidas a mano
+(`levels`/`skip`) en Star Wars Destiny (fuera las «Fixed» de mazo), Gate Ruler (estrellas), WoW (E = ultra), MetaZoo
+(Bronze/Silver/Gold) y Lightseekers (fuera las de mazo de inicio). Dorsos generados (mismo estilo que los de Valorant).
+
 ### Juegos automáticos (`scripts/ingest-auto.ts`, sección "Más juegos")
 
 - 18 juegos de TCGCSV sin reglas a mano: Union Arena, Pokémon (Japón), Flesh and Blood, Final Fantasy, Dragon Ball
