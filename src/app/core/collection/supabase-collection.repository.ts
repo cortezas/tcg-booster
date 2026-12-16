@@ -1,4 +1,4 @@
-import { isMissingObject, knownMissing, markMissing } from '../social/db-missing';
+import { isMissingColumn, isMissingObject, knownMissing, markMissing } from '../social/db-missing';
 import { madridDay } from '../economy/limits';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -11,6 +11,7 @@ import { LocalImportResult, importLocalCollection } from './local-import';
 import { CardMark, MarkKind } from './tcg-db';
 import { ShopTarget, shopKey } from '../economy/shop';
 import { DigestRow, fromDigestRow, OpeningDigest } from '../economy/opening-digest';
+import { SyncRow, changesSince, dropSnapshot, maxUpdatedOf, mergeRows, needsFullSync, readSnapshot, writeSnapshot } from './collection-sync';
 
 interface CollectionRow {
   card_id: string;
@@ -61,20 +62,55 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     return id;
   }
 
+  /**
+   * Colección del usuario. Guarda una copia en el dispositivo (`collection-sync.ts`) y en cada arranque solo pide las
+   * filas cambiadas desde la última vez (`updated_at`, migración `*_collections_updated_at.sql`); entera, sin copia o
+   * una vez al día. Antes se bajaba entera siempre (hasta 16 páginas) y agotaba el tráfico del plan de Supabase.
+   */
   async getAll(): Promise<CollectionEntry[]> {
     const db = await this.client();
     const uid = await this.userId();
+    const cols = 'card_id, game_id, expansion_id, count, reverse_count, first_obtained_at';
     // PostgREST devuelve como mucho 1000 filas por petición: con más cartas distintas hay que paginar
     // (si no, a partir de la 1000 "desaparecían" de la colección aunque estuvieran guardadas).
-    const rows = await fetchAllPages<CollectionRow>((from, to) =>
-      db
-        .from('collections')
-        .select('card_id, game_id, expansion_id, count, reverse_count, first_obtained_at')
-        .eq('user_id', uid)
-        .order('card_id')
-        .range(from, to),
-    );
-    return rows.map(toEntry);
+    const full = (withUpdated: boolean) =>
+      fetchAllPages<SyncRow>((from, to) =>
+        db
+          .from('collections')
+          .select(withUpdated ? `${cols}, updated_at` : cols)
+          .eq('user_id', uid)
+          .order('card_id')
+          .range(from, to),
+      );
+    if (knownMissing('collections.updated_at')) return (await full(false)).map(toEntry);
+
+    const now = Date.now();
+    const snap = await readSnapshot(uid);
+    try {
+      if (snap && !needsFullSync(snap, now)) {
+        const since = changesSince(snap);
+        const changes = await fetchAllPages<SyncRow>((from, to) =>
+          db
+            .from('collections')
+            .select(`${cols}, updated_at`)
+            .eq('user_id', uid)
+            .gte('updated_at', since)
+            .order('card_id')
+            .range(from, to),
+        );
+        const next = mergeRows(snap, changes);
+        if (next !== snap) await writeSnapshot(next);
+        return next.rows.map(toEntry);
+      }
+      const rows = await full(true);
+      await writeSnapshot({ uid, rows, maxUpdated: maxUpdatedOf(rows), fullAt: now });
+      return rows.map(toEntry);
+    } catch (err) {
+      // Sin la migración (no hay `updated_at`): como antes, entera y sin copia.
+      if (!isMissingColumn(err)) throw err;
+      markMissing('collections.updated_at');
+      return (await full(false)).map(toEntry);
+    }
   }
 
   async addCards(cards: readonly CardToAdd[], obtainedAt: number): Promise<CollectionEntry[]> {
@@ -432,6 +468,7 @@ export class SupabaseCollectionRepository extends CollectionRepository {
     ]);
     if (a.error) throw a.error;
     if (b.error) throw b.error;
+    await dropSnapshot(userId);
   }
 
   /** Con la migración `*_cs2_contracts_case_limit.sql` (`trade_up`, `contract_log`); sin ella, no se pueden firmar. */
@@ -618,7 +655,7 @@ function toWallet(row: WalletRow | null): Wallet {
   return row ? { dust: row.dust, crafted: row.crafted, dusted: row.dusted } : { ...EMPTY_WALLET };
 }
 
-function toEntry(row: CollectionRow): CollectionEntry {
+function toEntry(row: CollectionRow | SyncRow): CollectionEntry {
   return {
     cardId: row.card_id,
     gameId: row.game_id as GameId,

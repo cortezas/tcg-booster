@@ -67,6 +67,12 @@ Rutas: `/buscar` búsqueda global (`?juego=&q=`) · `/:gameId` expansiones · `/
 cada sobre de cualquiera hacía que cada Social abierto bajase los 120 últimos enteros (~400 KB, hasta cada 10 s). El
 perfil de un amigo recarga su colección entera como mucho cada 5 min (antes 20 s). Cualquier recarga nueva por tiempo
 real tiene que ser incremental o muy espaciada.
+**Colección incremental** (`collection-sync.ts`, migración `20261229000000_collections_updated_at.sql`, aplicada el
+16-12-2026): `collections.updated_at` (disparador `collections_touch`, `clock_timestamp()`) e índice `(user_id,
+updated_at)`. `SupabaseCollectionRepository.getAll` guarda una copia en IndexedDB (`tcg-booster-sync`, por usuario) y
+solo pide las filas con `updated_at >=` la última vista − 5 min; entera sin copia o una vez al día. Las filas no se borran
+nunca (polvo/venta dejan `count` a 0), salvo `clear()`, que borra también la copia. Antes cada arranque bajaba la
+colección entera (hasta 16 páginas): ~35.500 páginas en 18 días, lo que más tráfico gastaba.
 
 Canal de Supabase Realtime (`postgres_changes`, respeta RLS) sobre `pack_openings`, `golden_cards`, `trades`, `duels` y
 `market_listings` (migración `*_social_realtime.sql`, publicación `supabase_realtime`). No pinta filas sueltas: recarga
