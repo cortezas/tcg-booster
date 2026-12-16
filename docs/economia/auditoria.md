@@ -1,21 +1,21 @@
 # Auditoría de rarezas y valor (economía del polvo)
 
-Generado con `npx tsx scripts/audit-economy.ts`. 1323 expansiones de 40 juegos.
+Generado con `npx tsx scripts/audit-economy.ts`. 1330 expansiones de 40 juegos.
 
 «Sobres por carta» = cada cuántos sobres sale **una carta concreta** de ese tier (sin eventos ni hit garantizado).
 
 | Tier | Precio antes | Rarezas | p10 | Mediana | p90 | Máx | Fabricar ahora (p10 · mediana · p90) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| common | 40 | 1300 | 4 | 9 | 35 | 119 | 350 · 710 · 2800 |
-| uncommon | 80 | 1037 | 6 | 15 | 49 | 325 | 500 · 1300 · 4300 |
-| rare | 250 | 1527 | 8 | 25 | 120 | 950 | 720 · 2400 · 9900 |
-| holo | 600 | 546 | 31 | 118 | 447 | 4224 | 2600 · 11.000 · 40.000 |
-| ultra | 4000 | 1153 | 30 | 105 | 600 | 10.454 | 3000 · 9200 · 51.000 |
-| illustration | 8000 | 792 | 81 | 403 | 2000 | 32.700 | 6700 · 38.000 · 160.000 |
-| special | 60.000 | 974 | 99 | 981 | 12.332 | 392.123 | 15.000 · 89.000 · 830.000 |
-| hyper | 100.000 | 700 | 364 | 1223 | 49.956 | 1.078.460 | 40.000 · 130.000 · 830.000 |
+| common | 40 | 1308 | 4 | 9 | 34 | 119 | 350 · 710 · 2800 |
+| uncommon | 80 | 1044 | 6 | 15 | 49 | 325 | 500 · 1300 · 4300 |
+| rare | 250 | 1537 | 8 | 26 | 120 | 950 | 720 · 2400 · 9900 |
+| holo | 600 | 549 | 31 | 118 | 447 | 4224 | 2600 · 11.000 · 40.000 |
+| ultra | 4000 | 1161 | 31 | 105 | 600 | 10.454 | 3000 · 9400 · 51.000 |
+| illustration | 8000 | 799 | 81 | 402 | 2000 | 32.700 | 6700 · 37.000 · 160.000 |
+| special | 60.000 | 982 | 99 | 981 | 12.309 | 392.123 | 15.000 · 87.000 · 830.000 |
+| hyper | 100.000 | 705 | 364 | 1187 | 49.945 | 1.078.460 | 40.000 · 130.000 · 830.000 |
 
-## Expansiones con avisos (554 de 1323)
+## Expansiones con avisos (556 de 1330)
 
 ### pokemon (96)
 
@@ -372,8 +372,9 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1323 expansiones de 40 juegos.
 - **Fiesta en la piscina** (`linea-15`): sin special/hyper
 - **K/DA** (`linea-91`): Definitiva (hyper) sale más que Mítica (special)
 
-### digimon (27)
+### digimon (28)
 
+- **Ignition of X** (`BT27`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo)
 - **Timeless Bonds** (`BT-26`): Super Rare (ultra) sale más que Common Alternate Art (holo); Rare Alternate Art (illustration) sale más que Common Alternate Art (holo)
 - **Dual Revolution** (`BT-25`): Super Rare (ultra) sale más que Common Alternate Art (holo)
 - **Advanced Booster Digimon Generation** (`AD-01`): Super Rare (ultra) sale más que Uncommon Alternate Art (holo); Super Rare (ultra) sale más que Common Alternate Art (holo)
@@ -408,8 +409,9 @@ Generado con `npx tsx scripts/audit-economy.ts`. 1323 expansiones de 40 juegos.
 - **Finest 2025** (`finest-2025`): sin special/hyper
 - **Chrome Sapphire 2025** (`sapphire-2025`): sin special/hyper
 
-### dragon-ball-fw (9)
+### dragon-ball-fw (10)
 
+- **Reach the God** (`FB12`): SR (ultra) sale más que UC Alternate Art (holo)
 - **Brightness of Hope** (`FB11`): SR (ultra) sale más que UC Alternate Art (holo)
 - **Cross Force** (`FB10`): SR (ultra) sale más que UC Alternate Art (holo)
 - **Dual Evolution** (`FB09`): SR (ultra) sale más que UC Alternate Art (holo)

@@ -197,6 +197,18 @@ Detalle sacado de CLAUDE.md (se lee solo cuando hace falta).
   cambiaría la rareza de todas las cartas ya guardadas. Las expansiones nuevas se añaden solas a mano (así entró
   Forbidden Door `FD-` el 06-12-2026, sin AGR/TDP/TDSP) sin regenerar `auto-games.generated.ts`.
 
+### TCG al día (16-12-2026)
+
+Tanda «Ampliamos» de la presentación v3: se relanzaron todas las ingestas de TCG y se añadieron solo las expansiones
+nuevas (+7: Digimon BT27 Ignition of X, Dragon Ball FW FB12 Reach the God, Final Fantasy Journey of Discovery —reediciones,
+de ahí 155 cartas compartidas más—, Grand Archive .asphodel/cantabile y dos Re:Collection, Union Arena My Hero Academia
+Special Booster). Pokémon, One Piece, Magic, SWU, Lorcana, Gundam, Riftbound, Yu-Gi-Oh! y el resto no tenían nada nuevo
+publicado en sus fuentes. **Cómo hacerlo sin tocar lo que ya hay**: lanzar las ingestas; dejar las cartas y entradas de
+`sets.json` de expansiones existentes como en HEAD y añadir solo las nuevas; **descartar** el cambio de
+`auto-games.generated.ts` (la ingesta automática recalcula los pesos de todo el juego y movía el polvo de ~1.000
+rarezas de expansiones viejas); revisar `economy:audit` de las nuevas. Persona 30th Anniversary (Vanguard) se quedó
+fuera: con los pesos congelados no salían 8 de sus rarezas.
+
 ### Notas de ingesta (06-12-2026)
 
 - TCGCSV exige cabecera `User-Agent` (sin ella responde una página "Ahoy!" en vez de JSON).
